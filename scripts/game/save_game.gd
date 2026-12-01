@@ -37,6 +37,9 @@ static func clean(data: Dictionary, content: ContentDB) -> Dictionary:
 			out["flags"][str(k)] = data["flags"][k]
 	if typeof(data.get("settings")) == TYPE_DICTIONARY:
 		out["settings"] = (data["settings"] as Dictionary).duplicate()
+	var story := Story.clean(data.get("story"), content)
+	if not story.is_empty():
+		out["story"] = story
 	return out
 
 

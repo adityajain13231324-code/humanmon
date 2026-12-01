@@ -1,0 +1,246 @@
+class_name DialogueBox
+extends Control
+## FireRed-style text box for Story Mode (drawn at the full 640x360).
+## Letters type out; Z / Enter (or a click) finishes the line, then goes to the next one.
+## Use from code:   await box.say(["Hello!", "Bye!"], "Mom")
+##                  var i: int = await box.choose(["YES", "NO"], 1)    # 1 = what Esc/X picks
+
+signal _next
+signal _picked(index: int)
+
+const BOX_RECT := Rect2(8, 262, 624, 92)
+const TEXT_COLOR := Color("343444")
+const SHADOW_COLOR := Color("d4d4dc")
+const CHARS_PER_SEC := 55.0
+
+var active := false
+var main: Node
+var _panel: Panel
+var _label: Label
+var _name_panel: PanelContainer
+var _name_label: Label
+var _arrow: Label
+var _typing := false
+var _shown := 0.0
+var _choice_panel: PanelContainer
+var _choice_labels: Array = []
+var _choice_texts: Array = []
+var _choice_index := 0
+var _choice_cancel := -1
+var _choosing := false
+var _blink := 0.0
+var _wait_frame := 0
+var _aborted := false
+
+
+static func box_style(bg := Color("f8f8f8"), border := Color("4a5870"), radius := 6) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(radius)
+	s.shadow_color = Color(0, 0, 0, 0.18)
+	s.shadow_size = 3
+	s.content_margin_left = 10
+	s.content_margin_right = 10
+	s.content_margin_top = 4
+	s.content_margin_bottom = 4
+	return s
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel = Panel.new()
+	_panel.position = BOX_RECT.position
+	_panel.size = BOX_RECT.size
+	_panel.add_theme_stylebox_override("panel", box_style())
+	add_child(_panel)
+	var inner := Panel.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0, 0, 0, 0)
+	st.border_color = Color("a8c4dc")
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(4)
+	inner.add_theme_stylebox_override("panel", st)
+	inner.position = Vector2(4, 4)
+	inner.size = BOX_RECT.size - Vector2(8, 8)
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(inner)
+	_label = Label.new()
+	_label.position = Vector2(18, 12)
+	_label.size = Vector2(BOX_RECT.size.x - 52, BOX_RECT.size.y - 20)
+	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label.add_theme_font_size_override("font_size", 18)
+	_label.add_theme_color_override("font_color", TEXT_COLOR)
+	_label.add_theme_color_override("font_shadow_color", SHADOW_COLOR)
+	_label.add_theme_constant_override("shadow_offset_x", 1)
+	_label.add_theme_constant_override("shadow_offset_y", 1)
+	_label.add_theme_constant_override("line_spacing", 4)
+	_panel.add_child(_label)
+	_arrow = Label.new()
+	_arrow.text = "v"
+	_arrow.add_theme_font_size_override("font_size", 16)
+	_arrow.add_theme_color_override("font_color", Color("d84838"))
+	_arrow.position = Vector2(BOX_RECT.size.x - 30, BOX_RECT.size.y - 30)
+	_arrow.visible = false
+	_panel.add_child(_arrow)
+	_name_panel = PanelContainer.new()
+	_name_panel.add_theme_stylebox_override("panel", box_style(Color("4a5870"), Color("2c3444"), 4))
+	_name_panel.position = Vector2(BOX_RECT.position.x + 10, BOX_RECT.position.y - 24)
+	_name_label = Label.new()
+	_name_label.add_theme_font_size_override("font_size", 14)
+	_name_label.add_theme_color_override("font_color", Color("f8f8f8"))
+	_name_panel.add_child(_name_label)
+	add_child(_name_panel)
+	_choice_panel = PanelContainer.new()
+	_choice_panel.add_theme_stylebox_override("panel", box_style())
+	add_child(_choice_panel)
+	_hide_all()
+
+
+func _hide_all() -> void:
+	_panel.visible = false
+	_name_panel.visible = false
+	_choice_panel.visible = false
+	visible = false
+
+
+## Shows each line in turn. A line starting with "Name: " shows Name in the tag instead of `speaker`.
+func say(lines: Array, speaker := "") -> void:
+	active = true
+	visible = true
+	_panel.visible = true
+	for raw in lines:
+		var line := str(raw)
+		var who := speaker
+		var colon := line.find(": ")
+		if colon > 0 and colon <= 14 and not line.begins_with("(") and line.substr(0, colon).strip_edges() != "":
+			who = line.substr(0, colon)
+			line = line.substr(colon + 2)
+		_name_label.text = who
+		_name_panel.visible = who != ""
+		_label.text = line
+		_label.visible_characters = 0
+		_shown = 0.0
+		_typing = true
+		_arrow.visible = false
+		_wait_frame = Engine.get_process_frames()
+		await _next
+		if _aborted:
+			break
+	_aborted = false
+	_hide_all()
+	active = false
+
+
+## Keeps the last line on screen and shows a choice list. Returns the picked index.
+func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at := Vector2(-1, -1)) -> int:
+	active = true
+	visible = true
+	if prompt != "":
+		_panel.visible = true
+		_name_label.text = speaker
+		_name_panel.visible = speaker != ""
+		_label.text = prompt
+		_label.visible_characters = -1
+		_typing = false
+		_arrow.visible = false
+	for ch in _choice_panel.get_children():
+		ch.queue_free()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	_choice_panel.add_child(v)
+	_choice_labels.clear()
+	_choice_texts = options.duplicate()
+	var widest := 0.0
+	for o in options:
+		var l := Label.new()
+		l.text = "   " + str(o)
+		l.add_theme_font_size_override("font_size", 18)
+		l.add_theme_color_override("font_color", TEXT_COLOR)
+		v.add_child(l)
+		_choice_labels.append(l)
+		widest = maxf(widest, str(o).length() * 11.0 + 40)
+	var h := options.size() * 27 + 12
+	_choice_panel.size = Vector2(maxf(120, widest), h)
+	_choice_panel.position = Vector2(BOX_RECT.end.x - _choice_panel.size.x, BOX_RECT.position.y - h - 4)
+	if at.x >= 0:
+		_choice_panel.position = at
+	_choice_panel.visible = true
+	_choice_index = 0
+	_choice_cancel = cancel_index
+	_choosing = true
+	_wait_frame = Engine.get_process_frames()
+	_draw_choice()
+	var picked: int = await _picked
+	_choosing = false
+	_hide_all()
+	active = false
+	return picked
+
+
+## Ends whatever is showing right away (used when a cutscene is skipped).
+func abort() -> void:
+	if not active:
+		return
+	if _choosing:
+		_picked.emit(_choice_cancel)
+	else:
+		_aborted = true
+		_next.emit()
+
+
+func _draw_choice() -> void:
+	for i in _choice_labels.size():
+		(_choice_labels[i] as Label).text = ("> " if i == _choice_index else "   ") + str(_choice_texts[i])
+
+
+func _process(delta: float) -> void:
+	if not active:
+		return
+	if _typing:
+		var speed := CHARS_PER_SEC * (3.0 if Input.is_action_pressed("ui_accept") and Engine.get_process_frames() - _wait_frame > 8 else 1.0)
+		_shown += delta * speed
+		_label.visible_characters = int(_shown)
+		if _label.visible_characters >= _label.get_total_character_count():
+			_label.visible_characters = -1
+			_typing = false
+	elif _panel.visible and not _choosing:
+		_blink += delta
+		_arrow.visible = fmod(_blink, 0.8) < 0.5
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not active or Engine.get_process_frames() == _wait_frame:
+		return
+	if _choosing:
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			var n := _choice_labels.size()
+			_choice_index = (_choice_index + (1 if event.is_action_pressed("ui_down") else -1) + n) % n
+			_draw_choice()
+			_sfx("menu_move")
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_accept"):
+			_sfx("menu_select")
+			get_viewport().set_input_as_handled()
+			_picked.emit(_choice_index)
+		elif event.is_action_pressed("ui_cancel") and _choice_cancel >= 0:
+			get_viewport().set_input_as_handled()
+			_picked.emit(_choice_cancel)
+		return
+	var go: bool = event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
+	if event.is_action_pressed("ui_cancel"):
+		go = true
+	if go:
+		get_viewport().set_input_as_handled()
+		if _typing:
+			_label.visible_characters = -1
+			_typing = false
+		else:
+			_next.emit()
+
+
+func _sfx(n: String) -> void:
+	if main != null and main.has_method("sfx"):
+		main.call("sfx", n)

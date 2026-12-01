@@ -20,7 +20,7 @@ func _init() -> void:
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
 		"t_transform", "t_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
-		"t_save_file",
+		"t_save_file", "t_town_map", "t_story_text", "t_story_data",
 	]
 	for t in tests:
 		_current = t
@@ -360,7 +360,7 @@ func t_sprite_sheets() -> void:
 
 
 func t_sound_files() -> void:
-	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge"]:
+	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge", "bump", "encounter", "star", "flash"]:
 		var path := "res://assets/sfx/%s.wav" % n
 		check(ResourceLoader.exists(path) and load(path) is AudioStreamWAV, "sound %s exists" % n)
 
@@ -656,3 +656,121 @@ func t_save_file() -> void:
 	for g in [path, path + ".bad"]:
 		if FileAccess.file_exists(g):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+
+
+# ------------------------------------------------------------------ Story Mode (M4)
+
+func _next_to(map: TownMap, c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d in TownMap.DIRS.values():
+		var n: Vector2i = c + d
+		if map.in_bounds(n) and not map.is_blocked(n):
+			out.append(n)
+	return out
+
+
+func _reachable(map: TownMap, from: Vector2i, target: Vector2i, extra: Dictionary = {}) -> bool:
+	for n in _next_to(map, target):
+		if n == from or not map.find_path(from, n, extra).is_empty():
+			return true
+	return false
+
+
+func t_town_map() -> void:
+	var map := TownMap.load_file("res://data/maps/hopewell_town.json")
+	eq(map.errors.size(), 0, "town map loads without errors %s" % str(map.errors))
+	eq(Vector2i(map.width, map.height), Vector2i(60, 46), "town is 60x46 tiles")
+	check(ResourceLoader.exists(map.ground_path) and ResourceLoader.exists(map.above_path), "town pictures exist")
+	eq(map.buildings.size(), 12, "12 buildings")
+	var sp := map.spawn("home")
+	var home := Vector2i(int(sp[0]), int(sp[1]))
+	check(not map.is_blocked(home), "the start spot is walkable")
+	eq(home, Vector2i(Story.HOME[0], Story.HOME[1]), "Story.HOME matches the map's home spawn")
+	for b in map.buildings:
+		for dc in b["doors"]:
+			var door := Vector2i(int(dc[0]), int(dc[1]))
+			check(map.is_blocked(door), "%s door is part of the building" % b["id"])
+			var front := door + Vector2i(0, 1)
+			check(not map.is_blocked(front) and (front == home or not map.find_path(home, front).is_empty()), "you can walk up to the %s door" % b["id"])
+	var people := {}
+	for n in map.npcs:
+		var c := Vector2i(int(n["x"]), int(n["y"]))
+		check(not map.is_blocked(c), "%s stands on a walkable tile" % n["id"])
+		if str(n.get("move", "")) != "hidden":
+			people[c] = true
+	for n in map.npcs:
+		if str(n.get("move", "")) == "hidden":
+			continue
+		var c := Vector2i(int(n["x"]), int(n["y"]))
+		var others := people.duplicate()
+		others.erase(c)
+		check(_reachable(map, home, c, others), "you can walk up to %s and talk" % n["id"])
+	var gate := Vector2i(29, 12)
+	for b in map.blots:
+		var c := Vector2i(int(b["x"]), int(b["y"]))
+		check(map.is_tall_grass(c), "%s sits in tall grass" % b["id"])
+		check(_reachable(map, home, c), "%s can be reached once the meadow is open" % b["id"])
+		check(not _reachable(map, home, c, {gate: true}), "%s can't be reached while Ranger Kim blocks the gate" % b["id"])
+	for s in map.signs:
+		var ok := false
+		for cc in s["cells"]:
+			if _reachable(map, home, Vector2i(int(cc[0]), int(cc[1]))):
+				ok = true
+		check(ok, "sign %s can be read" % s["id"])
+	check(map.is_water(Vector2i(10, 44)), "the sea is water")
+	check(map.find_path(home, Vector2i(10, 44)).is_empty(), "you can't walk into the sea")
+
+
+func t_story_text() -> void:
+	var map := TownMap.load_file("res://data/maps/hopewell_town.json")
+	var text := StoryText.load_file()
+	eq(text.errors.size(), 0, "dialogue file loads")
+	eq(text.check_map(map), [] as Array[String], "every person, sign and door has text")
+	for k in ["cards", "night", "wish", "star", "split", "morning", "gauntlet", "mom_call", "end"]:
+		check(not (text.section("intro").get(k, []) as Array).is_empty(), "intro has '%s' lines" % k)
+	eq(StoryText.fill("Hi {name}, {hero}!", {"name": "Max", "hero": "Thor"}), "Hi Max, Thor!", "placeholders are filled")
+	# talking changes with flags
+	var first := text.pick_talk("mom", {})
+	check((first.get("set", []) as Array).has("met_mom"), "Mom's first talk sets met_mom")
+	var later := text.pick_talk("mom", {"met_mom": true})
+	check(later != first, "Mom says something new after the first talk")
+	eq(str(text.pick_talk("hale", {}).get("event", "")), "choose_starter", "Professor Hale gives the starter")
+	check(not text.pick_talk("hale", {"has_starter": true}).has("event"), "...only once")
+	check(StoryText.conditions_met(["!a", "b"], {"b": true}) and not StoryText.conditions_met(["!a"], {"a": true}), "'!flag' means not set")
+	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/cutscene.json"))
+	check(typeof(layout) == TYPE_DICTIONARY and (layout["sockets"] as Dictionary).size() == 6, "the gauntlet has six stone sockets")
+	for f in ["night_town", "bedroom_night", "bedroom_morning", "gauntlet"]:
+		check(ResourceLoader.exists("res://assets/story/%s.png" % f), "cutscene picture %s exists" % f)
+
+
+func t_story_data() -> void:
+	var db := content()
+	eq(Story.clean_name("   "), Story.DEFAULT_NAME, "an empty name becomes the default")
+	eq(Story.clean_name("Bartholomew Jr"), "Bartholome", "names are cut to 10 letters")
+	var s := Story.new_story("Ava")
+	check((s["party"] as Array).is_empty() and not Story.has(s, "has_starter"), "a new story has no partner yet")
+	Story.give_starter(s, "thor")
+	eq(s["party"], ["thor"], "the starter joins the team")
+	eq(Progression.level_of(s, "thor"), Story.STARTER_LEVEL, "the starter is level 5")
+	eq(int(s["bag"]["small_potion"]), 3, "3 Small Potions come with it")
+	check(Story.has(s, "has_starter"), "has_starter flag is set")
+	var opts := Progression.battle_options(s, s["party"])
+	eq(opts["specials"], [], "no Transform in Story Mode yet")
+	eq(int(opts["levels"]["thor"]), 5, "story battles use story levels")
+	var msgs := Progression.give_xp(s, db, s["party"], 500)
+	check(Progression.level_of(s, "thor") > 5 and not msgs.is_empty(), "story XP levels up the story team")
+	# saving keeps the story; the arena levels stay separate
+	var progress := Progression.new_progress(db)
+	progress["story"] = s
+	var round_trip := SaveGame.clean(JSON.parse_string(JSON.stringify(progress)), db)
+	check(round_trip.has("story"), "the story survives save + load")
+	eq(round_trip["story"]["party"], ["thor"], "the team survives save + load")
+	eq(Progression.level_of(round_trip, "thor"), 1, "arena levels are separate from story levels")
+	var bad := Story.clean({"name": "X", "party": ["nobody", "thor"], "humanmons": {"thor": {"level": 80}}, "flags": {"has_starter": true}, "bag": {"fake": 3, "small_potion": 500}, "pos": "here"}, db)
+	eq(bad["party"], ["thor"], "unknown team members are dropped")
+	eq(Progression.level_of(bad, "thor"), 50, "story levels are clamped")
+	check(not (bad["bag"] as Dictionary).has("fake") and int(bad["bag"]["small_potion"]) == 99, "story bag is cleaned")
+	eq(bad["pos"], Story.HOME, "a broken position goes back home")
+	var no_team := Story.clean({"flags": {"has_starter": true}}, db)
+	check(not Story.has(no_team, "has_starter"), "a starter flag without a team is undone")
+	check(SaveGame.clean({}, db).get("story") == null, "no story in the save = no story")

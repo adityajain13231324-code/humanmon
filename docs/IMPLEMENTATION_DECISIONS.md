@@ -114,3 +114,13 @@ Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable 
 - Humanmons with cooldown or charge moves.
 - A Strike that isn't Neutral/15/0.
 - Encounters that reference missing enemies.
+
+## Story Mode (M4, 2026-12-01)
+- **Story levels are separate from arena levels.** They're saved under `"story"` in the same save file. `Progression` works on the story dictionary too.
+- **Full HP every battle.** HP doesn't carry over between battles yet, so there's no healing to do. Revisit when the Humanmon Center opens.
+- **Beaten Blots stay away until you leave Story Mode** (back to the title screen). That's enough for a foundation; a real respawn rule comes with Route 1.
+- **Losing a story battle sends you home** with a short message. Nothing is lost.
+- **Running away (YIELD)** in a story battle just returns you to the map; the Blot is still there.
+- **Transform is off in Story Mode** (no `transform_unlocked` flag in the story) until the story gives it.
+- **2x resolution:** tiles are 32×32 at 640×360 instead of FireRed's 16×16 at 240×160. Old 320×180 screens are drawn at 2x inside `ui_root`.
+

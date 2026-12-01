@@ -100,8 +100,10 @@ func advance_until(modes: Array, cap: int = 60) -> void:
 
 func run() -> void:
 	await shot("01_launch")
+	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Story Mode", "the start screen focuses Story Mode first")
+	await key(KEY_DOWN)
 	await key(KEY_ENTER)
-	check(screen().name == "Arena", "Enter on the start screen opens the arena")
+	check(screen().name == "Arena", "Down + Enter on the start screen opens the arena")
 	await shot("02_arena")
 	var lv_buttons := screen().find_children("*", "Button", true, false).filter(func(b): return (b as Button).text.contains("Lv1"))
 	check(lv_buttons.size() >= 6, "arena shows each Humanmon's level (%d buttons with Lv1)" % lv_buttons.size())
@@ -308,6 +310,7 @@ func run() -> void:
 	main.call("show_launch")
 	await frames(3)
 	await key(KEY_DOWN)
+	await key(KEY_DOWN)
 	await key(KEY_Z)
 	await shot("12_help")
 	var hr: RichTextLabel = main.get("_help_rich")
@@ -317,3 +320,220 @@ func run() -> void:
 	check(hr != null and is_instance_valid(hr) and hr.get_v_scroll_bar().value > 0.0, "Down/S scroll the help text")
 	await key(KEY_ESCAPE)
 	check(main.get("_help") == null, "Esc closes the help")
+
+	await story_mode()
+
+
+# ================================================================== Story Mode (M4)
+
+func ow() -> OverworldScreen:
+	return screen() as OverworldScreen
+
+
+func dialog_text() -> String:
+	var d: DialogueBox = screen().get("dialog")
+	if d == null or not d.active or not (d.get("_panel") as Control).visible:
+		return ""
+	return (d.get("_label") as Label).text
+
+
+## Presses Z until the overworld is free to walk again (no dialogue, no scripted moment).
+func finish_talking(cap: int = 80) -> void:
+	var n := 0
+	await frames(3)
+	while ow() != null and (ow().busy or ow().dialog.active) and n < cap:
+		await key(KEY_Z)
+		await frames(4)
+		n += 1
+
+
+func others_cells() -> Dictionary:
+	var out := {}
+	for a in ow().npcs.values() + ow().blots.values():
+		out[(a as Actor).cell] = true
+	return out
+
+
+## One tile in a direction (a tap turns first if facing the other way, like FireRed).
+func step_dir(dir: String) -> void:
+	var codes := {"up": KEY_UP, "down": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
+	if ow().player.facing != dir:
+		await key(codes[dir])
+		await frames(8)
+	await key(codes[dir])
+	var n := 0
+	while ow() != null and ow().player.moving and n < 120:
+		await frames(1)
+		n += 1
+
+
+## Walks to a tile, re-planning around people who move. Returns true when there.
+func walk_to(target: Vector2i, cap: int = 300) -> bool:
+	for i in cap:
+		if ow() == null:
+			return false
+		if ow().player.cell == target:
+			return true
+		var path := ow().map.find_path(ow().player.cell, target, others_cells())
+		if path.is_empty():
+			await frames(10)
+			continue
+		await step_dir(TownMap.dir_name(path[0] - ow().player.cell))
+	return ow() != null and ow().player.cell == target
+
+
+func story_mode() -> void:
+	main.call("show_launch")
+	await frames(3)
+	var focus := main.get_viewport().gui_get_focus_owner()
+	check(focus is Button and (focus as Button).text == "Story Mode", "no story yet: the first button is Story Mode")
+	await key(KEY_ENTER)
+	check(screen() is StoryIntro, "Story Mode opens the name screen")
+	await shot("story_01_name_entry")
+	var edit: LineEdit = screen().get("_name_edit")
+	check(edit != null and edit.text == Story.DEFAULT_NAME and edit.has_focus(), "name box starts with Max and is ready to type")
+	edit.text = "Ava"
+	await key(KEY_ENTER)
+	await frames(30)
+	check(dialog_text().contains("Ava"), "the game asks to confirm the name (%s)" % dialog_text())
+	await shot("story_02_name_confirm")
+	await key(KEY_Z)
+	# Watch the whole cutscene, pressing Z through the lines, and grab a picture of each scene.
+	var wanted := {"comic books": "story_03_cutscene_town", "superheroes were real": "story_04_cutscene_wish", "shooting star": "story_05_cutscene_star",
+		"Six lights": "story_06_cutscene_split", "crazy dream": "story_07_cutscene_morning", "golden gauntlet": "story_08_cutscene_gauntlet", "Are you up": "story_09_cutscene_mom"}
+	var seen := {}
+	var n := 0
+	while screen() is StoryIntro and n < 900:
+		var t := dialog_text()
+		for k in wanted:
+			if t.contains(k) and not seen.has(k):
+				seen[k] = true
+				await frames(50)
+				await shot(wanted[k])
+		if t != "":
+			await key(KEY_Z)
+		await frames(6)
+		n += 1
+	eq_check(seen.size(), wanted.size(), "every cutscene scene was shown (%s)" % str(seen.keys()))
+	check(screen() is OverworldScreen, "after the cutscene: the town map")
+	var story: Dictionary = (main.get("progress") as Dictionary).get("story", {})
+	eq_check(str(story.get("name", "")), "Ava", "the story remembers the name")
+	check(Story.has(story, "intro_done"), "intro_done flag is set")
+	await frames(30)
+	check(dialog_text().contains("shooting star"), "the town starts with a thought about last night (%s)" % dialog_text())
+	await finish_talking()
+	eq_check(ow().player.cell, Vector2i(Story.HOME[0], Story.HOME[1]), "you start in front of your house")
+	await shot("story_10_town_start")
+	# Walk to Mom and talk
+	var mom: Actor = ow().npcs["mom"]
+	check(await walk_to(mom.cell + Vector2i(-1, 0)), "you can walk up to Mom")
+	await step_dir("right")
+	await key(KEY_Z)
+	await frames(20)
+	check(dialog_text().contains("sleepyhead"), "Mom talks (%s)" % dialog_text())
+	eq_check(mom.facing, "left", "Mom turns to face you")
+	await shot("story_11_talk_mom")
+	await finish_talking()
+	check(Story.has(story, "met_mom"), "talking to Mom sets met_mom")
+	# The gate is closed without a partner
+	var ranger: Actor = ow().npcs["ranger"]
+	eq_check(ranger.cell, Vector2i(29, 12), "Ranger Kim blocks the meadow gate")
+	# Walk to Professor Hale and get a starter
+	var hale: Actor = ow().npcs["hale"]
+	check(await walk_to(hale.cell + Vector2i(0, 1)), "you can walk to Professor Hale")
+	await step_dir("up")
+	await key(KEY_Z)
+	var waited := 0
+	while not ow().picker_open and waited < 60:
+		await key(KEY_Z)
+		await frames(4)
+		waited += 1
+	check(ow().picker_open, "Professor Hale shows the three starters")
+	await shot("story_12_starter_pick")
+	await key(KEY_RIGHT)
+	await key(KEY_LEFT)
+	await key(KEY_Z)                     # Iron Man
+	await frames(10)
+	check(dialog_text().contains("Iron Man"), "the game asks to confirm Iron Man (%s)" % dialog_text())
+	await key(KEY_Z)                     # YES
+	waited = 0
+	while not dialog_text().contains("appeared") and waited < 40:
+		await frames(10)
+		waited += 1
+	await frames(30)
+	await shot("story_13_starter_reveal")
+	await finish_talking()
+	eq_check(story.get("party", []), ["iron_man"], "Iron Man joined the team")
+	eq_check(Progression.level_of(story, "iron_man"), 5, "at level 5")
+	eq_check(ranger.cell, Vector2i(28, 13), "Ranger Kim steps aside from the gate")
+	# Into the meadow: find a Blot and battle it
+	var blot: Actor = ow().blots["blot_1"]
+	var tries := 0
+	while screen() is OverworldScreen and tries < 400:
+		tries += 1
+		if ow().busy:
+			await frames(5)
+			continue
+		var b: Actor = ow().blots.get("blot_1", blot)
+		var d := b.cell - ow().player.cell
+		if absi(d.x) + absi(d.y) == 1:
+			await step_dir(TownMap.dir_name(d))
+			continue
+		var best: Array[Vector2i] = []
+		for nb in [b.cell + Vector2i(0, 1), b.cell + Vector2i(1, 0), b.cell + Vector2i(-1, 0), b.cell + Vector2i(0, -1)]:
+			if ow().map.is_blocked(nb):
+				continue
+			var path := ow().map.find_path(ow().player.cell, nb, others_cells())
+			if not path.is_empty() and (best.is_empty() or path.size() < best.size()):
+				best = path
+		if best.is_empty():
+			await frames(10)
+			continue
+		await step_dir(TownMap.dir_name(best[0] - ow().player.cell))
+	await frames(60)
+	check(screen().name == "Battle" or bool(screen().get("story")), "walking into a Blot starts a battle")
+	check(bool(screen().get("story")), "it is a Story Mode battle")
+	await shot("story_14_story_battle")
+	var presses := 0
+	while str(screen().get("mode")) != "end" and presses < 300:
+		await key(KEY_Z)
+		presses += 1
+	eq_check(str(screen().get("mode")), "end", "the Blot battle ends")
+	eq_check(str((screen().get("state") as BattleState).result), "victory", "Iron Man (Lv5) beats the Blot")
+	await shot("story_15_story_battle_end")
+	await key(KEY_Z)                     # Continue
+	await frames(30)
+	check(screen() is OverworldScreen, "Continue goes back to the town")
+	check((main.get("story_session")["beaten"] as Array).size() == 1, "the beaten Blot is remembered")
+	check(int(story["humanmons"]["iron_man"]["xp"]) > 0 or Progression.level_of(story, "iron_man") > 5, "Iron Man got story XP")
+	await finish_talking()
+	check(Story.has(story, "first_win"), "first win message shown")
+	# Menu: TEAM, then back to the title
+	await key(KEY_ESCAPE)
+	await frames(10)
+	check(dialog_text() == "" and ow().dialog.active, "Esc opens the menu")
+	await shot("story_16_menu")
+	await key(KEY_Z)                     # TEAM
+	await frames(20)
+	check(dialog_text().contains("Iron Man") and dialog_text().contains("Lv"), "TEAM shows Iron Man's level (%s)" % dialog_text())
+	await shot("story_17_menu_team")
+	var guard := 0
+	while not (ow().dialog.active and dialog_text() == "") and guard < 20:
+		await key(KEY_Z)
+		await frames(4)
+		guard += 1
+	var where: Vector2i = ow().player.cell
+	for i in 3:
+		await key(KEY_DOWN)
+	await key(KEY_Z)                     # TITLE
+	await frames(5)
+	await key(KEY_Z)                     # YES
+	await frames(10)
+	focus = main.get_viewport().gui_get_focus_owner()
+	check(focus is Button and (focus as Button).text == "Continue Story", "with a story saved, the title offers Continue Story")
+	await shot("story_18_launch_with_story")
+	var saved := SaveGame.load_file(SMOKE_SAVE, main.get("content"))
+	check((saved["progress"] as Dictionary).has("story"), "the story is in the save file")
+	await key(KEY_ENTER)
+	await frames(30)
+	check(screen() is OverworldScreen and ow().player.cell == where, "Continue Story puts you back where you were")

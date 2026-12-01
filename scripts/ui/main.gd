@@ -4,6 +4,8 @@ extends Control
 
 const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
+const OVERWORLD_SCRIPT := preload("res://scripts/overworld/overworld_screen.gd")
+const INTRO_SCRIPT := preload("res://scripts/story/story_intro.gd")
 
 var content: ContentDB
 var settings := {"reduced_motion": false, "sound": true}
@@ -13,7 +15,8 @@ var save_path := SaveGame.DEFAULT_PATH
 var save_warning := ""
 ## Sound effects: assets/sfx/<name>.wav, made by tools/make_sfx.py (original, no outside files).
 const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
-	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge"]
+	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge",
+	"bump", "encounter", "star", "flash"]
 var _sfx: Dictionary = {}
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
@@ -23,6 +26,16 @@ var arena_choice := {
 	"encounter": "first_fight",
 }
 var current: Control
+## Story Mode: things that last until you leave to the title screen (Blots beaten, messages to show).
+var story_session := {"beaten": [], "pending": [], "banner_shown": false}
+## "story" while a Story Mode battle is running (XP goes to the story team, not the arena's).
+var battle_context := ""
+var _story_blot := ""
+## The game draws at 640x360 ("2x pixels"). Menus, arena and battle were laid out at 320x180,
+## so they live in `ui_root`, which is shown at 2x and looks exactly as before.
+## New screens (story intro, overworld) are added at full 640x360 detail with `_set_screen(c, true)`.
+const UI_SCALE := 2
+var ui_root: Control
 var _help: Control
 var _last_focus: Control
 var _help_rich: RichTextLabel
@@ -36,6 +49,12 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	ui_root = Control.new()
+	ui_root.name = "UIRoot"
+	ui_root.size = Vector2(320, 180)
+	ui_root.scale = Vector2(UI_SCALE, UI_SCALE)
+	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ui_root)
 	content = ContentDB.load_default()
 	if not content.is_valid():
 		show_errors(content.errors)
@@ -60,14 +79,18 @@ func save_now() -> void:
 
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
 func award_xp(state: BattleState, party: Array) -> Array[String]:
-	var msgs := Progression.give_xp(progress, content, party, Progression.xp_for_win(state))
+	var target: Dictionary = progress["story"] if battle_context == "story" and progress.has("story") else progress
+	var msgs := Progression.give_xp(target, content, party, Progression.xp_for_win(state))
 	save_now()
 	return msgs
 
 
 ## Resets levels and XP to a fresh save (keeps settings).
 func reset_progress() -> void:
+	var story: Variant = progress.get("story")
 	progress = Progression.new_progress(content)
+	if story != null:
+		progress["story"] = story   # the arena reset never touches Story Mode
 	save_now()
 
 
@@ -101,12 +124,15 @@ func sfx(sound_name: String) -> void:
 	p.play()
 
 
-func _set_screen(c: Control) -> void:
+func _set_screen(c: Control, native := false) -> void:
 	if current != null and is_instance_valid(current):
 		current.queue_free()
 	current = c
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(c)
+	if native:
+		add_child(c)
+	else:
+		ui_root.add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func show_errors(errors: Array) -> void:
@@ -134,22 +160,36 @@ func show_errors(errors: Array) -> void:
 
 
 func show_launch() -> void:
+	battle_context = ""
+	story_session = {"beaten": [], "pending": [], "banner_shown": false}
 	var root := Control.new()
 	var title := UIKit.label("HUMANMON", 24, UIKit.INK)
-	title.position = Vector2(0, 18)
+	title.position = Vector2(0, 8)
 	title.size = Vector2(320, 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
-	var sub := UIKit.label("Battle prototype  -  first sprites + sounds", 8, UIKit.INK)
-	sub.position = Vector2(0, 50)
+	var sub := UIKit.label("Story Mode preview  -  Hopewell Town", 8, UIKit.INK)
+	sub.position = Vector2(0, 38)
 	sub.size = Vector2(320, 12)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(sub)
 	var v := VBoxContainer.new()
-	v.position = Vector2(110, 72)
-	v.size = Vector2(100, 80)
+	v.position = Vector2(110, 52)
+	v.size = Vector2(100, 110)
 	v.add_theme_constant_override("separation", 3)
 	root.add_child(v)
+	var story_buttons: Array = []
+	if (progress.get("story", {}) as Dictionary).is_empty():
+		var b_story := UIKit.button("Story Mode")
+		b_story.pressed.connect(show_story_intro)
+		story_buttons.append(b_story)
+	else:
+		var b_cont := UIKit.button("Continue Story")
+		b_cont.pressed.connect(show_overworld)
+		var b_new := UIKit.button("New Story")
+		b_new.pressed.connect(func(): _confirm("Start a new story? Your current story (team and levels) will be erased.", show_story_intro, b_new))
+		story_buttons.append(b_cont)
+		story_buttons.append(b_new)
 	var b_arena := UIKit.button("Test Arena")
 	b_arena.pressed.connect(show_arena)
 	var b_help := UIKit.button("Controls & Help")
@@ -166,12 +206,12 @@ func show_launch() -> void:
 		b_sound.text = _sound_text())
 	var b_quit := UIKit.button("Quit")
 	b_quit.pressed.connect(func(): get_tree().quit())
-	for b in [b_arena, b_help, b_motion, b_sound, b_quit]:
+	for b in story_buttons + [b_arena, b_help, b_motion, b_sound, b_quit]:
 		(b as Button).custom_minimum_size = Vector2(100, 14)
 		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(b)
-	var foot := UIKit.label("Arrows/WASD move  -  Enter/Z select  -  Esc/X back  -  Tab Stone chart", 6, UIKit.INK)
-	foot.position = Vector2(0, 166)
+	var foot := UIKit.label("Arrows/WASD move  -  Enter/Z select  -  Esc/X back", 6, UIKit.INK)
+	foot.position = Vector2(0, 169)
 	foot.size = Vector2(320, 10)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(foot)
@@ -183,7 +223,102 @@ func show_launch() -> void:
 		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		root.add_child(warn)
 	_set_screen(root)
-	b_arena.grab_focus()
+	(story_buttons[0] as Button).grab_focus()
+
+
+## A small YES/NO box over the current screen.
+func _confirm(text: String, on_yes: Callable, back_focus: Control) -> void:
+	var p := PanelContainer.new()
+	p.position = Vector2(40, 60)
+	p.size = Vector2(240, 60)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var l := UIKit.label(text, 8)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(230, 0)
+	v.add_child(l)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(h)
+	var no := UIKit.button("NO")
+	var yes := UIKit.button("YES")
+	for b in [no, yes]:
+		(b as Button).custom_minimum_size = Vector2(60, 14)
+		h.add_child(b)
+	no.pressed.connect(func(): p.queue_free(); back_focus.grab_focus())
+	yes.pressed.connect(func(): p.queue_free(); on_yes.call())
+	current.add_child(p)
+	no.grab_focus()
+
+
+# ================================================================== Story Mode
+
+## Name entry + the opening cutscene. Ends by calling begin_story(name).
+func show_story_intro() -> void:
+	var s: Control = INTRO_SCRIPT.new()
+	s.set("main", self)
+	_set_screen(s, true)
+
+
+## Starts a fresh story (erases the old one) and puts the player outside their house.
+func begin_story(player_name: String) -> void:
+	var story := Story.new_story(player_name)
+	Story.set_flag(story, "intro_done")
+	progress["story"] = story
+	story_session = {"beaten": [], "pending": [], "banner_shown": false}
+	save_now()
+	show_overworld()
+
+
+func show_overworld() -> void:
+	battle_context = ""
+	var o: Control = OVERWORLD_SCRIPT.new()
+	o.set("main", self)
+	_set_screen(o, true)
+
+
+## A Blot battle from the town map. The story team fights at its own levels with the story bag.
+func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String) -> void:
+	var story: Dictionary = progress["story"]
+	var party: Array = story.get("party", [])
+	var o := Progression.battle_options(story, party)
+	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
+	o["enemy_level"] = enemy_level
+	battle_context = "story"
+	_story_blot = blot_id
+	var b: Control = BATTLE_SCENE.instantiate()
+	b.set("main", self)
+	b.set("party_ids", party.duplicate())
+	b.set("encounter_id", encounter_id)
+	b.set("options", o)
+	b.set("story", true)
+	_set_screen(b)
+
+
+## Back from a Story Mode battle. Items used are gone; a beaten Blot stays away; losing sends you home.
+func story_battle_done(state: BattleState, fled := false) -> void:
+	battle_context = ""
+	var story: Dictionary = progress["story"]
+	var events := StoryText.load_file().section("events")
+	if state != null:
+		var bag := {}
+		for k in state.bag:
+			if int(state.bag[k]) > 0:
+				bag[k] = int(state.bag[k])
+		story["bag"] = bag
+	if state != null and not fled and state.result != "":
+		if state.result == "victory":
+			(story_session["beaten"] as Array).append(_story_blot)
+			if not Story.has(story, "first_win"):
+				Story.set_flag(story, "first_win")
+				(story_session["pending"] as Array).append_array(events.get("first_win", []))
+		else:
+			story["pos"] = Story.HOME.duplicate()
+			story["facing"] = "down"
+			(story_session["pending"] as Array).append_array(events.get("defeat", []))
+	_story_blot = ""
+	save_now()
+	show_overworld()
 
 
 func _sound_text() -> String:
@@ -213,7 +348,7 @@ func show_help() -> void:
 	var close := UIKit.button("Close (Esc)")
 	close.pressed.connect(close_help)
 	v.add_child(close)
-	add_child(_help)
+	ui_root.add_child(_help)
 	close.grab_focus()
 
 

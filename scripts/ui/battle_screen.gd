@@ -8,6 +8,8 @@ var party_ids: Array = []
 var encounter_id := ""
 ## {"specials": [...], "bag": {...}} - see BattleEngine.create_battle.
 var options: Dictionary = {}
+## Story Mode battle: one "Continue" button at the end, and yielding means running away.
+var story := false
 
 var content: ContentDB
 var state: BattleState
@@ -52,7 +54,7 @@ func _ready() -> void:
 	if r["state"] == null:
 		_msg.text = "Can't start this battle:\n" + "\n".join((r["errors"] as Array).map(func(e): return str(e)))
 		_menu_area.visible = true
-		var b := _button("Back to Arena", Vector2(220, 30), Vector2(90, 18), func(): main.call("show_arena"))
+		var b := _button("Back to Town" if story else "Back to Arena", Vector2(220, 30), Vector2(90, 18), func(): _leave(true))
 		_menu_area.add_child(b)
 		b.grab_focus()
 		return
@@ -892,10 +894,10 @@ func _show_team(forced: bool) -> void:
 func _show_confirm_quit() -> void:
 	mode = "confirm_quit"
 	_clear_menu()
-	_msg.text = "Yield and go back to the arena?"
+	_msg.text = "Run away from this battle?" if story else "Yield and go back to the arena?"
 	_msg.size.x = 150
 	var no := _button("NO, keep fighting", Vector2(164, 6), Vector2(146, 20), func(): _show_main())
-	var yes := _button("YES, yield", Vector2(164, 29), Vector2(146, 20), func(): main.call("show_arena"))
+	var yes := _button("YES, run away" if story else "YES, yield", Vector2(164, 29), Vector2(146, 20), func(): _leave(true))
 	_menu_area.add_child(no)
 	_menu_area.add_child(yes)
 	_grid([no, yes], 1)
@@ -908,12 +910,26 @@ func _show_end() -> void:
 	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw."}.get(state.result, state.result)
 	_msg.add_theme_color_override("font_color", UIKit.GOOD if state.result == "victory" else UIKit.BAD)
 	_msg.size.x = 150
+	if story:
+		var cont := _button("Continue", Vector2(164, 17), Vector2(146, 20), func(): _leave(false))
+		_menu_area.add_child(cont)
+		_grid([cont], 1)
+		cont.grab_focus()
+		return
 	var again := _button("Fight again", Vector2(164, 6), Vector2(146, 20), func(): main.call("start_battle", party_ids, encounter_id))
 	var back := _button("Back to Arena", Vector2(164, 29), Vector2(146, 20), func(): main.call("show_arena"))
 	_menu_area.add_child(again)
 	_menu_area.add_child(back)
 	_grid([again, back], 1)
 	again.grab_focus()
+
+
+## Leaves the battle: back to town in Story Mode, otherwise back to the arena.
+func _leave(fled: bool) -> void:
+	if story:
+		main.call("story_battle_done", state, fled)
+	else:
+		main.call("show_arena")
 
 
 # ================================================================== actions

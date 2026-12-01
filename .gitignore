@@ -9,3 +9,6 @@ export_credentials.cfg
 # The ideas file in that folder IS shared.
 /aj folder (storing stuff)/*
 !/aj folder (storing stuff)/ideas.txt
+
+# Art previews made by tools/*.py (for checking by eye)
+tools/preview/

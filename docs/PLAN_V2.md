@@ -80,11 +80,11 @@ Recommended order: **Transform** first (owner idea, art exists), then **Scan**, 
   - Levels, team XP and move unlocks.
   - A save file.
   - Unlock Transform through a test "story flag".
-- **M4: Overworld foundation.**
+- **M4: Overworld foundation.** ✅ **Done 2026-12-01**, together with most of M5. The owner asked for **2x FireRed detail**, so the game draws at 640×360 with **32×32** tiles (not 16×16). All art is original and drawn by code (`tools/make_town.py`, `make_people.py`, `make_cutscene.py`), so no tile pack was needed. Also added: a Story Mode button, the opening cutscene, all the starting dialogue, and the starter choice.
   - The player walks on a 16×16 tile grid in a placeholder town (Kenney or Ninja Adventure CC0 tiles).
   - Talk to NPCs; walk into a Blot to start a battle; return to the map after the battle.
   - Reference: GDQuest Open RPG (ideas only).
-- **M5: First town, Hopewell Town.**
+- **M5: First town, Hopewell Town.** 🟡 **Mostly done in M4:** 12 buildings (not enterable yet), Professor Hale's lab, 13 NPCs, and the story opening up to the first battle. **Still to do:** building insides, town music, a nicer title screen, and (optional) owner art.
   - Real tiles from Gemini (or approved CC0).
   - The player's house, Professor Hale's lab, 4–6 NPCs.
   - Town music; title screen.

@@ -1,0 +1,61 @@
+{
+ "_help": "Made by tools/make_cutscene.py. window = the see-through glass in the bedroom pictures; sockets = where each Stone sits on gauntlet.png (x, y, radius).",
+ "window": [
+  256,
+  52,
+  128,
+  108
+ ],
+ "sockets": {
+  "soul": [
+   265,
+   168,
+   11
+  ],
+  "time": [
+   308,
+   166,
+   11
+  ],
+  "mind": [
+   350,
+   166,
+   11
+  ],
+  "space": [
+   389,
+   170,
+   10
+  ],
+  "reality": [
+   206,
+   168,
+   10
+  ],
+  "power": [
+   320,
+   240,
+   18
+  ]
+ },
+ "stone_order": [
+  "soul",
+  "time",
+  "mind",
+  "space",
+  "power",
+  "reality"
+ ],
+ "colors": {
+  "soul": "e8862a",
+  "time": "3fae5a",
+  "mind": "e6c229",
+  "space": "3c78d8",
+  "power": "8e4fc9",
+  "reality": "d23c3c"
+ },
+ "boy_feet": [
+  320,
+  262
+ ]
+}

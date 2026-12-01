@@ -1,0 +1,148 @@
+class_name TownMap
+extends RefCounted
+## One overworld map, loaded from data/maps/<id>.json (made by tools/make_town.py).
+## Pure data + rules (blocked cells, doors, signs, paths). No drawing here.
+
+const DIRS := {"down": Vector2i(0, 1), "up": Vector2i(0, -1), "left": Vector2i(-1, 0), "right": Vector2i(1, 0)}
+
+var id := ""
+var display_name := ""
+var width := 0
+var height := 0
+var tile := 32
+var ground_path := ""
+var above_path := ""
+var blocked := PackedByteArray()
+var terrain: Array = []
+var buildings: Array = []
+var signs: Array = []
+var npcs: Array = []
+var blots: Array = []
+var spawns: Dictionary = {}
+var flowers: Array = []
+var sparkles: Array = []
+var errors: Array[String] = []
+
+var _door_index: Dictionary = {}   # Vector2i -> building dict
+var _sign_index: Dictionary = {}   # Vector2i -> sign id
+
+
+static func load_file(path: String) -> TownMap:
+	var m := TownMap.new()
+	if not FileAccess.file_exists(path):
+		m.errors.append("Map file missing: %s" % path)
+		return m
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		m.errors.append("Map file is not valid JSON: %s" % path)
+		return m
+	m._from(json.data)
+	return m
+
+
+func _from(d: Dictionary) -> void:
+	id = str(d.get("id", ""))
+	display_name = str(d.get("name", id))
+	width = int(d.get("width", 0))
+	height = int(d.get("height", 0))
+	tile = int(d.get("tile", 32))
+	ground_path = str(d.get("ground", ""))
+	above_path = str(d.get("above", ""))
+	terrain = d.get("terrain", [])
+	buildings = d.get("buildings", [])
+	signs = d.get("signs", [])
+	npcs = d.get("npcs", [])
+	blots = d.get("blots", [])
+	spawns = d.get("spawns", {})
+	flowers = d.get("flowers", [])
+	sparkles = d.get("sparkles", [])
+	var rows: Array = d.get("blocked", [])
+	if width <= 0 or height <= 0 or rows.size() != height or terrain.size() != height:
+		errors.append("Map %s: size doesn't match its rows." % id)
+		return
+	blocked.resize(width * height)
+	for y in height:
+		var row := str(rows[y])
+		if row.length() != width or str(terrain[y]).length() != width:
+			errors.append("Map %s: row %d has the wrong length." % [id, y])
+			return
+		for x in width:
+			blocked[y * width + x] = 1 if row[x] == "#" else 0
+	for b in buildings:
+		for dc in b["doors"]:
+			_door_index[Vector2i(int(dc[0]), int(dc[1]))] = b
+	for s in signs:
+		for c in s["cells"]:
+			_sign_index[Vector2i(int(c[0]), int(c[1]))] = str(s["id"])
+
+
+func in_bounds(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < width and c.y < height
+
+
+## Static obstacles only (buildings, trees, water, fences, props). People and Blots are checked by the screen.
+func is_blocked(c: Vector2i) -> bool:
+	return not in_bounds(c) or blocked[c.y * width + c.x] == 1
+
+
+func terrain_at(c: Vector2i) -> String:
+	if not in_bounds(c):
+		return ""
+	return str(terrain[c.y])[c.x]
+
+
+func is_tall_grass(c: Vector2i) -> bool:
+	return terrain_at(c) == ","
+
+
+func is_water(c: Vector2i) -> bool:
+	return terrain_at(c) == "~"
+
+
+func door_at(c: Vector2i) -> Dictionary:
+	return _door_index.get(c, {})
+
+
+func sign_at(c: Vector2i) -> String:
+	return _sign_index.get(c, "")
+
+
+func spawn(name: String) -> Array:
+	return spawns.get(name, [0, 0, "down"])
+
+
+## Shortest walk from `from` to `to` (4 directions) avoiding static obstacles and `extra` cells.
+## `to` itself may be blocked (e.g. a person you want to stand next to is handled by the caller).
+## Returns the cells after `from`, or [] if there is no way.
+func find_path(from: Vector2i, to: Vector2i, extra: Dictionary = {}) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if from == to:
+		return out
+	var prev := {from: from}
+	var queue: Array[Vector2i] = [from]
+	var head := 0
+	while head < queue.size():
+		var c: Vector2i = queue[head]
+		head += 1
+		if c == to:
+			break
+		for dname in ["up", "down", "left", "right"]:
+			var n: Vector2i = c + DIRS[dname]
+			if prev.has(n) or is_blocked(n) or extra.has(n):
+				continue
+			prev[n] = c
+			queue.append(n)
+	if not prev.has(to):
+		return out
+	var cur := to
+	while cur != from:
+		out.push_front(cur)
+		cur = prev[cur]
+	return out
+
+
+static func dir_name(v: Vector2i) -> String:
+	for k in DIRS:
+		if DIRS[k] == v:
+			return k
+	return "down"
