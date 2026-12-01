@@ -22,7 +22,18 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **After a knock-out:** the next enemy comes out, or you pick your next Humanmon.
 - **Boss:** it "gathers power", and the game tells you to GUARD before its big attack.
 - **No luck:** the same choices always give the same result.
-- **Tests:** 143 rule checks and 30 UI checks pass. Screenshots are in `docs/screenshots/`.
+- **Sprites (M1, done):** Iron Man and Spider-Man use the owner's sheets from `models/`.
+  - **idle** loops all the time.
+  - **attack** plays when they use a move; the enemy's HP drains at the beam's frame, like FireRed.
+  - **hurt** plays when they're hit.
+  - **defeat** plays on a knock-out.
+  - Everyone else is still a coloured box. See `docs/ART_HANDOFF.md`.
+- **Sounds (M1, done):** original 8-bit sound effects, made by `tools/make_sfx.py`, for:
+  - menus (move, select, back);
+  - attack, three hit strengths, guard, faint;
+  - send-out, boss charge, win and lose.
+  - The start screen has a **Sound: ON/OFF** button.
+- **Tests:** 172 rule checks and 40 UI checks pass. Screenshots are in `docs/screenshots/` (`06a_attack_hit.png` shows the attack).
 
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
@@ -32,8 +43,8 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **GitHub:** https://github.com/adityajain13231324-code/humanmon (public). The pictures in `aj folder (storing stuff)/` stay local through `.gitignore`; `ideas.txt` is shared.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
-## Next milestone: M1, characters in battle
-Load the `models/` sheets into the battle screen: the idle loop always plays, attack plays on move use, hurt plays on the damage message, defeat on a KO. Then add CC0 menu and hit sounds.
+## Next milestone: M2, the 6-button menu
+FIGHT / GUARD / SPECIAL / TEAM / ITEMS / YIELD. Start with SPECIAL → Transform, using the stored transform sheets (`sheet_transform`), then ITEMS (potions). See `docs/PLAN_V2.md`.
 
 ## Notes
 - Balance is a placeholder. Example: the boss knocks out Iron Man in 2 turns, because Soul beats Mind.

@@ -17,7 +17,7 @@ func _init() -> void:
 		"t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
-		"t_every_fight_ends", "t_input_map",
+		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
 	]
 	for t in tests:
 		_current = t
@@ -99,7 +99,9 @@ func t_content_rejects_bad_data() -> void:
 		"moves": [{"id": "bad_power", "name": "Bad", "stone": "soul", "power": 0, "pp": 5, "description": ""},
 			{"id": "long_name", "name": "Much Too Long Name", "stone": "soul", "power": 10, "pp": 5, "description": ""}],
 		"characters": [{"id": "ghost", "name": "Ghost", "kind": "humanmon", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["nope"]},
-			{"id": "lazy_boss", "name": "Lazy", "kind": "boss", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"]}],
+			{"id": "lazy_boss", "name": "Lazy", "kind": "boss", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"]},
+			{"id": "no_art", "name": "No Art", "kind": "enemy", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"], "sheet": "res://assets/battle/sheets/missing.png"},
+			{"id": "bad_art", "name": "Bad Art", "kind": "enemy", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"], "sheet": "assets/sheet.jpg"}],
 		"encounters": [{"id": "empty_ref", "name": "x", "enemies": ["nobody"]}],
 	}])
 	check(not db.is_valid(), "bad data is rejected")
@@ -109,6 +111,8 @@ func t_content_rejects_bad_data() -> void:
 	check(all.contains("unknown move 'nope'"), "unknown move reported")
 	check(all.contains("needs 'charge_move'"), "boss without charge move reported")
 	check(all.contains("unknown enemy 'nobody'"), "unknown enemy reported")
+	check(all.contains("file not found: res://assets/battle/sheets/missing.png"), "missing sprite sheet reported")
+	check(all.contains("must be a res://...png path"), "badly written sprite sheet path reported")
 
 
 func t_stone_chart() -> void:
@@ -315,3 +319,42 @@ func t_input_map() -> void:
 				keys.append((e as InputEventKey).physical_keycode if (e as InputEventKey).physical_keycode != 0 else (e as InputEventKey).keycode)
 		for k in want[a]:
 			check(keys.has(k), "%s includes key %s" % [a, OS.get_keycode_string(k)])
+
+
+func t_sprite_sheets() -> void:
+	# Every sheet named in the data must be a 384x256 Arcade Sprite Studio sheet (6x4 frames of 64x64).
+	var db := ContentDB.load_default()
+	var count := 0
+	for id in db.characters:
+		var c: CharacterDef = db.characters[id]
+		for path in [c.sheet, c.sheet_transform]:
+			if path == "":
+				continue
+			count += 1
+			var tex: Texture2D = load(path)
+			eq(FighterSprite.check_sheet(tex), "", "%s sheet %s is 384x256" % [id, path])
+			if tex != null:
+				var img := tex.get_image()
+				check(img.detect_alpha() != Image.ALPHA_NONE and img.get_pixel(0, 0).a == 0.0, "%s sheet has a transparent background" % id)
+	check(count >= 4, "Iron Man and Spider-Man have normal + transform sheets (found %d)" % count)
+	check(db.get_character("iron_man").sheet != "" and db.get_character("spider_man").sheet != "", "Iron Man and Spider-Man have art")
+	# The animator: attack plays once and returns to idle; defeat stays on its last frame.
+	var fs := FighterSprite.new()
+	fs.set_sheet(load(db.get_character("iron_man").sheet))
+	eq(fs.anim, "idle", "starts on idle")
+	fs.play("attack")
+	for i in 7:
+		fs._process(0.1)
+	eq(fs.anim, "idle", "attack goes back to idle after 6 frames")
+	fs.play("defeat")
+	for i in 20:
+		fs._process(0.1)
+	eq([fs.anim, fs.frame], ["defeat", 5], "defeat stays on its last frame")
+	eq(fs.history, ["idle", "attack", "defeat"], "animation history")
+	fs.free()
+
+
+func t_sound_files() -> void:
+	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat"]:
+		var path := "res://assets/sfx/%s.wav" % n
+		check(ResourceLoader.exists(path) and load(path) is AudioStreamWAV, "sound %s exists" % n)

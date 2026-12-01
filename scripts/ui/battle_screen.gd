@@ -35,6 +35,7 @@ var _overlay_kind := ""
 var _log_rich: RichTextLabel
 var _last_focus: Control
 var _bar_tween: Array = [null, null]
+var _fade_tween: Array = [null, null]   # knock-out fade per side (stopped when someone new comes out)
 var _hint: Label
 
 const ENEMY_SPRITE_POS := Vector2(214, 2)
@@ -133,10 +134,7 @@ func _make_sprite(pos: Vector2) -> Dictionary:
 	small.position = Vector2(0, 40)
 	small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(small)
-	var tex := TextureRect.new()
-	tex.size = Vector2(64, 64)
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var tex := FighterSprite.new()
 	tex.visible = false
 	root.add_child(tex)
 	return {"root": root, "box": box, "initials": initials, "small": small, "tex": tex, "home": pos, "uid": ""}
@@ -227,6 +225,7 @@ func _draw_side(side: int) -> void:
 		dots.add_child(r)
 	var sp: Dictionary = _sprite[side]
 	if str(sp["uid"]) != f.uid:
+		_stop_fade(side)
 		sp["uid"] = f.uid
 		_set_sprite_look(sp, f)
 	(sp["root"] as Control).modulate = Color(1, 1, 1, 1) if hp > 0 else Color(1, 1, 1, 0)
@@ -241,15 +240,22 @@ func _set_bar(side: int, hp: int, maxhp: int) -> void:
 
 
 func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
-	var tex: TextureRect = sp["tex"]
+	var tex: FighterSprite = sp["tex"]
 	var box: Panel = sp["box"]
-	var path := f.def.art_idle
+	var path := f.def.sheet
 	if path != "" and ResourceLoader.exists(path):
-		tex.texture = load(path)
-		tex.flip_h = f.side == 1
-		tex.visible = true
-		box.visible = false
-		return
+		var sheet: Texture2D = load(path)
+		var problem := FighterSprite.check_sheet(sheet)
+		if problem == "":
+			tex.still_idle = _reduced()
+			tex.set_sheet(sheet)
+			tex.flip_h = f.side == 1   # sheets face right; the enemy faces left
+			tex.visible = true
+			box.visible = false
+			return
+		push_warning("%s: %s" % [path, problem])
+	tex.set_sheet(null)
+	tex.visible = false
 	tex.visible = false
 	box.visible = true
 	var sb := UIKit.box(Stones.color(f.def.stone).lightened(0.25), UIKit.INK, 1)
@@ -269,7 +275,10 @@ func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 func _play(events: Array) -> void:
 	_busy = true
 	_clear_menu()
-	for e in events:
+	# Damage events whose hit is shown early, during the attack animation: index -> already shown?
+	var early: Dictionary = {}
+	for i in events.size():
+		var e: Dictionary = events[i]
 		var t := str(e["type"])
 		match t:
 			"send_out", "switch":
@@ -277,20 +286,109 @@ func _play(events: Array) -> void:
 				_disp_uid[side] = str(e["uid"])
 				_draw_side(side)
 				_pop_in(side)
+				_sfx("send_out")
 			"move":
-				_lunge(int(e["side"]))
+				var side := int(e["side"])
+				_sfx("attack")
+				_lunge(side)
+				_anim(side, "attack")
+				# Like FireRed: the target gets hit while "X used Y!" is on screen.
+				var di := _damage_for_move(events, i)
+				if di >= 0:
+					early[di] = false
+					if _reduced():
+						_apply_damage(events[di], early, di)
+					else:
+						get_tree().create_timer(HIT_DELAY).timeout.connect(_apply_damage.bind(events[di], early, di))
 			"damage":
-				var side2 := int(e["side"])
-				var from := int(_disp_hp.get(str(e["uid"]), 0))
-				_disp_hp[str(e["uid"])] = int(e["hp_after"])
-				_hit(side2, from, int(e["hp_after"]))
+				if early.has(i):
+					_apply_damage(e, early, i)   # does nothing if already shown
+				else:
+					_apply_damage(e, {}, -1)
+			"guard":
+				_sfx("guard")
+				_guard_flash(int(e["side"]))
+			"charge":
+				_sfx("charge")
 			"ko":
+				_sfx("faint")
 				_faint(int(e["side"]))
+			"victory":
+				_sfx("victory")
+			"defeat":
+				_sfx("defeat")
 		var txt := str(e.get("text", ""))
 		if txt != "":
 			log_lines.append(txt)
 			await _say(txt)
 	_busy = false
+
+
+## Seconds after an attack starts until the hit lands (the attack sheet's release frame is frame 3 of 6 at 10 fps).
+const HIT_DELAY := 0.3
+
+
+## The damage event caused by the move event at `move_index`, or -1.
+func _damage_for_move(events: Array, move_index: int) -> int:
+	for j in range(move_index + 1, events.size()):
+		var t := str(events[j]["type"])
+		if t == "damage":
+			return j
+		if t in ["move", "charge", "switch", "send_out", "guard"]:
+			return -1
+	return -1
+
+
+## Shows one damage event (HP bar drain + hurt animation) exactly once.
+func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
+	if not is_inside_tree():
+		return
+	if idx >= 0:
+		if bool(early.get(idx, false)):
+			return
+		early[idx] = true
+	var side := int(e["side"])
+	var uid := str(e["uid"])
+	if uid != str(_disp_uid[side]):
+		return
+	var from := int(_disp_hp.get(uid, 0))
+	_disp_hp[uid] = int(e["hp_after"])
+	match str(e.get("effect", "")):
+		Stones.SUPER:
+			_sfx("hit_super")
+		Stones.WEAK:
+			_sfx("hit_weak")
+		_:
+			_sfx("hit")
+	_anim(side, "hurt")
+	_hit(side, from, int(e["hp_after"]))
+
+
+func _sfx(sound_name: String) -> void:
+	if main != null and main.has_method("sfx"):
+		main.call("sfx", sound_name)
+
+
+func _anim(side: int, anim_name: String) -> void:
+	var tex: FighterSprite = _sprite[side]["tex"]
+	if tex.visible and tex.has_sheet():
+		tex.play(anim_name)
+
+
+func _has_sheet(side: int) -> bool:
+	var tex: FighterSprite = _sprite[side]["tex"]
+	return tex.visible and tex.has_sheet()
+
+
+func _guard_flash(side: int) -> void:
+	if _reduced():
+		return
+	var root: Control = _sprite[side]["root"]
+	var tw := create_tween()
+	tw.tween_property(root, "modulate:r", 0.55, 0.12)
+	tw.parallel().tween_property(root, "modulate:g", 0.8, 0.12)
+	tw.tween_property(root, "modulate:r", 1.0, 0.25)
+	tw.parallel().tween_property(root, "modulate:g", 1.0, 0.25)
 
 
 func _say(txt: String) -> void:
@@ -340,6 +438,8 @@ func _hit(side: int, from: int, to: int) -> void:
 	var tw := create_tween()
 	tw.tween_method(func(v: float): _set_bar(side, int(round(v)), maxhp), float(from), float(to), 0.5)
 	_bar_tween[side] = tw
+	if _has_sheet(side):
+		return
 	var blink := create_tween()
 	for i in 3:
 		blink.tween_property(root, "modulate:a", 0.2, 0.06)
@@ -349,6 +449,15 @@ func _hit(side: int, from: int, to: int) -> void:
 func _faint(side: int) -> void:
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
+	if _has_sheet(side):
+		# Play the knock-out animation, hold the last pose for a moment, then fade away.
+		_anim(side, "defeat")
+		_stop_fade(side)
+		var ft := create_tween()
+		_fade_tween[side] = ft
+		ft.tween_interval(FighterSprite.duration("defeat") + 0.4)
+		ft.tween_property(root, "modulate:a", 0.0, 0.3)
+		return
 	if _reduced():
 		root.modulate.a = 0.0
 		return
@@ -358,7 +467,14 @@ func _faint(side: int) -> void:
 	tw.tween_property(root, "modulate:a", 0.0, 0.35)
 
 
+func _stop_fade(side: int) -> void:
+	if _fade_tween[side] != null and (_fade_tween[side] as Tween).is_valid():
+		(_fade_tween[side] as Tween).kill()
+	_fade_tween[side] = null
+
+
 func _pop_in(side: int) -> void:
+	_stop_fade(side)
 	var root: Control = _sprite[side]["root"]
 	root.position = _sprite[side]["home"]
 	if _reduced():

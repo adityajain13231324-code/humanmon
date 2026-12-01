@@ -10,7 +10,7 @@ Owner does not code. Private, PC-only, no deadline. Art comes later from Gemini/
 
 ## Layout
 - `scripts/battle/` — pure rules. `BattleEngine` (static) owns ALL combat decisions; `BattleState`/`Fighter` are mutable; `MoveDef`/`CharacterDef`/`EncounterDef`/`ContentDB` are immutable, validated data.
-- `scripts/ui/` — `main.gd` (router + launch + help), `arena_screen.gd`, `battle_screen.gd`, `ui_kit.gd`. UI never computes damage/order; it plays back the engine's event list (1v1, see HANDOFF.md).
+- `scripts/ui/` — `main.gd` (router + launch + help + `sfx()` sounds), `arena_screen.gd`, `battle_screen.gd`, `fighter_sprite.gd` (plays 384×256 sheets), `ui_kit.gd`. UI never computes damage/order; it plays back the engine's event list (1v1, see HANDOFF.md).
 - `data/` — JSON content (moves, humanmons, enemies, encounters). Tests use inline test enemies.
 - `models/` — owner's sprite studio HTML + 384×256 sheets (idle/attack/hurt/defeat rows). `old_2v2_prototype/` — old version, ignored by Godot.
 - `tests/run_tests.gd` — headless rules tests (exit 1 on failure). `tests/ui_smoke.tscn` — drives the real screens with simulated keys; writes `docs/screenshots/` when run windowed.
@@ -25,7 +25,8 @@ Owner does not code. Private, PC-only, no deadline. Art comes later from Gemini/
 - Add content via JSON; ContentDB rejects bad data with explicit errors instead of guessing.
 - New rule ambiguity → minimal rule + entry in `docs/IMPLEMENTATION_DECISIONS.md` + a focused test.
 - Never tune numbers to make prose examples "pass"; record discrepancies instead.
-- Record any third-party asset in `ASSET_SOURCES.md` before use (none adopted yet).
+- Record every asset in `ASSET_SOURCES.md` (owner sheets + generated sounds so far; no third-party packs).
+- Sprite sheets: `assets/battle/sheets/`, referenced by `sheet` / `sheet_transform` in character JSON (see `docs/ART_HANDOFF.md`). Sounds: `assets/sfx/`, regenerate with `python tools/make_sfx.py`. The UI smoke test mutes audio.
 - Git remote: https://github.com/adityajain13231324-code/humanmon (public). Push only when the owner asks. Never commit the pictures in `aj folder (storing stuff)/` (gitignored; ideas.txt is shared).
 - No purchases, and no uploading third-party packs to AI services.
 - Owner rule: the FIGHT menu must not reveal move effectiveness before the move is picked.

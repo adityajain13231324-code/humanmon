@@ -17,10 +17,11 @@ var description := ""
 ## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
 var charge_move := ""
 var charge_every := 0
-## Art (optional; a placeholder box is drawn while these files do not exist).
-var art_idle := ""
-var art_attack := ""
-var portrait := ""
+## Art (optional; a placeholder box is drawn when empty).
+## `sheet`: a 384x256 sprite sheet from the Arcade Sprite Studio (6 columns x 4 rows of 64x64:
+## idle, attack, hurt, defeat), facing right. `sheet_transform`: the same layout for the Transform look.
+var sheet := ""
+var sheet_transform := ""
 
 
 static func from_dict(d: Dictionary, errors: Array[String], source: String) -> CharacterDef:
@@ -46,9 +47,16 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.description = str(d.get("description", ""))
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))
-	c.art_idle = str(d.get("art_idle", ""))
-	c.art_attack = str(d.get("art_attack", ""))
-	c.portrait = str(d.get("portrait", ""))
+	c.sheet = str(d.get("sheet", ""))
+	c.sheet_transform = str(d.get("sheet_transform", ""))
+	for key in ["sheet", "sheet_transform"]:
+		var path := str(c.get(key))
+		if path == "":
+			continue
+		if not path.begins_with("res://") or not path.ends_with(".png"):
+			errors.append("%s: '%s' must be a res://...png path (got '%s')" % [where, key, path])
+		elif not ResourceLoader.exists(path):
+			errors.append("%s: '%s' file not found: %s" % [where, key, path])
 	if not KINDS.has(c.kind):
 		errors.append("%s has unknown kind '%s'" % [where, c.kind])
 	if not Stones.is_stone(c.stone):

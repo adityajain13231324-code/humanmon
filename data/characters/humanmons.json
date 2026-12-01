@@ -16,9 +16,8 @@
     "missiles"
    ],
    "description": "Hits hard, a bit fragile.",
-   "art_idle": "res://assets/battle/iron_man_idle.png",
-   "art_attack": "res://assets/battle/iron_man_attack.png",
-   "portrait": "res://assets/portraits/iron_man.png"
+   "sheet": "res://assets/battle/sheets/iron_man.png",
+   "sheet_transform": "res://assets/battle/sheets/iron_man_war_machine.png"
   },
   {
    "id": "captain_america",
@@ -35,10 +34,7 @@
     "hero_charge",
     "shield_throw"
    ],
-   "description": "Very tough, takes hits well.",
-   "art_idle": "res://assets/battle/captain_america_idle.png",
-   "art_attack": "res://assets/battle/captain_america_attack.png",
-   "portrait": "res://assets/portraits/captain_america.png"
+   "description": "Very tough, takes hits well."
   },
   {
    "id": "thor",
@@ -55,10 +51,7 @@
     "thunderstorm",
     "hammer_throw"
    ],
-   "description": "Strong and sturdy, a bit slow.",
-   "art_idle": "res://assets/battle/thor_idle.png",
-   "art_attack": "res://assets/battle/thor_attack.png",
-   "portrait": "res://assets/portraits/thor.png"
+   "description": "Strong and sturdy, a bit slow."
   },
   {
    "id": "spider_man",
@@ -76,9 +69,8 @@
     "spider_punch"
    ],
    "description": "Fast and balanced.",
-   "art_idle": "res://assets/battle/spider_man_idle.png",
-   "art_attack": "res://assets/battle/spider_man_attack.png",
-   "portrait": "res://assets/portraits/spider_man.png"
+   "sheet": "res://assets/battle/sheets/spider_man.png",
+   "sheet_transform": "res://assets/battle/sheets/spider_man_symbiote.png"
   },
   {
    "id": "edward_elric",
@@ -95,10 +87,7 @@
     "giant_fist",
     "clever_trap"
    ],
-   "description": "Tough, a bit slow.",
-   "art_idle": "res://assets/battle/edward_elric_idle.png",
-   "art_attack": "res://assets/battle/edward_elric_attack.png",
-   "portrait": "res://assets/portraits/edward_elric.png"
+   "description": "Tough, a bit slow."
   },
   {
    "id": "flash",
@@ -115,10 +104,7 @@
     "super_speed",
     "bolt_jab"
    ],
-   "description": "The fastest. Almost always hits first.",
-   "art_idle": "res://assets/battle/flash_idle.png",
-   "art_attack": "res://assets/battle/flash_attack.png",
-   "portrait": "res://assets/portraits/flash.png"
+   "description": "The fastest. Almost always hits first."
   }
  ]
 }

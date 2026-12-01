@@ -66,7 +66,7 @@ Recommended order: **Transform** first (owner idea, art exists), then **Scan**, 
 - Using an item takes your turn, like in Pokémon.
 
 ## Milestones (in order)
-- **M1: Characters in battle.**
+- **M1: Characters in battle.** ✅ **Done 2026-12-01.** The sounds are original, made by `tools/make_sfx.py`, so no download was needed.
   - Load the 384×256 sheets.
   - Play idle, attack, hurt and defeat at the right moments.
   - Spider-Man and Iron Man first; boxes stay for anyone without art.

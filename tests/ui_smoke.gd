@@ -17,6 +17,7 @@ func _ready() -> void:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".png"):
 				DirAccess.remove_absolute(dir.path_join(f))
+	AudioServer.set_bus_mute(0, true)   # keep the speakers quiet while testing
 	main = load("res://scenes/boot/main.tscn").instantiate()
 	add_child(main)
 	await run()
@@ -93,7 +94,11 @@ func run() -> void:
 	check(screen().name == "Battle", "Z on START BATTLE opens a battle")
 	await frames(3)
 	check(mode() == "message" and msg().contains("appears"), "battle opens with a message (got '%s')" % msg())
+	var me_sprite: FighterSprite = (screen().get("_sprite") as Array)[0]["tex"]
+	var foe_box: Panel = (screen().get("_sprite") as Array)[1]["box"]
 	await shot("03_battle_start")
+	check(me_sprite.visible and me_sprite.has_sheet(), "Iron Man is drawn from his sprite sheet")
+	check(foe_box.visible, "Smudge Blot (no art yet) is still a placeholder box")
 	await advance_until(["main"])
 	check(mode() == "main", "after the opening messages: the action menu")
 	check(msg().contains("What will Iron Man do?"), "menu asks what Iron Man will do")
@@ -116,6 +121,10 @@ func run() -> void:
 	await key(KEY_Z)
 	check(mode() == "message" and msg().contains("used Laser"), "using Laser shows 'Iron Man used Laser!' (got '%s')" % msg())
 	check(st().turn == before_turn + 1, "one press played exactly one turn")
+	check(me_sprite.history.has("attack"), "Iron Man plays his attack animation (%s)" % str(me_sprite.history))
+	await shot("06a_attack_hit")   # about 1/3 second in: the beam is firing
+	await frames(30)
+	check(me_sprite.anim == "idle", "after the attack Iron Man is back to idle")
 	await key(KEY_Z)
 	check(msg() == "It's super effective!", "next message: It's super effective! (got '%s')" % msg())
 	await shot("06_super_effective")
@@ -123,6 +132,9 @@ func run() -> void:
 	check(msg().contains("took 105 damage"), "next message shows the damage number (got '%s')" % msg())
 	await advance_until(["end"])
 	check(st().result == "victory", "First Fight is won with one Laser")
+	var log: Array = main.get("sfx_log")
+	for snd in ["send_out", "attack", "hit_super", "faint", "victory", "menu_select"]:
+		check(log.has(snd), "sound '%s' was played" % snd)
 	check(mode() == "end" and msg() == "YOU WON!", "win screen says YOU WON!")
 	await shot("07_victory")
 

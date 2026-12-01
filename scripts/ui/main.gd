@@ -6,7 +6,13 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
 var content: ContentDB
-var settings := {"reduced_motion": false}
+var settings := {"reduced_motion": false, "sound": true}
+## Sound effects: assets/sfx/<name>.wav, made by tools/make_sfx.py (original, no outside files).
+const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
+	"faint", "guard", "send_out", "charge", "victory", "defeat"]
+var _sfx: Dictionary = {}
+## Every sound the game asked for, in order (the UI smoke test reads this).
+var sfx_log: Array[String] = []
 ## Remembered arena choices so "Back to Arena" keeps the setup.
 var arena_choice := {
 	"party": ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash"],
@@ -20,6 +26,7 @@ var _help_rich: RichTextLabel
 
 func _ready() -> void:
 	theme = UIKit.make_theme()
+	_setup_sfx()
 	var bg := ColorRect.new()
 	bg.color = UIKit.BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -30,6 +37,36 @@ func _ready() -> void:
 		show_errors(content.errors)
 		return
 	show_launch()
+
+
+func _setup_sfx() -> void:
+	for n in SFX_NAMES:
+		var path := "res://assets/sfx/%s.wav" % n
+		if not ResourceLoader.exists(path):
+			push_warning("missing sound " + path)
+			continue
+		var p := AudioStreamPlayer.new()
+		p.stream = load(path)
+		add_child(p)
+		_sfx[n] = p
+	# Menu sounds for every screen: a blip when the arrow keys move the focus, a chirp when a button is pressed.
+	get_viewport().gui_focus_changed.connect(func(_c: Control):
+		for a in ["ui_up", "ui_down", "ui_left", "ui_right"]:
+			if Input.is_action_pressed(a):
+				sfx("menu_move")
+				return)
+	get_tree().node_added.connect(func(n: Node):
+		if n is BaseButton:
+			(n as BaseButton).pressed.connect(sfx.bind("menu_select")))
+
+
+## Plays a sound effect by name (see SFX_NAMES). Does nothing when sound is turned off.
+func sfx(sound_name: String) -> void:
+	sfx_log.append(sound_name)
+	if not bool(settings.get("sound", true)) or not _sfx.has(sound_name):
+		return
+	var p: AudioStreamPlayer = _sfx[sound_name]
+	p.play()
 
 
 func _set_screen(c: Control) -> void:
@@ -71,7 +108,7 @@ func show_launch() -> void:
 	title.size = Vector2(320, 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
-	var sub := UIKit.label("Battle prototype  -  placeholder art", 8, UIKit.INK)
+	var sub := UIKit.label("Battle prototype  -  first sprites + sounds", 8, UIKit.INK)
 	sub.position = Vector2(0, 50)
 	sub.size = Vector2(320, 12)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -89,9 +126,13 @@ func show_launch() -> void:
 	b_motion.pressed.connect(func():
 		settings["reduced_motion"] = not bool(settings["reduced_motion"])
 		b_motion.text = _motion_text())
+	var b_sound := UIKit.button(_sound_text())
+	b_sound.pressed.connect(func():
+		settings["sound"] = not bool(settings["sound"])
+		b_sound.text = _sound_text())
 	var b_quit := UIKit.button("Quit")
 	b_quit.pressed.connect(func(): get_tree().quit())
-	for b in [b_arena, b_help, b_motion, b_quit]:
+	for b in [b_arena, b_help, b_motion, b_sound, b_quit]:
 		(b as Button).custom_minimum_size = Vector2(100, 14)
 		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(b)
@@ -102,6 +143,10 @@ func show_launch() -> void:
 	root.add_child(foot)
 	_set_screen(root)
 	b_arena.grab_focus()
+
+
+func _sound_text() -> String:
+	return "Sound: %s" % ("ON" if bool(settings["sound"]) else "OFF")
 
 
 func _motion_text() -> String:
@@ -140,6 +185,8 @@ func close_help() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		sfx("menu_back")
 	if _help != null and is_instance_valid(_help) and UIKit.scroll_rich(_help_rich, event):
 		get_viewport().set_input_as_handled()
 

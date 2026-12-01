@@ -1,31 +1,30 @@
-> **OUTDATED (2026-12-01):** describes the old 2v2 prototype (kept in `old_2v2_prototype/`). Current state: `HANDOFF.md`, plan: `docs/PLAN_V2.md`.
+# Art handoff: how a character's art gets into the game (2026-12-01)
 
-# Art handoff (for Gemini / ChatGPT images)
+## The format (same as the files in `models/`)
+- **One PNG sprite sheet per look:** 384×256 pixels, a transparent background, and 6 columns × 4 rows of **64×64** frames.
+  | Row | Animation | In the game |
+  |---|---|---|
+  | 0 | idle | Loops all the time |
+  | 1 | attack | Plays once when the fighter uses a move. The hit lands at frame 3 (0.3 s) |
+  | 2 | hurt | Plays once when the fighter is hit. Frame 0 is the white hit-flash |
+  | 3 | defeat | Plays once on a knock-out and holds the last frame, then fades out |
+- The character **faces right**. The game flips enemies automatically so they face left.
+- The feet stand on the line at y ≈ 60–61 in every frame (pivot 0.5, 0.94).
+- Make the sheets with the Gemini prompt in `docs/AI_PROMPTS.md`. Export with **Export PNG sheet**.
 
-Style: original art in a FireRed-inspired style. Limited palette, 1 px dark outline, flat shading with 2–3 tones. Don't trace or copy existing game sprites.
+## Adding a sheet (Claude does this; listed here so it's clear)
+1. Copy the PNG to `assets/battle/sheets/<character_id>.png`. Transform looks are named `<character_id>_<look>.png`.
+2. In `data/characters/*.json`, add `"sheet": "res://assets/battle/sheets/<character_id>.png"` to the character. Add `"sheet_transform"` too if there's one.
+3. Run the tests. They check that each sheet is 384×256 with a transparent background. A wrong path gives a clear error on the start screen.
 
-## Sizes (current plan, provisional)
-| Asset | Size | Notes |
+## Done so far
+| Character | Sheet | Transform sheet |
 |---|---|---|
-| Tiles | 16×16 | not used yet |
-| Overworld sprites | 16×24 | not used yet |
-| **Battle sprites** | **64×64** | idle + attack pose, **side-facing**, facing RIGHT |
-| **Portraits** | **48×48** | head and shoulders, facing right or 3/4 |
+| Iron Man | `iron_man.png` (from `models/iron man model (2).png`) | `iron_man_war_machine.png` (from `models/war machine model (1).png`) |
+| Spider-Man | `spider_man.png` (from `models/spider_hero_classic_384x256.png`) | `spider_man_symbiote.png` (from `models/spider_hero_symbiote_384x256.png`) |
 
-The game runs at a provisional 320×180, scaled up 4× to 1280×720 without smoothing. **Warning:** the current battle screen has no free space for 64×64 sprites (see IMPLEMENTATION_DECISIONS.md). The final layout will set the real sprite size. Treat the first images as an **Iron Man art test only**.
+The transform sheets are stored but not used until the SPECIAL → Transform milestone (M2).
+Everyone else shows a coloured box with initials and "(no art yet)".
 
-## File rules
-- PNG with a transparent background. No baked shadow or background, no anti-aliased halo; hard pixel edges only.
-- Keep at least 2 px of transparent padding on every side.
-- **Origin:** bottom-center (feet on the bottom padding line). Keep it in the same place in idle and attack so the sprite doesn't jump when the pose changes.
-- Idle and attack must be the same canvas size.
-- Exact filenames (paths already listed in `data/characters/humanmons.json`):
-  - `assets/battle/<id>_idle.png`, `assets/battle/<id>_attack.png`, `assets/portraits/<id>.png`
-  - ids: `iron_man`, `captain_america`, `thor`, `spider_man`, `edward_elric`, `flash`
-- None of these files exist yet. The game currently draws coded placeholder panels.
-
-## Mirroring caveat
-Your Humanmons face right. If one ever has to face left (enemy side, cutscenes), the cheap option is flipping the image. Flipping reverses asymmetric details: Cap's shield arm, Edward's automail arm, logos and text, Thor's hammer hand. Review each character. Where flipping looks wrong, the character needs a separate left-facing image.
-
-## Not yet
-There's no cleanup or conversion tool yet. That step comes after the Iron Man art test. When it does, keep the original images and check the output. Resizing and palette reduction can't fix poor anatomy or costume errors.
+## Still needed
+See `docs/CHARACTER_LIST.md` ("Art order") and the asset list in `docs/RESEARCH_FIRERED_AND_REPOS.md`.
