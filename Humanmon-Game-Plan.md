@@ -1,6 +1,9 @@
 # HUMANMON: Game Plan
 *A six-Stone, character-collecting pixel RPG in the style of Pokémon FireRed. Planning document v2, 1 December 2026: name, story, gauntlet and starters updated.*
 
+> **Note (2026-12-01):** battles are now 1 vs 1 with uses per move, and levels/move unlocks replace the shared Gauntlet Rank. Where they differ, `docs/PLAN_V2.md` wins.
+
+
 ---
 
 ## 0. Project setup, and a note on rights

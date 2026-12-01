@@ -1,3 +1,5 @@
+> **OUTDATED (2026-12-01):** describes the old 2v2 prototype (kept in `old_2v2_prototype/`). Current state: `HANDOFF.md`, plan: `docs/PLAN_V2.md`.
+
 # Art handoff (for Gemini / ChatGPT images)
 
 Style: original art in a FireRed-inspired style. Limited palette, 1 px dark outline, flat shading with 2–3 tones. Don't trace or copy existing game sprites.

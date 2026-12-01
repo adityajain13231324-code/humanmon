@@ -1,3 +1,5 @@
+> **OUTDATED (2026-12-01):** describes the old 2v2 prototype (kept in `old_2v2_prototype/`). Current state: `HANDOFF.md`, plan: `docs/PLAN_V2.md`.
+
 # Implementation decisions (combat foundation)
 
 Plan rules are used where specified. These are the gaps filled in this milestone. The rules are exercised by `tests/run_tests.gd` (26 test groups). All of them are reversible.

@@ -189,7 +189,7 @@ Soul > Time > Mind > Space > Power > Reality > back to Soul.
 Each Stone is SUPER EFFECTIVE (x2) on the next two, and NOT VERY EFFECTIVE (x1/2) on the two before it.
 PLAIN moves (Punch, Kick...) do normal damage to everyone.
 A move with the same Stone as its user does x1.5 (shown as "+bonus").
-The FIGHT menu tells you if a move is super effective before you pick it.
+The FIGHT menu does NOT tell you if a move will work well. Learn it by trying (or press Tab for the Stone chart).
 
 [b]Boss[/b]
 When a boss "gathers power", its next attack is huge. Use GUARD on that turn!

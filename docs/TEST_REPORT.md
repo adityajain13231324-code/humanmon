@@ -1,3 +1,5 @@
+> **OUTDATED (2026-12-01):** describes the old 2v2 prototype (kept in `old_2v2_prototype/`). Current state: `HANDOFF.md`, plan: `docs/PLAN_V2.md`.
+
 # Test report — combat foundation (2026-12-01)
 
 Godot 4.7.2.stable.official.ed1daf0bf on Windows 11. All results below are from actual runs on this machine.

@@ -466,23 +466,15 @@ func _show_fight() -> void:
 	first.grab_focus()
 
 
+## Owner rule (ideas.txt): the effect of a move on the enemy is NOT shown before you pick it.
+## Like FireRed, you only see the Stone and uses here; "It's super effective!" appears after the hit.
 func _show_move_info(m: MoveDef, pp: int) -> void:
 	var me := state.fighter(0)
-	var foe := state.fighter(1)
-	var eff := Stones.effect(m.stone, foe.def.stone)
 	var t := "%s  " % UIKit.stone_bb(m.stone)
 	t += "Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n"
 	t += "Power %d" % m.power
 	if m.stone == me.def.stone:
 		t += "  [color=#2e9d4a]+bonus[/color]"
-	t += "\n"
-	match eff:
-		Stones.SUPER:
-			t += "[color=#2e9d4a][b]SUPER EFFECTIVE[/b][/color] on %s!" % foe.def.name
-		Stones.WEAK:
-			t += "[color=#c8423a]Not very effective[/color] on %s" % foe.def.name
-		_:
-			t += "Normal damage on %s" % foe.def.name
 	_side_info.text = t
 
 
