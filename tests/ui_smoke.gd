@@ -169,7 +169,8 @@ func run() -> void:
 	eq_check(Progression.level_of(main.get("progress"), "iron_man"), 2, "Iron Man is level 2 in the save")
 	check(FileAccess.file_exists(SMOKE_SAVE) and FileAccess.get_file_as_string(SMOKE_SAVE).contains("\"level\": 2"), "the save file was written")
 	var log: Array = main.get("sfx_log")
-	for snd in ["send_out", "attack", "hit_super", "faint", "victory", "menu_select", "menu_move"]:
+	check(not log.has("attack") and not log.has("crit_flash"), "Laser uses one launch and one super-effective impact")
+	for snd in ["send_out", "laser", "hit_super", "faint", "victory", "menu_select", "menu_move"]:
 		check(log.has(snd), "sound '%s' was played" % snd)
 	check(mode() == "end" and msg() == "YOU WON!", "win screen says YOU WON!")
 	await shot("07_victory")

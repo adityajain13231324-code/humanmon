@@ -84,9 +84,9 @@ const PLATE := Rect2(8, 286, 624, 68)
 const RIGHT := Rect2(378, 291, 248, 58)    # the gem plate / info area inside the bottom plate
 const MSG_RECT := Rect2(24, 293, 340, 56)
 # Neon theme
-const RING_C := Vector2(320, 300)          # centre of the command ring
+const RING_C := Vector2(320, 288)          # centre of the command ring
 const RING_R := Vector2(98, 44)
-const PROMPT_RECT := Rect2(222, 12, 196, 24)
+const PROMPT_RECT := Rect2(229, 17, 182, 42)
 const NEON_BG := Color(0.035, 0.04, 0.10, 0.84)
 const NEON_TEXT := Color("e6ecff")
 const NEON_DIM := Color("8a94b8")
@@ -163,6 +163,7 @@ func _build() -> void:
 	_msg = _label("", 16, GauntletUI.TEXT)
 	_msg.position = MSG_RECT.position
 	_msg.size = MSG_RECT.size
+	_msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_msg.add_theme_constant_override("line_spacing", 3)
 	_hud.add_child(_msg)
@@ -348,16 +349,15 @@ func _play(events: Array) -> void:
 				_disp_uid[side] = str(e["uid"])
 				_draw_side(side)
 				_pop_in(side)
-				_sfx("send_out")
 				var who := state.get_by_uid(str(e["uid"]))
 				if side == 1 and who != null and who.def.kind != "humanmon":
 					_sfx("blot_appear")
+				else:
+					_sfx("send_out")
 			"move":
 				var side := int(e["side"])
-				_sfx("attack")
 				var mid := str(e.get("move", ""))
-				if MOVE_SFX.has(mid):
-					_sfx(MOVE_SFX[mid])
+				_sfx(str(MOVE_SFX.get(mid, "attack")))
 				_lunge(side)
 				_anim(side, "attack")
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
@@ -548,7 +548,6 @@ func _catch_done(e: Dictionary) -> void:
 	var col := Stones.color(str(e["stone"]))
 	_finish_gem_tw()
 	_sfx("item_get")
-	_sfx("level_up")
 	if _gem == null or not is_instance_valid(_gem):
 		return
 	_burst(_gem.position, GauntletUI.GOLD_HI, 18, 140.0)
@@ -572,7 +571,6 @@ func _catch_done(e: Dictionary) -> void:
 func _catch_break(e: Dictionary) -> void:
 	var col := Stones.color(str(e["stone"]))
 	_finish_gem_tw()
-	_sfx("hit_super")
 	_sfx("blot_appear")
 	if _gem != null and is_instance_valid(_gem):
 		_burst(_gem.position, col, 22, 160.0)
@@ -627,15 +625,11 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 	match str(e.get("effect", "")):
 		Stones.SUPER:
 			_sfx("hit_super")
-			_sfx("crit_flash")
 			big = true
 		Stones.WEAK:
 			_sfx("hit_weak")
 		_:
 			_sfx("hit")
-	var mv: MoveDef = content.get_move(str(e["_move"])) if e.has("_move") else null
-	if mv != null and Stones.is_stone(mv.stone):
-		_sfx("hit_" + mv.stone)
 	_anim(side, "hurt")
 	_hit(side, from, int(e["hp_after"]))
 	if not _reduced():
@@ -773,7 +767,6 @@ func _do_advance() -> void:
 		_typing = false
 		return
 	_waiting = false
-	_sfx("text_next")
 	advance.emit()
 
 
@@ -877,7 +870,6 @@ func _after_events() -> void:
 		for m in msgs:
 			var txt := str(m)
 			if txt.contains("grew to level"):
-				_sfx("xp_full")
 				_sfx("level_up")
 				var me := state.get_by_uid(str(_disp_uid[0]))
 				if me != null and txt.begins_with(me.def.name):
@@ -902,6 +894,10 @@ func _clear_menu() -> void:
 		ch.queue_free()
 	_side_info.visible = false
 	_team_prompt = ""
+	_cursor = Rect2()
+	_side_info.size = RIGHT.size - Vector2(20, 5)
+	for card in _info:
+		(card["node"] as Control).show()
 
 
 ## An invisible button: it handles focus, the keyboard and the mouse; the HUD draws it from its metadata.
@@ -983,6 +979,7 @@ func _show_stones() -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 3)
+	_side_info.size.x = RIGHT.size.x - 96
 	var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_items(), true, "wide")
 	_menu_area.add_child(back)
 	var f := _focus_first(buttons)
@@ -996,7 +993,7 @@ func _show_stones() -> void:
 ## What the Stone is best at, plus a rough idea of the odds right now (no exact numbers).
 func _show_stone_info(st: String) -> void:
 	var col := Stones.color(st).lightened(0.3).to_html(false)
-	var t := "Best on [color=#%s][b]%s[/b][/color] Humanmons.\n" % [col, Stones.display_name(st)]
+	var t := "Best on [color=#%s]%s[/color] Humanmons.\n" % [col, Stones.display_name(st)]
 	var problem := BattleEngine.catch_problem(state, st)
 	if problem != "":
 		t = "[color=#ff8a7a]%s[/color]" % problem
@@ -1016,12 +1013,12 @@ func _show_stone_info(st: String) -> void:
 		elif c >= 0.12:
 			word = "Low"
 			wc = "f09a50"
-		t += "Catch odds: [color=#%s][b]%s[/b][/color]" % [wc, word]
+		t += "Catch odds: [color=#%s]%s[/color]" % [wc, word]
 	_side_info.text = t
 
 
 func _back_slot() -> Rect2:
-	return Rect2(RIGHT.position.x + 120, RIGHT.end.y - 22, RIGHT.size.x - 124, 21)
+	return Rect2(RIGHT.end.x - 80, RIGHT.end.y - 26, 76, 24)
 
 
 func _show_main() -> void:
@@ -1123,7 +1120,8 @@ func _show_guard() -> void:
 	var first := _focus_first(buttons)
 	_show_special_info(opts[buttons.find(first)] if first != null else opts[0])
 	if first == null:
-		_msg.text = "Can't guard right now."
+		_side_info.text = "Guard is resting."
+		_side_info.size.x = RIGHT.size.x - 96
 		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_main(), true, "wide")
 		_menu_area.add_child(back)
 		back.grab_focus()
@@ -1246,6 +1244,8 @@ func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callab
 	_clear_menu()
 	_msg.text = prompt
 	_team_prompt = "YOUR GAUNTLET"
+	for card in _info:
+		(card["node"] as Control).hide()
 	var buttons: Array = []
 	for i in opts.size():
 		var o: Dictionary = opts[i]
@@ -1269,7 +1269,7 @@ func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callab
 
 func _show_team(forced: bool) -> void:
 	mode = "replace" if forced else "team"
-	var prompt := "Who will you send out next?" if forced else "Switch to who? Switching uses your turn."
+	var prompt := "Who will you send out next?" if forced else "Who will switch in?"
 	var make_cb := func(o: Dictionary) -> Callable:
 		if forced:
 			return _do_replace.bind(int(o["index"]))
@@ -1469,13 +1469,13 @@ func _process(delta: float) -> void:
 		if neon_main:
 			_msg.add_theme_font_size_override("font_size", 12)
 			_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			_msg.size = Vector2(PROMPT_RECT.size.x, 20)
+			_msg.size = Vector2(PROMPT_RECT.size.x - 8, PROMPT_RECT.size.y - 8)
 		elif _msg.get_theme_font_size("font_size") == 12:
 			_msg.add_theme_font_size_override("font_size", 16)
 			_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			_msg.size = MSG_RECT.size
 	if neon_main:
-		_msg.position = PROMPT_RECT.position + Vector2(0, 3 - (1.0 - _intro) * 60.0)
+		_msg.position = PROMPT_RECT.position + Vector2(4, 4 - (1.0 - _intro) * 60.0)
 	else:
 		_msg.position = MSG_RECT.position + Vector2(0, (1.0 - _intro) * 120.0)
 	queue_redraw()
@@ -1681,7 +1681,7 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 			else:
 				GauntletUI.gem(ci, r.position + Vector2(18, r.size.y * 0.5), 6.0, col, 0.8 if focused else 0.0, _t, dim)
 				x += 14
-			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 5), label, 13, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - 46, dim)
+			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 5), label, 13, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - (43 if str(b.get_meta("sub", "")) != "" else 6), dim)
 			var sub := str(b.get_meta("sub", ""))
 			if sub != "":
 				GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 5), sub, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
@@ -1763,14 +1763,11 @@ func _draw_ring(ci: CanvasItem) -> void:
 		ci.draw_line(c + Vector2(cos(a0) * RING_R.x, sin(a0) * RING_R.y), c + Vector2(cos(a1) * RING_R.x, sin(a1) * RING_R.y), Color(NEON_PINK, 0.45), 1.5)
 	var fo := get_viewport().gui_get_focus_owner()
 	var col := NEON_CYAN
-	var nm := ""
 	if fo is Button and fo.get_parent() == _menu_area:
 		col = fo.get_meta("color", NEON_CYAN)
-		nm = (fo as Button).text
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 	_neon_box(ci, Rect2(c - Vector2(20, 20), Vector2(40, 40)), col, 20, 0.35 + 0.25 * pulse, Color(0.03, 0.04, 0.10, 0.92), 2)
-	GauntletUI.gem(ci, c + Vector2(0, -3), 7.0, col, pulse, _t)
-	GauntletUI.text(ci, c + Vector2(-20, 13), nm, 7, col.lightened(0.3), HORIZONTAL_ALIGNMENT_CENTER, 40)
+	GauntletUI.gem(ci, c, 9.0, col, pulse, _t)
 	# the prompt pill at the top
 	var pr := Rect2(PROMPT_RECT.position + Vector2(0, -(1.0 - _intro) * 60.0), PROMPT_RECT.size)
 	_neon_box(ci, pr, Color(NEON_CYAN, 0.6), 12, 0.25)
@@ -1806,7 +1803,7 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 			else:
 				GauntletUI.gem(ci, r.position + Vector2(16, r.size.y * 0.5), 5.0, col, 0.8 if focused else 0.0, _t, dim)
 				x += 14
-			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 4), label, 12, txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - 44, dim)
+			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 4), label, 12, txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - (41 if str(b.get_meta("sub", "")) != "" else 6), dim)
 			var sub := str(b.get_meta("sub", ""))
 			if sub != "":
 				GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 4), sub, 10, NEON_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)

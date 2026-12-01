@@ -58,7 +58,7 @@ const SFX_PACK := {
 ## Quieter sounds that play very often.
 const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.0, "step_path_1": -10.0,
 	"step_path_2": -10.0, "step_wood_1": -10.0, "step_wood_2": -10.0, "step_sand_1": -10.0, "step_sand_2": -10.0,
-	"xp_tick": -8.0, "slider_tick": -6.0}
+	"menu_move": -12.0, "menu_select": -7.0, "menu_back": -8.0, "xp_tick": -8.0, "slider_tick": -6.0}
 const MUSIC_DB := -7.0
 ## Background sound loops from assets/ambience/ (rain, birds, crickets, sea...). Each "slot" plays one loop.
 var _amb: Dictionary = {}       # slot -> AudioStreamPlayer
@@ -430,12 +430,12 @@ func show_launch() -> void:
 	if (progress.get("story", {}) as Dictionary).is_empty():
 		var b_story := Button.new()
 		b_story.text = "Story Mode"
-		b_story.pressed.connect(func(): sfx("title_start"); show_story_intro())
+		b_story.pressed.connect(show_story_intro)
 		story_buttons.append(b_story)
 	else:
 		var b_cont := Button.new()
 		b_cont.text = "Continue Story"
-		b_cont.pressed.connect(func(): sfx("title_start"); show_overworld())
+		b_cont.pressed.connect(show_overworld)
 		var b_new := Button.new()
 		b_new.text = "New Story"
 		b_new.pressed.connect(func(): _confirm("Start a new story? Your current story (team and levels) will be erased.", show_story_intro, b_new))
@@ -655,12 +655,12 @@ func show_help() -> void:
 		_help.queue_free()
 	var d := GoldDialog.new()
 	d.name = "Help"
-	d.title = "CONTROLS & HOW A ROUND WORKS"
+	d.title = "CONTROLS"
 	d.box = Rect2(36, 22, 568, 318)
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
 	r.position = Vector2(58, 46)
-	r.size = Vector2(524, 240)
+	r.size = Vector2(524, 231)
 	r.scroll_active = true
 	r.mouse_filter = Control.MOUSE_FILTER_STOP
 	r.add_theme_font_override("normal_font", GauntletUI.font())
@@ -672,7 +672,7 @@ func show_help() -> void:
 	r.text = HELP_TEXT.replace("[b]", "[b][color=#f8e09a]").replace("[/b]", "[/color][/b]")
 	_help_rich = r
 	d.add_child(r)
-	var close := GoldDialog.gold_button("Close (Esc)", Rect2(250, 298, 140, 28))
+	var close := GoldDialog.gold_button("Close (Esc)", Rect2(250, 299, 140, 28))
 	close.pressed.connect(close_help)
 	d.add_child(close)
 	_help = d
@@ -695,8 +695,6 @@ func _input(event: InputEvent) -> void:
 		save_now()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel") and not event.is_echo() and not (_options_box != null and is_instance_valid(_options_box)):
-		sfx("menu_back")
 	if _help != null and is_instance_valid(_help) and UIKit.scroll_rich(_help_rich, event):
 		get_viewport().set_input_as_handled()
 
@@ -747,40 +745,22 @@ func battle_options(party: Array) -> Dictionary:
 	return o
 
 
-const HELP_TEXT := """[b]Keys[/b]
-Arrows / WASD: move.   Z / Enter: choose, and go to the next message.   X / Esc: back.
-Tab: Stone chart.   L: all messages from this battle.   The mouse works too.
+const HELP_TEXT := """[b]Exploring Hopewell[/b]
+Arrows or WASD     Walk
+Shift + direction     Run
+Enter or Z                 Talk, inspect or advance dialogue
+Esc                            Open the town menu
 
-[b]How a battle works (like Pokemon)[/b]
-It's 1 vs 1. Each turn you pick one thing:
-- FIGHT: use one of your moves (up to 4, more unlock as you level up). Each move has a number of uses (like 15/15). Strong moves have only a few.
-- GUARD: BLOCK takes half damage (not two turns in a row). DODGE (level 8) takes no damage if you're faster than the enemy, then rests 3 turns. COUNTER (level 15) takes the hit, then hits back with half of it.
-- SPECIAL: TRANSFORM into a new form (Iron Man: War Machine Armor, Spider-Man: Symbiote Suit...). It costs 20% of max HP, then attacks do x1.5 damage for the rest of the battle. Once per battle.
-- TEAM: switch to another Humanmon. Switching uses your turn, and the enemy still attacks.
-- ITEMS: Potions give back HP, an Ether refills a move's uses, a Revive Shard brings back a knocked-out Humanmon. Using an item takes your turn.
-- YIELD: give up and go back to the arena.
+[b]In a menu[/b]
+Arrows or WASD     Move the selection
+Enter or Z                 Choose the highlighted option
+Esc or X                    Go back
 
-[b]Levels[/b]
-Win a battle and EVERY Humanmon in your team gets XP. Levelling up makes them stronger (more HP, ATK and SPD).
-Moves unlock as they level up: 2 moves at the start, a 3rd at level 5, a 4th at level 12. Your progress is saved automatically.
-In the Test Arena, enemies are the same level as your team (the average).
+[b]During a fight[/b]
+Tab     Read the Stone matchup chart
+L          Read the battle log
 
-Then the turn plays out, one message at a time:
-- Switching, items, Transform and Guard happen first.
-- Then the faster fighter (higher SPD) attacks first. If it's a tie, you go first.
-- A knocked-out fighter doesn't get to attack.
-- When an enemy is knocked out, the next one comes out. When yours is, you pick who goes next.
-- Knock out every enemy to win.
+Pick one command each turn. Fight spends a move use. Guard reduces incoming damage. Team switches your active Humanmon. Items use a supply from your bag. Special shows unlocked powers. Yield is available in eligible encounters.
 
-[b]Stones (like Pokemon types)[/b]
-Soul > Time > Mind > Space > Power > Reality > back to Soul.
-Each Stone is SUPER EFFECTIVE (x2) on the next two, and NOT VERY EFFECTIVE (x1/2) on the two before it.
-PLAIN moves (Punch, Kick...) do normal damage to everyone.
-A move with the same Stone as its user does x1.5 (shown as "+bonus").
-The FIGHT menu does NOT tell you if a move will work well. Learn it by trying (or press Tab for the Stone chart).
-
-[b]Boss[/b]
-When a boss "gathers power", its next attack is huge. Use GUARD on that turn!
-
-There's no luck: the same choices always give the same result.
+F11     Toggle full screen
 """

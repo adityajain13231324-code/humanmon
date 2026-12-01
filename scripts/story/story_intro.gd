@@ -191,40 +191,43 @@ func intro(key: String) -> Array:
 # ================================================================== name entry
 
 func _show_name_entry() -> void:
+	var town := TextureRect.new()
+	town.texture = TOWN_TEX
+	town.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	town.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	town.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(town)
 	var tw := Twinkle.new()
-	tw.setup(Rect2(0, 0, 640, 360), 70, 11)
+	tw.setup(Rect2(0, 0, 640, 88), 30, 11)
 	tw.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(tw)
 	_name_panel = Panel.new()
-	_name_panel.add_theme_stylebox_override("panel", DialogueBox.box_style())
-	_name_panel.position = Vector2(150, 110)
-	_name_panel.size = Vector2(340, 130)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color("172336f5")
+	plate.border_color = GauntletUI.GOLD_LO
+	plate.set_border_width_all(2)
+	plate.set_corner_radius_all(5)
+	_name_panel.add_theme_stylebox_override("panel", plate)
+	_name_panel.position = Vector2(24, 118)
+	_name_panel.size = Vector2(312, 218)
 	_stage.add_child(_name_panel)
-	var q := Label.new()
-	q.text = str(text.section("intro").get("name_prompt", "What's your name?"))
-	q.add_theme_font_size_override("font_size", 18)
-	q.add_theme_color_override("font_color", DialogueBox.TEXT_COLOR)
-	q.position = Vector2(0, 14)
-	q.size = Vector2(340, 24)
-	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_panel.add_child(q)
+	_name_panel.add_child(GoldDialog.label("HOPEWELL TOWN", Rect2(16, 12, 280, 18), 12, GauntletUI.GOLD_HI))
+	_name_panel.add_child(GoldDialog.label("Tonight, a wish will wake the town.", Rect2(12, 34, 288, 36), 17))
+	_name_panel.add_child(GoldDialog.label("What’s your name?", Rect2(16, 76, 280, 20), 14))
 	_name_edit = LineEdit.new()
 	_name_edit.max_length = Story.MAX_NAME
 	_name_edit.text = Story.DEFAULT_NAME
 	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_edit.add_theme_font_size_override("font_size", 22)
-	_name_edit.position = Vector2(90, 48)
-	_name_edit.size = Vector2(160, 36)
+	_name_edit.add_theme_font_size_override("font_size", 20)
+	_name_edit.position = Vector2(34, 102)
+	_name_edit.size = Vector2(244, 34)
 	_name_edit.select_all_on_focus = true
 	_name_panel.add_child(_name_edit)
-	var hint := Label.new()
-	hint.text = "Type a name (up to %d letters), then press Enter.   Esc: back" % Story.MAX_NAME
-	hint.add_theme_font_size_override("font_size", 12)
-	hint.add_theme_color_override("font_color", Color("6a6a7a"))
-	hint.position = Vector2(0, 98)
-	hint.size = Vector2(340, 16)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_panel.add_child(hint)
+	var begin := GoldDialog.gold_button("Begin story", Rect2(76, 150, 160, 32))
+	begin.pressed.connect(func(): _on_name(_name_edit.text))
+	_name_panel.add_child(begin)
+	_name_panel.add_child(GoldDialog.label("Enter to begin    ·    Esc to return", Rect2(12, 186, 288, 22), 12))
 	_name_edit.text_submitted.connect(_on_name)
 	_name_edit.grab_focus()
 	_name_edit.select_all()
@@ -237,9 +240,10 @@ func _on_name(raw: String) -> void:
 	dialog.player_name = player_name
 	_name_edit.release_focus()
 	_name_edit.editable = false
-	main.call("sfx", "menu_select")
+	_name_panel.hide()
 	var pick: int = await dialog.choose(["YES", "NO"], 1, "So your name is %s?" % player_name)
 	if pick != 0:
+		_name_panel.show()
 		_name_edit.editable = true
 		_name_edit.text = player_name
 		_name_edit.grab_focus()

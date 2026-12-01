@@ -62,8 +62,6 @@ func _process(delta: float) -> void:
 	_star_t -= delta
 	if _star_t <= 0.0:
 		_star_t = randf_range(4.0, 7.5)
-		if main != null:
-			main.call("sfx", "title_star")
 		var y := randf_range(20, 120)
 		_star = {"from": Vector2(randf_range(380, 640), y), "to": Vector2(randf_range(60, 260), y + randf_range(60, 120)), "k": 0.0}
 	if not _star.is_empty():
@@ -109,6 +107,6 @@ func _draw() -> void:
 		var btn: Button = b
 		var sel: bool = btn == fo
 		GauntletUI.text(self, btn.position + Vector2(0, 17), btn.text, 15, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, btn.size.x)
-	GauntletUI.text(self, Vector2(0, 352), "Arrows / WASD move   -   Enter / Z select   -   Esc / X back   -   F11 full screen", 11, Color("fff0c8"), HORIZONTAL_ALIGNMENT_CENTER, 640)
+	GauntletUI.text(self, Vector2(0, 352), "↑ ↓   Choose       Enter   Select", 11, Color("fff0c8"), HORIZONTAL_ALIGNMENT_CENTER, 640)
 	if warning != "":
 		GauntletUI.text(self, Vector2(10, plate.end.y + 14), warning, 11, GauntletUI.BAD, HORIZONTAL_ALIGNMENT_CENTER, 620)

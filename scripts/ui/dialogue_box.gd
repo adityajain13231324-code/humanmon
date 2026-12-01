@@ -37,11 +37,9 @@ var _choosing := false
 var _blink := 0.0
 var _wait_frame := 0
 var _aborted := false
-var _blip_at := 0
 var _face: TextureRect
 var _face_frame: Panel
 var _faces := {}              # speaker name -> portrait id (built on first use)
-var _voiced := false          # this line played a voice clip, so no typing blips
 ## The player's name before the story is saved (the opening cutscene sets this).
 var player_name := ""
 
@@ -149,6 +147,7 @@ func say(lines: Array, speaker := "") -> void:
 	active = true
 	visible = true
 	_panel.visible = true
+	var last_speaker := ""
 	for raw in lines:
 		var line := str(raw)
 		var who := speaker
@@ -166,8 +165,9 @@ func say(lines: Array, speaker := "") -> void:
 		_label.text = line
 		_label.visible_characters = 0
 		_shown = 0.0
-		_blip_at = 0
-		_voiced = _face_frame.visible and _voice(_face_id(who))
+		if who != last_speaker and _face_frame.visible:
+			_voice(_face_id(who))
+		last_speaker = who
 		_typing = true
 		_arrow.visible = false
 		_wait_frame = Engine.get_process_frames()
@@ -250,9 +250,6 @@ func _process(delta: float) -> void:
 		var speed := _speed() * (3.0 if held and Engine.get_process_frames() - _wait_frame > 8 else 1.0)
 		_shown += delta * speed
 		_label.visible_characters = int(_shown)
-		if int(_shown) >= _blip_at + 3 and speed < 1000.0 and not _voiced:
-			_blip_at = int(_shown)
-			_sfx("text_blip")
 		if _label.visible_characters >= _label.get_total_character_count():
 			_label.visible_characters = -1
 			_typing = false
@@ -315,7 +312,6 @@ func _advance() -> void:
 		_label.visible_characters = -1
 		_typing = false
 	else:
-		_sfx("text_next")
 		_next.emit()
 
 
