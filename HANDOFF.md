@@ -116,6 +116,26 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Title screen:** a night sky over Hopewell with the six Stone lights falling and a gold HUMANMON logo (`tools/make_title.py`). Sound, Music and Reduced motion moved into an **Options** box (Esc closes it).
 - **Blot battle art:** the four ink enemies (Smudge, Scrawl, Bulk, Ink Warden) now have animated battle sheets from `tools/make_battle_sprites.py`: idle squish, a lunge with an ink splash, a hurt flash, and a melt when beaten.
 
+## Living town, menus and the owner's models and music (M5.5, 2026-12-01)
+- **The owner's ChatGPT/Gemini models are in the battles.** `tools/import_model_sheets.py` exports every sheet from the sprite-studio pages in `models/` (headless Chrome, `tools/export_model_sheets.mjs`). The detailed models are 768×512 sheets (128×128 frames); `fighter_sprite.gd` plays both sizes. New heroes: **Batman, Black Widow and Deadpool** (9 in all; `ContentDB.ROSTER`), each with a transformation sheet.
+- **Town art fixes (`tools/make_town.py`):** trees no longer clip into roofs, streets, lamps or signs. Houses have porch lights, drainpipes, curtains and roof shading. New props include hydrants, flower pots, bikes, stumps, crosswalks, manholes and stepping stones. The script also draws a **night light map** (`hopewell_lights.png`: lit windows, porch lights, lamp pools) and lists the chimney tops.
+- **Clock, day/night and weather (`scripts/game/world_time.gd`, `scripts/overworld/atmosphere.gd`):**
+  - A day lasts 24 real minutes (or follows the PC clock, or stays daytime: OPTIONS → Clock), with a warm dusk and a dark-blue night.
+  - At night the lamps and windows glow and fireflies come out over the meadow. Chimneys smoke, and cloud shadows drift by in the day.
+  - Weather changes every 6 game hours (clear, cloudy, rain, storm with lightning and thunder). The first day is always clear.
+  - Saved as `story["clock"]` and `story["day"]`.
+- **Sound that follows the world:** birds by day, crickets at night, wind when cloudy, rain on the roof, and waves louder near the beach (`assets/ambience/`). The music switches between town, night and rain, with one `indoors` song for every building. Footsteps match the ground.
+- **Menus:**
+  - New Esc menu (`pause_menu.gd`): a player card (name, day, time, weather), plus TEAM cards with the animated hero, HP/XP bars and moves, BAG with descriptions, SAVE, OPTIONS and TITLE.
+  - New OPTIONS screen (`settings_screen.gd`): music, sound and world-sound volumes, text speed, clock mode, weather, on-screen clock, reduced motion, fullscreen (F11).
+  - A small corner HUD (`overworld_hud.gd`) shows the time, weather and partner HP.
+  - Everything works with the mouse too.
+- **Dialogue:** a left or right click (or Space) always finishes or skips a line, even over the town or cutscene. Choices can be clicked. Letters make a soft blip.
+- **Owner music (Google Flow, `.mp3` in `assets/music/`):** title, menu, town, indoors, battle, cutscene night and morning. An `.mp3` always wins over the built-in `.wav` of the same name. Prompts are in `docs/MUSIC_PROMPTS_GOOGLE_FLOW.md`.
+- **Owner sound pack:** `gba_rpg_sfx_pack_38.zip` was extracted to `assets/sfx/gba/`, and `main.gd` → `SFX_PACK` maps game sounds onto it. The owner made it.
+- **Astra (sound helper):** prompts are `docs/ASTRA_PROMPT.md` and `docs/ASTRA_PROMPT_2.md`. Its results are listed in `docs/ASTRA_REPORT.md` (ambience, jingles, extra sfx, boss/route/rain music).
+- **Checks:** `tests/atmosphere_preview.tscn` saves town screenshots at 8 times and weathers to `tools/preview/atmo_*.png`. The UI smoke test only passes the "back to idle" check when run windowed (headless runs frames too fast).
+
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
 - **Characters:** `docs/CHARACTER_LIST.md`. **Prompts for Gemini/ChatGPT:** `docs/AI_PROMPTS.md`.
@@ -124,8 +144,11 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **GitHub:** https://github.com/adityajain13231324-code/humanmon (public). The pictures in `aj folder (storing stuff)/` stay local through `.gitignore`; `ideas.txt` is shared.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
-## Next steps (M6)
-- Route 1 north of the meadow, then Spider-Man's trust battle.
+## Next steps (owner: "first town fully ready" before Route 1)
+1. A house detail pass on the outside and inside (every building in `make_town.py` and `make_interiors.py`): look at each one closely and fix any visual mistakes.
+2. A professional UI pass: rebuild the battle screen, arena and title menu at the full 640×360 in the same style as the new menus.
+3. Cutscene upgrade: parallax layers, camera moves, particles and depth in `story_intro.gd` and `make_cutscene.py`.
+4. Then Route 1 north of the meadow, then Spider-Man's trust battle.
 - A real shop in the Mart (buy potions), your upstairs bedroom, and the Center PC.
 - Insides for the other buildings if the owner wants them (cafe, comics shop, library, school).
 - The owner may swap the generated town, people and cutscene art for Gemini/ChatGPT art later: same sizes, same file names.

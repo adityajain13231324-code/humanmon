@@ -250,7 +250,8 @@ func _on_name(raw: String) -> void:
 	_clear_stage()
 	_in_cutscene = true
 	_skip_hint.visible = true
-	main.call("music", "")      # the night scenes are quiet
+	# the night scenes: the owner's cutscene_night music if it exists, otherwise quiet
+	main.call("music", "cutscene_night" if bool(main.call("has_music", "cutscene_night")) else "", 1.0)
 	await _run()
 	_finish()
 
@@ -373,7 +374,7 @@ func _run() -> void:
 	var card := str(text.section("intro").get("morning_card", "The next morning..."))
 	if await _card(card):
 		return
-	main.call("music", "town")
+	main.call("music", "cutscene_morning" if bool(main.call("has_music", "cutscene_morning")) else "town", 0.8)
 	room = _bedroom(false)
 	boy = room["boy"]
 	if await _fade_to(0.0, 0.8):

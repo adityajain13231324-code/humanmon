@@ -1,0 +1,411 @@
+class_name Atmosphere
+extends Node
+## Everything that makes the overworld feel alive and changes with the clock (see WorldTime):
+## the colour of the light, street lamps and windows glowing at night, chimney smoke, drifting cloud
+## shadows, fireflies, rain and storms with lightning, plus the matching background sounds and music.
+## The overworld screen makes one of these and calls setup(); nothing here touches the rules of the game.
+
+const CLOUD_COUNT := 8
+const RAIN_DROPS := 260
+const WATER_HEAR := 9          # cells: how far away you can hear the sea
+
+var main: Node
+var map: TownMap
+var story: Dictionary
+var outdoors := true
+
+var minute := 480.0
+var night := 0.0               # 0 day ... 1 night (smoothed)
+var weather := "clear"
+var rain := 0.0                # 0 dry ... 0.6 rain ... 1 storm (smoothed)
+var _tint := Color.WHITE
+
+var _shade: ShadeLayer
+var _lights: Sprite2D
+var _smoke: SmokeLayer
+var _flies: FireflyLayer
+var _screen: RainLayer
+var _bolt: ColorRect
+var _bolt_timer := 8.0
+var _sound_timer := 0.0
+var _last_hour := -1
+var _lights_were_on := false
+var _water: Array[Vector2i] = []
+var _rng := RandomNumberGenerator.new()
+
+
+## world: the Node2D that scrolls with the camera; above: the roof/treetop sprite (effects go on top of it).
+## screen_parent: the screen Control (rain and lightning are added there, under `before` = the dialogue box).
+func setup(p_main: Node, p_map: TownMap, p_story: Dictionary, world: Node2D, screen_parent: Control, before: Control) -> void:
+	main = p_main
+	map = p_map
+	story = p_story
+	outdoors = not map.indoor
+	_rng.seed = 99
+	var size := Vector2(map.width * map.tile, map.height * map.tile)
+	_smoke = SmokeLayer.new()
+	_smoke.chimneys = map.smoke
+	world.add_child(_smoke)
+	_shade = ShadeLayer.new()
+	_shade.map_size = size
+	_shade.outdoors = outdoors
+	world.add_child(_shade)
+	if map.lights_path != "" and ResourceLoader.exists(map.lights_path):
+		_lights = Sprite2D.new()
+		_lights.texture = load(map.lights_path)
+		_lights.centered = false
+		var add := CanvasItemMaterial.new()
+		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_lights.material = add
+		_lights.modulate.a = 0.0
+		world.add_child(_lights)
+	_flies = FireflyLayer.new()
+	if outdoors:
+		_flies.place(map, _rng)
+	world.add_child(_flies)
+	_screen = RainLayer.new()
+	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	screen_parent.add_child(_screen)
+	screen_parent.move_child(_screen, before.get_index())
+	_bolt = ColorRect.new()
+	_bolt.color = Color(0.92, 0.95, 1.0, 0.0)
+	_bolt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bolt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	screen_parent.add_child(_bolt)
+	screen_parent.move_child(_bolt, before.get_index())
+	if outdoors:
+		for y in map.height:
+			for x in map.width:
+				if map.is_water(Vector2i(x, y)) and (x + y) % 2 == 0:
+					_water.append(Vector2i(x, y))
+	# start already settled (no fade-in when you walk through a door)
+	minute = WorldTime.now(story, _settings())
+	weather = WorldTime.weather(story, _settings())
+	night = WorldTime.night_amount(minute)
+	rain = _rain_target()
+	_tint = _target_tint()
+	_last_hour = int(minute / 60.0)
+	_lights_were_on = night > 0.35
+	_apply(0.0)
+	update_sound(Vector2i(-99, -99), true)
+
+
+func _settings() -> Dictionary:
+	return main.get("settings")
+
+
+func _rain_target() -> float:
+	if not outdoors:
+		return 0.0
+	return {"rain": 0.6, "storm": 1.0}.get(weather, 0.0)
+
+
+func _target_tint() -> Color:
+	var n := WorldTime.night_amount(minute)
+	if not outdoors:
+		# rooms have their lamps on: only a little cooler and dimmer at night
+		return Color.WHITE.lerp(Color(0.86, 0.84, 0.94), n)
+	return WorldTime.sky_tint(minute) * WorldTime.weather_tint(weather)
+
+
+## Called every frame by the overworld. `player_cell` is used for the sea sound.
+func tick(delta: float, player_cell: Vector2i) -> void:
+	WorldTime.advance(story, _settings(), delta)
+	minute = WorldTime.now(story, _settings())
+	var w := WorldTime.weather(story, _settings())
+	if w != weather:
+		weather = w
+		_sound_timer = 0.0
+	night = move_toward(night, WorldTime.night_amount(minute), delta * 0.5)
+	rain = move_toward(rain, _rain_target(), delta * 0.25)
+	var tt := _target_tint()
+	_tint = _tint.lerp(tt, clampf(delta * 1.5, 0.0, 1.0))
+	_apply(delta)
+	# lamps switching on at dusk, the town clock at 6, 12, 18 and midnight
+	var on := night > 0.35 or rain > 0.8
+	if on and not _lights_were_on and outdoors:
+		main.call("sfx", "lights_on")
+	_lights_were_on = on
+	var hour := int(minute / 60.0)
+	if hour != _last_hour:
+		_last_hour = hour
+		if outdoors and hour % 6 == 0:
+			main.call("sfx", "clock_chime")
+	# storms: lightning now and then, thunder a moment later
+	if outdoors and weather == "storm" and rain > 0.7:
+		_bolt_timer -= delta
+		if _bolt_timer <= 0.0:
+			_bolt_timer = _rng.randf_range(7.0, 15.0)
+			_lightning()
+	_sound_timer -= delta
+	if _sound_timer <= 0.0:
+		_sound_timer = 0.5
+		update_sound(player_cell)
+
+
+func _apply(_delta: float) -> void:
+	_shade.tint = _tint
+	_shade.cloud_amount = 0.0 if not outdoors else (1.0 - night) * (1.0 - rain) * (1.6 if weather == "cloudy" else 1.0)
+	_shade.wind = 1.0 + rain * 2.0
+	if _lights != null:
+		var lit := maxf(night, rain * 0.45)
+		_lights.modulate.a = clampf(lit * (0.96 + 0.04 * sin(Time.get_ticks_msec() * 0.011)), 0.0, 1.0)
+	_smoke.wind = 6.0 + rain * 26.0
+	_smoke.rate = 1.0 if night > 0.3 or minute < 600.0 else 0.55
+	_smoke.tint = Color.WHITE.lerp(Color(0.55, 0.58, 0.72), night)
+	_flies.amount = 0.0 if not outdoors else clampf((night - 0.5) * 2.0, 0.0, 1.0) * (1.0 - clampf(rain * 2.0, 0.0, 1.0))
+	_screen.amount = rain
+	_screen.wind = 0.25 + rain * 0.35
+	_screen.reduced = bool(_settings().get("reduced_motion", false))
+
+
+func _lightning() -> void:
+	if bool(_settings().get("reduced_motion", false)):
+		_bolt.color.a = 0.0
+	else:
+		var tw := _bolt.create_tween()
+		tw.tween_property(_bolt, "color:a", 0.75, 0.04)
+		tw.tween_property(_bolt, "color:a", 0.1, 0.08)
+		tw.tween_property(_bolt, "color:a", 0.55, 0.04)
+		tw.tween_property(_bolt, "color:a", 0.0, 0.35)
+	var wait := _rng.randf_range(0.35, 1.4)
+	var which := "thunder_1" if _rng.randf() < 0.5 else "thunder_2"
+	get_tree().create_timer(wait).timeout.connect(func():
+		if is_instance_valid(self):
+			main.call("ambience_once", which))
+
+
+## Picks the background sounds and music for this place, time and weather.
+func update_sound(player_cell: Vector2i, instant := false) -> void:
+	var bed := ""
+	var bed_db := 0.0
+	if weather == "storm":
+		bed = "rain_heavy"
+	elif weather == "rain":
+		bed = "rain_light"
+	elif outdoors:
+		bed = "crickets_night" if night > 0.5 else ("wind" if weather == "cloudy" else "birds_day")
+	if not outdoors and bed != "":
+		bed_db = -14.0          # rain on the roof, heard from inside
+	main.call("ambience", "bed", bed, bed_db, instant)
+	var sea_db := -80.0
+	if outdoors and not _water.is_empty() and player_cell.x > -50:
+		var best := 999.0
+		for c in _water:
+			best = minf(best, Vector2(c - player_cell).length())
+		if best < WATER_HEAR:
+			sea_db = lerpf(-2.0, -26.0, best / WATER_HEAR)
+	main.call("ambience", "sea", "sea_waves" if sea_db > -79.0 else "", sea_db, instant)
+	main.call("music", music_track(), 0.0 if instant else 1.2)
+
+
+func music_track() -> String:
+	var want := "town"
+	if map.indoor:
+		# one shared song for every building in town (the owner's `indoors` file); otherwise each room's own tune
+		if bool(main.call("has_music", "indoors")):
+			return "indoors"
+		want = {"center": "center", "lab": "lab"}.get(map.id, "home")
+	else:
+			if weather in ["rain", "storm"] and bool(main.call("has_music", "town_rain")):
+				want = "town_rain"
+			elif WorldTime.night_amount(minute) > 0.5:
+				want = "town_night"
+	if not bool(main.call("has_music", want)):
+		want = "town"
+	return want
+
+
+# ================================================================== layers
+
+## Multiplies the colour of everything under it: the time-of-day tint, then soft cloud shadows.
+class ShadeLayer extends Node2D:
+	var tint := Color.WHITE
+	var map_size := Vector2.ZERO
+	var outdoors := true
+	var cloud_amount := 0.0
+	var wind := 1.0
+	var _clouds: Array = []
+	var _tex: GradientTexture2D
+	var _k := 1.0
+
+	func _ready() -> void:
+		var mul := CanvasItemMaterial.new()
+		mul.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		material = mul
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+		g.colors = PackedColorArray([Color(0.80, 0.82, 0.90), Color(0.86, 0.88, 0.94), Color.WHITE])
+		_tex = GradientTexture2D.new()
+		_tex.gradient = g
+		_tex.fill = GradientTexture2D.FILL_RADIAL
+		_tex.fill_from = Vector2(0.5, 0.5)
+		_tex.fill_to = Vector2(1.0, 0.5)
+		_tex.width = 128
+		_tex.height = 64
+		var r := RandomNumberGenerator.new()
+		r.seed = 5
+		for i in Atmosphere.CLOUD_COUNT:
+			_clouds.append({"pos": Vector2(r.randf() * map_size.x, r.randf() * map_size.y),
+				"size": Vector2(r.randf_range(320, 520), r.randf_range(150, 240)), "speed": r.randf_range(7, 13)})
+
+	func _process(delta: float) -> void:
+		for c in _clouds:
+			c["pos"].x += c["speed"] * wind * delta
+			c["pos"].y += c["speed"] * 0.35 * wind * delta
+			if c["pos"].x > map_size.x + 40:
+				c["pos"].x = -c["size"].x - 40
+			if c["pos"].y > map_size.y + 40:
+				c["pos"].y = -c["size"].y - 40
+		queue_redraw()
+
+	func _draw() -> void:
+		if tint != Color.WHITE:
+			draw_rect(Rect2(Vector2(-200, -200), map_size + Vector2(400, 400)), tint)
+		if cloud_amount > 0.05:
+			_set_strength(clampf(cloud_amount, 0.0, 1.0))
+			for c in _clouds:
+				draw_texture_rect(_tex, Rect2(c["pos"], c["size"]), false)
+
+	## Multiplying can only darken, so a fainter shadow needs lighter colours in the gradient itself.
+	func _set_strength(k: float) -> void:
+		if absf(k - _k) < 0.04:
+			return
+		_k = k
+		_tex.gradient.set_color(0, Color.WHITE.lerp(Color(0.80, 0.82, 0.90), k))
+		_tex.gradient.set_color(1, Color.WHITE.lerp(Color(0.86, 0.88, 0.94), k))
+
+
+## Grey puffs that rise from the chimney tops and drift with the wind.
+class SmokeLayer extends Node2D:
+	var chimneys: Array = []
+	var wind := 6.0
+	var rate := 1.0
+	var tint := Color.WHITE
+	var _puffs: Array = []
+	var _timers: Array = []
+	var _r := RandomNumberGenerator.new()
+
+	func _ready() -> void:
+		_r.seed = 3
+		for i in chimneys.size():
+			_timers.append(_r.randf() * 1.0)
+
+	func _process(delta: float) -> void:
+		for i in chimneys.size():
+			_timers[i] -= delta * rate
+			if _timers[i] <= 0.0:
+				_timers[i] = _r.randf_range(0.45, 0.8)
+				var c: Array = chimneys[i]
+				_puffs.append({"p": Vector2(float(c[0]) + _r.randf_range(-1.5, 1.5), float(c[1])),
+					"v": Vector2(_r.randf_range(-2, 2), _r.randf_range(-16, -11)), "age": 0.0, "life": _r.randf_range(2.4, 3.4)})
+		var keep: Array = []
+		for p in _puffs:
+			p["age"] += delta
+			if p["age"] < p["life"]:
+				p["p"] += (p["v"] + Vector2(wind * minf(p["age"], 1.5), 0)) * delta
+				keep.append(p)
+		_puffs = keep
+		queue_redraw()
+
+	func _draw() -> void:
+		for p in _puffs:
+			var k: float = p["age"] / p["life"]
+			var r := lerpf(2.5, 8.0, k)
+			var a := (1.0 - k) * 0.55 * minf(p["age"] * 4.0, 1.0)
+			draw_circle(p["p"], r, Color(0.78, 0.78, 0.80, a) * tint)
+			draw_circle(p["p"] + Vector2(-r * 0.3, -r * 0.3), r * 0.55, Color(0.95, 0.95, 0.96, a * 0.8) * tint)
+
+
+## Little green-gold lights over the flowers and grass on warm, dry nights.
+class FireflyLayer extends Node2D:
+	var amount := 0.0
+	var _flies: Array = []
+	var _t := 0.0
+
+	func _ready() -> void:
+		var add := CanvasItemMaterial.new()
+		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = add
+
+	func place(m: TownMap, r: RandomNumberGenerator) -> void:
+		var spots: Array = []
+		for y in m.height:
+			for x in m.width:
+				var t := m.terrain_at(Vector2i(x, y))
+				if t == "*" or t == ",":
+					spots.append(Vector2i(x, y))
+		spots.shuffle()
+		for i in mini(40, spots.size()):
+			var c: Vector2i = spots[(i * 7919) % spots.size()]
+			_flies.append({"base": Vector2(c * m.tile) + Vector2(r.randf_range(0, 32), r.randf_range(-8, 24)),
+				"ph": r.randf() * TAU, "sp": r.randf_range(0.5, 1.1)})
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if amount > 0.01:
+			queue_redraw()
+		elif visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		if amount <= 0.01:
+			return
+		for f in _flies:
+			var t: float = _t * f["sp"] + f["ph"]
+			var p: Vector2 = f["base"] + Vector2(sin(t * 0.8) * 12.0, cos(t * 1.3) * 7.0 + sin(t * 0.4) * 4.0)
+			var glow := (0.5 + 0.5 * sin(t * 3.0)) * amount
+			draw_circle(p, 5.0, Color(0.55, 0.85, 0.25, 0.18 * glow))
+			draw_circle(p, 1.6, Color(0.95, 1.0, 0.55, 0.9 * glow))
+
+
+## Rain on the screen: slanted streaks and small splashes. 0.6 = rain, 1 = storm.
+class RainLayer extends Control:
+	var amount := 0.0
+	var wind := 0.3
+	var reduced := false
+	var _drops: Array = []
+	var _splash: Array = []
+	var _r := RandomNumberGenerator.new()
+
+	func _ready() -> void:
+		_r.seed = 11
+		for i in Atmosphere.RAIN_DROPS:
+			_drops.append({"p": Vector2(_r.randf() * 700 - 30, _r.randf() * 400 - 20), "s": _r.randf_range(380, 560), "l": _r.randf_range(6, 11)})
+
+	func _process(delta: float) -> void:
+		if amount <= 0.01:
+			if not _splash.is_empty():
+				_splash.clear()
+				queue_redraw()
+			return
+		var count := int(_drops.size() * amount)
+		for i in count:
+			var d: Dictionary = _drops[i]
+			d["p"] += Vector2(wind, 1.0) * d["s"] * delta * (0.4 if reduced else 1.0)
+			if d["p"].y > 370:
+				if _r.randf() < 0.35:
+					_splash.append({"p": Vector2(d["p"].x - 20, _r.randf_range(40, 356)), "age": 0.0})
+				d["p"] = Vector2(_r.randf() * 700 - 60, _r.randf_range(-30, -5))
+		var keep: Array = []
+		for s in _splash:
+			s["age"] += delta
+			if s["age"] < 0.28:
+				keep.append(s)
+		_splash = keep
+		queue_redraw()
+
+	func _draw() -> void:
+		if amount <= 0.01:
+			return
+		draw_rect(Rect2(0, 0, 640, 360), Color(0.35, 0.40, 0.55, 0.10 * amount))
+		var count := int(_drops.size() * amount)
+		for i in count:
+			var d: Dictionary = _drops[i]
+			var dir := Vector2(wind, 1.0).normalized()
+			draw_line(d["p"], d["p"] + dir * d["l"], Color(0.78, 0.85, 1.0, 0.42), 1.0)
+		for s in _splash:
+			var k: float = s["age"] / 0.28
+			var w := lerpf(2.0, 7.0, k)
+			draw_arc(s["p"], w, PI, TAU, 8, Color(0.85, 0.9, 1.0, 0.5 * (1.0 - k)), 1.0)

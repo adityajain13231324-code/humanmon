@@ -144,9 +144,9 @@ class Song:
                     noise = noise - np.concatenate([[0], noise[:-1]])      # brighter (simple high-pass)
                     place(self.buf, start, noise * np.exp(-np.arange(n) / RATE * 120) * vol * 0.12)
 
-    def save(self, name):
+    def save(self, name, peak=0.8):
         os.makedirs(OUT, exist_ok=True)
-        x = self.buf / max(1e-9, np.max(np.abs(self.buf))) * 0.8
+        x = self.buf / max(1e-9, np.max(np.abs(self.buf))) * peak
         path = os.path.join(OUT, name + ".wav")
         with wave.open(path, "wb") as w:
             w.setnchannels(1)
@@ -213,6 +213,195 @@ def battle():
     return s
 
 
+def room_theme(bpm, bars, harmony, *, color, decay, bass_style="long", arp_div=1):
+    """A mellow keyed voice over the same triangle bass as the town theme."""
+    song = Song(bpm, len(bars))
+    beat = 0.0
+    for bar in bars:
+        for token in bar.split():
+            name, length = token.split(":")
+            length = float(length)
+            if name != "R":
+                n = song.at(length * 0.98)
+                t = np.arange(n) / RATE
+                phase = 2 * np.pi * freq(midi(name)) * t
+                voice = np.sin(phase) + color * np.sin(2 * phase) + color / 2 * np.sin(3 * phase)
+                voice *= np.exp(-t * decay) * env(n, attack=.012, release=.045)
+                place(song.buf, song.at(beat), .21 * voice)
+            beat += length
+    song.chords(harmony, bass_style=bass_style, bass_vol=.065, arp_vol=.012, arp_div=arp_div)
+    return song
+
+
+def town_night():
+    return room_theme(64, [
+        "R:.5 E5:1.5 G5:1 E5:1", "D5:2 B4:1 R:1",
+        "C5:1 E5:1 A4:2", "C5:1.5 A4:.5 G4:2",
+        "R:.5 E5:1.5 G5:.5 A5:.5 G5:1", "F5:2 C5:2",
+        "A4:1 C5:.5 D5:.5 F5:2", "D5:1 B4:1 G4:2",
+    ], ["C","Em","Am","F","C","F","Dm","G"], color=.12, decay=.7)
+
+
+def home():
+    return room_theme(76, [
+        "G4:1 C5:.5 E5:.5 D5:1 C5:1", "A4:1.5 C5:.5 E5:2",
+        "F4:1 A4:1 C5:1 A4:1", "B4:.5 D5:.5 G4:2 R:1",
+        "G4:1 C5:.5 E5:.5 G5:1 E5:1", "D5:1 A4:1 F4:2",
+        "G4:.5 B4:.5 D5:1 G5:1 D5:1", "E5:1 C5:2 R:1",
+    ], ["C","Am","F","G","C","Dm","G","C"], color=.32, decay=1.9)
+
+
+def center():
+    return room_theme(96, [
+        "A4:1 D5:2 E5:1", "F#5:1.5 E5:.5 D5:2",
+        "B4:1 D5:1 G5:2", "E5:1 C#5:2 R:1",
+        "D5:1 F#5:2 A5:1", "G5:1.5 D5:.5 B4:2",
+        "C#5:1 E5:1 A4:2", "F#4:1 A4:.5 D5:2.5",
+    ], ["D","Bm","G","A","D","G","A","D"], color=.21, decay=.65)
+
+
+def lab():
+    return room_theme(88, [
+        "E5:.5 R:.5 B4:.5 F#5:1 G5:.5 B4:1", "D5:1 A4:.5 D5:.5 F#5:2",
+        "G5:.5 D5:.5 R:.5 B4:1 D5:.5 G4:1", "A4:.5 C#5:.5 E5:1 R:1 E5:1",
+        "B4:.5 R:.5 F#5:.5 A5:1 F#5:.5 D5:1", "G5:1 D5:.5 B4:.5 A4:2",
+        "E5:.5 G5:.5 B5:1 G5:.5 R:.5 E5:1", "F#5:1 D5:1 A4:1 R:1",
+    ], ["Em","D","G","A","Bm","G","Em","D"], color=.52, decay=3.4, bass_style="walk", arp_div=2)
+
+
+def heal_jingle():
+    song = Song(100, 1)
+    for beat, name, length in [(0,"D5",.5),(.5,"A4",.5),(1,"E5",.5),(1.5,"F#5",.5),
+                               (2,"D5",2),(2,"A5",2),(2,"F#5",2)]:
+        n = song.at(length)
+        t = np.arange(n) / RATE
+        phase = 2 * np.pi * freq(midi(name)) * t
+        bell = np.sin(phase) + .25 * np.sin(2 * phase) * np.exp(-5*t)
+        place(song.buf, song.at(beat), bell * np.exp(-2*t) * env(n))
+    return song
+
+
+def small_band(bpm, score, *, energy=0, lead=.034, decay=1.65):
+    harmony, melody = zip(*score)
+    song = room_theme(bpm, melody, harmony, color=.23, decay=decay,
+                      bass_style="walk" if energy else "long")
+    song.melody(melody, vol=lead, duty=.5, vibrato=False, legato=.9)
+    if energy:
+        song.drums("k.....h.s...h...", vol=energy, fill_last=False)
+        song.buf[:64] *= np.linspace(0, 1, 64)
+    return song
+
+
+def town_rain():
+    return small_band(72, [
+        ("C","G4:1 E5:1.5 D5:.5 C5:1"), ("Am","E5:1 C5:1 A4:2"),
+        ("F","R:.5 A4:.5 C5:1 G5:1.5 F5:.5"), ("G","D5:2 B4:1 R:1"),
+        ("C","G4:1 E5:1.5 G5:.5 A5:1"), ("F","G5:1 F5:1 C5:2"),
+        ("Dm","D5:1 A4:.5 C5:.5 F5:2"), ("G","D5:1 B4:1 G4:2"),
+    ], lead=.019, decay=1.25)
+
+
+def route1():
+    trail = [
+        ("D","A4:.5 D5:1 F#5:.5 E5:1 A4:1"), ("G","B4:1 D5:1 G5:1 R:1"),
+        ("Bm","F#5:1.5 D5:.5 B4:1 D5:1"), ("A","C#5:1 E5:.5 F#5:.5 E5:2"),
+    ]
+    ridge = [
+        ("G","G5:1 B5:1 A5:1 G5:1"), ("D","F#5:2 A4:.5 D5:.5 F#5:1"),
+        ("Em","G5:.5 E5:1 B4:.5 D5:1 G5:1"), ("A","E5:1 C#5:1 A4:1 R:1"),
+    ]
+    return small_band(118, trail+ridge+trail+[
+        ("Bm","D5:.5 F#5:.5 B5:2 A5:1"), ("G","G5:1 D5:2 B4:1"),
+        ("A","C#5:.5 E5:.5 A5:1 G5:1 E5:1"), ("D","F#5:1 D5:2 R:1"),
+    ], energy=.11)
+
+
+def boss():
+    claw = [
+        ("Am","A4:.5 R:.5 Eb5:.5 E5:.5 C5:1 A4:1"), ("E","B4:.5 E5:.5 G#4:1 B4:2"),
+        ("Dm","D5:.5 A4:.5 F5:1 E5:.5 D5:.5 A4:1"), ("E","G#4:1 B4:1 E5:1 R:1"),
+    ]
+    surge = [
+        ("F","A5:1 C6:.5 A5:.5 F5:1 E5:1"), ("Dm","F5:.5 D5:.5 A4:1 D5:2"),
+        ("Am","E5:.5 A5:.5 G5:1 E5:1 C5:1"), ("E","B4:.5 G#4:.5 E5:1 F5:.5 E5:1.5"),
+    ]
+    return small_band(174,claw+claw+surge+claw+surge+[
+        ("Dm","D5:.5 F5:.5 A5:1 D6:2"), ("Am","C6:1 A5:1 E5:2"),
+        ("F","F5:.5 C5:.5 A4:1 F5:1 C5:1"), ("E","B4:1 G#4:1 E4:1 R:1"),
+    ], energy=.23, lead=.065, decay=2.8)
+
+
+def chime_notes(song, events):
+    for beat, duration, name, gain in events:
+        n = min(song.at(duration),song.n-song.at(beat))
+        t = np.arange(n)/RATE
+        phase = 2*np.pi*freq(midi(name))*t
+        voice = np.sin(phase) + .3*np.sin(2*phase)*np.exp(-4*t)
+        place(song.buf,song.at(beat),gain*voice*np.exp(-2*t)*env(n))
+    return song
+
+
+def item_jingle():
+    return chime_notes(Song(132,1),[(0,.5,"G4",1),(.5,.5,"D5",1),(1,.75,"B4",1),
+                                       (1.75,.5,"E5",1),(2.25,1.75,"G5",1),(2.25,1.75,"C5",.53)])
+
+
+def partner_jingle():
+    return small_band(132,[("G","D5:.5 G5:1 B5:.5 A5:1 D5:1"),
+                           ("D","F#5:.5 A5:.5 D6:3")],lead=.05)
+
+
+def level_jingle():
+    return chime_notes(Song(120,1),[(0,.5,"B4",1),(.5,.5,"D5",1),(1,.5,"F#5",1),
+                                       (1.5,.5,"A5",1),(2,2,"B5",1),(2,2,"D5",.5)])
+
+
+def save_jingle():
+    return chime_notes(Song(180,1),[(0,1,"E5",.85),(1,1,"D5",.65),(2,2,"C5",1),(2,2,"G4",.45)])
+
+
+def cutscene_night():
+    song = small_band(64,[
+        ("Am","R:2 E5:.5 B4:.5 C5:1"), ("F","A4:2 C5:1 R:1"),
+        ("C","G4:1 R:1 E5:1 G5:1"), ("Em","B5:1.5 G5:.5 E5:2"),
+        ("F","C5:1 F5:.5 G5:.5 A5:2"), ("Dm","F5:1 D5:2 A4:1"),
+        ("G","B4:1 D5:1 G5:2"), ("C","E5:1 G5:1 C6:2"),
+    ], lead=.01, decay=2.2)
+    song.buf *= np.linspace(.26,.95,song.n)
+    return chime_notes(song,[(29+i*.24,3-i*.24,n,.10+i*.008)
+                            for i,n in enumerate(["G5","B5","D6","E6","G6","C7"])])
+
+
+def cutscene_morning():
+    song = small_band(76,[
+        ("G","R:1 B5:.25 D6:.25 R:1 G5:.5 R:1"), ("D","R:.5 A5:.25 F#5:.25 D5:1 R:2"),
+        ("G","B4:1 G4:1 D5:2"), ("Em","E5:1 B4:1 G4:2"),
+        ("C","G4:.5 C5:.5 E5:1 G5:2"), ("D","A4:.5 D5:.5 F#5:1 A5:2"),
+        ("G","B5:1 A5:.5 G5:.5 D5:2"), ("G","D5:1 B5:1 G5:2"),
+    ], lead=.046)
+    song.buf *= np.linspace(.17,1,song.n)
+    return chime_notes(song,[(26,2,"D4",.14),(28,4,"G4",.2),(30,2,"D6",.18),(30,2,"G6",.08)])
+
+
 if __name__ == "__main__":
-    for name, fn in (("title", title), ("town", town), ("battle", battle)):
-        fn().save(name)
+    import argparse
+    songs = {"title": title, "town": town, "battle": battle, "town_night": town_night,
+             "home": home, "center": center, "lab": lab, "heal_jingle": heal_jingle,
+             "item_jingle": item_jingle,
+             "partner_jingle": partner_jingle,
+             "level_jingle": level_jingle,
+             "save_jingle": save_jingle,
+             "town_rain": town_rain,
+             "route1": route1,
+             "boss": boss,
+             "cutscene_night": cutscene_night,
+             "cutscene_morning": cutscene_morning}
+    parser = argparse.ArgumentParser(description="Render all songs or the named selection.")
+    parser.add_argument("names", nargs="*")
+    selection = parser.parse_args().names or list(songs)
+    for name in selection:
+        if name not in songs:
+            parser.error("Unknown song: " + name)
+    for name in selection:
+        songs[name]().save(name, peak={"town_night": .34, "home": .43, "center": .44,
+                                      "lab": .45, "heal_jingle": .52}.get(name, .8))

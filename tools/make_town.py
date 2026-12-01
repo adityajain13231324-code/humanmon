@@ -4,6 +4,7 @@ Run:  python tools/make_town.py
 Writes:
   assets/overworld/hopewell_ground.png   everything flat + buildings/trees/props (drawn under people)
   assets/overworld/hopewell_above.png    the parts that hang over people (tree tops, lamp heads, roofs' tops)
+  assets/overworld/hopewell_lights.png   night lights (lit windows, porch lights, street-lamp glow), added on top at night
   assets/overworld/anim_flowers.png      2-frame flower tiles
   assets/overworld/anim_sparkle.png      water sparkle frames
   assets/overworld/grass_front.png       tall-grass blades drawn over a person's legs
@@ -51,6 +52,7 @@ class Town:
         self.npcs = []
         self.blots = []
         self.decals = []   # ground decals: doormats
+        self.skipped = []  # trees left out by tree() (printed so the layout can be tidied)
 
     def fill(self, x, y, w, h, ch):
         for yy in range(y, y + h):
@@ -73,8 +75,27 @@ class Town:
         return 0 <= x < W and 0 <= y < H and self.occ[y][x] is None and self.t[y][x] != '~'
 
     def tree(self, x, y, variant='round'):
-        if all(self.free(xx, yy) for xx in (x, x + 1) for yy in (y, y + 1)):
-            self.obj('tree', x, y, 2, 2, variant=variant)
+        """A 2x2 tree. Skipped (with a note) where it would look wrong: standing on a street, the beach or water,
+        its leaves hanging over a street, or its top overlapping a house's roof or a bush."""
+        cells = [(xx, yy) for xx in (x, x + 1) for yy in (y, y + 1)]
+        if not all(self.free(xx, yy) for xx, yy in cells):
+            return
+        if any(self.t[yy][xx] in '=#:+' for xx, yy in cells):
+            self.skipped.append((x, y, 'on a street'))
+            return
+        if y > 0 and any(self.t[y - 1][xx] in '=#:+~' for xx in (x, x + 1)):
+            self.skipped.append((x, y, 'leaves over a street'))
+            return
+        tx0, ty0, tx1, ty1 = x * 32, y * 32 - 16, x * 32 + 64, y * 32 + 64
+        for o in self.objs:
+            if o['kind'] not in ('building', 'bush', 'lamp', 'sign', 'mailbox', 'bench', 'board'):
+                continue
+            ox0, oy0 = o['x'] * 32, o['y'] * 32 - (o['spec'].get('over', 0) + 44 if o['kind'] == 'building' else 24)
+            ox1, oy1 = (o['x'] + o['w']) * 32, (o['y'] + o['h']) * 32
+            if min(tx1, ox1) - max(tx0, ox0) > 6 and min(ty1, oy1) - max(ty0, oy0) > 6:
+                self.skipped.append((x, y, 'overlaps a %s' % o['kind']))
+                return
+        self.obj('tree', x, y, 2, 2, variant=variant)
 
     def building(self, bid, name, x, y, spec):
         o = self.obj('building', x, y, spec['w'], spec['h'], spec=spec, bid=bid)
@@ -103,13 +124,13 @@ class Town:
 
 # Building looks. w/h = footprint in tiles. doors = door columns. over = pixels drawn above the footprint.
 B = {
-    'player_house': dict(w=5, h=4, roof='gable', roof_c=hexc('d85c4a'), wall='siding', wall_c=hexc('f6eacb'), doors=[2],
+    'player_house': dict(curtains=hexc('f4c0c8'), w=5, h=4, roof='gable', roof_c=hexc('d85c4a'), wall='siding', wall_c=hexc('f6eacb'), doors=[2],
                          door_c=hexc('a8643a'), windows=[1, 3], chimney=True, over=14, flowerbox=True, shutters=hexc('5a8ad0')),
-    'neighbor_house': dict(w=5, h=4, roof='gable', roof_c=hexc('4a7cc8'), wall='siding', wall_c=hexc('eaf0f4'), doors=[2],
+    'neighbor_house': dict(curtains=hexc('c8e0f4'), w=5, h=4, roof='gable', roof_c=hexc('4a7cc8'), wall='siding', wall_c=hexc('eaf0f4'), doors=[2],
                            door_c=hexc('6a4a8a'), windows=[1, 3], gable=True, flowerbox=True),
-    'house_a': dict(w=5, h=4, roof='gable', roof_c=hexc('5aa65a'), wall='brick', wall_c=hexc('e8b890'), doors=[1],
+    'house_a': dict(curtains=hexc('f8e8a8'), w=5, h=4, roof='gable', roof_c=hexc('5aa65a'), wall='brick', wall_c=hexc('e8b890'), doors=[1],
                     door_c=hexc('5a7a3a'), windows=[3], chimney=True, over=14, flowerbox=True),
-    'house_b': dict(w=5, h=4, roof='gable', roof_c=hexc('9468ba'), wall='siding', wall_c=hexc('fbf2e2'), doors=[3],
+    'house_b': dict(curtains=hexc('d8c8f0'), w=5, h=4, roof='gable', roof_c=hexc('9468ba'), wall='siding', wall_c=hexc('fbf2e2'), doors=[3],
                     door_c=hexc('b05050'), windows=[1], gable=True, shutters=hexc('9468ba')),
     'lab': dict(w=8, h=5, roof='flat', roof_c=hexc('b6c6d6'), wall='panel', wall_c=hexc('f4f6f8'), stripe=hexc('4a8ad8'),
                 doors=[3, 4], door_style='glass', windows=[1, 2, 5, 6], window_style='wide', sign='HALE LAB',
@@ -120,7 +141,7 @@ B = {
     'mart': dict(w=6, h=4, roof='flat', roof_c=hexc('5ab070'), wall='plain', wall_c=hexc('f8f4e6'), doors=[2],
                  door_style='glass', windows=[4], window_style='shop', awning=(hexc('48a060'), hexc('f8f8f0')),
                  sign='MART', sign_c=hexc('2e7a44')),
-    'cafe': dict(w=5, h=4, roof='gable', roof_c=hexc('b4744a'), wall='plain', wall_c=hexc('f9e4d4'), doors=[2],
+    'cafe': dict(curtains=hexc('f8d0c0'), w=5, h=4, roof='gable', roof_c=hexc('b4744a'), wall='plain', wall_c=hexc('f9e4d4'), doors=[2],
                  door_c=hexc('7a4a2a'), windows=[1, 3], awning=(hexc('f088a8'), hexc('fff4f0')), sign='CAFE',
                  sign_c=hexc('a04a68')),
     'comics': dict(w=5, h=4, roof='flat', roof_c=hexc('7452aa'), wall='plain', wall_c=hexc('f8d850'), doors=[3],
@@ -254,6 +275,36 @@ def layout():
                       (53, 25 + 3, 'pine'), (2, 31, 'round'), (21, 32, 'round'), (46, 32, 'round'), (53, 31, 'round'),
                       (2, 35, 'pine'), (20, 13, 'pine'), (38, 15, 'round'), (8, 13, 'round'), (44, 22 - 1, 'round')]:
         t.tree(x, y, v)
+
+    # ---- greenery where trees can't go (next to the streets), and small street details ----
+    def try_obj(kind, x, y, w=1, h=1, **kw):
+        cells = [(xx, yy) for xx in range(x, x + w) for yy in range(y, y + h)]
+        if all(t.free(xx, yy) and t.t[yy][xx] not in '=#:+~,' for xx, yy in cells):
+            t.obj(kind, x, y, w, h, **kw)
+    for (x, y) in [(6, 22), (7, 22), (12, 22), (13, 23), (19, 22), (20, 23), (39, 22), (40, 22), (47, 22),
+                   (48, 23), (43, 22), (54, 24), (54, 23), (53, 32), (2, 22), (2, 32), (2, 36), (8, 14), (9, 14)]:
+        try_obj('bush', x, y)
+    for (x, y) in [(22, 22), (38, 21), (22, 36), (37, 36), (5, 31), (54, 31)]:
+        try_obj('hydrant', x, y)
+    for (x, y) in [(7, 18), (10, 18), (14, 18), (17, 18), (37, 27), (16, 28), (19, 28), (39, 29 - 1), (47, 28),
+                   (8, 36), (14, 36), (28, 36), (31, 36), (42, 36), (50, 36), (9, 28)]:
+        try_obj('flowerpot', x, y)
+    for (x, y) in [(20, 35), (21, 35)]:
+        try_obj('bike', x, y)
+    for (x, y) in [(36, 4), (12, 11), (47, 10), (56, 11)]:
+        try_obj('stump', x, y)
+    t.obj('bench', 47, 17, 2, 1) if all(t.free(xx, 17) for xx in (47, 48)) else None
+    # crosswalks where Hero Avenue meets the streets, manholes, stepping stones to the back gardens
+    for y in (19, 20):
+        t.decals.append(('cross_v', 27, y))
+        t.decals.append(('cross_v', 32, y))
+    for x in (29, 30):
+        t.decals.append(('cross_h', x, 18))
+    for (x, y) in [(10, 30), (45, 20), (33, 38), (16, 38), (56, 25)]:
+        t.decals.append(('manhole', x, y))
+    for (x, y) in [(20, 16), (20, 17), (12, 26), (12, 27)]:
+        if t.free(x, y):
+            t.decals.append(('stones', x, y))
 
     # ---- people (dialogue lives in data/story/hopewell_dialogue.json) ----
     t.npc('mom', 'mom', 10, 19, 'left')
@@ -429,11 +480,27 @@ def draw_ground(t):
                 img.alpha_composite(tall_grass_tile(), (x * T, y * T))
             elif t.t[y][x] == '*':
                 img.alpha_composite(flower_tile((x + y) % 2, 0), (x * T, y * T))
-    # doormats
-    for (_, x, y) in t.decals:
-        rect(d, x * T + 6, y * T + 1, 20, 8, hexc('b84a3a'))
-        rect(d, x * T + 7, y * T + 2, 18, 1, hexc('d86a50'))
-        rect(d, x * T + 6, y * T + 8, 20, 1, hexc('8a3428'))
+    for dec in t.decals:
+        kind, x, y = dec[0], dec[1], dec[2]
+        if kind == 'mat':           # doormats
+            rect(d, x * T + 6, y * T + 1, 20, 8, hexc('b84a3a'))
+            rect(d, x * T + 7, y * T + 2, 18, 1, hexc('d86a50'))
+            rect(d, x * T + 6, y * T + 8, 20, 1, hexc('8a3428'))
+        elif kind == 'cross_v':     # crosswalk stripes across a street that runs left-right
+            for k in range(0, T, 8):
+                rect(d, x * T + 4, y * T + k + 1, T - 8, 4, hexc('fbf6e8'))
+        elif kind == 'cross_h':     # crosswalk stripes across a street that runs up-down
+            for k in range(0, T, 8):
+                rect(d, x * T + k + 1, y * T + 4, 4, T - 8, hexc('fbf6e8'))
+        elif kind == 'manhole':
+            ellipse(d, x * T + 6, y * T + 8, 20, 16, hexc('8a8a92'))
+            ellipse(d, x * T + 8, y * T + 10, 16, 12, hexc('a2a2aa'))
+            for k in range(3):
+                hline(d, x * T + 11, y * T + 13 + k * 3, 10, hexc('8a8a92'))
+        elif kind == 'stones':      # stepping stones on grass
+            for (sx, sy) in [(6, 5), (18, 12), (8, 21)]:
+                ellipse(d, x * T + sx, y * T + sy, 10, 7, hexc('b8b4a8'))
+                ellipse(d, x * T + sx + 1, y * T + sy, 8, 5, hexc('d4d0c4'))
     return img
 
 
@@ -707,6 +774,40 @@ def obj_simple(kind, seed=0, c=None):
         for xx in range(-8, 32, 10):
             d.polygon([(xx, 19), (xx + 5, 10), (xx + 10, 10), (xx + 5, 19)], fill=hexc('d84040'))
         rect(d, 0, 10, 32, 1, shade(P['white'], 0.9))
+    elif kind == 'hydrant':
+        r_ = hexc('d84040')
+        rect(d, 11, 12, 10, 16, r_)
+        rect(d, 9, 10, 14, 4, shade(r_, 0.8))
+        ellipse(d, 11, 6, 10, 8, r_)
+        rect(d, 7, 16, 4, 4, shade(r_, 0.8))
+        rect(d, 21, 16, 4, 4, shade(r_, 0.8))
+        rect(d, 13, 13, 2, 12, shade(r_, 1.3))
+        rect(d, 9, 27, 14, 3, shade(r_, 0.6))
+    elif kind == 'flowerpot':
+        pot = hexc('c8703c')
+        rect(d, 9, 18, 14, 11, pot)
+        rect(d, 7, 16, 18, 4, shade(pot, 1.15))
+        for (fx, fy, fc) in [(9, 9, 'f06070'), (16, 6, 'f8d040'), (20, 11, 'f8f8f8'), (13, 12, 'b070e0')]:
+            ellipse(d, fx, fy, 6, 6, hexc(fc))
+            d.point((fx + 3, fy + 3), fill=hexc('fff0a0'))
+        for lx in (11, 17, 21):
+            vline(d, lx, 12, 5, hexc('3e8a3a'))
+    elif kind == 'stump':
+        w_ = hexc('a8703f')
+        ellipse(d, 6, 18, 20, 11, shade(w_, 0.7))
+        rect(d, 6, 14, 20, 10, w_)
+        ellipse(d, 6, 9, 20, 10, hexc('d8b078'))
+        ellipse(d, 11, 11, 10, 5, hexc('c09060'))
+        d.point((16, 13), fill=hexc('8a5a30'))
+    elif kind == 'bike':
+        fr = hexc('3c78d8')
+        for wx in (5, 19):
+            d.ellipse([wx, 16, wx + 10, 26], outline=hexc('303038'), width=2)
+        d.line([(10, 21), (16, 14), (24, 21)], fill=fr, width=2)
+        d.line([(16, 14), (14, 21)], fill=fr, width=2)
+        d.line([(16, 14), (22, 12)], fill=fr, width=2)
+        rect(d, 12, 11, 5, 2, hexc('303038'))
+        rect(d, 21, 10, 4, 2, hexc('303038'))
     elif kind == 'sandcastle':
         s = hexc('e0c47c')
         rect(d, 6, 16, 20, 14, s)
@@ -718,6 +819,8 @@ def obj_simple(kind, seed=0, c=None):
         rect(d, 17, 2, 5, 3, hexc('e04040'))
     if kind == 'sandcastle':
         return outline(img, hexc('6a5030'))
+    if kind == 'bike':
+        return img
     return outline(img)
 
 
@@ -761,6 +864,18 @@ def obj_rowboat():
 
 
 # ================================================================== buildings
+
+_LIGHTS = []   # lights of the building being drawn: ('window', x, y, w, h) / ('porch', x, y) in its own pixels
+
+
+def shade_rect(img, x, y, w, h, rgba):
+    """Blends a see-through colour over part of an image (ImageDraw would overwrite instead)."""
+    if w <= 0 or h <= 0:
+        return
+    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rectangle([x, y, x + w - 1, y + h - 1], fill=rgba)
+    img.alpha_composite(layer)
+
 
 def draw_wall(d, x, y, w, h, b):
     c = b['wall_c']
@@ -811,6 +926,12 @@ def draw_window(d, cx, y, b, ww=22, wh=20):
         d.pieslice([x + 2, y - 4, x + ww - 3, y + 10], 180, 360, fill=glass)
     rect(d, x, y, ww, wh, trim)
     rect(d, x + 2, y + 2, ww - 4, wh - 4, glass)
+    _LIGHTS.append(('window', x + 2, y + 2, ww - 4, wh - 4))
+    if b.get('curtains') and style in ('normal', 'arch'):
+        cc = b['curtains']
+        d.polygon([(x + 2, y + 2), (x + 8, y + 2), (x + 4, y + wh - 3), (x + 2, y + wh - 3)], fill=cc)
+        d.polygon([(x + ww - 3, y + 2), (x + ww - 9, y + 2), (x + ww - 5, y + wh - 3), (x + ww - 3, y + wh - 3)], fill=cc)
+        hline(d, x + 2, y + 2, ww - 4, shade(cc, 0.75))
     if style == 'shop':
         for k in range(3):
             rect(d, x + 4, y + 7 + k * 6, ww - 8, 1, shade(trim, 0.8))
@@ -907,6 +1028,7 @@ def draw_roof(img, b, x, y, w, h):
 
 
 def draw_building(b):
+    _LIGHTS.clear()
     w, h = b['w'] * T, b['h'] * T
     over = b.get('over', 0)
     img = new(w, h + over)
@@ -938,9 +1060,31 @@ def draw_building(b):
     doors = b['doors']
     if len(doors) == 2:
         draw_door(d, (doors[0] + 1) * T, top + h - 4, b, wide=True)
+        lamp_x = (doors[0] + 1) * T + 26
     else:
         draw_door(d, doors[0] * T + T // 2, top + h - 4, b)
+        lamp_x = doors[0] * T + T // 2 + 15
+    # a little porch light by the door (it glows at night)
+    ly = top + h - 30
+    rect(d, lamp_x, ly, 5, 7, hexc('3c4658'))
+    rect(d, lamp_x + 1, ly + 1, 3, 4, hexc('fff2a0'))
+    _LIGHTS.append(('porch', lamp_x + 2, ly + 3))
+    # drainpipe on homes
+    if b['roof'] == 'gable' and not b.get('columns'):
+        vline(d, w - 9, wall_y, wall_h - 6, shade(b['wall_c'], 0.7))
+        vline(d, w - 8, wall_y, wall_h - 6, shade(b['wall_c'], 0.85))
+        rect(d, w - 11, top + h - 8, 5, 2, shade(b['wall_c'], 0.6))
+    # soft shading: the base of the wall is a little darker
+    shade_rect(img, 5, top + h - 14, w - 10, 8, (20, 20, 40, 40))
     draw_roof(img, b, 2, roof_y, w - 4, roof_h)
+    # the roof throws a shadow onto the wall, and is lit from above
+    shade_rect(img, 5, roof_y + roof_h, w - 10, 5, (20, 16, 30, 70))
+    shade_rect(img, 2, roof_y + roof_h // 2, w - 4, roof_h // 2 - 6, (10, 10, 30, 22))
+    shade_rect(img, 2, roof_y + 4, w - 4, 3, (255, 255, 255, 40))
+    r = rng('roof', b['roof_c'], w)
+    for _ in range(w // 6):
+        px, py = r.randrange(4, w - 6), r.randrange(roof_y + 6, roof_y + roof_h - 8)
+        rect(d, px, py, 2, 1, shade(b['roof_c'], 0.85 if r.random() < 0.5 else 1.12))
     # gable on the front of a house roof
     if b.get('gable'):
         gc = doors[0] * T + T // 2
@@ -1063,9 +1207,14 @@ def render_obj(t, o):
     return obj_simple(k, seed)
 
 
+LIGHT_WARM = (255, 206, 120)
+
+
 def compose(t):
     ground = draw_ground(t)
     above = new(PW, PH)
+    t.lights = []   # ('window', x, y, w, h) / ('porch', x, y) / ('lamp', x, y, base_y) in map pixels
+    t.smoke = []    # chimney tops [x, y]
     shadows = new(PW, PH)
     gd = ImageDraw.Draw(shadows)
     # soft shadows under trees and buildings
@@ -1082,6 +1231,13 @@ def compose(t):
         fw, fh = o['w'] * T, o['h'] * T
         ix = fx + (fw - img.width) // 2
         iy = fy + fh - img.height
+        if o['kind'] == 'building':
+            for L in _LIGHTS:
+                t.lights.append((L[0], ix + L[1], iy + L[2]) + tuple(L[3:]))
+            if o['spec'].get('chimney'):
+                t.smoke.append([ix + o['w'] * T - T - 6 + 7, iy + o['spec'].get('over', 0) - 16])
+        elif o['kind'] == 'lamp':
+            t.lights.append(('lamp', ix + 16, iy + 13, fy + fh - 4))
         ground.alpha_composite(img, (ix, max(0, iy))) if iy >= 0 else ground.alpha_composite(img.crop((0, -iy, img.width, img.height)), (ix, 0))
         over = fy - iy
         if over > 0:
@@ -1090,6 +1246,34 @@ def compose(t):
                 part = part.crop((0, -iy, part.width, part.height))
             above.alpha_composite(part, (ix, max(0, iy)))
     return ground, above
+
+
+def draw_lights(t):
+    """Night light map: warm glass in every window, porch lights and pools of light under street lamps.
+    The game adds this on top of the darkened town (additive), stronger as night falls."""
+    glow = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
+    halo = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
+    g, hd = ImageDraw.Draw(glow), ImageDraw.Draw(halo)
+    r = rng('lights')
+    for L in t.lights:
+        if L[0] == 'window':
+            _, x, y, w, h = L
+            if r.random() < 0.18:     # a few rooms stay dark
+                continue
+            g.rectangle([x, y, x + w - 1, y + h - 1], fill=LIGHT_WARM + (230,))
+            hd.rectangle([x - 4, y - 4, x + w + 3, y + h + 10], fill=LIGHT_WARM + (90,))
+        elif L[0] == 'porch':
+            _, x, y = L
+            g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 240, 190, 255))
+            hd.ellipse([x - 22, y - 12, x + 22, y + 26], fill=LIGHT_WARM + (70,))
+        elif L[0] == 'lamp':
+            _, x, y, base = L
+            g.rectangle([x - 7, y - 5, x + 6, y + 4], fill=(255, 244, 200, 255))
+            hd.ellipse([x - 16, y - 14, x + 16, y + 14], fill=LIGHT_WARM + (120,))
+            hd.ellipse([x - 46, base - 22, x + 46, base + 18], fill=LIGHT_WARM + (95,))
+    halo = halo.filter(ImageFilter.GaussianBlur(9))
+    halo.alpha_composite(glow)
+    return halo
 
 
 def blocked_grid(t):
@@ -1146,6 +1330,8 @@ def main():
     ground, above = compose(t)
     ground.save(os.path.join(IMG_DIR, 'hopewell_ground.png'), optimize=True)
     above.save(os.path.join(IMG_DIR, 'hopewell_above.png'), optimize=True)
+    lights = draw_lights(t)
+    lights.save(os.path.join(IMG_DIR, 'hopewell_lights.png'), optimize=True)
     flowers, sparkles = write_anim(t)
     # doors you can walk through (insides are made by tools/make_interiors.py)
     warps, spawns = [], {'home': [8, 19, 'down']}
@@ -1160,6 +1346,8 @@ def main():
         'width': W, 'height': H, 'tile': T,
         'ground': 'res://assets/overworld/hopewell_ground.png',
         'above': 'res://assets/overworld/hopewell_above.png',
+        'lights': 'res://assets/overworld/hopewell_lights.png',
+        'smoke': t.smoke,
         'blocked': blocked_grid(t),
         'terrain': [''.join(r) for r in t.t],
         'buildings': t.buildings,
@@ -1178,6 +1366,13 @@ def main():
     prev.alpha_composite(above)
     prev.resize((PW // 2, PH // 2), Image.LANCZOS).save(os.path.join(PREV_DIR, 'town_full.png'))
     prev.save(os.path.join(PREV_DIR, 'town_full_1x.png'))
+    night = prev.copy()
+    dark = Image.new('RGBA', night.size, (40, 46, 96, 255))
+    night = Image.blend(night.convert('RGB'), dark.convert('RGB'), 0.55).convert('RGBA')
+    night = Image.fromarray(np.minimum(255, np.array(night).astype(int) + np.array(lights).astype(int) * np.array(lights)[:, :, 3:4] // 255).astype('uint8'))
+    night.resize((PW // 2, PH // 2), Image.LANCZOS).save(os.path.join(PREV_DIR, 'town_night.png'))
+    for sk in t.skipped:
+        print('  tree left out at %d,%d (%s)' % sk)
     print('town %dx%d tiles, %d buildings, %d objects, %d npcs, %d blots' % (W, H, len(t.buildings), len(t.objs), len(t.npcs), len(t.blots)))
 
 

@@ -247,6 +247,78 @@
    "power": 90,
    "pp": 30,
    "description": "The boss's huge attack. It gathers power the turn before."
+  },
+  {
+   "id": "batarang",
+   "name": "Batarang",
+   "stone": "mind",
+   "power": 45,
+   "pp": 15,
+   "description": "A well-aimed throw."
+  },
+  {
+   "id": "dark_knight",
+   "name": "Dark Knight",
+   "stone": "mind",
+   "power": 80,
+   "pp": 5,
+   "description": "A planned, crushing strike from the shadows."
+  },
+  {
+   "id": "grapple_kick",
+   "name": "Grapple Kick",
+   "stone": "soul",
+   "power": 50,
+   "pp": 10,
+   "description": "Swings in on a grapple line for a flying kick."
+  },
+  {
+   "id": "widows_bite",
+   "name": "Widow's Bite",
+   "stone": "time",
+   "power": 45,
+   "pp": 15,
+   "description": "A fast electric sting from the wrist."
+  },
+  {
+   "id": "red_room_flurry",
+   "name": "Flurry",
+   "stone": "time",
+   "power": 80,
+   "pp": 5,
+   "description": "A lightning-fast string of strikes."
+  },
+  {
+   "id": "sting_shot",
+   "name": "Sting Shot",
+   "stone": "space",
+   "power": 50,
+   "pp": 10,
+   "description": "A charged shot from across the field."
+  },
+  {
+   "id": "katana_slash",
+   "name": "Katana Slash",
+   "stone": "reality",
+   "power": 45,
+   "pp": 15,
+   "description": "Two swords, one big swing."
+  },
+  {
+   "id": "maximum_effort",
+   "name": "Max Effort",
+   "stone": "reality",
+   "power": 80,
+   "pp": 5,
+   "description": "Everything at once. Messy but huge."
+  },
+  {
+   "id": "pistol_volley",
+   "name": "Pistol Burst",
+   "stone": "power",
+   "power": 50,
+   "pp": 10,
+   "description": "A noisy burst of shots."
   }
  ]
 }

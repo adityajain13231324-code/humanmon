@@ -48,7 +48,9 @@
     5
    ],
    "description": "Very tough, takes hits well.",
-   "transform_name": "Super-Soldier"
+   "transform_name": "Super-Soldier",
+   "sheet": "res://assets/battle/sheets/captain_america.png",
+   "sheet_transform": "res://assets/battle/sheets/captain_america_surge.png"
   },
   {
    "id": "thor",
@@ -72,7 +74,9 @@
     5
    ],
    "description": "Strong and sturdy, a bit slow.",
-   "transform_name": "Thunder God"
+   "transform_name": "Thunder God",
+   "sheet": "res://assets/battle/sheets/thor.png",
+   "sheet_transform": "res://assets/battle/sheets/thor_thunder_god.png"
   },
   {
    "id": "spider_man",
@@ -122,7 +126,9 @@
     5
    ],
    "description": "Tough, a bit slow.",
-   "transform_name": "Automail Blade"
+   "transform_name": "Automail Blade",
+   "sheet": "res://assets/battle/sheets/edward_elric.png",
+   "sheet_transform": "res://assets/battle/sheets/edward_elric_automail.png"
   },
   {
    "id": "flash",
@@ -146,7 +152,87 @@
     5
    ],
    "description": "The fastest. Almost always hits first.",
-   "transform_name": "Speed Force"
+   "transform_name": "Speed Force",
+   "sheet": "res://assets/battle/sheets/flash.png",
+   "sheet_transform": "res://assets/battle/sheets/flash_speed_force.png"
+  },
+  {
+   "id": "batman",
+   "name": "Batman",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 105,
+   "atk": 12,
+   "def": 12,
+   "spd": 12,
+   "moves": [
+    "punch",
+    "batarang",
+    "dark_knight",
+    "grapple_kick"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "A careful planner. Tough and steady.",
+   "transform_name": "Armoured Batsuit",
+   "sheet": "res://assets/battle/sheets/batman.png",
+   "sheet_transform": "res://assets/battle/sheets/batman_armoured.png"
+  },
+  {
+   "id": "black_widow",
+   "name": "Black Widow",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 90,
+   "atk": 12,
+   "def": 10,
+   "spd": 15,
+   "moves": [
+    "kick",
+    "widows_bite",
+    "red_room_flurry",
+    "sting_shot"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "Quick and precise. Strikes before you blink.",
+   "transform_name": "Widow's Bite Overcharge",
+   "sheet": "res://assets/battle/sheets/black_widow.png",
+   "sheet_transform": "res://assets/battle/sheets/black_widow_overcharge.png"
+  },
+  {
+   "id": "deadpool",
+   "name": "Deadpool",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 110,
+   "atk": 13,
+   "def": 10,
+   "spd": 12,
+   "moves": [
+    "slam",
+    "katana_slash",
+    "maximum_effort",
+    "pistol_volley"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "Loud, chaotic and very hard to keep down.",
+   "transform_name": "X-Force Suit",
+   "sheet": "res://assets/battle/sheets/deadpool.png",
+   "sheet_transform": "res://assets/battle/sheets/deadpool_x_force.png"
   }
  ]
 }

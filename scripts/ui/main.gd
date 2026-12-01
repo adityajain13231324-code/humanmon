@@ -9,7 +9,10 @@ const INTRO_SCRIPT := preload("res://scripts/story/story_intro.gd")
 const TITLE_BG := preload("res://assets/ui/title_bg.png")
 
 var content: ContentDB
-var settings := {"reduced_motion": false, "sound": true, "music": true}
+## Player settings (saved). Volumes are 0-100. text_speed: "slow", "normal", "fast" or "instant".
+## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
+var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
+	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "fullscreen": false}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -18,6 +21,45 @@ var save_warning := ""
 const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
 	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge",
 	"bump", "encounter", "star", "flash", "door"]
+## Extra sounds that are used when the file exists (made by tools/make_sfx2.py). Missing ones are skipped quietly.
+const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "error", "save", "toggle_on", "toggle_off",
+	"slider_tick", "step_grass_1", "step_grass_2", "step_path_1", "step_path_2", "step_wood_1", "step_wood_2",
+	"step_sand_1", "step_sand_2", "door_close", "item_get", "talk", "lights_on", "clock_chime", "splash",
+	"hit_power", "hit_mind", "hit_soul", "hit_time", "hit_space", "hit_reality", "hit_neutral",
+	"laser", "lightning", "web_shot", "shield_throw", "batarang", "katana_slash", "pistol_volley", "speed_blur",
+	"low_hp", "xp_tick", "run_away", "blot_appear"]
+## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
+## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
+const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
+const SFX_PACK := {
+	"menu_move": "ui/ui_cursor", "menu_select": "ui/ui_confirm", "menu_back": "ui/ui_cancel", "error": "ui/ui_error",
+	"menu_open": "ui/ui_menu_open", "menu_close": "ui/ui_menu_close", "bag_open": "ui/ui_bag_open",
+	"text_blip": "ui/ui_dialogue_blip", "save": "ui/ui_save_game",
+	"step_path_1": "overworld/ow_step_stone", "step_path_2": "overworld/ow_step_stone",
+	"step_wood_1": "overworld/ow_step_stone", "step_wood_2": "overworld/ow_step_stone",
+	"step_grass_1": "overworld/ow_step_grass", "step_grass_2": "overworld/ow_step_grass",
+	"step_sand_1": "overworld/ow_step_grass", "step_sand_2": "overworld/ow_step_grass",
+	"bump": "overworld/ow_wall_bump", "door": "overworld/ow_door_open", "alert": "overworld/ow_alert_exclaim",
+	"item_get": "overworld/ow_item_pickup", "heal": "overworld/ow_heal_station", "coin": "overworld/ow_shop_coin",
+	"ledge": "overworld/ow_ledge_hop",
+	"encounter": "battle/btl_encounter", "send_out": "battle/btl_deploy", "hp_drain": "battle/btl_hp_drain",
+	"low_hp": "battle/btl_low_hp", "exp_fill": "battle/btl_exp_fill", "level_up": "battle/btl_level_up",
+	"victory": "battle/btl_victory", "defeat": "battle/btl_defeat", "run_away": "battle/btl_flee",
+	"charge": "battle/btl_stat_up",
+	"hit_weak": "combat/cmb_hit_light", "hit": "combat/cmb_hit_heavy", "hit_super": "combat/cmb_hit_crit",
+	"dodge": "combat/cmb_miss", "guard": "combat/cmb_block", "faint": "combat/cmb_ko",
+	"laser": "combat/hero_repulsor_blast", "beam_charge": "combat/hero_repulsor_charge",
+	"web_shot": "combat/hero_web_shot", "widows_bite": "combat/hero_widow_bite",
+}
+## Quieter sounds that play very often.
+const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.0, "step_path_1": -10.0,
+	"step_path_2": -10.0, "step_wood_1": -10.0, "step_wood_2": -10.0, "step_sand_1": -10.0, "step_sand_2": -10.0,
+	"xp_tick": -8.0, "slider_tick": -6.0}
+const MUSIC_DB := -7.0
+## Background sound loops from assets/ambience/ (rain, birds, crickets, sea...). Each "slot" plays one loop.
+var _amb: Dictionary = {}       # slot -> AudioStreamPlayer
+var _amb_now: Dictionary = {}   # slot -> track name
+var _music_tween: Tween
 var _sfx: Dictionary = {}
 ## Music loops: assets/music/<name>.wav, made by tools/make_music.py. `music_now` = what's playing ("" = silence).
 var music_now := ""
@@ -42,7 +84,6 @@ const UI_SCALE := 2
 var ui_root: Control
 var _help: Control
 var _options_box: Control
-var _options_close := Callable()
 var _last_focus: Control
 var _help_rich: RichTextLabel
 
@@ -51,7 +92,7 @@ func _ready() -> void:
 	theme = UIKit.make_theme()
 	_setup_sfx()
 	_music = AudioStreamPlayer.new()
-	_music.volume_db = -7.0
+	_music.volume_db = MUSIC_DB
 	add_child(_music)
 	var bg := ColorRect.new()
 	bg.color = UIKit.BG
@@ -75,6 +116,7 @@ func _ready() -> void:
 		for k in progress["settings"]:
 			if settings.has(k):
 				settings[k] = progress["settings"][k]
+	apply_settings()
 	show_launch()
 
 
@@ -104,10 +146,17 @@ func reset_progress() -> void:
 
 
 func _setup_sfx() -> void:
-	for n in SFX_NAMES:
+	var names: Array = SFX_NAMES + SFX_OPTIONAL
+	for k in SFX_PACK:
+		if not k in names:
+			names.append(k)
+	for n in names:
 		var path := "res://assets/sfx/%s.wav" % n
+		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
+			path = SFX_PACK_DIR % SFX_PACK[n]
 		if not ResourceLoader.exists(path):
-			push_warning("missing sound " + path)
+			if n in SFX_NAMES:
+				push_warning("missing sound " + path)
 			continue
 		var p := AudioStreamPlayer.new()
 		p.stream = load(path)
@@ -125,23 +174,168 @@ func _setup_sfx() -> void:
 
 
 ## Starts a music loop ("title", "town", "battle"), or stops the music with "". Keeps playing if it's already on.
-func music(track: String) -> void:
+## The stream for a track, set to loop. The owner's own files win: assets/music/<name>.ogg, then .mp3,
+## then the built-in chiptune <name>.wav from tools/make_music.py. Short jingles (victory, heal_jingle) don't loop.
+func music_stream(track: String, looping := true) -> AudioStream:
+	for ext in ["ogg", "mp3", "wav"]:
+		var path := "res://assets/music/%s.%s" % [track, ext]
+		if not ResourceLoader.exists(path):
+			continue
+		var st: AudioStream = load(path)
+		if st is AudioStreamWAV:
+			var w := st as AudioStreamWAV
+			w.loop_mode = AudioStreamWAV.LOOP_FORWARD if looping else AudioStreamWAV.LOOP_DISABLED
+			w.loop_begin = 0
+			w.loop_end = int(w.get_length() * w.mix_rate)
+		elif st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = looping
+		elif st is AudioStreamMP3:
+			(st as AudioStreamMP3).loop = looping
+		return st
+	return null
+
+
+func has_music(track: String) -> bool:
+	for ext in ["ogg", "mp3", "wav"]:
+		if ResourceLoader.exists("res://assets/music/%s.%s" % [track, ext]):
+			return true
+	return false
+
+
+## Starts a music loop, or stops the music with "". `fade` (seconds) fades the old track out first.
+func music(track: String, fade := 0.0) -> void:
 	if track == music_now and (track == "" or _music.playing or not bool(settings.get("music", true))):
 		return
 	music_now = track
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	if fade > 0.0 and _music.playing:
+		_music_tween = create_tween()
+		_music_tween.tween_property(_music, "volume_db", -40.0, fade)
+		_music_tween.tween_callback(_start_music.bind(track))
+		return
+	_start_music(track)
+
+
+func _start_music(track: String) -> void:
 	_music.stop()
-	if track == "" or not bool(settings.get("music", true)):
+	_music.volume_db = _music_db()
+	if track == "" or track != music_now or not bool(settings.get("music", true)):
 		return
-	var path := "res://assets/music/%s.wav" % track
-	if not ResourceLoader.exists(path):
-		push_warning("missing music " + path)
+	var st := music_stream(track)
+	if st == null:
+		push_warning("missing music " + track)
 		return
-	var st: AudioStreamWAV = load(path)
-	st.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	st.loop_begin = 0
-	st.loop_end = int(st.get_length() * st.mix_rate)
 	_music.stream = st
 	_music.play()
+
+
+func _music_db() -> float:
+	return MUSIC_DB + linear_to_db(maxf(float(settings.get("music_vol", 80)) / 100.0, 0.001))
+
+
+func _vol_db(key: String) -> float:
+	return linear_to_db(maxf(float(settings.get(key, 80)) / 100.0, 0.001))
+
+
+## Sets volumes and the window mode from `settings` (call after changing them).
+func apply_settings() -> void:
+	if _music_tween == null or not _music_tween.is_valid():
+		_music.volume_db = _music_db()
+	for n in _sfx:
+		(_sfx[n] as AudioStreamPlayer).volume_db = float(SFX_DB.get(n, 0.0)) + _vol_db("sfx_vol")
+	for slot in _amb:
+		var p: AudioStreamPlayer = _amb[slot]
+		p.volume_db = float(p.get_meta("base_db", 0.0)) + _vol_db("ambience_vol")
+	if DisplayServer.get_name() != "headless":
+		var fs := bool(settings.get("fullscreen", false))
+		var mode := DisplayServer.window_get_mode()
+		var is_fs := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+		if fs != is_fs:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## A background loop in a named slot ("bed" = rain/birds/crickets, "sea" = waves). "" fades the slot out.
+## `db` is extra loudness for this place (e.g. -14 for rain heard from indoors).
+func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
+	if not _amb.has(slot):
+		var np := AudioStreamPlayer.new()
+		add_child(np)
+		_amb[slot] = np
+	var p: AudioStreamPlayer = _amb[slot]
+	var on := bool(settings.get("sound", true))
+	var target := db + _vol_db("ambience_vol")
+	var path := "res://assets/ambience/%s.wav" % track
+	if track == "" or not on or not ResourceLoader.exists(path):
+		_amb_now[slot] = ""
+		if p.playing:
+			if instant:
+				p.stop()
+			else:
+				var tw := create_tween()
+				tw.tween_property(p, "volume_db", -50.0, 1.0)
+				tw.tween_callback(func(): if str(_amb_now.get(slot, "")) == "": p.stop())
+		return
+	p.set_meta("base_db", db)
+	if str(_amb_now.get(slot, "")) == track and p.playing:
+		if absf(p.volume_db - target) > 0.5:
+			create_tween().tween_property(p, "volume_db", target, 0.5)
+		return
+	_amb_now[slot] = track
+	var st: AudioStream = load(path)
+	if st is AudioStreamWAV:
+		var w := st as AudioStreamWAV
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = int(w.get_length() * w.mix_rate)
+	p.stream = st
+	p.volume_db = target if instant else -40.0
+	p.play()
+	if not instant:
+		create_tween().tween_property(p, "volume_db", target, 1.5)
+
+
+## A short tune from assets/music/ (item_jingle, partner_jingle, save_jingle, level_jingle) played once over the
+## music, which dips while it plays. Returns false if the file doesn't exist (callers then play a sound effect).
+func jingle(track: String) -> bool:
+	sfx_log.append("jingle:" + track)
+	if not has_music(track):
+		return false
+	if not bool(settings.get("music", true)):
+		return true
+	var st := music_stream(track, false)
+	var p := AudioStreamPlayer.new()
+	p.stream = st
+	p.volume_db = _music_db() + 3.0
+	add_child(p)
+	p.play()
+	if _music.playing:
+		var tw := create_tween()
+		tw.tween_property(_music, "volume_db", _music_db() - 14.0, 0.15)
+		tw.tween_interval(maxf(0.2, st.get_length() - 0.3))
+		tw.tween_property(_music, "volume_db", _music_db(), 0.6)
+	p.finished.connect(p.queue_free)
+	return true
+
+
+## Stops every background loop (leaving Story Mode).
+func ambience_stop() -> void:
+	for slot in _amb:
+		_amb_now[slot] = ""
+		(_amb[slot] as AudioStreamPlayer).stop()
+
+
+## A one-shot from assets/ambience/ (thunder).
+func ambience_once(track: String) -> void:
+	var path := "res://assets/ambience/%s.wav" % track
+	if not bool(settings.get("sound", true)) or not ResourceLoader.exists(path):
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = load(path)
+	p.volume_db = _vol_db("ambience_vol")
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 ## Plays a sound effect by name (see SFX_NAMES). Does nothing when sound is turned off.
@@ -190,6 +384,7 @@ func show_errors(errors: Array) -> void:
 
 func show_launch() -> void:
 	music("title")
+	ambience_stop()
 	battle_context = ""
 	story_session = {"beaten": [], "pending": [], "banner_map": ""}
 	var root := Control.new()
@@ -250,57 +445,23 @@ func show_launch() -> void:
 	(story_buttons[0] as Button).grab_focus()
 
 
-## Sound, music and reduced motion, in a small box over the title screen (Esc or Back closes it).
+## The OPTIONS screen (scripts/ui/settings_screen.gd) over whatever is showing. Focus goes back to
+## `back_focus` when it closes.
 func _options(back_focus: Control) -> void:
-	var p := PanelContainer.new()
-	p.name = "Options"
-	p.position = Vector2(100, 62)
-	p.size = Vector2(120, 70)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
-	p.add_child(v)
-	var head := UIKit.label("OPTIONS", 8)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(head)
-	var b_sound := UIKit.button(_sound_text())
-	b_sound.pressed.connect(func():
-		settings["sound"] = not bool(settings["sound"])
-		save_now()
-		b_sound.text = _sound_text())
-	var b_music := UIKit.button(_music_text())
-	b_music.pressed.connect(func():
-		settings["music"] = not bool(settings["music"])
-		save_now()
-		b_music.text = _music_text()
-		var now := music_now
-		music_now = ""
-		music(now if bool(settings["music"]) else ""))
-	var b_motion := UIKit.button(_motion_text())
-	b_motion.pressed.connect(func():
-		settings["reduced_motion"] = not bool(settings["reduced_motion"])
-		save_now()
-		b_motion.text = _motion_text())
-	var b_back := UIKit.button("Back")
-	var close := func():
-		p.queue_free()
-		back_focus.grab_focus()
-	b_back.pressed.connect(close)
-	for b in [b_sound, b_music, b_motion, b_back]:
-		(b as Button).custom_minimum_size = Vector2(110, 14)
-		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(b)
-	current.add_child(p)
-	# keep the arrow keys inside the box (wrap from Back to the top)
-	var btns := [b_sound, b_music, b_motion, b_back]
-	for i in btns.size():
-		var b: Button = btns[i]
-		b.focus_neighbor_top = b.get_path_to(btns[(i + 3) % 4])
-		b.focus_neighbor_bottom = b.get_path_to(btns[(i + 1) % 4])
-		b.focus_neighbor_left = b.get_path_to(b)
-		b.focus_neighbor_right = b.get_path_to(b)
-	_options_box = p
-	_options_close = close
-	b_sound.grab_focus()
+	open_settings(back_focus)
+
+
+func open_settings(back_focus: Control = null) -> SettingsScreen:
+	var scr := SettingsScreen.new()
+	scr.main = self
+	scr.name = "Options"
+	add_child(scr)
+	_options_box = scr
+	scr.closed.connect(func():
+		_options_box = null
+		if back_focus != null and is_instance_valid(back_focus):
+			back_focus.grab_focus())
+	return scr
 
 
 ## A small YES/NO box over the current screen.
@@ -332,7 +493,8 @@ func _confirm(text: String, on_yes: Callable, back_focus: Control) -> void:
 
 ## Name entry + the opening cutscene. Ends by calling begin_story(name).
 func show_story_intro() -> void:
-	music("title")
+	music("menu" if has_music("menu") else "title")
+	ambience_stop()
 	var s: Control = INTRO_SCRIPT.new()
 	s.set("main", self)
 	_set_screen(s, true)
@@ -349,7 +511,7 @@ func begin_story(player_name: String) -> void:
 
 
 func show_overworld() -> void:
-	music("town")
+	# the overworld picks its own music and background sounds (town, night, rain, rooms): see Atmosphere
 	battle_context = ""
 	var o: Control = OVERWORLD_SCRIPT.new()
 	o.set("main", self)
@@ -358,7 +520,8 @@ func show_overworld() -> void:
 
 ## A Blot battle from the town map. The story team fights at its own levels with the story bag.
 func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String) -> void:
-	music("battle")
+	music("boss" if encounter_id == "boss" and has_music("boss") else "battle")
+	ambience_stop()
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
@@ -453,32 +616,34 @@ func close_help() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		settings["fullscreen"] = not bool(settings.get("fullscreen", false))
+		apply_settings()
+		save_now()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") and not event.is_echo() and not (_options_box != null and is_instance_valid(_options_box)):
 		sfx("menu_back")
 	if _help != null and is_instance_valid(_help) and UIKit.scroll_rich(_help_rich, event):
 		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _options_box != null and is_instance_valid(_options_box) and event.is_action_pressed("ui_cancel"):
-		_options_close.call()
-		_options_box = null
-		get_viewport().set_input_as_handled()
-		return
 	if _help != null and is_instance_valid(_help) and event.is_action_pressed("ui_cancel"):
 		close_help()
 		get_viewport().set_input_as_handled()
 
 
 func show_arena() -> void:
-	music("title")
+	music("menu" if has_music("menu") else "title")
+	ambience_stop()
 	var a: Control = ARENA_SCENE.instantiate()
 	a.set("main", self)
 	_set_screen(a)
 
 
 func start_battle(party: Array, encounter_id: String) -> void:
-	music("battle")
+	music("boss" if encounter_id == "boss" and has_music("boss") else "battle")
 	arena_choice["party"] = party.duplicate()
 	arena_choice["encounter"] = encounter_id
 	var b: Control = BATTLE_SCENE.instantiate()

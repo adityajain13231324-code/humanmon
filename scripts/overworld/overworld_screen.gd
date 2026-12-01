@@ -40,6 +40,10 @@ var _walking := false
 var _bump_cool := 0.0
 var _npc_timer: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var atmo: Atmosphere         # clock, light, weather, smoke, background sounds
+var _step_alt := 0
+var hud: OverworldHud
+var menu: PauseMenu         # open while the Esc menu is on screen
 
 
 class AnimLayer extends Node2D:
@@ -84,9 +88,13 @@ func _ready() -> void:
 		problems.append("No story save found.")
 	if not problems.is_empty():
 		_show_problem("\n".join(problems))
+		main.call("music", "town")
 		return
 	_build_world()
 	_build_hud()
+	atmo = Atmosphere.new()
+	add_child(atmo)
+	atmo.setup(main, map, story, _world, self, _banner)
 	_update_camera()
 	call_deferred("_on_enter")
 
@@ -181,6 +189,11 @@ func _build_hud() -> void:
 	_banner.add_child(bl)
 	_banner.position = Vector2(8, -50)
 	add_child(_banner)
+	hud = OverworldHud.new()
+	hud.main = main
+	hud.ow = self
+	hud.story = story
+	add_child(hud)
 	dialog = DialogueBox.new()
 	dialog.main = main
 	add_child(dialog)
@@ -223,6 +236,8 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	_update_camera()
+	if atmo != null:
+		atmo.tick(delta, player.cell)
 	_bump_cool -= delta
 	_update_others(delta)
 	if busy or dialog.active or player.moving:
@@ -326,6 +341,7 @@ func _try_step(dir: String) -> void:
 				_read_door(door)
 		return
 	await player.step(dir, RUN_TIME if _running() else WALK_TIME)
+	_footstep()
 	story["pos"] = [player.cell.x, player.cell.y]
 	story["facing"] = player.facing
 	var mat := map.warp_at(player.cell)
@@ -455,7 +471,8 @@ func _talk(a: Actor) -> void:
 			var gift: Dictionary = entry.get("items", {})
 			for k in gift:
 				bag[str(k)] = mini(int(bag.get(str(k), 0)) + int(gift[k]), 99)
-			_sfx("level_up")
+			if not bool(main.call("jingle", "item_jingle")):
+				_sfx("item_get")
 	if str(a.data.get("move", "still")) == "still":
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
@@ -707,6 +724,7 @@ func _starter_reveal(id: String, lines: Array) -> void:
 	var t2 := create_tween()
 	t2.tween_property(pic, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_sfx("send_out")
+	main.call("jingle", "partner_jingle")
 	await dialog.say(lines)
 	glow.queue_free()
 	pic.queue_free()
@@ -725,6 +743,7 @@ func _start_encounter(blot: Actor) -> void:
 		return
 	player.face(TownMap.dir_name(blot.cell - player.cell) if (blot.cell - player.cell).length() == 1 else player.facing)
 	blot.show_emote("!")
+	_sfx("alert")
 	_sfx("encounter")
 	await get_tree().create_timer(0.7).timeout
 	for i in 2:
@@ -747,56 +766,19 @@ func _start_encounter(blot: Actor) -> void:
 func _open_menu() -> void:
 	busy = true
 	_walking = false
-	_sfx("menu_select")
-	while true:
-		var pick: int = await dialog.choose(["TEAM", "BAG", "SAVE", "TITLE", "CLOSE"], 4, "", "", Vector2(486, 8))
-		match pick:
-			0:
-				await dialog.say(_team_lines())
-			1:
-				await dialog.say(_bag_lines())
-			2:
-				_save()
-				await dialog.say(["Your progress was saved! (The game also saves by itself.)"])
-			3:
-				var sure: int = await dialog.choose(["YES", "NO"], 1, "Go back to the title screen? Your progress is saved.")
-				if sure == 0:
-					_save()
-					main.call("show_launch")
-					return
-			_:
-				break
+	menu = PauseMenu.new()
+	menu.main = main
+	menu.ow = self
+	menu.story = story
+	add_child(menu)
+	move_child(menu, _flash.get_index())
+	var result: String = await menu.finished
+	menu = null
+	if result == "title":
+		_save()
+		main.call("show_launch")
+		return
 	busy = false
-
-
-func _team_lines() -> Array:
-	var party: Array = story.get("party", [])
-	if party.is_empty():
-		return ["You don't have a partner yet. Professor Hale might know something..."]
-	var content: ContentDB = main.get("content")
-	var out: Array = []
-	for id in party:
-		var d: CharacterDef = content.characters[str(id)]
-		var lv := Progression.level_of(story, str(id))
-		var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(str(id), {})
-		var moves := Progression.moves_at(d, lv).map(func(m): return content.get_move(m).name)
-		var xp := "MAX" if lv >= Progression.MAX_LEVEL else "%d / %d" % [int(rec.get("xp", 0)), Progression.xp_to_next(lv)]
-		var max_hp := Progression.grow(d.hp, lv)
-		var hp := clampi(int((story.get("hp", {}) as Dictionary).get(str(id), max_hp)), 0, max_hp)
-		out.append("%s  (%s Stone)   Lv%d   HP %d/%d   XP %s" % [d.name, Stones.display_name(d.stone), lv, hp, max_hp, xp])
-		out.append("Moves: %s" % ", ".join(moves))
-	return out
-
-
-func _bag_lines() -> Array:
-	var bag: Dictionary = story.get("bag", {})
-	if bag.is_empty():
-		return ["Your bag is empty."]
-	var content: ContentDB = main.get("content")
-	var parts: Array = []
-	for k in bag:
-		parts.append("%s x%d" % [content.get_item(str(k)).name, int(bag[k])])
-	return ["BAG: " + ",  ".join(parts), "(Items are used during battles, from the ITEMS button.)"]
 
 
 func _save() -> void:
@@ -804,6 +786,21 @@ func _save() -> void:
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
 	main.call("save_now")
+
+
+## A quiet footstep that matches the ground (grass, street, sand, wood), alternating two sounds.
+func _footstep() -> void:
+	var t := map.terrain_at(player.cell)
+	var kind := "grass"
+	match t:
+		"=", "#":
+			kind = "path"
+		":":
+			kind = "sand"
+		"+", "i":
+			kind = "wood"
+	_step_alt = 1 - _step_alt
+	_sfx("step_%s_%d" % [kind, _step_alt + 1])
 
 
 func _sfx(n: String) -> void:

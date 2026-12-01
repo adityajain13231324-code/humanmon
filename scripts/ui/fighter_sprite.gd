@@ -1,7 +1,9 @@
 class_name FighterSprite
 extends TextureRect
 ## Plays one fighter's animations from an Arcade Sprite Studio sheet
-## (384x256 = 6 columns x 4 rows of 64x64 frames, character facing right).
+## 6 columns x 4 rows, character facing right. Two sizes work:
+##   384x256 (64x64 frames)   and   768x512 (128x128 frames, the detailed ChatGPT models).
+## The sprite is always shown 64x64 on the 320x180 screens (128 real pixels at 2x), so 128 frames are pixel-perfect.
 ##   row 0 idle   - loops forever
 ##   row 1 attack - plays once, then back to idle
 ##   row 2 hurt   - plays once (frame 0 is the white hit-flash), then back to idle
@@ -9,10 +11,11 @@ extends TextureRect
 
 signal finished(anim: String)
 
-const FRAME := Vector2i(64, 64)
+const FRAME := Vector2i(64, 64)        # size on screen
 const COLS := 6
 const ROWS := 4
 const SHEET_SIZE := Vector2i(FRAME.x * COLS, FRAME.y * ROWS)
+const SHEET_SIZE_HD := SHEET_SIZE * 2
 const ANIMS := {
 	"idle": {"row": 0, "fps": 8.0, "loop": true},
 	"attack": {"row": 1, "fps": 10.0, "loop": false},
@@ -28,6 +31,7 @@ var history: Array[String] = []
 var still_idle := false
 
 var _atlas := AtlasTexture.new()
+var _frame_px := FRAME           # size of one frame inside the sheet
 var _time := 0.0
 var _done := false
 
@@ -35,7 +39,8 @@ var _done := false
 func _init() -> void:
 	size = Vector2(FRAME)
 	custom_minimum_size = Vector2(FRAME)
-	stretch_mode = TextureRect.STRETCH_KEEP
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stretch_mode = TextureRect.STRETCH_SCALE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture = _atlas
@@ -45,13 +50,15 @@ func _init() -> void:
 static func check_sheet(tex: Texture2D) -> String:
 	if tex == null:
 		return "no image"
-	if Vector2i(tex.get_size()) != SHEET_SIZE:
-		return "sheet must be %dx%d (is %dx%d)" % [SHEET_SIZE.x, SHEET_SIZE.y, tex.get_width(), tex.get_height()]
+	if Vector2i(tex.get_size()) != SHEET_SIZE and Vector2i(tex.get_size()) != SHEET_SIZE_HD:
+		return "sheet must be %dx%d or %dx%d (is %dx%d)" % [SHEET_SIZE.x, SHEET_SIZE.y, SHEET_SIZE_HD.x, SHEET_SIZE_HD.y, tex.get_width(), tex.get_height()]
 	return ""
 
 
 func set_sheet(tex: Texture2D) -> void:
 	_atlas.atlas = tex
+	if tex != null:
+		_frame_px = Vector2i(tex.get_width() / COLS, tex.get_height() / ROWS)
 	history.clear()
 	play("idle")
 
@@ -105,4 +112,4 @@ func _process(delta: float) -> void:
 
 func _show_frame() -> void:
 	var row := int(ANIMS[anim]["row"])
-	_atlas.region = Rect2(Vector2(frame * FRAME.x, row * FRAME.y), Vector2(FRAME))
+	_atlas.region = Rect2(Vector2(frame * _frame_px.x, row * _frame_px.y), Vector2(_frame_px))

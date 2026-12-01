@@ -320,30 +320,36 @@ func run() -> void:
 	check(hr != null and is_instance_valid(hr) and hr.get_v_scroll_bar().value > 0.0, "Down/S scroll the help text")
 	await key(KEY_ESCAPE)
 	check(main.get("_help") == null, "Esc closes the help")
-	# Options box: Sound / Music / Reduced motion
+	# OPTIONS screen: rows of settings, changed with the keys
 	main.call("show_launch")
 	await frames(3)
 	for i in 3:
 		await key(KEY_DOWN)
 	await key(KEY_Z)
-	var opt_focus := main.get_viewport().gui_get_focus_owner()
-	check(opt_focus is Button and (opt_focus as Button).text.begins_with("Sound:"), "Options opens with Sound first")
-	await key(KEY_DOWN)
-	opt_focus = main.get_viewport().gui_get_focus_owner()
-	check(opt_focus is Button and (opt_focus as Button).text == "Music: ON", "the next option is Music")
-	await key(KEY_Z)
-	check(not bool(main.get("settings")["music"]) and (opt_focus as Button).text == "Music: OFF", "Music can be turned off")
-	await shot("12b_options")
-	await key(KEY_Z)
-	check(bool(main.get("settings")["music"]), "...and back on")
-	for i in 4:
-		await key(KEY_DOWN)
-	opt_focus = main.get_viewport().gui_get_focus_owner()
-	check(opt_focus is Button and (opt_focus as Button).text == "Music: ON", "the arrow keys stay inside the Options box")
-	await key(KEY_ESCAPE)
 	await frames(2)
-	opt_focus = main.get_viewport().gui_get_focus_owner()
-	check(opt_focus is Button and (opt_focus as Button).text == "Options", "Esc closes Options and goes back to its button")
+	var opts: Variant = main.get("_options_box")
+	check(opts is SettingsScreen, "Options opens the OPTIONS screen")
+	if opts is SettingsScreen:
+		var ss := opts as SettingsScreen
+		eq_check(str(SettingsScreen.ROWS[ss.index][0]), "music", "the first row is Music")
+		await key(KEY_Z)
+		check(not bool(main.get("settings")["music"]), "Music can be turned off")
+		await shot("12b_options")
+		await key(KEY_Z)
+		check(bool(main.get("settings")["music"]), "...and back on")
+		await key(KEY_DOWN)
+		var vol := int(main.get("settings")["music_vol"])
+		await key(KEY_LEFT)
+		eq_check(int(main.get("settings")["music_vol"]), vol - 10, "Left turns the music volume down")
+		await key(KEY_RIGHT)
+		await key(KEY_UP)
+		await key(KEY_UP)
+		eq_check(str(SettingsScreen.ROWS[ss.index][2]), "back", "the rows wrap around to Back")
+		await key(KEY_ESCAPE)
+		await frames(2)
+	check(main.get("_options_box") == null, "Esc closes OPTIONS")
+	var opt_focus := main.get_viewport().gui_get_focus_owner()
+	check(opt_focus is Button and (opt_focus as Button).text == "Options", "...and goes back to its button")
 
 	await story_mode()
 
@@ -579,23 +585,23 @@ func story_mode() -> void:
 	# Menu: TEAM, then back to the title
 	await key(KEY_ESCAPE)
 	await frames(10)
-	check(dialog_text() == "" and ow().dialog.active, "Esc opens the menu")
+	check(ow().menu != null and ow().menu.page == "main", "Esc opens the menu")
 	await shot("story_16_menu")
 	await key(KEY_Z)                     # TEAM
 	await frames(20)
-	check(dialog_text().contains("Iron Man") and dialog_text().contains("Lv"), "TEAM shows Iron Man's level (%s)" % dialog_text())
+	check(ow().menu != null and ow().menu.page == "team" and (ow().menu.get("_sprites") as Array).size() == 1, "TEAM shows Iron Man's card with his sprite")
 	await shot("story_17_menu_team")
-	var guard := 0
-	while not (ow().dialog.active and dialog_text() == "") and guard < 20:
-		await key(KEY_Z)
-		await frames(4)
-		guard += 1
+	await key(KEY_ESCAPE)
+	await frames(3)
+	check(ow().menu != null and ow().menu.page == "main", "Esc goes back to the menu list")
 	var where: Vector2i = ow().player.cell
-	for i in 3:
+	for i in 4:
 		await key(KEY_DOWN)
 	await key(KEY_Z)                     # TITLE
-	await frames(5)
-	await key(KEY_Z)                     # YES
+	await frames(3)
+	check(ow().menu.page == "confirm_title", "TITLE asks first")
+	await key(KEY_LEFT)                  # YES
+	await key(KEY_Z)
 	await frames(10)
 	focus = main.get_viewport().gui_get_focus_owner()
 	check(focus is Button and (focus as Button).text == "Continue Story", "with a story saved, the title offers Continue Story")

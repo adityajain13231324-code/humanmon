@@ -1,7 +1,9 @@
 class_name DialogueBox
 extends Control
 ## FireRed-style text box for Story Mode (drawn at the full 640x360).
-## Letters type out; Z / Enter (or a click) finishes the line, then goes to the next one.
+## Letters type out; Z / Enter / Space or a left click finishes the line, then goes to the next one.
+## In a choice list you can also point at an option with the mouse and click it (right click = cancel).
+## Text speed comes from main.settings["text_speed"] ("slow", "normal", "fast", "instant").
 ## Use from code:   await box.say(["Hello!", "Bye!"], "Mom")
 ##                  var i: int = await box.choose(["YES", "NO"], 1)    # 1 = what Esc/X picks
 
@@ -12,6 +14,7 @@ const BOX_RECT := Rect2(8, 262, 624, 92)
 const TEXT_COLOR := Color("343444")
 const SHADOW_COLOR := Color("d4d4dc")
 const CHARS_PER_SEC := 55.0
+const SPEEDS := {"slow": 30.0, "normal": 55.0, "fast": 110.0, "instant": 100000.0}
 
 var active := false
 var main: Node
@@ -31,6 +34,7 @@ var _choosing := false
 var _blink := 0.0
 var _wait_frame := 0
 var _aborted := false
+var _blip_at := 0
 
 
 static func box_style(bg := Color("f8f8f8"), border := Color("4a5870"), radius := 6) -> StyleBoxFlat:
@@ -123,6 +127,7 @@ func say(lines: Array, speaker := "") -> void:
 		_label.text = line
 		_label.visible_characters = 0
 		_shown = 0.0
+		_blip_at = 0
 		_typing = true
 		_arrow.visible = false
 		_wait_frame = Engine.get_process_frames()
@@ -200,15 +205,77 @@ func _process(delta: float) -> void:
 	if not active:
 		return
 	if _typing:
-		var speed := CHARS_PER_SEC * (3.0 if Input.is_action_pressed("ui_accept") and Engine.get_process_frames() - _wait_frame > 8 else 1.0)
+		var held := Input.is_action_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		var speed := _speed() * (3.0 if held and Engine.get_process_frames() - _wait_frame > 8 else 1.0)
 		_shown += delta * speed
 		_label.visible_characters = int(_shown)
+		if int(_shown) >= _blip_at + 3 and speed < 1000.0:
+			_blip_at = int(_shown)
+			_sfx("text_blip")
 		if _label.visible_characters >= _label.get_total_character_count():
 			_label.visible_characters = -1
 			_typing = false
 	elif _panel.visible and not _choosing:
 		_blink += delta
 		_arrow.visible = fmod(_blink, 0.8) < 0.5
+
+
+func _speed() -> float:
+	if main == null:
+		return CHARS_PER_SEC
+	var st: Variant = main.get("settings")
+	if typeof(st) != TYPE_DICTIONARY:
+		return CHARS_PER_SEC
+	return float(SPEEDS.get(str((st as Dictionary).get("text_speed", "normal")), CHARS_PER_SEC))
+
+
+## The mouse is handled here, before any screen behind the box can swallow the click.
+func _input(event: InputEvent) -> void:
+	if not active or not is_visible_in_tree() or Engine.get_process_frames() == _wait_frame:
+		return
+	if _choosing:
+		if event is InputEventMouseMotion:
+			var i := _choice_under(event.position)
+			if i >= 0 and i != _choice_index:
+				_choice_index = i
+				_draw_choice()
+				_sfx("menu_move")
+		elif event is InputEventMouseButton and event.pressed:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				var i := _choice_under(event.position)
+				if i >= 0:
+					get_viewport().set_input_as_handled()
+					_sfx("menu_select")
+					_picked.emit(i)
+			elif event.button_index == MOUSE_BUTTON_RIGHT and _choice_cancel >= 0:
+				get_viewport().set_input_as_handled()
+				_sfx("menu_back")
+				_picked.emit(_choice_cancel)
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		get_viewport().set_input_as_handled()
+		_advance()
+
+
+func _choice_under(screen_pos: Vector2) -> int:
+	var local := get_global_transform_with_canvas().affine_inverse() * screen_pos
+	for i in _choice_labels.size():
+		var l: Label = _choice_labels[i]
+		var r := Rect2(l.global_position - global_position, l.size).grow_individual(6, 1, 6, 1)
+		r.size.x = maxf(r.size.x, _choice_panel.size.x)
+		r.position.x = _choice_panel.position.x
+		if r.has_point(local):
+			return i
+	return -1
+
+
+func _advance() -> void:
+	if _typing:
+		_label.visible_characters = -1
+		_typing = false
+	else:
+		_sfx("text_next")
+		_next.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -229,16 +296,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_picked.emit(_choice_cancel)
 		return
-	var go: bool = event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
-	if event.is_action_pressed("ui_cancel"):
+	var go: bool = event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel")
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		go = true
 	if go:
 		get_viewport().set_input_as_handled()
-		if _typing:
-			_label.visible_characters = -1
-			_typing = false
-		else:
-			_next.emit()
+		_advance()
 
 
 func _sfx(n: String) -> void:

@@ -307,6 +307,8 @@ func _play(events: Array) -> void:
 			"move":
 				var side := int(e["side"])
 				_sfx("attack")
+				if MOVE_SFX.has(str(e.get("move", ""))):
+					_sfx(MOVE_SFX[str(e["move"])])
 				_lunge(side)
 				_anim(side, "attack")
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
@@ -357,6 +359,11 @@ func _play(events: Array) -> void:
 			log_lines.append(txt)
 			await _say(txt)
 	_busy = false
+
+
+## Signature sounds for some moves (played on top of the attack whoosh). See main.SFX_PACK.
+const MOVE_SFX := {"laser": "laser", "mega_beam": "laser", "web_shot": "web_shot", "web_storm": "web_shot",
+	"widows_bite": "widows_bite", "sting_shot": "widows_bite"}
 
 
 ## Seconds after an attack starts until the hit lands (the attack sheet's release frame is frame 3 of 6 at 10 fps).
@@ -933,6 +940,8 @@ func _music_stop() -> void:
 
 ## Leaves the battle: back to town in Story Mode, otherwise back to the arena.
 func _leave(fled: bool) -> void:
+	if fled:
+		_sfx("run_away")
 	if story:
 		main.call("story_battle_done", state, fled)
 	else:

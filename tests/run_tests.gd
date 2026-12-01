@@ -327,7 +327,7 @@ func t_input_map() -> void:
 
 
 func t_sprite_sheets() -> void:
-	# Every sheet named in the data must be a 384x256 Arcade Sprite Studio sheet (6x4 frames of 64x64).
+	# Every sheet named in the data must be a 384x256 or 768x512 Arcade Sprite Studio sheet (6x4 frames).
 	var db := ContentDB.load_default()
 	var count := 0
 	for id in db.characters:
@@ -337,11 +337,13 @@ func t_sprite_sheets() -> void:
 				continue
 			count += 1
 			var tex: Texture2D = load(path)
-			eq(FighterSprite.check_sheet(tex), "", "%s sheet %s is 384x256" % [id, path])
+			eq(FighterSprite.check_sheet(tex), "", "%s sheet %s is 384x256 or 768x512" % [id, path])
 			if tex != null:
 				var img := tex.get_image()
 				check(img.detect_alpha() != Image.ALPHA_NONE and img.get_pixel(0, 0).a == 0.0, "%s sheet has a transparent background" % id)
-	check(count >= 4, "Iron Man and Spider-Man have normal + transform sheets (found %d)" % count)
+	check(count >= 18, "all 9 heroes have normal + transform sheets (found %d)" % count)
+	for id in ContentDB.ROSTER:
+		check(db.get_character(id) != null and db.get_character(id).sheet != "", "%s is in the game with art" % id)
 	check(db.get_character("iron_man").sheet != "" and db.get_character("spider_man").sheet != "", "Iron Man and Spider-Man have art")
 	# The animator: attack plays once and returns to idle; defeat stays on its last frame.
 	var fs := FighterSprite.new()
@@ -479,7 +481,7 @@ func t_progression_math() -> void:
 	eq(Progression.guard_level("dodge"), 8, "Dodge at level 8")
 	eq(Progression.guard_level("counter"), 15, "Counter at level 15")
 	var p := Progression.new_progress(db)
-	eq((p["humanmons"] as Dictionary).size(), 6, "a new save has all 6 Humanmons")
+	eq((p["humanmons"] as Dictionary).size(), ContentDB.ROSTER.size(), "a new save has every Humanmon")
 	eq(Progression.level_of(p, "thor"), 1, "everyone starts at level 1")
 	check(bool(p["flags"]["transform_unlocked"]), "Transform starts unlocked (no story yet)")
 	p["humanmons"]["iron_man"]["level"] = 4
@@ -651,7 +653,7 @@ func t_save_file() -> void:
 	eq(int(cl["humanmons"]["thor"]["xp"]), 0, "negative XP becomes 0")
 	check(not (cl["humanmons"] as Dictionary).has("nobody"), "unknown Humanmons are dropped")
 	eq(Progression.level_of(cl, "flash"), 1, "bad entries become level 1")
-	eq((cl["humanmons"] as Dictionary).size(), 6, "every Humanmon is present")
+	eq((cl["humanmons"] as Dictionary).size(), ContentDB.ROSTER.size(), "every Humanmon is present")
 	eq(bool(cl["flags"]["transform_unlocked"]), false, "flags are kept")
 	for g in [path, path + ".bad"]:
 		if FileAccess.file_exists(g):

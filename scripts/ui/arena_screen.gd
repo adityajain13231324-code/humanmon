@@ -49,7 +49,7 @@ func _ready() -> void:
 	lp.add_child(lv)
 	lv.add_child(UIKit.label("1. YOUR TEAM", 8))
 	lv.add_child(UIKit.label("Press a name to add/remove. #1 fights first.", 6, UIKit.MUTED))
-	for id in ContentDB.PROTOTYPE_SIX:
+	for id in ContentDB.ROSTER:
 		var d: CharacterDef = content.get_character(id)
 		if d == null:
 			continue
@@ -59,13 +59,13 @@ func _ready() -> void:
 		tag.custom_minimum_size = Vector2(26, 0)
 		h.add_child(tag)
 		var b := UIKit.button("", 7)
-		b.custom_minimum_size = Vector2(110, 13)
+		b.custom_minimum_size = Vector2(110, 11)
 		b.pressed.connect(_toggle.bind(id))
 		b.focus_entered.connect(_show_char.bind(id))
 		b.mouse_entered.connect(_show_char.bind(id))
 		h.add_child(b)
 		var up := UIKit.button("^", 7)
-		up.custom_minimum_size = Vector2(13, 13)
+		up.custom_minimum_size = Vector2(13, 11)
 		up.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		up.tooltip_text = "Move up in the order"
 		up.pressed.connect(_move_up.bind(id))
@@ -74,7 +74,7 @@ func _ready() -> void:
 		_rows.append({"id": id, "main": b, "up": up})
 	_char_desc = UIKit.label("", 6)
 	_char_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_char_desc.custom_minimum_size = Vector2(150, 34)
+	_char_desc.custom_minimum_size = Vector2(150, 20)
 	lv.add_child(_char_desc)
 
 	# ---- fights (right)

@@ -23,6 +23,8 @@ var flowers: Array = []
 var sparkles: Array = []
 var warps: Array = []        # {x, y, kind: "door" (walk up into it) or "step" (walk onto it), to: map id, spawn}
 var indoor := false
+var lights_path := ""          # night light map (added on top at night), made by tools/make_town.py
+var smoke: Array = []         # [x, y] pixel spots of chimney tops
 var errors: Array[String] = []
 
 var _door_index: Dictionary = {}   # Vector2i -> building dict
@@ -62,6 +64,8 @@ func _from(d: Dictionary) -> void:
 	sparkles = d.get("sparkles", [])
 	warps = d.get("warps", [])
 	indoor = bool(d.get("indoor", false))
+	lights_path = str(d.get("lights", ""))
+	smoke = d.get("smoke", [])
 	var rows: Array = d.get("blocked", [])
 	if width <= 0 or height <= 0 or rows.size() != height or terrain.size() != height:
 		errors.append("Map %s: size doesn't match its rows." % id)
