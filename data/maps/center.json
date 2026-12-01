@@ -1,0 +1,133 @@
+{
+ "id": "center",
+ "name": "Humanmon Center",
+ "width": 14,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/center_ground.png",
+ "above": "res://assets/overworld/interiors/center_above.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "#.......##..##",
+  "....######....",
+  "..............",
+  "..............",
+  ".##........##.",
+  "..............",
+  "#............#",
+  ".............."
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "center_machine",
+   "cells": [
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "center_pc",
+   "cells": [
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "nurse",
+   "sprite": "nurse",
+   "x": 6,
+   "y": 2,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "center_guest",
+   "sprite": "grandpa",
+   "x": 2,
+   "y": 7,
+   "facing": "up",
+   "move": "look"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   6,
+   8,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_center"
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_center"
+  }
+ ],
+ "counters": [
+  [
+   4,
+   3
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   6,
+   3
+  ],
+  [
+   7,
+   3
+  ],
+  [
+   8,
+   3
+  ],
+  [
+   9,
+   3
+  ]
+ ]
+}

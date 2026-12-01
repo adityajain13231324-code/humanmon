@@ -21,10 +21,14 @@ var blots: Array = []
 var spawns: Dictionary = {}
 var flowers: Array = []
 var sparkles: Array = []
+var warps: Array = []        # {x, y, kind: "door" (walk up into it) or "step" (walk onto it), to: map id, spawn}
+var indoor := false
 var errors: Array[String] = []
 
 var _door_index: Dictionary = {}   # Vector2i -> building dict
 var _sign_index: Dictionary = {}   # Vector2i -> sign id
+var _warp_index: Dictionary = {}   # Vector2i -> warp dict
+var _counters: Dictionary = {}     # Vector2i -> true (you can talk across these)
 
 
 static func load_file(path: String) -> TownMap:
@@ -56,6 +60,8 @@ func _from(d: Dictionary) -> void:
 	spawns = d.get("spawns", {})
 	flowers = d.get("flowers", [])
 	sparkles = d.get("sparkles", [])
+	warps = d.get("warps", [])
+	indoor = bool(d.get("indoor", false))
 	var rows: Array = d.get("blocked", [])
 	if width <= 0 or height <= 0 or rows.size() != height or terrain.size() != height:
 		errors.append("Map %s: size doesn't match its rows." % id)
@@ -74,6 +80,10 @@ func _from(d: Dictionary) -> void:
 	for s in signs:
 		for c in s["cells"]:
 			_sign_index[Vector2i(int(c[0]), int(c[1]))] = str(s["id"])
+	for w in warps:
+		_warp_index[Vector2i(int(w["x"]), int(w["y"]))] = w
+	for c in d.get("counters", []):
+		_counters[Vector2i(int(c[0]), int(c[1]))] = true
 
 
 func in_bounds(c: Vector2i) -> bool:
@@ -105,6 +115,14 @@ func door_at(c: Vector2i) -> Dictionary:
 
 func sign_at(c: Vector2i) -> String:
 	return _sign_index.get(c, "")
+
+
+func warp_at(c: Vector2i) -> Dictionary:
+	return _warp_index.get(c, {})
+
+
+func is_counter(c: Vector2i) -> bool:
+	return _counters.has(c)
 
 
 func spawn(name: String) -> Array:

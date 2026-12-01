@@ -64,6 +64,11 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	for i in party_ids.size():
 		var pid := str(party_ids[i])
 		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, 1)), 1, Progression.MAX_LEVEL), free))
+	# "hp": HP carried over from an earlier battle (Story Mode). Always at least 1, never above max.
+	var hp_in: Dictionary = options.get("hp", {})
+	for f in s.teams[0]:
+		if hp_in.has(f.def.id):
+			f.hp = clampi(int(hp_in[f.def.id]), 1, f.max_hp)
 	var enc := content.get_encounter(encounter_id)
 	var elevel := clampi(int(options.get("enemy_level", 1)), 1, Progression.MAX_LEVEL)
 	for i in enc.enemy_ids.size():

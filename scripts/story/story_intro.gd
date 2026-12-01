@@ -250,6 +250,7 @@ func _on_name(raw: String) -> void:
 	_clear_stage()
 	_in_cutscene = true
 	_skip_hint.visible = true
+	main.call("music", "")      # the night scenes are quiet
 	await _run()
 	_finish()
 
@@ -372,6 +373,7 @@ func _run() -> void:
 	var card := str(text.section("intro").get("morning_card", "The next morning..."))
 	if await _card(card):
 		return
+	main.call("music", "town")
 	room = _bedroom(false)
 	boy = room["boy"]
 	if await _fade_to(0.0, 0.8):

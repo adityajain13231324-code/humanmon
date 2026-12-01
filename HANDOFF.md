@@ -56,7 +56,8 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - Arena **Reset levels** button (press twice) starts everyone again at level 1.
   - Rules live in `scripts/battle/progression.gd`; the file code is `scripts/game/save_game.gd`. Tests use their own save files, never yours.
 - **Story Mode (M4, done):** see the section below.
-- **Tests:** 465 rule checks and 101 UI checks pass. Screenshots are in `docs/screenshots/`: `06a_attack_hit.png` shows an attack, `13`–`15` show Special, Transform and Items, `07a_level_up.png` a level-up, `16_guard_menu.png` the Guard menu, and `story_01`–`story_18` walk through Story Mode.
+- **Story Mode extras (M5, done):** see "Building insides, healing, music and the title screen" below.
+- **Tests:** 579 rule checks and 122 UI checks pass. Screenshots are in `docs/screenshots/`: `06a_attack_hit.png` shows an attack, `13`–`15` show Special, Transform and Items, `07a_level_up.png` a level-up, `16_guard_menu.png` the Guard menu, and `story_01`–`story_18` walk through Story Mode (`story_11b` is inside the lab, `story_15b` the Center nurse), and `12b_options.png` shows the Options box.
 
 ## Story Mode and Hopewell Town (M4, 2026-12-01)
 - **2x detail:** the game now draws at **640×360** (it was 320×180). Town tiles are **32×32** (FireRed uses 16×16) and people are 32×48, so there's twice FireRed's detail. It still scales cleanly to 1280×720, 1920×1080 and 1440p.
@@ -101,6 +102,20 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - `tools/make_cutscene.py` draws the cutscene pictures.
   - `tools/make_sfx.py` adds the bump, encounter, star and flash sounds.
 
+## Building insides, healing, music and the title screen (M5, 2026-12-01)
+- **Four buildings you can walk into:** your house, Professor Hale's lab, the Humanmon Center and Hopewell Mart. Walk up into the door to go in; walk down onto the red doormat to leave. The screen fades and a door sound plays.
+  - Rooms are drawn by `tools/make_interiors.py` (furniture, bookshelves, a TV, a kitchen, the Stone models, a healing machine, shop shelves). Map files: `data/maps/house_1f.json`, `lab.json`, `center.json`, `mart.json`.
+  - Small rooms sit in the middle of the screen on black, like FireRed.
+  - The other 8 buildings are still locked.
+- **Professor Hale and the clerk moved indoors.** Hale waits in his lab (the starter choice happens there). New people: Lab Aide Remy, Nurse Hana, Grandpa Ike (resting at the Center) and Shopper Dee. 12 new signs (TV, kitchen, bookshelves, whiteboard, healing machine and more).
+- **Talking across counters:** stand in front of the counter and press Z to talk to the nurse or the clerk behind it.
+- **HP now carries over** from battle to battle. TEAM in the Esc menu shows "HP 21/33".
+  - **Healing:** the Center nurse asks "Shall I restore your Humanmon?" and heals with a little flash. Mom also lets your team rest when you talk to her. Losing a battle sends you home with full HP.
+- **The clerk's gift:** the first time you talk to Clerk Sam, you get 2 Small Potions (the shop itself comes later).
+- **Music (original, made by `tools/make_music.py`):** a title fanfare, a town theme and a battle theme. They loop. Turn music off in Options.
+- **Title screen:** a night sky over Hopewell with the six Stone lights falling and a gold HUMANMON logo (`tools/make_title.py`). Sound, Music and Reduced motion moved into an **Options** box (Esc closes it).
+- **Blot battle art:** the four ink enemies (Smudge, Scrawl, Bulk, Ink Warden) now have animated battle sheets from `tools/make_battle_sprites.py`: idle squish, a lunge with an ink splash, a hurt flash, and a melt when beaten.
+
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
 - **Characters:** `docs/CHARACTER_LIST.md`. **Prompts for Gemini/ChatGPT:** `docs/AI_PROMPTS.md`.
@@ -109,15 +124,14 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **GitHub:** https://github.com/adityajain13231324-code/humanmon (public). The pictures in `aj folder (storing stuff)/` stay local through `.gitignore`; `ideas.txt` is shared.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
-## Next steps (M5 leftovers, then M6)
-- Building insides: your house, the lab and the Humanmon Center (healing).
-- Town music and a nicer title screen.
-- Battle art for the Blot: it has an overworld sprite but still shows "(no art yet)" in battle.
-- Route 1 north of the meadow, then Spider-Man's trust battle (M6).
+## Next steps (M6)
+- Route 1 north of the meadow, then Spider-Man's trust battle.
+- A real shop in the Mart (buy potions), your upstairs bedroom, and the Center PC.
+- Insides for the other buildings if the owner wants them (cafe, comics shop, library, school).
 - The owner may swap the generated town, people and cutscene art for Gemini/ChatGPT art later: same sizes, same file names.
 
 ## M4 notes
-- Every battle starts at full HP (there's no lasting damage yet). Healing at the Humanmon Center will matter once HP carries over.
+- HP now carries over (M5). Heal at the Humanmon Center or by talking to Mom.
 - Transform is off in Story Mode until the story unlocks it.
 - The town name, Professor Hale and the other names are placeholders the owner can rename in the JSON files.
 

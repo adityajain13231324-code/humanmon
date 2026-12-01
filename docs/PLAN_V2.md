@@ -84,7 +84,7 @@ Recommended order: **Transform** first (owner idea, art exists), then **Scan**, 
   - The player walks on a 16×16 tile grid in a placeholder town (Kenney or Ninja Adventure CC0 tiles).
   - Talk to NPCs; walk into a Blot to start a battle; return to the map after the battle.
   - Reference: GDQuest Open RPG (ideas only).
-- **M5: First town, Hopewell Town.** 🟡 **Mostly done in M4:** 12 buildings (not enterable yet), Professor Hale's lab, 13 NPCs, and the story opening up to the first battle. **Still to do:** building insides, town music, a nicer title screen, and (optional) owner art.
+- **M5: First town, Hopewell Town.** ✅ **Done 2026-12-01.** 12 buildings (4 enterable: house, lab, Humanmon Center with healing, Mart), 17 people, the story up to the first battle, HP that carries over, town/title/battle music, a new title screen, and battle art for the Blots. Optional later: owner art.
   - Real tiles from Gemini (or approved CC0).
   - The player's house, Professor Hale's lab, 4–6 NPCs.
   - Town music; title screen.

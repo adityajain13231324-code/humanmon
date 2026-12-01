@@ -382,6 +382,13 @@ PEOPLE = {
                   tie=hexc('c03040'), bottom=hexc('343848'), shoes=hexc('201818')),
     'jogger': dict(skin=SKIN['brown'], hair=hexc('2a1a10'), hair_style='short', top=hexc('e04848'), style='shirt',
                    bottom=hexc('282830'), shorts=True, shoes=hexc('48b0e0'), headband=hexc('f8f8f8')),
+    # indoor people (M5)
+    'nurse': dict(skin=SKIN['light'], hair=hexc('e07890'), hair_style='bun', top=hexc('f8f8f8'), style='dress',
+                  skirt=hexc('f0a0b8'), apron=hexc('ffffff'), bottom=hexc('f0a0b8'), shoes=hexc('f8f8f8'), headband=hexc('f05878')),
+    'aide': dict(skin=SKIN['brown'], hair=hexc('201410'), hair_style='spiky', top=hexc('f4f4f0'), style='coat',
+                 inner=hexc('48a060'), glasses=True, bottom=hexc('3a4050'), shoes=hexc('2a2a2a')),
+    'shopper': dict(skin=SKIN['tan'], hair=hexc('7a4a28'), hair_style='long', top=hexc('48a0d0'), style='shirt',
+                    bottom=hexc('d8c098'), shoes=hexc('7a3a30'), hat='bucket', hat_color=hexc('f0e0a0')),
 }
 
 
@@ -423,10 +430,8 @@ def main():
         sheet(p).save(os.path.join(OUT, pid + '.png'))
     blot().save(os.path.join(ROOT, 'assets', 'overworld', 'blot.png'))
     # contact sheet for checking by eye (not used by the game)
-    prev = new(96 * 8, 192 * 2, hexc('88c070'))
+    prev = new(96 * 8, 192 * 3, hexc('88c070'))
     for i, pid in enumerate(PEOPLE):
-        if i >= 16:
-            break
         paste(prev, sheet(PEOPLE[pid]), (i % 8) * 96, (i // 8) * 192)
     os.makedirs(os.path.join(ROOT, 'tools', 'preview'), exist_ok=True)
     prev.resize((prev.width * 2, prev.height * 2), 0).save(os.path.join(ROOT, 'tools', 'preview', 'people.png'))

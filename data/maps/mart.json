@@ -1,0 +1,132 @@
+{
+ "id": "mart",
+ "name": "Hopewell Mart",
+ "width": 10,
+ "height": 8,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/mart_ground.png",
+ "above": "res://assets/overworld/interiors/mart_above.png",
+ "blocked": [
+  "##########",
+  "##########",
+  ".....#####",
+  ".###......",
+  ".....##.##",
+  "..........",
+  "#.........",
+  ".........."
+ ],
+ "terrain": [
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "mart_shelf",
+   "cells": [
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "clerk",
+   "sprite": "clerk",
+   "x": 2,
+   "y": 2,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "shopper",
+   "sprite": "shopper",
+   "x": 7,
+   "y": 5,
+   "facing": "up",
+   "move": "look"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   4,
+   6,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_mart"
+  },
+  {
+   "x": 5,
+   "y": 7,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_mart"
+  }
+ ],
+ "counters": [
+  [
+   1,
+   3
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   3
+  ]
+ ]
+}

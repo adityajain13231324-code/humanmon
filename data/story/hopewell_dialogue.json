@@ -1,31 +1,60 @@
 {
- "_help": "All Story Mode text for Hopewell Town. {name} = the player's name, {hero} = the starter's name, {stone} = its Stone. Each person's 'talk' list is checked top to bottom; the first entry whose 'if' flags all match is used ('!flag' means the flag is NOT set). 'set' turns flags on. Keep lines short: about 70 letters fit in the text box.",
-
+ "_help": "All Story Mode text for Hopewell Town. {name} = the player's name, {hero} = the starter's name, {stone} = its Stone. Each person's 'talk' list is checked top to bottom; the first entry whose 'if' flags all match is used ('!flag' means the flag is NOT set). 'set' turns flags on. Keep lines short: about 70 letters fit in the text box. 'event' runs something special after the lines: choose_starter, nurse_heal, heal (Mom), give (adds 'items' to the bag).",
  "intro": {
   "name_prompt": "Before we begin... what's your name?",
-  "cards": ["Hopewell Town.", "A quiet little town by the sea,\nwhere nothing exciting ever happens..."],
-  "night": ["Every night, {name} read the same old comic books...", "...and every night, {name} made the same wish."],
-  "wish": ["{name}: Iron Man... Captain America... Thor...", "{name}: I wish superheroes were real.", "{name}: Just once... I want to meet a real hero."],
-  "star": ["{name}: Huh? A shooting star?!"],
-  "split": ["{name}: It's... breaking apart!", "{name}: Six lights... and they're coming this way!"],
+  "cards": [
+   "Hopewell Town.",
+   "A quiet little town by the sea,\nwhere nothing exciting ever happens..."
+  ],
+  "night": [
+   "Every night, {name} read the same old comic books...",
+   "...and every night, {name} made the same wish."
+  ],
+  "wish": [
+   "{name}: Iron Man... Captain America... Thor...",
+   "{name}: I wish superheroes were real.",
+   "{name}: Just once... I want to meet a real hero."
+  ],
+  "star": [
+   "{name}: Huh? A shooting star?!"
+  ],
+  "split": [
+   "{name}: It's... breaking apart!",
+   "{name}: Six lights... and they're coming this way!"
+  ],
   "morning_card": "The next morning...",
-  "morning": ["{name}: Mmmh... What a crazy dream.", "{name}: ...Why does my hand feel so heavy?"],
-  "gauntlet": ["{name}: W-WHAT IS THIS?!", "{name}: A golden gauntlet... with six glowing stones?!", "{name}: And it won't come off!"],
-  "mom_call": ["Mom: {name}! Are you up? Come outside!", "Mom: The whole town is talking about last night!"],
-  "end": ["{name}: The shooting star... It wasn't a dream!", "{name}: I have to find out what's going on!"]
+  "morning": [
+   "{name}: Mmmh... What a crazy dream.",
+   "{name}: ...Why does my hand feel so heavy?"
+  ],
+  "gauntlet": [
+   "{name}: W-WHAT IS THIS?!",
+   "{name}: A golden gauntlet... with six glowing stones?!",
+   "{name}: And it won't come off!"
+  ],
+  "mom_call": [
+   "Mom: {name}! Are you up? Come outside!",
+   "Mom: The whole town is talking about last night!"
+  ],
+  "end": [
+   "{name}: The shooting star... It wasn't a dream!",
+   "{name}: I have to find out what's going on!"
+  ]
  },
-
  "start_thought": [
   "(Everyone's outside talking about last night's shooting star.)",
   "(Mom is waiting out front.)",
   "(Arrow keys / WASD: walk.  Hold X or Shift: run.  Z: talk.  Esc: menu.)"
  ],
-
  "events": {
   "choose_starter": {
    "prompt": "Which hero will you call?",
    "confirm": "{hero}, the hero of the {stone} Stone. Is that your choice?",
-   "appear": ["The {stone} Stone is glowing brighter and brighter...", "{hero} appeared from the gauntlet!", "{hero} joined your team!"],
+   "appear": [
+    "The {stone} Stone is glowing brighter and brighter...",
+    "{hero} appeared from the gauntlet!",
+    "{hero} joined your team!"
+   ],
    "after": [
     "Remarkable! {hero} has chosen to trust you, {name}.",
     "Take these as well. They'll help in a pinch.",
@@ -36,191 +65,486 @@
     "Every battle you win makes {hero} stronger. Stronger heroes learn new moves!"
    ]
   },
-  "defeat": ["{hero} is worn out...", "You hurried home so {hero} could rest."],
-  "first_win": ["(Your partner looks proud. Win more battles to level up!)"]
+  "defeat": [
+   "{hero} is worn out...",
+   "You hurried home so {hero} could rest.",
+   "(Your team is back to full health.)"
+  ],
+  "first_win": [
+   "(Your partner looks proud. Win more battles to level up!)"
+  ],
+  "nurse_heal": {
+   "prompt": "Shall I restore your Humanmon?",
+   "start": [
+    "Okay, I'll take your partner for a few seconds."
+   ],
+   "done": [
+    "Thank you for waiting! Your Humanmon is fighting fit.",
+    "We hope to see you again!"
+   ],
+   "declined": [
+    "We hope to see you again!"
+   ]
+  },
+  "home_heal": [
+   "(You and {hero} took a short rest. {hero} is full of energy again!)",
+   "Mom: Be careful in the North Meadow. Come home any time you need a rest."
+  ]
  },
-
  "npcs": {
-  "mom": {"name": "Mom", "talk": [
-   {"if": ["!met_mom"], "set": ["met_mom"], "lines": [
-    "Good morning, sleepyhead! Did you see the sky last night?",
-    "A shooting star lit up the whole town, then split into six colored lights!",
-    "...Wait. What's that on your hand?",
-    "It's glowing! Is that one of your comic book toys?",
-    "Hmm... That looks like something Professor Hale should see.",
-    "His lab is the white building at the east end of Upper Street. Go on!"
-   ]},
-   {"if": ["!has_starter"], "lines": [
-    "Professor Hale's lab is at the east end of this street, past Hero Avenue.",
-    "Look for the satellite dish on the roof!"
-   ]},
-   {"lines": [
-    "A real hero lives in that gauntlet? {hero}?!",
-    "I'm so proud of you, sweetie. Just be careful in the North Meadow.",
-    "If you ever get tired out there, come home and rest."
-   ]}
-  ]},
-
-  "hale": {"name": "Prof. Hale", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "Hmm? Can I help you, young- Great galaxies! That gauntlet!",
-    "May I see it? ...Incredible. These six stones are humming with energy!",
-    "Last night my instruments picked up six signals falling from the sky.",
-    "They all landed right here in Hopewell... on your hand, it seems!",
-    "Listen closely, {name}. I believe each stone can hold a hero. A Humanmon!",
-    "Heroes from your comic books, given real form by the power of a wish.",
-    "Right now only three stones are awake: Mind, Soul and Power.",
-    "Each can call out one hero to be your partner. Choose carefully!"
-   ], "event": "choose_starter"},
-   {"lines": [
-    "How is {hero} doing? Battle the Blots in the North Meadow to grow stronger.",
-    "When a Humanmon levels up, it can learn new moves.",
-    "At level 8 your hero can DODGE, and at level 15, COUNTER. Check the GUARD menu!"
-   ]}
-  ]},
-
-  "ranger": {"name": "Ranger Kim", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "Halt! The North Meadow has been crawling with ink monsters since last night.",
-    "I can't let anyone through without a partner to protect them. Sorry, kid!"
-   ]},
-   {"lines": [
-    "Professor Hale radioed me about you! The meadow is open.",
-    "The Blots hide in the tall grass. Walk into one to battle it!",
-    "If your partner gets tired, head home and rest."
-   ]}
-  ]},
-
-  "grandpa": {"name": "Grandpa Joe", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "Seventy years I've lived in Hopewell, and I've never seen a star like that!",
-    "Six lights, each a different color... just like the old legend of the Six Stones."
-   ]},
-   {"lines": [
-    "So the old legend was true after all...",
-    "A hero living inside a gauntlet! Take good care of each other, youngster."
-   ]}
-  ]},
-
-  "girl": {"name": "Lily", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "My cousin said she saw ink blobs with EYES in the North Meadow!",
-    "Ew, no thank you. I'm staying right here by the beach."
-   ]},
-   {"lines": [
-    "Wait, you FIGHT the ink blobs? With a real superhero?!",
-    "...Okay. That's actually kind of amazing."
-   ]}
-  ]},
-
-  "kid": {"name": "Toby", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "Whoa! Is that a REAL gauntlet?! It looks just like the one in my comics!",
-    "Panel & Page doesn't open until noon. I've been waiting here since seven!"
-   ]},
-   {"lines": [
-    "You have a REAL hero?! {hero}?! No way!",
-    "When the comic shop opens, I'm telling everyone!"
-   ]}
-  ]},
-
-  "clerk": {"name": "Clerk Sam", "talk": [
-   {"lines": [
-    "Sorry, Hopewell Mart is closed for restocking today.",
-    "We'll have potions and supplies soon! (Shops come in a later update.)"
-   ]}
-  ]},
-
-  "lady": {"name": "Mrs. Bell", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "The ducks have been hiding since last night.",
-    "Something out there has them spooked..."
-   ]},
-   {"lines": [
-    "Oh my, is that a Humanmon? How wonderful!",
-    "I feel safer already knowing someone is watching over Hopewell."
-   ]}
-  ]},
-
-  "fisher": {"name": "Fisher Hank", "talk": [
-   {"lines": [
-    "Haven't caught a single fish since that shooting star.",
-    "Folks on the radio say lights fell all over the world, not just here...",
-    "Makes you wonder who else got a gauntlet, eh?"
-   ]}
-  ]},
-
-  "student": {"name": "Maya", "talk": [
-   {"lines": [
-    "School's closed today! The principal said it's because of 'astronomical events'.",
-    "I bet there'll be a surprise test about it tomorrow..."
-   ]}
-  ]},
-
-  "librarian": {"name": "Ms. Reed", "talk": [
-   {"lines": [
-    "There's an old book about the legend of the Six Stones somewhere in the library...",
-    "If only I could find it. Come back when we reopen!"
-   ]}
-  ]},
-
-  "mayor": {"name": "Mayor Hart", "talk": [
-   {"if": ["!has_starter"], "lines": [
-    "Welcome, welcome! I'm Mayor Hart.",
-    "Don't you worry about those strange lights. Hopewell is perfectly safe!",
-    "...Probably."
-   ]},
-   {"lines": [
-    "A young hero, right here in our town!",
-    "Hopewell is going to be famous! I should order a statue... of me, of course."
-   ]}
-  ]},
-
-  "jogger": {"name": "Dev", "talk": [
-   {"lines": [
-    "Hup, two, three, four! I jog around the square every morning!",
-    "Last night's star? Slept right through it. Hup, two!"
-   ]}
-  ]},
-
-  "neighbor": {"name": "???", "talk": [
-   {"lines": ["..."]}
-  ]}
+  "mom": {
+   "name": "Mom",
+   "talk": [
+    {
+     "if": [
+      "!met_mom"
+     ],
+     "set": [
+      "met_mom"
+     ],
+     "lines": [
+      "Good morning, sleepyhead! Did you see the sky last night?",
+      "A shooting star lit up the whole town, then split into six colored lights!",
+      "...Wait. What's that on your hand?",
+      "It's glowing! Is that one of your comic book toys?",
+      "Hmm... That looks like something Professor Hale should see.",
+      "His lab is the white building at the east end of Upper Street. Go on!"
+     ]
+    },
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Professor Hale's lab is at the east end of this street, past Hero Avenue.",
+      "Look for the satellite dish on the roof!"
+     ]
+    },
+    {
+     "lines": [
+      "A real hero lives in that gauntlet? {hero}?!",
+      "I'm so proud of you, sweetie. You look tired, though. Let's take a break."
+     ],
+     "event": "heal"
+    }
+   ]
+  },
+  "hale": {
+   "name": "Prof. Hale",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Hmm? Oh, a visitor! Welcome to my lab, young- Great galaxies! That gauntlet!",
+      "May I see it? ...Incredible. These six stones are humming with energy!",
+      "Last night my instruments picked up six signals falling from the sky.",
+      "They all landed right here in Hopewell... on your hand, it seems!",
+      "Listen closely, {name}. I believe each stone can hold a hero. A Humanmon!",
+      "Heroes from your comic books, given real form by the power of a wish.",
+      "Right now only three stones are awake: Mind, Soul and Power.",
+      "Each can call out one hero to be your partner. Choose carefully!"
+     ],
+     "event": "choose_starter"
+    },
+    {
+     "lines": [
+      "How is {hero} doing? Battle the Blots in the North Meadow to grow stronger.",
+      "When a Humanmon levels up, it can learn new moves.",
+      "At level 8 your hero can DODGE, and at level 15, COUNTER. Check the GUARD menu!"
+     ]
+    }
+   ]
+  },
+  "ranger": {
+   "name": "Ranger Kim",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Halt! The North Meadow has been crawling with ink monsters since last night.",
+      "I can't let anyone through without a partner to protect them. Sorry, kid!"
+     ]
+    },
+    {
+     "lines": [
+      "Professor Hale radioed me about you! The meadow is open.",
+      "The Blots hide in the tall grass. Walk into one to battle it!",
+      "If your partner gets tired, head home and rest."
+     ]
+    }
+   ]
+  },
+  "grandpa": {
+   "name": "Grandpa Joe",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Seventy years I've lived in Hopewell, and I've never seen a star like that!",
+      "Six lights, each a different color... just like the old legend of the Six Stones."
+     ]
+    },
+    {
+     "lines": [
+      "So the old legend was true after all...",
+      "A hero living inside a gauntlet! Take good care of each other, youngster."
+     ]
+    }
+   ]
+  },
+  "girl": {
+   "name": "Lily",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "My cousin said she saw ink blobs with EYES in the North Meadow!",
+      "Ew, no thank you. I'm staying right here by the beach."
+     ]
+    },
+    {
+     "lines": [
+      "Wait, you FIGHT the ink blobs? With a real superhero?!",
+      "...Okay. That's actually kind of amazing."
+     ]
+    }
+   ]
+  },
+  "kid": {
+   "name": "Toby",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Whoa! Is that a REAL gauntlet?! It looks just like the one in my comics!",
+      "Panel & Page doesn't open until noon. I've been waiting here since seven!"
+     ]
+    },
+    {
+     "lines": [
+      "You have a REAL hero?! {hero}?! No way!",
+      "When the comic shop opens, I'm telling everyone!"
+     ]
+    }
+   ]
+  },
+  "clerk": {
+   "name": "Clerk Sam",
+   "talk": [
+    {
+     "if": [
+      "!got_gift"
+     ],
+     "set": [
+      "got_gift"
+     ],
+     "event": "give",
+     "items": {
+      "small_potion": 2
+     },
+     "lines": [
+      "Welcome to Hopewell Mart! ...Oh, you're the kid everyone's talking about!",
+      "We're still unpacking today, so I can't sell anything yet.",
+      "But here, take these for your adventure. On the house!",
+      "(You got 2 Small Potions!)"
+     ]
+    },
+    {
+     "lines": [
+      "Sorry, the shelves are still being stocked. Come back soon!",
+      "Small Potions heal your hero in battle. Use them from the ITEMS button."
+     ]
+    }
+   ]
+  },
+  "lady": {
+   "name": "Mrs. Bell",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "The ducks have been hiding since last night.",
+      "Something out there has them spooked..."
+     ]
+    },
+    {
+     "lines": [
+      "Oh my, is that a Humanmon? How wonderful!",
+      "I feel safer already knowing someone is watching over Hopewell."
+     ]
+    }
+   ]
+  },
+  "fisher": {
+   "name": "Fisher Hank",
+   "talk": [
+    {
+     "lines": [
+      "Haven't caught a single fish since that shooting star.",
+      "Folks on the radio say lights fell all over the world, not just here...",
+      "Makes you wonder who else got a gauntlet, eh?"
+     ]
+    }
+   ]
+  },
+  "student": {
+   "name": "Maya",
+   "talk": [
+    {
+     "lines": [
+      "School's closed today! The principal said it's because of 'astronomical events'.",
+      "I bet there'll be a surprise test about it tomorrow..."
+     ]
+    }
+   ]
+  },
+  "librarian": {
+   "name": "Ms. Reed",
+   "talk": [
+    {
+     "lines": [
+      "There's an old book about the legend of the Six Stones somewhere in the library...",
+      "If only I could find it. Come back when we reopen!"
+     ]
+    }
+   ]
+  },
+  "mayor": {
+   "name": "Mayor Hart",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Welcome, welcome! I'm Mayor Hart.",
+      "Don't you worry about those strange lights. Hopewell is perfectly safe!",
+      "...Probably."
+     ]
+    },
+    {
+     "lines": [
+      "A young hero, right here in our town!",
+      "Hopewell is going to be famous! I should order a statue... of me, of course."
+     ]
+    }
+   ]
+  },
+  "jogger": {
+   "name": "Dev",
+   "talk": [
+    {
+     "lines": [
+      "Hup, two, three, four! I jog around the square every morning!",
+      "Last night's star? Slept right through it. Hup, two!"
+     ]
+    }
+   ]
+  },
+  "neighbor": {
+   "name": "???",
+   "talk": [
+    {
+     "lines": [
+      "..."
+     ]
+    }
+   ]
+  },
+  "aide": {
+   "name": "Lab Aide Remy",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "The professor's been up all night watching the sky.",
+      "He keeps saying six signals landed in town. Go say hi, he's by the machines."
+     ]
+    },
+    {
+     "lines": [
+      "Your hero's readings are off the charts! The professor is thrilled.",
+      "Tip: every Stone is strong against some Stones and weak against others.",
+      "Watch the battle text after each hit. It tells you when a move works well."
+     ]
+    }
+   ]
+  },
+  "nurse": {
+   "name": "Nurse Hana",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Welcome to the Humanmon Center!",
+      "We take care of tired Humanmon here. Come back once you have a partner!"
+     ]
+    },
+    {
+     "event": "nurse_heal",
+     "lines": [
+      "Welcome to the Humanmon Center!",
+      "We restore your tired Humanmon to full health."
+     ]
+    }
+   ]
+  },
+  "center_guest": {
+   "name": "Grandpa Ike",
+   "talk": [
+    {
+     "lines": [
+      "I came in to rest my feet. This bench is the comfiest in town.",
+      "Heroes lose HP in every battle, and it stays lost until they rest.",
+      "So pop in here whenever your partner looks tired. Free of charge!"
+     ]
+    }
+   ]
+  },
+  "shopper": {
+   "name": "Shopper Dee",
+   "talk": [
+    {
+     "lines": [
+      "I came for bread and the shelves are half empty!",
+      "Everyone bought snacks to watch the shooting star last night, I bet."
+     ]
+    }
+   ]
+  }
  },
-
  "signs": {
-  "town_sign": ["HOPEWELL TOWN", "Where wishes take flight."],
-  "route_sign": ["ROUTE 1 - north to Brightwater City.", "The road is closed for now. (Coming in a later update!)"],
-  "meadow_sign": ["NORTH MEADOW", "Caution! Wild Blots have been seen in the tall grass."],
+  "town_sign": [
+   "HOPEWELL TOWN",
+   "Where wishes take flight."
+  ],
+  "route_sign": [
+   "ROUTE 1 - north to Brightwater City.",
+   "The road is closed for now. (Coming in a later update!)"
+  ],
+  "meadow_sign": [
+   "NORTH MEADOW",
+   "Caution! Wild Blots have been seen in the tall grass."
+  ],
   "notice_board": [
    "HOPEWELL NOTICE BOARD",
    "'SHOOTING STAR SPLITS OVER HOPEWELL!' - Hopewell Gazette",
    "'Lost: one orange cat. Answers to Biscuit.'",
    "'Comic swap meet this Saturday at Panel & Page!'"
   ],
-  "player_mailbox": ["{name}'s house"],
-  "neighbor_mailbox": ["THE RIVERA FAMILY"],
-  "beach_sign": ["HOPEWELL BEACH", "No swimming past the end of the dock!"],
-  "pond_sign": ["DUCK POND", "Please don't feed the ducks bread."]
+  "player_mailbox": [
+   "{name}'s house"
+  ],
+  "neighbor_mailbox": [
+   "THE RIVERA FAMILY"
+  ],
+  "beach_sign": [
+   "HOPEWELL BEACH",
+   "No swimming past the end of the dock!"
+  ],
+  "pond_sign": [
+   "DUCK POND",
+   "Please don't feed the ducks bread."
+  ],
+  "house_tv": [
+   "The TV news is all about last night's shooting star.",
+   "\"...six colored lights were seen falling over Hopewell...\""
+  ],
+  "house_kitchen": [
+   "Pancakes are cooling on the counter. Mom's famous recipe!",
+   "The fridge is covered in your old drawings of superheroes."
+  ],
+  "house_stairs": [
+   "The stairs go up to your room.",
+   "(You already got ready for the day.)"
+  ],
+  "house_table": [
+   "There's a note on the table: \"Gone outside to see the crowd! - Mom\""
+  ],
+  "lab_books": [
+   "The shelves are packed with books about stars, energy and... comic books?",
+   "One is called \"Real Heroes: A Scientific Study\"."
+  ],
+  "lab_computer": [
+   "The screen shows a graph with six big spikes from last night."
+  ],
+  "lab_whiteboard": [
+   "The whiteboard says: MIND - SOUL - POWER - SPACE - TIME - REALITY.",
+   "Three of the words are circled."
+  ],
+  "lab_table": [
+   "Three glowing models of the Stones sit on the table: Mind, Soul and Power."
+  ],
+  "lab_scanner": [
+   "A big scanner beeps softly. A sticker on it says \"Do not lick.\""
+  ],
+  "center_machine": [
+   "A healing machine with six slots. It hums with a warm light."
+  ],
+  "center_pc": [
+   "A computer for storing Humanmon.",
+   "(It isn't hooked up yet. Coming in a later update!)"
+  ],
+  "mart_shelf": [
+   "The shelves are half stocked: potions, snacks and comic books."
+  ]
  },
-
  "doors": {
-  "player_house": ["It's your house.", "(Going inside comes in a later update.)"],
-  "neighbor_house": ["The Riveras' house. Nobody seems to be home."],
-  "lab": ["The automatic door won't open. The professor must have locked it."],
-  "house_a": ["The Greens' house. The door is locked."],
-  "house_b": ["The Parks' house. You can hear a TV inside."],
-  "center": ["HUMANMON CENTER - Opening soon!", "(Healing your team here comes in a later update.)"],
-  "mart": ["HOPEWELL MART - Closed for restocking."],
-  "comics": ["PANEL & PAGE COMICS - Opens at noon!"],
-  "cafe": ["SUNNY SIDE CAFE - It smells like pancakes... but the door is locked."],
-  "school": ["HOPEWELL SCHOOL - Closed today for 'astronomical events'."],
-  "town_hall": ["TOWN HALL - Office hours are 9 to 5. It's locked."],
-  "library": ["LIBRARY - Closed for inventory."]
+  "player_house": [
+   "It's your house."
+  ],
+  "neighbor_house": [
+   "The Riveras' house. Nobody seems to be home."
+  ],
+  "lab": [
+   "Professor Hale's lab."
+  ],
+  "house_a": [
+   "The Greens' house. The door is locked."
+  ],
+  "house_b": [
+   "The Parks' house. You can hear a TV inside."
+  ],
+  "center": [
+   "HUMANMON CENTER - Heroes healed for free!"
+  ],
+  "mart": [
+   "HOPEWELL MART."
+  ],
+  "comics": [
+   "PANEL & PAGE COMICS - Opens at noon!"
+  ],
+  "cafe": [
+   "SUNNY SIDE CAFE - It smells like pancakes... but the door is locked."
+  ],
+  "school": [
+   "HOPEWELL SCHOOL - Closed today for 'astronomical events'."
+  ],
+  "town_hall": [
+   "TOWN HALL - Office hours are 9 to 5. It's locked."
+  ],
+  "library": [
+   "LIBRARY - Closed for inventory."
+  ]
  },
-
  "world": {
   "water": "The water is clear and sparkling.",
-  "locked_note": "(Building insides are coming in a later update.)"
+  "locked_note": "(The door is locked.)"
  }
 }

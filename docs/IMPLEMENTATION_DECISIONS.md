@@ -117,7 +117,10 @@ Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable 
 
 ## Story Mode (M4, 2026-12-01)
 - **Story levels are separate from arena levels.** They're saved under `"story"` in the same save file. `Progression` works on the story dictionary too.
-- **Full HP every battle.** HP doesn't carry over between battles yet, so there's no healing to do. Revisit when the Humanmon Center opens.
+- **HP carries over (M5).** After a story battle (won or run from), each team member's HP is saved under `story["hp"]` and passed to the next battle as the `"hp"` option. Carried HP is always at least 1 and never above the hero's max (a level-up raises the max, not the HP). Missing = full HP. The Center nurse and Mom erase it (full heal). Losing also heals, because you're sent home.
+- **Maps (M5).** The save names the map (`story["map"]`); only maps in `Story.MAPS` are accepted, and anything else goes back to town in front of home. Town doors are `"door"` warps (walk up into them); room exits are `"step"` warps (walk onto the doormat). You arrive on the tile next to the door, so you never land on a warp.
+- **Talking across counters (M5).** If the tile in front of you is a counter, the game looks one tile further for a person.
+- **Shops come later.** The Mart clerk gives 2 Small Potions once instead (flag `got_gift`).
 - **Beaten Blots stay away until you leave Story Mode** (back to the title screen). That's enough for a foundation; a real respawn rule comes with Route 1.
 - **Losing a story battle sends you home** with a short message. Nothing is lost.
 - **Running away (YIELD)** in a story battle just returns you to the map; the Blot is still there.

@@ -20,7 +20,7 @@ func _init() -> void:
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
 		"t_transform", "t_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
-		"t_save_file", "t_town_map", "t_story_text", "t_story_data",
+		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
 	]
 	for t in tests:
 		_current = t
@@ -360,7 +360,7 @@ func t_sprite_sheets() -> void:
 
 
 func t_sound_files() -> void:
-	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge", "bump", "encounter", "star", "flash"]:
+	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge", "bump", "encounter", "star", "flash", "door"]:
 		var path := "res://assets/sfx/%s.wav" % n
 		check(ResourceLoader.exists(path) and load(path) is AudioStreamWAV, "sound %s exists" % n)
 
@@ -717,6 +717,14 @@ func t_town_map() -> void:
 			if _reachable(map, home, Vector2i(int(cc[0]), int(cc[1]))):
 				ok = true
 		check(ok, "sign %s can be read" % s["id"])
+	# doors you can walk through
+	eq(map.warps.size(), 5, "5 door tiles lead inside (house, lab x2, Center, Mart)")
+	for w in map.warps:
+		var c := Vector2i(int(w["x"]), int(w["y"]))
+		check(not map.door_at(c).is_empty() and str(w["kind"]) == "door", "warp at %s is a building door" % str(c))
+		var inside := TownMap.load_file("res://data/maps/%s.json" % w["to"])
+		check(inside.errors.is_empty() and inside.spawns.has(str(w["spawn"])), "the %s door leads to a room with an entrance" % w["to"])
+		check(Story.MAPS.has(str(w["to"])), "%s is a known Story map" % w["to"])
 	check(map.is_water(Vector2i(10, 44)), "the sea is water")
 	check(map.find_path(home, Vector2i(10, 44)).is_empty(), "you can't walk into the sea")
 
@@ -741,6 +749,86 @@ func t_story_text() -> void:
 	check(typeof(layout) == TYPE_DICTIONARY and (layout["sockets"] as Dictionary).size() == 6, "the gauntlet has six stone sockets")
 	for f in ["night_town", "bedroom_night", "bedroom_morning", "gauntlet"]:
 		check(ResourceLoader.exists("res://assets/story/%s.png" % f), "cutscene picture %s exists" % f)
+
+
+func t_interiors() -> void:
+	var town := TownMap.load_file("res://data/maps/hopewell_town.json")
+	var text := StoryText.load_file()
+	for id in Story.MAPS:
+		if id == Story.TOWN:
+			continue
+		var m := TownMap.load_file("res://data/maps/%s.json" % id)
+		eq(m.errors.size(), 0, "%s loads %s" % [id, str(m.errors)])
+		if not m.errors.is_empty():
+			continue
+		check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 360, "%s is an indoor room that fits on one screen" % id)
+		check(ResourceLoader.exists(m.ground_path) and ResourceLoader.exists(m.above_path), "%s pictures exist" % id)
+		eq(text.check_map(m), [] as Array[String], "%s: every person and sign has text" % id)
+		var sp := m.spawn("entrance")
+		var entry := Vector2i(int(sp[0]), int(sp[1]))
+		check(m.spawns.has("entrance") and not m.is_blocked(entry), "%s entrance is walkable" % id)
+		check(m.warp_at(entry).is_empty(), "%s: arriving doesn't put you straight back on the doormat" % id)
+		var mats := 0
+		for w in m.warps:
+			var c := Vector2i(int(w["x"]), int(w["y"]))
+			mats += 1
+			check(str(w["kind"]) == "step" and str(w["to"]) == Story.TOWN, "%s doormat leads outside" % id)
+			check(not m.is_blocked(c) and (c - entry).length() <= 1.5 or not m.find_path(entry, c).is_empty(), "%s doormat can be reached" % id)
+			var out := town.spawn(str(w["spawn"]))
+			check(town.spawns.has(str(w["spawn"])) and not town.is_blocked(Vector2i(int(out[0]), int(out[1]))), "%s doormat puts you outside its door" % id)
+		check(mats >= 1, "%s has a way out" % id)
+		var people := {}
+		for n in m.npcs:
+			people[Vector2i(int(n["x"]), int(n["y"]))] = true
+		for n in m.npcs:
+			var c := Vector2i(int(n["x"]), int(n["y"]))
+			check(not m.is_blocked(c), "%s: %s stands on a walkable tile" % [id, n["id"]])
+			var others := people.duplicate()
+			others.erase(c)
+			var ok := _reachable(m, entry, c, others)
+			# behind a counter: stand in front of the counter and talk across it
+			if not ok and m.is_counter(c + Vector2i(0, 1)):
+				var front := c + Vector2i(0, 2)
+				ok = front == entry or not m.find_path(entry, front, others).is_empty()
+			check(ok, "%s: you can talk to %s" % [id, n["id"]])
+		for sg in m.signs:
+			var ok := false
+			for cc in sg["cells"]:
+				if _reachable(m, entry, Vector2i(int(cc[0]), int(cc[1])), people):
+					ok = true
+			check(ok, "%s: %s can be read" % [id, sg["id"]])
+	var lab := TownMap.load_file("res://data/maps/lab.json")
+	check(lab.npcs.any(func(n): return n["id"] == "hale"), "Professor Hale is in his lab")
+	eq(str(text.pick_talk("nurse", {"has_starter": true}).get("event", "")), "nurse_heal", "the nurse heals your team")
+	var gift := text.pick_talk("clerk", {})
+	check(str(gift.get("event", "")) == "give" and int((gift.get("items", {}) as Dictionary).get("small_potion", 0)) == 2, "the clerk gives 2 Small Potions once")
+	check(not text.pick_talk("clerk", {"got_gift": true}).has("event"), "...and only once")
+	eq(str(text.pick_talk("mom", {"met_mom": true, "has_starter": true}).get("event", "")), "heal", "Mom lets your team rest")
+	# saves on a room keep the room; unknown rooms go back to town
+	var db := content()
+	eq(Story.clean({"map": "lab", "pos": [3, 4]}, db)["map"], "lab", "a save inside the lab stays in the lab")
+	var lost := Story.clean({"map": "moon_base", "pos": [3, 4]}, db)
+	check(lost["map"] == Story.TOWN and lost["pos"] == Story.HOME, "an unknown map goes back to town, in front of home")
+
+
+func t_hp_carry_over() -> void:
+	var db := content()
+	var full := battle_opt(db, ["thor"], "first_fight", {"levels": {"thor": 5}})
+	var max_hp := full.fighter(0).max_hp
+	eq(full.fighter(0).hp, max_hp, "without 'hp' a hero starts at full HP")
+	var hurt := battle_opt(db, ["thor"], "first_fight", {"levels": {"thor": 5}, "hp": {"thor": 7}})
+	eq(hurt.fighter(0).hp, 7, "'hp' carries HP into the battle")
+	var zero := battle_opt(db, ["thor"], "first_fight", {"levels": {"thor": 5}, "hp": {"thor": 0}})
+	eq(zero.fighter(0).hp, 1, "carried HP is at least 1")
+	var big := battle_opt(db, ["thor"], "first_fight", {"levels": {"thor": 5}, "hp": {"thor": 9999}})
+	eq(big.fighter(0).hp, max_hp, "carried HP is never above max")
+	var s := Story.new_story("Ava")
+	Story.give_starter(s, "thor")
+	s["hp"] = {"thor": 12, "nobody": 5}
+	var c := Story.clean(s, db)
+	eq(c.get("hp", {}), {"thor": 12}, "the save keeps HP for team members only")
+	s["hp"] = {"thor": -4}
+	eq(Story.clean(s, db).get("hp", {}), {"thor": 1}, "saved HP is at least 1")
 
 
 func t_story_data() -> void:

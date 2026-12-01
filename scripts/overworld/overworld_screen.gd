@@ -1,13 +1,14 @@
 class_name OverworldScreen
 extends Control
-## Story Mode: walking around Hopewell Town (FireRed-style, 32x32 tiles at 640x360).
+## Story Mode: walking around Hopewell Town and inside its buildings (FireRed-style, 32x32 tiles at 640x360).
+## Which map is shown comes from the save (story["map"]); doors and doormats swap maps (see _warp).
 ## Arrows/WASD walk (tap to turn), hold X or Shift to run, Z/Enter talks or reads, Esc opens the menu.
 ## Walk into a Blot (or let one walk into you) to battle it.
 
 const T := 32
 const WALK_TIME := 0.22
 const RUN_TIME := 0.12
-const MAP_PATH := "res://data/maps/hopewell_town.json"
+const MAP_PATH := "res://data/maps/%s.json"
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
 const FLOWERS_TEX := preload("res://assets/overworld/anim_flowers.png")
@@ -69,10 +70,15 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	clip_contents = true
 	_rng.seed = 7
-	map = TownMap.load_file(MAP_PATH)
 	text = StoryText.load_file()
 	story = main.get("progress").get("story", {})
 	session = main.get("story_session")
+	map = TownMap.load_file(MAP_PATH % str(story.get("map", Story.TOWN)))
+	if not map.errors.is_empty() and str(story.get("map", "")) != Story.TOWN:
+		# a broken or missing room: go back to the town, in front of home
+		story["map"] = Story.TOWN
+		story["pos"] = Story.HOME.duplicate()
+		map = TownMap.load_file(MAP_PATH % Story.TOWN)
 	var problems: Array = map.errors + text.errors
 	if story.is_empty():
 		problems.append("No story save found.")
@@ -98,7 +104,7 @@ func _show_problem(msg: String) -> void:
 
 func _build_world() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color("3a6a3a")
+	bg.color = Color("101014") if map.indoor else Color("3a6a3a")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	_world = Node2D.new()
@@ -121,8 +127,8 @@ func _build_world() -> void:
 	# player
 	var pos: Array = story.get("pos", Story.HOME)
 	var c := Vector2i(int(pos[0]), int(pos[1]))
-	if map.is_blocked(c):
-		var sp := map.spawn("home")
+	if map.is_blocked(c) or map.warp_at(c).get("kind", "") == "step":
+		var sp := map.spawn("home" if map.spawns.has("home") else "entrance")
 		c = Vector2i(int(sp[0]), int(sp[1]))
 	player = _make_actor("player", "person", load(PEOPLE % "player"), c, str(story.get("facing", "down")))
 	# townspeople
@@ -190,8 +196,8 @@ func _on_enter() -> void:
 	var tw := create_tween()
 	tw.tween_property(_flash, "color:a", 0.0, 0.35)
 	await tw.finished
-	if not bool(session.get("banner_shown", false)):
-		session["banner_shown"] = true
+	if str(session.get("banner_map", "")) != map.id:
+		session["banner_map"] = map.id
 		_show_banner()
 	if not Story.has(story, "start_thought"):
 		Story.set_flag(story, "start_thought")
@@ -243,8 +249,10 @@ func _process(delta: float) -> void:
 func _update_camera() -> void:
 	var center := player.position + Vector2(0, -16)
 	var off := VIEW / 2.0 - center
-	off.x = clampf(off.x, VIEW.x - map.width * T, 0.0)
-	off.y = clampf(off.y, VIEW.y - map.height * T, 0.0)
+	var msize := Vector2(map.width * T, map.height * T)
+	# small rooms sit in the middle of the screen; big maps follow the player and stop at the edges
+	off.x = (VIEW.x - msize.x) / 2.0 if msize.x <= VIEW.x else clampf(off.x, VIEW.x - msize.x, 0.0)
+	off.y = (VIEW.y - msize.y) / 2.0 if msize.y <= VIEW.y else clampf(off.y, VIEW.y - msize.y, 0.0)
 	_world.position = off.round()
 
 
@@ -303,6 +311,10 @@ func _try_step(dir: String) -> void:
 	if who != null and who.kind == "blot":
 		_start_encounter(who)
 		return
+	var warp := map.warp_at(to)
+	if who == null and str(warp.get("kind", "")) == "door" and dir == "up":
+		_warp(warp)
+		return
 	if map.is_blocked(to) or who != null:
 		player.face(dir)
 		if _bump_cool <= 0.0:
@@ -316,6 +328,30 @@ func _try_step(dir: String) -> void:
 	await player.step(dir, RUN_TIME if _running() else WALK_TIME)
 	story["pos"] = [player.cell.x, player.cell.y]
 	story["facing"] = player.facing
+	var mat := map.warp_at(player.cell)
+	if str(mat.get("kind", "")) == "step":
+		_warp(mat)
+
+
+## Goes through a door (or out over a doormat): fade to black, then load the other map.
+func _warp(w: Dictionary) -> void:
+	busy = true
+	_walking = false
+	_sfx("door")
+	var target := TownMap.load_file(MAP_PATH % str(w.get("to", "")))
+	if not target.errors.is_empty():
+		await dialog.say(["(This door won't open.)"])
+		busy = false
+		return
+	var sp := target.spawn(str(w.get("spawn", "")))
+	var tw := create_tween()
+	tw.tween_property(_flash, "color:a", 1.0, 0.22)
+	await tw.finished
+	story["map"] = target.id
+	story["pos"] = [int(sp[0]), int(sp[1])]
+	story["facing"] = str(sp[2])
+	main.call("save_now")
+	main.call("show_overworld")
 
 
 func _update_others(delta: float) -> void:
@@ -369,7 +405,11 @@ func _blot_wander(a: Actor) -> void:
 func _interact() -> void:
 	var front: Vector2i = player.cell + TownMap.DIRS[player.facing]
 	var who := _occupant(front)
-	if who != null and who.kind == "blot":
+	if who == null and map.is_counter(front):
+		who = _occupant(front + TownMap.DIRS[player.facing])   # talk across the counter
+	if who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == "up":
+		_warp(map.warp_at(front))
+	elif who != null and who.kind == "blot":
 		_start_encounter(who)
 	elif who != null:
 		_talk(who)
@@ -402,8 +442,20 @@ func _talk(a: Actor) -> void:
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
 	for f in entry.get("set", []):
 		Story.set_flag(story, str(f))
-	if str(entry.get("event", "")) == "choose_starter":
-		await _choose_starter(a)
+	match str(entry.get("event", "")):
+		"choose_starter":
+			await _choose_starter(a)
+		"nurse_heal":
+			await _nurse_heal(a)
+		"heal":
+			_heal_team()
+			await dialog.say(StoryText.fill_all(text.section("events").get("home_heal", []), _vars()))
+		"give":
+			var bag: Dictionary = story.get_or_add("bag", {})
+			var gift: Dictionary = entry.get("items", {})
+			for k in gift:
+				bag[str(k)] = mini(int(bag.get(str(k), 0)) + int(gift[k]), 99)
+			_sfx("level_up")
 	if str(a.data.get("move", "still")) == "still":
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
@@ -423,6 +475,35 @@ func _read_door(b: Dictionary) -> void:
 	_walking = false
 	await dialog.say(StoryText.fill_all(text.section("doors").get(str(b["id"]), ["It's locked."]), _vars()))
 	busy = false
+
+
+# ================================================================== healing
+
+## Your team is back to full HP (HP is otherwise carried from battle to battle).
+func _heal_team() -> void:
+	story.erase("hp")
+	_sfx("heal")
+
+
+## The Humanmon Center nurse: asks, turns to the machine, heals, bows.
+func _nurse_heal(nurse: Actor) -> void:
+	var ev: Dictionary = text.section("events").get("nurse_heal", {})
+	var who := text.npc_name(nurse.actor_id)
+	var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("prompt", "Shall I heal your team?")), _vars()), who)
+	if yes != 0:
+		await dialog.say(StoryText.fill_all(ev.get("declined", []), _vars()), who)
+		return
+	await dialog.say(StoryText.fill_all(ev.get("start", []), _vars()), who)
+	nurse.face("right")
+	await get_tree().create_timer(0.35).timeout
+	_heal_team()
+	for i in 3:
+		_flash.color = Color(1, 0.85, 0.9, 0.35)
+		await get_tree().create_timer(0.12).timeout
+		_flash.color = Color(1, 1, 1, 0.0)
+		await get_tree().create_timer(0.18).timeout
+	nurse.face("down")
+	await dialog.say(StoryText.fill_all(ev.get("done", []), _vars()), who)
 
 
 # ================================================================== the starter
@@ -700,7 +781,9 @@ func _team_lines() -> Array:
 		var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(str(id), {})
 		var moves := Progression.moves_at(d, lv).map(func(m): return content.get_move(m).name)
 		var xp := "MAX" if lv >= Progression.MAX_LEVEL else "%d / %d" % [int(rec.get("xp", 0)), Progression.xp_to_next(lv)]
-		out.append("%s  (%s Stone)   Lv%d   HP %d   XP %s" % [d.name, Stones.display_name(d.stone), lv, Progression.grow(d.hp, lv), xp])
+		var max_hp := Progression.grow(d.hp, lv)
+		var hp := clampi(int((story.get("hp", {}) as Dictionary).get(str(id), max_hp)), 0, max_hp)
+		out.append("%s  (%s Stone)   Lv%d   HP %d/%d   XP %s" % [d.name, Stones.display_name(d.stone), lv, hp, max_hp, xp])
 		out.append("Moves: %s" % ", ".join(moves))
 	return out
 

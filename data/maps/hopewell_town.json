@@ -372,14 +372,6 @@
    "move": "still"
   },
   {
-   "id": "hale",
-   "sprite": "hale",
-   "x": 45,
-   "y": 19,
-   "facing": "down",
-   "move": "still"
-  },
-  {
    "id": "ranger",
    "sprite": "ranger",
    "x": 29,
@@ -414,14 +406,6 @@
    "y": 29,
    "facing": "up",
    "move": "still"
-  },
-  {
-   "id": "clerk",
-   "sprite": "clerk",
-   "x": 41,
-   "y": 29,
-   "facing": "down",
-   "move": "look"
   },
   {
    "id": "lady",
@@ -530,8 +514,65 @@
    8,
    19,
    "down"
+  ],
+  "from_player_house": [
+   8,
+   19,
+   "down"
+  ],
+  "from_lab": [
+   43,
+   19,
+   "down"
+  ],
+  "from_center": [
+   17,
+   29,
+   "down"
+  ],
+  "from_mart": [
+   40,
+   29,
+   "down"
   ]
  },
+ "warps": [
+  {
+   "x": 8,
+   "y": 18,
+   "kind": "door",
+   "to": "house_1f",
+   "spawn": "entrance"
+  },
+  {
+   "x": 43,
+   "y": 18,
+   "kind": "door",
+   "to": "lab",
+   "spawn": "entrance"
+  },
+  {
+   "x": 44,
+   "y": 18,
+   "kind": "door",
+   "to": "lab",
+   "spawn": "entrance"
+  },
+  {
+   "x": 17,
+   "y": 28,
+   "kind": "door",
+   "to": "center",
+   "spawn": "entrance"
+  },
+  {
+   "x": 40,
+   "y": 28,
+   "kind": "door",
+   "to": "mart",
+   "spawn": "entrance"
+  }
+ ],
  "flowers": [
   [
    14,

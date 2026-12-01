@@ -257,12 +257,10 @@ def layout():
 
     # ---- people (dialogue lives in data/story/hopewell_dialogue.json) ----
     t.npc('mom', 'mom', 10, 19, 'left')
-    t.npc('hale', 'hale', 45, 19, 'down')
     t.npc('ranger', 'ranger', 29, 12, 'down', after_flag='has_starter', after_x=28, after_y=13, after_facing='right')
     t.npc('grandpa', 'grandpa', 27, 24, 'right')
     t.npc('girl', 'girl', 11, 37, 'down', move='look')
     t.npc('kid', 'kid', 48, 29, 'up')
-    t.npc('clerk', 'clerk', 41, 29, 'down', move='look')
     t.npc('lady', 'lady', 52, 19, 'up')
     t.npc('fisher', 'fisher', 30, 44, 'down')
     t.npc('student', 'student', 18, 37, 'left', move='look')
@@ -1137,6 +1135,9 @@ def write_anim(t):
     return flowers, sparkles
 
 
+ENTERABLE = {'player_house': 'house_1f', 'lab': 'lab', 'center': 'center', 'mart': 'mart'}
+
+
 def main():
     os.makedirs(IMG_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(MAP_PATH), exist_ok=True)
@@ -1146,6 +1147,13 @@ def main():
     ground.save(os.path.join(IMG_DIR, 'hopewell_ground.png'), optimize=True)
     above.save(os.path.join(IMG_DIR, 'hopewell_above.png'), optimize=True)
     flowers, sparkles = write_anim(t)
+    # doors you can walk through (insides are made by tools/make_interiors.py)
+    warps, spawns = [], {'home': [8, 19, 'down']}
+    for b in t.buildings:
+        if b['id'] in ENTERABLE:
+            for dx, dy in b['doors']:
+                warps.append(dict(x=dx, y=dy, kind='door', to=ENTERABLE[b['id']], spawn='entrance'))
+            spawns['from_' + b['id']] = [b['doors'][0][0], b['doors'][0][1] + 1, 'down']
     data = {
         'id': 'hopewell_town',
         'name': 'Hopewell Town',
@@ -1158,7 +1166,8 @@ def main():
         'signs': t.signs,
         'npcs': t.npcs,
         'blots': t.blots,
-        'spawns': {'home': [8, 19, 'down']},
+        'spawns': spawns,
+        'warps': warps,
         'flowers': flowers,
         'sparkles': sparkles,
     }

@@ -347,8 +347,10 @@ func _play(events: Array) -> void:
 				_sfx("faint")
 				_faint(int(e["side"]))
 			"victory":
+				_music_stop()
 				_sfx("victory")
 			"defeat":
+				_music_stop()
 				_sfx("defeat")
 		var txt := str(e.get("text", ""))
 		if txt != "":
@@ -922,6 +924,11 @@ func _show_end() -> void:
 	_menu_area.add_child(back)
 	_grid([again, back], 1)
 	again.grab_focus()
+
+
+func _music_stop() -> void:
+	if main != null and main.has_method("music"):
+		main.call("music", "")
 
 
 ## Leaves the battle: back to town in Story Mode, otherwise back to the arena.

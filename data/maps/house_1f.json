@@ -1,0 +1,127 @@
+{
+ "id": "house_1f",
+ "name": "Your House",
+ "width": 12,
+ "height": 9,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/house_1f_ground.png",
+ "above": "res://assets/overworld/interiors/house_1f_above.png",
+ "blocked": [
+  "############",
+  "############",
+  ".##....#####",
+  "............",
+  "........##..",
+  ".......####.",
+  "...###......",
+  "#..........#",
+  "............"
+ ],
+ "terrain": [
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "house_tv",
+   "cells": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "house_kitchen",
+   "cells": [
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "house_stairs",
+   "cells": [
+    [
+     11,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "house_table",
+   "cells": [
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   5,
+   7,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 5,
+   "y": 8,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_player_house"
+  },
+  {
+   "x": 6,
+   "y": 8,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_player_house"
+  }
+ ],
+ "counters": []
+}

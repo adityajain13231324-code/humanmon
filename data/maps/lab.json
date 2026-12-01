@@ -1,0 +1,189 @@
+{
+ "id": "lab",
+ "name": "Prof. Hale's Lab",
+ "width": 14,
+ "height": 11,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/lab_ground.png",
+ "above": "res://assets/overworld/interiors/lab_above.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "####.##...####",
+  "..............",
+  "..............",
+  "....####......",
+  "...........##.",
+  "...........##.",
+  "..............",
+  "#............#",
+  ".............."
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "lab_books",
+   "cells": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "lab_computer",
+   "cells": [
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "lab_whiteboard",
+   "cells": [
+    [
+     8,
+     1
+    ],
+    [
+     9,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "lab_table",
+   "cells": [
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "lab_scanner",
+   "cells": [
+    [
+     11,
+     6
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     7
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "hale",
+   "sprite": "hale",
+   "x": 9,
+   "y": 4,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "aide",
+   "sprite": "aide",
+   "x": 2,
+   "y": 7,
+   "facing": "right",
+   "move": "look"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   6,
+   9,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 6,
+   "y": 10,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_lab"
+  },
+  {
+   "x": 7,
+   "y": 10,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_lab"
+  }
+ ],
+ "counters": []
+}

@@ -3,6 +3,7 @@
  "characters": [
   {
    "id": "smudge_blot",
+   "sheet": "res://assets/battle/sheets/smudge_blot.png",
    "name": "Smudge Blot",
    "kind": "enemy",
    "stone": "space",
@@ -18,6 +19,7 @@
   },
   {
    "id": "scrawl_blot",
+   "sheet": "res://assets/battle/sheets/scrawl_blot.png",
    "name": "Scrawl Blot",
    "kind": "enemy",
    "stone": "time",
@@ -33,6 +35,7 @@
   },
   {
    "id": "bulk_blot",
+   "sheet": "res://assets/battle/sheets/bulk_blot.png",
    "name": "Bulk Blot",
    "kind": "enemy",
    "stone": "power",
@@ -48,6 +51,7 @@
   },
   {
    "id": "ink_warden",
+   "sheet": "res://assets/battle/sheets/ink_warden.png",
    "name": "Ink Warden",
    "kind": "boss",
    "stone": "soul",

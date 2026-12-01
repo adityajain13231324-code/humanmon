@@ -6,9 +6,10 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 const OVERWORLD_SCRIPT := preload("res://scripts/overworld/overworld_screen.gd")
 const INTRO_SCRIPT := preload("res://scripts/story/story_intro.gd")
+const TITLE_BG := preload("res://assets/ui/title_bg.png")
 
 var content: ContentDB
-var settings := {"reduced_motion": false, "sound": true}
+var settings := {"reduced_motion": false, "sound": true, "music": true}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -16,8 +17,11 @@ var save_warning := ""
 ## Sound effects: assets/sfx/<name>.wav, made by tools/make_sfx.py (original, no outside files).
 const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
 	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge",
-	"bump", "encounter", "star", "flash"]
+	"bump", "encounter", "star", "flash", "door"]
 var _sfx: Dictionary = {}
+## Music loops: assets/music/<name>.wav, made by tools/make_music.py. `music_now` = what's playing ("" = silence).
+var music_now := ""
+var _music: AudioStreamPlayer
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
 ## Remembered arena choices so "Back to Arena" keeps the setup.
@@ -27,7 +31,7 @@ var arena_choice := {
 }
 var current: Control
 ## Story Mode: things that last until you leave to the title screen (Blots beaten, messages to show).
-var story_session := {"beaten": [], "pending": [], "banner_shown": false}
+var story_session := {"beaten": [], "pending": [], "banner_map": ""}
 ## "story" while a Story Mode battle is running (XP goes to the story team, not the arena's).
 var battle_context := ""
 var _story_blot := ""
@@ -37,6 +41,8 @@ var _story_blot := ""
 const UI_SCALE := 2
 var ui_root: Control
 var _help: Control
+var _options_box: Control
+var _options_close := Callable()
 var _last_focus: Control
 var _help_rich: RichTextLabel
 
@@ -44,6 +50,9 @@ var _help_rich: RichTextLabel
 func _ready() -> void:
 	theme = UIKit.make_theme()
 	_setup_sfx()
+	_music = AudioStreamPlayer.new()
+	_music.volume_db = -7.0
+	add_child(_music)
 	var bg := ColorRect.new()
 	bg.color = UIKit.BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -115,6 +124,26 @@ func _setup_sfx() -> void:
 			(n as BaseButton).pressed.connect(sfx.bind("menu_select")))
 
 
+## Starts a music loop ("title", "town", "battle"), or stops the music with "". Keeps playing if it's already on.
+func music(track: String) -> void:
+	if track == music_now and (track == "" or _music.playing or not bool(settings.get("music", true))):
+		return
+	music_now = track
+	_music.stop()
+	if track == "" or not bool(settings.get("music", true)):
+		return
+	var path := "res://assets/music/%s.wav" % track
+	if not ResourceLoader.exists(path):
+		push_warning("missing music " + path)
+		return
+	var st: AudioStreamWAV = load(path)
+	st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	st.loop_begin = 0
+	st.loop_end = int(st.get_length() * st.mix_rate)
+	_music.stream = st
+	_music.play()
+
+
 ## Plays a sound effect by name (see SFX_NAMES). Does nothing when sound is turned off.
 func sfx(sound_name: String) -> void:
 	sfx_log.append(sound_name)
@@ -160,21 +189,22 @@ func show_errors(errors: Array) -> void:
 
 
 func show_launch() -> void:
+	music("title")
 	battle_context = ""
-	story_session = {"beaten": [], "pending": [], "banner_shown": false}
+	story_session = {"beaten": [], "pending": [], "banner_map": ""}
 	var root := Control.new()
-	var title := UIKit.label("HUMANMON", 24, UIKit.INK)
-	title.position = Vector2(0, 8)
-	title.size = Vector2(320, 30)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(title)
-	var sub := UIKit.label("Story Mode preview  -  Hopewell Town", 8, UIKit.INK)
-	sub.position = Vector2(0, 38)
-	sub.size = Vector2(320, 12)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(sub)
+	# the picture (logo, night sky, six lights, Hopewell rooftops) is made by tools/make_title.py
+	var bg := TextureRect.new()
+	bg.texture = TITLE_BG
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE   # (set before the size, or the picture keeps its 640x360 size)
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.position = Vector2.ZERO
+	bg.size = Vector2(320, 180)
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
 	var v := VBoxContainer.new()
-	v.position = Vector2(110, 52)
+	v.position = Vector2(110, 60)
 	v.size = Vector2(100, 110)
 	v.add_theme_constant_override("separation", 3)
 	root.add_child(v)
@@ -194,23 +224,17 @@ func show_launch() -> void:
 	b_arena.pressed.connect(show_arena)
 	var b_help := UIKit.button("Controls & Help")
 	b_help.pressed.connect(func(): _last_focus = b_help; show_help())
-	var b_motion := UIKit.button(_motion_text())
-	b_motion.pressed.connect(func():
-		settings["reduced_motion"] = not bool(settings["reduced_motion"])
-		save_now()
-		b_motion.text = _motion_text())
-	var b_sound := UIKit.button(_sound_text())
-	b_sound.pressed.connect(func():
-		settings["sound"] = not bool(settings["sound"])
-		save_now()
-		b_sound.text = _sound_text())
+	var b_opts := UIKit.button("Options")
+	b_opts.pressed.connect(func(): _options(b_opts))
 	var b_quit := UIKit.button("Quit")
 	b_quit.pressed.connect(func(): get_tree().quit())
-	for b in story_buttons + [b_arena, b_help, b_motion, b_sound, b_quit]:
+	for b in story_buttons + [b_arena, b_help, b_opts, b_quit]:
 		(b as Button).custom_minimum_size = Vector2(100, 14)
 		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(b)
-	var foot := UIKit.label("Arrows/WASD move  -  Enter/Z select  -  Esc/X back", 6, UIKit.INK)
+	var foot := UIKit.label("Arrows/WASD move  -  Enter/Z select  -  Esc/X back", 6, Color("fff0c8"))
+	foot.add_theme_color_override("font_outline_color", Color("1a1424"))
+	foot.add_theme_constant_override("outline_size", 2)
 	foot.position = Vector2(0, 169)
 	foot.size = Vector2(320, 10)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -224,6 +248,59 @@ func show_launch() -> void:
 		root.add_child(warn)
 	_set_screen(root)
 	(story_buttons[0] as Button).grab_focus()
+
+
+## Sound, music and reduced motion, in a small box over the title screen (Esc or Back closes it).
+func _options(back_focus: Control) -> void:
+	var p := PanelContainer.new()
+	p.name = "Options"
+	p.position = Vector2(100, 62)
+	p.size = Vector2(120, 70)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	p.add_child(v)
+	var head := UIKit.label("OPTIONS", 8)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(head)
+	var b_sound := UIKit.button(_sound_text())
+	b_sound.pressed.connect(func():
+		settings["sound"] = not bool(settings["sound"])
+		save_now()
+		b_sound.text = _sound_text())
+	var b_music := UIKit.button(_music_text())
+	b_music.pressed.connect(func():
+		settings["music"] = not bool(settings["music"])
+		save_now()
+		b_music.text = _music_text()
+		var now := music_now
+		music_now = ""
+		music(now if bool(settings["music"]) else ""))
+	var b_motion := UIKit.button(_motion_text())
+	b_motion.pressed.connect(func():
+		settings["reduced_motion"] = not bool(settings["reduced_motion"])
+		save_now()
+		b_motion.text = _motion_text())
+	var b_back := UIKit.button("Back")
+	var close := func():
+		p.queue_free()
+		back_focus.grab_focus()
+	b_back.pressed.connect(close)
+	for b in [b_sound, b_music, b_motion, b_back]:
+		(b as Button).custom_minimum_size = Vector2(110, 14)
+		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(b)
+	current.add_child(p)
+	# keep the arrow keys inside the box (wrap from Back to the top)
+	var btns := [b_sound, b_music, b_motion, b_back]
+	for i in btns.size():
+		var b: Button = btns[i]
+		b.focus_neighbor_top = b.get_path_to(btns[(i + 3) % 4])
+		b.focus_neighbor_bottom = b.get_path_to(btns[(i + 1) % 4])
+		b.focus_neighbor_left = b.get_path_to(b)
+		b.focus_neighbor_right = b.get_path_to(b)
+	_options_box = p
+	_options_close = close
+	b_sound.grab_focus()
 
 
 ## A small YES/NO box over the current screen.
@@ -255,6 +332,7 @@ func _confirm(text: String, on_yes: Callable, back_focus: Control) -> void:
 
 ## Name entry + the opening cutscene. Ends by calling begin_story(name).
 func show_story_intro() -> void:
+	music("title")
 	var s: Control = INTRO_SCRIPT.new()
 	s.set("main", self)
 	_set_screen(s, true)
@@ -265,12 +343,13 @@ func begin_story(player_name: String) -> void:
 	var story := Story.new_story(player_name)
 	Story.set_flag(story, "intro_done")
 	progress["story"] = story
-	story_session = {"beaten": [], "pending": [], "banner_shown": false}
+	story_session = {"beaten": [], "pending": [], "banner_map": ""}
 	save_now()
 	show_overworld()
 
 
 func show_overworld() -> void:
+	music("town")
 	battle_context = ""
 	var o: Control = OVERWORLD_SCRIPT.new()
 	o.set("main", self)
@@ -279,11 +358,13 @@ func show_overworld() -> void:
 
 ## A Blot battle from the town map. The story team fights at its own levels with the story bag.
 func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String) -> void:
+	music("battle")
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = enemy_level
+	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	battle_context = "story"
 	_story_blot = blot_id
 	var b: Control = BATTLE_SCENE.instantiate()
@@ -306,6 +387,11 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 			if int(state.bag[k]) > 0:
 				bag[k] = int(state.bag[k])
 		story["bag"] = bag
+		# HP carries over to the next battle (until the Center or Mom heals the team)
+		var hp := {}
+		for f in state.teams[0]:
+			hp[(f as Fighter).def.id] = maxi(1, (f as Fighter).hp)
+		story["hp"] = hp
 	if state != null and not fled and state.result != "":
 		if state.result == "victory":
 			(story_session["beaten"] as Array).append(_story_blot)
@@ -313,12 +399,18 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 				Story.set_flag(story, "first_win")
 				(story_session["pending"] as Array).append_array(events.get("first_win", []))
 		else:
+			story["map"] = Story.TOWN
 			story["pos"] = Story.HOME.duplicate()
 			story["facing"] = "down"
+			story.erase("hp")   # Mom lets your team rest
 			(story_session["pending"] as Array).append_array(events.get("defeat", []))
 	_story_blot = ""
 	save_now()
 	show_overworld()
+
+
+func _music_text() -> String:
+	return "Music: %s" % ("ON" if bool(settings.get("music", true)) else "OFF")
 
 
 func _sound_text() -> String:
@@ -368,18 +460,25 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _options_box != null and is_instance_valid(_options_box) and event.is_action_pressed("ui_cancel"):
+		_options_close.call()
+		_options_box = null
+		get_viewport().set_input_as_handled()
+		return
 	if _help != null and is_instance_valid(_help) and event.is_action_pressed("ui_cancel"):
 		close_help()
 		get_viewport().set_input_as_handled()
 
 
 func show_arena() -> void:
+	music("title")
 	var a: Control = ARENA_SCENE.instantiate()
 	a.set("main", self)
 	_set_screen(a)
 
 
 func start_battle(party: Array, encounter_id: String) -> void:
+	music("battle")
 	arena_choice["party"] = party.duplicate()
 	arena_choice["encounter"] = encounter_id
 	var b: Control = BATTLE_SCENE.instantiate()

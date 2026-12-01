@@ -114,10 +114,10 @@ func run() -> void:
 	await frames(3)
 	check(mode() == "message" and msg().contains("appears"), "battle opens with a message (got '%s')" % msg())
 	var me_sprite: FighterSprite = (screen().get("_sprite") as Array)[0]["tex"]
-	var foe_box: Panel = (screen().get("_sprite") as Array)[1]["box"]
+	var foe_sprite: FighterSprite = (screen().get("_sprite") as Array)[1]["tex"]
 	await shot("03_battle_start")
 	check(me_sprite.visible and me_sprite.has_sheet(), "Iron Man is drawn from his sprite sheet")
-	check(foe_box.visible, "Smudge Blot (no art yet) is still a placeholder box")
+	check(foe_sprite.visible and foe_sprite.has_sheet() and foe_sprite.flip_h, "Smudge Blot is drawn from its sheet, facing left")
 	await advance_until(["main"])
 	check(mode() == "main", "after the opening messages: the action menu")
 	check(msg().contains("What will Iron Man do?"), "menu asks what Iron Man will do")
@@ -320,6 +320,30 @@ func run() -> void:
 	check(hr != null and is_instance_valid(hr) and hr.get_v_scroll_bar().value > 0.0, "Down/S scroll the help text")
 	await key(KEY_ESCAPE)
 	check(main.get("_help") == null, "Esc closes the help")
+	# Options box: Sound / Music / Reduced motion
+	main.call("show_launch")
+	await frames(3)
+	for i in 3:
+		await key(KEY_DOWN)
+	await key(KEY_Z)
+	var opt_focus := main.get_viewport().gui_get_focus_owner()
+	check(opt_focus is Button and (opt_focus as Button).text.begins_with("Sound:"), "Options opens with Sound first")
+	await key(KEY_DOWN)
+	opt_focus = main.get_viewport().gui_get_focus_owner()
+	check(opt_focus is Button and (opt_focus as Button).text == "Music: ON", "the next option is Music")
+	await key(KEY_Z)
+	check(not bool(main.get("settings")["music"]) and (opt_focus as Button).text == "Music: OFF", "Music can be turned off")
+	await shot("12b_options")
+	await key(KEY_Z)
+	check(bool(main.get("settings")["music"]), "...and back on")
+	for i in 4:
+		await key(KEY_DOWN)
+	opt_focus = main.get_viewport().gui_get_focus_owner()
+	check(opt_focus is Button and (opt_focus as Button).text == "Music: ON", "the arrow keys stay inside the Options box")
+	await key(KEY_ESCAPE)
+	await frames(2)
+	opt_focus = main.get_viewport().gui_get_focus_owner()
+	check(opt_focus is Button and (opt_focus as Button).text == "Options", "Esc closes Options and goes back to its button")
 
 	await story_mode()
 
@@ -382,6 +406,16 @@ func walk_to(target: Vector2i, cap: int = 300) -> bool:
 	return ow() != null and ow().player.cell == target
 
 
+## Takes one step through a door or over a doormat and waits for the next map to finish fading in.
+func go_through(dir: String, map_id: String) -> bool:
+	await step_dir(dir)
+	var n := 0
+	while n < 200 and not (ow() != null and ow().map.id == map_id and not ow().busy):
+		await frames(2)
+		n += 1
+	return ow() != null and ow().map.id == map_id
+
+
 func story_mode() -> void:
 	main.call("show_launch")
 	await frames(3)
@@ -438,7 +472,14 @@ func story_mode() -> void:
 	# The gate is closed without a partner
 	var ranger: Actor = ow().npcs["ranger"]
 	eq_check(ranger.cell, Vector2i(29, 12), "Ranger Kim blocks the meadow gate")
-	# Walk to Professor Hale and get a starter
+	# Into Professor Hale's lab (the double door at the east end of Upper Street)
+	check(not ow().npcs.has("hale"), "Professor Hale isn't standing outside any more")
+	check(await walk_to(Vector2i(43, 19)), "you can walk up to the lab door")
+	check(await go_through("up", "lab"), "walking into the lab door takes you inside")
+	eq_check(ow().player.cell, Vector2i(6, 9), "you arrive just inside the lab door")
+	check(main.sfx_log.has("door"), "the door makes a sound")
+	await frames(20)
+	await shot("story_11b_lab_inside")
 	var hale: Actor = ow().npcs["hale"]
 	check(await walk_to(hale.cell + Vector2i(0, 1)), "you can walk to Professor Hale")
 	await step_dir("up")
@@ -465,6 +506,11 @@ func story_mode() -> void:
 	await finish_talking()
 	eq_check(story.get("party", []), ["iron_man"], "Iron Man joined the team")
 	eq_check(Progression.level_of(story, "iron_man"), 5, "at level 5")
+	# Back outside over the doormat
+	check(await walk_to(Vector2i(6, 9)), "you can walk back to the lab door")
+	check(await go_through("down", "hopewell_town"), "the doormat takes you back outside")
+	eq_check(ow().player.cell, Vector2i(43, 19), "you come out in front of the lab")
+	ranger = ow().npcs["ranger"]
 	eq_check(ranger.cell, Vector2i(28, 13), "Ranger Kim steps aside from the gate")
 	# Into the meadow: find a Blot and battle it
 	var blot: Actor = ow().blots["blot_1"]
@@ -508,6 +554,28 @@ func story_mode() -> void:
 	check(int(story["humanmons"]["iron_man"]["xp"]) > 0 or Progression.level_of(story, "iron_man") > 5, "Iron Man got story XP")
 	await finish_talking()
 	check(Story.has(story, "first_win"), "first win message shown")
+	check((story.get("hp", {}) as Dictionary).has("iron_man"), "Iron Man's HP after the battle is remembered")
+	# Humanmon Center: the nurse heals the team (the other Blots are sent away so the walk stays calm)
+	for b in ow().blots.values():
+		(b as Actor).queue_free()
+	ow().blots.clear()
+	check(await walk_to(Vector2i(17, 29)), "you can walk to the Humanmon Center")
+	check(await go_through("up", "center"), "the Center door takes you inside")
+	var nurse: Actor = ow().npcs["nurse"]
+	check(await walk_to(nurse.cell + Vector2i(0, 2)), "you can walk up to the Center counter")
+	await step_dir("up")
+	await key(KEY_Z)
+	var w2 := 0
+	while not dialog_text().contains("restore your Humanmon?") and w2 < 30:
+		await key(KEY_Z)
+		await frames(6)
+		w2 += 1
+	check(dialog_text().contains("restore your Humanmon?"), "the nurse talks across the counter and offers to heal")
+	await shot("story_15b_center_heal")
+	await key(KEY_Z)                     # YES
+	await finish_talking()
+	check(not story.has("hp"), "the nurse heals the team to full")
+	check(main.sfx_log.has("heal"), "healing plays the heal sound")
 	# Menu: TEAM, then back to the title
 	await key(KEY_ESCAPE)
 	await frames(10)
