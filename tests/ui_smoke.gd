@@ -784,7 +784,7 @@ func gemini_rooms(story: Dictionary) -> void:
 	var back_map := str(story.get("map", ""))
 	var back_pos: Array = (story.get("pos", [0, 0]) as Array).duplicate()
 	var back_face := str(story.get("facing", "down"))
-	for id in ["cafe", "comics", "library", "school", "town_hall", "neighbor_house", "bedroom"]:
+	for id in ["cafe", "comics", "library", "school", "town_hall", "neighbor_house", "bedroom", "mart"]:
 		var m := TownMap.load_file("res://data/maps/%s.json" % id)
 		var sp := m.spawn("entrance")
 		story["map"] = id

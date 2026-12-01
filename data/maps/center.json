@@ -1,35 +1,32 @@
 {
  "id": "center",
  "name": "Humanmon Center",
- "width": 14,
- "height": 10,
+ "width": 12,
+ "height": 9,
  "tile": 32,
  "indoor": true,
  "ground": "res://assets/overworld/interiors/center_ground.png",
- "above": "res://assets/overworld/interiors/center_above.png",
  "blocked": [
-  "##############",
-  "##############",
-  "#.......##..##",
-  "....######....",
-  "..............",
-  "..............",
-  ".###......###.",
-  "..............",
-  "#............#",
-  ".............."
+  "############",
+  "############",
+  "##..#..#.###",
+  "##..#####..#",
+  "##.........#",
+  "###......###",
+  "###......###",
+  "##.........#",
+  "#####..#####"
  ],
  "terrain": [
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii",
-  "iiiiiiiiiiiiii"
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii"
  ],
  "buildings": [],
  "signs": [
@@ -37,11 +34,23 @@
    "id": "center_machine",
    "cells": [
     [
+     4,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
      8,
+     3
+    ],
+    [
+     4,
      2
     ],
     [
-     9,
+     7,
      2
     ]
    ]
@@ -50,12 +59,67 @@
    "id": "center_pc",
    "cells": [
     [
-     12,
+     9,
      2
     ],
     [
-     13,
+     10,
      2
+    ]
+   ]
+  },
+  {
+   "id": "center_sofa",
+   "cells": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "center_table",
+   "cells": [
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "center_shelf",
+   "cells": [
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
     ]
    ]
   }
@@ -64,7 +128,7 @@
   {
    "id": "nurse",
    "sprite": "nurse",
-   "x": 6,
+   "x": 5,
    "y": 2,
    "facing": "down",
    "move": "still"
@@ -72,8 +136,8 @@
   {
    "id": "center_guest",
    "sprite": "grandpa",
-   "x": 2,
-   "y": 7,
+   "x": 3,
+   "y": 6,
    "facing": "up",
    "move": "look"
   }
@@ -81,8 +145,8 @@
  "blots": [],
  "spawns": {
   "entrance": [
-   6,
-   8,
+   5,
+   7,
    "up"
   ]
  },
@@ -90,15 +154,15 @@
  "sparkles": [],
  "warps": [
   {
-   "x": 6,
-   "y": 9,
+   "x": 5,
+   "y": 8,
    "kind": "step",
    "to": "hopewell_town",
    "spawn": "from_center"
   },
   {
-   "x": 7,
-   "y": 9,
+   "x": 6,
+   "y": 8,
    "kind": "step",
    "to": "hopewell_town",
    "spawn": "from_center"
@@ -123,10 +187,6 @@
   ],
   [
    8,
-   3
-  ],
-  [
-   9,
    3
   ]
  ]

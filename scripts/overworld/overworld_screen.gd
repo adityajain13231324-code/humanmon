@@ -660,7 +660,10 @@ func _interact() -> void:
 	var front: Vector2i = player.cell + TownMap.DIRS[player.facing]
 	var who := _occupant(front)
 	if who == null and map.is_counter(front):
-		who = _occupant(front + TownMap.DIRS[player.facing])   # talk across the counter
+		var d: Vector2i = TownMap.DIRS[player.facing]
+		who = _occupant(front + d)   # talk across the counter
+		if who == null and map.is_counter(front + d):
+			who = _occupant(front + d * 2)   # a deep counter (the Mart's is two tiles)
 	if who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == "up":
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":

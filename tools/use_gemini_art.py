@@ -72,7 +72,8 @@ def person_sheet(src):
 def main(folders):
     os.makedirs(BACKUP, exist_ok=True)
     open(os.path.join(BACKUP, '.gdignore'), 'w').close()
-    for name in RETIRE + list(FACES):
+    astra = ['hale', 'hale_worried', 'mom', 'mom_amused', 'player', 'player_startled', 'nurse', 'clerk', 'ranger', 'mayor', 'lady']
+    for name in RETIRE + astra:   # only Astra's faces are backed up
         p = os.path.join(PORTRAITS, name + '.png')
         if os.path.exists(p) and not os.path.exists(os.path.join(BACKUP, name + '.png')):
             shutil.copy2(p, os.path.join(BACKUP, name + '.png'))
@@ -101,6 +102,108 @@ def main(folders):
         w = round(240 * h / 320)
         g.resize((w, h), Image.LANCZOS).save(os.path.join(UI, 'gauntlet', 'hand_%d.png' % h))
     print('gauntlet sizes', GAUNTLET_HEIGHTS)
+    cutscene_gauntlet(folders)
+
+
+# ---------------------------------------------------------------- the cutscene gauntlet close-up
+# Gemini's 240x320 gauntlet is drawn 1:1 (crisp pixels) at HAND_AT on a new backdrop. Hole centres in the picture
+# (found from its dark pixels) and the size each Stone gem is drawn at (w, h) to sit inside its hole.
+HAND_AT = (200, 8)
+CUT_SOCKETS = {'reality': ((52, 177), (9, 13)), 'soul': ((95, 129), (13, 17)), 'time': ((127, 123), (13, 17)),
+               'mind': ((160, 127), (13, 17)), 'space': ((190, 136), (13, 17)), 'power': ((138, 175), (23, 30))}
+GEMS = {'soul': 'stone_soul_orange_32x32', 'time': 'stone_time_green_32x32', 'mind': 'stone_mind_yellow_32x32',
+        'space': 'stone_space_blue_32x32', 'power': 'stone_power_purple_32x32', 'reality': 'stone_reality_red_32x32'}
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def _clean_edges(im):
+    """Hard alpha, and no light speck pixels hanging on the outline (AI pictures leave a white fringe)."""
+    import numpy as np
+    a = np.array(im).astype(int)
+    a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)
+    solid = a[..., 3] > 0
+    lum = a[..., :3].mean(axis=2)
+    for _ in range(2):
+        pad = np.pad(solid, 1)
+        edge = solid & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+        speck = edge & (lum > 185) & (np.abs(a[..., 0] - a[..., 2]) < 40)
+        a[speck, 3] = 0
+        solid = a[..., 3] > 0
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
+
+def cutscene_backdrop(glow_c):
+    import math
+    import random
+    import numpy as np
+    W, H = 640, 360
+    y, x = np.mgrid[0:H, 0:W].astype(float)
+    top, bot = np.array([10, 9, 34.0]), np.array([46, 18, 66.0])
+    img = top[None, None, :] * (1 - y / H)[..., None] + bot[None, None, :] * (y / H)[..., None]
+    cx, cy = glow_c
+    d = np.hypot(x - cx, (y - cy) * 1.15)
+    ang = np.arctan2(y - cy, x - cx)
+    rays = (np.cos(ang * 9 + 0.4) > 0.55).astype(float) * np.clip(1 - d / 420, 0, 1) * 0.16
+    glow = np.clip(1 - d / 260, 0, 1) ** 1.6 * 0.62 + np.clip(1 - d / 120, 0, 1) ** 2 * 0.3 + rays
+    thr = np.array(BAYER)[(y.astype(int) % 4), (x.astype(int) % 4)] / 16.0
+    q = np.floor(glow * 6 + thr) / 6          # banded + dithered, like hand-made pixel light
+    gold = np.array([255, 196, 92.0])
+    img = img + (gold[None, None, :] - img) * np.clip(q, 0, 1)[..., None] * 0.85
+    out = Image.fromarray(np.clip(img, 0, 255).astype('uint8'), 'RGB').convert('RGBA')
+    px = out.load()
+    rnd = random.Random(7)
+    for _ in range(150):
+        sx, sy = rnd.randrange(W), rnd.randrange(H)
+        if math.hypot(sx - cx, sy - cy) < 150:
+            continue
+        b = rnd.choice([120, 160, 210, 255])
+        px[sx, sy] = (b, b, min(255, b + 20), 255)
+    for _ in range(14):                       # a few four-point twinkles
+        sx, sy = rnd.randrange(8, W - 8), rnd.randrange(8, 250)
+        if math.hypot(sx - cx, sy - cy) < 170:
+            continue
+        for k in range(-2, 3):
+            c = (255, 240, 200, 255) if k == 0 else (200, 190, 230, 255)
+            px[sx + k, sy] = c
+            px[sx, sy + k] = c
+    return out
+
+
+def cutscene_gauntlet(folders):
+    import json
+    hand = _clean_edges(Image.open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA'))
+    big = CUT_SOCKETS['power'][0]
+    bg = cutscene_backdrop((HAND_AT[0] + big[0], HAND_AT[1] + big[1] - 10))
+    bg.alpha_composite(hand, HAND_AT)
+    story = os.path.join(ROOT, 'assets', 'story')
+    bg.convert('RGB').save(os.path.join(story, 'gauntlet.png'), optimize=True)
+    os.makedirs(os.path.join(story, 'stones'), exist_ok=True)
+    sockets = {}
+    for sid, ((hx, hy), (w, h)) in CUT_SOCKETS.items():
+        gem = Image.open(find(folders, GEMS[sid])).convert('RGBA')
+        gem = gem.crop(gem.getbbox())
+        if gem.size != (w, h):
+            gem = gem.resize((w, h), Image.LANCZOS)
+            import numpy as np
+            a = np.array(gem)
+            a[..., 3] = np.where(a[..., 3] >= 110, 255, 0)
+            gem = Image.fromarray(a, 'RGBA')
+        gem.save(os.path.join(story, 'stones', sid + '.png'))
+        sockets[sid] = [HAND_AT[0] + hx, HAND_AT[1] + hy, max(w, h) // 2 + 1]
+    lp = os.path.join(ROOT, 'data', 'story', 'cutscene.json')
+    layout = json.load(open(lp, encoding='utf-8'))
+    layout['sockets'] = sockets
+    layout['_help'] = ('window = the see-through glass in the bedroom pictures (tools/make_cutscene.py); sockets = where each '
+                       'Stone sits on gauntlet.png (x, y, radius) and stones/<id>.png is its gem (tools/use_gemini_art.py).')
+    with open(lp, 'w', encoding='utf-8') as f:
+        json.dump(layout, f, indent=1)
+    preview = bg.copy()
+    for sid, (sx, sy, r) in sockets.items():
+        g = Image.open(os.path.join(story, 'stones', sid + '.png'))
+        preview.alpha_composite(g, (sx - g.width // 2, sy - g.height // 2))
+    os.makedirs(os.path.join(ROOT, 'tools', 'preview'), exist_ok=True)
+    preview.save(os.path.join(ROOT, 'tools', 'preview', 'cutscene_gauntlet_lit.png'))
+    print('cutscene gauntlet + 6 gems')
 
 
 if __name__ == '__main__':

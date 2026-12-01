@@ -648,7 +648,8 @@ def mart():
     return r
 
 
-ROOMS = [house, lab, center, mart]
+# The Center and Mart now use the owner's Gemini pictures (tools/make_gemini_rooms.py); center()/mart() stay as the old versions.
+ROOMS = [house, lab]
 
 
 def main():

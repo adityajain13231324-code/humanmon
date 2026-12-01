@@ -120,15 +120,28 @@ class Lights extends Control:
 			draw_circle(p - Vector2(r, r) * 0.3, r * 0.4, Color(1, 1, 1, 0.9))
 
 
-## Stones on the gauntlet close-up: each one fades in when it lights up.
+## Stones on the gauntlet close-up: each one ignites (flash ring + glow) when it lights up.
+## Gems are the owner's Gemini pictures in assets/story/stones/<id>.png (fall back to drawn circles).
 class GauntletStones extends Control:
 	var sockets: Dictionary = {}
 	var colors: Dictionary = {}
-	var lit: Dictionary = {}     # id -> 0..1
+	var lit: Dictionary = {}     # id -> 0..1 (fade in)
+	var _since: Dictionary = {}  # id -> seconds since it started lighting
+	var _gems: Dictionary = {}
 	var t := 0.0
+	var finale := 0.0            # 0..1 all six blaze together at the end
+
+	func _ready() -> void:
+		for id in sockets:
+			var path := "res://assets/story/stones/%s.png" % id
+			if ResourceLoader.exists(path):
+				_gems[id] = load(path)
 
 	func _process(delta: float) -> void:
 		t += delta
+		for id in lit:
+			if float(lit[id]) > 0.0:
+				_since[id] = float(_since.get(id, 0.0)) + delta
 		queue_redraw()
 
 	func _draw() -> void:
@@ -140,11 +153,35 @@ class GauntletStones extends Control:
 			var p := Vector2(float(s[0]), float(s[1]))
 			var r := float(s[2])
 			var c := Color(str(colors.get(id, "ffffff")))
-			var pulse := 0.5 + 0.5 * sin(t * 3.0 + p.x)
-			draw_circle(p, r * (2.2 + pulse * 0.4), Color(c, 0.22 * a))
-			draw_circle(p, r, Color(c.darkened(0.25), a))
-			draw_circle(p + Vector2(0, -1), r - 2, Color(c, a))
-			draw_circle(p + Vector2(-r * 0.3, -r * 0.35), r * 0.35, Color(1, 1, 1, 0.85 * a))
+			var since := float(_since.get(id, 0.0))
+			var pulse := 0.5 + 0.5 * sin(t * 3.2 + p.x * 0.05)
+			# soft glow (stronger in the finale)
+			var g := a * (0.55 + 0.25 * pulse + finale * 0.6)
+			for k in 4:
+				draw_circle(p, r * (1.4 + k * 0.55), Color(c.lightened(0.15), 0.07 * g))
+			# the gem
+			if _gems.has(id):
+				var tex: Texture2D = _gems[id]
+				var sz := tex.get_size()
+				draw_texture(tex, (p - sz * 0.5).round(), Color(1, 1, 1, a))
+				# a little light on the gem that breathes
+				draw_circle(p + Vector2(-sz.x * 0.18, -sz.y * 0.22), maxf(1.0, sz.x * 0.12), Color(1, 1, 1, 0.35 * pulse * a))
+			else:
+				draw_circle(p, r, Color(c.darkened(0.25), a))
+				draw_circle(p + Vector2(0, -1), r - 2, Color(c, a))
+			# ignition: a ring bursting out and a quick white core
+			if since < 0.6:
+				var k2 := since / 0.6
+				draw_arc(p, r + 4.0 + k2 * r * 3.0, 0, TAU, 32, Color(c.lightened(0.5), (1.0 - k2) * 0.9), 2.0)
+				draw_circle(p, r * (1.0 - k2 * 0.6), Color(1, 1, 1, (1.0 - k2) * 0.7))
+			# four sparkles turning around the lit gem
+			for i in 4:
+				var ang := t * 1.6 + i * TAU / 4.0 + p.x
+				var q := p + Vector2(cos(ang), sin(ang)) * (r + 7.0 + 2.0 * sin(t * 4.0 + i))
+				var tw := (0.5 + 0.5 * sin(t * 6.0 + i * 1.7 + p.y)) * a
+				var arm := 2.0 + finale * 2.0
+				draw_line(q - Vector2(arm, 0), q + Vector2(arm, 0), Color(1, 0.97, 0.85, tw), 1.0)
+				draw_line(q - Vector2(0, arm), q + Vector2(0, arm), Color(1, 0.97, 0.85, tw), 1.0)
 
 
 # ================================================================== setup
@@ -398,7 +435,13 @@ func _run() -> void:
 	stones.colors = colors
 	stones.size = Vector2(640, 360)
 	gl.add_child(stones)
-	if await _fade_to(0.0, 0.3):
+	# the hand rises into view as the picture fades in (whole pixels, so it stays crisp)
+	gl.position = Vector2(0, 36)
+	var rise := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	rise.tween_method(func(v: float): gl.position = Vector2(0, roundf(v)), 36.0, 0.0, 0.7)
+	if await _fade_to(0.0, 0.35):
+		return
+	if await _wait(0.4):
 		return
 	main.call("sfx", "hit_super")
 	_shake(gl)
@@ -407,11 +450,26 @@ func _run() -> void:
 		return
 	for i in LIGHT_ORDER.size():
 		var id: String = LIGHT_ORDER[i]
-		main.call("sfx", "heal" if i == LIGHT_ORDER.size() - 1 else "menu_select")
+		main.call("sfx", "stone_socket" if i < LIGHT_ORDER.size() - 1 else "heal")
 		var tt := create_tween()
-		tt.tween_method(func(v: float): stones.lit[id] = v, 0.0, 1.0, 0.25)
-		if await _wait(0.35):
+		tt.tween_method(func(v: float): stones.lit[id] = v, 0.0, 1.0, 0.18)
+		if await _wait(0.42):
 			return
+	# all six blaze together: a white flash and a shake
+	var flash := ColorRect.new()
+	flash.color = Color(1, 0.97, 0.88, 0.0)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(flash)
+	main.call("sfx", "transform")
+	_shake(gl)
+	var ft := create_tween()
+	ft.tween_property(flash, "color:a", 0.75, 0.08)
+	ft.parallel().tween_property(stones, "finale", 1.0, 0.08)
+	ft.tween_property(flash, "color:a", 0.0, 0.6)
+	ft.parallel().tween_property(stones, "finale", 0.35, 1.2)
+	if await _wait(0.8):
+		return
 	if await _say(g_lines.slice(1)):
 		return
 	# 8. Mom calls

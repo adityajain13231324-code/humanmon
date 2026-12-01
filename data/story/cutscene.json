@@ -1,5 +1,5 @@
 {
- "_help": "Made by tools/make_cutscene.py. window = the see-through glass in the bedroom pictures; sockets = where each Stone sits on gauntlet.png (x, y, radius).",
+ "_help": "window = the see-through glass in the bedroom pictures (tools/make_cutscene.py); sockets = where each Stone sits on gauntlet.png (x, y, radius) and stones/<id>.png is its gem (tools/use_gemini_art.py).",
  "window": [
   256,
   52,
@@ -7,35 +7,35 @@
   108
  ],
  "sockets": {
+  "reality": [
+   252,
+   185,
+   7
+  ],
   "soul": [
-   265,
-   168,
-   11
+   295,
+   137,
+   9
   ],
   "time": [
-   308,
-   166,
-   11
+   327,
+   131,
+   9
   ],
   "mind": [
-   350,
-   166,
-   11
+   360,
+   135,
+   9
   ],
   "space": [
-   389,
-   170,
-   10
-  ],
-  "reality": [
-   206,
-   168,
-   10
+   390,
+   144,
+   9
   ],
   "power": [
-   320,
-   240,
-   18
+   338,
+   183,
+   16
   ]
  },
  "stone_order": [

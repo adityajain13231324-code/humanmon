@@ -794,10 +794,14 @@ func t_interiors() -> void:
 			var others := people.duplicate()
 			others.erase(c)
 			var ok := _reachable(m, entry, c, others)
-			# behind a counter: stand in front of the counter and talk across it
-			if not ok and m.is_counter(c + Vector2i(0, 1)):
-				var front := c + Vector2i(0, 2)
-				ok = front == entry or not m.find_path(entry, front, others).is_empty()
+			# behind a counter: stand on the far side of the counter (1 or 2 tiles deep) and talk across it
+			for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]:
+				if ok or not m.is_counter(c + d):
+					continue
+				var front: Vector2i = c + d * 2
+				if m.is_counter(front):
+					front = c + d * 3
+				ok = not m.is_blocked(front) and (front == entry or not m.find_path(entry, front, others).is_empty())
 			check(ok, "%s: you can talk to %s" % [id, n["id"]])
 		for sg in m.signs:
 			var ok := false

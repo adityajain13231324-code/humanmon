@@ -178,6 +178,12 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Walking:** FireRed timing (16 frames per tile, 8 running). The player's walk is moved every frame
   (`Actor.begin_step` / `advance`, `OverworldScreen._advance_player`): when a tile is reached and a key is still held,
   the next tile starts in the same frame, so there's no pause; positions are whole pixels. NPCs still use tweens.
+- **Center and Mart** now use the Gemini pictures too (`make_gemini_rooms.py`; `make_interiors.py` only makes the house
+  and lab now). You talk to the nurse across the pink counter; the Mart counter is two tiles deep, so `_interact` looks
+  up to two counter tiles across.
+- **Cutscene gauntlet** (`tools/use_gemini_art.py` -> `assets/story/gauntlet.png`, `assets/story/stones/<id>.png`,
+  `cutscene.json` sockets): Gemini's gauntlet 1:1 on a new dithered glow backdrop, Gemini gems sized to each hole. In
+  `story_intro.gd` the hand rises in, each Stone ignites (ring + glow + sparkles), then all six blaze with a flash.
 - What else is in the packs, and the next Gemini prompt (maps): `docs/GEMINI_PROMPT_MAPS.md`.
 
 ## Plan and docs (2026-12-01)

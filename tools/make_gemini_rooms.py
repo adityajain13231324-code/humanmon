@@ -156,6 +156,43 @@ ROOMS = {
                'neighbor_sofa': cells((7, 5), (8, 5), (9, 5)),
                'neighbor_table': cells((2, 4), (3, 4), (4, 4), (3, 5), (4, 5), (5, 5), (3, 6))},
         npcs=[]),
+    'center': dict(
+        pic='11_humanmon_center', name='Humanmon Center', building='center',
+        grid=['############',
+              '############',
+              '##..#..#.###',
+              '##..#####..#',
+              '##.........#',
+              '###......###',
+              '###......###',
+              '##.........#',
+              '#####..#####'],
+        doors=[5, 6],
+        counters=[(4, 3), (5, 3), (6, 3), (7, 3), (8, 3)],
+        signs={'center_machine': cells((4, 3), (7, 3), (8, 3), (4, 2), (7, 2)),
+               'center_pc': cells((9, 2), (10, 2)),
+               'center_sofa': cells((1, 3), (1, 4), (1, 5), (1, 6)),
+               'center_table': cells((2, 5), (2, 6)),
+               'center_shelf': cells((9, 5), (10, 5), (9, 6), (10, 6))},
+        npcs=[dict(id='nurse', sprite='nurse', x=5, y=2, facing='down', move='still'),
+              dict(id='center_guest', sprite='grandpa', x=3, y=6, facing='up', move='look')]),
+    'mart': dict(
+        pic='12_hopewell_mart', name='Hopewell Mart', building='mart',
+        grid=['############',
+              '############',
+              '############',
+              '#..#..##.##.',
+              '####..##.##.',
+              '####..##.##.',
+              '#...........',
+              '#.........##',
+              '#####..#####'],
+        doors=[5, 6],
+        counters=[(3, 3), (3, 4), (3, 5), (1, 4), (2, 4), (1, 5), (2, 5)],
+        signs={'mart_shelf': cells((7, 2), (8, 2), (11, 2)) + rect(6, 3, 7, 5) + rect(9, 3, 10, 5),
+               'mart_baskets': cells((10, 7), (11, 7))},
+        npcs=[dict(id='clerk', sprite='clerk', x=2, y=3, facing='down', move='still'),
+              dict(id='shopper', sprite='shopper', x=8, y=4, facing='left', move='look')]),
     'bedroom': dict(
         pic='06_your_bedroom_upstairs', name='Your Room', building=None,
         grid=['##########',
@@ -246,14 +283,17 @@ def main(folders):
                 assert grid[c[1]][c[0]] == '#', (rid, sid, c, 'sign must be on a blocked cell')
             signs.append(dict(id=sid, cells=cl))
         for n in r['npcs']:
-            assert (n['x'], n['y']) in seen, (rid, n['id'])
+            behind_counter = any(tuple(c) in [tuple(x) for x in r.get('counters', [])]
+                                 for c in [(n['x'] + dx, n['y'] + dy) for dx, dy in ((0, 1), (1, 0), (-1, 0))])
+            assert (n['x'], n['y']) in seen or behind_counter, (rid, n['id'])
         data = {
             'id': rid, 'name': r['name'], 'width': w, 'height': h, 'tile': 32, 'indoor': True,
             'ground': 'res://assets/overworld/interiors/%s_ground.png' % rid,
             'blocked': grid,
             'terrain': ['i' * w] * h,
             'buildings': [], 'signs': signs, 'npcs': r['npcs'], 'blots': [],
-            'spawns': spawns, 'flowers': [], 'sparkles': [], 'warps': warps, 'counters': [],
+            'spawns': spawns, 'flowers': [], 'sparkles': [], 'warps': warps,
+            'counters': [list(c) for c in r.get('counters', [])],
         }
         with open(os.path.join(MAP_DIR, rid + '.json'), 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=1)

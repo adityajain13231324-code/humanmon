@@ -452,7 +452,17 @@ def main():
     night = bedroom_night(base)
     morning = bedroom_morning(base)
     gl, sockets = gauntlet()
-    for name, im in (('night_town', town), ('bedroom_night', night), ('bedroom_morning', morning), ('gauntlet', gl)):
+    # gauntlet.png + the sockets now come from tools/use_gemini_art.py (owner's Gemini gauntlet); keep them if present
+    old = {}
+    lp = os.path.join(ROOT, 'data', 'story', 'cutscene.json')
+    if os.path.exists(lp):
+        old = json.load(open(lp, encoding='utf-8'))
+    if 'sockets' in old and os.path.exists(os.path.join(OUT, 'stones')):
+        sockets = {k: tuple(v) for k, v in old['sockets'].items()}
+        outs = (('night_town', town), ('bedroom_night', night), ('bedroom_morning', morning))
+    else:
+        outs = (('night_town', town), ('bedroom_night', night), ('bedroom_morning', morning), ('gauntlet', gl))
+    for name, im in outs:
         im.save(os.path.join(OUT, name + '.png'))
     layout = {
         "_help": "Made by tools/make_cutscene.py. window = the see-through glass in the bedroom pictures; sockets = where each Stone sits on gauntlet.png (x, y, radius).",

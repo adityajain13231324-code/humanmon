@@ -538,7 +538,7 @@
    "A big scanner beeps softly. A sticker on it says \"Do not lick.\""
   ],
   "center_machine": [
-   "A healing machine with six slots. It hums with a warm light."
+   "The healing machine glows behind the counter. It has six slots, one for each Stone."
   ],
   "center_pc": [
    "A computer for storing Humanmon.",
@@ -665,6 +665,18 @@
   ],
   "bedroom_window": [
    "From here you watched the shooting star split into six colours."
+  ],
+  "center_sofa": [
+   "A soft pink sofa for trainers waiting on their Humanmon."
+  ],
+  "center_table": [
+   "Leaflets: 'Six Stones, one gauntlet - how to care for your hero.'"
+  ],
+  "center_shelf": [
+   "Books about first aid for heroes. One is called 'So Your Hero Has a Cape'."
+  ],
+  "mart_baskets": [
+   "Shopping baskets. A sign says: 'Please return me!'"
   ]
  },
  "doors": {
