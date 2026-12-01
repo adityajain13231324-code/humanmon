@@ -1,0 +1,47 @@
+{
+ "encounters": [
+  {
+   "id": "first_fight",
+   "name": "First Fight",
+   "enemies": [
+    "smudge_blot"
+   ],
+   "description": "One weak Smudge Blot (Space). Try a Mind move: it's super effective on Space."
+  },
+  {
+   "id": "blot_pair",
+   "name": "Two Blots",
+   "enemies": [
+    "smudge_blot",
+    "scrawl_blot"
+   ],
+   "description": "Smudge (Space), then Scrawl (Time). They come out one at a time."
+  },
+  {
+   "id": "blot_trio",
+   "name": "Three Blots",
+   "enemies": [
+    "smudge_blot",
+    "scrawl_blot",
+    "bulk_blot"
+   ],
+   "description": "Smudge, Scrawl, then the big Bulk Blot (Power)."
+  },
+  {
+   "id": "big_blot",
+   "name": "Big Blot",
+   "enemies": [
+    "bulk_blot"
+   ],
+   "description": "One tough Bulk Blot (Power). Space and Mind moves work well."
+  },
+  {
+   "id": "boss",
+   "name": "BOSS: Ink Warden",
+   "enemies": [
+    "ink_warden"
+   ],
+   "description": "A strong Soul boss. When it gathers power, GUARD next turn!"
+  }
+ ]
+}

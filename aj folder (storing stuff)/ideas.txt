@@ -1,0 +1,13 @@
+firstly, effect of moves should not be visible
+need to make characters first
+make fighting system good
+make progression system
+progression - all moves are not unlocked
+progression of levels 
+one idea is, transform button """ - 1) iron man transforms to different suit, boosts power for rest of the turns but takes like some damage doing it, spiderman transforms to symbiote,
+this is a special move not unlocked in start,
+pokemon has 4 options only (fight, run, bag, pokemons), we will have 6 (fight, guard, yield, team, items, special moves) one will be a special move area, where there would be transform and some more ideas (will make us unique) suggest ideas for the other 2 menu"""
+next goals:
+generating the map, the background
+generating music and characters (players) and npcs.
+generating first town.

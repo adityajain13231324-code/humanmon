@@ -1,0 +1,11 @@
+# Godot cache and generated output
+.godot/
+builds/
+*.tmp
+*.translation
+export_credentials.cfg
+
+# Reference pictures by other people (movie stills, fan art): keep on this PC only.
+# The ideas file in that folder IS shared.
+/aj folder (storing stuff)/*
+!/aj folder (storing stuff)/ideas.txt

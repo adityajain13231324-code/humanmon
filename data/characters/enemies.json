@@ -1,0 +1,67 @@
+{
+ "_note": "Placeholder enemy stats for the prototype; tune after playtesting.",
+ "characters": [
+  {
+   "id": "smudge_blot",
+   "name": "Smudge Blot",
+   "kind": "enemy",
+   "stone": "space",
+   "hp": 70,
+   "atk": 9,
+   "def": 9,
+   "spd": 8,
+   "moves": [
+    "bump",
+    "ink_splash"
+   ],
+   "description": "A weak ink blob."
+  },
+  {
+   "id": "scrawl_blot",
+   "name": "Scrawl Blot",
+   "kind": "enemy",
+   "stone": "time",
+   "hp": 65,
+   "atk": 10,
+   "def": 8,
+   "spd": 12,
+   "moves": [
+    "bump",
+    "ink_dart"
+   ],
+   "description": "A quick ink blob."
+  },
+  {
+   "id": "bulk_blot",
+   "name": "Bulk Blot",
+   "kind": "enemy",
+   "stone": "power",
+   "hp": 160,
+   "atk": 12,
+   "def": 14,
+   "spd": 5,
+   "moves": [
+    "bump",
+    "heavy_slam"
+   ],
+   "description": "A big, slow, tough ink blob."
+  },
+  {
+   "id": "ink_warden",
+   "name": "Ink Warden",
+   "kind": "boss",
+   "stone": "soul",
+   "hp": 240,
+   "atk": 12,
+   "def": 12,
+   "spd": 8,
+   "moves": [
+    "bump",
+    "ink_lash"
+   ],
+   "description": "Boss. Every 3rd turn it gathers power, then hits very hard.",
+   "charge_move": "ink_flood",
+   "charge_every": 3
+  }
+ ]
+}

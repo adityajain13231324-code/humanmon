@@ -1,0 +1,122 @@
+class_name ContentDB
+extends RefCounted
+## Loads and checks all JSON content. Never guesses missing data:
+## every problem goes into `errors`, and the game shows them instead of starting.
+
+const DEFAULT_FILES := [
+	"res://data/moves/moves.json",
+	"res://data/characters/humanmons.json",
+	"res://data/characters/enemies.json",
+	"res://data/encounters/encounters.json",
+]
+## Order of the six in the arena's team picker.
+const PROTOTYPE_SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash"]
+
+var moves: Dictionary = {}        # id -> MoveDef
+var characters: Dictionary = {}   # id -> CharacterDef
+var encounters: Dictionary = {}   # id -> EncounterDef
+var encounter_order: Array[String] = []
+var errors: Array[String] = []
+
+
+static func load_default() -> ContentDB:
+	var db := ContentDB.new()
+	db.load_files(DEFAULT_FILES)
+	return db
+
+
+func is_valid() -> bool:
+	return errors.is_empty()
+
+
+## Loads files, then optional inline blobs (used by tests), then checks everything once.
+func load_files(paths: Array, extra_blobs: Array = []) -> void:
+	for p in paths:
+		_load_file(str(p))
+	for i in extra_blobs.size():
+		_ingest(extra_blobs[i], "inline[%d]" % i)
+	_cross_check()
+
+
+func _load_file(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		errors.append("Content file not found: %s" % path)
+		return
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		errors.append("%s: JSON error on line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return
+	if typeof(json.data) != TYPE_DICTIONARY:
+		errors.append("%s: top level must be an object" % path)
+		return
+	_ingest(json.data, path)
+
+
+func _ingest(blob: Dictionary, source: String) -> void:
+	for d in blob.get("moves", []):
+		var m := MoveDef.from_dict(d, errors, source)
+		if m == null:
+			continue
+		if moves.has(m.id):
+			errors.append("%s: duplicate move id '%s'" % [source, m.id])
+		else:
+			moves[m.id] = m
+	for d in blob.get("characters", []):
+		var c := CharacterDef.from_dict(d, errors, source)
+		if c == null:
+			continue
+		if characters.has(c.id):
+			errors.append("%s: duplicate character id '%s'" % [source, c.id])
+		else:
+			characters[c.id] = c
+	for d in blob.get("encounters", []):
+		var e := EncounterDef.from_dict(d, errors, source)
+		if e == null:
+			continue
+		if encounters.has(e.id):
+			errors.append("%s: duplicate encounter id '%s'" % [source, e.id])
+		else:
+			encounters[e.id] = e
+			encounter_order.append(e.id)
+
+
+func _cross_check() -> void:
+	if not moves.has(MoveDef.WILD_SWING):
+		errors.append("moves: the built-in move '%s' (used when every move is out of uses) is missing" % MoveDef.WILD_SWING)
+	for cid in characters:
+		var c: CharacterDef = characters[cid]
+		for mid in c.moves:
+			if not moves.has(mid):
+				errors.append("character '%s' uses unknown move '%s'" % [cid, mid])
+			elif mid == MoveDef.WILD_SWING:
+				errors.append("character '%s' cannot list '%s' as a normal move" % [cid, mid])
+		if c.charge_move != "" and not moves.has(c.charge_move):
+			errors.append("boss '%s' has unknown charge_move '%s'" % [cid, c.charge_move])
+	for eid in encounters:
+		var e: EncounterDef = encounters[eid]
+		for x in e.enemy_ids:
+			if not characters.has(x):
+				errors.append("encounter '%s' uses unknown enemy '%s'" % [eid, x])
+			elif (characters[x] as CharacterDef).kind == "humanmon":
+				errors.append("encounter '%s' lists Humanmon '%s' as an enemy" % [eid, x])
+
+
+func get_move(id: String) -> MoveDef:
+	if not moves.has(id):
+		push_error("ContentDB: unknown move '%s'" % id)
+		return null
+	return moves[id]
+
+
+func get_character(id: String) -> CharacterDef:
+	if not characters.has(id):
+		push_error("ContentDB: unknown character '%s'" % id)
+		return null
+	return characters[id]
+
+
+func get_encounter(id: String) -> EncounterDef:
+	if not encounters.has(id):
+		push_error("ContentDB: unknown encounter '%s'" % id)
+		return null
+	return encounters[id]

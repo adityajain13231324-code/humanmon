@@ -1,0 +1,23 @@
+{
+  "_comment": "Curated arena encounters. The first two enemies start active; any extra enemies replace knocked-out ones at the end of a round. 'powers' = Gauntlet Powers unlocked in the arena for testing (no story unlocks yet).",
+  "encounters": [
+    {"id": "blot_pair", "name": "Blot Pair", "category": "regular",
+     "description": "Smudge + Scrawl. A gentle first fight.",
+     "enemies": ["smudge_blot", "scrawl_blot"]},
+    {"id": "blot_trio", "name": "Blot Trio", "category": "regular",
+     "description": "Smudge + Bulk, then Scrawl arrives. Bulk Blot Taunts.",
+     "enemies": ["smudge_blot", "bulk_blot", "scrawl_blot"]},
+    {"id": "heavy_ink", "name": "Heavy Ink", "category": "regular",
+     "description": "Two Bulk Blots. Try Mind or Space attacks.",
+     "enemies": ["bulk_blot", "bulk_blot"]},
+    {"id": "burn_test", "name": "TEST: Burn", "category": "test",
+     "description": "Ember Blot applies Burn (8% max HP at end of round, 3 rounds).",
+     "enemies": ["ember_blot", "smudge_blot"]},
+    {"id": "weaken_test", "name": "TEST: Weaken + Mend", "category": "test",
+     "description": "Wilt Blot Weakens your strongest attacker. Mend removes it.",
+     "enemies": ["wilt_blot", "scrawl_blot"]},
+    {"id": "boss_fixture", "name": "BOSS FIXTURE: Ink Warden", "category": "boss",
+     "description": "Two intents per round, phase 2 at 50% HP, a charged attack. Web Trap delays (not cancels) its action.",
+     "enemies": ["ink_warden"]}
+  ]
+}

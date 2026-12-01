@@ -1,0 +1,114 @@
+# Implementation decisions (combat foundation)
+
+Plan rules are used where specified. These are the gaps filled in this milestone. The rules are exercised by `tests/run_tests.gd` (26 test groups). All of them are reversible.
+
+## Platform and presentation
+- **Godot 4.7.2 stable**, GL Compatibility renderer, GDScript, no addons.
+- **320×180** is a provisional layout, integer-scaled (`canvas_items` / `keep` / integer) in a 1280×720 window, with nearest filtering. 480×270 was not used.
+  - The engine is UI-independent, so trying 240×160 means re-laying-out one file (`battle_screen.gd`), not duplicating the game.
+- **Readability finding:** a full 2v2 battle UI at 320×180 (two enemy panels, two player panels, intents, forecasts, commands, info) uses the whole screen with 6–8 px text. **There is no room left for 64×64 battle sprites.** Text is readable at 4× (1280×720). Adding art will need one of these, which is a design decision for the owner:
+  - a bigger canvas,
+  - smaller sprites,
+  - or a split screen (sprites in a battle view, details in a pop-up panel).
+- UI is built in code from `UIKit`. Keyboard-first: arrows/WASD, Enter/Space/Z, Esc/X, Tab chart, L log. The mouse also works. No timed inputs.
+- Optional damage flash, skippable playback (0.4 s per event), and a Reduced-motion toggle. Effects never touch rules.
+
+## Damage
+- `damage = round_half_up(power × ATK × Π(num) / (DEF × Π(den)))`, minimum 1. It's computed with exact integer fractions and rounded once at the end.
+- **Multipliers:**
+  - Matchup ×3/2 or ×3/4
+  - Attunement ×6/5
+  - Empower ×5/4, Weaken ×3/4
+  - Expose ×5/4, Fortify ×3/4
+  - Guard ×1/2, Spider-Sense ×1/2
+- Strike is Neutral (×1 vs all, never attuned). Opposite Stones and same-Stone matchups are ×1.
+- The Shield absorbs **after** the damage number is computed. Events record both `damage` and `hp_loss` / `absorbed`.
+
+## Round order and timing
+1. +1 Energy to everyone, active and reserve (cap 5; battles start at 1, so you plan round 1 with 2). Then enemy intents are chosen and shown.
+2. Resolution order:
+   1. Gauntlet Power
+   2. Switches
+   3. Guard
+   4. The action queue
+   5. End of round
+3. **Queue precedence:** Haste > Quick > Normal. Within a group, faster SPD acts first and Slowed actors go last. Haste ignores Slow. Ties go to the player side, then the left slot.
+4. The queue is **re-sorted after every action**. Speed Lend promotes the ally's pending action immediately.
+5. **Costs** are validated at planning and **paid when the action resolves**. A canceled or fizzled action costs nothing.
+6. **Switching** uses the outgoing Humanmon's action. The newcomer cannot act this round and takes hits aimed at that slot. Ally-targeted moves are slot-locked.
+7. **Guard:** ×1/2 damage this round and +1 Energy. Not allowed two rounds in a row.
+8. **End of round**, in this order:
+   1. Delayed boss actions.
+   2. Burn: 8% max HP, active Humanmons only, player side first, bypasses Shield. All Burns resolve before the win/loss check.
+   3. Expiry.
+   4. Guard reset.
+   5. Boss phase checks.
+   6. Automatic enemy replacement.
+   7. The player's free KO replacements.
+   8. The stalemate check at round 60.
+- A simultaneous wipe of both sides is **defeat**. Round 60 without a result is **stalemate**, never a win.
+
+## Statuses
+- Durations are tracked by absolute round (`from..expires`), so reserves tick down too. The UI shows rounds left, counting the current one.
+- **Refresh never stacks;** it keeps the later expiry. A Shield refresh keeps the larger amount and stores its source.
+- **Stagger** cancels the target's next action. If the target already acted, it carries over to its next action. The target is then immune through the following round.
+  - A boss isn't canceled; its action is **delayed** to end of round.
+- **Taunt** redirects every single-target, enemy-targeting move, including status moves. If two Taunts are active, the most recently applied wins.
+- **Mend:** heals 30% and removes one debuff in the order Stagger > Burn > Weaken > Expose > Slow. It targets living actives only and resolves first.
+- **Haste** on an ally who is switching or guarding is rejected at planning as wasted.
+
+## Passives
+- **Captain America / Spartan Rage (HP thresholds):** checked after any HP loss the character survives.
+- **Adaptive Armor (Iron Man):** Fortify after the first STRONG hit taken.
+- **Storm Surge (Thor):** +2 Energy per KO.
+- **Spider-Sense:** ×1/2 on damaging single-target hits only.
+- **Equivalent Exchange (Edward):** gains Energy even from reserve, once per round.
+- **Speed Force (Flash):** "first action" counts moves and Strike in the queue, including starting a charge. It ignores the Power, switches and Guard. Canceled or fizzled actions don't count.
+
+## Gauntlet Charge
+- Charge runs 0–3. It gains +1 for a STRONG hit (once per round, and marked as used even when Charge is already full) and +1 when an ally is knocked out.
+- **Full Gauntlet** means six different Stones among six party members. It starts the battle at 1 Charge.
+- Mend costs 2, Haste costs 1, and only one Power can be used per round. Charge earned during a round can only be spent the next round.
+
+## Enemies and boss
+- Enemy intent = the first affordable entry in its AI list (with optional `min_energy`), otherwise Strike. Target rules come from data (`lowest_hp_pct`, `best_matchup`, …).
+- Enemy reserves replace automatically.
+- **Boss:** `actions_per_round`, with phase patterns triggered at or below an HP %.
+  - Cooldowns start when the intent is chosen.
+  - Charged moves show "CHARGING" and release the next round.
+  - Bosses don't use Energy.
+- All Blot and boss-fixture stats are flagged `prototype_stats: true`. They were raised once so fights last more than one round:
+  - Smudge 110/10/10/10
+  - Scrawl 95/11/9/14
+  - Bulk 140/12/12/6
+  - Ember 100/10/10/9
+  - Wilt 100/10/10/11
+  - Ink Warden 300/12/12/8
+- These aren't balance targets. Autopilot win counts are not evidence of fun.
+
+## Audit: formula examples (base formula, no passives)
+These are fixtures in `data/fixtures/test_content.json` and all pass:
+- WE1 Repulsor Blast vs Boba = **69**
+- WE2 Hulkbuster Fist vs Aerith = **63**
+- WE3 Weakened Leviathan Axe vs Spider-Man = **26**
+
+Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable roster.
+
+## Audit: Vader sample battle (full rules, passives ON)
+- **Round 1 — discrepancy.** Spider-Sense halves Saber Strike from 43 to **22**, so Spider-Man ends at **78**, not 57. The prose forgot his passive.
+- **Round 2 — consequence.** Spider-Man would take 69 at 78 HP and **survive at 9**; the prose says he is KO'd. The scenario keeps the prose's player choice (switching to Edward), so the remaining rounds stay comparable.
+- **Everything else matches the prose exactly:**
+  - 33 / 17
+  - 23 / 14 / 15 / 44
+  - 59 / 50 / 17 / 23, with phase 2 starting at 134 HP
+  - 50 / 23 / 44, leaving Vader at 40
+  - Edward finishes Vader in round 5
+- The test asserts the corrected numbers. Spider-Sense was **not** disabled to match the prose.
+
+## Content validation
+`ContentDB` refuses to start with any of these errors and lists them on screen:
+- Unknown IDs, missing fields, non-positive DEF, or more than 4 moves.
+- More than one off-affinity damaging move per Humanmon.
+- Humanmons with cooldown or charge moves.
+- A Strike that isn't Neutral/15/0.
+- Encounters that reference missing enemies.

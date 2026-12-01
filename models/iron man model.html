@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCADE SPRITE STUDIO // 64×64 Armored Hero</title>
+  <style>
+    :root {
+      --bg-app: #080b12;
+      --bg-panel: #101521;
+      --bg-card: #161d2e;
+      --bg-card-hover: #1e273d;
+      --border: #232d45;
+      --border-hi: #334366;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #22d3ee;
+      --crimson: #ef4444;
+      --emerald: #34d399;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Header */
+    header {
+      background: rgba(16, 21, 33, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #c91e2b, #851322 55%, #ffd43b);
+      padding: 1.5px;
+      box-shadow: 0 4px 14px rgba(201, 30, 43, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      background: #090d16;
+      border-radius: 7.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-core {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #66d9e8;
+      box-shadow: 0 0 12px #15aabf, inset 0 0 4px #ffffff;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-cyan {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .palette-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .palette-select-wrap select {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .palette-select-wrap select option {
+      background: #101521;
+      color: #e2e8f0;
+    }
+
+    .meta-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .btn-rebuild {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-rebuild:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1040px) {
+      main {
+        grid-template-columns: 5fr 7fr;
+        align-items: start;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Panel Cards */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      padding: 11px 16px;
+      background: rgba(22, 29, 46, 0.65);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .state-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      font-weight: 700;
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      min-height: 416px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      padding: 14px;
+    }
+
+    .bg-grid { background: #080d1a; }
+    .bg-checker {
+      background-color: #161c28;
+      background-image:
+        linear-gradient(45deg, #212a3b 25%, transparent 25%),
+        linear-gradient(-45deg, #212a3b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #212a3b 75%),
+        linear-gradient(-45deg, transparent 75%, #212a3b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .bg-light {
+      background: #dce3ee;
+    }
+
+    #gridBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #previewCanvas {
+      position: relative;
+      z-index: 5;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .stage-tag {
+      position: absolute;
+      bottom: 10px;
+      z-index: 10;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(8, 11, 18, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .stage-tag.left { left: 10px; }
+    .stage-tag.right { right: 10px; color: #67e8f9; }
+
+    /* Frame Scrubber Bar */
+    .frames-bar {
+      padding: 10px 14px;
+      background: #0b0f18;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .frames-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .frame-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .frame-dot {
+      min-width: 28px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .frame-dot:hover { border-color: var(--border-hi); color: #fff; }
+    .frame-dot.active {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: var(--cyan);
+      color: #cffafe;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
+    }
+
+    .frame-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      min-width: 120px;
+    }
+
+    /* Controls Card */
+    .controls-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .state-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .state-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s;
+    }
+    .state-btn:hover { background: var(--bg-card-hover); color: #fff; }
+    .state-btn.active {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: var(--crimson);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.22);
+    }
+    .state-btn-title { font-size: 12px; font-weight: 700; }
+    .state-btn-sub { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(35, 45, 69, 0.7);
+    }
+
+    @media (max-width: 560px) {
+      .controls-row { grid-template-columns: 1fr; }
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .icon-btn:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+    .icon-btn.active-toggle {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+
+    .play-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #0891b2;
+      border: 1px solid #22d3ee;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+    .play-btn:hover { background: #06b6d4; }
+
+    /* Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      margin-top: 6px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #ecfeff;
+      cursor: pointer;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .seg-btn:hover { color: #fff; border-color: var(--border-hi); }
+    .seg-btn.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--cyan);
+      color: #cffafe;
+    }
+
+    /* Master Sprite Sheet */
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-pill input { accent-color: var(--cyan); width: 14px; height: 14px; cursor: pointer; }
+
+    .sheet-container {
+      padding: 16px;
+      background: #0a0e17;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .sheet-frame {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: inline-block;
+    }
+
+    #sheetViewCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    /* Export Assets */
+    .export-body {
+      padding: 16px;
+    }
+
+    .ready-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .export-grid { grid-template-columns: 1fr; }
+    }
+
+    .export-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .export-btn:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+    .export-btn.primary {
+      background: linear-gradient(90deg, rgba(8, 145, 178, 0.24), rgba(37, 99, 235, 0.12));
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    .export-btn.primary:hover {
+      background: linear-gradient(90deg, rgba(8, 145, 178, 0.34), rgba(37, 99, 235, 0.2));
+    }
+    .export-title { font-size: 12px; font-weight: 700; color: #fff; }
+    .export-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Palette Footer Bar */
+    .palette-bar {
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .swatches { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .swatch-gap { width: 5px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #161d2e;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #cffafe;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">
+            <div class="brand-core"></div>
+          </div>
+        </div>
+        <div>
+          <div class="brand-title">
+            ARCADE SPRITE STUDIO
+            <span class="pill-cyan">64&times;64 PIXEL</span>
+          </div>
+          <div class="brand-sub">CPS-2 Fighting-Game Armored Hero &bull; Hand-Pixelled Bitmap Modules &bull; 24 Frames</div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="meta-pill"><span class="dot-green"></span>384&times;256 SHEET</span>
+        <span class="meta-pill">REFERENCE REMODEL</span>
+        <button id="btnRebuild" class="btn-rebuild" title="Re-rasterize all 24 frames">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Rebuild
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <main>
+    <!-- LEFT COLUMN: Live Preview & Controls -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="dot-pulse"></span>
+            Live Animation Preview
+          </div>
+          <div class="hud-badges">
+            <span id="hudStateLabel" class="state-badge">IDLE</span>
+            <span id="hudFrameLabel" style="color: var(--text-muted);">F1 / 6</span>
+          </div>
+        </div>
+
+        <div id="previewStage" class="preview-stage bg-grid">
+          <canvas id="gridBgCanvas"></canvas>
+          <canvas id="previewCanvas" width="384" height="384" class="pixelated"></canvas>
+          <div class="stage-tag left">64&times;64 &bull; 6x Native</div>
+          <div class="stage-tag right"><span id="hudFpsLabel">8</span> FPS</div>
+        </div>
+
+        <div class="frames-bar">
+          <span class="frames-label">Frames</span>
+          <div id="frameDots" class="frame-dots"></div>
+          <span id="hudFrameDesc" class="frame-desc">Combat Guard</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="controls-body">
+          <!-- Animation State Selector -->
+          <div>
+            <div class="section-label">Animation State</div>
+            <div class="state-grid">
+              <button class="state-btn active" data-state="idle">
+                <span class="state-btn-title">Idle</span>
+                <span class="state-btn-sub">Row 0</span>
+              </button>
+              <button class="state-btn" data-state="attack">
+                <span class="state-btn-title">Attack</span>
+                <span class="state-btn-sub">Row 1</span>
+              </button>
+              <button class="state-btn" data-state="hurt">
+                <span class="state-btn-title">Hurt</span>
+                <span class="state-btn-sub">Row 2</span>
+              </button>
+              <button class="state-btn" data-state="defeat">
+                <span class="state-btn-title">Defeat</span>
+                <span class="state-btn-sub">Row 3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transport & FPS -->
+          <div class="controls-row">
+            <div>
+              <div class="section-label">Transport</div>
+              <div class="transport-bar">
+                <button id="btnPrev" class="icon-btn" title="Previous Frame (Left Arrow)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button id="btnPlayPause" class="play-btn" title="Play / Pause (Space)">
+                  <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+                  <span id="playPauseText">Pause</span>
+                </button>
+                <button id="btnNext" class="icon-btn" title="Next Frame (Right Arrow)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button id="btnLoop" class="icon-btn active-toggle" title="Toggle Loop">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
+                <button id="btnOnion" class="icon-btn" title="Toggle Onion Skin (Previous Frame Ghost)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6" opacity="0.55"/><circle cx="15" cy="12" r="6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-label">
+                <span>Frame Rate</span>
+                <span id="fpsValue" style="font-family:var(--font-mono); color:#67e8f9;">8 FPS</span>
+              </div>
+              <input id="fpsSlider" type="range" min="1" max="24" step="1" value="8" />
+              <div class="slider-ticks"><span>1</span><span>8</span><span>16</span><span>24</span></div>
+            </div>
+          </div>
+
+          <!-- Backdrop Toggle -->
+          <div style="padding-top: 12px; border-top: 1px solid rgba(35, 45, 69, 0.7);">
+            <div class="section-label">Stage Backdrop</div>
+            <div class="seg-group">
+              <button class="seg-btn bg-btn active" data-bg="grid">Dark Grid</button>
+              <button class="seg-btn bg-btn" data-bg="checker">Checkerboard</button>
+              <button class="seg-btn bg-btn" data-bg="light">Light</button>
+            </div>
+          </div>
+
+          <!-- Armor Palette Swapper -->
+          <div style="padding-top: 12px; border-top: 1px solid rgba(35, 45, 69, 0.7);">
+            <div class="section-label">Armor Palette Swapper</div>
+            <div class="state-grid" id="paletteButtons">
+              <button class="seg-btn pal-btn active" data-palette="classic">Classic Ref</button>
+              <button class="seg-btn pal-btn" data-palette="mark3">Mark III</button>
+              <button class="seg-btn pal-btn" data-palette="stealth">Stealth</button>
+              <button class="seg-btn pal-btn" data-palette="warmachine">War Machine</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Master Sprite Sheet & Exports -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Master Sprite Sheet (384&times;256 px)</div>
+            <div class="panel-sub">6 columns &times; 4 rows &bull; Scaled 2&times; &bull; Click any frame to inspect</div>
+          </div>
+          <label class="checkbox-pill">
+            <input id="toggleGridOverlay" type="checkbox" checked />
+            Grid &amp; Labels
+          </label>
+        </div>
+
+        <div class="sheet-container">
+          <div class="sheet-frame bg-checker">
+            <canvas id="sheetViewCanvas" width="768" height="512" class="pixelated"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="export-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div class="panel-title">Export Assets</div>
+              <div class="panel-sub">Lossless transparent PNGs &amp; game-engine JSON metadata</div>
+            </div>
+            <span class="ready-badge">READY</span>
+          </div>
+
+          <div class="export-grid">
+            <button id="expMasterPng" class="export-btn primary">
+              <div>
+                <div class="export-title">Sprite Sheet PNG</div>
+                <div class="export-sub">384&times;256 &bull; Transparent</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+
+            <button id="expFramePng" class="export-btn">
+              <div>
+                <div class="export-title">Current Frame PNG</div>
+                <div class="export-sub"><span id="expFrameName">idle_f0</span> (64&times;64)</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+
+            <button id="expJson" class="export-btn">
+              <div>
+                <div class="export-title">Metadata JSON</div>
+                <div class="export-sub">Rects, rows, FPS &amp; palette</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffd43b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="palette-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="color:var(--text-muted); font-weight:600;">Reference Metallic Palette:</span>
+            <div id="paletteSwatches" class="swatches"></div>
+          </div>
+          <span style="font-family:var(--font-mono); color:var(--text-dim);">Space: Play &bull; &larr;/&rarr;: Step &bull; 1-4: State</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <span class="dot-green"></span>
+    <span id="toastMsg">Exported!</span>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * ARCADE SPRITE STUDIO — CPS-2 HAND-PIXELLED BITMAP COMPOSITOR (64x64)
+ * ============================================================================
+ * Zero external dependencies. Every single frame is composited into a strict
+ * 64x64 palette-indexed buffer (Uint8Array) using hand-authored 2D ASCII
+ * pixel-art armor modules (helmets, torsos, pauldrons, gauntlets, boots)
+ * plus crisp integer-pixel limb connectors and 1px selective dark outlines.
+ * Armor Palette Swapper remaps palette indices instantaneously via Uint32Array!
+ */
+(function () {
+  'use strict';
+
+  const FRAME_W = 64;
+  const FRAME_H = 64;
+  const COLS = 6;
+  const ROWS = 4;
+  const SHEET_W = FRAME_W * COLS; // 384
+  const SHEET_H = FRAME_H * ROWS; // 256
+
+  // ==========================================================================
+  // CONTROLLED RETRO PALETTE (EXACT REFERENCE MATCH) & LIVE PALETTE SWAPPER
+  // ==========================================================================
+  // Index layout:
+  //  0: Transparent
+  //  1: Bold Outer Outline (#09080c)
+  //  2..7:   Crimson 6-tone ramp (#36080f -> #ffaca0)
+  //  8..13:  Gold 6-tone ramp    (#5c2f0c -> #ffffff)
+  //  14..16: Gunmetal 3-tone     (#141822 -> #4d576e)
+  //  17..20: Reactor/Eyes 4-tone (#0d6f9e -> #ffffff)
+  //  21..23: Impact/Sparks 3-tone(#ff5e1a -> #fff6b3)
+  //  24..25: Smoke/Dust 2-tone   (#3a4152, #6d778c)
+  //  26:     Hit-Flash Tint      (#fff9db)
+  const C = {
+    EMPTY: 0,
+    OUT: 1,
+    R0: 2, R1: 3, R2: 4, R3: 5, R4: 6, R5: 7,
+    G0: 8, G1: 9, G2: 10, G3: 11, G4: 12, G5: 13,
+    M0: 14, M1: 15, M2: 16,
+    U0: 17, U1: 18, U2: 19, W: 20,
+    S0: 21, S1: 22, S2: 23,
+    K0: 24, K1: 25,
+    FL: 26
+  };
+
+  const CHAR_TO_IDX = {
+    '.': C.EMPTY, ' ': C.EMPTY,
+    'k': C.OUT,
+    '1': C.R0, '2': C.R1, '3': C.R2, '4': C.R3, '5': C.R4, '6': C.R5,
+    'a': C.G0, 'b': C.G1, 'c': C.G2, 'd': C.G3, 'e': C.G4, 'f': C.G5,
+    'g': C.M0, 'h': C.M1, 'i': C.M2,
+    'u': C.U0, 'x': C.U1, 'y': C.U2, 'z': C.W,
+    'o': C.S0, 'p': C.S1, 'q': C.S2, 's': C.K0, 't': C.K1
+  };
+
+  const PALETTES = {
+    classic: {
+      name: 'Classic Reference (Red/Gold)',
+      colors: [
+        null,
+        '#09080c',
+        '#36080f', '#630d16', '#9e1722', '#cf262b', '#f05344', '#ffaca0',
+        '#5c2f0c', '#995712', '#d68c1a', '#f7c736', '#fff07a', '#ffffff',
+        '#141822', '#2b3242', '#4d576e',
+        '#0d6f9e', '#29d3f5', '#9ef6ff', '#ffffff',
+        '#ff5e1a', '#ffbe2e', '#fff6b3',
+        '#3a4152', '#6d778c',
+        '#fff9db'
+      ]
+    },
+    mark3: {
+      name: 'Mark III Deep Crimson',
+      colors: [
+        null,
+        '#09080c',
+        '#29050b', '#520912', '#82101a', '#b31c24', '#de403b', '#ff948a',
+        '#4d2608', '#82480e', '#bd7916', '#e3b12b', '#fae46b', '#ffffff',
+        '#11151f', '#242b3b', '#444e66',
+        '#0d6f9e', '#29d3f5', '#9ef6ff', '#ffffff',
+        '#ff5e1a', '#ffbe2e', '#fff6b3',
+        '#3a4152', '#6d778c',
+        '#fff9db'
+      ]
+    },
+    stealth: {
+      name: 'Stealth (Navy/Cyan)',
+      colors: [
+        null,
+        '#060812',
+        '#0a1124', '#132140', '#1f3666', '#2e5194', '#4e7bd1', '#9ec0ff',
+        '#093447', '#105773', '#1986ad', '#3bc4eb', '#9ef6ff', '#ffffff',
+        '#0e121c', '#202838', '#3e4a63',
+        '#0d6f9e', '#29d3f5', '#9ef6ff', '#ffffff',
+        '#ff5e1a', '#ffbe2e', '#fff6b3',
+        '#3a4152', '#6d778c',
+        '#e3fafc'
+      ]
+    },
+    warmachine: {
+      name: 'War Machine (Gunmetal/Silver)',
+      colors: [
+        null,
+        '#08090d',
+        '#171b24', '#29303d', '#424c5e', '#626f85', '#8c9bb3', '#ced9eb',
+        '#2b313d', '#475061', '#6c778c', '#9aa6bd', '#d4deed', '#ffffff',
+        '#11141c', '#232936', '#414a5e',
+        '#7d111a', '#cf262b', '#ff6b6b', '#ffffff',
+        '#ff5e1a', '#ffbe2e', '#fff6b3',
+        '#3a4152', '#6d778c',
+        '#fff5f5'
+      ]
+    }
+  };
+
+  function hexToAbgr32(hex) {
+    if (!hex) return 0;
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  }
+
+  const PALETTE_U32 = {};
+  Object.keys(PALETTES).forEach(k => {
+    PALETTE_U32[k] = new Uint32Array(PALETTES[k].colors.map(hexToAbgr32));
+  });
+
+  // ==========================================================================
+  // HIGH-DETAIL HAND-AUTHORED ASCII BITMAP MODULES (EXACT REFERENCE MATCH)
+  // ==========================================================================
+  const MODULES = {
+    // 16x17 Sculpted 3/4 Helmet:
+    // Crimson dome + top-left specular, circular left ear-pod, central crimson
+    // forehead trapezoid notch, glossy gold brow arches, dark 1px brow shadow,
+    // TWO bright cyan-white slanted eye slits, gold cheekbones, crimson jaw,
+    // dark horizontal mouth-slit & gold/crimson chin guard.
+    HELMET_NORMAL: [
+      '....2344432.....',
+      '...345654432....',
+      '..24554def43de..',
+      '..2443cdef44ef..',
+      '.2333kceee33eec.',
+      '.2342kcdedddedc.',
+      '.2452kkdccccdkk.',
+      '.2432kkyzykkzyx.',
+      '.2322kkcccckcck.',
+      '..222kbdddddcdd.',
+      '..122kbcddddddc.',
+      '...122kbccccccb.',
+      '...1221kabcccba.',
+      '....1221kkkkkk..',
+      '.....122kddddk..',
+      '......12k3432k..',
+      '.......112221...'
+    ],
+    // Helmet leaned slightly forward (Attack)
+    HELMET_FOCUSED: [
+      '.....2344432....',
+      '....345654432...',
+      '...24554def43de.',
+      '...2443cdef44ef.',
+      '..2333kceee33eec',
+      '..2342kcdedddedc',
+      '..2452kkdccccdkk',
+      '..2432kkyzykkzyx',
+      '..2322kkcccckcck',
+      '...222kbdddddcdd',
+      '...122kbcddddddc',
+      '....122kbccccccb',
+      '....1221kabcccba',
+      '.....1221kkkkkk.',
+      '......122kddddk.',
+      '.......12k3432k.',
+      '........112221..'
+    ],
+    // Helmet snapped back (Hurt recoil)
+    HELMET_RECOIL: [
+      '...23444def43de.',
+      '..345654cdef4ef.',
+      '.245543kceee3eec',
+      '.24433kkyzykkzyx',
+      '.24522kkcccckcck',
+      '.24322kbdddddcdd',
+      '..2322kbcddddddc',
+      '..1222kbccccccb.',
+      '...1221kkkkkk...',
+      '....122kddddk...',
+      '.....12k3432k...',
+      '......112221....'
+    ],
+    // Helmet bowed forward (Defeat)
+    HELMET_DOWN: [
+      '....2344432.....',
+      '...345654432....',
+      '..24554443321...',
+      '..244333def43de.',
+      '.23422kcdef44ef.',
+      '.24522kcdedddedc',
+      '.2432kkdccccdkk.',
+      '..232kkyzykkzyx.',
+      '..122kbdddddcdd.',
+      '...122kbccccccb.',
+      '...1221kkkkkk...',
+      '....122kddddk...',
+      '.....12k3432k...'
+    ],
+    // Helmet powered down (dark eyes, offline)
+    HELMET_OFF: [
+      '....2344432.....',
+      '...345654432....',
+      '..24554443321...',
+      '..244333def43de.',
+      '.23422kcdef44ef.',
+      '.24522kcdedddedc',
+      '.2432kkdccccdkk.',
+      '..232kkgggkkggg.',
+      '..122kbdddddcdd.',
+      '...122kbccccccb.',
+      '...1221kkkkkk...',
+      '....122kddddk...',
+      '.....12k3432k...'
+    ],
+
+    // 20x21 Broad Heroic Crimson Chestplate:
+    // Glossy top-left specular curves, dark shoulder sockets, prominent 6x6
+    // circular glowing cyan-white Arc Reactor (slightly right of center),
+    // 3 clearly separated curved crimson abdominal plates, V-shaped pelvis.
+    TORSO_NORMAL: [
+      '....23444kk44432....',
+      '..234565444445432...',
+      '.23456544333344321..',
+      '.24554433gggg334321.',
+      '.2444333guyyug33321.',
+      '.134333guxzzxug3321.',
+      '..23333guxzzxug3321.',
+      '..123333guyyug3321..',
+      '..1223333gggg33221..',
+      '...1222kkkkkkkk221..',
+      '...g2345443333221g..',
+      '...g1233332222111g..',
+      '...gk122kkkkkk21kg..',
+      '....g23454333221g...',
+      '....g12333222111g...',
+      '....gk12kkkkk11kg...',
+      '...12234544332211...',
+      '...12344433332211...',
+      '....123443332211....',
+      '.....1233322211.....',
+      '......12222111......'
+    ],
+    // Torso lunging forward (Attack)
+    TORSO_LUNGE: [
+      '.....23444kk44432...',
+      '...234565444445432..',
+      '..23456544333344321.',
+      '..24554433gggg334321',
+      '..2444333guyyug33321',
+      '..134333guxzzxug3321',
+      '...23333guxzzxug3321',
+      '...123333guyyug3321.',
+      '...1223333gggg33221.',
+      '...1222kkkkkkkk221..',
+      '...g2345443333221g..',
+      '...g1233332222111g..',
+      '..gk122kkkkkk21kg...',
+      '...g23454333221g....',
+      '...g12333222111g....',
+      '...gk12kkkkk11kg....',
+      '..12234544332211....',
+      '..12344433332211....',
+      '...123443332211.....',
+      '....1233322211......',
+      '.....12222111.......'
+    ],
+    // Torso recoiling backward (Hurt)
+    TORSO_RECOIL: [
+      '...23444kk44432.....',
+      '.234565444445432....',
+      '23456544333344321...',
+      '24554433gggg334321..',
+      '2444333guyyug33321..',
+      '134333guxzzxug3321..',
+      '.23333guxzzxug3321..',
+      '.123333guyyug3321...',
+      '..1223333gggg33221..',
+      '...1222kkkkkkkk221..',
+      '....g2345443333221g.',
+      '....g1233332222111g.',
+      '....gk122kkkkkk21kg.',
+      '.....g23454333221g..',
+      '.....g12333222111g..',
+      '.....gk12kkkkk11kg..',
+      '....12234544332211..',
+      '....12344433332211..',
+      '.....123443332211...',
+      '......1233322211....',
+      '.......12222111.....'
+    ],
+
+    // 10x9 Large Dome-Shaped Crimson Foreground Pauldron
+    PAULDRON_FG: [
+      '..2345543.',
+      '.245654432',
+      '2455443321',
+      '2444333221',
+      '1343332211',
+      '123322211.',
+      '.12222111.',
+      '..kkkkkk..',
+      '...ghhg...'
+    ],
+    // 8x8 Tucked Crimson Background Pauldron
+    PAULDRON_BG: [
+      '.234543.',
+      '24544321',
+      '24433221',
+      '13332211',
+      '1222211.',
+      '.12211..',
+      '..kkkk..',
+      '..ghhg..'
+    ],
+
+    // 8x8 Chunky Crimson Clenched Fist with Knuckle Shading
+    FIST: [
+      '..23454.',
+      '.2456432',
+      '24544321',
+      '234k3321',
+      '123k2211',
+      '122k2211',
+      '.122211.',
+      '..1111..'
+    ],
+
+    // 9x9 Open Repulsor Palm (facing right)
+    OPEN_PALM: [
+      '....2345.',
+      '..2345432',
+      '.245443u2',
+      '245433uxy',
+      '234333uxz',
+      '123333uxy',
+      '.122223u2',
+      '..122321.',
+      '....121..'
+    ],
+
+    // 11x8 Sturdy Crimson Armored Boot (Viewer's left, planted forward/outward)
+    BOOT_FRONT: [
+      '..234543...',
+      '..2456432..',
+      '.245443321.',
+      '.234334432.',
+      '23432234321',
+      '12321122221',
+      '11221112211',
+      'ggggggggggg'
+    ],
+    // 12x8 Sturdy Crimson Armored Boot (Viewer's right, planted back & angled right)
+    BOOT_BACK: [
+      '..234432....',
+      '..2455432...',
+      '.245444332..',
+      '.2343345432.',
+      '234322344321',
+      '122211223321',
+      '112211122211',
+      'gggggggggggg'
+    ]
+  };
+
+  // ==========================================================================
+  // 64x64 PALETTE-INDEXED PIXEL BUFFER & COMPOSITOR
+  // ==========================================================================
+  class SpriteBuffer {
+    constructor() {
+      this.w = FRAME_W;
+      this.h = FRAME_H;
+      this.idx = new Uint8Array(this.w * this.h);
+      this.layer = new Uint8Array(this.w * this.h);
+    }
+
+    put(x, y, colIdx, layer = 1) {
+      const ix = Math.round(x);
+      const iy = Math.round(y);
+      if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+      const p = iy * this.w + ix;
+      if (layer >= this.layer[p]) {
+        this.idx[p] = colIdx;
+        this.layer[p] = layer;
+      }
+    }
+
+    putVfx(x, y, colIdx) {
+      const ix = Math.round(x);
+      const iy = Math.round(y);
+      if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+      this.idx[iy * this.w + ix] = colIdx;
+    }
+
+    /**
+     * Blit a hand-authored ASCII bitmap module centered at (cx, cy).
+     */
+    blitModule(grid, cx, cy, layer, opts = {}) {
+      const h = grid.length;
+      const w = grid[0].length;
+      const startX = Math.round(cx - w / 2);
+      const startY = Math.round(cy - h / 2);
+      const arcLevel = opts.arcLevel !== undefined ? opts.arcLevel : 2;
+      const flipX = !!opts.flipX;
+
+      for (let r = 0; r < h; r++) {
+        const row = grid[r];
+        for (let c = 0; c < w; c++) {
+          const ch = row[flipX ? (w - 1 - c) : c];
+          let col = CHAR_TO_IDX[ch];
+          if (!col) continue;
+
+          // Modulate reactor/visor brightness if requested
+          if (col >= C.U0 && col <= C.W) {
+            if (arcLevel === 0) col = C.M0;
+            else if (arcLevel === 1) col = col === C.W ? C.U1 : C.U0;
+            else if (arcLevel === 3) col = col <= C.U1 ? C.U2 : C.W;
+          }
+
+          this.put(startX + c, startY + r, col, layer);
+        }
+      }
+    }
+
+    /**
+     * Crisp integer pixel-art armored limb connector (biceps, forearms, thighs, shins).
+     * Uses glossy top-left metallic lighting with bright vertical specular sheen.
+     */
+    drawLimb(x0, y0, x1, y1, r0, r1, ramp, layer) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const lenSq = dx * dx + dy * dy || 1;
+      const maxR = Math.max(r0, r1) + 1;
+      const minX = Math.max(0, Math.floor(Math.min(x0, x1) - maxR));
+      const maxX = Math.min(this.w - 1, Math.ceil(Math.max(x0, x1) + maxR));
+      const minY = Math.max(0, Math.floor(Math.min(y0, y1) - maxR));
+      const maxY = Math.min(this.h - 1, Math.ceil(Math.max(y0, y1) + maxR));
+
+      for (let py = minY; py <= maxY; py++) {
+        for (let px = minX; px <= maxX; px++) {
+          const t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / lenSq));
+          const cx = x0 + t * dx;
+          const cy = y0 + t * dy;
+          const r = r0 + (r1 - r0) * t;
+          const ox = px - cx;
+          const oy = py - cy;
+          if (ox * ox + oy * oy <= r * r) {
+            const nx = ox / (r || 1);
+            const ny = oy / (r || 1);
+            const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            const dot = nx * -0.45 + ny * -0.55 + nz * 0.70;
+            let s = 2;
+            if (dot > 0.86) s = 5;
+            else if (dot > 0.64) s = 4;
+            else if (dot > 0.34) s = 3;
+            else if (dot > 0.02) s = 2;
+            else if (dot > -0.32) s = 1;
+            else s = 0;
+            this.put(px, py, ramp[Math.min(s, ramp.length - 1)], layer);
+          }
+        }
+      }
+    }
+
+    drawJoint(cx, cy, r, layer) {
+      this.drawLimb(cx, cy, cx + 0.1, cy, r, r, [C.M0, C.M1, C.M2], layer);
+    }
+
+    /**
+     * Apply bold 1px #09080c black outline around silhouette + optional arcade hit-flash.
+     */
+    finalizeOutline(hitFlash = false) {
+      const orig = new Uint8Array(this.idx);
+
+      if (hitFlash) {
+        for (let i = 0; i < this.idx.length; i++) {
+          if (orig[i] !== C.EMPTY) {
+            this.idx[i] = (orig[i] >= C.G3 || orig[i] >= C.R4) ? C.W : C.FL;
+          }
+        }
+      }
+
+      // 4-neighbor bold 1px black silhouette outline
+      for (let y = 0; y < this.h; y++) {
+        for (let x = 0; x < this.w; x++) {
+          const p = y * this.w + x;
+          if (orig[p] !== C.EMPTY) continue;
+          const touches =
+            (x > 0 && orig[p - 1] !== C.EMPTY) ||
+            (x < this.w - 1 && orig[p + 1] !== C.EMPTY) ||
+            (y > 0 && orig[p - this.w] !== C.EMPTY) ||
+            (y < this.h - 1 && orig[p + this.w] !== C.EMPTY);
+          if (touches) {
+            this.idx[p] = hitFlash ? C.S2 : C.OUT;
+          }
+        }
+      }
+    }
+
+    drawSpark(x, y, dx, dy, electric = false) {
+      const c0 = electric ? C.W : C.S2;
+      const c1 = electric ? C.U2 : C.S1;
+      const c2 = electric ? C.U1 : C.S0;
+      this.putVfx(x, y, c0);
+      this.putVfx(x - dx * 0.5, y - dy * 0.5, c1);
+      this.putVfx(x - dx, y - dy, c2);
+    }
+
+    drawSmoke(cx, cy, r) {
+      const ir = Math.ceil(r);
+      for (let dy = -ir; dy <= ir; dy++) {
+        for (let dx = -ir; dx <= ir; dx++) {
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= r) {
+            this.putVfx(cx + dx, cy + dy, dy < 0 ? C.K1 : C.K0);
+          }
+        }
+      }
+    }
+  }
+
+  // 6-tone metallic ramps matching the reference palette
+  const RAMP_RED  = [C.R0, C.R1, C.R2, C.R3, C.R4, C.R5];
+  const RAMP_GOLD = [C.G0, C.G1, C.G2, C.G3, C.G4, C.G5];
+
+  // ==========================================================================
+  // COMPOSITE HERO FROM HAND-AUTHORED MODULES + CHUNKY LIMB CONNECTORS
+  // ==========================================================================
+  function composeHero(p) {
+    const b = new SpriteBuffer();
+
+    const L_B_ARM = 1;
+    const L_B_LEG = 3;
+    const L_TORSO = 5;
+    const L_F_LEG = 7;
+    const L_HEAD  = 9;
+    const L_F_ARM = 11;
+
+    // 1. Background Right Arm (tucked crimson pauldron -> gold bicep -> crimson gauntlet -> fist)
+    b.blitModule(MODULES.PAULDRON_BG, p.bSh[0], p.bSh[1], L_B_ARM);
+    b.drawLimb(p.bSh[0], p.bSh[1] + 2, p.bElb[0], p.bElb[1], 2.5, 2.2, RAMP_GOLD, L_B_ARM);
+    b.drawJoint(p.bElb[0], p.bElb[1], 2.0, L_B_ARM);
+    b.drawLimb(p.bElb[0], p.bElb[1], p.bHand[0], p.bHand[1], 2.7, 2.1, RAMP_RED, L_B_ARM);
+    b.blitModule(MODULES.FIST, p.bHand[0], p.bHand[1], L_B_ARM);
+
+    // 2. Background Right Leg (thick gold thigh -> crimson kneecap -> crimson greave -> angled boot)
+    b.drawJoint(p.bHip[0], p.bHip[1], 2.4, L_B_LEG);
+    b.drawLimb(p.bHip[0], p.bHip[1], p.bKnee[0], p.bKnee[1], 3.5, 2.7, RAMP_GOLD, L_B_LEG);
+    b.drawJoint(p.bKnee[0], p.bKnee[1], 2.3, L_B_LEG);
+    b.drawLimb(p.bKnee[0] + 0.5, p.bKnee[1] - 1, p.bKnee[0] + 1, p.bKnee[1] + 1.5, 2.2, 1.8, RAMP_RED, L_B_LEG + 1);
+    b.drawLimb(p.bKnee[0], p.bKnee[1], p.bAnk[0], p.bAnk[1], 3.0, 2.2, RAMP_RED, L_B_LEG);
+    b.blitModule(MODULES.BOOT_BACK, p.bAnk[0] + 2, p.bAnk[1] + 1, L_B_LEG);
+
+    // 3. Torso (Hand-authored 20x21 module)
+    const torsoMod = p.torsoMod || MODULES.TORSO_NORMAL;
+    b.blitModule(torsoMod, p.torso[0], p.torso[1], L_TORSO, { arcLevel: p.arcLevel });
+
+    // 4. Foreground Left Leg (thick gold thigh -> prominent crimson kneecap -> flared greave -> front boot)
+    b.drawJoint(p.fHip[0], p.fHip[1], 2.6, L_F_LEG);
+    b.drawLimb(p.fHip[0], p.fHip[1], p.fKnee[0], p.fKnee[1], 3.8, 2.9, RAMP_GOLD, L_F_LEG);
+    b.drawJoint(p.fKnee[0], p.fKnee[1], 2.5, L_F_LEG);
+    b.drawLimb(p.fKnee[0] + 0.5, p.fKnee[1] - 1.2, p.fKnee[0] + 0.8, p.fKnee[1] + 1.8, 2.4, 2.0, RAMP_RED, L_F_LEG + 1);
+    b.drawLimb(p.fKnee[0], p.fKnee[1], p.fAnk[0], p.fAnk[1], 3.2, 2.3, RAMP_RED, L_F_LEG);
+    b.blitModule(MODULES.BOOT_FRONT, p.fAnk[0] + 0.5, p.fAnk[1] + 1, L_F_LEG);
+
+    // 5. Helmet (Hand-authored 16x17 module)
+    const headMod = p.headMod || MODULES.HELMET_NORMAL;
+    b.blitModule(headMod, p.head[0], p.head[1], L_HEAD, { arcLevel: p.eyeLevel });
+
+    // 6. Foreground Left Arm (dome pauldron -> chunky gold bicep -> flared crimson gauntlet -> fist/open palm)
+    b.drawLimb(p.fSh[0], p.fSh[1] + 2.5, p.fElb[0], p.fElb[1], 2.8, 2.3, RAMP_GOLD, L_F_ARM);
+    b.blitModule(MODULES.PAULDRON_FG, p.fSh[0], p.fSh[1], L_F_ARM + 1);
+    b.drawJoint(p.fElb[0], p.fElb[1], 2.2, L_F_ARM);
+    b.drawLimb(p.fElb[0], p.fElb[1], p.fHand[0], p.fHand[1], 3.0, 2.3, RAMP_RED, L_F_ARM);
+    b.blitModule(p.openPalm ? MODULES.OPEN_PALM : MODULES.FIST, p.fHand[0], p.fHand[1], L_F_ARM + 1, { arcLevel: p.arcLevel });
+
+    // Apply bold 1px black outline + hit-flash
+    b.finalizeOutline(!!p.hitFlash);
+
+    // Crisp pixel-art VFX pass
+    if (p.vfx) p.vfx(b, p);
+
+    return b.idx;
+  }
+
+  // ==========================================================================
+  // 24 DISTINCT ARTICULATED FRAMES (4 STATES x 6 FRAMES)
+  // ==========================================================================
+  const ANIMATIONS = [
+    {
+      id: 'idle', name: 'Idle', row: 0, defaultFps: 8, loop: true,
+      descs: ['Heroic 3/4 Stance', 'Breathing Inhale', 'Full Breath Peak', 'Exhale Settle', 'Combat Weight Shift', 'Return to Stance']
+    },
+    {
+      id: 'attack', name: 'Attack', row: 1, defaultFps: 8, loop: true,
+      descs: ['Anticipation Twist', 'Wind-up & Aim', 'Full Palm Charge', 'Repulsor Blast', 'Beam Dissipation', 'Guard Recovery']
+    },
+    {
+      id: 'hurt', name: 'Hurt', row: 2, defaultFps: 8, loop: true,
+      descs: ['Impact Hit-Flash', 'Knockback Sparks', 'Stagger Peak', 'Off-Balance Catch', 'System Reboot', 'Recover Stance']
+    },
+    {
+      id: 'defeat', name: 'Defeat', row: 3, defaultFps: 7, loop: false,
+      descs: ['Critical Overload', 'Drop to One Knee', 'Hands & Knees', 'Topple Forward', 'Flat Collapse', 'Powered Down KO']
+    }
+  ];
+
+  function generateAllIndexBuffers() {
+    const out = { idle: [], attack: [], hurt: [], defeat: [] };
+
+    // ROW 0: IDLE (6 frames) — Exact reference 4.5-head chunky heroic stance (~58px tall, grounded y=61)
+    const idleOffsets = [
+      { bob: 0, shY: 0, fY: 0, arc: 2, eye: 2 },
+      { bob: -1, shY: -1, fY: -1, arc: 3, eye: 2 },
+      { bob: -1, shY: -2, fY: -1, arc: 3, eye: 2 },
+      { bob: 1, shY: 0, fY: 1, arc: 2, eye: 2 },
+      { bob: 1, shY: 1, fY: 1, arc: 2, eye: 3 },
+      { bob: 0, shY: 0, fY: 0, arc: 2, eye: 2 }
+    ];
+    idleOffsets.forEach(o => {
+      out.idle.push(composeHero({
+        head:  [33, 12 + o.bob],
+        torso: [31, 28 + o.bob],
+        fSh:   [21, 22 + o.shY],
+        fElb:  [17, 30 + o.fY],
+        fHand: [19, 38 + o.fY],
+        bSh:   [41, 22 + o.shY],
+        bElb:  [43, 30 + o.fY],
+        bHand: [45, 37 + o.fY],
+        fHip:  [26, 39 + Math.round(o.bob * 0.4)],
+        fKnee: [24, 48],
+        fAnk:  [21, 57],
+        bHip:  [36, 39 + Math.round(o.bob * 0.4)],
+        bKnee: [39, 48],
+        bAnk:  [40, 57],
+        arcLevel: o.arc,
+        eyeLevel: o.eye
+      }));
+    });
+
+    // ROW 1: ATTACK (6 frames) — Anticipation -> Aim -> Full Charge -> Repulsor Blast -> Dissipation -> Recovery
+    const attackPoses = [
+      // F0: Anticipation — rear-leg plant, torso twists back
+      {
+        head: [29, 14], headMod: MODULES.HELMET_FOCUSED,
+        torso: [28, 30], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [18, 24], fElb: [13, 31], fHand: [18, 29],
+        bSh: [38, 24], bElb: [42, 31], bHand: [45, 27],
+        fHip: [24, 40], fKnee: [21, 49], fAnk: [19, 57],
+        bHip: [34, 40], bKnee: [39, 49], bAnk: [41, 57],
+        arcLevel: 2, eyeLevel: 2, openPalm: true,
+        vfx: (b, p) => { b.putVfx(p.fHand[0] + 4, p.fHand[1], C.U1); }
+      },
+      // F1: Wind-up / Aim — firing arm thrusts straight right, open palm charging
+      {
+        head: [34, 13], headMod: MODULES.HELMET_FOCUSED,
+        torso: [32, 29], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [23, 23], fElb: [33, 24], fHand: [43, 24],
+        bSh: [39, 24], bElb: [30, 31], bHand: [24, 34],
+        fHip: [26, 39], fKnee: [22, 48], fAnk: [18, 57],
+        bHip: [37, 39], bKnee: [43, 48], bAnk: [45, 57],
+        arcLevel: 3, eyeLevel: 2, openPalm: true,
+        vfx: (b, p) => {
+          const px = p.fHand[0] + 5, py = p.fHand[1];
+          b.putVfx(px, py, C.W);
+          b.putVfx(px - 1, py, C.U2); b.putVfx(px + 1, py, C.U2);
+          b.putVfx(px, py - 1, C.U2); b.putVfx(px, py + 1, C.U2);
+          b.putVfx(px + 6, py - 4, C.U1); b.putVfx(px + 6, py + 4, C.U1);
+          b.putVfx(px + 8, py, C.U2);
+        }
+      },
+      // F2: Full Charge — intense pixel plasma sphere + orbiting sparks
+      {
+        head: [35, 13], headMod: MODULES.HELMET_FOCUSED,
+        torso: [33, 29], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [24, 23], fElb: [35, 24], fHand: [45, 24],
+        bSh: [39, 24], bElb: [29, 31], bHand: [22, 33],
+        fHip: [26, 39], fKnee: [21, 48], fAnk: [17, 57],
+        bHip: [37, 39], bKnee: [44, 48], bAnk: [46, 57],
+        arcLevel: 3, eyeLevel: 3, openPalm: true,
+        vfx: (b, p) => {
+          const px = p.fHand[0] + 5, py = p.fHand[1];
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) {
+              const d = Math.abs(dx) + Math.abs(dy);
+              if (d <= 1) b.putVfx(px + dx, py + dy, C.W);
+              else if (d === 2) b.putVfx(px + dx, py + dy, C.U2);
+              else if (d === 3) b.putVfx(px + dx, py + dy, C.U1);
+            }
+          }
+          b.putVfx(px, py - 5, C.U1); b.putVfx(px, py + 5, C.U1);
+          b.putVfx(px, py - 4, C.U2); b.putVfx(px, py + 4, C.U2);
+          b.putVfx(px + 5, py, C.U2); b.putVfx(px + 7, py, C.U0);
+        }
+      },
+      // F3: Repulsor Blast — massive crisp multi-tone pixel plasma beam
+      {
+        head: [31, 13], headMod: MODULES.HELMET_NORMAL,
+        torso: [29, 29], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [21, 23], fElb: [31, 24], fHand: [41, 24],
+        bSh: [37, 24], bElb: [27, 31], bHand: [21, 33],
+        fHip: [24, 39], fKnee: [20, 48], fAnk: [17, 57],
+        bHip: [35, 39], bKnee: [42, 48], bAnk: [44, 57],
+        arcLevel: 3, eyeLevel: 3, openPalm: true,
+        vfx: (b, p) => {
+          const bx = p.fHand[0] + 4, by = p.fHand[1];
+          for (let x = bx; x < 64; x++) {
+            const jag = (x % 3 === 0) ? 1 : 0;
+            b.putVfx(x, by, C.W);
+            b.putVfx(x, by - 1, C.W);
+            b.putVfx(x, by + 1, C.U2);
+            b.putVfx(x, by - 2, C.U2);
+            b.putVfx(x, by + 2, C.U1);
+            b.putVfx(x, by - 3 - jag, C.U0);
+            b.putVfx(x, by + 3 + (1 - jag), C.U0);
+          }
+          for (let dy = -5; dy <= 5; dy++) {
+            b.putVfx(bx + 1, by + dy, Math.abs(dy) <= 3 ? C.W : C.U1);
+          }
+          b.drawSpark(bx + 7, by - 6, 2, -2, true);
+          b.drawSpark(bx + 13, by + 6, 2, 2, true);
+        }
+      },
+      // F4: Beam Dissipation — narrows into crackling energy bolts & heat sparks
+      {
+        head: [31, 12], headMod: MODULES.HELMET_NORMAL,
+        torso: [30, 28], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [21, 22], fElb: [30, 23], fHand: [39, 22],
+        bSh: [38, 23], bElb: [31, 30], bHand: [26, 33],
+        fHip: [25, 39], fKnee: [22, 48], fAnk: [19, 57],
+        bHip: [35, 39], bKnee: [40, 48], bAnk: [42, 57],
+        arcLevel: 2, eyeLevel: 2, openPalm: true,
+        vfx: (b, p) => {
+          const bx = p.fHand[0] + 5, by = p.fHand[1];
+          for (let x = bx; x < 62; x += 3) {
+            b.putVfx(x, by, x < bx + 9 ? C.U2 : C.U0);
+            b.putVfx(x + 1, by - 1, C.U1);
+          }
+          b.drawSmoke(bx + 2, by - 3, 1.5);
+          b.putVfx(bx + 10, by + 3, C.U1);
+        }
+      },
+      // F5: Recovery — lowering arm, clenching fist back to Idle
+      {
+        head: [33, 12], headMod: MODULES.HELMET_NORMAL,
+        torso: [31, 28], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [21, 22], fElb: [20, 30], fHand: [26, 35],
+        bSh: [41, 22], bElb: [43, 30], bHand: [45, 36],
+        fHip: [26, 39], fKnee: [24, 48], fAnk: [21, 57],
+        bHip: [36, 39], bKnee: [39, 48], bAnk: [40, 57],
+        arcLevel: 2, eyeLevel: 2, openPalm: false
+      }
+    ];
+    attackPoses.forEach(p => out.attack.push(composeHero(p)));
+
+    // ROW 2: HURT (6 frames) — Hit-Flash -> Knockback -> Stagger -> Catch -> Reboot -> Recover
+    const hurtPoses = [
+      // F0: Impact Flash
+      {
+        head: [26, 13], headMod: MODULES.HELMET_RECOIL,
+        torso: [28, 28], torsoMod: MODULES.TORSO_RECOIL,
+        fSh: [18, 23], fElb: [13, 29], fHand: [11, 24],
+        bSh: [37, 22], bElb: [43, 25], bHand: [48, 21],
+        fHip: [25, 39], fKnee: [22, 48], fAnk: [19, 57],
+        bHip: [34, 39], bKnee: [38, 48], bAnk: [40, 57],
+        arcLevel: 3, eyeLevel: 1, hitFlash: true,
+        vfx: (b) => {
+          const hx = 35, hy = 25;
+          for (let d = -5; d <= 5; d++) {
+            b.putVfx(hx + d, hy, Math.abs(d) <= 2 ? C.W : C.S2);
+            b.putVfx(hx, hy + d, Math.abs(d) <= 2 ? C.W : C.S2);
+          }
+          b.drawSpark(40, 20, 3, -3, false);
+          b.drawSpark(42, 28, 3, 2, false);
+        }
+      },
+      // F1: Knockback — front foot lifts, sparks & electric arcs
+      {
+        head: [23, 14], headMod: MODULES.HELMET_RECOIL,
+        torso: [25, 29], torsoMod: MODULES.TORSO_RECOIL,
+        fSh: [16, 24], fElb: [10, 30], fHand: [8, 26],
+        bSh: [34, 23], bElb: [42, 26], bHand: [47, 22],
+        fHip: [23, 39], fKnee: [19, 47], fAnk: [15, 55],
+        bHip: [32, 39], bKnee: [37, 47], bAnk: [40, 56],
+        arcLevel: 1, eyeLevel: 1,
+        vfx: (b) => {
+          b.drawSpark(42, 18, 3, -2, false);
+          b.drawSpark(44, 27, 3, 1, false);
+          b.drawSpark(33, 25, 3, -2, true);
+        }
+      },
+      // F2: Stagger Peak — deep hunch, arm clutching torso, flickering reactor
+      {
+        head: [28, 16], headMod: MODULES.HELMET_DOWN,
+        torso: [27, 30], torsoMod: MODULES.TORSO_RECOIL,
+        fSh: [19, 25], fElb: [18, 33], fHand: [27, 30],
+        bSh: [36, 25], bElb: [40, 32], bHand: [43, 35],
+        fHip: [24, 40], fKnee: [21, 48], fAnk: [17, 57],
+        bHip: [34, 40], bKnee: [38, 48], bAnk: [40, 57],
+        arcLevel: 1, eyeLevel: 0,
+        vfx: (b) => {
+          b.drawSpark(31, 24, 3, -2, true);
+          b.drawSpark(24, 28, -3, 2, true);
+          b.drawSmoke(16, 60, 1.8);
+        }
+      },
+      // F3: Off-Balance Catch — back foot plants hard, dust kicks up
+      {
+        head: [30, 17], headMod: MODULES.HELMET_DOWN,
+        torso: [29, 31], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [20, 26], fElb: [20, 34], fHand: [28, 31],
+        bSh: [37, 26], bElb: [41, 33], bHand: [39, 37],
+        fHip: [25, 40], fKnee: [22, 49], fAnk: [19, 57],
+        bHip: [35, 40], bKnee: [39, 49], bAnk: [41, 57],
+        arcLevel: 1, eyeLevel: 1,
+        vfx: (b) => {
+          b.putVfx(32, 27, C.S2);
+          b.drawSmoke(17, 60, 2.0);
+        }
+      },
+      // F4: System Reboot — eyes & reactor flicker bright, straightening up
+      {
+        head: [32, 13], headMod: MODULES.HELMET_NORMAL,
+        torso: [30, 29], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [20, 23], fElb: [18, 31], fHand: [23, 36],
+        bSh: [40, 23], bElb: [42, 31], bHand: [44, 36],
+        fHip: [25, 39], fKnee: [23, 48], fAnk: [20, 57],
+        bHip: [35, 39], bKnee: [39, 48], bAnk: [40, 57],
+        arcLevel: 3, eyeLevel: 3
+      },
+      // F5: Recover Stance
+      {
+        head: [33, 12], headMod: MODULES.HELMET_NORMAL,
+        torso: [31, 28], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [21, 22], fElb: [17, 30], fHand: [19, 38],
+        bSh: [41, 22], bElb: [43, 30], bHand: [45, 37],
+        fHip: [26, 39], fKnee: [24, 48], fAnk: [21, 57],
+        bHip: [36, 39], bKnee: [39, 48], bAnk: [40, 57],
+        arcLevel: 2, eyeLevel: 2
+      }
+    ];
+    hurtPoses.forEach(p => out.hurt.push(composeHero(p)));
+
+    // ROW 3: DEFEAT (6 frames) — Critical Hit -> Drop to Knee -> Hands & Knees -> Topple -> Flat Collapse -> Powered Down
+    const defeatPoses = [
+      // F0: Critical Overload
+      {
+        head: [29, 16], headMod: MODULES.HELMET_DOWN,
+        torso: [29, 30], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [20, 25], fElb: [17, 33], fHand: [26, 30],
+        bSh: [37, 25], bElb: [41, 32], bHand: [43, 37],
+        fHip: [25, 40], fKnee: [22, 48], fAnk: [19, 57],
+        bHip: [35, 40], bKnee: [39, 48], bAnk: [41, 57],
+        arcLevel: 3, eyeLevel: 1,
+        vfx: (b) => {
+          b.drawSpark(33, 25, 3, -3, true);
+          b.drawSpark(24, 24, -3, -2, true);
+          b.drawSpark(37, 32, 3, 2, false);
+        }
+      },
+      // F1: Drop to One Knee
+      {
+        head: [33, 25], headMod: MODULES.HELMET_DOWN,
+        torso: [30, 37], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [22, 33], fElb: [23, 42], fHand: [29, 47],
+        bSh: [37, 34], bElb: [41, 44], bHand: [44, 54],
+        fHip: [25, 46], fKnee: [25, 56], fAnk: [16, 57],
+        bHip: [34, 46], bKnee: [40, 50], bAnk: [39, 57],
+        arcLevel: 1, eyeLevel: 1,
+        vfx: (b) => {
+          b.drawSpark(32, 36, 2, -2, false);
+          b.drawSmoke(25, 60, 2.2);
+        }
+      },
+      // F2: Hands & Knees Collapse
+      {
+        head: [39, 35], headMod: MODULES.HELMET_DOWN,
+        torso: [31, 44], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [27, 41], fElb: [32, 49], fHand: [39, 56],
+        bSh: [36, 42], bElb: [43, 48], bHand: [48, 55],
+        fHip: [23, 49], fKnee: [19, 56], fAnk: [11, 57],
+        bHip: [28, 50], bKnee: [30, 56], bAnk: [22, 57],
+        arcLevel: 1, eyeLevel: 0,
+        vfx: (b) => {
+          b.drawSmoke(32, 36, 2.0);
+          b.drawSpark(36, 41, 2, -2, true);
+        }
+      },
+      // F3: Topple Forward
+      {
+        head: [48, 49], headMod: MODULES.HELMET_DOWN,
+        torso: [35, 51], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [34, 50], fElb: [40, 56], fHand: [49, 57],
+        bSh: [38, 49], bElb: [46, 53], bHand: [53, 55],
+        fHip: [24, 54], fKnee: [16, 56], fAnk: [9, 57],
+        bHip: [26, 53], bKnee: [19, 55], bAnk: [13, 56],
+        arcLevel: 1, eyeLevel: 1,
+        vfx: (b) => {
+          b.drawSmoke(47, 60, 3.0);
+          b.drawSmoke(33, 60, 2.8);
+          b.drawSmoke(18, 60, 2.4);
+          b.drawSpark(39, 47, 2, -2, false);
+        }
+      },
+      // F4: Flat Collapse — faint last cyan flicker
+      {
+        head: [49, 50], headMod: MODULES.HELMET_OFF,
+        torso: [36, 52], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [34, 51], fElb: [41, 57], fHand: [50, 57],
+        bSh: [38, 50], bElb: [46, 54], bHand: [53, 56],
+        fHip: [24, 55], fKnee: [16, 57], fAnk: [9, 57],
+        bHip: [27, 54], bKnee: [20, 56], bAnk: [13, 57],
+        arcLevel: 1, eyeLevel: 0,
+        vfx: (b) => {
+          b.drawSmoke(37, 44, 2.0);
+          b.drawSmoke(39, 39, 1.4);
+          b.putVfx(36, 48, C.S1);
+        }
+      },
+      // F5: Powered Down KO — eyes & reactor fully dark, thin smoke wisp
+      {
+        head: [49, 50], headMod: MODULES.HELMET_OFF,
+        torso: [36, 52], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [34, 51], fElb: [41, 57], fHand: [50, 57],
+        bSh: [38, 50], bElb: [46, 54], bHand: [53, 56],
+        fHip: [24, 55], fKnee: [16, 57], fAnk: [9, 57],
+        bHip: [27, 54], bKnee: [20, 56], bAnk: [13, 57],
+        arcLevel: 0, eyeLevel: 0,
+        vfx: (b) => {
+          b.drawSmoke(38, 43, 1.5);
+          b.putVfx(39, 39, C.K1);
+        }
+      }
+    ];
+    defeatPoses.forEach(p => out.defeat.push(composeHero(p)));
+
+    return out;
+  }
+
+  // ==========================================================================
+  // STUDIO STATE & ZERO-REDRAW PALETTE-INDEXED BLITTING
+  // ==========================================================================
+  let cachedFrames = null;
+
+  const masterCanvas = document.createElement('canvas');
+  masterCanvas.width = SHEET_W;
+  masterCanvas.height = SHEET_H;
+  const masterCtx = masterCanvas.getContext('2d');
+  masterCtx.imageSmoothingEnabled = false;
+
+  const state = {
+    animId: 'idle',
+    frameIdx: 0,
+    paletteKey: 'classic',
+    fps: 8,
+    playing: true,
+    loop: true,
+    onionSkin: false,
+    bg: 'grid',
+    showGrid: true,
+    lastTick: 0
+  };
+
+  // DOM Elements
+  const previewStage = document.getElementById('previewStage');
+  const gridBgCanvas = document.getElementById('gridBgCanvas');
+  const gridBgCtx = gridBgCanvas.getContext('2d');
+  const previewCanvas = document.getElementById('previewCanvas');
+  const previewCtx = previewCanvas.getContext('2d');
+  const sheetViewCanvas = document.getElementById('sheetViewCanvas');
+  const sheetViewCtx = sheetViewCanvas.getContext('2d');
+
+  const hudStateLabel = document.getElementById('hudStateLabel');
+  const hudFrameLabel = document.getElementById('hudFrameLabel');
+  const hudFpsLabel = document.getElementById('hudFpsLabel');
+  const hudFrameDesc = document.getElementById('hudFrameDesc');
+  const frameDots = document.getElementById('frameDots');
+  const fpsSlider = document.getElementById('fpsSlider');
+  const fpsValue = document.getElementById('fpsValue');
+  const expFrameName = document.getElementById('expFrameName');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getAnim(id = state.animId) {
+    return ANIMATIONS.find(a => a.id === id) || ANIMATIONS[0];
+  }
+
+  /**
+   * Blit all 24 cached Uint8Array index buffers onto masterCanvas using the active palette.
+   * Instantaneous palette swapping without re-running geometry!
+   */
+  function blitMasterSheetFromCache() {
+    const u32Pal = PALETTE_U32[state.paletteKey];
+    const sheetImg = masterCtx.createImageData(SHEET_W, SHEET_H);
+    const dst32 = new Uint32Array(sheetImg.data.buffer);
+
+    ANIMATIONS.forEach(anim => {
+      const rowFrames = cachedFrames[anim.id];
+      const baseRowY = anim.row * FRAME_H;
+      for (let col = 0; col < COLS; col++) {
+        const src = rowFrames[col];
+        const baseColX = col * FRAME_W;
+        for (let y = 0; y < FRAME_H; y++) {
+          const dstRow = (baseRowY + y) * SHEET_W + baseColX;
+          const srcRow = y * FRAME_W;
+          for (let x = 0; x < FRAME_W; x++) {
+            dst32[dstRow + x] = u32Pal[src[srcRow + x]];
+          }
+        }
+      }
+    });
+
+    masterCtx.putImageData(sheetImg, 0, 0);
+    renderPreview();
+    renderMasterSheetView();
+    renderPaletteSwatches();
+  }
+
+  function rebuildAll() {
+    cachedFrames = generateAllIndexBuffers();
+    blitMasterSheetFromCache();
+  }
+
+  function renderPerspectiveGrid() {
+    const rect = previewStage.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    gridBgCanvas.width = w;
+    gridBgCanvas.height = h;
+    const horizon = Math.floor(h * 0.56);
+
+    gridBgCtx.fillStyle = '#070b15';
+    gridBgCtx.fillRect(0, 0, w, horizon);
+    gridBgCtx.fillStyle = '#0b1222';
+    gridBgCtx.fillRect(0, horizon, w, h - horizon);
+
+    gridBgCtx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+    gridBgCtx.lineWidth = 1;
+    gridBgCtx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const y = Math.floor(horizon + Math.pow(i / 7, 1.65) * (h - horizon)) + 0.5;
+      gridBgCtx.moveTo(0, y);
+      gridBgCtx.lineTo(w, y);
+    }
+    for (let i = -8; i <= 8; i++) {
+      gridBgCtx.moveTo(w / 2 + i * 24, horizon);
+      gridBgCtx.lineTo(w / 2 + i * 115, h);
+    }
+    gridBgCtx.stroke();
+
+    gridBgCtx.strokeStyle = 'rgba(103, 232, 249, 0.45)';
+    gridBgCtx.beginPath();
+    gridBgCtx.moveTo(0, horizon + 0.5);
+    gridBgCtx.lineTo(w, horizon + 0.5);
+    gridBgCtx.stroke();
+  }
+
+  function renderPreview() {
+    const anim = getAnim();
+    const size = FRAME_W * 6; // 384x384 (6x crisp native scale)
+    previewCtx.imageSmoothingEnabled = false;
+    previewCtx.clearRect(0, 0, size, size);
+
+    if (state.bg === 'grid') {
+      previewCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      previewCtx.beginPath();
+      previewCtx.ellipse(size * 0.48, size * 0.94, size * 0.24, size * 0.04, 0, 0, Math.PI * 2);
+      previewCtx.fill();
+    }
+
+    // Optional Onion Skin ghost of previous frame
+    if (state.onionSkin) {
+      const prevIdx = (state.frameIdx - 1 + COLS) % COLS;
+      previewCtx.save();
+      previewCtx.globalAlpha = 0.28;
+      previewCtx.drawImage(
+        masterCanvas,
+        prevIdx * FRAME_W, anim.row * FRAME_H, FRAME_W, FRAME_H,
+        0, 0, size, size
+      );
+      previewCtx.restore();
+    }
+
+    previewCtx.drawImage(
+      masterCanvas,
+      state.frameIdx * FRAME_W, anim.row * FRAME_H, FRAME_W, FRAME_H,
+      0, 0, size, size
+    );
+
+    hudStateLabel.textContent = anim.name.toUpperCase();
+    hudFrameLabel.textContent = `F${state.frameIdx + 1} / ${COLS}`;
+    hudFpsLabel.textContent = `${state.fps}`;
+    hudFrameDesc.textContent = anim.descs[state.frameIdx] || '';
+    expFrameName.textContent = `${anim.id}_f${state.frameIdx}`;
+
+    renderFrameDots();
+  }
+
+  function renderMasterSheetView() {
+    const scale = 2;
+    const w = SHEET_W * scale;
+    const h = SHEET_H * scale;
+    sheetViewCanvas.width = w;
+    sheetViewCanvas.height = h;
+    sheetViewCtx.imageSmoothingEnabled = false;
+    sheetViewCtx.clearRect(0, 0, w, h);
+
+    sheetViewCtx.drawImage(masterCanvas, 0, 0, SHEET_W, SHEET_H, 0, 0, w, h);
+
+    const cellW = FRAME_W * scale;
+    const cellH = FRAME_H * scale;
+
+    if (state.showGrid) {
+      sheetViewCtx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+      sheetViewCtx.lineWidth = 1;
+      for (let c = 1; c < COLS; c++) {
+        sheetViewCtx.beginPath();
+        sheetViewCtx.moveTo(c * cellW + 0.5, 0);
+        sheetViewCtx.lineTo(c * cellW + 0.5, h);
+        sheetViewCtx.stroke();
+      }
+      for (let r = 1; r < ROWS; r++) {
+        sheetViewCtx.beginPath();
+        sheetViewCtx.moveTo(0, r * cellH + 0.5);
+        sheetViewCtx.lineTo(w, r * cellH + 0.5);
+        sheetViewCtx.stroke();
+      }
+
+      sheetViewCtx.font = '700 11px ui-monospace, Menlo, Consolas, monospace';
+      ANIMATIONS.forEach(anim => {
+        const y = anim.row * cellH;
+        sheetViewCtx.fillStyle = 'rgba(8, 11, 18, 0.84)';
+        sheetViewCtx.fillRect(4, y + 4, 58, 16);
+        sheetViewCtx.fillStyle = '#67e8f9';
+        sheetViewCtx.fillText(anim.name.toUpperCase(), 8, y + 16);
+
+        for (let c = 0; c < COLS; c++) {
+          const x = c * cellW;
+          sheetViewCtx.fillStyle = 'rgba(8, 11, 18, 0.74)';
+          sheetViewCtx.fillRect(x + cellW - 22, y + 4, 18, 14);
+          sheetViewCtx.fillStyle = '#94a3b8';
+          sheetViewCtx.fillText(`F${c}`, x + cellW - 20, y + 15);
+        }
+      });
+    }
+
+    const activeAnim = getAnim();
+    const hx = state.frameIdx * cellW;
+    const hy = activeAnim.row * cellH;
+    sheetViewCtx.strokeStyle = '#22d3ee';
+    sheetViewCtx.lineWidth = 2.5;
+    sheetViewCtx.strokeRect(hx + 1.5, hy + 1.5, cellW - 3, cellH - 3);
+  }
+
+  function renderFrameDots() {
+    frameDots.innerHTML = '';
+    for (let i = 0; i < COLS; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'frame-dot' + (i === state.frameIdx ? ' active' : '');
+      btn.textContent = i + 1;
+      btn.addEventListener('click', () => {
+        state.frameIdx = i;
+        renderPreview();
+        renderMasterSheetView();
+      });
+      frameDots.appendChild(btn);
+    }
+  }
+
+  function renderPaletteSwatches() {
+    const container = document.getElementById('paletteSwatches');
+    container.innerHTML = '';
+    const colors = PALETTES[state.paletteKey].colors;
+    const groups = [
+      [1],
+      [2, 3, 4, 5, 6, 7],
+      [8, 9, 10, 11, 12, 13],
+      [14, 15, 16],
+      [17, 18, 19, 20]
+    ];
+    groups.forEach((grp, gi) => {
+      grp.forEach(idx => {
+        const s = document.createElement('span');
+        s.className = 'swatch';
+        s.style.backgroundColor = colors[idx];
+        s.title = colors[idx];
+        container.appendChild(s);
+      });
+      if (gi < groups.length - 1) {
+        const gap = document.createElement('span');
+        gap.className = 'swatch-gap';
+        container.appendChild(gap);
+      }
+    });
+  }
+
+  function syncUI() {
+    document.querySelectorAll('.state-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.state === state.animId);
+    });
+    document.querySelectorAll('.bg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.bg === state.bg);
+    });
+    document.querySelectorAll('.pal-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.palette === state.paletteKey);
+    });
+
+    previewStage.classList.remove('bg-grid', 'bg-checker', 'bg-light');
+    gridBgCanvas.style.display = state.bg === 'grid' ? 'block' : 'none';
+    if (state.bg === 'grid') {
+      previewStage.classList.add('bg-grid');
+      renderPerspectiveGrid();
+    } else if (state.bg === 'checker') {
+      previewStage.classList.add('bg-checker');
+    } else {
+      previewStage.classList.add('bg-light');
+    }
+
+    document.getElementById('iconPause').style.display = state.playing ? 'block' : 'none';
+    document.getElementById('iconPlay').style.display = state.playing ? 'none' : 'block';
+    document.getElementById('playPauseText').textContent = state.playing ? 'Pause' : 'Play';
+    document.getElementById('btnLoop').classList.toggle('active-toggle', state.loop);
+    document.getElementById('btnOnion').classList.toggle('active-toggle', state.onionSkin);
+  }
+
+  // ==========================================================================
+  // EVENT LISTENERS
+  // ==========================================================================
+  document.querySelectorAll('.pal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.paletteKey = btn.dataset.palette;
+      syncUI();
+      blitMasterSheetFromCache();
+      showToast(`Swapped to ${PALETTES[state.paletteKey].name}`);
+    });
+  });
+
+  document.querySelectorAll('.state-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.animId = btn.dataset.state;
+      state.frameIdx = 0;
+      const anim = getAnim();
+      state.fps = anim.defaultFps;
+      fpsSlider.value = state.fps;
+      fpsValue.textContent = `${state.fps} FPS`;
+      syncUI();
+      renderPreview();
+      renderMasterSheetView();
+    });
+  });
+
+  document.querySelectorAll('.bg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.bg = btn.dataset.bg;
+      syncUI();
+      renderPreview();
+    });
+  });
+
+  fpsSlider.addEventListener('input', e => {
+    state.fps = Number(e.target.value);
+    fpsValue.textContent = `${state.fps} FPS`;
+    hudFpsLabel.textContent = `${state.fps}`;
+  });
+
+  document.getElementById('btnPlayPause').addEventListener('click', () => {
+    state.playing = !state.playing;
+    if (state.playing && !state.loop && state.frameIdx === COLS - 1) {
+      state.frameIdx = 0;
+    }
+    syncUI();
+  });
+
+  document.getElementById('btnLoop').addEventListener('click', () => {
+    state.loop = !state.loop;
+    syncUI();
+  });
+
+  document.getElementById('btnOnion').addEventListener('click', () => {
+    state.onionSkin = !state.onionSkin;
+    syncUI();
+    renderPreview();
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', () => {
+    state.playing = false;
+    state.frameIdx = (state.frameIdx - 1 + COLS) % COLS;
+    syncUI(); renderPreview(); renderMasterSheetView();
+  });
+
+  document.getElementById('btnNext').addEventListener('click', () => {
+    state.playing = false;
+    state.frameIdx = (state.frameIdx + 1) % COLS;
+    syncUI(); renderPreview(); renderMasterSheetView();
+  });
+
+  document.getElementById('toggleGridOverlay').addEventListener('change', e => {
+    state.showGrid = e.target.checked;
+    renderMasterSheetView();
+  });
+
+  sheetViewCanvas.addEventListener('click', e => {
+    const rect = sheetViewCanvas.getBoundingClientRect();
+    const col = Math.min(COLS - 1, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * COLS)));
+    const row = Math.min(ROWS - 1, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * ROWS)));
+    const target = ANIMATIONS.find(a => a.row === row);
+    if (target) {
+      state.animId = target.id;
+      state.frameIdx = col;
+      syncUI(); renderPreview(); renderMasterSheetView();
+    }
+  });
+
+  document.getElementById('btnRebuild').addEventListener('click', () => {
+    rebuildAll();
+    showToast('Rebuilt all 24 pixel-art frames (384×256)');
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      state.playing = !state.playing;
+      syncUI();
+    } else if (e.code === 'ArrowLeft') {
+      state.playing = false;
+      state.frameIdx = (state.frameIdx - 1 + COLS) % COLS;
+      syncUI(); renderPreview(); renderMasterSheetView();
+    } else if (e.code === 'ArrowRight') {
+      state.playing = false;
+      state.frameIdx = (state.frameIdx + 1) % COLS;
+      syncUI(); renderPreview(); renderMasterSheetView();
+    } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+      const idx = Number(e.code.replace('Digit', '')) - 1;
+      if (ANIMATIONS[idx]) {
+        state.animId = ANIMATIONS[idx].id;
+        state.frameIdx = 0;
+        syncUI(); renderPreview(); renderMasterSheetView();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.bg === 'grid') renderPerspectiveGrid();
+  });
+
+  // ==========================================================================
+  // EXPORT UTILITIES (LOSSLESS TRANSPARENT PNG & JSON METADATA)
+  // ==========================================================================
+  function downloadUrl(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  document.getElementById('expMasterPng').addEventListener('click', () => {
+    downloadUrl(masterCanvas.toDataURL('image/png'), `armored_hero_${state.paletteKey}_384x256.png`);
+    showToast('Exported Transparent PNG Sprite Sheet (384×256)');
+  });
+
+  document.getElementById('expFramePng').addEventListener('click', () => {
+    const anim = getAnim();
+    const single = document.createElement('canvas');
+    single.width = FRAME_W;
+    single.height = FRAME_H;
+    const ctx = single.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(masterCanvas, state.frameIdx * FRAME_W, anim.row * FRAME_H, FRAME_W, FRAME_H, 0, 0, FRAME_W, FRAME_H);
+    downloadUrl(single.toDataURL('image/png'), `armored_hero_${state.paletteKey}_${anim.id}_f${state.frameIdx}.png`);
+    showToast(`Exported ${anim.name} Frame ${state.frameIdx + 1} (64×64 PNG)`);
+  });
+
+  document.getElementById('expJson').addEventListener('click', () => {
+    const animationsMeta = {};
+    const framesMeta = {};
+
+    ANIMATIONS.forEach(anim => {
+      const frameList = [];
+      for (let c = 0; c < COLS; c++) {
+        const key = `${anim.id}_${c}`;
+        frameList.push(key);
+        framesMeta[key] = {
+          name: anim.descs[c],
+          frame: { x: c * FRAME_W, y: anim.row * FRAME_H, w: FRAME_W, h: FRAME_H },
+          sourceSize: { w: FRAME_W, h: FRAME_H },
+          pivot: { x: 0.5, y: 0.94 }
+        };
+      }
+      animationsMeta[anim.id] = {
+        row: anim.row,
+        frameCount: COLS,
+        defaultFps: anim.defaultFps,
+        loop: anim.loop,
+        frames: frameList
+      };
+    });
+
+    const payload = {
+      meta: {
+        app: 'Arcade Sprite Studio',
+        image: `armored_hero_${state.paletteKey}_384x256.png`,
+        paletteName: PALETTES[state.paletteKey].name,
+        format: 'RGBA8888',
+        size: { w: SHEET_W, h: SHEET_H },
+        frameSize: { w: FRAME_W, h: FRAME_H },
+        columns: COLS,
+        rows: ROWS
+      },
+      palette: PALETTES[state.paletteKey].colors.filter(Boolean),
+      animations: animationsMeta,
+      frames: framesMeta
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    downloadUrl(url, `armored_hero_${state.paletteKey}_metadata.json`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Exported Game-Engine Metadata JSON');
+  });
+
+  // ==========================================================================
+  // ANIMATION LOOP & BOOTSTRAP
+  // ==========================================================================
+  function tick(ts) {
+    if (state.playing) {
+      const interval = 1000 / state.fps;
+      if (ts - state.lastTick >= interval) {
+        state.lastTick = ts;
+        if (state.frameIdx < COLS - 1) {
+          state.frameIdx++;
+        } else if (state.loop) {
+          state.frameIdx = 0;
+        } else {
+          state.playing = false;
+          syncUI();
+        }
+        renderPreview();
+        renderMasterSheetView();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.onload = function () {
+    rebuildAll();
+    syncUI();
+    requestAnimationFrame(tick);
+  };
+})();
+</script>
+</body>
+</html>

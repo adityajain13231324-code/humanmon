@@ -1,0 +1,252 @@
+{
+ "moves": [
+  {
+   "id": "wild_swing",
+   "name": "Wild Swing",
+   "stone": "neutral",
+   "power": 20,
+   "pp": 0,
+   "description": "Used only when every move is out of uses. Never runs out."
+  },
+  {
+   "id": "punch",
+   "name": "Punch",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit. Lots of uses."
+  },
+  {
+   "id": "laser",
+   "name": "Laser",
+   "stone": "mind",
+   "power": 45,
+   "pp": 15,
+   "description": "A Mind blast from the suit's hands."
+  },
+  {
+   "id": "mega_beam",
+   "name": "Mega Beam",
+   "stone": "mind",
+   "power": 80,
+   "pp": 5,
+   "description": "A huge Mind beam from the chest. Few uses."
+  },
+  {
+   "id": "missiles",
+   "name": "Missiles",
+   "stone": "reality",
+   "power": 50,
+   "pp": 10,
+   "description": "Reality rockets. Good against Soul and Time."
+  },
+  {
+   "id": "kick",
+   "name": "Kick",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit. Lots of uses."
+  },
+  {
+   "id": "shield_bash",
+   "name": "Shield Bash",
+   "stone": "soul",
+   "power": 45,
+   "pp": 15,
+   "description": "A Soul hit with the shield."
+  },
+  {
+   "id": "hero_charge",
+   "name": "Hero Charge",
+   "stone": "soul",
+   "power": 80,
+   "pp": 5,
+   "description": "A huge Soul tackle. Few uses."
+  },
+  {
+   "id": "shield_throw",
+   "name": "Shield Throw",
+   "stone": "space",
+   "power": 50,
+   "pp": 10,
+   "description": "Space throw. Good against Power and Reality."
+  },
+  {
+   "id": "slam",
+   "name": "Slam",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit. Lots of uses."
+  },
+  {
+   "id": "lightning",
+   "name": "Lightning",
+   "stone": "power",
+   "power": 45,
+   "pp": 15,
+   "description": "A Power bolt of lightning."
+  },
+  {
+   "id": "thunderstorm",
+   "name": "Thunderstorm",
+   "stone": "power",
+   "power": 80,
+   "pp": 5,
+   "description": "A huge Power storm. Few uses."
+  },
+  {
+   "id": "hammer_throw",
+   "name": "Hammer Throw",
+   "stone": "time",
+   "power": 50,
+   "pp": 10,
+   "description": "Time throw. Good against Mind and Space."
+  },
+  {
+   "id": "flip_kick",
+   "name": "Flip Kick",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit. Lots of uses."
+  },
+  {
+   "id": "web_shot",
+   "name": "Web Shot",
+   "stone": "space",
+   "power": 45,
+   "pp": 15,
+   "description": "A Space web blast."
+  },
+  {
+   "id": "web_storm",
+   "name": "Web Storm",
+   "stone": "space",
+   "power": 80,
+   "pp": 5,
+   "description": "A huge Space web attack. Few uses."
+  },
+  {
+   "id": "spider_punch",
+   "name": "Spider Punch",
+   "stone": "soul",
+   "power": 50,
+   "pp": 10,
+   "description": "Soul punch. Good against Time and Mind."
+  },
+  {
+   "id": "headbutt",
+   "name": "Headbutt",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit. Lots of uses."
+  },
+  {
+   "id": "stone_spike",
+   "name": "Stone Spike",
+   "stone": "reality",
+   "power": 45,
+   "pp": 15,
+   "description": "A Reality spike from the ground."
+  },
+  {
+   "id": "giant_fist",
+   "name": "Giant Fist",
+   "stone": "reality",
+   "power": 80,
+   "pp": 5,
+   "description": "A huge Reality stone fist. Few uses."
+  },
+  {
+   "id": "clever_trap",
+   "name": "Clever Trap",
+   "stone": "mind",
+   "power": 50,
+   "pp": 10,
+   "description": "Mind trick. Good against Space and Power."
+  },
+  {
+   "id": "quick_hit",
+   "name": "Quick Hit",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit. Lots of uses."
+  },
+  {
+   "id": "speed_blur",
+   "name": "Speed Blur",
+   "stone": "time",
+   "power": 45,
+   "pp": 15,
+   "description": "A Time rush of fast hits."
+  },
+  {
+   "id": "super_speed",
+   "name": "Super Speed",
+   "stone": "time",
+   "power": 80,
+   "pp": 5,
+   "description": "A huge Time dash. Few uses."
+  },
+  {
+   "id": "bolt_jab",
+   "name": "Bolt Jab",
+   "stone": "power",
+   "power": 50,
+   "pp": 10,
+   "description": "Power jab. Good against Reality and Soul."
+  },
+  {
+   "id": "bump",
+   "name": "Bump",
+   "stone": "neutral",
+   "power": 35,
+   "pp": 30,
+   "description": "A plain hit."
+  },
+  {
+   "id": "ink_splash",
+   "name": "Ink Splash",
+   "stone": "space",
+   "power": 40,
+   "pp": 30,
+   "description": "Space ink."
+  },
+  {
+   "id": "ink_dart",
+   "name": "Ink Dart",
+   "stone": "time",
+   "power": 40,
+   "pp": 30,
+   "description": "Time ink."
+  },
+  {
+   "id": "heavy_slam",
+   "name": "Heavy Slam",
+   "stone": "power",
+   "power": 45,
+   "pp": 30,
+   "description": "Power body slam."
+  },
+  {
+   "id": "ink_lash",
+   "name": "Ink Lash",
+   "stone": "soul",
+   "power": 45,
+   "pp": 30,
+   "description": "Soul ink whip."
+  },
+  {
+   "id": "ink_flood",
+   "name": "Ink Flood",
+   "stone": "soul",
+   "power": 90,
+   "pp": 30,
+   "description": "The boss's huge attack. It gathers power the turn before."
+  }
+ ]
+}

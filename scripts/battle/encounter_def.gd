@@ -1,0 +1,28 @@
+class_name EncounterDef
+extends RefCounted
+## A fight: the enemies come out one at a time, in this order.
+
+var id := ""
+var name := ""
+var description := ""
+var enemy_ids: Array[String] = []
+
+
+static func from_dict(d: Dictionary, errors: Array[String], source: String) -> EncounterDef:
+	var e := EncounterDef.new()
+	e.id = str(d.get("id", ""))
+	var where := "%s: encounter '%s'" % [source, e.id]
+	if e.id == "":
+		errors.append("%s: an encounter is missing its id" % source)
+		return null
+	for f in ["name", "enemies"]:
+		if not d.has(f):
+			errors.append("%s is missing '%s'" % [where, f])
+			return null
+	e.name = str(d["name"])
+	e.description = str(d.get("description", ""))
+	for x in d["enemies"]:
+		e.enemy_ids.append(str(x))
+	if e.enemy_ids.is_empty() or e.enemy_ids.size() > 6:
+		errors.append("%s must have 1-6 enemies" % where)
+	return e

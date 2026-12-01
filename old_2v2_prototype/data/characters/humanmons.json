@@ -1,0 +1,46 @@
+{
+  "_comment": "Prototype six, Rank 1 stats from the plan (HP, ATK, DEF, SPD). Art paths point at files that do not exist yet; the UI shows placeholder boxes until approved art is added.",
+  "characters": [
+    {"id": "iron_man", "name": "Iron Man", "kind": "humanmon", "affinity": "mind", "role": "Striker",
+     "hp": 95, "atk": 14, "def": 10, "spd": 11,
+     "moves": ["repulsor_blast", "smart_missiles", "hulkbuster_fist", "unibeam"],
+     "passive": "adaptive_armor", "passive_name": "Adaptive Armor",
+     "passive_text": "The first time each battle he takes a STRONG hit, he gains Fortify (2 rounds) after that hit.",
+     "art": {"battle_idle": "res://assets/battle/iron_man_idle.png", "battle_attack": "res://assets/battle/iron_man_attack.png", "portrait": "res://assets/portraits/iron_man.png"}},
+
+    {"id": "captain_america", "name": "Captain America", "kind": "humanmon", "affinity": "soul", "role": "Guardian",
+     "hp": 120, "atk": 11, "def": 14, "spd": 10,
+     "moves": ["patriot_strike", "shield_wall", "avengers_assemble", "shield_ricochet"],
+     "passive": "i_can_do_this_all_day", "passive_name": "I Can Do This All Day",
+     "passive_text": "Once per battle, when he drops below 25% HP and survives, he heals 25% max HP and gains Fortify (2 rounds).",
+     "art": {"battle_idle": "res://assets/battle/captain_america_idle.png", "battle_attack": "res://assets/battle/captain_america_attack.png", "portrait": "res://assets/portraits/captain_america.png"}},
+
+    {"id": "thor", "name": "Thor", "kind": "humanmon", "affinity": "power", "role": "Bruiser",
+     "hp": 115, "atk": 14, "def": 12, "spd": 9,
+     "moves": ["mjolnir_strike", "thunderclap", "lightning_bolt", "god_of_thunder"],
+     "passive": "storm_surge", "passive_name": "Storm Surge",
+     "passive_text": "When Thor knocks out an enemy, he gains +2 Energy (per knockout).",
+     "art": {"battle_idle": "res://assets/battle/thor_idle.png", "battle_attack": "res://assets/battle/thor_attack.png", "portrait": "res://assets/portraits/thor.png"}},
+
+    {"id": "spider_man", "name": "Spider-Man", "kind": "humanmon", "affinity": "space", "role": "Controller",
+     "hp": 100, "atk": 11, "def": 10, "spd": 13,
+     "moves": ["web_shot", "web_swing_kick", "web_trap", "responsibility"],
+     "passive": "spider_sense", "passive_name": "Spider-Sense",
+     "passive_text": "The first single-target attack that hits him each battle deals half damage.",
+     "art": {"battle_idle": "res://assets/battle/spider_man_idle.png", "battle_attack": "res://assets/battle/spider_man_attack.png", "portrait": "res://assets/portraits/spider_man.png"}},
+
+    {"id": "edward_elric", "name": "Edward Elric", "kind": "humanmon", "affinity": "reality", "role": "Support",
+     "hp": 120, "atk": 11, "def": 14, "spd": 9,
+     "moves": ["transmute_blade", "stone_wall", "spear_rain", "alchemic_analysis"],
+     "passive": "equivalent_exchange", "passive_name": "Equivalent Exchange",
+     "passive_text": "When a Shield he created absorbs damage, he gains +1 Energy (once per round), even from reserve.",
+     "art": {"battle_idle": "res://assets/battle/edward_elric_idle.png", "battle_attack": "res://assets/battle/edward_elric_attack.png", "portrait": "res://assets/portraits/edward_elric.png"}},
+
+    {"id": "flash", "name": "The Flash", "kind": "humanmon", "affinity": "time", "role": "Striker",
+     "hp": 90, "atk": 12, "def": 9, "spd": 16,
+     "moves": ["mach_jab", "speed_blitz", "speed_lend", "infinite_mass_punch"],
+     "passive": "speed_force", "passive_name": "Speed Force",
+     "passive_text": "+1 Energy when his move or Strike is the first queued action to resolve in a round (switches and Guard do not count).",
+     "art": {"battle_idle": "res://assets/battle/flash_idle.png", "battle_attack": "res://assets/battle/flash_attack.png", "portrait": "res://assets/portraits/flash.png"}}
+  ]
+}

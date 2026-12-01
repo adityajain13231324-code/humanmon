@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCADE SPRITE STUDIO // 64×64 Spider-Hero</title>
+  <style>
+    :root {
+      --bg-app: #080b12;
+      --bg-panel: #101521;
+      --bg-card: #161d2e;
+      --bg-card-hover: #1e273d;
+      --border: #232d45;
+      --border-hi: #334366;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --crimson: #ef4444;
+      --emerald: #34d399;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Header */
+    header {
+      background: rgba(16, 21, 33, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #e11d48, #1d4ed8);
+      padding: 1.5px;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      background: #0b101c;
+      border-radius: 7.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-accent {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.42);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .btn-rebuild {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-rebuild:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1040px) {
+      main {
+        grid-template-columns: 5fr 7fr;
+        align-items: start;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Panel Cards */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      padding: 11px 16px;
+      background: rgba(22, 29, 46, 0.65);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .state-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      font-weight: 700;
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      min-height: 416px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      padding: 14px;
+    }
+
+    .bg-grid { background: #080d1a; }
+    .bg-checker {
+      background-color: #161c28;
+      background-image:
+        linear-gradient(45deg, #212a3b 25%, transparent 25%),
+        linear-gradient(-45deg, #212a3b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #212a3b 75%),
+        linear-gradient(-45deg, transparent 75%, #212a3b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .bg-light {
+      background: #dce3ee;
+    }
+
+    #gridBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #previewCanvas {
+      position: relative;
+      z-index: 5;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .stage-tag {
+      position: absolute;
+      bottom: 10px;
+      z-index: 10;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(8, 11, 18, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .stage-tag.left { left: 10px; }
+    .stage-tag.right { right: 10px; color: #7dd3fc; }
+
+    /* Frame Scrubber Bar */
+    .frames-bar {
+      padding: 10px 14px;
+      background: #0b0f18;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .frames-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .frame-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .frame-dot {
+      min-width: 28px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .frame-dot:hover { border-color: var(--border-hi); color: #fff; }
+    .frame-dot.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .frame-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      min-width: 128px;
+    }
+
+    /* Controls Card */
+    .controls-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .state-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .state-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s;
+    }
+    .state-btn:hover { background: var(--bg-card-hover); color: #fff; }
+    .state-btn.active {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: var(--crimson);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.22);
+    }
+    .state-btn-title { font-size: 12px; font-weight: 700; }
+    .state-btn-sub { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(35, 45, 69, 0.7);
+    }
+
+    @media (max-width: 560px) {
+      .controls-row { grid-template-columns: 1fr; }
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .icon-btn:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+    .icon-btn.active-toggle {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: #7dd3fc;
+    }
+
+    .play-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #dc2626;
+      border: 1px solid #f87171;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+    .play-btn:hover { background: #ef4444; }
+
+    /* Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      margin-top: 6px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #f0f9ff;
+      cursor: pointer;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .seg-btn:hover { color: #fff; border-color: var(--border-hi); }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+    }
+
+    /* Master Sprite Sheet */
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-pill input { accent-color: var(--cyan); width: 14px; height: 14px; cursor: pointer; }
+
+    .sheet-container {
+      padding: 16px;
+      background: #0a0e17;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .sheet-frame {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: inline-block;
+    }
+
+    #sheetViewCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    /* Export Assets */
+    .export-body {
+      padding: 16px;
+    }
+
+    .ready-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .export-grid { grid-template-columns: 1fr; }
+    }
+
+    .export-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .export-btn:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+    .export-btn.primary {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.24), rgba(37, 99, 235, 0.18));
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+    .export-btn.primary:hover {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.35), rgba(37, 99, 235, 0.28));
+    }
+    .export-title { font-size: 12px; font-weight: 700; color: #fff; }
+    .export-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Palette Footer Bar */
+    .palette-bar {
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .swatches { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .swatch-gap { width: 5px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #161d2e;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">
+            <!-- Minimalist Spider-Lens Icon -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M4 10C4 10 7.5 10.5 10 14C8.5 16.5 5 15.5 4 10Z" fill="#ffffff" stroke="#ef4444" stroke-width="1.3"/>
+              <path d="M20 10C20 10 16.5 10.5 14 14C15.5 16.5 19 15.5 20 10Z" fill="#ffffff" stroke="#ef4444" stroke-width="1.3"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="brand-title">
+            ARCADE SPRITE STUDIO
+            <span class="pill-accent">64&times;64 SPIDER-HERO</span>
+          </div>
+          <div class="brand-sub">CPS-2 Fighting-Game Web-Slinger &bull; Hand-Pixelled Bitmap Modules &bull; 24 Frames</div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="meta-pill"><span class="dot-green"></span>384&times;256 SHEET</span>
+        <span class="meta-pill">ATHLETIC 5-HEAD</span>
+        <button id="btnRebuild" class="btn-rebuild" title="Re-rasterize all 24 frames">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Rebuild
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <main>
+    <!-- LEFT COLUMN: Live Preview & Controls -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="dot-pulse"></span>
+            Live Animation Preview
+          </div>
+          <div class="hud-badges">
+            <span id="hudStateLabel" class="state-badge">IDLE</span>
+            <span id="hudFrameLabel" style="color: var(--text-muted);">F1 / 6</span>
+          </div>
+        </div>
+
+        <div id="previewStage" class="preview-stage bg-grid">
+          <canvas id="gridBgCanvas"></canvas>
+          <canvas id="previewCanvas" width="384" height="384" class="pixelated"></canvas>
+          <div class="stage-tag left">64&times;64 &bull; 6x Native</div>
+          <div class="stage-tag right"><span id="hudFpsLabel">9</span> FPS</div>
+        </div>
+
+        <div class="frames-bar">
+          <span class="frames-label">Frames</span>
+          <div id="frameDots" class="frame-dots"></div>
+          <span id="hudFrameDesc" class="frame-desc">Agile Stance</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="controls-body">
+          <!-- Animation State Selector -->
+          <div>
+            <div class="section-label">Animation State</div>
+            <div class="state-grid">
+              <button class="state-btn active" data-state="idle">
+                <span class="state-btn-title">Idle</span>
+                <span class="state-btn-sub">Row 0</span>
+              </button>
+              <button class="state-btn" data-state="attack">
+                <span class="state-btn-title">Web Shot</span>
+                <span class="state-btn-sub">Row 1</span>
+              </button>
+              <button class="state-btn" data-state="hurt">
+                <span class="state-btn-title">Hurt</span>
+                <span class="state-btn-sub">Row 2</span>
+              </button>
+              <button class="state-btn" data-state="defeat">
+                <span class="state-btn-title">Defeat</span>
+                <span class="state-btn-sub">Row 3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transport & FPS -->
+          <div class="controls-row">
+            <div>
+              <div class="section-label">Transport</div>
+              <div class="transport-bar">
+                <button id="btnPrev" class="icon-btn" title="Previous Frame (Left Arrow)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button id="btnPlayPause" class="play-btn" title="Play / Pause (Space)">
+                  <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+                  <span id="playPauseText">Pause</span>
+                </button>
+                <button id="btnNext" class="icon-btn" title="Next Frame (Right Arrow)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button id="btnLoop" class="icon-btn active-toggle" title="Toggle Loop">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
+                <button id="btnOnion" class="icon-btn" title="Toggle Onion Skin (Previous Frame Ghost)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6" opacity="0.55"/><circle cx="15" cy="12" r="6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-label">
+                <span>Frame Rate</span>
+                <span id="fpsValue" style="font-family:var(--font-mono); color:#7dd3fc;">9 FPS</span>
+              </div>
+              <input id="fpsSlider" type="range" min="1" max="24" step="1" value="9" />
+              <div class="slider-ticks"><span>1</span><span>8</span><span>16</span><span>24</span></div>
+            </div>
+          </div>
+
+          <!-- Backdrop Toggle -->
+          <div style="padding-top: 12px; border-top: 1px solid rgba(35, 45, 69, 0.7);">
+            <div class="section-label">Stage Backdrop</div>
+            <div class="seg-group">
+              <button class="seg-btn bg-btn active" data-bg="grid">Dark Grid</button>
+              <button class="seg-btn bg-btn" data-bg="checker">Checkerboard</button>
+              <button class="seg-btn bg-btn" data-bg="light">Light</button>
+            </div>
+          </div>
+
+          <!-- Suit Palette Swapper -->
+          <div style="padding-top: 12px; border-top: 1px solid rgba(35, 45, 69, 0.7);">
+            <div class="section-label">Suit Palette Swapper</div>
+            <div class="state-grid" id="paletteButtons">
+              <button class="seg-btn pal-btn active" data-palette="classic">Classic</button>
+              <button class="seg-btn pal-btn" data-palette="symbiote">Symbiote</button>
+              <button class="seg-btn pal-btn" data-palette="miles">Miles</button>
+              <button class="seg-btn pal-btn" data-palette="future2099">2099</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Master Sprite Sheet & Exports -->
+    <div class="col-stack">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Master Sprite Sheet (384&times;256 px)</div>
+            <div class="panel-sub">6 columns &times; 4 rows &bull; Scaled 2&times; &bull; Click any frame to inspect</div>
+          </div>
+          <label class="checkbox-pill">
+            <input id="toggleGridOverlay" type="checkbox" checked />
+            Grid &amp; Labels
+          </label>
+        </div>
+
+        <div class="sheet-container">
+          <div class="sheet-frame bg-checker">
+            <canvas id="sheetViewCanvas" width="768" height="512" class="pixelated"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="export-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div class="panel-title">Export Assets</div>
+              <div class="panel-sub">Lossless transparent PNGs &amp; game-engine JSON metadata</div>
+            </div>
+            <span class="ready-badge">READY</span>
+          </div>
+
+          <div class="export-grid">
+            <button id="expMasterPng" class="export-btn primary">
+              <div>
+                <div class="export-title">Sprite Sheet PNG</div>
+                <div class="export-sub">384&times;256 &bull; Transparent</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+
+            <button id="expFramePng" class="export-btn">
+              <div>
+                <div class="export-title">Current Frame PNG</div>
+                <div class="export-sub"><span id="expFrameName">idle_f0</span> (64&times;64)</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+
+            <button id="expJson" class="export-btn">
+              <div>
+                <div class="export-title">Metadata JSON</div>
+                <div class="export-sub">Rects, rows, FPS &amp; palette</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="palette-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="color:var(--text-muted); font-weight:600;">Active Suit Palette:</span>
+            <div id="paletteSwatches" class="swatches"></div>
+          </div>
+          <span style="font-family:var(--font-mono); color:var(--text-dim);">Space: Play &bull; &larr;/&rarr;: Step &bull; 1-4: State</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <span class="dot-green"></span>
+    <span id="toastMsg">Exported!</span>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * ARCADE SPRITE STUDIO — SPIDER-HERO CPS-2 BITMAP COMPOSITOR (64x64)
+ * ============================================================================
+ * Zero external dependencies. Every single frame is rasterized into a strict
+ * 64x64 palette-indexed buffer (Uint8Array) using hand-authored 2D ASCII
+ * pixel-art modules (expressive masked head, webbed chest with spider emblem,
+ * clenched fist & iconic "Thwip!" web-shooting hand, red boots) plus crisp
+ * athletic limb shading, Spider-Sense & Web-Shot VFX, and 1px black outlines.
+ */
+(function () {
+  'use strict';
+
+  const FRAME_W = 64;
+  const FRAME_H = 64;
+  const COLS = 6;
+  const ROWS = 4;
+  const SHEET_W = FRAME_W * COLS; // 384
+  const SHEET_H = FRAME_H * ROWS; // 256
+
+  // ==========================================================================
+  // CONTROLLED RETRO PALETTE & LIVE SUIT PALETTE SWAPPER
+  // ==========================================================================
+  // Index layout:
+  //  0: Transparent
+  //  1: Bold Outer Outline (#09080c)
+  //  2..5:  Red Suit 4-tone ramp (#4a0710 -> #ff7a6e)
+  //  6..9:  Blue Suit 4-tone ramp (#09194a -> #59a8ff)
+  //  10..12: Web / Lens / Highlight (#94a3b8, #dbeafe, #ffffff)
+  //  13:    Spider Emblem / Web-line detail (#0b0d14)
+  //  14..16: Impact / Spider-Sense (#ff5e1a, #ffbe2e, #fff6b3)
+  //  17..18: Smoke / Dust (#3a4152, #6d778c)
+  //  19:    Hit-Flash Tint (#fff9db)
+  const C = {
+    EMPTY: 0,
+    OUT: 1,
+    R0: 2, R1: 3, R2: 4, R3: 5,
+    B0: 6, B1: 7, B2: 8, B3: 9,
+    E0: 10, E1: 11, W: 12,
+    SP: 13,
+    S0: 14, S1: 15, S2: 16,
+    K0: 17, K1: 18,
+    FL: 19
+  };
+
+  const CHAR_TO_IDX = {
+    '.': C.EMPTY, ' ': C.EMPTY,
+    'k': C.OUT,
+    '1': C.R0, '2': C.R1, '3': C.R2, '4': C.R3, '5': C.R3,
+    'b': C.B0, 'c': C.B1, 'd': C.B2, 'g': C.B3,
+    's': C.SP,
+    'u': C.E0, 'y': C.E1, 'z': C.W
+  };
+
+  const PALETTES = {
+    classic: {
+      name: 'Classic Red & Blue',
+      colors: [
+        null,
+        '#09080c',
+        '#4a0710', '#960e1c', '#d91c24', '#ff6b5e',
+        '#09194a', '#10348c', '#1d5fd6', '#59a8ff',
+        '#94a3b8', '#dbeafe', '#ffffff',
+        '#0b0d14',
+        '#ff5e1a', '#ffbe2e', '#fff6b3',
+        '#3a4152', '#6d778c',
+        '#fff9db'
+      ]
+    },
+    symbiote: {
+      name: 'Symbiote Black & White',
+      colors: [
+        null,
+        '#050609',
+        '#11141c', '#1e2433', '#2f384f', '#58688c',
+        '#0b0e14', '#161b26', '#242c3d', '#445270',
+        '#94a3b8', '#e2e8f0', '#ffffff',
+        '#050609',
+        '#e2e8f0', '#f8fafc', '#ffffff',
+        '#3a4152', '#6d778c',
+        '#ffffff'
+      ]
+    },
+    miles: {
+      name: 'Miles Stealth & Crimson',
+      colors: [
+        null,
+        '#07070b',
+        '#12141c', '#1d212e', '#2b3145', '#495273',
+        '#470812', '#871020', '#c91c2e', '#ff5964',
+        '#94a3b8', '#fca5a5', '#ffffff',
+        '#dc2626',
+        '#ff5e1a', '#ffbe2e', '#fff6b3',
+        '#3a4152', '#6d778c',
+        '#ffe4e6'
+      ]
+    },
+    future2099: {
+      name: '2099 Cobalt & Electric Blue',
+      colors: [
+        null,
+        '#060914',
+        '#091842', '#102c78', '#1947bd', '#3b82f6',
+        '#06112e', '#0c225c', '#143896', '#38bdf8',
+        '#67e8f9', '#cffafe', '#ffffff',
+        '#38bdf8',
+        '#38bdf8', '#7dd3fc', '#ffffff',
+        '#334155', '#64748b',
+        '#e0f2fe'
+      ]
+    }
+  };
+
+  function hexToAbgr32(hex) {
+    if (!hex) return 0;
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  }
+
+  const PALETTE_U32 = {};
+  Object.keys(PALETTES).forEach(k => {
+    PALETTE_U32[k] = new Uint32Array(PALETTES[k].colors.map(hexToAbgr32));
+  });
+
+  // ==========================================================================
+  // HAND-AUTHORED SPIDER-HERO ASCII BITMAP MODULES (EXACT REFERENCE CHIBI)
+  // ==========================================================================
+  const MODULES = {
+    // 18x18 Large Rounded 3/4 Chibi Mask (exact match to reference):
+    // Big rounded red dome (dark crimson shadow on left, vibrant red right),
+    // large white eye lens on viewer's left with thick black upper brow,
+    // narrow tucked eye slit on the far right edge, rounded jawline.
+    HEAD_NORMAL: [
+      '......234443......',
+      '....2344554432....',
+      '...234455544432...',
+      '..12344444444432..',
+      '..12344444444432..',
+      '.1234444444444432.',
+      '.1234kk4444444432.',
+      '.123kzzkk44444432.',
+      '.123kzzzzkk444k32.',
+      '..123kzzzzzkkkyk..',
+      '..1233kkkkkk44kk..',
+      '...123334444442...',
+      '...122334444321...',
+      '....1223333321....',
+      '.....12222221.....',
+      '......111111......'
+    ],
+    // Focused narrower eye lenses (Attack / Web-Shot)
+    HEAD_FOCUSED: [
+      '......234443......',
+      '....2344554432....',
+      '...234455544432...',
+      '..12344444444432..',
+      '..12344444444432..',
+      '.1234444444444432.',
+      '.1234kkk444444432.',
+      '.123kzzzkk4444432.',
+      '.1233kzzzzkk44kk2.',
+      '..1233kkkkkk44kk..',
+      '...123334444442...',
+      '...122334444321...',
+      '....1223333321....',
+      '.....12222221.....',
+      '......111111......'
+    ],
+    // Wide shocked lenses (Hurt recoil)
+    HEAD_HURT: [
+      '.....234443.......',
+      '...2344554432.....',
+      '..234455544432....',
+      '.12344444444432...',
+      '.123kzzkk4444k32..',
+      '123kzzzzkk44kzzk..',
+      '123kzzzzzkk4kyzk..',
+      '.123kzzzzkk44kk2..',
+      '.1233kkkkk44442...',
+      '..1233344444321...',
+      '...12233333221....',
+      '....122222211.....',
+      '.....1111111......'
+    ],
+    // Bowed head (Defeat)
+    HEAD_DOWN: [
+      '......234443......',
+      '....2344554432....',
+      '...234455544432...',
+      '..12344444444432..',
+      '..12344444444432..',
+      '.1234444444444432.',
+      '.1234kkk444444432.',
+      '.123kzzzkk4444k32.',
+      '..123kzzzzkk4kyk..',
+      '...123kkkkkk44kk..',
+      '....12233444421...',
+      '.....122333221....',
+      '......1111111.....'
+    ],
+    // KO'd head (dimmed lenses)
+    HEAD_KO: [
+      '......234443......',
+      '....2344554432....',
+      '...234455544432...',
+      '..12344444444432..',
+      '..12344444444432..',
+      '.1234444444444432.',
+      '.1234kkk444444432.',
+      '.123kuukkk4444k32.',
+      '..123kuuukk44kuk..',
+      '...123kkkkkk44kk..',
+      '....12233444421...',
+      '.....122333221....',
+      '......1111111.....'
+    ],
+
+    // 16x16 Compact Chibi Torso (exact match to reference):
+    // Red chest with prominent black spider emblem ('s'), royal blue waist/side
+    // panels ('b','c','d'), tapering into a sharp red V-belt point at bottom.
+    TORSO_NORMAL: [
+      '...2344444432...',
+      '.23454433444321.',
+      '.24433s33s34321.',
+      '.133333ss333321.',
+      '.bc23s3ss3s32cb.',
+      '.bcd23ssss32dcb.',
+      '..cd2s3ss3s2dc..',
+      '..bcd23ss32dcb..',
+      '..bcd234432dcb..',
+      '...cd234432dc...',
+      '...bcd24432cb...',
+      '....cd2332dc....',
+      '....bcd332cb....',
+      '.....cd22dc.....',
+      '......c22c......',
+      '.......11.......'
+    ],
+    // Forward-leaning Torso (Attack lunge)
+    TORSO_LUNGE: [
+      '....2344444432..',
+      '..23454433444321',
+      '..24433s33s34321',
+      '..133333ss333321',
+      '..bc23s3ss3s32cb',
+      '..bcd23ssss32dcb',
+      '...cd2s3ss3s2dc.',
+      '...bcd23ss32dcb.',
+      '...bcd234432dcb.',
+      '...cd234432dc...',
+      '..bcd24432cb....',
+      '...cd2332dc.....',
+      '...bcd332cb.....',
+      '....cd22dc......',
+      '.....c22c.......',
+      '......11........'
+    ],
+    // Recoiling Torso (Hurt)
+    TORSO_RECOIL: [
+      '..2344444432....',
+      '23454433444321..',
+      '24433s33s34321..',
+      '133333ss333321..',
+      'bc23s3ss3s32cb..',
+      'bcd23ssss32dcb..',
+      '.cd2s3ss3s2dc...',
+      '.bcd23ss32dcb...',
+      '..bcd234432dcb..',
+      '...cd234432dc...',
+      '...bcd24432cb...',
+      '....cd2332dc....',
+      '.....cd332cb....',
+      '......cd22dc....',
+      '.......c22c.....',
+      '........11......'
+    ],
+
+    // 7x7 Chunky Red Clenched Fist
+    FIST: [
+      '..2344.',
+      '.245432',
+      '2443321',
+      '2333221',
+      '1232211',
+      '.12211.',
+      '..111..'
+    ],
+
+    // 9x8 Iconic "THWIP!" Web-Shooting Hand (facing right)
+    THWIP_HAND: [
+      '....23454',
+      '..2344321',
+      '.245432..',
+      '244332k..',
+      '233322uyz',
+      '123322k..',
+      '.12234432',
+      '...123321'
+    ],
+
+    // 10x8 Chunky Red Calf Boot (Viewer's left, planted forward)
+    BOOT_FRONT: [
+      '..234432..',
+      '..2454321.',
+      '.24433321.',
+      '.23333432.',
+      '2333223321',
+      '2332222221',
+      '1222111221',
+      '1111111111'
+    ],
+    // 11x8 Chunky Red Calf Boot (Viewer's right, angled right)
+    BOOT_BACK: [
+      '..234432...',
+      '..2454321..',
+      '.24433432..',
+      '.233334432.',
+      '23332234321',
+      '23322223321',
+      '12221112221',
+      '11111111111'
+    ]
+  };
+
+  // ==========================================================================
+  // 64x64 PALETTE-INDEXED PIXEL BUFFER & COMPOSITOR
+  // ==========================================================================
+  class SpriteBuffer {
+    constructor() {
+      this.w = FRAME_W;
+      this.h = FRAME_H;
+      this.idx = new Uint8Array(this.w * this.h);
+      this.layer = new Uint8Array(this.w * this.h);
+    }
+
+    put(x, y, colIdx, layer = 1) {
+      const ix = Math.round(x);
+      const iy = Math.round(y);
+      if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+      const p = iy * this.w + ix;
+      if (layer >= this.layer[p]) {
+        this.idx[p] = colIdx;
+        this.layer[p] = layer;
+      }
+    }
+
+    putVfx(x, y, colIdx) {
+      const ix = Math.round(x);
+      const iy = Math.round(y);
+      if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+      this.idx[iy * this.w + ix] = colIdx;
+    }
+
+    /**
+     * Blit a hand-authored ASCII bitmap module centered at (cx, cy).
+     */
+    blitModule(grid, cx, cy, layer, opts = {}) {
+      const h = grid.length;
+      const w = grid[0].length;
+      const startX = Math.round(cx - w / 2);
+      const startY = Math.round(cy - h / 2);
+      const flipX = !!opts.flipX;
+
+      for (let r = 0; r < h; r++) {
+        const row = grid[r];
+        for (let c = 0; c < w; c++) {
+          const ch = row[flipX ? (w - 1 - c) : c];
+          const col = CHAR_TO_IDX[ch];
+          if (!col) continue;
+          this.put(startX + c, startY + r, col, layer);
+        }
+      }
+    }
+
+    /**
+     * Crisp integer pixel-art limb connector with directional shading.
+     */
+    drawLimb(x0, y0, x1, y1, r0, r1, ramp, layer, opts = {}) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const lenSq = dx * dx + dy * dy || 1;
+      const maxR = Math.max(r0, r1) + 1;
+      const minX = Math.max(0, Math.floor(Math.min(x0, x1) - maxR));
+      const maxX = Math.min(this.w - 1, Math.ceil(Math.max(x0, x1) + maxR));
+      const minY = Math.max(0, Math.floor(Math.min(y0, y1) - maxR));
+      const maxY = Math.min(this.h - 1, Math.ceil(Math.max(y0, y1) + maxR));
+
+      for (let py = minY; py <= maxY; py++) {
+        for (let px = minX; px <= maxX; px++) {
+          const t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / lenSq));
+          const cx = x0 + t * dx;
+          const cy = y0 + t * dy;
+          const r = r0 + (r1 - r0) * t;
+          const ox = px - cx;
+          const oy = py - cy;
+          if (ox * ox + oy * oy <= r * r) {
+            const nx = ox / (r || 1);
+            const ny = oy / (r || 1);
+            const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            const dot = nx * -0.45 + ny * -0.55 + nz * 0.70;
+            let s = 2;
+            if (dot > 0.75) s = 3;
+            else if (dot > 0.20) s = 2;
+            else if (dot > -0.35) s = 1;
+            else s = 0;
+
+            const activeRamp = (opts.altRamp && t > 0.35 && t < 0.85) ? opts.altRamp : ramp;
+            this.put(px, py, activeRamp[Math.min(s, activeRamp.length - 1)], layer);
+          }
+        }
+      }
+    }
+
+    /**
+     * Apply bold 1px #09080c black outline around silhouette + optional arcade hit-flash.
+     */
+    finalizeOutline(hitFlash = false) {
+      const orig = new Uint8Array(this.idx);
+
+      if (hitFlash) {
+        for (let i = 0; i < this.idx.length; i++) {
+          if (orig[i] !== C.EMPTY) {
+            this.idx[i] = (orig[i] === C.R3 || orig[i] === C.B3 || orig[i] === C.W) ? C.W : C.FL;
+          }
+        }
+      }
+
+      for (let y = 0; y < this.h; y++) {
+        for (let x = 0; x < this.w; x++) {
+          const p = y * this.w + x;
+          if (orig[p] !== C.EMPTY) continue;
+          const touches =
+            (x > 0 && orig[p - 1] !== C.EMPTY) ||
+            (x < this.w - 1 && orig[p + 1] !== C.EMPTY) ||
+            (y > 0 && orig[p - this.w] !== C.EMPTY) ||
+            (y < this.h - 1 && orig[p + this.w] !== C.EMPTY);
+          if (touches) {
+            this.idx[p] = hitFlash ? C.S2 : C.OUT;
+          }
+        }
+      }
+    }
+
+    drawLineVfx(x0, y0, x1, y1, colIdx) {
+      const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        this.putVfx(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, colIdx);
+      }
+    }
+
+    drawSpiderSense(cx, cy) {
+      this.drawLineVfx(cx - 5, cy - 3, cx - 2, cy - 1, C.S2);
+      this.drawLineVfx(cx - 2, cy - 1, cx - 4, cy + 1, C.S1);
+      this.drawLineVfx(cx + 5, cy - 3, cx + 2, cy - 1, C.S2);
+      this.drawLineVfx(cx + 2, cy - 1, cx + 4, cy + 1, C.S1);
+    }
+
+    drawSpark(x, y, dx, dy) {
+      this.putVfx(x, y, C.S2);
+      this.putVfx(x - dx * 0.5, y - dy * 0.5, C.S1);
+      this.putVfx(x - dx, y - dy, C.S0);
+    }
+
+    drawSmoke(cx, cy, r) {
+      const ir = Math.ceil(r);
+      for (let dy = -ir; dy <= ir; dy++) {
+        for (let dx = -ir; dx <= ir; dx++) {
+          if (Math.sqrt(dx * dx + dy * dy) <= r) {
+            this.putVfx(cx + dx, cy + dy, dy < 0 ? C.K1 : C.K0);
+          }
+        }
+      }
+    }
+  }
+
+  const RAMP_RED  = [C.R0, C.R1, C.R2, C.R3];
+  const RAMP_BLUE = [C.B0, C.B1, C.B2, C.B3];
+
+  // ==========================================================================
+  // COMPOSITE SPIDER-HERO FROM HAND-AUTHORED MODULES + CHIBI LIMBS
+  // ==========================================================================
+  function composeSpiderHero(p) {
+    const b = new SpriteBuffer();
+
+    const L_B_ARM = 1;
+    const L_B_LEG = 3;
+    const L_TORSO = 5;
+    const L_F_LEG = 7;
+    const L_HEAD  = 9;
+    const L_F_ARM = 11;
+
+    // 1. Background Right Arm (tucked behind torso)
+    b.drawLimb(p.bSh[0], p.bSh[1], p.bElb[0], p.bElb[1], 2.5, 2.1, RAMP_RED, L_B_ARM, { altRamp: RAMP_BLUE });
+    b.drawLimb(p.bElb[0], p.bElb[1], p.bHand[0], p.bHand[1], 2.3, 1.9, RAMP_RED, L_B_ARM);
+    b.blitModule(MODULES.FIST, p.bHand[0], p.bHand[1], L_B_ARM);
+
+    // 2. Background Right Leg (chunky blue thigh -> red calf boot)
+    b.drawLimb(p.bHip[0], p.bHip[1], p.bKnee[0], p.bKnee[1], 3.4, 2.7, RAMP_BLUE, L_B_LEG);
+    b.drawLimb(p.bKnee[0], p.bKnee[1], p.bAnk[0], p.bAnk[1], 2.8, 2.2, RAMP_RED, L_B_LEG);
+    b.blitModule(MODULES.BOOT_BACK, p.bAnk[0] + 2, p.bAnk[1] + 1, L_B_LEG);
+
+    // 3. Compact Chibi V-Tapered Torso (with Spider Emblem & Blue side panels)
+    const torsoMod = p.torsoMod || MODULES.TORSO_NORMAL;
+    b.blitModule(torsoMod, p.torso[0], p.torso[1], L_TORSO);
+
+    // 4. Foreground Left Leg (chunky blue thigh -> red calf boot)
+    b.drawLimb(p.fHip[0], p.fHip[1], p.fKnee[0], p.fKnee[1], 3.7, 2.9, RAMP_BLUE, L_F_LEG);
+    b.drawLimb(p.fKnee[0], p.fKnee[1], p.fAnk[0], p.fAnk[1], 3.0, 2.3, RAMP_RED, L_F_LEG);
+    b.blitModule(MODULES.BOOT_FRONT, p.fAnk[0] + 0.5, p.fAnk[1] + 1, L_F_LEG);
+
+    // 5. Large Rounded Chibi Masked Head
+    const headMod = p.headMod || MODULES.HEAD_NORMAL;
+    b.blitModule(headMod, p.head[0], p.head[1], L_HEAD);
+
+    // 6. Foreground Left Arm (red shoulder/outer arm, blue inner arm, red gauntlet)
+    b.drawLimb(p.fSh[0], p.fSh[1], p.fElb[0], p.fElb[1], 2.9, 2.3, RAMP_RED, L_F_ARM, { altRamp: RAMP_BLUE });
+    b.drawLimb(p.fElb[0], p.fElb[1], p.fHand[0], p.fHand[1], 2.7, 2.1, RAMP_RED, L_F_ARM);
+    b.blitModule(p.thwip ? MODULES.THWIP_HAND : MODULES.FIST, p.fHand[0], p.fHand[1], L_F_ARM + 1);
+
+    // Bold 1px black pixel-art outline + optional hit-flash
+    b.finalizeOutline(!!p.hitFlash);
+
+    // Crisp pixel-art VFX pass (Web strands, Spider-Sense, dust, sparks)
+    if (p.vfx) p.vfx(b, p);
+
+    return b.idx;
+  }
+
+  // ==========================================================================
+  // 24 DISTINCT ARTICULATED FRAMES (4 STATES x 6 FRAMES)
+  // ==========================================================================
+  const ANIMATIONS = [
+    {
+      id: 'idle', name: 'Idle', row: 0, defaultFps: 9, loop: true,
+      descs: ['Agile Combat Stance', 'Springy Crouch Dip', 'Low Ready Peak', 'Rising Breath', 'Weight Shift Forward', 'Return to Stance']
+    },
+    {
+      id: 'attack', name: 'Web Shot', row: 1, defaultFps: 10, loop: true,
+      descs: ['Agile Coil Wind-Up', 'Thwip! Wrist Snap', 'Web-Line Launch', 'Web Splat & Tension', 'Silk Snap-Off', 'Guard Recovery']
+    },
+    {
+      id: 'hurt', name: 'Hurt', row: 2, defaultFps: 9, loop: true,
+      descs: ['Spider-Sense Hit-Flash', 'Airborne Knockback', 'Mid-Stagger Hunch', 'Acrobatic Heel Catch', 'Quick Brace', 'Recover Guard']
+    },
+    {
+      id: 'defeat', name: 'Defeat', row: 3, defaultFps: 7, loop: false,
+      descs: ['Heavy Stagger', 'Drop to One Knee', 'Hands & Knees', 'Topple Forward', 'Flat Collapse', 'KO Downed']
+    }
+  ];
+
+  function generateAllIndexBuffers() {
+    const out = { idle: [], attack: [], hurt: [], defeat: [] };
+
+    // ROW 0: IDLE (6 frames) — Exact reference chibi stance (large head, bent left arm, grounded y=59)
+    const idleFrames = [
+      { bob: 0,  shY: 0,  armX: 0,  kneeX: 0 },
+      { bob: 1,  shY: 1,  armX: -1, kneeX: 1 },
+      { bob: 2,  shY: 2,  armX: -1, kneeX: 1 },
+      { bob: 1,  shY: 1,  armX: 0,  kneeX: 0 },
+      { bob: -1, shY: -1, armX: 1,  kneeX: -1 },
+      { bob: 0,  shY: 0,  armX: 0,  kneeX: 0 }
+    ];
+    idleFrames.forEach(o => {
+      out.idle.push(composeSpiderHero({
+        head:  [33, 17 + o.bob],
+        torso: [31, 32 + o.bob],
+        fSh:   [22, 27 + o.shY],
+        fElb:  [18 + o.armX, 34 + o.shY],
+        fHand: [22 + o.armX, 40 + o.shY],
+        bSh:   [39, 27 + o.shY],
+        bElb:  [41, 33 + o.shY],
+        bHand: [41, 39 + o.shY],
+        fHip:  [27, 41 + Math.round(o.bob * 0.5)],
+        fKnee: [24 - o.kneeX, 48 + Math.round(o.bob * 0.3)],
+        fAnk:  [23, 55],
+        bHip:  [35, 41 + Math.round(o.bob * 0.5)],
+        bKnee: [38 + o.kneeX, 48 + Math.round(o.bob * 0.3)],
+        bAnk:  [39, 55]
+      }));
+    });
+
+    // ROW 1: ATTACK — WEB-SHOT ("THWIP!") (6 frames)
+    const attackPoses = [
+      // F0: Agile Coil Wind-Up
+      {
+        head: [29, 19], headMod: MODULES.HEAD_FOCUSED,
+        torso: [28, 34], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [19, 29], fElb: [14, 35], fHand: [20, 32],
+        bSh: [36, 29], bElb: [40, 34], bHand: [42, 30],
+        fHip: [25, 42], fKnee: [21, 49], fAnk: [20, 55],
+        bHip: [33, 42], bKnee: [38, 49], bAnk: [40, 55],
+        thwip: true
+      },
+      // F1: Thwip! Wrist Snap — deep forward lunge, wrist shoots initial web jet
+      {
+        head: [35, 19], headMod: MODULES.HEAD_FOCUSED,
+        torso: [33, 34], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [24, 29], fElb: [34, 29], fHand: [44, 29],
+        bSh: [38, 29], bElb: [28, 35], bHand: [21, 37],
+        fHip: [27, 42], fKnee: [22, 49], fAnk: [18, 55],
+        bHip: [36, 42], bKnee: [42, 49], bAnk: [45, 55],
+        thwip: true,
+        vfx: (b, p) => {
+          const wx = p.fHand[0] + 4, wy = p.fHand[1];
+          b.drawLineVfx(wx, wy, wx + 10, wy, C.W);
+          b.drawLineVfx(wx + 2, wy - 1, wx + 9, wy - 1, C.E1);
+          b.putVfx(wx + 11, wy - 1, C.W);
+          b.putVfx(wx + 11, wy + 1, C.E1);
+        }
+      },
+      // F2: Web-Line Launch — full-width high-velocity woven pixel web strand
+      {
+        head: [36, 19], headMod: MODULES.HEAD_FOCUSED,
+        torso: [34, 34], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [25, 29], fElb: [35, 29], fHand: [45, 29],
+        bSh: [39, 29], bElb: [27, 35], bHand: [20, 37],
+        fHip: [27, 42], fKnee: [21, 49], fAnk: [17, 55],
+        bHip: [37, 42], bKnee: [43, 49], bAnk: [46, 55],
+        thwip: true,
+        vfx: (b, p) => {
+          const wx = p.fHand[0] + 4, wy = p.fHand[1];
+          for (let x = wx; x < 64; x++) {
+            const wave = (x % 4 < 2) ? 0 : 1;
+            b.putVfx(x, wy, C.W);
+            b.putVfx(x, wy - 1 + wave, C.E1);
+            if (x % 3 === 0) b.putVfx(x, wy + 1, C.E0);
+          }
+          // Expanding web burst at tip
+          b.drawLineVfx(59, wy - 4, 63, wy + 4, C.W);
+          b.drawLineVfx(59, wy + 4, 63, wy - 4, C.E1);
+          b.putVfx(61, wy - 3, C.E0);
+          b.putVfx(61, wy + 3, C.E0);
+        }
+      },
+      // F3: Web Splat & Tension — criss-cross web cluster at edge + taut silk line
+      {
+        head: [34, 18], headMod: MODULES.HEAD_FOCUSED,
+        torso: [32, 33], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [23, 28], fElb: [33, 29], fHand: [43, 29],
+        bSh: [37, 29], bElb: [27, 35], bHand: [21, 37],
+        fHip: [26, 41], fKnee: [21, 49], fAnk: [18, 55],
+        bHip: [36, 41], bKnee: [42, 49], bAnk: [45, 55],
+        thwip: true,
+        vfx: (b, p) => {
+          const wx = p.fHand[0] + 4, wy = p.fHand[1];
+          b.drawLineVfx(wx, wy, 63, wy, C.W);
+          b.drawLineVfx(wx + 2, wy + 1, 63, wy + 1, C.E0);
+          // Spider-web splat pattern at x=58..63
+          b.drawLineVfx(57, wy - 5, 63, wy + 5, C.W);
+          b.drawLineVfx(57, wy + 5, 63, wy - 5, C.W);
+          b.drawLineVfx(60, wy - 6, 60, wy + 6, C.E1);
+          b.drawLineVfx(58, wy - 3, 62, wy - 3, C.E0);
+          b.drawLineVfx(58, wy + 3, 62, wy + 3, C.E0);
+        }
+      },
+      // F4: Silk Snap-Off — broken floating web bits drifting off
+      {
+        head: [32, 17], headMod: MODULES.HEAD_NORMAL,
+        torso: [30, 32], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [21, 28], fElb: [30, 29], fHand: [38, 28],
+        bSh: [37, 28], bElb: [31, 34], bHand: [26, 38],
+        fHip: [26, 41], fKnee: [23, 48], fAnk: [21, 55],
+        bHip: [34, 41], bKnee: [39, 48], bAnk: [41, 55],
+        thwip: true,
+        vfx: (b, p) => {
+          const wx = p.fHand[0] + 5, wy = p.fHand[1];
+          b.putVfx(wx, wy, C.W);
+          b.putVfx(wx + 2, wy + 1, C.E1);
+          b.putVfx(wx + 6, wy - 1, C.E1);
+          b.putVfx(wx + 9, wy + 1, C.E0);
+          b.putVfx(wx + 13, wy - 2, C.E0);
+        }
+      },
+      // F5: Guard Recovery
+      {
+        head: [33, 17], headMod: MODULES.HEAD_NORMAL,
+        torso: [31, 32], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [22, 27], fElb: [20, 34], fHand: [25, 39],
+        bSh: [39, 27], bElb: [41, 33], bHand: [41, 39],
+        fHip: [27, 41], fKnee: [24, 48], fAnk: [23, 55],
+        bHip: [35, 41], bKnee: [38, 48], bAnk: [39, 55],
+        thwip: false
+      }
+    ];
+    attackPoses.forEach(p => out.attack.push(composeSpiderHero(p)));
+
+    // ROW 2: HURT (6 frames) — Spider-Sense Hit-Flash -> Knockback -> Stagger -> Catch -> Brace -> Recover
+    const hurtPoses = [
+      // F0: Impact Hit-Flash + Spider-Sense Tingle
+      {
+        head: [27, 18], headMod: MODULES.HEAD_HURT,
+        torso: [28, 32], torsoMod: MODULES.TORSO_RECOIL,
+        fSh: [19, 28], fElb: [14, 33], fHand: [12, 28],
+        bSh: [36, 27], bElb: [42, 30], bHand: [47, 26],
+        fHip: [26, 41], fKnee: [23, 48], fAnk: [21, 55],
+        bHip: [33, 41], bKnee: [37, 48], bAnk: [39, 55],
+        hitFlash: true,
+        vfx: (b, p) => {
+          b.drawSpiderSense(p.head[0], p.head[1] - 2);
+          b.drawSpark(39, 27, 3, -2);
+          b.drawSpark(41, 33, 3, 2);
+        }
+      },
+      // F1: Airborne Knockback — front foot lifts, wide shocked lenses
+      {
+        head: [23, 19], headMod: MODULES.HEAD_HURT,
+        torso: [25, 33], torsoMod: MODULES.TORSO_RECOIL,
+        fSh: [16, 29], fElb: [11, 34], fHand: [9, 29],
+        bSh: [33, 28], bElb: [40, 31], bHand: [45, 27],
+        fHip: [24, 41], fKnee: [20, 47], fAnk: [17, 53],
+        bHip: [31, 41], bKnee: [36, 48], bAnk: [38, 54],
+        vfx: (b, p) => {
+          b.drawSpiderSense(p.head[0], p.head[1] - 2);
+          b.drawSpark(42, 25, 3, -2);
+        }
+      },
+      // F2: Mid-Stagger Hunch
+      {
+        head: [28, 21], headMod: MODULES.HEAD_DOWN,
+        torso: [27, 35], torsoMod: MODULES.TORSO_RECOIL,
+        fSh: [19, 30], fElb: [19, 37], fHand: [26, 35],
+        bSh: [35, 30], bElb: [39, 36], bHand: [41, 40],
+        fHip: [25, 42], fKnee: [21, 49], fAnk: [19, 55],
+        bHip: [33, 42], bKnee: [37, 49], bAnk: [39, 55],
+        vfx: (b) => { b.drawSmoke(18, 59, 1.8); }
+      },
+      // F3: Acrobatic Heel Catch — low crouch absorb
+      {
+        head: [31, 23], headMod: MODULES.HEAD_FOCUSED,
+        torso: [29, 37], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [21, 32], fElb: [21, 40], fHand: [25, 46],
+        bSh: [36, 32], bElb: [40, 39], bHand: [43, 45],
+        fHip: [26, 44], fKnee: [22, 50], fAnk: [20, 55],
+        bHip: [34, 44], bKnee: [39, 50], bAnk: [41, 55],
+        vfx: (b) => { b.drawSmoke(19, 59, 2.2); b.drawSmoke(42, 59, 1.8); }
+      },
+      // F4: Quick Brace — springing back up
+      {
+        head: [32, 19], headMod: MODULES.HEAD_FOCUSED,
+        torso: [30, 33], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [21, 28], fElb: [18, 35], fHand: [23, 40],
+        bSh: [38, 28], bElb: [40, 34], bHand: [41, 39],
+        fHip: [26, 41], fKnee: [24, 48], fAnk: [22, 55],
+        bHip: [34, 41], bKnee: [38, 48], bAnk: [39, 55]
+      },
+      // F5: Recover Guard
+      {
+        head: [33, 17], headMod: MODULES.HEAD_NORMAL,
+        torso: [31, 32], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [22, 27], fElb: [18, 34], fHand: [22, 40],
+        bSh: [39, 27], bElb: [41, 33], bHand: [41, 39],
+        fHip: [27, 41], fKnee: [24, 48], fAnk: [23, 55],
+        bHip: [35, 41], bKnee: [38, 48], bAnk: [39, 55]
+      }
+    ];
+    hurtPoses.forEach(p => out.hurt.push(composeSpiderHero(p)));
+
+    // ROW 3: DEFEAT (6 frames) — Heavy Stagger -> Drop to Knee -> Hands & Knees -> Topple -> Flat Collapse -> KO
+    const defeatPoses = [
+      // F0: Heavy Stagger
+      {
+        head: [29, 21], headMod: MODULES.HEAD_DOWN,
+        torso: [29, 35], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [20, 30], fElb: [18, 37], fHand: [26, 35],
+        bSh: [36, 30], bElb: [40, 37], bHand: [42, 41],
+        fHip: [26, 42], fKnee: [22, 49], fAnk: [21, 55],
+        bHip: [34, 42], bKnee: [38, 49], bAnk: [39, 55],
+        vfx: (b) => { b.drawSpark(33, 28, 3, -2); b.drawSpark(25, 31, -3, -2); }
+      },
+      // F1: Drop to One Knee
+      {
+        head: [33, 29], headMod: MODULES.HEAD_DOWN,
+        torso: [30, 40], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [22, 36], fElb: [23, 44], fHand: [28, 49],
+        bSh: [36, 37], bElb: [40, 46], bHand: [43, 54],
+        fHip: [26, 47], fKnee: [25, 55], fAnk: [17, 55],
+        bHip: [34, 47], bKnee: [39, 50], bAnk: [38, 55],
+        vfx: (b) => { b.drawSmoke(25, 59, 2.2); }
+      },
+      // F2: Hands & Knees
+      {
+        head: [39, 37], headMod: MODULES.HEAD_DOWN,
+        torso: [31, 46], torsoMod: MODULES.TORSO_LUNGE,
+        fSh: [27, 43], fElb: [32, 50], fHand: [39, 55],
+        bSh: [35, 44], bElb: [42, 49], bHand: [47, 54],
+        fHip: [23, 50], fKnee: [19, 55], fAnk: [11, 55],
+        bHip: [28, 51], bKnee: [30, 55], bAnk: [22, 55]
+      },
+      // F3: Topple Forward
+      {
+        head: [48, 48], headMod: MODULES.HEAD_DOWN,
+        torso: [35, 50], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [34, 49], fElb: [40, 55], fHand: [49, 55],
+        bSh: [38, 48], bElb: [46, 52], bHand: [53, 54],
+        fHip: [24, 53], fKnee: [16, 55], fAnk: [9, 55],
+        bHip: [26, 52], bKnee: [19, 54], bAnk: [13, 55],
+        vfx: (b) => {
+          b.drawSmoke(47, 59, 3.0);
+          b.drawSmoke(33, 59, 2.6);
+          b.drawSmoke(18, 59, 2.2);
+        }
+      },
+      // F4: Flat Collapse
+      {
+        head: [49, 50], headMod: MODULES.HEAD_KO,
+        torso: [36, 51], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [34, 50], fElb: [41, 55], fHand: [50, 55],
+        bSh: [38, 49], bElb: [46, 53], bHand: [53, 55],
+        fHip: [24, 54], fKnee: [16, 55], fAnk: [9, 55],
+        bHip: [27, 53], bKnee: [20, 55], bAnk: [13, 55],
+        vfx: (b) => { b.drawSmoke(48, 58, 1.8); }
+      },
+      // F5: KO Downed
+      {
+        head: [49, 50], headMod: MODULES.HEAD_KO,
+        torso: [36, 51], torsoMod: MODULES.TORSO_NORMAL,
+        fSh: [34, 50], fElb: [41, 55], fHand: [50, 55],
+        bSh: [38, 49], bElb: [46, 53], bHand: [53, 55],
+        fHip: [24, 54], fKnee: [16, 55], fAnk: [9, 55],
+        bHip: [27, 53], bKnee: [20, 55], bAnk: [13, 55]
+      }
+    ];
+    defeatPoses.forEach(p => out.defeat.push(composeSpiderHero(p)));
+
+    return out;
+  }
+
+  // ==========================================================================
+  // STUDIO STATE & ZERO-REDRAW PALETTE-INDEXED BLITTING
+  // ==========================================================================
+  let cachedFrames = null;
+
+  const masterCanvas = document.createElement('canvas');
+  masterCanvas.width = SHEET_W;
+  masterCanvas.height = SHEET_H;
+  const masterCtx = masterCanvas.getContext('2d');
+  masterCtx.imageSmoothingEnabled = false;
+
+  const state = {
+    animId: 'idle',
+    frameIdx: 0,
+    paletteKey: 'classic',
+    fps: 9,
+    playing: true,
+    loop: true,
+    onionSkin: false,
+    bg: 'grid',
+    showGrid: true,
+    lastTick: 0
+  };
+
+  // DOM Elements
+  const previewStage = document.getElementById('previewStage');
+  const gridBgCanvas = document.getElementById('gridBgCanvas');
+  const gridBgCtx = gridBgCanvas.getContext('2d');
+  const previewCanvas = document.getElementById('previewCanvas');
+  const previewCtx = previewCanvas.getContext('2d');
+  const sheetViewCanvas = document.getElementById('sheetViewCanvas');
+  const sheetViewCtx = sheetViewCanvas.getContext('2d');
+
+  const hudStateLabel = document.getElementById('hudStateLabel');
+  const hudFrameLabel = document.getElementById('hudFrameLabel');
+  const hudFpsLabel = document.getElementById('hudFpsLabel');
+  const hudFrameDesc = document.getElementById('hudFrameDesc');
+  const frameDots = document.getElementById('frameDots');
+  const fpsSlider = document.getElementById('fpsSlider');
+  const fpsValue = document.getElementById('fpsValue');
+  const expFrameName = document.getElementById('expFrameName');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getAnim(id = state.animId) {
+    return ANIMATIONS.find(a => a.id === id) || ANIMATIONS[0];
+  }
+
+  function blitMasterSheetFromCache() {
+    const u32Pal = PALETTE_U32[state.paletteKey];
+    const sheetImg = masterCtx.createImageData(SHEET_W, SHEET_H);
+    const dst32 = new Uint32Array(sheetImg.data.buffer);
+
+    ANIMATIONS.forEach(anim => {
+      const rowFrames = cachedFrames[anim.id];
+      const baseRowY = anim.row * FRAME_H;
+      for (let col = 0; col < COLS; col++) {
+        const src = rowFrames[col];
+        const baseColX = col * FRAME_W;
+        for (let y = 0; y < FRAME_H; y++) {
+          const dstRow = (baseRowY + y) * SHEET_W + baseColX;
+          const srcRow = y * FRAME_W;
+          for (let x = 0; x < FRAME_W; x++) {
+            dst32[dstRow + x] = u32Pal[src[srcRow + x]];
+          }
+        }
+      }
+    });
+
+    masterCtx.putImageData(sheetImg, 0, 0);
+    renderPreview();
+    renderMasterSheetView();
+    renderPaletteSwatches();
+  }
+
+  function rebuildAll() {
+    cachedFrames = generateAllIndexBuffers();
+    blitMasterSheetFromCache();
+  }
+
+  function renderPerspectiveGrid() {
+    const rect = previewStage.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    gridBgCanvas.width = w;
+    gridBgCanvas.height = h;
+    const horizon = Math.floor(h * 0.56);
+
+    gridBgCtx.fillStyle = '#070b15';
+    gridBgCtx.fillRect(0, 0, w, horizon);
+    gridBgCtx.fillStyle = '#0b1222';
+    gridBgCtx.fillRect(0, horizon, w, h - horizon);
+
+    gridBgCtx.strokeStyle = 'rgba(239, 68, 68, 0.22)';
+    gridBgCtx.lineWidth = 1;
+    gridBgCtx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const y = Math.floor(horizon + Math.pow(i / 7, 1.65) * (h - horizon)) + 0.5;
+      gridBgCtx.moveTo(0, y);
+      gridBgCtx.lineTo(w, y);
+    }
+    for (let i = -8; i <= 8; i++) {
+      gridBgCtx.moveTo(w / 2 + i * 24, horizon);
+      gridBgCtx.lineTo(w / 2 + i * 115, h);
+    }
+    gridBgCtx.stroke();
+
+    gridBgCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    gridBgCtx.beginPath();
+    gridBgCtx.moveTo(0, horizon + 0.5);
+    gridBgCtx.lineTo(w, horizon + 0.5);
+    gridBgCtx.stroke();
+  }
+
+  function renderPreview() {
+    const anim = getAnim();
+    const size = FRAME_W * 6; // 384x384 (6x crisp native scale)
+    previewCtx.imageSmoothingEnabled = false;
+    previewCtx.clearRect(0, 0, size, size);
+
+    if (state.bg === 'grid') {
+      previewCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      previewCtx.beginPath();
+      previewCtx.ellipse(size * 0.48, size * 0.94, size * 0.23, size * 0.04, 0, 0, Math.PI * 2);
+      previewCtx.fill();
+    }
+
+    if (state.onionSkin) {
+      const prevIdx = (state.frameIdx - 1 + COLS) % COLS;
+      previewCtx.save();
+      previewCtx.globalAlpha = 0.28;
+      previewCtx.drawImage(
+        masterCanvas,
+        prevIdx * FRAME_W, anim.row * FRAME_H, FRAME_W, FRAME_H,
+        0, 0, size, size
+      );
+      previewCtx.restore();
+    }
+
+    previewCtx.drawImage(
+      masterCanvas,
+      state.frameIdx * FRAME_W, anim.row * FRAME_H, FRAME_W, FRAME_H,
+      0, 0, size, size
+    );
+
+    hudStateLabel.textContent = anim.name.toUpperCase();
+    hudFrameLabel.textContent = `F${state.frameIdx + 1} / ${COLS}`;
+    hudFpsLabel.textContent = `${state.fps}`;
+    hudFrameDesc.textContent = anim.descs[state.frameIdx] || '';
+    expFrameName.textContent = `${anim.id}_f${state.frameIdx}`;
+
+    renderFrameDots();
+  }
+
+  function renderMasterSheetView() {
+    const scale = 2;
+    const w = SHEET_W * scale;
+    const h = SHEET_H * scale;
+    sheetViewCanvas.width = w;
+    sheetViewCanvas.height = h;
+    sheetViewCtx.imageSmoothingEnabled = false;
+    sheetViewCtx.clearRect(0, 0, w, h);
+
+    sheetViewCtx.drawImage(masterCanvas, 0, 0, SHEET_W, SHEET_H, 0, 0, w, h);
+
+    const cellW = FRAME_W * scale;
+    const cellH = FRAME_H * scale;
+
+    if (state.showGrid) {
+      sheetViewCtx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+      sheetViewCtx.lineWidth = 1;
+      for (let c = 1; c < COLS; c++) {
+        sheetViewCtx.beginPath();
+        sheetViewCtx.moveTo(c * cellW + 0.5, 0);
+        sheetViewCtx.lineTo(c * cellW + 0.5, h);
+        sheetViewCtx.stroke();
+      }
+      for (let r = 1; r < ROWS; r++) {
+        sheetViewCtx.beginPath();
+        sheetViewCtx.moveTo(0, r * cellH + 0.5);
+        sheetViewCtx.lineTo(w, r * cellH + 0.5);
+        sheetViewCtx.stroke();
+      }
+
+      sheetViewCtx.font = '700 11px ui-monospace, Menlo, Consolas, monospace';
+      ANIMATIONS.forEach(anim => {
+        const y = anim.row * cellH;
+        sheetViewCtx.fillStyle = 'rgba(8, 11, 18, 0.84)';
+        sheetViewCtx.fillRect(4, y + 4, 68, 16);
+        sheetViewCtx.fillStyle = '#fca5a5';
+        sheetViewCtx.fillText(anim.name.toUpperCase(), 8, y + 16);
+
+        for (let c = 0; c < COLS; c++) {
+          const x = c * cellW;
+          sheetViewCtx.fillStyle = 'rgba(8, 11, 18, 0.74)';
+          sheetViewCtx.fillRect(x + cellW - 22, y + 4, 18, 14);
+          sheetViewCtx.fillStyle = '#94a3b8';
+          sheetViewCtx.fillText(`F${c}`, x + cellW - 20, y + 15);
+        }
+      });
+    }
+
+    const activeAnim = getAnim();
+    const hx = state.frameIdx * cellW;
+    const hy = activeAnim.row * cellH;
+    sheetViewCtx.strokeStyle = '#38bdf8';
+    sheetViewCtx.lineWidth = 2.5;
+    sheetViewCtx.strokeRect(hx + 1.5, hy + 1.5, cellW - 3, cellH - 3);
+  }
+
+  function renderFrameDots() {
+    frameDots.innerHTML = '';
+    for (let i = 0; i < COLS; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'frame-dot' + (i === state.frameIdx ? ' active' : '');
+      btn.textContent = i + 1;
+      btn.addEventListener('click', () => {
+        state.frameIdx = i;
+        renderPreview();
+        renderMasterSheetView();
+      });
+      frameDots.appendChild(btn);
+    }
+  }
+
+  function renderPaletteSwatches() {
+    const container = document.getElementById('paletteSwatches');
+    container.innerHTML = '';
+    const colors = PALETTES[state.paletteKey].colors;
+    const groups = [
+      [1],
+      [2, 3, 4, 5, 6],
+      [7, 8, 9, 10, 11],
+      [13],
+      [14, 15, 16]
+    ];
+    groups.forEach((grp, gi) => {
+      grp.forEach(idx => {
+        const s = document.createElement('span');
+        s.className = 'swatch';
+        s.style.backgroundColor = colors[idx];
+        s.title = colors[idx];
+        container.appendChild(s);
+      });
+      if (gi < groups.length - 1) {
+        const gap = document.createElement('span');
+        gap.className = 'swatch-gap';
+        container.appendChild(gap);
+      }
+    });
+  }
+
+  function syncUI() {
+    document.querySelectorAll('.state-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.state === state.animId);
+    });
+    document.querySelectorAll('.bg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.bg === state.bg);
+    });
+    document.querySelectorAll('.pal-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.palette === state.paletteKey);
+    });
+
+    previewStage.classList.remove('bg-grid', 'bg-checker', 'bg-light');
+    gridBgCanvas.style.display = state.bg === 'grid' ? 'block' : 'none';
+    if (state.bg === 'grid') {
+      previewStage.classList.add('bg-grid');
+      renderPerspectiveGrid();
+    } else if (state.bg === 'checker') {
+      previewStage.classList.add('bg-checker');
+    } else {
+      previewStage.classList.add('bg-light');
+    }
+
+    document.getElementById('iconPause').style.display = state.playing ? 'block' : 'none';
+    document.getElementById('iconPlay').style.display = state.playing ? 'none' : 'block';
+    document.getElementById('playPauseText').textContent = state.playing ? 'Pause' : 'Play';
+    document.getElementById('btnLoop').classList.toggle('active-toggle', state.loop);
+    document.getElementById('btnOnion').classList.toggle('active-toggle', state.onionSkin);
+  }
+
+  // ==========================================================================
+  // EVENT LISTENERS
+  // ==========================================================================
+  document.querySelectorAll('.pal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.paletteKey = btn.dataset.palette;
+      syncUI();
+      blitMasterSheetFromCache();
+      showToast(`Swapped to ${PALETTES[state.paletteKey].name}`);
+    });
+  });
+
+  document.querySelectorAll('.state-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.animId = btn.dataset.state;
+      state.frameIdx = 0;
+      const anim = getAnim();
+      state.fps = anim.defaultFps;
+      fpsSlider.value = state.fps;
+      fpsValue.textContent = `${state.fps} FPS`;
+      syncUI();
+      renderPreview();
+      renderMasterSheetView();
+    });
+  });
+
+  document.querySelectorAll('.bg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.bg = btn.dataset.bg;
+      syncUI();
+      renderPreview();
+    });
+  });
+
+  fpsSlider.addEventListener('input', e => {
+    state.fps = Number(e.target.value);
+    fpsValue.textContent = `${state.fps} FPS`;
+    hudFpsLabel.textContent = `${state.fps}`;
+  });
+
+  document.getElementById('btnPlayPause').addEventListener('click', () => {
+    state.playing = !state.playing;
+    if (state.playing && !state.loop && state.frameIdx === COLS - 1) {
+      state.frameIdx = 0;
+    }
+    syncUI();
+  });
+
+  document.getElementById('btnLoop').addEventListener('click', () => {
+    state.loop = !state.loop;
+    syncUI();
+  });
+
+  document.getElementById('btnOnion').addEventListener('click', () => {
+    state.onionSkin = !state.onionSkin;
+    syncUI();
+    renderPreview();
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', () => {
+    state.playing = false;
+    state.frameIdx = (state.frameIdx - 1 + COLS) % COLS;
+    syncUI(); renderPreview(); renderMasterSheetView();
+  });
+
+  document.getElementById('btnNext').addEventListener('click', () => {
+    state.playing = false;
+    state.frameIdx = (state.frameIdx + 1) % COLS;
+    syncUI(); renderPreview(); renderMasterSheetView();
+  });
+
+  document.getElementById('toggleGridOverlay').addEventListener('change', e => {
+    state.showGrid = e.target.checked;
+    renderMasterSheetView();
+  });
+
+  sheetViewCanvas.addEventListener('click', e => {
+    const rect = sheetViewCanvas.getBoundingClientRect();
+    const col = Math.min(COLS - 1, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * COLS)));
+    const row = Math.min(ROWS - 1, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * ROWS)));
+    const target = ANIMATIONS.find(a => a.row === row);
+    if (target) {
+      state.animId = target.id;
+      state.frameIdx = col;
+      syncUI(); renderPreview(); renderMasterSheetView();
+    }
+  });
+
+  document.getElementById('btnRebuild').addEventListener('click', () => {
+    rebuildAll();
+    showToast('Rebuilt all 24 Spider-Hero frames (384×256)');
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      state.playing = !state.playing;
+      syncUI();
+    } else if (e.code === 'ArrowLeft') {
+      state.playing = false;
+      state.frameIdx = (state.frameIdx - 1 + COLS) % COLS;
+      syncUI(); renderPreview(); renderMasterSheetView();
+    } else if (e.code === 'ArrowRight') {
+      state.playing = false;
+      state.frameIdx = (state.frameIdx + 1) % COLS;
+      syncUI(); renderPreview(); renderMasterSheetView();
+    } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+      const idx = Number(e.code.replace('Digit', '')) - 1;
+      if (ANIMATIONS[idx]) {
+        state.animId = ANIMATIONS[idx].id;
+        state.frameIdx = 0;
+        syncUI(); renderPreview(); renderMasterSheetView();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.bg === 'grid') renderPerspectiveGrid();
+  });
+
+  // ==========================================================================
+  // EXPORT UTILITIES (LOSSLESS TRANSPARENT PNG & JSON METADATA)
+  // ==========================================================================
+  function downloadUrl(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  document.getElementById('expMasterPng').addEventListener('click', () => {
+    downloadUrl(masterCanvas.toDataURL('image/png'), `spider_hero_${state.paletteKey}_384x256.png`);
+    showToast('Exported Transparent PNG Sprite Sheet (384×256)');
+  });
+
+  document.getElementById('expFramePng').addEventListener('click', () => {
+    const anim = getAnim();
+    const single = document.createElement('canvas');
+    single.width = FRAME_W;
+    single.height = FRAME_H;
+    const ctx = single.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(masterCanvas, state.frameIdx * FRAME_W, anim.row * FRAME_H, FRAME_W, FRAME_H, 0, 0, FRAME_W, FRAME_H);
+    downloadUrl(single.toDataURL('image/png'), `spider_hero_${state.paletteKey}_${anim.id}_f${state.frameIdx}.png`);
+    showToast(`Exported ${anim.name} Frame ${state.frameIdx + 1} (64×64 PNG)`);
+  });
+
+  document.getElementById('expJson').addEventListener('click', () => {
+    const animationsMeta = {};
+    const framesMeta = {};
+
+    ANIMATIONS.forEach(anim => {
+      const frameList = [];
+      for (let c = 0; c < COLS; c++) {
+        const key = `${anim.id}_${c}`;
+        frameList.push(key);
+        framesMeta[key] = {
+          name: anim.descs[c],
+          frame: { x: c * FRAME_W, y: anim.row * FRAME_H, w: FRAME_W, h: FRAME_H },
+          sourceSize: { w: FRAME_W, h: FRAME_H },
+          pivot: { x: 0.5, y: 0.94 }
+        };
+      }
+      animationsMeta[anim.id] = {
+        row: anim.row,
+        frameCount: COLS,
+        defaultFps: anim.defaultFps,
+        loop: anim.loop,
+        frames: frameList
+      };
+    });
+
+    const payload = {
+      meta: {
+        app: 'Arcade Sprite Studio',
+        character: 'Spider-Hero',
+        image: `spider_hero_${state.paletteKey}_384x256.png`,
+        paletteName: PALETTES[state.paletteKey].name,
+        format: 'RGBA8888',
+        size: { w: SHEET_W, h: SHEET_H },
+        frameSize: { w: FRAME_W, h: FRAME_H },
+        columns: COLS,
+        rows: ROWS
+      },
+      palette: PALETTES[state.paletteKey].colors.filter(Boolean),
+      animations: animationsMeta,
+      frames: framesMeta
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    downloadUrl(url, `spider_hero_${state.paletteKey}_metadata.json`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Exported Game-Engine Metadata JSON');
+  });
+
+  // ==========================================================================
+  // ANIMATION LOOP & BOOTSTRAP
+  // ==========================================================================
+  function tick(ts) {
+    if (state.playing) {
+      const interval = 1000 / state.fps;
+      if (ts - state.lastTick >= interval) {
+        state.lastTick = ts;
+        if (state.frameIdx < COLS - 1) {
+          state.frameIdx++;
+        } else if (state.loop) {
+          state.frameIdx = 0;
+        } else {
+          state.playing = false;
+          syncUI();
+        }
+        renderPreview();
+        renderMasterSheetView();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.onload = function () {
+    rebuildAll();
+    syncUI();
+    requestAnimationFrame(tick);
+  };
+})();
+</script>
+</body>
+</html>

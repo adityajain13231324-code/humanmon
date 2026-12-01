@@ -1,0 +1,47 @@
+{
+  "_comment": "PROTOTYPE VALUES. The plan gives no Blot stats; these numbers are placeholders written for this milestone and will be tuned after playtesting. AI: the first affordable, off-cooldown entry is chosen at round start; otherwise Strike.",
+  "characters": [
+    {"id": "smudge_blot", "name": "Smudge Blot", "kind": "enemy", "affinity": "space", "role": "Blot",
+     "hp": 110, "atk": 10, "def": 10, "spd": 10, "prototype_stats": true,
+     "moves": ["ink_jab", "splatter"],
+     "ai": [{"move": "splatter", "target": "all"}, {"move": "ink_jab", "target": "lowest_hp_pct"}]},
+
+    {"id": "scrawl_blot", "name": "Scrawl Blot", "kind": "enemy", "affinity": "time", "role": "Blot",
+     "hp": 95, "atk": 11, "def": 9, "spd": 14, "prototype_stats": true,
+     "moves": ["scratch", "tangle_line"],
+     "ai": [{"move": "tangle_line", "target": "highest_atk"}, {"move": "scratch", "target": "lowest_hp_pct"}]},
+
+    {"id": "bulk_blot", "name": "Bulk Blot", "kind": "enemy", "affinity": "power", "role": "Blot",
+     "hp": 140, "atk": 12, "def": 12, "spd": 6, "prototype_stats": true,
+     "moves": ["slam", "harden"],
+     "ai": [{"move": "harden", "target": "self"}, {"move": "slam", "target": "highest_atk"}]},
+
+    {"id": "ember_blot", "name": "Ember Blot (test)", "kind": "enemy", "affinity": "reality", "role": "Test: Burn",
+     "hp": 100, "atk": 10, "def": 10, "spd": 9, "prototype_stats": true,
+     "moves": ["cinder_spit"],
+     "ai": [{"move": "cinder_spit", "target": "lowest_hp_pct"}],
+     "notes": "Dedicated test enemy so Burn can be exercised; no prototype Humanmon applies Burn."},
+
+    {"id": "wilt_blot", "name": "Wilt Blot (test)", "kind": "enemy", "affinity": "mind", "role": "Test: Weaken",
+     "hp": 100, "atk": 10, "def": 10, "spd": 11, "prototype_stats": true,
+     "moves": ["sapping_gaze"],
+     "ai": [{"move": "sapping_gaze", "target": "highest_atk"}],
+     "notes": "Dedicated test enemy so Weaken and Mend's debuff removal can be exercised."},
+
+    {"id": "ink_warden", "name": "Ink Warden (boss fixture)", "kind": "boss", "affinity": "soul", "role": "Boss fixture",
+     "hp": 300, "atk": 12, "def": 12, "spd": 8, "prototype_stats": true, "uses_energy": false,
+     "moves": ["ink_lash", "mire_grip", "ink_wave", "ink_deluge"],
+     "boss": {"actions_per_round": 2, "phases": [
+       {"hp_pct_at_or_below": 100, "pattern": [
+         {"move": "mire_grip", "target": "most_damage_last_round"},
+         {"move": "ink_lash", "target": "lowest_hp_pct"},
+         {"move": "ink_wave", "target": "all"}]},
+       {"hp_pct_at_or_below": 50, "pattern": [
+         {"move": "ink_deluge", "target": "all"},
+         {"move": "ink_lash", "target": "lowest_hp_pct"},
+         {"move": "mire_grip", "target": "most_damage_last_round"},
+         {"move": "ink_wave", "target": "all"}]}
+     ]},
+     "notes": "A simple fixture to verify two intents per round, cooldown patterns, phase 2, a charged attack and Stagger-delay. It is NOT the finished Vader or Boba Fett encounter."}
+  ]
+}

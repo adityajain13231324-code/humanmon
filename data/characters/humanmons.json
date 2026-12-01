@@ -1,0 +1,124 @@
+{
+ "characters": [
+  {
+   "id": "iron_man",
+   "name": "Iron Man",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 95,
+   "atk": 14,
+   "def": 10,
+   "spd": 11,
+   "moves": [
+    "punch",
+    "laser",
+    "mega_beam",
+    "missiles"
+   ],
+   "description": "Hits hard, a bit fragile.",
+   "art_idle": "res://assets/battle/iron_man_idle.png",
+   "art_attack": "res://assets/battle/iron_man_attack.png",
+   "portrait": "res://assets/portraits/iron_man.png"
+  },
+  {
+   "id": "captain_america",
+   "name": "Captain America",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 120,
+   "atk": 11,
+   "def": 14,
+   "spd": 10,
+   "moves": [
+    "kick",
+    "shield_bash",
+    "hero_charge",
+    "shield_throw"
+   ],
+   "description": "Very tough, takes hits well.",
+   "art_idle": "res://assets/battle/captain_america_idle.png",
+   "art_attack": "res://assets/battle/captain_america_attack.png",
+   "portrait": "res://assets/portraits/captain_america.png"
+  },
+  {
+   "id": "thor",
+   "name": "Thor",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 115,
+   "atk": 14,
+   "def": 12,
+   "spd": 9,
+   "moves": [
+    "slam",
+    "lightning",
+    "thunderstorm",
+    "hammer_throw"
+   ],
+   "description": "Strong and sturdy, a bit slow.",
+   "art_idle": "res://assets/battle/thor_idle.png",
+   "art_attack": "res://assets/battle/thor_attack.png",
+   "portrait": "res://assets/portraits/thor.png"
+  },
+  {
+   "id": "spider_man",
+   "name": "Spider-Man",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 100,
+   "atk": 11,
+   "def": 10,
+   "spd": 13,
+   "moves": [
+    "flip_kick",
+    "web_shot",
+    "web_storm",
+    "spider_punch"
+   ],
+   "description": "Fast and balanced.",
+   "art_idle": "res://assets/battle/spider_man_idle.png",
+   "art_attack": "res://assets/battle/spider_man_attack.png",
+   "portrait": "res://assets/portraits/spider_man.png"
+  },
+  {
+   "id": "edward_elric",
+   "name": "Edward Elric",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 120,
+   "atk": 11,
+   "def": 14,
+   "spd": 9,
+   "moves": [
+    "headbutt",
+    "stone_spike",
+    "giant_fist",
+    "clever_trap"
+   ],
+   "description": "Tough, a bit slow.",
+   "art_idle": "res://assets/battle/edward_elric_idle.png",
+   "art_attack": "res://assets/battle/edward_elric_attack.png",
+   "portrait": "res://assets/portraits/edward_elric.png"
+  },
+  {
+   "id": "flash",
+   "name": "The Flash",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 90,
+   "atk": 12,
+   "def": 9,
+   "spd": 16,
+   "moves": [
+    "quick_hit",
+    "speed_blur",
+    "super_speed",
+    "bolt_jab"
+   ],
+   "description": "The fastest. Almost always hits first.",
+   "art_idle": "res://assets/battle/flash_idle.png",
+   "art_attack": "res://assets/battle/flash_attack.png",
+   "portrait": "res://assets/portraits/flash.png"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+class_name CharacterDef
+extends RefCounted
+## A Humanmon or an enemy. Read-only after loading.
+
+const KINDS := ["humanmon", "enemy", "boss"]
+
+var id := ""
+var name := ""
+var kind := ""
+var stone := ""
+var hp := 0
+var atk := 0
+var def := 0
+var spd := 0
+var moves: Array[String] = []
+var description := ""
+## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
+var charge_move := ""
+var charge_every := 0
+## Art (optional; a placeholder box is drawn while these files do not exist).
+var art_idle := ""
+var art_attack := ""
+var portrait := ""
+
+
+static func from_dict(d: Dictionary, errors: Array[String], source: String) -> CharacterDef:
+	var c := CharacterDef.new()
+	c.id = str(d.get("id", ""))
+	var where := "%s: character '%s'" % [source, c.id]
+	if c.id == "":
+		errors.append("%s: a character is missing its id" % source)
+		return null
+	for f in ["name", "kind", "stone", "hp", "atk", "def", "spd", "moves"]:
+		if not d.has(f):
+			errors.append("%s is missing '%s'" % [where, f])
+			return null
+	c.name = str(d["name"])
+	c.kind = str(d["kind"])
+	c.stone = str(d["stone"])
+	c.hp = int(d["hp"])
+	c.atk = int(d["atk"])
+	c.def = int(d["def"])
+	c.spd = int(d["spd"])
+	for m in d["moves"]:
+		c.moves.append(str(m))
+	c.description = str(d.get("description", ""))
+	c.charge_move = str(d.get("charge_move", ""))
+	c.charge_every = int(d.get("charge_every", 0))
+	c.art_idle = str(d.get("art_idle", ""))
+	c.art_attack = str(d.get("art_attack", ""))
+	c.portrait = str(d.get("portrait", ""))
+	if not KINDS.has(c.kind):
+		errors.append("%s has unknown kind '%s'" % [where, c.kind])
+	if not Stones.is_stone(c.stone):
+		errors.append("%s has unknown stone '%s'" % [where, c.stone])
+	if c.hp < 1 or c.atk < 1 or c.def < 1 or c.spd < 1:
+		errors.append("%s needs HP, ATK, DEF and SPD of at least 1" % where)
+	if c.moves.is_empty() or c.moves.size() > 4:
+		errors.append("%s must have 1-4 moves (has %d)" % [where, c.moves.size()])
+	if c.kind == "boss":
+		if c.charge_move == "" or c.charge_every < 2:
+			errors.append("%s is a boss: it needs 'charge_move' and 'charge_every' of 2 or more" % where)
+	elif c.charge_move != "":
+		errors.append("%s: only bosses can have a charge_move" % where)
+	return c

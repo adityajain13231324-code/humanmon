@@ -1,0 +1,55 @@
+{
+  "_comment": "TEST-ONLY content, loaded by the test runner, never by the arena. Kratos, Boba Fett and Vader exist here only to replay the plan's sample battle. They are not part of the playable prototype roster.",
+  "moves": [
+    {"id": "leviathan_axe_throw", "name": "Leviathan Axe Throw", "affinity": "power", "cost": 1, "power": 30, "target": "enemy"},
+    {"id": "guardian_shield", "name": "Guardian Shield", "affinity": "power", "cost": 2, "power": 0, "target": "self",
+     "effects": [{"type": "status", "status": "fortify", "rounds": 2}, {"type": "status", "status": "taunt", "rounds": 1}]},
+    {"id": "blades_of_chaos", "name": "Blades of Chaos", "affinity": "power", "cost": 3, "power": 20, "target": "all_enemies",
+     "effects": [{"type": "status", "status": "burn", "rounds": 3}]},
+    {"id": "leviathan_recall", "name": "Leviathan Recall", "affinity": "time", "cost": 1, "power": 25, "target": "enemy", "quick": true},
+    {"id": "fixture_blaster", "name": "Blaster (fixture)", "affinity": "space", "cost": 1, "power": 30, "target": "enemy"},
+    {"id": "saber_strike", "name": "Saber Strike", "affinity": "soul", "cost": 0, "power": 30, "target": "enemy"},
+    {"id": "force_choke", "name": "Force Choke", "affinity": "soul", "cost": 0, "power": 20, "target": "enemy", "cooldown": 2,
+     "effects": [{"type": "status", "status": "weaken", "rounds": 2}]},
+    {"id": "saber_throw", "name": "Saber Throw", "affinity": "soul", "cost": 0, "power": 18, "target": "all_enemies", "cooldown": 2},
+    {"id": "dark_side_surge", "name": "Dark Side Surge", "affinity": "soul", "cost": 0, "power": 45, "target": "all_enemies", "cooldown": 3, "charged": true},
+    {"id": "brace", "name": "Brace", "affinity": "power", "cost": 0, "power": 0, "target": "self",
+     "effects": [{"type": "status", "status": "fortify", "rounds": 2}]}
+  ],
+  "characters": [
+    {"id": "kratos_fixture", "name": "Kratos (fixture)", "kind": "humanmon", "affinity": "power", "role": "Bruiser",
+     "hp": 135, "atk": 13, "def": 13, "spd": 7,
+     "moves": ["leviathan_axe_throw", "guardian_shield", "blades_of_chaos", "leviathan_recall"],
+     "passive": "spartan_rage", "passive_name": "Spartan Rage",
+     "passive_text": "The first time he drops below 50% HP, he gains Empower (3 rounds) and +2 Energy."},
+    {"id": "boba_fixture", "name": "Boba Fett (fixture)", "kind": "humanmon", "affinity": "space", "role": "Fixture",
+     "hp": 105, "atk": 13, "def": 11, "spd": 10, "moves": ["fixture_blaster"],
+     "notes": "Only the stats from the plan's worked example are known; one placeholder move."},
+    {"id": "vader_fixture", "name": "Darth Vader (sample fixture)", "kind": "boss", "affinity": "soul", "role": "Boss fixture",
+     "hp": 320, "atk": 12, "def": 12, "spd": 8, "uses_energy": false,
+     "moves": ["saber_strike", "force_choke", "saber_throw", "dark_side_surge"],
+     "boss": {"actions_per_round": 2, "phases": [
+       {"hp_pct_at_or_below": 100, "pattern": [
+         {"move": "force_choke", "target": "most_damage_last_round"},
+         {"move": "saber_strike", "target": "lowest_hp_pct"},
+         {"move": "saber_throw", "target": "all"}]},
+       {"hp_pct_at_or_below": 50, "pattern": [
+         {"move": "dark_side_surge", "target": "all"},
+         {"move": "saber_strike", "target": "lowest_hp_pct"},
+         {"move": "force_choke", "target": "most_damage_last_round"},
+         {"move": "saber_throw", "target": "all"}]}
+     ]}},
+    {"id": "idle_dummy", "name": "Idle Dummy (test)", "kind": "enemy", "affinity": "power", "role": "Test",
+     "hp": 50, "atk": 1, "def": 50, "spd": 1, "moves": ["brace"],
+     "ai": [{"move": "brace", "target": "self"}]}
+  ],
+  "encounters": [
+    {"id": "vader_sample", "name": "FIXTURE: plan sample battle", "category": "test", "enemies": ["vader_fixture"]},
+    {"id": "stalemate_test", "name": "FIXTURE: stalemate", "category": "test", "enemies": ["idle_dummy"]}
+  ],
+  "formula_fixtures": [
+    {"name": "WE1 Repulsor Blast vs Boba Fett", "power": 30, "atk": 14, "def": 11, "move": "mind", "user": "mind", "defender": "space", "mods": [], "expected": 69},
+    {"name": "WE2 Hulkbuster Fist vs Aerith", "power": 30, "atk": 14, "def": 10, "move": "power", "user": "mind", "defender": "soul", "mods": [], "expected": 63},
+    {"name": "WE3 Weakened Leviathan Axe vs Spider-Man", "power": 30, "atk": 13, "def": 10, "move": "power", "user": "power", "defender": "space", "mods": ["weaken"], "expected": 26}
+  ]
+}
