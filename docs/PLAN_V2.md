@@ -9,7 +9,7 @@ Where this file disagrees with `Humanmon-Game-Plan.md` (the older, bigger plan),
 | "effect of moves should not be visible" | The FIGHT menu shows only the move's Stone, uses and power. It no longer says "SUPER EFFECTIVE on X". You still see "It's super effective!" *after* the hit, like FireRed. The Tab Stone chart stays for now (say if you want it gone too). | **Done** (tests updated) |
 | "need to make characters first" | Character art comes first. Use the `models/` sprite format (384×256, 4 animations) for every fighter. See CHARACTER_LIST.md and AI_PROMPTS.md. | Next |
 | "make fighting system good" | Plug the real sprites into battle: idle loop, attack when using a move, hurt when hit, defeat on a knock-out. Then add sounds. Then the 6-button menu. | Next |
-| "progression system": levels, not all moves unlocked | Each Humanmon has a **level** (1–50). Battles give XP to the **whole team** (no grinding with benched characters). Each level raises stats a little. **Moves unlock at set levels.** Start with 2 moves; the rest come at levels 5, 12 and 20. **Special moves are unlocked by the story.** | Planned (M3) |
+| "progression system": levels, not all moves unlocked | Each Humanmon has a **level** (1–50). Battles give XP to the **whole team** (no grinding with benched characters). Each level raises stats a little. **Moves unlock at set levels.** Start with 2 moves; the rest come at levels 5, 12 and 20. **Special moves are unlocked by the story.** | **Done (M3)**: 2 moves at the start, the 3rd at 5, the 4th at 12 (only 4 moves exist, so 20 is free for later). Transform uses a save flag until the story exists. |
 | Transform: Iron Man changes suit, Spider-Man becomes Symbiote; costs HP, boosts power for the rest of the battle; locked at the start | **Transform** goes in the SPECIAL menu. Rules below. Palette sheets already exist: Symbiote, Mark III, Stealth, War Machine. | Planned (M2) |
 | 6 menu buttons instead of Pokémon's 4: FIGHT, GUARD, YIELD, TEAM, ITEMS, SPECIAL | Adopted. Layout and the ideas for the new menus are below. | Planned (M2) |
 | Next goals: map/background, music, characters and NPCs, first town | Milestones M4–M5. | Planned |
@@ -76,7 +76,7 @@ Recommended order: **Transform** first (owner idea, art exists), then **Scan**, 
   - SPECIAL with Transform, using the palette sheets.
   - ITEMS with potions.
   - YIELD.
-- **M3: Progression.**
+- **M3: Progression.** ✅ **Done 2026-12-01.** Levels 1–50, team XP, moves unlocking at 5 and 12, the GUARD menu (Block; Dodge at 8; Counter at 15), a save file, and Transform behind the `transform_unlocked` save flag.
   - Levels, team XP and move unlocks.
   - A save file.
   - Unlock Transform through a test "story flag".

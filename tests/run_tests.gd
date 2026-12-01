@@ -19,6 +19,8 @@ func _init() -> void:
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
 		"t_transform", "t_items", "t_options_rejected",
+		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
+		"t_save_file",
 	]
 	for t in tests:
 		_current = t
@@ -358,7 +360,7 @@ func t_sprite_sheets() -> void:
 
 
 func t_sound_files() -> void:
-	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal"]:
+	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge"]:
 		var path := "res://assets/sfx/%s.wav" % n
 		check(ResourceLoader.exists(path) and load(path) is AudioStreamWAV, "sound %s exists" % n)
 
@@ -457,3 +459,200 @@ func t_options_rejected() -> void:
 	check(all.contains("Unknown item 'magic_bean'"), "unknown item reported")
 	var db2 := ContentDB.load_default()
 	eq(db2.test_bag.size(), 4, "items.json has a test bag with 4 items")
+
+
+
+# ------------------------------------------------------------------ M3: levels, XP, guard styles, save
+
+func t_progression_math() -> void:
+	var db := content()
+	eq(Progression.grow(95, 1), 95, "level 1 = the JSON number")
+	eq(Progression.grow(14, 10), 27, "ATK 14 at level 10 (26.6 -> 27)")
+	eq(Progression.grow(11, 50), 65, "SPD 11 at level 50 (64.9 -> 65)")
+	eq(Progression.xp_to_next(1), 20, "level 1 -> 2 needs 20 XP")
+	eq(Progression.xp_to_next(10), 200, "level 10 -> 11 needs 200 XP")
+	var im := db.get_character("iron_man")
+	eq(Progression.moves_at(im, 1), ["punch", "laser"] as Array[String], "Iron Man knows 2 moves at level 1")
+	eq(Progression.moves_at(im, 5), ["punch", "laser", "missiles"] as Array[String], "3rd move at level 5")
+	eq(Progression.moves_at(im, 12).size(), 4, "all 4 moves at level 12")
+	eq(Progression.guard_level("block"), 1, "Block from the start")
+	eq(Progression.guard_level("dodge"), 8, "Dodge at level 8")
+	eq(Progression.guard_level("counter"), 15, "Counter at level 15")
+	var p := Progression.new_progress(db)
+	eq((p["humanmons"] as Dictionary).size(), 6, "a new save has all 6 Humanmons")
+	eq(Progression.level_of(p, "thor"), 1, "everyone starts at level 1")
+	check(bool(p["flags"]["transform_unlocked"]), "Transform starts unlocked (no story yet)")
+	p["humanmons"]["iron_man"]["level"] = 4
+	eq(Progression.arena_enemy_level(p, ["iron_man", "thor"]), 3, "arena enemies: average of 4 and 1 = 2.5 -> 3")
+	var o := Progression.battle_options(p, ["iron_man", "thor"])
+	eq(o["levels"], {"iron_man": 4, "thor": 1}, "battle options carry the team's levels")
+	eq(o["specials"], ["transform"], "battle options carry Transform when unlocked")
+	p["flags"]["transform_unlocked"] = false
+	eq(Progression.battle_options(p, ["thor"])["specials"], [], "no Transform when locked")
+
+
+func t_give_xp() -> void:
+	var db := content()
+	var p := Progression.new_progress(db)
+	var msgs := Progression.give_xp(p, db, ["iron_man", "spider_man"], 20)
+	eq(msgs[0], "Your team got 20 XP!", "first message is the XP total")
+	check(msgs.has("Iron Man grew to level 2!"), "Iron Man levels up")
+	check(msgs.has("Spider-Man grew to level 2!"), "the whole team gets the XP, not just the fighter")
+	eq(Progression.level_of(p, "thor"), 1, "Humanmons not in the team get nothing")
+	eq(int(p["humanmons"]["iron_man"]["xp"]), 0, "leftover XP is 0")
+	# 2 -> 5 needs 40 + 60 + 80 = 180, plus 7 left over
+	msgs = Progression.give_xp(p, db, ["iron_man"], 187)
+	eq(Progression.level_of(p, "iron_man"), 5, "several levels at once")
+	eq(int(p["humanmons"]["iron_man"]["xp"]), 7, "leftover XP is kept")
+	check(msgs.has("Iron Man learned Missiles!"), "new move announced at level 5")
+	msgs = Progression.give_xp(p, db, ["iron_man"], 1000000)
+	eq(Progression.level_of(p, "iron_man"), 50, "level stops at 50")
+	eq(int(p["humanmons"]["iron_man"]["xp"]), 0, "no XP stored at the top level")
+	check(msgs.has("Iron Man can now DODGE!"), "Dodge announced at level 8")
+	check(msgs.has("Iron Man can now COUNTER!"), "Counter announced at level 15")
+	check(msgs.has("Iron Man learned Mega Beam!") or msgs.any(func(m): return str(m).contains("learned") and str(m).begins_with("Iron Man")), "big move announced at level 12")
+	eq(Progression.give_xp(p, db, ["thor"], 0).size(), 0, "0 XP = no messages")
+	# XP for a win: 10 x enemy level, bosses x3
+	var s := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 1}, "enemy_level": 3})
+	eq(Progression.xp_for_win(s), 30, "one level-3 enemy gives 30 XP")
+	var b := battle_opt(db, ["iron_man"], "boss", {"levels": {"iron_man": 1}, "enemy_level": 2})
+	var expect := 0
+	for f in b.teams[1]:
+		expect += 20 * (3 if (f as Fighter).def.kind == "boss" else 1)
+	check(expect > 0, "boss fight has enemies")
+	eq(Progression.xp_for_win(b), expect, "boss gives 3x XP")
+
+
+func t_levels_in_battle() -> void:
+	var db := content()
+	# Free mode (no levels given): level 1 numbers, every move and guard style.
+	var free := battle(db, ["iron_man"], "t_slow")
+	eq(free.fighter(0).level, 1, "free mode is level 1")
+	eq(free.fighter(0).moves.size(), 4, "free mode knows all moves")
+	eq(BattleEngine.check_action(free, {"kind": "guard", "style": "counter"}), "", "free mode can Counter")
+	# Level 1 from a save: only 2 moves, Dodge and Counter locked.
+	var s := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 1}})
+	eq(s.fighter(0).moves, ["punch", "laser"] as Array[String], "level 1 knows 2 moves")
+	eq(BattleEngine.move_options(s).size(), 2, "FIGHT menu shows 2 moves")
+	check(BattleEngine.check_action(s, {"kind": "move", "move": "mega_beam"}) != "", "can't use a locked move")
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "Dodge unlocks at level 8.", "Dodge locked at level 1")
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "counter"}), "Counter unlocks at level 15.", "Counter locked at level 1")
+	eq(BattleEngine.check_action(s, {"kind": "guard"}), "", "Block works at level 1")
+	# Level 10 stats
+	var t := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 10}, "enemy_level": 5})
+	var im := t.fighter(0)
+	eq(im.max_hp, Progression.grow(95, 10), "HP grows with level")
+	eq(im.hp, im.max_hp, "starts at full HP")
+	eq(im.atk, Progression.grow(14, 10), "ATK grows with level")
+	eq(im.def_stat, 10, "DEF stays the same")
+	eq(im.spd, Progression.grow(11, 10), "SPD grows with level")
+	var foe := t.fighter(1)
+	eq(foe.level, 5, "enemy level from options")
+	eq(foe.max_hp, Progression.grow(500, 5), "enemy HP grows too")
+	eq(foe.moves.size(), foe.def.moves.size(), "enemies know all their moves")
+	# Higher level hits harder
+	var hit1 := int(of_type(BattleEngine.take_turn(s, {"kind": "move", "move": "punch"}), "damage")[0]["amount"])
+	var hit10 := int(of_type(BattleEngine.take_turn(t, {"kind": "move", "move": "punch"}), "damage")[0]["amount"])
+	check(hit10 > hit1, "level 10 punches harder than level 1 (%d > %d)" % [hit10, hit1])
+	# Silly numbers are clamped
+	var c := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 999}, "enemy_level": -4})
+	eq(c.fighter(0).level, 50, "level clamped to 50")
+	eq(c.fighter(1).level, 1, "enemy level clamped to 1")
+
+
+func t_guard_menu() -> void:
+	var db := content()
+	var s := battle_opt(db, ["spider_man"], "t_slow", {"levels": {"spider_man": 1}})
+	var o := BattleEngine.guard_options(s)
+	eq(o.map(func(x): return x["style"]), ["block", "dodge", "counter"], "GUARD menu has Block, Dodge, Counter")
+	check(bool(o[0]["enabled"]), "Block enabled")
+	check(not bool(o[1]["enabled"]) and str(o[1]["reason"]).contains("level 8"), "Dodge locked with a reason")
+	check(not bool(o[2]["enabled"]) and str(o[2]["reason"]).contains("level 15"), "Counter locked with a reason")
+	check(str(o[0]["info"]) != "", "each style has a description")
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "fly"}), "Unknown guard.", "unknown guard style rejected")
+
+
+func t_dodge() -> void:
+	var db := content()
+	var s := battle_opt(db, ["spider_man"], "t_slow", {"levels": {"spider_man": 8}})
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "", "level 8 + faster = can Dodge")
+	var ev := BattleEngine.take_turn(s, {"kind": "guard", "style": "dodge"})
+	eq(of_type(ev, "dodged").size(), 1, "the attack is dodged")
+	eq(of_type(ev, "damage").size(), 0, "no damage at all")
+	eq(s.fighter(0).hp, s.fighter(0).max_hp, "still full HP")
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "Dodge needs a rest (3 more turns).", "rest after a dodge")
+	BattleEngine.take_turn(s, {"kind": "move", "move": "flip_kick"})
+	BattleEngine.take_turn(s, {"kind": "move", "move": "flip_kick"})
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "Dodge needs a rest (1 more turn).", "rest counts down")
+	eq(BattleEngine.check_action(s, {"kind": "guard"}), "", "Block is allowed during the Dodge rest")
+	BattleEngine.take_turn(s, {"kind": "move", "move": "flip_kick"})
+	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "", "Dodge ready again after 3 turns")
+	# Too slow
+	var c := battle_opt(db, ["spider_man"], "t_crusher", {"levels": {"spider_man": 8}})
+	check(BattleEngine.check_action(c, {"kind": "guard", "style": "dodge"}).begins_with("Too slow to dodge Crusher"), "can't dodge a faster enemy")
+	# Equal speed is not enough: Iron Man L1 (SPD 11) vs Tie Dummy (SPD 11), free mode
+	var t := battle(db, ["iron_man"], "t_tie")
+	check(BattleEngine.check_action(t, {"kind": "guard", "style": "dodge"}).begins_with("Too slow"), "a speed tie can't dodge")
+
+
+func t_counter() -> void:
+	var db := content()
+	var s := battle_opt(db, ["captain_america"], "t_slow", {"levels": {"captain_america": 15}})
+	var foe := s.fighter(1)
+	var ev := BattleEngine.take_turn(s, {"kind": "guard", "style": "counter"})
+	var dmg := of_type(ev, "damage")
+	eq(dmg.size(), 1, "Counter takes the full hit")
+	var took := int(dmg[0]["amount"])
+	var normal := int(BattleEngine.damage_against(db, foe, "bump", s.fighter(0))["damage"])
+	eq(took, normal, "the hit is not reduced")
+	var back := of_type(ev, "counter")
+	eq(back.size(), 1, "then hits back")
+	eq(int(back[0]["amount"]), maxi(1, (took + 1) / 2), "hit back = half, rounded up")
+	eq(foe.hp, foe.max_hp - int(back[0]["amount"]), "the enemy loses that HP")
+	check(BattleEngine.check_action(s, {"kind": "guard", "style": "counter"}).contains("two turns in a row"), "can't Counter two turns in a row")
+	check(BattleEngine.check_action(s, {"kind": "guard"}).contains("two turns in a row"), "can't Block right after a Counter")
+	# Knocked out = no counter
+	var k := battle_opt(db, ["captain_america"], "t_slow", {"levels": {"captain_america": 15}})
+	k.fighter(0).hp = 1
+	var ev2 := BattleEngine.take_turn(k, {"kind": "guard", "style": "counter"})
+	eq(of_type(ev2, "ko").size(), 1, "Cap is knocked out")
+	eq(of_type(ev2, "counter").size(), 0, "no counter after being knocked out")
+
+
+func t_save_file() -> void:
+	var db := content()
+	var path := "user://test_save_rules.json"
+	for f in [path, path + ".bad"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	var r := SaveGame.load_file(path, db)
+	eq(r["warning"], "", "no save file = fresh save, no warning")
+	eq(Progression.level_of(r["progress"], "flash"), 1, "fresh save is level 1")
+	var p: Dictionary = r["progress"]
+	p["humanmons"]["flash"] = {"level": 7, "xp": 33}
+	p["settings"] = {"sound": false}
+	eq(SaveGame.save_file(path, p), "", "save works")
+	var r2 := SaveGame.load_file(path, db)
+	eq(Progression.level_of(r2["progress"], "flash"), 7, "level comes back after loading")
+	eq(int(r2["progress"]["humanmons"]["flash"]["xp"]), 33, "XP comes back after loading")
+	eq(bool(r2["progress"]["settings"]["sound"]), false, "settings come back after loading")
+	# Broken file
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{this is not json")
+	f.close()
+	var r3 := SaveGame.load_file(path, db)
+	check(str(r3["warning"]).contains("broken"), "a broken save gives a warning")
+	check(FileAccess.file_exists(path + ".bad"), "the broken save is kept as .bad")
+	eq(Progression.level_of(r3["progress"], "flash"), 1, "and a fresh save starts")
+	# Cleaning odd data
+	var cl := SaveGame.clean({"humanmons": {"thor": {"level": 99, "xp": -5}, "nobody": {"level": 3}, "flash": "x"},
+		"flags": {"transform_unlocked": false}}, db)
+	eq(Progression.level_of(cl, "thor"), 50, "level above 50 is clamped")
+	eq(int(cl["humanmons"]["thor"]["xp"]), 0, "negative XP becomes 0")
+	check(not (cl["humanmons"] as Dictionary).has("nobody"), "unknown Humanmons are dropped")
+	eq(Progression.level_of(cl, "flash"), 1, "bad entries become level 1")
+	eq((cl["humanmons"] as Dictionary).size(), 6, "every Humanmon is present")
+	eq(bool(cl["flags"]["transform_unlocked"]), false, "flags are kept")
+	for g in [path, path + ".bad"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))

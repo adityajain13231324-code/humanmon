@@ -6,24 +6,47 @@ var uid := ""
 var def: CharacterDef
 var side := 0               # 0 = player, 1 = enemy
 var index := 0              # position in its team
+var level := 1
+## Free mode (no progression given, used by tests): every move and every GUARD style is unlocked.
+var free := true
+var max_hp := 0
+var atk := 0
+var def_stat := 0
+var spd := 0
+var moves: Array[String] = []   # moves this fighter knows (unlocked by level)
 var hp := 0
 var pp: Dictionary = {}     # move id -> uses left
 var guarding := false
-var last_guard_turn := -10
+var last_guard_turn := -10   # last turn it used Block or Counter
+var last_dodge_turn := -10
+var dodging := false          # this turn: dodges the enemy's attack
+var countering := false       # this turn: hits back with half the damage it takes
 var charging := false       # boss: gathered power last turn, big move comes this turn
 var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the rest of the battle
 
 
-static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int) -> Fighter:
+static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int, level_: int = 1, free_: bool = true) -> Fighter:
 	var f := Fighter.new()
 	f.def = d
 	f.side = side_
 	f.index = index_
 	f.uid = "%s%d_%s" % ["P" if side_ == 0 else "E", index_ + 1, d.id]
-	f.hp = d.hp
-	for mid in d.moves:
+	f.level = clampi(level_, 1, Progression.MAX_LEVEL)
+	f.free = free_
+	f.max_hp = Progression.grow(d.hp, f.level)
+	f.atk = Progression.grow(d.atk, f.level)
+	f.def_stat = d.def
+	f.spd = Progression.grow(d.spd, f.level)
+	f.moves = d.moves.duplicate() if free_ or d.kind != "humanmon" else Progression.moves_at(d, f.level)
+	f.hp = f.max_hp
+	for mid in f.moves:
 		f.pp[mid] = content.get_move(mid).pp
 	return f
+
+
+## Is this GUARD style (block / dodge / counter) unlocked for this fighter?
+func knows_guard(style: String) -> bool:
+	return free or level >= Progression.guard_level(style)
 
 
 func alive() -> bool:
@@ -43,8 +66,18 @@ func clone() -> Fighter:
 	f.def = def
 	f.side = side
 	f.index = index
+	f.level = level
+	f.free = free
+	f.max_hp = max_hp
+	f.atk = atk
+	f.def_stat = def_stat
+	f.spd = spd
+	f.moves = moves.duplicate()
 	f.hp = hp
 	f.pp = pp.duplicate()
+	f.last_dodge_turn = last_dodge_turn
+	f.dodging = dodging
+	f.countering = countering
 	f.guarding = guarding
 	f.last_guard_turn = last_guard_turn
 	f.charging = charging

@@ -3,7 +3,8 @@ extends RefCounted
 ## All battle rules live here (1 vs 1, Pokemon-style). The screen only shows what this returns.
 ##
 ## A turn:
-##   1. You pick FIGHT (a move), GUARD, SPECIAL (Transform), TEAM (switch) or ITEMS. The enemy picks its move.
+##   1. You pick FIGHT (a move), GUARD (Block / Dodge / Counter), SPECIAL (Transform), TEAM (switch) or ITEMS.
+##      The enemy picks its move.
 ##   2. A switch, item or Transform happens first, then Guard, then attacks: the faster fighter (higher SPD) hits first.
 ##      If SPD is equal, your Humanmon goes first. A knocked-out fighter does not get to attack.
 ##   3. If the enemy is knocked out, the next enemy comes out. If yours is, you pick who goes next.
@@ -22,7 +23,11 @@ const SPECIALS := ["transform"]
 # ------------------------------------------------------------------ setup
 
 ## Returns {"state": BattleState or null, "errors": [...], "events": [...]}.
-## options: {"specials": ["transform"], "bag": {"small_potion": 3, ...}}. Nothing is unlocked and the bag is empty by default.
+## options: {"specials": ["transform"], "bag": {"small_potion": 3, ...},
+##           "levels": {"iron_man": 5, ...}, "enemy_level": 3}.
+## Nothing is unlocked and the bag is empty by default. Without "levels" the battle is in free mode:
+## every Humanmon is level 1 with all its moves and every GUARD style (used by tests).
+## Enemies are level 1 unless "enemy_level" says otherwise.
 static func create_battle(content: ContentDB, party_ids: Array, encounter_id: String, options: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
 	if not content.is_valid():
@@ -54,11 +59,15 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	for iid in bag:
 		if int(bag[iid]) > 0:
 			s.bag[str(iid)] = int(bag[iid])
+	var free := not options.has("levels")
+	var levels: Dictionary = options.get("levels", {})
 	for i in party_ids.size():
-		s.teams[0].append(Fighter.create(content.get_character(str(party_ids[i])), content, 0, i))
+		var pid := str(party_ids[i])
+		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, 1)), 1, Progression.MAX_LEVEL), free))
 	var enc := content.get_encounter(encounter_id)
+	var elevel := clampi(int(options.get("enemy_level", 1)), 1, Progression.MAX_LEVEL)
 	for i in enc.enemy_ids.size():
-		s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i))
+		s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, true))
 	var ev: Array = []
 	ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
@@ -89,7 +98,7 @@ static func compute(power: int, atk: int, def: int, move_stone: String, user_sto
 
 static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter) -> Dictionary:
 	var m := content.get_move(move_id)
-	return compute(m.power, attacker.def.atk, target.def.def, m.stone, attacker.def.stone, target.def.stone, target.guarding, attacker.transformed)
+	return compute(m.power, attacker.atk, target.def_stat, m.stone, attacker.def.stone, target.def.stone, target.guarding, attacker.transformed)
 
 
 # ------------------------------------------------------------------ choices
@@ -101,17 +110,37 @@ static func move_options(state: BattleState) -> Array:
 	if f.out_of_moves():
 		out.append({"move": state.content.get_move(MoveDef.WILD_SWING), "pp": -1, "enabled": true})
 		return out
-	for mid in f.def.moves:
+	for mid in f.moves:
 		out.append({"move": state.content.get_move(mid), "pp": int(f.pp[mid]), "enabled": int(f.pp[mid]) > 0})
 	return out
 
 
+## Block (and Counter) can't be used two turns in a row.
 static func can_guard(state: BattleState) -> bool:
 	return state.fighter(0).last_guard_turn != state.turn - 1
 
 
+## After a Dodge, wait this many turns before dodging again.
+const DODGE_REST := 3
+const GUARD_STYLES := ["block", "dodge", "counter"]
+const GUARD_INFO := {
+	"block": "Take half damage this turn. Not two turns in a row.",
+	"dodge": "Take NO damage this turn, but only if you are faster than the enemy. Then rest 3 turns.",
+	"counter": "Take the full hit, then hit back with half of the damage you took. Not two turns in a row.",
+}
+
+
+## The GUARD menu: [{"style", "name", "enabled", "reason", "info"}].
+static func guard_options(state: BattleState) -> Array:
+	var out: Array = []
+	for st in GUARD_STYLES:
+		var reason := check_action(state, {"kind": "guard", "style": st})
+		out.append({"style": st, "name": str(st).to_upper(), "enabled": reason == "", "reason": reason, "info": GUARD_INFO[st]})
+	return out
+
+
 static func transform_cost(f: Fighter) -> int:
-	return (2 * f.def.hp * TRANSFORM_COST_PERCENT + 100) / 200   # round half up
+	return (2 * f.max_hp * TRANSFORM_COST_PERCENT + 100) / 200   # round half up
 
 
 ## The SPECIAL menu: [{"id", "name", "enabled", "reason", "info"}].
@@ -151,7 +180,7 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 		"heal":
 			if not f.alive():
 				return "knocked out"
-			if f.hp >= f.def.hp:
+			if f.hp >= f.max_hp:
 				return "HP is full"
 		"revive":
 			if f.alive():
@@ -198,7 +227,19 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "%s has no uses left." % state.content.get_move(mid).name
 			return ""
 		"guard":
-			return "" if can_guard(state) else "Can't Guard two turns in a row."
+			var style := str(action.get("style", "block"))
+			if not GUARD_STYLES.has(style):
+				return "Unknown guard."
+			if not f.knows_guard(style):
+				return "%s unlocks at level %d." % [style.capitalize(), Progression.guard_level(style)]
+			if style == "dodge":
+				if state.turn - f.last_dodge_turn <= DODGE_REST:
+					return "Dodge needs a rest (%d more turn%s)." % [DODGE_REST - (state.turn - f.last_dodge_turn) + 1, "" if DODGE_REST - (state.turn - f.last_dodge_turn) + 1 == 1 else "s"]
+				var foe := state.fighter(1)
+				if f.spd <= foe.spd:
+					return "Too slow to dodge %s (needs more SPD than %d)." % [foe.def.name, foe.spd]
+				return ""
+			return "" if can_guard(state) else "Can't %s two turns in a row." % style.capitalize()
 		"transform":
 			if not state.specials.has("transform"):
 				return "Transform isn't unlocked yet."
@@ -254,7 +295,7 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	var target := state.fighter(0)
 	var best := ""
 	var best_dmg := -1
-	for mid in e.def.moves:
+	for mid in e.moves:
 		var d := int(damage_against(state.content, e, mid, target)["damage"])
 		if d > best_dmg:
 			best_dmg = d
@@ -275,6 +316,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	for side in 2:
 		for f in state.teams[side]:
 			(f as Fighter).guarding = false
+			(f as Fighter).dodging = false
+			(f as Fighter).countering = false
 	var kind := str(action["kind"])
 	# 1. Switch first.
 	if kind == "switch":
@@ -295,9 +338,19 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	# 2. Guard next.
 	if kind == "guard":
 		var g := state.fighter(0)
-		g.guarding = true
-		g.last_guard_turn = state.turn
-		ev.append(_ev("guard", "%s is guarding! Damage is cut in half this turn." % g.def.name, {"side": 0, "uid": g.uid}))
+		match str(action.get("style", "block")):
+			"dodge":
+				g.dodging = true
+				g.last_dodge_turn = state.turn
+				ev.append(_ev("guard", "%s gets ready to dodge!" % g.def.name, {"side": 0, "uid": g.uid, "style": "dodge"}))
+			"counter":
+				g.countering = true
+				g.last_guard_turn = state.turn
+				ev.append(_ev("guard", "%s gets ready to counter!" % g.def.name, {"side": 0, "uid": g.uid, "style": "counter"}))
+			_:
+				g.guarding = true
+				g.last_guard_turn = state.turn
+				ev.append(_ev("guard", "%s is guarding! Damage is cut in half this turn." % g.def.name, {"side": 0, "uid": g.uid, "style": "block"}))
 	# 3. Attacks, faster first.
 	var order: Array = []
 	if kind == "move":
@@ -306,7 +359,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
 		var e: Fighter = order[1]["fighter"]
-		if e.def.spd > p.def.spd:
+		if e.spd > p.spd:
 			order.reverse()
 	for entry in order:
 		var actor: Fighter = entry["fighter"]
@@ -338,10 +391,10 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 	match it.kind:
 		"heal":
 			var before := tf.hp
-			tf.hp = mini(tf.def.hp, tf.hp + it.amount)
+			tf.hp = mini(tf.max_hp, tf.hp + it.amount)
 			ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": 0, "uid": tf.uid, "hp_after": tf.hp}))
 		"revive":
-			tf.hp = maxi(1, (2 * tf.def.hp * it.amount + 100) / 200)
+			tf.hp = maxi(1, (2 * tf.max_hp * it.amount + 100) / 200)
 			ev.append(_ev("heal", "%s is back in the fight with %d HP!" % [tf.def.name, tf.hp], {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "revived": true}))
 		"restore_uses":
 			var m := state.content.get_move(str(action["move"]))
@@ -358,6 +411,9 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.name], {"side": actor.side, "uid": actor.uid, "move": mid}))
 	else:
 		ev.append(_ev("move", "%s used %s!" % [actor.def.name, m.name], {"side": actor.side, "uid": actor.uid, "move": mid}))
+	if target.dodging:
+		ev.append(_ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
+		return
 	var r := damage_against(state.content, actor, mid, target)
 	var dmg := int(r["damage"])
 	if str(r["effect"]) == Stones.SUPER:
@@ -371,6 +427,13 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_after": target.hp, "effect": r["effect"]}))
 	if target.hp == 0:
 		ev.append(_ev("ko", "%s was knocked out!" % target.def.name, {"side": target.side, "uid": target.uid}))
+	elif target.countering:
+		var back := maxi(1, (dmg + 1) / 2)   # half, rounded up
+		actor.hp = maxi(0, actor.hp - back)
+		ev.append(_ev("counter", "%s hits back for %d damage!" % [target.def.name, back],
+			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_after": actor.hp}))
+		if actor.hp == 0:
+			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
 
 
 static func _after_attacks(state: BattleState, ev: Array) -> void:

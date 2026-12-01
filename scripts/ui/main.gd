@@ -6,10 +6,14 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
 var content: ContentDB
-var settings := {"reduced_motion": false, "sound": true, "specials_unlocked": true}
+var settings := {"reduced_motion": false, "sound": true}
+## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
+var progress: Dictionary = {}
+var save_path := SaveGame.DEFAULT_PATH
+var save_warning := ""
 ## Sound effects: assets/sfx/<name>.wav, made by tools/make_sfx.py (original, no outside files).
 const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
-	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal"]
+	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge"]
 var _sfx: Dictionary = {}
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
@@ -36,7 +40,35 @@ func _ready() -> void:
 	if not content.is_valid():
 		show_errors(content.errors)
 		return
+	var loaded := SaveGame.load_file(save_path, content)
+	progress = loaded["progress"]
+	save_warning = str(loaded["warning"])
+	if typeof(progress.get("settings")) == TYPE_DICTIONARY:
+		for k in progress["settings"]:
+			if settings.has(k):
+				settings[k] = progress["settings"][k]
 	show_launch()
+
+
+## Writes levels, unlocks and settings to the save file.
+func save_now() -> void:
+	progress["settings"] = settings.duplicate()
+	var err := SaveGame.save_file(save_path, progress)
+	if err != "":
+		push_warning(err)
+
+
+## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
+func award_xp(state: BattleState, party: Array) -> Array[String]:
+	var msgs := Progression.give_xp(progress, content, party, Progression.xp_for_win(state))
+	save_now()
+	return msgs
+
+
+## Resets levels and XP to a fresh save (keeps settings).
+func reset_progress() -> void:
+	progress = Progression.new_progress(content)
+	save_now()
 
 
 func _setup_sfx() -> void:
@@ -125,10 +157,12 @@ func show_launch() -> void:
 	var b_motion := UIKit.button(_motion_text())
 	b_motion.pressed.connect(func():
 		settings["reduced_motion"] = not bool(settings["reduced_motion"])
+		save_now()
 		b_motion.text = _motion_text())
 	var b_sound := UIKit.button(_sound_text())
 	b_sound.pressed.connect(func():
 		settings["sound"] = not bool(settings["sound"])
+		save_now()
 		b_sound.text = _sound_text())
 	var b_quit := UIKit.button("Quit")
 	b_quit.pressed.connect(func(): get_tree().quit())
@@ -141,6 +175,13 @@ func show_launch() -> void:
 	foot.size = Vector2(320, 10)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(foot)
+	if save_warning != "":
+		var warn := UIKit.label(save_warning, 6, UIKit.BAD)
+		warn.position = Vector2(4, 150)
+		warn.size = Vector2(312, 14)
+		warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		root.add_child(warn)
 	_set_screen(root)
 	b_arena.grab_focus()
 
@@ -210,16 +251,17 @@ func start_battle(party: Array, encounter_id: String) -> void:
 	b.set("main", self)
 	b.set("party_ids", party.duplicate())
 	b.set("encounter_id", encounter_id)
-	b.set("options", battle_options())
+	b.set("options", battle_options(party))
 	_set_screen(b)
 
 
-## What the Test Arena unlocks: Transform (if the arena switch is on) and the test bag from data/items/items.json.
-func battle_options() -> Dictionary:
-	return {
-		"specials": ["transform"] if bool(settings.get("specials_unlocked", true)) else [],
-		"bag": content.test_bag.duplicate(),
-	}
+## Arena battle setup from the save: your team's levels (moves and GUARD styles unlock by level),
+## Transform if unlocked, the test bag from data/items/items.json, and enemies at your team's average level.
+func battle_options(party: Array) -> Dictionary:
+	var o := Progression.battle_options(progress, party)
+	o["bag"] = content.test_bag.duplicate()
+	o["enemy_level"] = Progression.arena_enemy_level(progress, party)
+	return o
 
 
 const HELP_TEXT := """[b]Keys[/b]
@@ -228,12 +270,17 @@ Tab: Stone chart.   L: all messages from this battle.   The mouse works too.
 
 [b]How a battle works (like Pokemon)[/b]
 It's 1 vs 1. Each turn you pick one thing:
-- FIGHT: use one of your 4 moves. Each move has a number of uses (like 15/15). Strong moves have only a few.
-- GUARD: take half damage this turn. You can't Guard two turns in a row.
+- FIGHT: use one of your moves (up to 4, more unlock as you level up). Each move has a number of uses (like 15/15). Strong moves have only a few.
+- GUARD: BLOCK takes half damage (not two turns in a row). DODGE (level 8) takes no damage if you're faster than the enemy, then rests 3 turns. COUNTER (level 15) takes the hit, then hits back with half of it.
 - SPECIAL: TRANSFORM into a new form (Iron Man: War Machine Armor, Spider-Man: Symbiote Suit...). It costs 20% of max HP, then attacks do x1.5 damage for the rest of the battle. Once per battle.
 - TEAM: switch to another Humanmon. Switching uses your turn, and the enemy still attacks.
 - ITEMS: Potions give back HP, an Ether refills a move's uses, a Revive Shard brings back a knocked-out Humanmon. Using an item takes your turn.
 - YIELD: give up and go back to the arena.
+
+[b]Levels[/b]
+Win a battle and EVERY Humanmon in your team gets XP. Levelling up makes them stronger (more HP, ATK and SPD).
+Moves unlock as they level up: 2 moves at the start, a 3rd at level 5, a 4th at level 12. Your progress is saved automatically.
+In the Test Arena, enemies are the same level as your team (the average).
 
 Then the turn plays out, one message at a time:
 - Switching, items, Transform and Guard happen first.

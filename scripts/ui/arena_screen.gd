@@ -10,6 +10,8 @@ var _enc_desc: Label
 var _char_desc: Label
 var _start: Button
 var _specials: Button
+var _reset: Button
+var _reset_armed := false
 
 
 func _ready() -> void:
@@ -32,8 +34,9 @@ func _ready() -> void:
 	_specials.custom_minimum_size = Vector2(86, 11)
 	_specials.tooltip_text = "Test switch: is SPECIAL -> Transform unlocked in arena battles?"
 	_specials.pressed.connect(func():
-		var st: Dictionary = main.get("settings")
-		st["specials_unlocked"] = not bool(st.get("specials_unlocked", true))
+		var flags: Dictionary = (main.get("progress") as Dictionary).get_or_add("flags", {})
+		flags["transform_unlocked"] = not bool(flags.get("transform_unlocked", false))
+		main.call("save_now")
 		_refresh())
 	add_child(_specials)
 
@@ -105,6 +108,13 @@ func _ready() -> void:
 	var foot := UIKit.label("Arrows/WASD move - Enter/Z select - Esc/X back", 6)
 	foot.position = Vector2(4, 168)
 	add_child(foot)
+	_reset = UIKit.button("Reset levels", 6)
+	_reset.position = Vector2(236, 166)
+	_reset.custom_minimum_size = Vector2(80, 11)
+	_reset.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reset.tooltip_text = "Start again from level 1 (asks twice)"
+	_reset.pressed.connect(_on_reset)
+	add_child(_reset)
 	_refresh()
 	_start.grab_focus()
 
@@ -130,14 +140,37 @@ func _pick_encounter(eid: String) -> void:
 	_refresh()
 
 
+func _on_reset() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		_reset.text = "Sure? Press again"
+		return
+	_reset_armed = false
+	_reset.text = "Reset levels"
+	main.call("reset_progress")
+	_refresh()
+
+
+func _level(id: String) -> int:
+	return Progression.level_of(main.get("progress"), id)
+
+
 func _show_char(id: String) -> void:
-	var d: CharacterDef = (main.get("content") as ContentDB).get_character(id)
-	var names: Array = d.moves.map(func(m): return (main.get("content") as ContentDB).get_move(str(m)).name)
-	_char_desc.text = "%s (%s): %s\nMoves: %s" % [d.name, Stones.display_name(d.stone), d.description, ", ".join(names)]
+	var content: ContentDB = main.get("content")
+	var d: CharacterDef = content.get_character(id)
+	var lv := _level(id)
+	var rec: Dictionary = ((main.get("progress") as Dictionary).get("humanmons", {}) as Dictionary).get(id, {})
+	var names: Array = []
+	for i in d.moves.size():
+		var nm := content.get_move(d.moves[i]).name
+		names.append(nm if lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
+	var xp_txt := "MAX" if lv >= Progression.MAX_LEVEL else "%d/%d XP" % [int(rec.get("xp", 0)), Progression.xp_to_next(lv)]
+	_char_desc.text = "%s Lv%d (%s) %s\n%s\nMoves: %s" % [d.name, lv, Stones.display_name(d.stone), xp_txt, d.description, ", ".join(names)]
 
 
 func _show_enc(eid: String) -> void:
-	_enc_desc.text = (main.get("content") as ContentDB).get_encounter(eid).description
+	var lv := Progression.arena_enemy_level(main.get("progress"), party)
+	_enc_desc.text = "%s\nEnemies are level %d (your team's average)." % [(main.get("content") as ContentDB).get_encounter(eid).description, lv]
 
 
 func _refresh() -> void:
@@ -147,7 +180,7 @@ func _refresh() -> void:
 		var d: CharacterDef = content.get_character(id)
 		var i := party.find(id)
 		var b: Button = r["main"]
-		b.text = ("#%d  %s" % [i + 1, d.name]) if i >= 0 else ("--  %s" % d.name)
+		b.text = ("#%d  %s  Lv%d" % [i + 1, d.name, _level(id)]) if i >= 0 else ("--  %s  Lv%d" % [d.name, _level(id)])
 		b.modulate = Color.WHITE if i >= 0 else Color(1, 1, 1, 0.6)
 		(r["up"] as Button).disabled = i <= 0
 	for eid in _enc_buttons:
@@ -155,7 +188,7 @@ func _refresh() -> void:
 	if encounter_id != "":
 		_show_enc(encounter_id)
 	_start.disabled = party.is_empty() or encounter_id == ""
-	var unlocked := bool((main.get("settings") as Dictionary).get("specials_unlocked", true))
+	var unlocked := bool(((main.get("progress") as Dictionary).get("flags", {}) as Dictionary).get("transform_unlocked", false))
 	_specials.text = "Transform: %s" % ("ON" if unlocked else "LOCKED")
 	if party.is_empty():
 		_char_desc.text = "Add at least one Humanmon to your team."

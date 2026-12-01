@@ -9,6 +9,9 @@ var checks := 0
 var headless := false
 
 
+const SMOKE_SAVE := "user://smoke_test_save.json"
+
+
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
 	var dir := ProjectSettings.globalize_path("res://docs/screenshots")
@@ -18,7 +21,11 @@ func _ready() -> void:
 			if f.ends_with(".png"):
 				DirAccess.remove_absolute(dir.path_join(f))
 	AudioServer.set_bus_mute(0, true)   # keep the speakers quiet while testing
+	# Use a separate save file so the test never touches the owner's real save.
+	if FileAccess.file_exists(SMOKE_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SMOKE_SAVE))
 	main = load("res://scenes/boot/main.tscn").instantiate()
+	main.set("save_path", SMOKE_SAVE)
 	add_child(main)
 	await run()
 	print("UI SMOKE: %d checks, %d failures" % [checks, failures.size()])
@@ -26,6 +33,8 @@ func _ready() -> void:
 		print("  FAIL: " + f)
 	main.queue_free()
 	await frames(3)
+	if FileAccess.file_exists(SMOKE_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SMOKE_SAVE))
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 
@@ -94,6 +103,10 @@ func run() -> void:
 	await key(KEY_ENTER)
 	check(screen().name == "Arena", "Enter on the start screen opens the arena")
 	await shot("02_arena")
+	var lv_buttons := screen().find_children("*", "Button", true, false).filter(func(b): return (b as Button).text.contains("Lv1"))
+	check(lv_buttons.size() >= 6, "arena shows each Humanmon's level (%d buttons with Lv1)" % lv_buttons.size())
+	# Iron Man is 5 XP short of level 2, so this first win levels him up.
+	(main.get("progress") as Dictionary)["humanmons"]["iron_man"]["xp"] = 15
 	await key(KEY_Z)                                   # START BATTLE is focused
 	check(screen().name == "Battle", "Z on START BATTLE opens a battle")
 	await frames(3)
@@ -106,6 +119,7 @@ func run() -> void:
 	await advance_until(["main"])
 	check(mode() == "main", "after the opening messages: the action menu")
 	check(msg().contains("What will Iron Man do?"), "menu asks what Iron Man will do")
+	eq_check(((screen().get("_info") as Array)[0]["level"] as Label).text, "Lv1", "Iron Man's box shows Lv1")
 	await shot("04_main_menu")
 
 	# FIGHT menu, look at Laser's info, back out, then use it.
@@ -116,6 +130,7 @@ func run() -> void:
 	var lower := info.text.to_lower()
 	check(not lower.contains("effective") and not lower.contains("damage on"), "the FIGHT menu hides how well a move works (ideas.txt) (got '%s')" % info.text)
 	check(info.text.contains("Uses 15/15"), "Laser shows its uses 15/15")
+	check(info.visible and info.size.x >= 90 and info.size.y >= 40, "the move info box is visible (size %s)" % str(info.size))
 	await shot("05_fight_menu")
 	await key(KEY_ESCAPE)
 	check(mode() == "main", "Esc goes back to the action menu")
@@ -134,8 +149,21 @@ func run() -> void:
 	await shot("06_super_effective")
 	await key(KEY_Z)
 	check(msg().contains("took 105 damage"), "next message shows the damage number (got '%s')" % msg())
-	await advance_until(["end"])
+	var saw_level := false
+	var guard := 0
+	while mode() != "end" and guard < 60:
+		if msg() == "Iron Man grew to level 2!" and not saw_level:
+			saw_level = true
+			await shot("07a_level_up")
+		await key(KEY_Z)
+		guard += 1
 	check(st().result == "victory", "First Fight is won with one Laser")
+	var lines: Array = screen().get("log_lines")
+	check(lines.has("Your team got 10 XP!"), "after the win: 'Your team got 10 XP!'")
+	check(saw_level, "after the win: 'Iron Man grew to level 2!'")
+	check((main.get("sfx_log") as Array).has("level_up"), "level-up sound played")
+	eq_check(Progression.level_of(main.get("progress"), "iron_man"), 2, "Iron Man is level 2 in the save")
+	check(FileAccess.file_exists(SMOKE_SAVE) and FileAccess.get_file_as_string(SMOKE_SAVE).contains("\"level\": 2"), "the save file was written")
 	var log: Array = main.get("sfx_log")
 	for snd in ["send_out", "attack", "hit_super", "faint", "victory", "menu_select", "menu_move"]:
 		check(log.has(snd), "sound '%s' was played" % snd)
@@ -146,7 +174,8 @@ func run() -> void:
 	var old := st()
 	await key(KEY_Z)
 	await frames(3)
-	check(st() != old and st().turn == 1 and st().fighter(1).hp == st().fighter(1).def.hp, "Fight again starts a fresh battle")
+	check(st() != old and st().turn == 1 and st().fighter(1).hp == st().fighter(1).max_hp, "Fight again starts a fresh battle")
+	eq_check(st().fighter(0).level, 2, "the next battle uses Iron Man's new level")
 	await advance_until(["main"])
 
 	# Overlays
@@ -167,6 +196,22 @@ func run() -> void:
 		if b is Button:
 			labels.append((b as Button).text)
 	eq_check(labels, ["FIGHT", "GUARD", "SPECIAL", "TEAM", "ITEMS", "YIELD"], "main menu has the 6 buttons")
+
+	# GUARD -> Block / Dodge / Counter (Dodge and Counter still locked at level 2)
+	await key(KEY_RIGHT)
+	await key(KEY_Z)
+	check(mode() == "guard", "GUARD opens the guard menu")
+	var gb: Array = []
+	for b in (screen().get("_menu_area") as Control).get_children():
+		if b is Button:
+			gb.append([(b as Button).text, (b as Button).disabled])
+	eq_check(gb, [["BLOCK", false], ["DODGE  Lv8", true], ["COUNTER  Lv15", true]], "guard menu: Block open, Dodge and Counter locked")
+	check((screen().get("_side_info") as RichTextLabel).text.to_lower().contains("half"), "Block's info explains it")
+	var gi: RichTextLabel = screen().get("_side_info")
+	check(gi.visible and gi.size.x >= 90 and gi.size.y >= 40, "the guard info box is visible (size %s)" % str(gi.size))
+	await shot("16_guard_menu")
+	await key(KEY_ESCAPE)
+	check(mode() == "main", "Esc leaves the guard menu")
 
 	# SPECIAL -> TRANSFORM
 	await key(KEY_RIGHT)
@@ -248,8 +293,8 @@ func run() -> void:
 			for side in 2:
 				var f := st().fighter(side)
 				var shown := ((screen().get("_info") as Array)[side]["num"] as Label).text
-				if shown != "%d / %d" % [f.hp, f.def.hp] and hp_mismatch == "":
-					hp_mismatch = "%s shows '%s' but has %d/%d" % [f.def.name, shown, f.hp, f.def.hp]
+				if shown != "%d / %d" % [f.hp, f.max_hp] and hp_mismatch == "":
+					hp_mismatch = "%s shows '%s' but has %d/%d" % [f.def.name, shown, f.hp, f.max_hp]
 		if msg().contains("gathering power") and not saw_gather:
 			saw_gather = true
 			await shot("11_boss_gathering")

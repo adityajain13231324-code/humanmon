@@ -11,7 +11,7 @@ var options: Dictionary = {}
 
 var content: ContentDB
 var state: BattleState
-## message | main | fight | special | items | item_target | item_move | team | replace | end | confirm_quit
+## message | main | fight | guard | special | items | item_target | item_move | team | replace | end | confirm_quit
 var mode := "message"
 var log_lines: Array[String] = []
 
@@ -19,6 +19,7 @@ var log_lines: Array[String] = []
 var _disp_hp: Dictionary = {}
 var _disp_uid: Array = ["", ""]
 
+var _xp_done := false
 var _waiting := false
 var _wait_frame := 0
 var _busy := false
@@ -175,11 +176,14 @@ func _make_info(pos: Vector2, player: bool) -> Dictionary:
 	var num := UIKit.label("", 7)
 	num.position = Vector2(5, 21)
 	p.add_child(num)
+	var lv := UIKit.label("", 7)
+	lv.position = Vector2(56, 21)
+	p.add_child(lv)
 	var dots := HBoxContainer.new()
 	dots.position = Vector2(p.size.x - 50, 24)
 	dots.add_theme_constant_override("separation", 1)
 	p.add_child(dots)
-	return {"panel": p, "name": nm, "tag": tag, "tag_label": tl, "bar": bar, "bar_w": bar_bg.size.x, "num": num, "dots": dots}
+	return {"panel": p, "name": nm, "tag": tag, "tag_label": tl, "bar": bar, "bar_w": bar_bg.size.x, "num": num, "dots": dots, "level": lv}
 
 
 # ================================================================== drawing
@@ -214,7 +218,8 @@ func _draw_side(side: int) -> void:
 	var tl: Label = ui["tag_label"]
 	tl.text = Stones.code(f.def.stone)
 	tl.add_theme_color_override("font_color", UIKit.INK if UIKit.DARK_TEXT_STONES.has(f.def.stone) else Color.WHITE)
-	_set_bar(side, hp, f.def.hp)
+	(ui["level"] as Label).text = "Lv%d" % f.level
+	_set_bar(side, hp, f.max_hp)
 	var dots: HBoxContainer = ui["dots"]
 	for ch in dots.get_children():
 		dots.remove_child(ch)
@@ -326,6 +331,14 @@ func _play(events: Array) -> void:
 				_show_heal(e)
 			"restore":
 				_sfx("heal")
+			"dodged":
+				_sfx("dodge")
+				_hop(int(e["side"]))
+			"counter":
+				var by := int(e["by_side"])
+				_lunge(by)
+				_anim(by, "attack")
+				_apply_damage(e, {}, -1)
 			"charge":
 				_sfx("charge")
 			"ko":
@@ -352,7 +365,7 @@ func _damage_for_move(events: Array, move_index: int) -> int:
 		var t := str(events[j]["type"])
 		if t == "damage":
 			return j
-		if t in ["move", "charge", "switch", "send_out", "guard"]:
+		if t in ["move", "charge", "switch", "send_out", "guard", "dodged"]:
 			return -1
 	return -1
 
@@ -410,7 +423,7 @@ func _show_transform(e: Dictionary) -> void:
 	if _reduced():
 		sp["uid"] = _look_key(f)
 		_set_sprite_look(sp, f)
-		_set_bar(side, int(e["hp_after"]), f.def.hp)
+		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return
 	var tw := create_tween()
 	tw.tween_property(root, "modulate", Color(3, 3, 3, 1), 0.15)
@@ -421,7 +434,7 @@ func _show_transform(e: Dictionary) -> void:
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
 	var bt := create_tween()
-	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.def.hp), float(from), float(e["hp_after"]), 0.5)
+	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.max_hp), float(from), float(e["hp_after"]), 0.5)
 	_bar_tween[side] = bt
 
 
@@ -436,13 +449,24 @@ func _show_heal(e: Dictionary) -> void:
 		return
 	var f := state.get_by_uid(uid)
 	if _reduced():
-		_set_bar(side, int(e["hp_after"]), f.def.hp)
+		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
 	var bt := create_tween()
-	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.def.hp), float(from), float(e["hp_after"]), 0.5)
+	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.max_hp), float(from), float(e["hp_after"]), 0.5)
 	_bar_tween[side] = bt
+
+
+## Dodge: a quick jump out of the way.
+func _hop(side: int) -> void:
+	if _reduced():
+		return
+	var root: Control = _sprite[side]["root"]
+	var home: Vector2 = _sprite[side]["home"]
+	var tw := create_tween()
+	tw.tween_property(root, "position", home + Vector2(-10 if side == 0 else 10, -10), 0.1)
+	tw.tween_property(root, "position", home, 0.15)
 
 
 func _guard_flash(side: int) -> void:
@@ -493,7 +517,7 @@ func _lunge(side: int) -> void:
 
 func _hit(side: int, from: int, to: int) -> void:
 	var f := state.get_by_uid(str(_disp_uid[side]))
-	var maxhp := f.def.hp if f != null else 1
+	var maxhp := f.max_hp if f != null else 1
 	var root: Control = _sprite[side]["root"]
 	if _reduced():
 		_set_bar(side, to, maxhp)
@@ -553,6 +577,17 @@ func _pop_in(side: int) -> void:
 
 func _after_events() -> void:
 	_sync_display()
+	if state.result == "victory" and not _xp_done and main != null and main.has_method("award_xp"):
+		_xp_done = true
+		_busy = true
+		var msgs: Array = main.call("award_xp", state, party_ids)
+		for m in msgs:
+			var txt := str(m)
+			if txt.contains("grew to level"):
+				_sfx("level_up")
+			log_lines.append(txt)
+			await _say(txt)
+		_busy = false
 	if state.result != "":
 		_show_end()
 	elif state.phase == "replace":
@@ -605,14 +640,11 @@ func _show_main() -> void:
 	_set_hint(false)
 	_arrow.visible = false
 	_msg.text = "What will %s do?" % state.fighter(0).def.name
-	var guard_ok := BattleEngine.can_guard(state)
-	if not guard_ok:
-		_msg.text += "\n(GUARD needs a turn of rest.)"
 	_msg.size.x = 112
 	# Six buttons (ideas.txt): FIGHT GUARD SPECIAL / TEAM ITEMS YIELD
 	var items := [
 		["FIGHT", func(): _show_fight(), true],
-		["GUARD", func(): _do_action({"kind": "guard"}), guard_ok],
+		["GUARD", func(): _show_guard(), true],
 		["SPECIAL", func(): _show_special(), true],
 		["TEAM", func(): _show_team(false), true],
 		["ITEMS", func(): _show_items(), true],
@@ -665,6 +697,50 @@ func _show_move_info(m: MoveDef, pp: int) -> void:
 	if m.stone == me.def.stone:
 		t += "  [color=#2e9d4a]+bonus[/color]"
 	_side_info.text = t
+
+
+func _show_guard() -> void:
+	mode = "guard"
+	_clear_menu()
+	_set_hint(true)
+	_msg.text = ""
+	_side_info.visible = true
+	var buttons: Array = []
+	var opts := BattleEngine.guard_options(state)
+	for i in opts.size():
+		var o: Dictionary = opts[i]
+		var b := _button(_guard_label(o), Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20),
+			_do_action.bind({"kind": "guard", "style": str(o["style"])}), bool(o["enabled"]))
+		b.focus_entered.connect(_show_special_info.bind(o))
+		b.mouse_entered.connect(_show_special_info.bind(o))
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 2)
+	var first: Button = null
+	for b in buttons:
+		if not (b as Button).disabled:
+			first = b
+			break
+	var shown: Dictionary = opts[buttons.find(first)] if first != null else opts[0]
+	_show_special_info(shown)
+	if first == null:
+		_msg.text = "Can't guard right now."
+		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), func(): _show_main())
+		_menu_area.add_child(back)
+		first = back
+	first.grab_focus()
+
+
+## A locked guard button says why, since the keyboard can't focus it: "DODGE  Lv8", "BLOCK  rest", "DODGE  too slow".
+func _guard_label(o: Dictionary) -> String:
+	var r := str(o["reason"])
+	if r == "":
+		return str(o["name"])
+	if r.contains("unlocks at level"):
+		return "%s  Lv%d" % [o["name"], Progression.guard_level(str(o["style"]))]
+	if r.begins_with("Too slow"):
+		return "%s  too slow" % o["name"]
+	return "%s  rest" % o["name"]
 
 
 func _show_special() -> void:
@@ -749,8 +825,8 @@ func _show_item_move(item_id: String, target: int) -> void:
 	_side_info.text = "Refill which move?"
 	var f: Fighter = state.teams[0][target]
 	var buttons: Array = []
-	for i in f.def.moves.size():
-		var m := content.get_move(f.def.moves[i])
+	for i in f.moves.size():
+		var m := content.get_move(f.moves[i])
 		var left := int(f.pp[m.id])
 		var b := _button("%s %d/%d" % [m.name, left, m.pp], Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20),
 			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp)
@@ -781,7 +857,7 @@ func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callab
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var f: Fighter = o["fighter"]
-		var txt := "%s  %s  HP %d/%d" % [f.def.name, Stones.code(f.def.stone), f.hp, f.def.hp]
+		var txt := "%s  %s  HP %d/%d" % [f.def.name, Stones.code(f.def.stone), f.hp, f.max_hp]
 		if str(o["reason"]) != "":
 			txt += "  (%s)" % o["reason"]
 		var b := _button(txt, Vector2(6 + (i % 2) * 153, 14 + (i / 2) * 22), Vector2(151, 20), make_cb.call(o), bool(o["enabled"]))
@@ -888,7 +964,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		match mode:
-			"fight", "team", "confirm_quit", "special", "items":
+			"fight", "team", "confirm_quit", "special", "items", "guard":
 				_show_main()
 			"item_target", "item_move":
 				_show_items()

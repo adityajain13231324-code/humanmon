@@ -9,7 +9,8 @@ Owner does not code. Private, PC-only, no deadline. Art comes later from Gemini/
 - Design reference: `docs/PLAN_V2.md` (current) over `Humanmon-Game-Plan.md` (older, copy also in Downloads). The milestone spec `Downloads\HUMANMON_Claude_Foundation_Prompt.txt` overrides stale plan details.
 
 ## Layout
-- `scripts/battle/` — pure rules. `BattleEngine` (static) owns ALL combat decisions; `BattleState`/`Fighter` are mutable; `MoveDef`/`CharacterDef`/`EncounterDef`/`ItemDef`/`ContentDB` are immutable, validated data. Battle options (`specials`, `bag`) are passed to `create_battle`; nothing is unlocked by default.
+- `scripts/battle/` — pure rules. `BattleEngine` (static) owns ALL combat decisions; `BattleState`/`Fighter` are mutable; `MoveDef`/`CharacterDef`/`EncounterDef`/`ItemDef`/`ContentDB` are immutable, validated data. Battle options (`specials`, `bag`, `levels`, `enemy_level`) are passed to `create_battle`; nothing is unlocked by default. Without `levels` = free mode (level 1, all moves, all guard styles; the tests rely on it). `Progression` (static) holds level/XP/unlock rules.
+- `scripts/game/save_game.gd` — `SaveGame` reads/writes `user://humanmon_save.json` (levels, XP, flags, settings). `main.gd` holds `progress` and `save_path`; the UI smoke test sets its own `save_path` so it never touches the owner's save.
 - `scripts/ui/` — `main.gd` (router + launch + help + `sfx()` sounds), `arena_screen.gd`, `battle_screen.gd`, `fighter_sprite.gd` (plays 384×256 sheets), `ui_kit.gd`. UI never computes damage/order; it plays back the engine's event list (1v1, see HANDOFF.md).
 - `data/` — JSON content (moves, humanmons, enemies, encounters, items + `test_bag`). Tests use inline test enemies.
 - `models/` — owner's sprite studio HTML + 384×256 sheets (idle/attack/hurt/defeat rows). `old_2v2_prototype/` — old version, ignored by Godot.

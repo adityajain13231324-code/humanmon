@@ -11,15 +11,19 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 ## What works now
 - **Arena:** pick a team (#1 fights first) and one of 5 fights: First Fight, Two Blots, Three Blots, Big Blot, and BOSS: Ink Warden.
 - **Each turn, pick one of 6 buttons (M2, done):**
-  - FIGHT: 4 short-named moves, each showing its uses left.
-  - GUARD: half damage this turn, not two turns in a row. Pressing it blocks straight away; it becomes a small menu once Dodge and Counter exist.
+  - FIGHT: the moves this Humanmon knows at its level (2 at first, up to 4), each showing its uses left.
+  - GUARD (M3, a small menu):
+    - BLOCK: half damage this turn. Not two turns in a row.
+    - DODGE (level 8): no damage at all, but only if you are faster (more SPD) than the enemy. Then 3 turns of rest.
+    - COUNTER (level 15): take the full hit, then hit back with half of it (rounded up). Not if you're knocked out. Shares the "not two turns in a row" rule with Block.
+    - Locked buttons say why: "DODGE  Lv8", "BLOCK  rest", "DODGE  too slow".
   - SPECIAL → TRANSFORM:
     - Costs 20% of max HP, and you need more HP than that.
     - Attacks do ×1.5 for the rest of the battle. Once per battle; the fighter stays transformed after switching out.
     - It happens before the enemy attacks and uses your turn.
     - The sprite flashes and swaps to the transform sheet: Iron Man becomes War Machine Armor, Spider-Man becomes Symbiote Suit. Others get a gold-bordered box.
     - Each of the six has a form name in `humanmons.json` (`transform_name`).
-    - In the Test Arena the top-right switch turns Transform ON or LOCKED. With no options, `BattleEngine.create_battle` keeps it locked (that's for the story).
+    - In the Test Arena the top-right switch turns Transform ON or LOCKED. It is the save's `transform_unlocked` story flag (on in a new save until the story exists). With no options, `BattleEngine.create_battle` keeps it locked.
   - TEAM: switch (this uses your turn).
   - ITEMS: the arena bag comes from `data/items/items.json` (`test_bag`): Small Potion ×3 (+30), Big Potion ×1 (+80), Ether ×2 (refills one move of the fighter out now), Revive Shard ×1 (knocked-out member back at 50%). Using an item takes your turn and happens first.
   - YIELD (was GIVE UP).
@@ -41,7 +45,17 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - attack, three hit strengths, guard, faint;
   - send-out, boss charge, win and lose.
   - The start screen has a **Sound: ON/OFF** button.
-- **Tests:** 220 rule checks and 52 UI checks pass. Screenshots are in `docs/screenshots/`: `06a_attack_hit.png` shows an attack, and `13`–`15` show Special, Transform and Items.
+- **Levels and saving (M3, done):**
+  - Every Humanmon has a level from 1 to 50, shown as "Lv" in the arena and in the battle boxes.
+  - Win a battle and the **whole team** gets XP: 10 × each enemy's level (bosses ×3). Going from level L to L+1 needs 20 × L XP.
+  - Each level adds 10% of the level-1 HP, ATK and SPD (DEF stays the same). Level 1 = the numbers in the JSON.
+  - Moves unlock by level (`move_levels` in `humanmons.json`): 2 moves at level 1, the off-Stone move at 5, the big move at 12.
+  - After a win the game says "Your team got 30 XP!", "Iron Man grew to level 2!", "Iron Man learned Missiles!", with a level-up jingle.
+  - In the Test Arena, enemies are your team's average level.
+  - Progress saves by itself to `%APPDATA%\Godot\app_userdata\HUMANMON\humanmon_save.json` (levels, XP, story flags, sound and motion settings). A broken save is renamed `.bad` and a new one starts, with a warning on the start screen.
+  - Arena **Reset levels** button (press twice) starts everyone again at level 1.
+  - Rules live in `scripts/battle/progression.gd`; the file code is `scripts/game/save_game.gd`. Tests use their own save files, never yours.
+- **Tests:** 329 rule checks and 66 UI checks pass. Screenshots are in `docs/screenshots/`: `06a_attack_hit.png` shows an attack, and `13`–`15` show Special, Transform and Items, `07a_level_up.png` a level-up and `16_guard_menu.png` the Guard menu.
 
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
@@ -51,8 +65,13 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **GitHub:** https://github.com/adityajain13231324-code/humanmon (public). The pictures in `aj folder (storing stuff)/` stay local through `.gitignore`; `ideas.txt` is shared.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
-## Next milestone: M3, progression
-Levels 1–50 with team-wide XP; moves unlock at levels 5, 12 and 20; Transform and other specials unlock through story flags; a save file. Later in M3: GUARD becomes a menu (Block, Dodge at level 8, Counter at level 15). See `docs/PLAN_V2.md`.
+## Next milestone: M4, overworld foundation
+Walk on a 16×16 tile grid in a placeholder town, talk to NPCs, walk into a Blot to start a battle and come back to the map afterwards. See `docs/PLAN_V2.md`.
+
+## M3 notes
+- The old plan said moves unlock at "5, 12 and 20", but each Humanmon has only 4 moves (2 at the start), so level 20 has nothing to unlock yet. It's free for a 5th move or a Gauntlet power later.
+- Free mode: when `create_battle` gets no `"levels"`, everyone is level 1 with all moves and all guard styles. The rules tests use this; the game always passes levels.
+- Balance is still a placeholder: levels were not tuned against the boss.
 
 ## Notes
 - Balance is a placeholder. Example: the boss knocks out Iron Man in 2 turns, because Soul beats Mind.

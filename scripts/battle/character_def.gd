@@ -13,6 +13,8 @@ var atk := 0
 var def := 0
 var spd := 0
 var moves: Array[String] = []
+## Humanmons: the level each move unlocks at (same order as `moves`). Empty = all at level 1.
+var move_levels: Array[int] = []
 var description := ""
 ## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
 var charge_move := ""
@@ -24,6 +26,11 @@ var sheet := ""
 var sheet_transform := ""
 ## SPECIAL -> Transform (Humanmons only). The name of the new form, e.g. "Symbiote Suit". Empty = can't transform.
 var transform_name := ""
+
+
+## The level move number `i` unlocks at.
+func move_level(i: int) -> int:
+	return move_levels[i] if i < move_levels.size() else 1
 
 
 static func from_dict(d: Dictionary, errors: Array[String], source: String) -> CharacterDef:
@@ -46,6 +53,8 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.spd = int(d["spd"])
 	for m in d["moves"]:
 		c.moves.append(str(m))
+	for lv in d.get("move_levels", []):
+		c.move_levels.append(int(lv))
 	c.description = str(d.get("description", ""))
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))
@@ -70,6 +79,14 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 		errors.append("%s needs HP, ATK, DEF and SPD of at least 1" % where)
 	if c.moves.is_empty() or c.moves.size() > 4:
 		errors.append("%s must have 1-4 moves (has %d)" % [where, c.moves.size()])
+	if not c.move_levels.is_empty():
+		if c.move_levels.size() != c.moves.size():
+			errors.append("%s: 'move_levels' needs one level per move (%d moves, %d levels)" % [where, c.moves.size(), c.move_levels.size()])
+		elif not c.move_levels.has(1):
+			errors.append("%s: at least one move must unlock at level 1" % where)
+		for lv in c.move_levels:
+			if lv < 1 or lv > 50:
+				errors.append("%s: move levels must be 1-50 (got %d)" % [where, lv])
 	if c.kind == "boss":
 		if c.charge_move == "" or c.charge_every < 2:
 			errors.append("%s is a boss: it needs 'charge_move' and 'charge_every' of 2 or more" % where)

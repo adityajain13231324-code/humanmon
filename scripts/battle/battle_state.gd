@@ -58,5 +58,5 @@ func snapshot() -> Dictionary:
 	for side in 2:
 		for f in teams[side]:
 			var ff: Fighter = f
-			t[side].append({"uid": ff.uid, "hp": ff.hp, "pp": ff.pp.duplicate(), "guard": ff.last_guard_turn, "charging": ff.charging, "transformed": ff.transformed})
+			t[side].append({"uid": ff.uid, "hp": ff.hp, "pp": ff.pp.duplicate(), "guard": ff.last_guard_turn, "dodge": ff.last_dodge_turn, "charging": ff.charging, "transformed": ff.transformed, "level": ff.level})
 	return {"turn": turn, "teams": t, "active": active.duplicate(), "phase": phase, "result": result, "bag": bag.duplicate()}
