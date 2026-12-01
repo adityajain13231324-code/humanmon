@@ -270,6 +270,115 @@ def obj_store_shelf(w, seed, over=26):
     return outline(img, INK2)
 
 
+def obj_floor_lamp():
+    img, d = canvas(1, 1, 30)
+    rect(d, 10, 56, 12, 4, hexc('5a4a3a'))
+    rect(d, 15, 18, 2, 40, hexc('6a5a4a'))
+    d.polygon([(7, 18), (10, 4), (22, 4), (25, 18)], fill=hexc('f4e2b0'))
+    hline(d, 7, 18, 19, hexc('d8c088'))
+    rect(d, 11, 6, 4, 10, hexc('fff4d4'))
+    return outline(img, INK2)
+
+
+def obj_coat_rack():
+    img, d = canvas(1, 1, 30)
+    rect(d, 9, 56, 14, 4, hexc('6e4628'))
+    rect(d, 15, 6, 3, 52, hexc('8a5a34'))
+    rect(d, 9, 8, 15, 2, hexc('6e4628'))
+    rect(d, 6, 10, 9, 18, hexc('d06050'))      # a red jacket
+    rect(d, 7, 10, 7, 3, shade(hexc('d06050'), 1.15))
+    ellipse(d, 17, 4, 12, 9, hexc('3a5a8a'))   # a cap
+    rect(d, 17, 10, 12, 2, hexc('2a4a7a'))
+    return outline(img, INK2)
+
+
+def obj_lab_bench(w=2, seed=0):
+    img, d = canvas(w, 1, 14)
+    W_ = w * T
+    rect(d, 2, 10, W_ - 4, 8, hexc('f4f6f8'))
+    hline(d, 2, 10, W_ - 4, hexc('ffffff'))
+    rect(d, 2, 18, W_ - 4, 22, hexc('c4ccd6'))
+    for x in range(6, W_ - 8, 16):
+        rect(d, x, 22, 12, 14, hexc('d6dde6'))
+        rect(d, x + 5, 27, 3, 2, hexc('8a96a4'))
+    r = rng('bench', seed)
+    # a microscope, beakers and a notebook
+    rect(d, 8, 4, 4, 8, hexc('5a6a7a'))
+    rect(d, 6, 10, 10, 2, hexc('3a4a5a'))
+    d.line([(10, 4), (14, 0)], fill=hexc('5a6a7a'), width=2)
+    for k in range(2):
+        bx = W_ - 28 + k * 10
+        c = hexc(['58c0e8', 'f07090', '9ad860'][r.randrange(3)])
+        rect(d, bx, 2, 7, 10, hexc('e8f4fa'))
+        rect(d, bx + 1, 6, 5, 6, c)
+    rect(d, 20, 6, 12, 5, hexc('f8f0d0'))
+    hline(d, 22, 8, 8, hexc('a0a0b0'))
+    return outline(img, INK2)
+
+
+def obj_water_cooler():
+    img, d = canvas(1, 1, 26)
+    rect(d, 8, 22, 16, 34, hexc('e8eef4'))
+    rect(d, 8, 22, 16, 2, hexc('ffffff'))
+    rect(d, 12, 34, 3, 3, hexc('5080d0'))
+    rect(d, 17, 34, 3, 3, hexc('d05050'))
+    ellipse(d, 9, 2, 14, 22, hexc('8cc8f0'))
+    rect(d, 12, 6, 3, 10, hexc('c8e8fc'))
+    return outline(img, INK2)
+
+
+def obj_crates():
+    img, d = canvas(1, 1, 18)
+    for (x, y, ww, hh) in [(2, 22, 28, 26), (6, 2, 20, 20)]:
+        rect(d, x, y, ww, hh, hexc('c8a070'))
+        rect(d, x, y, ww, 3, hexc('dcb888'))
+        hline(d, x, y + hh // 2, ww, hexc('a07a50'))
+        rect(d, x + ww // 2 - 3, y, 6, hh, hexc('e8d4b0'))
+    return outline(img, INK2)
+
+
+def obj_drinks_fridge():
+    img, d = canvas(1, 1, 30)
+    rect(d, 2, 0, 28, 60, hexc('3a7ac8'))
+    rect(d, 2, 0, 28, 8, hexc('2a5aa0'))
+    draw_text(img, 6, 2, 'COLD', hexc('ffffff'))
+    rect(d, 5, 10, 22, 46, hexc('bfe4f8'))
+    r = rng('drinks', 1)
+    for row in range(4):
+        y = 12 + row * 11
+        hline(d, 5, y + 9, 22, hexc('8ab0c8'))
+        for x in range(7, 25, 5):
+            c = hexc(r.choice(['e85050', 'f0d040', '58c070', 'f09838']))
+            rect(d, x, y + 2, 3, 7, c)
+    vline(d, 16, 10, 46, hexc('8ab0c8'))
+    return outline(img, INK2)
+
+
+def obj_baskets():
+    img, d = canvas(1, 1, 8)
+    for k in range(3):
+        y = 30 - k * 9
+        rect(d, 5, y, 22, 10, hexc('e05050'))
+        rect(d, 5, y, 22, 2, hexc('f07070'))
+        for x in range(8, 26, 4):
+            vline(d, x, y + 3, 6, hexc('b03838'))
+    d.arc([8, 4, 24, 20], 180, 360, fill=hexc('a03030'), width=2)
+    return outline(img, INK2)
+
+
+def obj_magazine_table():
+    img, d = canvas(1, 1, 10)
+    ellipse(d, 3, 14, 26, 12, hexc('f4f4f8'))
+    rect(d, 14, 24, 4, 18, hexc('b0b4c0'))
+    rect(d, 9, 40, 14, 3, hexc('9094a0'))
+    rect(d, 8, 15, 9, 6, hexc('f05878'))
+    rect(d, 15, 17, 8, 6, hexc('58a0f0'))
+    ellipse(d, 12, 2, 8, 12, hexc('e8e8f0'))          # a vase with flowers
+    ellipse(d, 10, 0, 5, 5, hexc('f06080'))
+    ellipse(d, 16, 1, 5, 5, hexc('f8d040'))
+    return outline(img, INK2)
+
+
 # ================================================================== rooms
 
 class Room:
@@ -423,6 +532,17 @@ def whiteboard(x, w=2):
     return fn
 
 
+def poster(x, c1, c2):
+    def fn(img, d):
+        px = x * T + 7
+        rect(d, px, 12, 18, 26, hexc('f8f8f4'))
+        rect(d, px + 2, 14, 14, 14, hexc(c1))
+        ellipse(d, px + 5, 16, 8, 8, hexc(c2))
+        hline(d, px + 3, 31, 12, hexc('8a8a9a'))
+        hline(d, px + 3, 34, 9, hexc('8a8a9a'))
+    return fn
+
+
 def banner_text(x, w, text, bg, fg):
     def fn(img, d):
         rect(d, x * T + 4, 14, w * T - 8, 16, bg)
@@ -433,7 +553,7 @@ def banner_text(x, w, text, bg, fg):
 
 def house():
     r = Room('house_1f', 'Your House', 12, 9, hexc('e8d8b0'), hexc('dcc89c'), hexc('c08a56'), 'wood', 'player_house')
-    r.wall_decor += [window(3), picture(6, '7ab8e8'), clock(8)]
+    r.wall_decor += [window(3), picture(0, '7ab8e8'), clock(8)]
     r.decals.append(('rug', 3, 4, 4, 3, hexc('6a8ad0')))
     r.obj(obj_tv(), 1, 2, 2, 1, 20)
     r.sign('house_tv', [(1, 2), (2, 2)])
@@ -443,6 +563,9 @@ def house():
     r.obj(obj_stairs(), 11, 2, 1, 1, 32)
     r.sign('house_stairs', [(11, 2)])
     r.obj(obj_sofa(hexc('d06050')), 3, 6, 3, 1, 12)
+    r.obj(obj_bookshelf(7), 5, 2, 2, 1, 34)
+    r.obj(obj_floor_lamp(), 2, 6, 1, 1, 30)
+    r.obj(obj_coat_rack(), 7, 8, 1, 1, 30)
     r.obj(obj_table(2, 2), 8, 4, 2, 2, 8)
     r.sign('house_table', [(8, 4), (9, 4), (8, 5), (9, 5)])
     r.obj(obj_chair(), 7, 5, 1, 1, 12)
@@ -468,6 +591,11 @@ def lab():
     r.sign('lab_scanner', [(11, 6), (12, 6), (11, 7), (12, 7)])
     r.obj(obj_plant(3), 0, 9, 1, 1, 20)
     r.obj(obj_plant(4), 13, 9, 1, 1, 20)
+    r.obj(obj_lab_bench(2, 1), 1, 4, 2, 1, 14)
+    r.obj(obj_lab_bench(2, 2), 11, 4, 2, 1, 14)
+    r.obj(obj_water_cooler(), 7, 2, 1, 1, 26)
+    r.obj(obj_crates(), 13, 6, 1, 1, 18)
+    r.decals.append(('rug', 5, 7, 4, 3, hexc('b8d4ec')))
     r.npc('hale', 'hale', 9, 4, 'down')
     r.npc('aide', 'aide', 2, 7, 'right', move='look')
     r.exit([6, 7])
@@ -476,7 +604,8 @@ def lab():
 
 def center():
     r = Room('center', 'Humanmon Center', 14, 10, hexc('f8e4e8'), hexc('f4d8de'), hexc('f8f0e8'), 'check', 'center')
-    r.wall_decor += [banner_text(4, 6, 'HUMANMON CENTER', hexc('f05878'), hexc('ffffff')), window(1), window(11), clock(10)]
+    r.wall_decor += [banner_text(4, 6, 'HUMANMON CENTER', hexc('f05878'), hexc('ffffff')), window(1), window(11), clock(10),
+                     poster(3, '58a0f0', 'f8d040')]
     r.obj(obj_counter(6, hexc('fafafa'), hexc('f0a0b8'), hexc('f05878')), 4, 3, 6, 1, 14)
     r.counters += [[x, 3] for x in range(4, 10)]
     r.obj(obj_heal_machine(), 8, 2, 2, 1, 22, block=True)
@@ -486,6 +615,8 @@ def center():
     r.decals.append(('rug', 5, 5, 4, 3, hexc('f0a0b8')))
     r.obj(obj_bench(), 1, 6, 2, 1, 10)
     r.obj(obj_bench(), 11, 6, 2, 1, 10)
+    r.obj(obj_magazine_table(), 3, 6, 1, 1, 10)
+    r.obj(obj_magazine_table(), 10, 6, 1, 1, 10)
     r.obj(obj_plant(5, hexc('e8e8f0')), 0, 2, 1, 1, 20)
     r.obj(obj_plant(6, hexc('e8e8f0')), 0, 8, 1, 1, 20)
     r.obj(obj_plant(7, hexc('e8e8f0')), 13, 8, 1, 1, 20)
@@ -497,7 +628,7 @@ def center():
 
 def mart():
     r = Room('mart', 'Hopewell Mart', 10, 8, hexc('e4ecf4'), hexc('d8e2ee'), hexc('d8dce4'), 'tile', 'mart')
-    r.wall_decor += [banner_text(1, 3, 'MART', hexc('48a060'), hexc('ffffff'))]
+    r.wall_decor += [banner_text(1, 3, 'MART', hexc('48a060'), hexc('ffffff')), poster(4, 'f05050', 'f8f8f0')]
     r.obj(obj_counter(3, hexc('f0f0f0'), hexc('48a060'), hexc('2e7a44')), 1, 3, 3, 1, 14)
     r.counters += [[x, 3] for x in range(1, 4)]
     r.obj(obj_store_shelf(5, 1, 30), 5, 2, 5, 1, 30)
@@ -505,6 +636,10 @@ def mart():
     r.obj(obj_store_shelf(2, 3), 8, 4, 2, 1, 26)
     r.sign('mart_shelf', [(x, 2) for x in range(5, 10)] + [(5, 4), (6, 4), (8, 4), (9, 4)])
     r.obj(obj_plant(8), 0, 6, 1, 1, 20)
+    r.obj(obj_drinks_fridge(), 0, 2, 1, 1, 30)
+    r.obj(obj_baskets(), 0, 4, 1, 1, 8)
+    r.obj(obj_store_shelf(2, 4), 8, 6, 2, 1, 26)
+    r.decals.append(('rug', 1, 5, 3, 2, hexc('a8d8b0')))
     r.npc('clerk', 'clerk', 2, 2, 'down')
     r.npc('shopper', 'shopper', 7, 5, 'up', move='look')
     r.exit([4, 5])

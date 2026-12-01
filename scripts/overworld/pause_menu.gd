@@ -309,8 +309,9 @@ func _draw_main() -> void:
 	var w := WorldTime.weather(story, st)
 	draw_string(_font, info.position + Vector2(16, 30), str(story.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 	draw_string(_font, info.position + Vector2(16, 52), "Day %d    %s" % [int(story.get("day", 1)), WorldTime.clock_text(minute)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("4a5870"))
-	OverworldHud.weather_icon(self, info.position + Vector2(info.size.x - 34, 26), w, _t)
-	draw_string(_font, info.position + Vector2(16, 72), "%s   -   %s" % [WorldTime.weather_name(w), _team_summary()], HORIZONTAL_ALIGNMENT_LEFT, info.size.x - 30, 12, Color("6a7080"))
+	var dark := WorldTime.night_amount(minute) > 0.5
+	OverworldHud.weather_icon(self, info.position + Vector2(info.size.x - 34, 26), w, _t, 1.0, dark)
+	draw_string(_font, info.position + Vector2(16, 72), "%s   -   %s" % [WorldTime.weather_name(w, dark), _team_summary()], HORIZONTAL_ALIGNMENT_LEFT, info.size.x - 30, 12, Color("6a7080"))
 	# the list
 	var list := Rect2(LIST.position + Vector2((1.0 - _slide) * 180.0, 0), LIST.size)
 	_panel(list)

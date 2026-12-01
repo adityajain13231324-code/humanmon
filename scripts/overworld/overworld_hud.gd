@@ -40,9 +40,10 @@ func _draw() -> void:
 	draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.25 * a))
 	draw_rect(r, Color(0.97, 0.97, 0.95, 0.92 * a))
 	draw_rect(r, Color(0.29, 0.35, 0.44, a), false, 2.0)
-	weather_icon(self, r.position + Vector2(22, 23), w, _t, a)
+	var dark := WorldTime.night_amount(minute) > 0.5
+	weather_icon(self, r.position + Vector2(22, 23), w, _t, a, dark)
 	draw_string(_font, r.position + Vector2(42, 22), WorldTime.clock_text(minute), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.2, 0.2, 0.27, a))
-	draw_string(_font, r.position + Vector2(42, 38), "Day %d  %s" % [int(story.get("day", 1)), WorldTime.weather_name(w)], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.35, 0.38, 0.45, a))
+	draw_string(_font, r.position + Vector2(42, 38), "Day %d  %s" % [int(story.get("day", 1)), WorldTime.weather_name(w, dark)], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.35, 0.38, 0.45, a))
 	if party.is_empty():
 		return
 	var content: ContentDB = main.get("content")
@@ -62,7 +63,18 @@ func _draw() -> void:
 
 
 ## A tiny drawn weather picture (sun, cloud, rain, storm) centred on `c`.
-static func weather_icon(ci: CanvasItem, c: Vector2, w: String, t: float, a := 1.0) -> void:
+static func weather_icon(ci: CanvasItem, c: Vector2, w: String, t: float, a := 1.0, night := false) -> void:
+	if night and (w == "clear" or w == "cloudy"):
+		# a crescent moon (a pale disc with a bite taken out in the box colour) and two little stars
+		var moon_c := c + (Vector2(4, -4) if w == "cloudy" else Vector2.ZERO)
+		var r := 5.5 if w == "cloudy" else 8.0
+		ci.draw_circle(moon_c, r, Color(0.98, 0.93, 0.7, a))
+		ci.draw_circle(moon_c + Vector2(r * 0.45, -r * 0.3), r * 0.8, Color(0.97, 0.97, 0.95, a))
+		if w == "clear":
+			var tw := 0.6 + 0.4 * sin(t * 3.0)
+			ci.draw_circle(c + Vector2(10, 7), 1.3, Color(0.95, 0.8, 0.3, a * tw))
+			ci.draw_circle(c + Vector2(-9, -8), 1.0, Color(0.95, 0.8, 0.3, a * (1.4 - tw)))
+			return
 	match w:
 		"clear":
 			for i in 8:
@@ -72,7 +84,7 @@ static func weather_icon(ci: CanvasItem, c: Vector2, w: String, t: float, a := 1
 			ci.draw_circle(c + Vector2(-2, -2), 3, Color(1, 0.95, 0.7, a))
 		_:
 			var cloud := Color(0.62, 0.66, 0.74, a) if w != "cloudy" else Color(0.86, 0.88, 0.92, a)
-			if w == "cloudy":
+			if w == "cloudy" and not night:
 				ci.draw_circle(c + Vector2(6, -6), 6, Color(1.0, 0.8, 0.2, a))
 			ci.draw_circle(c + Vector2(-5, 1), 6, cloud)
 			ci.draw_circle(c + Vector2(2, -3), 7.5, cloud)

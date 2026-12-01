@@ -92,6 +92,8 @@ class Town:
                 continue
             ox0, oy0 = o['x'] * 32, o['y'] * 32 - (o['spec'].get('over', 0) + 44 if o['kind'] == 'building' else 24)
             ox1, oy1 = (o['x'] + o['w']) * 32, (o['y'] + o['h']) * 32
+            if o['kind'] == 'building':
+                ox0, ox1 = ox0 - 14, ox1 + 14
             if min(tx1, ox1) - max(tx0, ox0) > 6 and min(ty1, oy1) - max(ty0, oy0) > 6:
                 self.skipped.append((x, y, 'overlaps a %s' % o['kind']))
                 return
@@ -125,37 +127,39 @@ class Town:
 # Building looks. w/h = footprint in tiles. doors = door columns. over = pixels drawn above the footprint.
 B = {
     'player_house': dict(curtains=hexc('f4c0c8'), w=5, h=4, roof='gable', roof_c=hexc('d85c4a'), wall='siding', wall_c=hexc('f6eacb'), doors=[2],
-                         door_c=hexc('a8643a'), windows=[1, 3], chimney=True, over=14, flowerbox=True, shutters=hexc('5a8ad0')),
+                         door_c=hexc('a8643a'), windows=[1, 3], chimney=True, over=14, flowerbox=True, shutters=hexc('5a8ad0'),
+                         dormers=[1], pots=True),
     'neighbor_house': dict(curtains=hexc('c8e0f4'), w=5, h=4, roof='gable', roof_c=hexc('4a7cc8'), wall='siding', wall_c=hexc('eaf0f4'), doors=[2],
-                           door_c=hexc('6a4a8a'), windows=[1, 3], gable=True, flowerbox=True),
+                           door_c=hexc('6a4a8a'), windows=[1, 3], gable=True, flowerbox=True, vent=0.6, pots=True),
     'house_a': dict(curtains=hexc('f8e8a8'), w=5, h=4, roof='gable', roof_c=hexc('5aa65a'), wall='brick', wall_c=hexc('e8b890'), doors=[1],
-                    door_c=hexc('5a7a3a'), windows=[3], chimney=True, over=14, flowerbox=True),
+                    door_c=hexc('5a7a3a'), windows=[2.6, 3.55], chimney=True, over=14, flowerbox=True, dormers=[1], pots=True),
     'house_b': dict(curtains=hexc('d8c8f0'), w=5, h=4, roof='gable', roof_c=hexc('9468ba'), wall='siding', wall_c=hexc('fbf2e2'), doors=[3],
-                    door_c=hexc('b05050'), windows=[1], gable=True, shutters=hexc('9468ba')),
+                    door_c=hexc('b05050'), windows=[0.55, 1.75], gable=True, shutters=hexc('9468ba'), flowerbox=True, vent=0.7,
+                    pots=True),
     'lab': dict(w=8, h=5, roof='flat', roof_c=hexc('b6c6d6'), wall='panel', wall_c=hexc('f4f6f8'), stripe=hexc('4a8ad8'),
                 doors=[3, 4], door_style='glass', windows=[1, 2, 5, 6], window_style='wide', sign='HALE LAB',
-                sign_c=hexc('2c5aa0'), solar=True, dish=True, over=20),
+                sign_c=hexc('2c5aa0'), solar=True, dish=True, over=20, ac=[150]),
     'center': dict(w=7, h=5, roof='gable', roof_c=hexc('36a69e'), wall='plain', wall_c=hexc('fbfbf6'), stripe=hexc('36a69e'),
-                   doors=[3], door_style='glass', windows=[1, 5], window_style='wide', sign='HUMANMON CENTER',
-                   sign_c=hexc('1e7a72'), emblem=True),
+                   doors=[3], door_style='glass', windows=[0.9, 1.9, 4.1, 5.1], window_style='wide', sign='HUMANMON CENTER',
+                   sign_c=hexc('1e7a72'), emblem=True, dormers=[1, 5]),
     'mart': dict(w=6, h=4, roof='flat', roof_c=hexc('5ab070'), wall='plain', wall_c=hexc('f8f4e6'), doors=[2],
-                 door_style='glass', windows=[4], window_style='shop', awning=(hexc('48a060'), hexc('f8f8f0')),
-                 sign='MART', sign_c=hexc('2e7a44')),
+                 door_style='glass', windows=[[0.6, 44], 4], window_style='shop', awning=(hexc('48a060'), hexc('f8f8f0')),
+                 sign='MART', sign_c=hexc('2e7a44'), ac=[18, 150]),
     'cafe': dict(curtains=hexc('f8d0c0'), w=5, h=4, roof='gable', roof_c=hexc('b4744a'), wall='plain', wall_c=hexc('f9e4d4'), doors=[2],
                  door_c=hexc('7a4a2a'), windows=[1, 3], awning=(hexc('f088a8'), hexc('fff4f0')), sign='CAFE',
-                 sign_c=hexc('a04a68')),
+                 sign_c=hexc('a04a68'), chimney=True, over=14),
     'comics': dict(w=5, h=4, roof='flat', roof_c=hexc('7452aa'), wall='plain', wall_c=hexc('f8d850'), doors=[3],
-                   door_c=hexc('d84040'), windows=[1], window_style='comics', sign='COMICS', sign_c=hexc('d83838'),
-                   burst=True),
+                   door_c=hexc('d84040'), windows=[0.85, 1.95], window_style='comics', sign='COMICS', sign_c=hexc('d83838'),
+                   burst=True, ac=[122]),
     'library': dict(w=7, h=5, roof='gable', roof_c=hexc('3e7a5a'), wall='brick', wall_c=hexc('c27050'), doors=[3],
-                    door_c=hexc('6a3e24'), windows=[1, 5], window_style='arch', columns=True, sign='LIBRARY',
-                    sign_c=hexc('3e5a3a')),
+                    door_c=hexc('6a3e24'), windows=[0.75, 1.75, 4.25, 5.25], window_style='arch', columns=True, sign='LIBRARY',
+                    sign_c=hexc('3e5a3a'), dormers=[1.25, 4.75]),
     'school': dict(w=8, h=5, roof='gable', roof_c=hexc('dc843a'), wall='brick', wall_c=hexc('e09a72'), doors=[3, 4],
                    door_c=hexc('3a5a8a'), windows=[1, 2, 5, 6], clock=True, flag=True, sign='SCHOOL',
-                   sign_c=hexc('3a5a8a'), over=26),
+                   sign_c=hexc('3a5a8a'), over=26, dormers=[1.5, 6]),
     'town_hall': dict(w=8, h=5, roof='gable', roof_c=hexc('66788e'), wall='stone', wall_c=hexc('e4dccc'), doors=[3, 4],
                       door_c=hexc('6a4028'), windows=[1, 6], window_style='arch', columns=True, tower=True,
-                      sign='TOWN HALL', sign_c=hexc('4a4a5a'), over=34),
+                      sign='TOWN HALL', sign_c=hexc('4a4a5a'), over=32, dormers=[1, 6]),
 }
 
 
@@ -233,7 +237,7 @@ def layout():
     t.sign('pond_sign', 49, 15)
     for (x, y) in [(22, 19 - 1), (37, 18), (22, 30 + 1), (12, 30 + 1), (46, 31), (54, 36), (5, 36 - 1)]:
         pass
-    for (x, y) in [(21, 23), (37, 23), (12, 36), (25, 35), (34, 35), (46, 36), (3, 18), (56, 18), (28, 18), (31, 18)]:
+    for (x, y) in [(21, 23), (37, 23), (12, 33), (25, 35), (34, 35), (46, 36), (3, 18), (56, 18), (28, 18), (31, 18)]:
         t.obj('lamp', x, y)
     t.obj('table', 11, 34)
     t.obj('table', 12, 35, over_c=hexc('3c9ad0'))
@@ -271,9 +275,9 @@ def layout():
                       (2, 10, 'pine'),
                       (22, 13, 'round'), (25, 13, 'round'), (35, 16, 'round'), (37, 13, 'pine'), (47, 12 + 1, 'round'),
                       (2, 21, 'round'), (6, 21, 'round'), (13, 21, 'round'), (17, 21, 'pine'), (40, 21, 'round'),
-                      (48, 21, 'pine'), (55, 22, 'round'), (52, 23, 'round'), (10, 25, 'round'), (21, 26, 'round'),
-                      (53, 25 + 3, 'pine'), (2, 31, 'round'), (21, 32, 'round'), (46, 32, 'round'), (53, 31, 'round'),
-                      (2, 35, 'pine'), (20, 13, 'pine'), (38, 15, 'round'), (8, 13, 'round'), (44, 22 - 1, 'round')]:
+                      (48, 21, 'pine'), (55, 22, 'round'), (52, 23, 'round'), 
+                      (53, 25 + 3, 'pine'), (2, 31, 'round'), (53, 31, 'round'), (11, 25, 'round'), (37, 15, 'round'),
+                      (2, 35, 'pine'), (20, 13, 'pine'), (44, 22 - 1, 'round')]:
         t.tree(x, y, v)
 
     # ---- greenery where trees can't go (next to the streets), and small street details ----
@@ -282,7 +286,8 @@ def layout():
         if all(t.free(xx, yy) and t.t[yy][xx] not in '=#:+~,' for xx, yy in cells):
             t.obj(kind, x, y, w, h, **kw)
     for (x, y) in [(6, 22), (7, 22), (12, 22), (13, 23), (19, 22), (20, 23), (39, 22), (40, 22), (47, 22),
-                   (48, 23), (43, 22), (54, 24), (54, 23), (53, 32), (2, 22), (2, 32), (2, 36), (8, 14), (9, 14)]:
+                   (48, 23), (43, 22), (54, 24), (54, 23), (53, 32), (2, 22), (2, 32), (2, 36), (8, 14), (9, 14),
+                   (22, 32), (22, 34), (46, 32), (21, 27)]:
         try_obj('bush', x, y)
     for (x, y) in [(22, 22), (38, 21), (22, 36), (37, 36), (5, 31), (54, 31)]:
         try_obj('hydrant', x, y)
@@ -910,7 +915,7 @@ def draw_wall(d, x, y, w, h, b):
     rect(d, x + w - 3, y, 3, h, shade(c, 0.82))
 
 
-def draw_window(d, cx, y, b, ww=22, wh=20):
+def draw_window(d, cx, y, b, ww=22, wh=20, force_w=None):
     style = b.get('window_style', 'normal')
     trim = hexc('fbfbf6') if b['wall'] != 'plain' else shade(b['wall_c'], 0.7)
     glass, glass_l = hexc('9ccff0'), hexc('dff3ff')
@@ -920,7 +925,16 @@ def draw_window(d, cx, y, b, ww=22, wh=20):
         ww, wh = 56, 24
     if style == 'comics':
         ww, wh = 26, 24
+    if force_w:
+        ww = force_w
     x = cx - ww // 2
+    # a stone lintel over windows in brick and stone walls, a painted header on the rest
+    if style not in ('arch', 'shop') and not b.get('awning'):
+        if b['wall'] in ('brick', 'stone'):
+            rect(d, x - 3, y - 4, ww + 6, 4, P['stone_l'])
+            hline(d, x - 3, y - 1, ww + 6, P['stone'])
+        else:
+            rect(d, x - 2, y - 3, ww + 4, 3, shade(trim, 0.92))
     if style == 'arch':
         d.pieslice([x, y - 6, x + ww - 1, y + 10], 180, 360, fill=trim)
         d.pieslice([x + 2, y - 4, x + ww - 3, y + 10], 180, 360, fill=glass)
@@ -1021,10 +1035,60 @@ def draw_roof(img, b, x, y, w, h):
             vline(d, xx, yy + 2, row - 2, shade(c, 0.82))
     rect(d, x, y, w, 4, shade(c, 1.2))
     hline(d, x, y + 4, w, shade(c, 0.7))
+    rect(d, x, y, w, 3, shade(c, 0.6))
+    for xx in range(x + 3, x + w - 4, 8):
+        rect(d, xx, y + 1, 5, 1, shade(c, 0.85))
     rect(d, x, y + h - 6, w, 6, shade(c, 0.62))
     hline(d, x, y + h - 6, w, shade(c, 0.9))
     rect(d, x, y, 2, h, shade(c, 0.8))
     rect(d, x + w - 2, y, 2, h, shade(c, 0.7))
+
+
+def draw_pot(d, x, bottom):
+    """A clay pot with a little shrub, set beside a front door."""
+    rect(d, x + 1, bottom - 8, 8, 8, hexc('c0643c'))
+    rect(d, x, bottom - 10, 10, 3, hexc('d87a4a'))
+    vline(d, x + 7, bottom - 7, 6, hexc('9a4a2c'))
+    ellipse(d, x - 1, bottom - 17, 12, 10, P['leaf_d'])
+    ellipse(d, x, bottom - 17, 10, 7, P['leaf'])
+    rect(d, x + 3, bottom - 15, 2, 2, P['leaf_l'])
+
+
+def draw_dormer(d, cx, y, b):
+    """A small window poking out of a sloped roof (y = tip of its little roof)."""
+    rc, wc = b['roof_c'], b['wall_c']
+    trim = hexc('fbfbf6')
+    rect(d, cx - 11, y + 8, 22, 17, wc)
+    rect(d, cx + 7, y + 8, 4, 17, shade(wc, 0.82))
+    rect(d, cx - 8, y + 11, 16, 12, trim)
+    rect(d, cx - 6, y + 13, 12, 8, hexc('9ccff0'))
+    vline(d, cx, y + 13, 8, trim)
+    d.line([(cx - 4, y + 19), (cx - 2, y + 14)], fill=hexc('dff3ff'), width=1)
+    _LIGHTS.append(('window', cx - 6, y + 13, 12, 8))
+    d.polygon([(cx - 15, y + 11), (cx, y), (cx + 15, y + 11)], fill=shade(rc, 0.95))
+    d.polygon([(cx, y), (cx + 15, y + 11), (cx + 4, y + 11)], fill=shade(rc, 0.78))
+    d.line([(cx - 15, y + 11), (cx, y)], fill=shade(rc, 0.55), width=2)
+    d.line([(cx, y), (cx + 15, y + 11)], fill=shade(rc, 0.55), width=2)
+    rect(d, cx - 11, y + 25, 22, 2, shade(rc, 0.55))
+
+
+def draw_vent(d, x, y):
+    """A small vent pipe on a roof."""
+    rect(d, x, y, 6, 11, hexc('8a929c'))
+    vline(d, x + 4, y, 11, hexc('6a727c'))
+    rect(d, x - 2, y - 3, 10, 4, hexc('5a626c'))
+    rect(d, x - 2, y + 10, 10, 2, hexc('5a626c'))
+
+
+def draw_ac(d, x, y):
+    """An air-conditioning box on a flat roof."""
+    rect(d, x, y, 24, 15, hexc('c8ccd0'))
+    rect(d, x, y, 24, 2, hexc('e4e8ec'))
+    rect(d, x, y + 13, 24, 2, hexc('8a9098'))
+    ellipse(d, x + 3, y + 3, 10, 10, hexc('707880'))
+    ellipse(d, x + 5, y + 5, 6, 6, hexc('a0a8b0'))
+    for yy in range(y + 4, y + 12, 2):
+        hline(d, x + 15, yy, 6, hexc('8a9098'))
 
 
 def draw_building(b):
@@ -1040,6 +1104,8 @@ def draw_building(b):
     draw_wall(d, 5, wall_y, w - 10, wall_h - 2, b)
     rect(d, 5, top + h - 6, w - 10, 6, shade(b['wall_c'], 0.66))
     hline(d, 5, top + h - 6, w - 10, shade(b['wall_c'], 0.8))
+    for i, xx in enumerate(range(12, w - 8, 14)):
+        vline(d, xx + (i % 2) * 3, top + h - 5, 5, shade(b['wall_c'], 0.52))
     if b.get('columns'):
         for col in [c for c in range(b['w'] + 1) if c not in (0, b['w'])]:
             if col in [dc for dc in b['doors']] or col in [dc + 1 for dc in b['doors']]:
@@ -1056,14 +1122,20 @@ def draw_building(b):
             d.pieslice([xx, ay + 6, xx + 7, ay + 13], 0, 180, fill=c1 if i % 2 == 0 else c2)
         hline(d, 5, ay, w - 10, shade(c1, 0.8))
     for col in b.get('windows', []):
-        draw_window(d, col * T + T // 2, wall_y + (18 if b.get('awning') else 14), b)
+        fw = None
+        if isinstance(col, (list, tuple)):
+            col, fw = col
+        draw_window(d, int(col * T + T // 2), wall_y + (18 if b.get('awning') else 14), b, force_w=fw)
     doors = b['doors']
     if len(doors) == 2:
         draw_door(d, (doors[0] + 1) * T, top + h - 4, b, wide=True)
         lamp_x = (doors[0] + 1) * T + 26
     else:
         draw_door(d, doors[0] * T + T // 2, top + h - 4, b)
-        lamp_x = doors[0] * T + T // 2 + 15
+        lamp_x = doors[0] * T + T // 2 + (22 if b.get('columns') else 15)
+        if b.get('pots'):
+            draw_pot(d, doors[0] * T + T // 2 - 25, top + h - 5)
+            draw_pot(d, doors[0] * T + T // 2 + 15, top + h - 5)
     # a little porch light by the door (it glows at night)
     ly = top + h - 30
     rect(d, lamp_x, ly, 5, 7, hexc('3c4658'))
@@ -1095,6 +1167,12 @@ def draw_building(b):
         d.line([(gc, roof_y + 10), (gc + gw // 2, base)], fill=shade(b['roof_c'], 0.6), width=3)
         ellipse(d, gc - 6, base - 18, 12, 12, shade(b['wall_c'], 0.7))
         ellipse(d, gc - 4, base - 16, 8, 8, hexc('9ccff0'))
+    for col in b.get('dormers', []):
+        draw_dormer(d, int(col * T + T // 2), roof_y + roof_h - 44, b)
+    if b.get('vent') is not None:
+        draw_vent(d, int(b['vent'] * T), roof_y + 14)
+    for ax in b.get('ac', []):
+        draw_ac(d, ax, roof_y + (34 if b.get('solar') else 14))
     if b.get('chimney'):
         cx = w - T - 6
         rect(d, cx, top - 12, 14, 26, hexc('b05a44'))
@@ -1148,6 +1226,7 @@ def draw_building(b):
         rect(d, fx + 1, top - 22, 14, 2, P['white'])
     if b.get('tower'):
         tx = w // 2
+        top = top + 10      # the tower sits a little lower so its dome stays inside the building's picture
         rect(d, tx - 22, top - 8, 44, roof_h - 2, shade(b['wall_c'], 0.92))
         rect(d, tx + 14, top - 8, 8, roof_h - 2, shade(b['wall_c'], 0.78))
         d.pieslice([tx - 24, top - 34, tx + 24, top + 6], 180, 360, fill=b['roof_c'])

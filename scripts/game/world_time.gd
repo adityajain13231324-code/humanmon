@@ -96,7 +96,10 @@ static func weather(story: Dictionary, settings: Dictionary) -> String:
 	return "storm"
 
 
-static func weather_name(w: String) -> String:
+## Night turns "Sunny" into "Clear" (and the corner icon shows the moon).
+static func weather_name(w: String, night := false) -> String:
+	if night and w == "clear":
+		return "Clear"
 	return {"clear": "Sunny", "cloudy": "Cloudy", "rain": "Rain", "storm": "Storm"}.get(w, "Sunny")
 
 

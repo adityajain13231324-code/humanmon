@@ -145,7 +145,7 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
 ## Next steps (owner: "first town fully ready" before Route 1)
-1. A house detail pass on the outside and inside (every building in `make_town.py` and `make_interiors.py`): look at each one closely and fix any visual mistakes.
+1. ~~House detail pass~~ done. Outside: trees keep a 14px gap from building sides (no canopies tucked behind roofs); the lamp that stood inside the cafe's umbrella table moved; the town hall tower sits lower so its dome stays off Main Street. New details: dormer windows, ridge caps, roof vents and AC units, window lintels, stone foundations, potted plants by front doors, more windows (Greens', Parks', library, Center, Mart, comics), a cafe chimney. Inside: a bookshelf, floor lamp and coat rack at home; lab benches, a water cooler, crates and a rug in the lab; magazine tables and a poster in the Center; a drinks fridge, baskets, another shelf, a rug and a poster in the Mart. The corner clock shows a moon and says "Clear" at night. Check sheets: `tools/preview/houses_0..2.png` and `interiors.png`.
 2. A professional UI pass: rebuild the battle screen, arena and title menu at the full 640×360 in the same style as the new menus.
 3. Cutscene upgrade: parallax layers, camera moves, particles and depth in `story_intro.gd` and `make_cutscene.py`.
 4. Then Route 1 north of the meadow, then Spider-Man's trust battle.
