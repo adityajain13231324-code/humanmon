@@ -11,6 +11,7 @@ var _t := 0.0
 var _hl := Rect2()
 var _star_t := 1.5           # seconds until the next shooting star
 var _star := {}              # {from, to, k}
+var main: Node               # for the shooting-star sound
 
 const ROW := Vector2(200, 24)
 const GAP := 28.0
@@ -61,6 +62,8 @@ func _process(delta: float) -> void:
 	_star_t -= delta
 	if _star_t <= 0.0:
 		_star_t = randf_range(4.0, 7.5)
+		if main != null:
+			main.call("sfx", "title_star")
 		var y := randf_range(20, 120)
 		_star = {"from": Vector2(randf_range(380, 640), y), "to": Vector2(randf_range(60, 260), y + randf_range(60, 120)), "k": 0.0}
 	if not _star.is_empty():

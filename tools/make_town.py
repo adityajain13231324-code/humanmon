@@ -276,7 +276,7 @@ def layout():
                       (22, 13, 'round'), (25, 13, 'round'), (35, 16, 'round'), (37, 13, 'pine'), (47, 12 + 1, 'round'),
                       (2, 21, 'round'), (6, 21, 'round'), (13, 21, 'round'), (17, 21, 'pine'), (40, 21, 'round'),
                       (48, 21, 'pine'), (55, 22, 'round'), (52, 23, 'round'), 
-                      (53, 25 + 3, 'pine'), (2, 31, 'round'), (53, 31, 'round'), (11, 25, 'round'), (37, 15, 'round'),
+                      (53, 25 + 3, 'pine'), (2, 31, 'round'), (53, 31, 'round'), (11, 25, 'round'),
                       (2, 35, 'pine'), (20, 13, 'pine'), (44, 22 - 1, 'round')]:
         t.tree(x, y, v)
 
@@ -1227,8 +1227,9 @@ def draw_building(b):
     if b.get('tower'):
         tx = w // 2
         top = top + 10      # the tower sits a little lower so its dome stays inside the building's picture
-        rect(d, tx - 22, top - 8, 44, roof_h - 2, shade(b['wall_c'], 0.92))
-        rect(d, tx + 14, top - 8, 8, roof_h - 2, shade(b['wall_c'], 0.78))
+        # the tower reaches up to the dome's base (top - 14), so no roof shows between them
+        rect(d, tx - 22, top - 14, 44, roof_h + 4, shade(b['wall_c'], 0.92))
+        rect(d, tx + 14, top - 14, 8, roof_h + 4, shade(b['wall_c'], 0.78))
         d.pieslice([tx - 24, top - 34, tx + 24, top + 6], 180, 360, fill=b['roof_c'])
         d.pieslice([tx - 20, top - 32, tx + 4, top + 2], 200, 260, fill=shade(b['roof_c'], 1.25))
         rect(d, tx - 1, top - 40, 2, 8, hexc('f0c030'))
@@ -1304,6 +1305,7 @@ def compose(t):
         elif o['kind'] == 'building':
             gd.rectangle([x + 6, y + o['h'] * T, x + o['w'] * T - 2, y + o['h'] * T + 5], fill=(20, 50, 30, 60))
     ground.alpha_composite(shadows)
+    t.objmask = new(PW, PH)   # every object's pixels: the swaying flowers must never be drawn over these
     for o in sorted(t.objs, key=lambda o: (o['y'] + o['h'], o['x'])):
         img = render_obj(t, o)
         fx, fy = o['x'] * T, o['y'] * T
@@ -1317,6 +1319,10 @@ def compose(t):
                 t.smoke.append([ix + o['w'] * T - T - 6 + 7, iy + o['spec'].get('over', 0) - 16])
         elif o['kind'] == 'lamp':
             t.lights.append(('lamp', ix + 16, iy + 13, fy + fh - 4))
+        if iy >= 0:
+            t.objmask.alpha_composite(img, (ix, iy))
+        else:
+            t.objmask.alpha_composite(img.crop((0, -iy, img.width, img.height)), (ix, 0))
         ground.alpha_composite(img, (ix, max(0, iy))) if iy >= 0 else ground.alpha_composite(img.crop((0, -iy, img.width, img.height)), (ix, 0))
         over = fy - iy
         if over > 0:
@@ -1382,7 +1388,10 @@ def write_anim(t):
             d.point((cx, cy), fill=(255, 255, 255, 255))
     sp.save(os.path.join(IMG_DIR, 'anim_sparkle.png'))
     tall_grass_tile(front_only=True).save(os.path.join(IMG_DIR, 'grass_front.png'))
-    flowers = [[x, y, (x + y) % 2] for y in range(H) for x in range(W) if t.t[y][x] == '*']
+    # a swaying flower is a whole grass tile, so skip any tile a house, tree or prop covers
+    alpha = t.objmask.getchannel('A')
+    flowers = [[x, y, (x + y) % 2] for y in range(H) for x in range(W)
+               if t.t[y][x] == '*' and alpha.crop((x * T, y * T, x * T + T, y * T + T)).getbbox() is None]
     sparkles = []
     for y in range(H):
         for x in range(W):

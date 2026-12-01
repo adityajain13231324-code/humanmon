@@ -42,7 +42,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_opened_frame = Engine.get_process_frames()
-	main.call("sfx", "menu_open")
+	main.call("sfx", "gauntlet_open")
 	_hl = _item_rect(0).position
 	var tw := create_tween()
 	tw.tween_property(self, "_slide", 1.0, 0.0 if _reduced() else 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -152,7 +152,7 @@ func _set_pocket(p: int) -> void:
 	_sub = 0
 	_page_k = 0.0
 	create_tween().tween_property(self, "_page_k", 1.0, 0.0 if _reduced() else 0.18)
-	main.call("sfx", "menu_move")
+	main.call("sfx", "pocket_switch")
 
 
 func _count() -> int:
@@ -286,13 +286,13 @@ func _team_pick() -> void:
 		return
 	if _swap_from < 0:
 		_swap_from = _sub
-		main.call("sfx", "menu_select")
+		main.call("sfx", "stone_socket")
 		return
 	if _swap_from != _sub:
 		var a: Variant = party[_swap_from]
 		party[_swap_from] = party[_sub]
 		party[_sub] = a
-		main.call("sfx", "send_out")
+		main.call("sfx", "stone_swap")
 		var content: ContentDB = main.get("content")
 		_show_toast("%s now leads the team!" % content.characters[str(party[0])].name if _swap_from == 0 or _sub == 0 else "Swapped!")
 		_sprite_for = ""
@@ -659,12 +659,18 @@ func _draw_bag() -> void:
 		GauntletUI.card(self, row, sel, k, _t)
 		var id := str(ids[i])
 		if id == "gauntlet":
-			GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, GauntletUI.GOLD, 0.5, _t, k)
+			if GauntletUI.icon_texture("gauntlet") != null:
+				GauntletUI.item_icon(self, row.position + Vector2(20, 17), "gauntlet", 0.85, k)
+			else:
+				GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, GauntletUI.GOLD, 0.5, _t, k)
 			GauntletUI.text(self, row.position + Vector2(40, 22), "The Gauntlet", 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 			continue
 		if id.begins_with("stone_"):
 			var st := id.trim_prefix("stone_")
-			GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, Stones.color(st), 0.6 if sel else 0.2, _t, k)
+			if GauntletUI.icon_texture("stone_" + st) != null:
+				GauntletUI.item_icon(self, row.position + Vector2(20, 17 - (1.5 if sel else 0.0) * sin(_t * 5.0)), "stone_" + st, 0.85, k)
+			else:
+				GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, Stones.color(st), 0.6 if sel else 0.2, _t, k)
 			GauntletUI.text(self, row.position + Vector2(40, 22), "%s Stone" % Stones.display_name(st), 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 			GauntletUI.text(self, row.position + Vector2(0, 22), "Ready", 11, GauntletUI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 12, k)
 			continue

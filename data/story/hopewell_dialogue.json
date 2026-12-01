@@ -11,12 +11,12 @@
    "...and every night, {name} made the same wish."
   ],
   "wish": [
-   "{name}: Iron Man... Captain America... Thor...",
+   "{name}: [sad] Iron Man... Captain America... Thor...",
    "{name}: I wish superheroes were real.",
-   "{name}: Just once... I want to meet a real hero."
+   "{name}: [sad] Just once... I want to meet a real hero."
   ],
   "star": [
-   "{name}: Huh? A shooting star?!"
+   "{name}: [happy] Huh? A shooting star?!"
   ],
   "split": [
    "{name}: [startled] It's... breaking apart!",
@@ -37,8 +37,8 @@
    "Mom: The whole town is talking about last night!"
   ],
   "end": [
-   "{name}: The shooting star... It wasn't a dream!",
-   "{name}: I have to find out what's going on!"
+   "{name}: [happy] The shooting star... It wasn't a dream!",
+   "{name}: [determined] I have to find out what's going on!"
   ]
  },
  "start_thought": [
@@ -56,7 +56,7 @@
     "{hero} joined your team!"
    ],
    "after": [
-    "Remarkable! {hero} has chosen to trust you, {name}.",
+    "[happy] Remarkable! {hero} has chosen to trust you, {name}.",
     "Take these as well. They'll help in a pinch.",
     "(You got 3 Small Potions!)",
     "[thinking] One more thing. Hold out your gauntlet...",
@@ -85,7 +85,7 @@
     "Okay, I'll take your partner for a few seconds."
    ],
    "done": [
-    "Thank you for waiting! Your Humanmon is fighting fit.",
+    "[happy] Thank you for waiting! Your Humanmon is fighting fit.",
     "We hope to see you again!"
    ],
    "declined": [
@@ -111,7 +111,7 @@
      "lines": [
       "[amused] Good morning, sleepyhead! Did you see the sky last night?",
       "A shooting star lit up the whole town, then split into six colored lights!",
-      "...Wait. What's that on your hand?",
+      "[worried] ...Wait. What's that on your hand?",
       "[amused] It's glowing! Is that one of your comic book toys?",
       "Hmm... That looks like something Professor Hale should see.",
       "His lab is the white building at the east end of Upper Street. Go on!"
@@ -129,7 +129,7 @@
     {
      "lines": [
       "A real hero lives in that gauntlet? {hero}?!",
-      "I'm so proud of you, sweetie. You look tired, though. Let's take a break."
+      "[happy] I'm so proud of you, sweetie. You look tired, though. Let's take a break."
      ],
      "event": "heal"
     }
@@ -144,7 +144,7 @@
      ],
      "lines": [
       "Hmm? Oh, a visitor! Welcome to my lab, young- Great galaxies! That gauntlet!",
-      "May I see it? ...Incredible. These six stones are humming with energy!",
+      "[thinking] May I see it? ...Incredible. These six stones are humming with energy!",
       "Last night my instruments picked up six signals falling from the sky.",
       "They all landed right here in Hopewell... on your hand, it seems!",
       "Listen closely, {name}. I believe each stone can hold a hero. A Humanmon!",
@@ -156,7 +156,7 @@
     },
     {
      "lines": [
-      "How is {hero} doing? Battle the Blots in the North Meadow to grow stronger.",
+      "[happy] How is {hero} doing? Battle the Blots in the North Meadow to grow stronger.",
       "When a Humanmon levels up, it can learn new moves.",
       "At level 8 your hero can DODGE, and at level 15, COUNTER. Check the GUARD menu!"
      ]
@@ -171,7 +171,7 @@
       "!has_starter"
      ],
      "lines": [
-      "Halt! The North Meadow has been crawling with ink monsters since last night.",
+      "[stern] Halt! The North Meadow has been crawling with ink monsters since last night.",
       "I can't let anyone through without a partner to protect them. Sorry, kid!"
      ]
     },
@@ -232,13 +232,13 @@
       "!has_starter"
      ],
      "lines": [
-      "Whoa! Is that a REAL gauntlet?! It looks just like the one in my comics!",
+      "[excited] Whoa! Is that a REAL gauntlet?! It looks just like the one in my comics!",
       "Panel & Page doesn't open until noon. I've been waiting here since seven!"
      ]
     },
     {
      "lines": [
-      "You have a REAL hero?! {hero}?! No way!",
+      "[excited] You have a REAL hero?! {hero}?! No way!",
       "When the comic shop opens, I'm telling everyone!"
      ]
     }

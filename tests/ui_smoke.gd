@@ -353,8 +353,49 @@ func run() -> void:
 	var opt_focus := main.get_viewport().gui_get_focus_owner()
 	check(opt_focus is Button and (opt_focus as Button).text == "Options", "...and goes back to its button")
 
+	await neon_theme()
 	(main.get("settings") as Dictionary)["text_speed"] = "normal"
 	await story_mode()
+
+
+## OPTIONS -> Battle look: the Neon Ring theme (commands on a ring, glass panels). Gold stays the default.
+func neon_theme() -> void:
+	var found := false
+	for row in SettingsScreen.ROWS:
+		if str(row[0]) == "battle_theme":
+			found = true
+	check(found, "OPTIONS has a Battle look row")
+	eq_check(str((main.get("settings") as Dictionary).get("battle_theme", "")), "classic", "the Gold look is the default")
+	(main.get("settings") as Dictionary)["battle_theme"] = "neon"
+	main.call("start_battle", ["iron_man", "spider_man"], "boss")
+	await frames(3)
+	check(screen().name == "Battle" and bool(screen().get("_neon")), "a battle opens in the Neon look")
+	await advance_until(["main"])
+	check(mode() == "main", "Neon: the command ring appears")
+	await frames(20)
+	await shot("17_neon_ring")
+	var f := main.get_viewport().gui_get_focus_owner()
+	check(f is Button and (f as Button).text == "FIGHT", "FIGHT sits at the top of the ring and is picked first")
+	await key(KEY_RIGHT)
+	await key(KEY_DOWN)
+	f = main.get_viewport().gui_get_focus_owner()
+	check(f is Button and (f as Button).text == "ITEMS", "Right then Down goes round the ring to ITEMS")
+	await key(KEY_Z)
+	check(mode() == "items", "ITEMS opens from the ring")
+	await shot("17b_neon_items")
+	await key(KEY_ESCAPE)
+	await frames(3)
+	check(mode() == "main", "Esc goes back to the ring")
+	f = main.get_viewport().gui_get_focus_owner()
+	if f is Button and (f as Button).text != "FIGHT":
+		for i in 4:
+			await key(KEY_UP)
+	await key(KEY_Z)
+	check(mode() == "fight", "FIGHT opens the moves in the Neon look")
+	await shot("17c_neon_fight")
+	(main.get("settings") as Dictionary)["battle_theme"] = "classic"
+	main.call("show_launch")
+	await frames(3)
 
 
 # ================================================================== Story Mode (M4)

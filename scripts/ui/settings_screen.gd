@@ -8,7 +8,7 @@ extends Control
 signal closed
 
 const PANEL := Rect2(110, 14, 420, 332)
-const ROW_H := 20.0
+const ROW_H := 19.0
 const ROWS_TOP := 52.0
 const INK := Color("343444")
 const GOLD := Color("d8a020")
@@ -24,6 +24,7 @@ const ROWS := [
 	["clock", "Clock", "choice", [["game", "Game time"], ["pc", "PC clock"], ["day", "Always day"]], "Game time: a full day takes 24 minutes. PC clock: matches your computer."],
 	["weather", "Weather", "bool", [], "Rain, clouds and storms in Story Mode."],
 	["hud", "Clock on screen", "bool", [], "The small clock, weather and partner HP while walking."],
+	["battle_theme", "Battle look", "choice", [["classic", "Gold"], ["neon", "Neon Ring"]], "Gold: the gauntlet menu. Neon Ring: dark glass and a ring of commands."],
 	["reduced_motion", "Reduced motion", "bool", [], "Fewer flashes, shakes and moving effects."],
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
 	["", "Back", "back", [], "Close the options."],

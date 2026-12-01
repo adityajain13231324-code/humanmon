@@ -79,5 +79,9 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/portraits/*.png` (22 faces, 64×64: 19 people plus `hale_worried`, `mom_amused`, `player_startled`) | Made by Astra, the owner's second AI helper, for this project | Project owner (Astra) | Original, made for this project | Shown in the dialogue box frame (`scripts/ui/dialogue_box.gd`); a `[tag] ` at the start of a line picks `<id>_<tag>.png` |
 | `assets/sfx/dialogue/*.wav` (19 voice clips, about 0.28 s) | Made by Astra for this project | Project owner (Astra) | Original, made for this project | Played once as each person starts a line (`main.voice()`) |
 | `assets/battle/backgrounds/hopewell_background.png` (640×360) | Made by Astra for this project | Project owner (Astra) | Original, made for this project | Battle backdrop and the Test Arena background |
+| `assets/battle/backgrounds/{meadow,meadow_night,town_night,lab,ink_void}_background.png` (640×360) | Made by Astra (round 3) | Project owner (Astra) | Original, made for this project | Story battles (meadow by day/night) and the arena fights |
+| `assets/portraits/*_{happy,determined,sad,thinking,worried,stern,excited}.png` (10 faces) | Made by Astra (round 3) | Project owner (Astra) | Original, made for this project | Face tags in the dialogue |
+| `assets/ui/icons/*.png` (5 item icons 24×24, 6 Stone icons 16×16) | Made by Astra (round 3) | Project owner (Astra) | Original, made for this project | Battle ITEMS menu and the bag |
+| `assets/sfx/{stone_socket,stone_swap,gauntlet_open,pocket_switch,title_star,title_start,confirm_box,xp_full,hp_drain,crit_flash}.wav`, `assets/sfx/dialogue/{hiker,bug_kid,twins,old_lady,spider_man}.wav` | Made by Astra with `tools/make_sfx3.py` | Project owner (Astra) | Original, made for this project | Menu, title, battle sounds and voices |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.

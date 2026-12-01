@@ -74,3 +74,52 @@ All files are original 22050 Hz mono, 16-bit PCM. Set forward looping in Godot f
 | `assets/sfx/xp_tick.wav` | 0.028 | No | Play as the experience bar advances. |
 | `assets/sfx/run_away.wav` | 0.400 | No | Play on a successful escape. |
 | `assets/sfx/blot_appear.wav` | 0.600 | No | Play when a Blot enters battle. |
+
+## Round 3
+
+41 assets, including all five Route 1 voices. All sound is mono 16-bit PCM at 22050 Hz. Only the HP drain sound is designed to loop. Runtime wiring and in-game mix are pending.
+
+| File | Size or duration | Method |
+|---|---|---|
+| `tools/make_sfx3.py` | 3732 bytes | Repeatable Python oscillator and noise generator for all fifteen new WAVs. |
+| `assets/battle/backgrounds/meadow_background.png` | 640×360 | Generated an original sunrise meadow, then pixel-sampled and palette-limited it. |
+| `assets/battle/backgrounds/meadow_night_background.png` | 640×360 | Remapped the daytime meadow to moonlit blues and plotted moon, stars and fireflies. |
+| `assets/battle/backgrounds/town_night_background.png` | 640×360 | Recoloured the approved Hopewell scene and plotted warm windows, streetlamps and stars. |
+| `assets/battle/backgrounds/lab_background.png` | 640×360 | Generated a teal research room and pixel-sampled its screens, windows and tiled floor. |
+| `assets/battle/backgrounds/ink_void_background.png` | 640×360 | Generated an ink-panel arena with six distant lights and reduced it to a pixel palette. |
+| `assets/portraits/player_happy.png` | 64×64 | Redrew the happy expression on the approved player portrait. |
+| `assets/portraits/player_determined.png` | 64×64 | Redrew the determined expression on the approved player portrait. |
+| `assets/portraits/player_sad.png` | 64×64 | Redrew the sad expression on the approved player portrait. |
+| `assets/portraits/hale_happy.png` | 64×64 | Redrew the happy expression on the approved hale portrait. |
+| `assets/portraits/hale_thinking.png` | 64×64 | Redrew the thinking expression on the approved hale portrait. |
+| `assets/portraits/mom_worried.png` | 64×64 | Redrew the worried expression on the approved mom portrait. |
+| `assets/portraits/mom_happy.png` | 64×64 | Redrew the happy expression on the approved mom portrait. |
+| `assets/portraits/nurse_happy.png` | 64×64 | Redrew the happy expression on the approved nurse portrait. |
+| `assets/portraits/ranger_stern.png` | 64×64 | Redrew the stern expression on the approved ranger portrait. |
+| `assets/portraits/kid_excited.png` | 64×64 | Redrew the excited expression on the approved kid portrait. |
+| `assets/ui/icons/item_small_potion.png` | 24×24 | Plotted the item directly on a transparent 24-pixel grid. |
+| `assets/ui/icons/item_big_potion.png` | 24×24 | Plotted the item directly on a transparent 24-pixel grid. |
+| `assets/ui/icons/item_ether.png` | 24×24 | Plotted the item directly on a transparent 24-pixel grid. |
+| `assets/ui/icons/item_revive_shard.png` | 24×24 | Plotted the item directly on a transparent 24-pixel grid. |
+| `assets/ui/icons/item_gauntlet.png` | 24×24 | Plotted the item directly on a transparent 24-pixel grid. |
+| `assets/ui/icons/stone_power.png` | 16×16 | Plotted a faceted gem with a shared silhouette and its Stone palette. |
+| `assets/ui/icons/stone_space.png` | 16×16 | Plotted a faceted gem with a shared silhouette and its Stone palette. |
+| `assets/ui/icons/stone_reality.png` | 16×16 | Plotted a faceted gem with a shared silhouette and its Stone palette. |
+| `assets/ui/icons/stone_soul.png` | 16×16 | Plotted a faceted gem with a shared silhouette and its Stone palette. |
+| `assets/ui/icons/stone_time.png` | 16×16 | Plotted a faceted gem with a shared silhouette and its Stone palette. |
+| `assets/ui/icons/stone_mind.png` | 16×16 | Plotted a faceted gem with a shared silhouette and its Stone palette. |
+| `assets/sfx/stone_socket.wav` | 0.220 s | Combined a metal tap and decaying glass partials. |
+| `assets/sfx/stone_swap.wav` | 0.360 s | Pitched a pair of resonant clinks upward. |
+| `assets/sfx/gauntlet_open.wav` | 0.430 s | Layered a bright metallic sweep over a low rising hum. |
+| `assets/sfx/pocket_switch.wav` | 0.110 s | Filtered deterministic noise for a cloth flap and added a click. |
+| `assets/sfx/title_star.wav` | 0.850 s | Swept a quiet sine tone through four staggered sparkles. |
+| `assets/sfx/title_start.wav` | 0.690 s | Rolled a bright chord beneath a separate shimmer. |
+| `assets/sfx/confirm_box.wav` | 0.190 s | Placed two soft rising notes with short releases. |
+| `assets/sfx/xp_full.wav` | 0.490 s | Synthesized a fast upward glide resolving to a bell. |
+| `assets/sfx/hp_drain.wav` | 0.250 s | Spaced four soft ticks across a quarter second with silent endpoints. Enable forward looping. |
+| `assets/sfx/crit_flash.wav` | 0.200 s | Layered a short noise transient and a descending metallic partial. |
+| `assets/sfx/dialogue/hiker.wav` | 0.280 s | Synthesized two cheerful low rising notes. |
+| `assets/sfx/dialogue/bug_kid.wav` | 0.280 s | Sequenced three short, high upward chirps. |
+| `assets/sfx/dialogue/twins.wav` | 0.280 s | Overlapped two distinct high-register chirp patterns. |
+| `assets/sfx/dialogue/old_lady.wav` | 0.280 s | Gave a soft two-note motif a slow pitch wobble. |
+| `assets/sfx/dialogue/spider_man.wav` | 0.280 s | Composed a brisk original three-note chirp with a rising finish. |

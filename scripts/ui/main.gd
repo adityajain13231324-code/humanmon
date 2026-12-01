@@ -12,7 +12,8 @@ var content: ContentDB
 ## Player settings (saved). Volumes are 0-100. text_speed: "slow", "normal", "fast" or "instant".
 ## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
-	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "fullscreen": false}
+	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "fullscreen": false,
+	"battle_theme": "classic"}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -27,7 +28,10 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"step_sand_1", "step_sand_2", "door_close", "item_get", "talk", "lights_on", "clock_chime", "splash",
 	"hit_power", "hit_mind", "hit_soul", "hit_time", "hit_space", "hit_reality", "hit_neutral",
 	"laser", "lightning", "web_shot", "shield_throw", "batarang", "katana_slash", "pistol_volley", "speed_blur",
-	"low_hp", "xp_tick", "run_away", "blot_appear"]
+	"low_hp", "xp_tick", "run_away", "blot_appear",
+	# Astra round 3 (tools/make_sfx3.py)
+	"stone_socket", "stone_swap", "gauntlet_open", "pocket_switch", "title_star", "title_start", "confirm_box",
+	"xp_full", "crit_flash"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -418,6 +422,7 @@ func show_launch() -> void:
 	# the picture (logo, night sky, six lights, Hopewell rooftops) is made by tools/make_title.py;
 	# TitleMenu draws it at 640x360 with the gold menu, sparkles and shooting stars
 	var root := TitleMenu.new()
+	root.main = self
 	root.name = "Title"
 	root.bg = TITLE_BG
 	root.warning = save_warning
@@ -425,12 +430,12 @@ func show_launch() -> void:
 	if (progress.get("story", {}) as Dictionary).is_empty():
 		var b_story := Button.new()
 		b_story.text = "Story Mode"
-		b_story.pressed.connect(show_story_intro)
+		b_story.pressed.connect(func(): sfx("title_start"); show_story_intro())
 		story_buttons.append(b_story)
 	else:
 		var b_cont := Button.new()
 		b_cont.text = "Continue Story"
-		b_cont.pressed.connect(show_overworld)
+		b_cont.pressed.connect(func(): sfx("title_start"); show_overworld())
 		var b_new := Button.new()
 		b_new.text = "New Story"
 		b_new.pressed.connect(func(): _confirm("Start a new story? Your current story (team and levels) will be erased.", show_story_intro, b_new))
@@ -478,6 +483,7 @@ func _confirm(text: String, on_yes: Callable, back_focus: Control) -> void:
 	var d := GoldDialog.new()
 	d.name = "Confirm"
 	d.title = "ARE YOU SURE?"
+	sfx("confirm_box")
 	d.box = Rect2(140, 116, 360, 132)
 	d.add_child(GoldDialog.label(text, Rect2(160, 134, 320, 58), 14))
 	var no := GoldDialog.gold_button("NO", Rect2(196, 202, 110, 30))
@@ -547,6 +553,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String)
 	b.set("encounter_id", encounter_id)
 	b.set("options", o)
 	b.set("story", true)
+	b.set("background", story_background())
 	_set_screen(b, true)
 
 
@@ -572,6 +579,7 @@ func start_wild_battle(wild_id: String, level: int, key: String) -> void:
 	b.set("encounter_id", "wild")
 	b.set("options", o)
 	b.set("story", true)
+	b.set("background", story_background())
 	_set_screen(b, true)
 
 
@@ -716,7 +724,18 @@ func start_battle(party: Array, encounter_id: String) -> void:
 	b.set("party_ids", party.duplicate())
 	b.set("encounter_id", encounter_id)
 	b.set("options", battle_options(party))
+	b.set("background", ARENA_BACKGROUNDS.get(encounter_id, ""))
 	_set_screen(b, true)
+
+
+## Astra's battle backgrounds (assets/battle/backgrounds/<name>_background.png): one per arena fight.
+const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "blot_trio": "lab", "big_blot": "town_night", "boss": "ink_void"}
+
+
+## Story battles happen in the meadow: the sunrise meadow by day, the moonlit one at night.
+func story_background() -> String:
+	var story: Dictionary = progress.get("story", {})
+	return "meadow_night" if WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5 else "meadow"
 
 
 ## Arena battle setup from the save: your team's levels (moves and GUARD styles unlock by level),

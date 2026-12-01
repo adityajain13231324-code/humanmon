@@ -160,7 +160,27 @@ static func stone_badge(ci: CanvasItem, p: Vector2, stone: String, a := 1.0, siz
 
 
 ## Little item icons (drawn, no image files): potion bottles, an ether vial, a revive shard.
+## Astra's pixel icons (assets/ui/icons/); the drawn ones below are the fallback.
+const ICON_FILES := {"heal": "item_small_potion", "big_heal": "item_big_potion", "restore_uses": "item_ether",
+	"revive": "item_revive_shard", "gauntlet": "item_gauntlet"}
+static var _icons: Dictionary = {}
+
+
+## The icon picture for an item kind ("heal", "big_heal", "restore_uses", "revive", "gauntlet") or "stone_<id>", or null.
+static func icon_texture(kind: String) -> Texture2D:
+	if not _icons.has(kind):
+		var file := str(ICON_FILES.get(kind, kind))
+		var path := "res://assets/ui/icons/%s.png" % file
+		_icons[kind] = load(path) if ResourceLoader.exists(path) else null
+	return _icons[kind]
+
+
 static func item_icon(ci: CanvasItem, c: Vector2, kind: String, s := 1.0, a := 1.0) -> void:
+	var tex := icon_texture(kind)
+	if tex != null:
+		var sz := Vector2(tex.get_size()) * maxf(1.0, roundf(s * 26.0 / tex.get_size().y))
+		ci.draw_texture_rect(tex, Rect2((c - sz * 0.5).round(), sz), false, Color(1, 1, 1, a))
+		return
 	match kind:
 		"heal", "big_heal":
 			var col := Color("e8506a") if kind == "heal" else Color("f08a30")
