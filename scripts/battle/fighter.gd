@@ -11,6 +11,7 @@ var pp: Dictionary = {}     # move id -> uses left
 var guarding := false
 var last_guard_turn := -10
 var charging := false       # boss: gathered power last turn, big move comes this turn
+var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the rest of the battle
 
 
 static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int) -> Fighter:
@@ -47,4 +48,5 @@ func clone() -> Fighter:
 	f.guarding = guarding
 	f.last_guard_turn = last_guard_turn
 	f.charging = charging
+	f.transformed = transformed
 	return f

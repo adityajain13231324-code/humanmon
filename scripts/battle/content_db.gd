@@ -8,6 +8,7 @@ const DEFAULT_FILES := [
 	"res://data/characters/humanmons.json",
 	"res://data/characters/enemies.json",
 	"res://data/encounters/encounters.json",
+	"res://data/items/items.json",
 ]
 ## Order of the six in the arena's team picker.
 const PROTOTYPE_SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash"]
@@ -16,6 +17,9 @@ var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef
 var encounters: Dictionary = {}   # id -> EncounterDef
 var encounter_order: Array[String] = []
+var items: Dictionary = {}        # id -> ItemDef
+## The bag the Test Arena gives you: item id -> how many.
+var test_bag: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -69,6 +73,16 @@ func _ingest(blob: Dictionary, source: String) -> void:
 			errors.append("%s: duplicate character id '%s'" % [source, c.id])
 		else:
 			characters[c.id] = c
+	for d in blob.get("items", []):
+		var it := ItemDef.from_dict(d, errors, source)
+		if it == null:
+			continue
+		if items.has(it.id):
+			errors.append("%s: duplicate item id '%s'" % [source, it.id])
+		else:
+			items[it.id] = it
+	if blob.has("test_bag"):
+		test_bag = (blob["test_bag"] as Dictionary).duplicate()
 	for d in blob.get("encounters", []):
 		var e := EncounterDef.from_dict(d, errors, source)
 		if e == null:
@@ -92,6 +106,11 @@ func _cross_check() -> void:
 				errors.append("character '%s' cannot list '%s' as a normal move" % [cid, mid])
 		if c.charge_move != "" and not moves.has(c.charge_move):
 			errors.append("boss '%s' has unknown charge_move '%s'" % [cid, c.charge_move])
+	for iid in test_bag:
+		if not items.has(iid):
+			errors.append("test_bag uses unknown item '%s'" % iid)
+		elif int(test_bag[iid]) < 1:
+			errors.append("test_bag: '%s' count must be 1 or more" % iid)
 	for eid in encounters:
 		var e: EncounterDef = encounters[eid]
 		for x in e.enemy_ids:
@@ -113,6 +132,13 @@ func get_character(id: String) -> CharacterDef:
 		push_error("ContentDB: unknown character '%s'" % id)
 		return null
 	return characters[id]
+
+
+func get_item(id: String) -> ItemDef:
+	if not items.has(id):
+		push_error("ContentDB: unknown item '%s'" % id)
+		return null
+	return items[id]
 
 
 func get_encounter(id: String) -> EncounterDef:

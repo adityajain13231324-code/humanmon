@@ -6,10 +6,10 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
 var content: ContentDB
-var settings := {"reduced_motion": false, "sound": true}
+var settings := {"reduced_motion": false, "sound": true, "specials_unlocked": true}
 ## Sound effects: assets/sfx/<name>.wav, made by tools/make_sfx.py (original, no outside files).
 const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
-	"faint", "guard", "send_out", "charge", "victory", "defeat"]
+	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal"]
 var _sfx: Dictionary = {}
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
@@ -210,7 +210,16 @@ func start_battle(party: Array, encounter_id: String) -> void:
 	b.set("main", self)
 	b.set("party_ids", party.duplicate())
 	b.set("encounter_id", encounter_id)
+	b.set("options", battle_options())
 	_set_screen(b)
+
+
+## What the Test Arena unlocks: Transform (if the arena switch is on) and the test bag from data/items/items.json.
+func battle_options() -> Dictionary:
+	return {
+		"specials": ["transform"] if bool(settings.get("specials_unlocked", true)) else [],
+		"bag": content.test_bag.duplicate(),
+	}
 
 
 const HELP_TEXT := """[b]Keys[/b]
@@ -221,11 +230,13 @@ Tab: Stone chart.   L: all messages from this battle.   The mouse works too.
 It's 1 vs 1. Each turn you pick one thing:
 - FIGHT: use one of your 4 moves. Each move has a number of uses (like 15/15). Strong moves have only a few.
 - GUARD: take half damage this turn. You can't Guard two turns in a row.
+- SPECIAL: TRANSFORM into a new form (Iron Man: War Machine Armor, Spider-Man: Symbiote Suit...). It costs 20% of max HP, then attacks do x1.5 damage for the rest of the battle. Once per battle.
 - TEAM: switch to another Humanmon. Switching uses your turn, and the enemy still attacks.
-- GIVE UP: go back to the arena.
+- ITEMS: Potions give back HP, an Ether refills a move's uses, a Revive Shard brings back a knocked-out Humanmon. Using an item takes your turn.
+- YIELD: give up and go back to the arena.
 
 Then the turn plays out, one message at a time:
-- Switching and Guard happen first.
+- Switching, items, Transform and Guard happen first.
 - Then the faster fighter (higher SPD) attacks first. If it's a tie, you go first.
 - A knocked-out fighter doesn't get to attack.
 - When an enemy is knocked out, the next one comes out. When yours is, you pick who goes next.

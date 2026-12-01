@@ -17,7 +17,8 @@
    ],
    "description": "Hits hard, a bit fragile.",
    "sheet": "res://assets/battle/sheets/iron_man.png",
-   "sheet_transform": "res://assets/battle/sheets/iron_man_war_machine.png"
+   "sheet_transform": "res://assets/battle/sheets/iron_man_war_machine.png",
+   "transform_name": "War Machine Armor"
   },
   {
    "id": "captain_america",
@@ -34,7 +35,8 @@
     "hero_charge",
     "shield_throw"
    ],
-   "description": "Very tough, takes hits well."
+   "description": "Very tough, takes hits well.",
+   "transform_name": "Super-Soldier"
   },
   {
    "id": "thor",
@@ -51,7 +53,8 @@
     "thunderstorm",
     "hammer_throw"
    ],
-   "description": "Strong and sturdy, a bit slow."
+   "description": "Strong and sturdy, a bit slow.",
+   "transform_name": "Thunder God"
   },
   {
    "id": "spider_man",
@@ -70,7 +73,8 @@
    ],
    "description": "Fast and balanced.",
    "sheet": "res://assets/battle/sheets/spider_man.png",
-   "sheet_transform": "res://assets/battle/sheets/spider_man_symbiote.png"
+   "sheet_transform": "res://assets/battle/sheets/spider_man_symbiote.png",
+   "transform_name": "Symbiote Suit"
   },
   {
    "id": "edward_elric",
@@ -87,7 +91,8 @@
     "giant_fist",
     "clever_trap"
    ],
-   "description": "Tough, a bit slow."
+   "description": "Tough, a bit slow.",
+   "transform_name": "Automail Blade"
   },
   {
    "id": "flash",
@@ -104,7 +109,8 @@
     "super_speed",
     "bolt_jab"
    ],
-   "description": "The fastest. Almost always hits first."
+   "description": "The fastest. Almost always hits first.",
+   "transform_name": "Speed Force"
   }
  ]
 }

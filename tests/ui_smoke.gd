@@ -60,6 +60,10 @@ func shot(name: String) -> void:
 	img.save_png(ProjectSettings.globalize_path("res://docs/screenshots/%s.png" % name))
 
 
+func eq_check(a: Variant, b: Variant, what: String) -> void:
+	check(a == b, "%s (got %s)" % [what, str(a)])
+
+
 func screen() -> Control:
 	return main.get("current")
 
@@ -133,7 +137,7 @@ func run() -> void:
 	await advance_until(["end"])
 	check(st().result == "victory", "First Fight is won with one Laser")
 	var log: Array = main.get("sfx_log")
-	for snd in ["send_out", "attack", "hit_super", "faint", "victory", "menu_select"]:
+	for snd in ["send_out", "attack", "hit_super", "faint", "victory", "menu_select", "menu_move"]:
 		check(log.has(snd), "sound '%s' was played" % snd)
 	check(mode() == "end" and msg() == "YOU WON!", "win screen says YOU WON!")
 	await shot("07_victory")
@@ -157,11 +161,51 @@ func run() -> void:
 	await key(KEY_X)
 	check(screen().get("_overlay") == null, "X closes it")
 
-	# GIVE UP -> confirm -> arena
+	# The 6 buttons
+	var labels: Array = []
+	for b in (screen().get("_menu_area") as Control).get_children():
+		if b is Button:
+			labels.append((b as Button).text)
+	eq_check(labels, ["FIGHT", "GUARD", "SPECIAL", "TEAM", "ITEMS", "YIELD"], "main menu has the 6 buttons")
+
+	# SPECIAL -> TRANSFORM
+	await key(KEY_RIGHT)
+	await key(KEY_RIGHT)
+	await key(KEY_Z)
+	check(mode() == "special", "SPECIAL opens the special menu")
+	check((screen().get("_side_info") as RichTextLabel).text.contains("War Machine Armor"), "Transform info names the new form")
+	await shot("13_special_menu")
+	await key(KEY_Z)
+	check(msg().contains("transforms"), "Transform message (got '%s')" % msg())
+	await frames(40)
+	await shot("14_transformed")
+	var sp2: FighterSprite = (screen().get("_sprite") as Array)[0]["tex"]   # this battle's sprite (Fight again made a new screen)
+	var atlas: AtlasTexture = sp2.get("_atlas")
+	check(sp2.has_sheet() and atlas.atlas.resource_path.ends_with("iron_man_war_machine.png"), "Iron Man now shows the War Machine sheet")
+	await advance_until(["main"])
+	check(st().fighter(0).transformed, "Iron Man stays transformed")
+
+	# ITEMS -> Small Potion -> Iron Man
 	await key(KEY_DOWN)
 	await key(KEY_RIGHT)
 	await key(KEY_Z)
-	check(mode() == "confirm_quit", "GIVE UP asks to confirm")
+	check(mode() == "items", "ITEMS opens the bag")
+	await shot("15_items")
+	await key(KEY_Z)
+	check(mode() == "item_target", "picking a potion asks who to use it on")
+	var hp_before := st().fighter(0).hp
+	await key(KEY_Z)
+	check(msg().begins_with("You used a Small Potion on Iron Man"), "potion message (got '%s')" % msg())
+	await advance_until(["main"])
+	check(st().fighter(0).hp > hp_before or st().fighter(0).hp < hp_before, "HP changed after the potion turn")
+	check(int(st().bag.get("small_potion", 0)) == 2, "one Small Potion used")
+
+	# YIELD -> confirm -> arena
+	await key(KEY_DOWN)
+	await key(KEY_RIGHT)
+	await key(KEY_RIGHT)
+	await key(KEY_Z)
+	check(mode() == "confirm_quit", "YIELD asks to confirm")
 	await key(KEY_DOWN)
 	await key(KEY_Z)
 	check(screen().name == "Arena", "YES goes back to the arena")
@@ -185,6 +229,7 @@ func run() -> void:
 
 	# Boss, keyboard only: always press Z (FIGHT -> first move, or first Humanmon when one is knocked out).
 	await key(KEY_DOWN)
+	await key(KEY_RIGHT)
 	await key(KEY_RIGHT)
 	await key(KEY_Z)
 	await key(KEY_DOWN)

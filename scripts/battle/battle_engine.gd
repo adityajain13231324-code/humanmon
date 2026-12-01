@@ -3,21 +3,27 @@ extends RefCounted
 ## All battle rules live here (1 vs 1, Pokemon-style). The screen only shows what this returns.
 ##
 ## A turn:
-##   1. You pick FIGHT (a move), GUARD, or TEAM (switch). The enemy picks its move.
-##   2. A switch happens first, then Guard, then attacks: the faster fighter (higher SPD) hits first.
+##   1. You pick FIGHT (a move), GUARD, SPECIAL (Transform), TEAM (switch) or ITEMS. The enemy picks its move.
+##   2. A switch, item or Transform happens first, then Guard, then attacks: the faster fighter (higher SPD) hits first.
 ##      If SPD is equal, your Humanmon goes first. A knocked-out fighter does not get to attack.
 ##   3. If the enemy is knocked out, the next enemy comes out. If yours is, you pick who goes next.
 ## Damage = power x ATK / DEF / 2, then x2 (super effective) or x0.5 (not very effective),
-## then x1.5 if the move's Stone matches the user's Stone, then x0.5 if the target is guarding.
+## then x1.5 if the move's Stone matches the user's Stone, then x1.5 if the user has transformed,
+## then x0.5 if the target is guarding.
 ## Rounded to the nearest whole number, at least 1. No luck: the same choices always give the same result.
 
 const TURN_CAP := 100
+## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
+const TRANSFORM_COST_PERCENT := 20
+## Every special the game knows (in menu order). Only "transform" exists so far.
+const SPECIALS := ["transform"]
 
 
 # ------------------------------------------------------------------ setup
 
 ## Returns {"state": BattleState or null, "errors": [...], "events": [...]}.
-static func create_battle(content: ContentDB, party_ids: Array, encounter_id: String) -> Dictionary:
+## options: {"specials": ["transform"], "bag": {"small_potion": 3, ...}}. Nothing is unlocked and the bag is empty by default.
+static func create_battle(content: ContentDB, party_ids: Array, encounter_id: String, options: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
 	if not content.is_valid():
 		errors.append_array(content.errors)
@@ -32,11 +38,22 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			errors.append("'%s' is not a Humanmon." % id)
 	if not content.encounters.has(encounter_id):
 		errors.append("Unknown fight '%s'." % encounter_id)
+	for sp in options.get("specials", []):
+		if not SPECIALS.has(str(sp)):
+			errors.append("Unknown special '%s'." % sp)
+	var bag: Dictionary = options.get("bag", {})
+	for iid in bag:
+		if not content.items.has(iid):
+			errors.append("Unknown item '%s' in the bag." % iid)
 	if not errors.is_empty():
 		return {"state": null, "errors": errors, "events": []}
 	var s := BattleState.new()
 	s.content = content
 	s.encounter_id = encounter_id
+	s.specials = (options.get("specials", []) as Array).duplicate()
+	for iid in bag:
+		if int(bag[iid]) > 0:
+			s.bag[str(iid)] = int(bag[iid])
 	for i in party_ids.size():
 		s.teams[0].append(Fighter.create(content.get_character(str(party_ids[i])), content, 0, i))
 	var enc := content.get_encounter(encounter_id)
@@ -52,13 +69,16 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 
 ## Pure damage maths. Returns {"damage", "effect", "same_stone"}.
 static func compute(power: int, atk: int, def: int, move_stone: String, user_stone: String,
-		target_stone: String, guarding: bool) -> Dictionary:
+		target_stone: String, guarding: bool, transformed: bool = false) -> Dictionary:
 	var eff := Stones.effect(move_stone, target_stone)
 	var m := Stones.multiplier(eff)
 	var top := power * atk * m.x
 	var bottom := def * 2 * m.y
 	var same := move_stone != Stones.NEUTRAL and move_stone == user_stone
 	if same:
+		top *= 3
+		bottom *= 2
+	if transformed:
 		top *= 3
 		bottom *= 2
 	if guarding:
@@ -69,7 +89,7 @@ static func compute(power: int, atk: int, def: int, move_stone: String, user_sto
 
 static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter) -> Dictionary:
 	var m := content.get_move(move_id)
-	return compute(m.power, attacker.def.atk, target.def.def, m.stone, attacker.def.stone, target.def.stone, target.guarding)
+	return compute(m.power, attacker.def.atk, target.def.def, m.stone, attacker.def.stone, target.def.stone, target.guarding, attacker.transformed)
 
 
 # ------------------------------------------------------------------ choices
@@ -88,6 +108,64 @@ static func move_options(state: BattleState) -> Array:
 
 static func can_guard(state: BattleState) -> bool:
 	return state.fighter(0).last_guard_turn != state.turn - 1
+
+
+static func transform_cost(f: Fighter) -> int:
+	return (2 * f.def.hp * TRANSFORM_COST_PERCENT + 100) / 200   # round half up
+
+
+## The SPECIAL menu: [{"id", "name", "enabled", "reason", "info"}].
+static func special_options(state: BattleState) -> Array:
+	var out: Array = []
+	var f := state.fighter(0)
+	var reason := check_action(state, {"kind": "transform"})
+	var info := "Costs %d HP. Attack x1.5 for the rest of the battle. Once per battle." % transform_cost(f)
+	if f.def.transform_name != "":
+		info = ("Becomes %s. " % f.def.transform_name) + info
+	out.append({"id": "transform", "name": "TRANSFORM", "enabled": reason == "", "reason": reason, "info": info})
+	return out
+
+
+## The ITEMS menu: [{"item": ItemDef, "count": int}] for everything left in the bag (data order).
+static func item_options(state: BattleState) -> Array:
+	var out: Array = []
+	for iid in state.content.items:
+		if int(state.bag.get(iid, 0)) > 0:
+			out.append({"item": state.content.items[iid], "count": int(state.bag[iid])})
+	return out
+
+
+## Who an item can be used on: [{"index", "fighter", "enabled", "reason"}].
+static func item_targets(state: BattleState, item_id: String) -> Array:
+	var out: Array = []
+	var it := state.content.get_item(item_id)
+	for f in state.teams[0]:
+		var ff: Fighter = f
+		var reason := _item_target_problem(state, it, ff)
+		out.append({"index": ff.index, "fighter": ff, "enabled": reason == "", "reason": reason})
+	return out
+
+
+static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) -> String:
+	match it.kind:
+		"heal":
+			if not f.alive():
+				return "knocked out"
+			if f.hp >= f.def.hp:
+				return "HP is full"
+		"revive":
+			if f.alive():
+				return "not knocked out"
+		"restore_uses":
+			if f.index != state.active[0]:
+				return "not out now"
+			var any_used := false
+			for mid in f.pp:
+				if int(f.pp[mid]) < state.content.get_move(mid).pp:
+					any_used = true
+			if not any_used:
+				return "uses are full"
+	return ""
 
 
 ## The TEAM menu: [{"index", "fighter", "enabled", "reason"}].
@@ -121,6 +199,37 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 			return ""
 		"guard":
 			return "" if can_guard(state) else "Can't Guard two turns in a row."
+		"transform":
+			if not state.specials.has("transform"):
+				return "Transform isn't unlocked yet."
+			if f.def.transform_name == "":
+				return "%s can't transform." % f.def.name
+			if f.transformed:
+				return "%s has already transformed." % f.def.name
+			if f.hp <= transform_cost(f):
+				return "Not enough HP to transform (needs more than %d)." % transform_cost(f)
+			return ""
+		"item":
+			var iid := str(action.get("item", ""))
+			if not state.content.items.has(iid):
+				return "Unknown item."
+			var it := state.content.get_item(iid)
+			if int(state.bag.get(iid, 0)) <= 0:
+				return "You don't have any %s left." % it.name
+			var ti := int(action.get("target", -1))
+			if ti < 0 or ti >= state.teams[0].size():
+				return "Pick who to use it on."
+			var tf: Fighter = state.teams[0][ti]
+			var problem := _item_target_problem(state, it, tf)
+			if problem != "":
+				return "Can't use %s on %s (%s)." % [it.name, tf.def.name, problem]
+			if it.kind == "restore_uses":
+				var mid := str(action.get("move", ""))
+				if not tf.pp.has(mid):
+					return "Pick one of %s's moves." % tf.def.name
+				if int(tf.pp[mid]) >= state.content.get_move(mid).pp:
+					return "%s still has all its uses." % state.content.get_move(mid).name
+			return ""
 		"switch":
 			var i := int(action.get("to", -1))
 			if i < 0 or i >= state.teams[0].size():
@@ -173,6 +282,16 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		state.active[0] = int(action["to"])
 		var nf := state.fighter(0)
 		ev.append(_ev("switch", "Come back, %s! Go, %s!" % [old.def.name, nf.def.name], {"side": 0, "uid": nf.uid, "out": old.uid}))
+	if kind == "item":
+		_use_item(state, action, ev)
+	if kind == "transform":
+		var tf := state.fighter(0)
+		var cost := transform_cost(tf)
+		tf.hp -= cost
+		tf.transformed = true
+		ev.append(_ev("transform", "%s transforms! %s!" % [tf.def.name, tf.def.transform_name],
+			{"side": 0, "uid": tf.uid, "hp_after": tf.hp, "cost": cost, "form": tf.def.transform_name}))
+		ev.append(_ev("transform_info", "It cost %d HP. %s's attack is way up for the rest of the battle!" % [cost, tf.def.name], {}))
 	# 2. Guard next.
 	if kind == "guard":
 		var g := state.fighter(0)
@@ -207,6 +326,27 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	_after_attacks(state, ev)
 	state.turn += 1
 	return ev
+
+
+static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void:
+	var it := state.content.get_item(str(action["item"]))
+	var tf: Fighter = state.teams[0][int(action["target"])]
+	state.bag[it.id] = int(state.bag[it.id]) - 1
+	if int(state.bag[it.id]) <= 0:
+		state.bag.erase(it.id)
+	ev.append(_ev("item", "You used a %s on %s!" % [it.name, tf.def.name], {"item": it.id, "side": 0, "uid": tf.uid}))
+	match it.kind:
+		"heal":
+			var before := tf.hp
+			tf.hp = mini(tf.def.hp, tf.hp + it.amount)
+			ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": 0, "uid": tf.uid, "hp_after": tf.hp}))
+		"revive":
+			tf.hp = maxi(1, (2 * tf.def.hp * it.amount + 100) / 200)
+			ev.append(_ev("heal", "%s is back in the fight with %d HP!" % [tf.def.name, tf.hp], {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "revived": true}))
+		"restore_uses":
+			var m := state.content.get_move(str(action["move"]))
+			tf.pp[m.id] = m.pp
+			ev.append(_ev("restore", "%s's uses are back to %d/%d." % [m.name, m.pp, m.pp], {"side": 0, "uid": tf.uid, "move": m.id}))
 
 
 static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array) -> void:

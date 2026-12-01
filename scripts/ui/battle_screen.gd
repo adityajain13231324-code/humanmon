@@ -6,10 +6,12 @@ extends Control
 var main: Node
 var party_ids: Array = []
 var encounter_id := ""
+## {"specials": [...], "bag": {...}} - see BattleEngine.create_battle.
+var options: Dictionary = {}
 
 var content: ContentDB
 var state: BattleState
-## message | main | fight | team | replace | end | confirm_quit
+## message | main | fight | special | items | item_target | item_move | team | replace | end | confirm_quit
 var mode := "message"
 var log_lines: Array[String] = []
 
@@ -45,7 +47,7 @@ const PLAYER_SPRITE_POS := Vector2(42, 52)
 func _ready() -> void:
 	content = main.get("content")
 	_build()
-	var r := BattleEngine.create_battle(content, party_ids, encounter_id)
+	var r := BattleEngine.create_battle(content, party_ids, encounter_id, options)
 	if r["state"] == null:
 		_msg.text = "Can't start this battle:\n" + "\n".join((r["errors"] as Array).map(func(e): return str(e)))
 		_menu_area.visible = true
@@ -224,9 +226,10 @@ func _draw_side(side: int) -> void:
 		r.color = Color("48b860") if int(_disp_hp.get(tf.uid, tf.hp)) > 0 else Color("b0b4b0")
 		dots.add_child(r)
 	var sp: Dictionary = _sprite[side]
-	if str(sp["uid"]) != f.uid:
-		_stop_fade(side)
-		sp["uid"] = f.uid
+	if str(sp["uid"]) != _look_key(f):
+		if str(sp["uid"]).get_slice("|", 0) != f.uid:
+			_stop_fade(side)
+		sp["uid"] = _look_key(f)
 		_set_sprite_look(sp, f)
 	(sp["root"] as Control).modulate = Color(1, 1, 1, 1) if hp > 0 else Color(1, 1, 1, 0)
 
@@ -239,10 +242,17 @@ func _set_bar(side: int, hp: int, maxhp: int) -> void:
 	(ui["num"] as Label).text = "%d / %d" % [hp, maxhp]
 
 
+## Which picture a fighter should have right now (changes when it transforms).
+func _look_key(f: Fighter) -> String:
+	return "%s|%s" % [f.uid, "T" if f.transformed else "N"]
+
+
 func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 	var tex: FighterSprite = sp["tex"]
 	var box: Panel = sp["box"]
 	var path := f.def.sheet
+	if f.transformed and f.def.sheet_transform != "":
+		path = f.def.sheet_transform
 	if path != "" and ResourceLoader.exists(path):
 		var sheet: Texture2D = load(path)
 		var problem := FighterSprite.check_sheet(sheet)
@@ -258,7 +268,7 @@ func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 	tex.visible = false
 	tex.visible = false
 	box.visible = true
-	var sb := UIKit.box(Stones.color(f.def.stone).lightened(0.25), UIKit.INK, 1)
+	var sb := UIKit.box(Stones.color(f.def.stone).lightened(0.25), Color("e0a020") if f.transformed else UIKit.INK, 3 if f.transformed else 1)
 	sb.set_corner_radius_all(10 if f.def.kind == "humanmon" else 24)
 	box.add_theme_stylebox_override("panel", sb)
 	var words := f.def.name.replace("The ", "").split(" ")
@@ -267,7 +277,7 @@ func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 		if w != "":
 			ini += w.substr(0, 1)
 	(sp["initials"] as Label).text = ini.substr(0, 2)
-	(sp["small"] as Label).text = "(no art yet)"
+	(sp["small"] as Label).text = "(transformed)" if f.transformed else "(no art yet)"
 
 
 # ================================================================== messages + playback
@@ -308,6 +318,14 @@ func _play(events: Array) -> void:
 			"guard":
 				_sfx("guard")
 				_guard_flash(int(e["side"]))
+			"transform":
+				_sfx("transform")
+				_show_transform(e)
+			"heal":
+				_sfx("heal")
+				_show_heal(e)
+			"restore":
+				_sfx("heal")
 			"charge":
 				_sfx("charge")
 			"ko":
@@ -378,6 +396,53 @@ func _anim(side: int, anim_name: String) -> void:
 func _has_sheet(side: int) -> bool:
 	var tex: FighterSprite = _sprite[side]["tex"]
 	return tex.visible and tex.has_sheet()
+
+
+## Transform: a white flash, the new look (transform sheet), and the HP cost drains from the bar.
+func _show_transform(e: Dictionary) -> void:
+	var side := int(e["side"])
+	var uid := str(e["uid"])
+	var f := state.get_by_uid(uid)
+	var from := int(_disp_hp.get(uid, 0))
+	_disp_hp[uid] = int(e["hp_after"])
+	var sp: Dictionary = _sprite[side]
+	var root: Control = sp["root"]
+	if _reduced():
+		sp["uid"] = _look_key(f)
+		_set_sprite_look(sp, f)
+		_set_bar(side, int(e["hp_after"]), f.def.hp)
+		return
+	var tw := create_tween()
+	tw.tween_property(root, "modulate", Color(3, 3, 3, 1), 0.15)
+	tw.tween_callback(func():
+		sp["uid"] = _look_key(f)
+		_set_sprite_look(sp, f))
+	tw.tween_property(root, "modulate", Color(1, 1, 1, 1), 0.35)
+	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
+		(_bar_tween[side] as Tween).kill()
+	var bt := create_tween()
+	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.def.hp), float(from), float(e["hp_after"]), 0.5)
+	_bar_tween[side] = bt
+
+
+## Potion / Revive: the HP bar fills up (only if that Humanmon is the one on screen).
+func _show_heal(e: Dictionary) -> void:
+	var side := int(e["side"])
+	var uid := str(e["uid"])
+	var from := int(_disp_hp.get(uid, 0))
+	_disp_hp[uid] = int(e["hp_after"])
+	if uid != str(_disp_uid[side]):
+		_draw_side(side)   # refresh the team dots (a revived Humanmon turns green again)
+		return
+	var f := state.get_by_uid(uid)
+	if _reduced():
+		_set_bar(side, int(e["hp_after"]), f.def.hp)
+		return
+	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
+		(_bar_tween[side] as Tween).kill()
+	var bt := create_tween()
+	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.def.hp), float(from), float(e["hp_after"]), 0.5)
+	_bar_tween[side] = bt
 
 
 func _guard_flash(side: int) -> void:
@@ -501,6 +566,8 @@ func _clear_menu() -> void:
 		_menu_area.remove_child(ch)
 		ch.queue_free()
 	_side_info.visible = false
+	_side_info.position = Vector2(214, 4)
+	_side_info.size = Vector2(98, 48)
 
 
 func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: bool = true) -> Button:
@@ -538,20 +605,26 @@ func _show_main() -> void:
 	_set_hint(false)
 	_arrow.visible = false
 	_msg.text = "What will %s do?" % state.fighter(0).def.name
-	_msg.size.x = 150
 	var guard_ok := BattleEngine.can_guard(state)
+	if not guard_ok:
+		_msg.text += "\n(GUARD needs a turn of rest.)"
+	_msg.size.x = 112
+	# Six buttons (ideas.txt): FIGHT GUARD SPECIAL / TEAM ITEMS YIELD
 	var items := [
 		["FIGHT", func(): _show_fight(), true],
-		["GUARD" if guard_ok else "GUARD (rest)", func(): _do_action({"kind": "guard"}), guard_ok],
+		["GUARD", func(): _do_action({"kind": "guard"}), guard_ok],
+		["SPECIAL", func(): _show_special(), true],
 		["TEAM", func(): _show_team(false), true],
-		["GIVE UP", func(): _show_confirm_quit(), true],
+		["ITEMS", func(): _show_items(), true],
+		["YIELD", func(): _show_confirm_quit(), true],
 	]
 	var buttons: Array = []
 	for i in items.size():
-		var b := _button(str(items[i][0]), Vector2(164 + (i % 2) * 74, 6 + (i / 2) * 23), Vector2(72, 20), items[i][1], bool(items[i][2]))
+		var b := _button(str(items[i][0]), Vector2(122 + (i % 3) * 63, 6 + (i / 3) * 23), Vector2(61, 20), items[i][1], bool(items[i][2]))
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_menu_area.add_child(b)
 		buttons.append(b)
-	_grid(buttons, 2)
+	_grid(buttons, 3)
 	(buttons[0] as Button).grab_focus()
 
 
@@ -594,10 +667,107 @@ func _show_move_info(m: MoveDef, pp: int) -> void:
 	_side_info.text = t
 
 
-func _show_team(forced: bool) -> void:
-	mode = "replace" if forced else "team"
+func _show_special() -> void:
+	mode = "special"
 	_clear_menu()
-	_msg.text = "Who will you send out next?" if forced else "Switch to who? Switching uses your turn."
+	_set_hint(true)
+	_msg.text = ""
+	_side_info.visible = true
+	_side_info.size = Vector2(196, 48)
+	_side_info.position = Vector2(114, 4)
+	var buttons: Array = []
+	var opts := BattleEngine.special_options(state)
+	for i in opts.size():
+		var o: Dictionary = opts[i]
+		var b := _button(str(o["name"]), Vector2(6, 6 + i * 23), Vector2(101, 20), _do_action.bind({"kind": str(o["id"])}), bool(o["enabled"]))
+		b.focus_entered.connect(_show_special_info.bind(o))
+		b.mouse_entered.connect(_show_special_info.bind(o))
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 1)
+	_show_special_info(opts[0])
+	(buttons[0] as Button).grab_focus()
+
+
+func _show_special_info(o: Dictionary) -> void:
+	var t := str(o["info"])
+	if str(o["reason"]) != "":
+		t += "\n[color=#c8423a]%s[/color]" % o["reason"]
+	_side_info.text = t
+
+
+func _show_items() -> void:
+	mode = "items"
+	_clear_menu()
+	_set_hint(true)
+	var opts := BattleEngine.item_options(state)
+	if opts.is_empty():
+		_msg.text = "Your bag is empty."
+		_msg.size.x = 200
+		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), func(): _show_main())
+		_menu_area.add_child(back)
+		back.grab_focus()
+		return
+	_msg.text = ""
+	_side_info.visible = true
+	var buttons: Array = []
+	for i in opts.size():
+		var o: Dictionary = opts[i]
+		var it: ItemDef = o["item"]
+		var b := _button("%s x%d" % [it.name, int(o["count"])], Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20), _show_item_target.bind(it.id))
+		b.add_theme_font_size_override("font_size", 7)
+		b.focus_entered.connect(func(): _side_info.text = it.description)
+		b.mouse_entered.connect(func(): _side_info.text = it.description)
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 2)
+	(buttons[0] as Button).grab_focus()
+
+
+func _show_item_target(item_id: String) -> void:
+	var it := content.get_item(item_id)
+	var opts := BattleEngine.item_targets(state, item_id)
+	if it.kind == "restore_uses":
+		var me := state.fighter(0)
+		var o: Dictionary = opts[me.index]
+		if not bool(o["enabled"]):
+			await _say("Can't use %s on %s (%s)." % [it.name, me.def.name, o["reason"]])
+			_show_items()
+			return
+		_show_item_move(item_id, me.index)
+		return
+	mode = "item_target"
+	_team_panel("Use %s on who?" % it.name, opts, func(o: Dictionary): return _do_action.bind({"kind": "item", "item": item_id, "target": int(o["index"])}), func(): _show_items())
+
+
+func _show_item_move(item_id: String, target: int) -> void:
+	mode = "item_move"
+	_clear_menu()
+	_set_hint(true)
+	_msg.text = ""
+	_side_info.visible = true
+	_side_info.text = "Refill which move?"
+	var f: Fighter = state.teams[0][target]
+	var buttons: Array = []
+	for i in f.def.moves.size():
+		var m := content.get_move(f.def.moves[i])
+		var left := int(f.pp[m.id])
+		var b := _button("%s %d/%d" % [m.name, left, m.pp], Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20),
+			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp)
+		b.add_theme_font_size_override("font_size", 7)
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 2)
+	for b in buttons:
+		if not (b as Button).disabled:
+			(b as Button).grab_focus()
+			break
+
+
+## A big list of your team over the battle screen. `make_cb(option)` returns what pressing a name does.
+func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callable) -> void:
+	_clear_menu()
+	_msg.text = prompt
 	_msg.size.x = 220
 	var p := Panel.new()
 	p.position = Vector2(-2, -118)
@@ -608,19 +778,13 @@ func _show_team(forced: bool) -> void:
 	title.position = Vector2(6, 2)
 	p.add_child(title)
 	var buttons: Array = []
-	var opts := BattleEngine.team_options(state)
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var f: Fighter = o["fighter"]
 		var txt := "%s  %s  HP %d/%d" % [f.def.name, Stones.code(f.def.stone), f.hp, f.def.hp]
 		if str(o["reason"]) != "":
 			txt += "  (%s)" % o["reason"]
-		var cb: Callable
-		if forced:
-			cb = _do_replace.bind(int(o["index"]))
-		else:
-			cb = _do_action.bind({"kind": "switch", "to": int(o["index"])})
-		var b := _button(txt, Vector2(6 + (i % 2) * 153, 14 + (i / 2) * 22), Vector2(151, 20), cb, bool(o["enabled"]))
+		var b := _button(txt, Vector2(6 + (i % 2) * 153, 14 + (i / 2) * 22), Vector2(151, 20), make_cb.call(o), bool(o["enabled"]))
 		b.add_theme_font_size_override("font_size", 7)
 		p.add_child(b)
 		buttons.append(b)
@@ -630,20 +794,32 @@ func _show_team(forced: bool) -> void:
 		if not (b as Button).disabled:
 			first = b
 			break
-	if not forced:
-		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), func(): _show_main())
+	if on_back.is_valid():
+		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), on_back)
 		_menu_area.add_child(back)
+		if first == null:
+			first = back
 	if first != null:
 		first.grab_focus()
+
+
+func _show_team(forced: bool) -> void:
+	mode = "replace" if forced else "team"
+	var prompt := "Who will you send out next?" if forced else "Switch to who? Switching uses your turn."
+	var make_cb := func(o: Dictionary) -> Callable:
+		if forced:
+			return _do_replace.bind(int(o["index"]))
+		return _do_action.bind({"kind": "switch", "to": int(o["index"])})
+	_team_panel(prompt, BattleEngine.team_options(state), make_cb, Callable() if forced else func(): _show_main())
 
 
 func _show_confirm_quit() -> void:
 	mode = "confirm_quit"
 	_clear_menu()
-	_msg.text = "Give up and go back to the arena?"
+	_msg.text = "Yield and go back to the arena?"
 	_msg.size.x = 150
 	var no := _button("NO, keep fighting", Vector2(164, 6), Vector2(146, 20), func(): _show_main())
-	var yes := _button("YES, give up", Vector2(164, 29), Vector2(146, 20), func(): main.call("show_arena"))
+	var yes := _button("YES, yield", Vector2(164, 29), Vector2(146, 20), func(): main.call("show_arena"))
 	_menu_area.add_child(no)
 	_menu_area.add_child(yes)
 	_grid([no, yes], 1)
@@ -712,8 +888,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		match mode:
-			"fight", "team", "confirm_quit":
+			"fight", "team", "confirm_quit", "special", "items":
 				_show_main()
+			"item_target", "item_move":
+				_show_items()
 
 
 func _input(event: InputEvent) -> void:

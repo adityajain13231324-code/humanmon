@@ -71,7 +71,7 @@ Recommended order: **Transform** first (owner idea, art exists), then **Scan**, 
   - Play idle, attack, hurt and defeat at the right moments.
   - Spider-Man and Iron Man first; boxes stay for anyone without art.
   - Add basic sounds (CC0 Kenney UI Audio, recorded in ASSET_SOURCES.md).
-- **M2: The 6-button menu.**
+- **M2: The 6-button menu.** ✅ **Done 2026-12-01.** The 6 buttons, Transform, Items and Yield are in. GUARD still blocks straight away; its Dodge and Counter menu moves to M3, because those unlock by level.
   - GUARD submenu (Block now; Dodge and Counter later).
   - SPECIAL with Transform, using the palette sheets.
   - ITEMS with potions.

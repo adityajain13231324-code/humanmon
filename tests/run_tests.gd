@@ -18,6 +18,7 @@ func _init() -> void:
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
+		"t_transform", "t_items", "t_options_rejected",
 	]
 	for t in tests:
 		_current = t
@@ -101,6 +102,7 @@ func t_content_rejects_bad_data() -> void:
 		"characters": [{"id": "ghost", "name": "Ghost", "kind": "humanmon", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["nope"]},
 			{"id": "lazy_boss", "name": "Lazy", "kind": "boss", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"]},
 			{"id": "no_art", "name": "No Art", "kind": "enemy", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"], "sheet": "res://assets/battle/sheets/missing.png"},
+			{"id": "shape_enemy", "name": "Shape", "kind": "enemy", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"], "transform_name": "Big Shape"},
 			{"id": "bad_art", "name": "Bad Art", "kind": "enemy", "stone": "soul", "hp": 10, "atk": 1, "def": 1, "spd": 1, "moves": ["bump"], "sheet": "assets/sheet.jpg"}],
 		"encounters": [{"id": "empty_ref", "name": "x", "enemies": ["nobody"]}],
 	}])
@@ -113,6 +115,7 @@ func t_content_rejects_bad_data() -> void:
 	check(all.contains("unknown enemy 'nobody'"), "unknown enemy reported")
 	check(all.contains("file not found: res://assets/battle/sheets/missing.png"), "missing sprite sheet reported")
 	check(all.contains("must be a res://...png path"), "badly written sprite sheet path reported")
+	check(all.contains("only Humanmons can have a transform_name"), "enemy with a transform reported")
 
 
 func t_stone_chart() -> void:
@@ -355,6 +358,102 @@ func t_sprite_sheets() -> void:
 
 
 func t_sound_files() -> void:
-	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat"]:
+	for n in ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak", "faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal"]:
 		var path := "res://assets/sfx/%s.wav" % n
 		check(ResourceLoader.exists(path) and load(path) is AudioStreamWAV, "sound %s exists" % n)
+
+
+const ALL_ON := {"specials": ["transform"], "bag": {"small_potion": 3, "big_potion": 1, "ether": 2, "revive_shard": 1}}
+
+
+func battle_opt(db: ContentDB, party: Array, enc: String, opts: Dictionary) -> BattleState:
+	var r := BattleEngine.create_battle(db, party, enc, opts)
+	check(r["state"] != null, "battle %s created (%s)" % [enc, str(r["errors"])])
+	return r["state"]
+
+
+func t_transform() -> void:
+	var db := content()
+	# Locked by default (in the story it is unlocked later).
+	var locked := battle(db, ["iron_man"], "first_fight")
+	eq(BattleEngine.check_action(locked, {"kind": "transform"}), "Transform isn't unlocked yet.", "Transform starts locked")
+	var s := battle_opt(db, ["iron_man", "spider_man"], "first_fight", ALL_ON)
+	var me := s.fighter(0)
+	eq(BattleEngine.transform_cost(me), 19, "Iron Man's Transform costs 20% of 95 = 19 HP")
+	eq(BattleEngine.check_action(s, {"kind": "transform"}), "", "Transform allowed when unlocked")
+	var ev := BattleEngine.take_turn(s, {"kind": "transform"})
+	eq(str(ev[0]["type"]), "transform", "Transform happens before the enemy attacks")
+	eq(str(ev[0]["form"]), "War Machine Armor", "Iron Man becomes War Machine Armor")
+	check(me.transformed, "Iron Man is transformed")
+	var smudge_hit := int(of_type(ev, "damage")[0]["amount"])
+	eq(me.hp, 95 - 19 - smudge_hit, "HP = 95 - 19 (cost) - Smudge's hit")
+	eq(BattleEngine.check_action(s, {"kind": "transform"}), "Iron Man has already transformed.", "only once per battle")
+	# Damage x1.5: Laser on Smudge was 105, now 45*14*2*1.5*1.5/(9*2) = 157.5 -> 158
+	eq(int(BattleEngine.compute(45, 14, 9, "mind", "mind", "space", false, true)["damage"]), 158, "transformed Laser does 158")
+	var ev2 := BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	eq(int(of_type(ev2, "damage")[0]["amount"]), 158, "transformed Laser hits Smudge for 158")
+	eq(s.result, "victory", "and wins")
+	# Not enough HP: needs MORE than the cost.
+	var s2 := battle_opt(db, ["spider_man"], "first_fight", ALL_ON)
+	s2.fighter(0).hp = 20
+	eq(BattleEngine.check_action(s2, {"kind": "transform"}), "Not enough HP to transform (needs more than 20).", "can't transform at 20 HP or less")
+	s2.fighter(0).hp = 21
+	eq(BattleEngine.check_action(s2, {"kind": "transform"}), "", "can transform at 21 HP")
+	# Stays transformed after switching out and back in.
+	var s3 := battle_opt(db, ["iron_man", "spider_man"], "t_slow", ALL_ON)
+	BattleEngine.take_turn(s3, {"kind": "transform"})
+	BattleEngine.take_turn(s3, {"kind": "switch", "to": 1})
+	BattleEngine.take_turn(s3, {"kind": "switch", "to": 0})
+	check(s3.fighter(0).transformed, "still transformed after switching back in")
+	check(not s3.teams[0][1].transformed, "Spider-Man did not transform")
+	var opts := BattleEngine.special_options(s3)
+	eq(opts.size(), 1, "SPECIAL menu has Transform")
+	check(not bool(opts[0]["enabled"]) and str(opts[0]["reason"]).contains("already"), "menu shows why Transform is off")
+
+
+func t_items() -> void:
+	var db := content()
+	var s := battle_opt(db, ["iron_man", "spider_man"], "t_slow", ALL_ON)
+	eq(BattleEngine.item_options(s).size(), 4, "4 kinds of items in the test bag")
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "small_potion", "target": 0}), "Can't use Small Potion on Iron Man (HP is full).", "no potion at full HP")
+	s.fighter(0).hp = 50
+	var ev := BattleEngine.take_turn(s, {"kind": "item", "item": "small_potion", "target": 0})
+	eq(str(ev[0]["type"]), "item", "item is used first")
+	eq(str(ev[1]["text"]), "Iron Man got back 30 HP.", "potion message")
+	eq(int(s.bag["small_potion"]), 2, "one potion used")
+	var hp_now := s.fighter(0).hp
+	s.fighter(0).hp = 90
+	BattleEngine.take_turn(s, {"kind": "item", "item": "big_potion", "target": 0})
+	check(s.fighter(0).hp <= 95, "potion never goes above max HP (%d)" % s.fighter(0).hp)
+	check(not s.bag.has("big_potion"), "last Big Potion is gone from the bag")
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "big_potion", "target": 0}), "You don't have any Big Potion left.", "can't use an item you don't have")
+	# Ether
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "ether", "target": 0, "move": "laser"}), "Can't use Ether on Iron Man (uses are full).", "no Ether when nothing is used")
+	BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	eq(int(s.fighter(0).pp["laser"]), 14, "Laser used once")
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "ether", "target": 0, "move": "punch"}), "Punch still has all its uses.", "Ether needs a used move")
+	BattleEngine.take_turn(s, {"kind": "item", "item": "ether", "target": 0, "move": "laser"})
+	eq(int(s.fighter(0).pp["laser"]), 15, "Ether refills Laser")
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "ether", "target": 1, "move": "web_shot"}), "Can't use Ether on Spider-Man (not out now).", "Ether only on the one out now")
+	# Revive
+	var r := battle_opt(db, ["iron_man", "spider_man"], "t_crusher", ALL_ON)
+	BattleEngine.take_turn(r, {"kind": "move", "move": "punch"})
+	check(not r.teams[0][0].alive(), "Crusher knocks out Iron Man")
+	BattleEngine.choose_replacement(r, 1)
+	var targets := BattleEngine.item_targets(r, "revive_shard")
+	check(bool(targets[0]["enabled"]) and not bool(targets[1]["enabled"]), "Revive Shard only works on the knocked-out one")
+	var ev3 := BattleEngine.take_turn(r, {"kind": "item", "item": "revive_shard", "target": 0})
+	eq(r.teams[0][0].hp, 48, "revived with half of 95 = 47.5 -> 48 HP")
+	eq(str(ev3[1]["text"]), "Iron Man is back in the fight with 48 HP!", "revive message")
+	check(bool(BattleEngine.item_targets(r, "small_potion")[0]["enabled"]), "revived Humanmon can be healed")
+
+
+func t_options_rejected() -> void:
+	var db := content()
+	var r := BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["fly"], "bag": {"magic_bean": 1}})
+	check(r["state"] == null, "bad options are rejected")
+	var all := "\n".join(r["errors"])
+	check(all.contains("Unknown special 'fly'"), "unknown special reported")
+	check(all.contains("Unknown item 'magic_bean'"), "unknown item reported")
+	var db2 := ContentDB.load_default()
+	eq(db2.test_bag.size(), 4, "items.json has a test bag with 4 items")

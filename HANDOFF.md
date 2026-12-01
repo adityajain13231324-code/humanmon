@@ -10,11 +10,19 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 
 ## What works now
 - **Arena:** pick a team (#1 fights first) and one of 5 fights: First Fight, Two Blots, Three Blots, Big Blot, and BOSS: Ink Warden.
-- **Each turn, pick one:**
+- **Each turn, pick one of 6 buttons (M2, done):**
   - FIGHT: 4 short-named moves, each showing its uses left.
-  - GUARD: half damage this turn, not two turns in a row.
+  - GUARD: half damage this turn, not two turns in a row. Pressing it blocks straight away; it becomes a small menu once Dodge and Counter exist.
+  - SPECIAL → TRANSFORM:
+    - Costs 20% of max HP, and you need more HP than that.
+    - Attacks do ×1.5 for the rest of the battle. Once per battle; the fighter stays transformed after switching out.
+    - It happens before the enemy attacks and uses your turn.
+    - The sprite flashes and swaps to the transform sheet: Iron Man becomes War Machine Armor, Spider-Man becomes Symbiote Suit. Others get a gold-bordered box.
+    - Each of the six has a form name in `humanmons.json` (`transform_name`).
+    - In the Test Arena the top-right switch turns Transform ON or LOCKED. With no options, `BattleEngine.create_battle` keeps it locked (that's for the story).
   - TEAM: switch (this uses your turn).
-  - GIVE UP.
+  - ITEMS: the arena bag comes from `data/items/items.json` (`test_bag`): Small Potion ×3 (+30), Big Potion ×1 (+80), Ether ×2 (refills one move of the fighter out now), Revive Shard ×1 (knocked-out member back at 50%). Using an item takes your turn and happens first.
+  - YIELD (was GIVE UP).
 - **The FIGHT menu** shows each move's Stone, uses left and power. It does **not** say whether a move is super effective (owner rule from ideas.txt); you find out after the hit.
 - **Messages** appear one at a time ("Iron Man used Laser!", "It's super effective!", "Smudge Blot took 105 damage."). Press Z or Enter to continue.
 - **Stones:** ×2 / ×½ like Pokémon types, plus ×1.5 when a move matches its user's Stone. Plain moves always do normal damage.
@@ -33,7 +41,7 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - attack, three hit strengths, guard, faint;
   - send-out, boss charge, win and lose.
   - The start screen has a **Sound: ON/OFF** button.
-- **Tests:** 172 rule checks and 40 UI checks pass. Screenshots are in `docs/screenshots/` (`06a_attack_hit.png` shows the attack).
+- **Tests:** 220 rule checks and 52 UI checks pass. Screenshots are in `docs/screenshots/`: `06a_attack_hit.png` shows an attack, and `13`–`15` show Special, Transform and Items.
 
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
@@ -43,8 +51,8 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **GitHub:** https://github.com/adityajain13231324-code/humanmon (public). The pictures in `aj folder (storing stuff)/` stay local through `.gitignore`; `ideas.txt` is shared.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
-## Next milestone: M2, the 6-button menu
-FIGHT / GUARD / SPECIAL / TEAM / ITEMS / YIELD. Start with SPECIAL → Transform, using the stored transform sheets (`sheet_transform`), then ITEMS (potions). See `docs/PLAN_V2.md`.
+## Next milestone: M3, progression
+Levels 1–50 with team-wide XP; moves unlock at levels 5, 12 and 20; Transform and other specials unlock through story flags; a save file. Later in M3: GUARD becomes a menu (Block, Dodge at level 8, Counter at level 15). See `docs/PLAN_V2.md`.
 
 ## Notes
 - Balance is a placeholder. Example: the boss knocks out Iron Man in 2 turns, because Soul beats Mind.

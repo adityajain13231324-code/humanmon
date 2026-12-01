@@ -9,6 +9,7 @@ var _enc_buttons: Dictionary = {}
 var _enc_desc: Label
 var _char_desc: Label
 var _start: Button
+var _specials: Button
 
 
 func _ready() -> void:
@@ -25,6 +26,16 @@ func _ready() -> void:
 	back.custom_minimum_size = Vector2(50, 11)
 	back.pressed.connect(func(): main.call("show_launch"))
 	add_child(back)
+	# Test switch: in the story, Transform is locked at the start. Here you can turn it on or off.
+	_specials = UIKit.button("", 7)
+	_specials.position = Vector2(176, 2)
+	_specials.custom_minimum_size = Vector2(86, 11)
+	_specials.tooltip_text = "Test switch: is SPECIAL -> Transform unlocked in arena battles?"
+	_specials.pressed.connect(func():
+		var st: Dictionary = main.get("settings")
+		st["specials_unlocked"] = not bool(st.get("specials_unlocked", true))
+		_refresh())
+	add_child(_specials)
 
 	# ---- team (left)
 	var lp := PanelContainer.new()
@@ -144,6 +155,8 @@ func _refresh() -> void:
 	if encounter_id != "":
 		_show_enc(encounter_id)
 	_start.disabled = party.is_empty() or encounter_id == ""
+	var unlocked := bool((main.get("settings") as Dictionary).get("specials_unlocked", true))
+	_specials.text = "Transform: %s" % ("ON" if unlocked else "LOCKED")
 	if party.is_empty():
 		_char_desc.text = "Add at least one Humanmon to your team."
 

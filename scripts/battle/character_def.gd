@@ -22,6 +22,8 @@ var charge_every := 0
 ## idle, attack, hurt, defeat), facing right. `sheet_transform`: the same layout for the Transform look.
 var sheet := ""
 var sheet_transform := ""
+## SPECIAL -> Transform (Humanmons only). The name of the new form, e.g. "Symbiote Suit". Empty = can't transform.
+var transform_name := ""
 
 
 static func from_dict(d: Dictionary, errors: Array[String], source: String) -> CharacterDef:
@@ -47,6 +49,9 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.description = str(d.get("description", ""))
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))
+	c.transform_name = str(d.get("transform_name", ""))
+	if c.transform_name != "" and c.kind != "humanmon":
+		errors.append("%s: only Humanmons can have a transform_name" % where)
 	c.sheet = str(d.get("sheet", ""))
 	c.sheet_transform = str(d.get("sheet_transform", ""))
 	for key in ["sheet", "sheet_transform"]:

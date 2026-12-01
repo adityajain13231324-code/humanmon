@@ -1,0 +1,9 @@
+{
+ "items": [
+  {"id": "small_potion", "name": "Small Potion", "kind": "heal", "amount": 30, "description": "Gives back 30 HP."},
+  {"id": "big_potion", "name": "Big Potion", "kind": "heal", "amount": 80, "description": "Gives back 80 HP."},
+  {"id": "ether", "name": "Ether", "kind": "restore_uses", "description": "Refills one move of the Humanmon out now."},
+  {"id": "revive_shard", "name": "Revive Shard", "kind": "revive", "amount": 50, "description": "Brings back a knocked-out Humanmon with half its HP."}
+ ],
+ "test_bag": {"small_potion": 3, "big_potion": 1, "ether": 2, "revive_shard": 1}
+}
