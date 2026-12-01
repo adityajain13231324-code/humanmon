@@ -561,7 +561,9 @@ def house():
     r.obj(obj_fridge(), 10, 2, 1, 1, 30)
     r.sign('house_kitchen', [(7, 2), (8, 2), (9, 2), (10, 2)])
     r.obj(obj_stairs(), 11, 2, 1, 1, 32)
-    r.sign('house_stairs', [(11, 2)])
+    # the stairs go up to your room (Gemini picture, tools/make_gemini_rooms.py)
+    r.warps.append(dict(x=11, y=2, kind='door', to='bedroom', spawn='entrance'))
+    r.spawns['from_bedroom'] = [11, 3, 'down']
     r.obj(obj_sofa(hexc('d06050')), 3, 6, 3, 1, 12)
     r.obj(obj_bookshelf(7), 5, 2, 2, 1, 34)
     r.obj(obj_floor_lamp(), 2, 6, 1, 1, 30)

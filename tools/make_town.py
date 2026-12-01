@@ -316,12 +316,9 @@ def layout():
     t.npc('ranger', 'ranger', 29, 12, 'down', after_flag='has_starter', after_x=28, after_y=13, after_facing='right')
     t.npc('grandpa', 'grandpa', 27, 24, 'right')
     t.npc('girl', 'girl', 11, 37, 'down', move='look')
-    t.npc('kid', 'kid', 48, 29, 'up')
+    # Toby, Maya, Ms. Reed and Mayor Hart now wait inside their buildings (tools/make_gemini_rooms.py)
     t.npc('lady', 'lady', 52, 19, 'up')
     t.npc('fisher', 'fisher', 30, 44, 'down')
-    t.npc('student', 'student', 18, 37, 'left', move='look')
-    t.npc('librarian', 'librarian', 43, 37, 'down')
-    t.npc('mayor', 'mayor', 31, 37, 'down', move='look')
     t.npc('jogger', 'jogger', 34, 21, 'left', move='wander', radius=2)
     t.npc('neighbor', 'player_plain', 16, 19, 'down', move='hidden')   # placeholder for a later story beat
 
@@ -1407,7 +1404,10 @@ def write_anim(t):
     return flowers, sparkles
 
 
-ENTERABLE = {'player_house': 'house_1f', 'lab': 'lab', 'center': 'center', 'mart': 'mart'}
+ENTERABLE = {'player_house': 'house_1f', 'lab': 'lab', 'center': 'center', 'mart': 'mart',
+             # Gemini rooms (tools/make_gemini_rooms.py)
+             'neighbor_house': 'neighbor_house', 'cafe': 'cafe', 'comics': 'comics',
+             'library': 'library', 'school': 'school', 'town_hall': 'town_hall'}
 
 
 def main():

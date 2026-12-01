@@ -1,0 +1,147 @@
+{
+ "id": "bedroom",
+ "name": "Your Room",
+ "width": 10,
+ "height": 8,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/bedroom_ground.png",
+ "blocked": [
+  "##########",
+  "##########",
+  "##########",
+  "###..#####",
+  "##...#####",
+  "#......###",
+  "#........#",
+  "##########"
+ ],
+ "terrain": [
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii",
+  "iiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "bedroom_bed",
+   "cells": [
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "bedroom_desk",
+   "cells": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bedroom_tv",
+   "cells": [
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "bedroom_window",
+   "cells": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ]
+   ]
+  }
+ ],
+ "npcs": [],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   4,
+   5,
+   "left"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 1,
+   "y": 6,
+   "kind": "step",
+   "to": "house_1f",
+   "spawn": "from_bedroom"
+  },
+  {
+   "x": 2,
+   "y": 6,
+   "kind": "step",
+   "to": "house_1f",
+   "spawn": "from_bedroom"
+  },
+  {
+   "x": 3,
+   "y": 6,
+   "kind": "step",
+   "to": "house_1f",
+   "spawn": "from_bedroom"
+  }
+ ],
+ "counters": []
+}

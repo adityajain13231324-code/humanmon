@@ -8,8 +8,9 @@ extends Control
 ## You can see them: walk up to one (or press Z facing it) to battle it, then catch it with an Infinity Stone.
 
 const T := 32
-const WALK_TIME := 0.22
-const RUN_TIME := 0.12
+## FireRed timing: 16 frames per tile walking, 8 running (2 and 4 whole pixels a frame at 60 fps).
+const WALK_TIME := 16.0 / 60.0
+const RUN_TIME := 8.0 / 60.0
 const MAP_PATH := "res://data/maps/%s.json"
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -134,10 +135,11 @@ func _build_world() -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	_world.add_child(_actors)
-	var above := Sprite2D.new()
-	above.texture = load(map.above_path)
-	above.centered = false
-	_world.add_child(above)
+	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
+		var above := Sprite2D.new()
+		above.texture = load(map.above_path)
+		above.centered = false
+		_world.add_child(above)
 	# player
 	var pos: Array = story.get("pos", Story.HOME)
 	var c := Vector2i(int(pos[0]), int(pos[1]))
@@ -443,6 +445,7 @@ func _show_banner() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	_advance_player(delta)
 	_update_camera()
 	if atmo != null:
 		atmo.tick(delta, player.cell)
@@ -553,13 +556,32 @@ func _try_step(dir: String) -> void:
 				_walking = false
 				_read_door(door)
 		return
-	await player.step(dir, RUN_TIME if _running() else WALK_TIME)
+	player.begin_step(dir, RUN_TIME if _running() else WALK_TIME)
 	_footstep()
+
+
+## Walks the player on every frame. When a tile is reached and a direction is still held, the next
+## tile starts in the same frame with the time left over, so walking never stops between tiles.
+func _advance_player(delta: float) -> void:
+	if not player.frame_walk:
+		return
+	var left := player.advance(delta)
+	if left < 0.0:
+		return
 	story["pos"] = [player.cell.x, player.cell.y]
 	story["facing"] = player.facing
 	var mat := map.warp_at(player.cell)
 	if str(mat.get("kind", "")) == "step":
 		_warp(mat)
+		return
+	if busy or dialog.active or menu != null or picker_open:
+		return
+	var dir := _held_dir()
+	if dir == "":
+		return
+	_try_step(dir)
+	if player.moving:
+		player.advance(left)
 
 
 ## Goes through a door (or out over a doormat): fade to black, then load the other map.

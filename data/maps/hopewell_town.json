@@ -415,14 +415,6 @@
    "move": "look"
   },
   {
-   "id": "kid",
-   "sprite": "kid",
-   "x": 48,
-   "y": 29,
-   "facing": "up",
-   "move": "still"
-  },
-  {
    "id": "lady",
    "sprite": "lady",
    "x": 52,
@@ -437,30 +429,6 @@
    "y": 44,
    "facing": "down",
    "move": "still"
-  },
-  {
-   "id": "student",
-   "sprite": "student",
-   "x": 18,
-   "y": 37,
-   "facing": "left",
-   "move": "look"
-  },
-  {
-   "id": "librarian",
-   "sprite": "librarian",
-   "x": 43,
-   "y": 37,
-   "facing": "down",
-   "move": "still"
-  },
-  {
-   "id": "mayor",
-   "sprite": "mayor",
-   "x": 31,
-   "y": 37,
-   "facing": "down",
-   "move": "look"
   },
   {
    "id": "jogger",
@@ -535,6 +503,11 @@
    19,
    "down"
   ],
+  "from_neighbor_house": [
+   15,
+   19,
+   "down"
+  ],
   "from_lab": [
    43,
    19,
@@ -549,6 +522,31 @@
    40,
    29,
    "down"
+  ],
+  "from_comics": [
+   49,
+   29,
+   "down"
+  ],
+  "from_cafe": [
+   8,
+   37,
+   "down"
+  ],
+  "from_school": [
+   16,
+   37,
+   "down"
+  ],
+  "from_town_hall": [
+   29,
+   37,
+   "down"
+  ],
+  "from_library": [
+   42,
+   37,
+   "down"
   ]
  },
  "warps": [
@@ -557,6 +555,13 @@
    "y": 18,
    "kind": "door",
    "to": "house_1f",
+   "spawn": "entrance"
+  },
+  {
+   "x": 15,
+   "y": 18,
+   "kind": "door",
+   "to": "neighbor_house",
    "spawn": "entrance"
   },
   {
@@ -585,6 +590,55 @@
    "y": 28,
    "kind": "door",
    "to": "mart",
+   "spawn": "entrance"
+  },
+  {
+   "x": 49,
+   "y": 28,
+   "kind": "door",
+   "to": "comics",
+   "spawn": "entrance"
+  },
+  {
+   "x": 8,
+   "y": 36,
+   "kind": "door",
+   "to": "cafe",
+   "spawn": "entrance"
+  },
+  {
+   "x": 16,
+   "y": 36,
+   "kind": "door",
+   "to": "school",
+   "spawn": "entrance"
+  },
+  {
+   "x": 17,
+   "y": 36,
+   "kind": "door",
+   "to": "school",
+   "spawn": "entrance"
+  },
+  {
+   "x": 29,
+   "y": 36,
+   "kind": "door",
+   "to": "town_hall",
+   "spawn": "entrance"
+  },
+  {
+   "x": 30,
+   "y": 36,
+   "kind": "door",
+   "to": "town_hall",
+   "spawn": "entrance"
+  },
+  {
+   "x": 42,
+   "y": 36,
+   "kind": "door",
+   "to": "library",
    "spawn": "entrance"
   }
  ],

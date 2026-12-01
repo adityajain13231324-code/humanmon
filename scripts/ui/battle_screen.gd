@@ -63,6 +63,7 @@ var _sparks: Array = []                # {pos, vel, t, life, col, size}
 var _wild_lines: Dictionary = {}
 
 const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
+const NEON_ARENA := "res://assets/battle/backgrounds/neon_arena_background.png"
 # Face to face, like a fighting game: both health cards along the top, both fighters on one ground line.
 const ENEMY_SIZE := 176.0
 const PLAYER_SIZE := 176.0
@@ -132,6 +133,9 @@ func _ready() -> void:
 	var set_d: Variant = main.get("settings") if main != null else null
 	_neon = typeof(set_d) == TYPE_DICTIONARY and str((set_d as Dictionary).get("battle_theme", "classic")) == "neon"
 	_ground_y = 240.0 if _neon else 278.0
+	# the Neon Ring look always fights in the owner's Gemini neon arena
+	if _neon and ResourceLoader.exists(NEON_ARENA):
+		_bg = load(NEON_ARENA)
 	_player_home = Vector2(52 if _neon else 60, _ground_y - PLAYER_SIZE + 2)
 	_enemy_home = Vector2(412 if _neon else 404, _ground_y - ENEMY_SIZE + 2)
 	_build()

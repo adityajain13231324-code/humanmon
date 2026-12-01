@@ -574,7 +574,9 @@ func _draw_team() -> void:
 	if _swap_from >= 0:
 		var p: Vector2 = pos[_swap_from] + Vector2(0, -26 - 3 * sin(_t * 6.0))
 		draw_colored_polygon(PackedVector2Array([p, p + Vector2(-7, -9), p + Vector2(7, -9)]), GauntletUI.GOLD_HI)
-	GauntletUI.text(self, pos[0] + Vector2(-60, 40), "LEAD", 10, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 120, k * 0.8)
+	# a dark tag so the word reads on the gold picture
+	draw_rect(Rect2((pos[0] + Vector2(-18, 30)).round(), Vector2(36, 13)), Color(0.06, 0.07, 0.16, 0.85 * k))
+	GauntletUI.text(self, pos[0] + Vector2(-60, 40), "LEAD", 10, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 120, k)
 	# the detail card
 	var card := Rect2(320 + (1.0 - k) * 320.0, 14, 306, 326)
 	GauntletUI.plate(self, card, k)

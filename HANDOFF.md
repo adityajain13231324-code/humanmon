@@ -159,6 +159,27 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - A caught Humanmon joins your team at its level with the HP it had left (max 6 in the team). Win the battle instead and it's gone from the grass; run and it stays; lose and you're sent home.
   - The roll is seeded (`seed` option + turn + Stone), so tests can repeat it. `main.wild_seed` fixes the seed for tests; `main.wild_spawns = false` stops spawns in the scripted smoke test.
 
+## Gemini rooms, faces, gauntlet and smooth walking (2026-12-02)
+- **7 new rooms** from the owner's Gemini pictures (`tools/make_gemini_rooms.py <unzipped pack folders>`): Sunny Side Cafe,
+  Panel & Page Comics, Library, Hopewell School, Town Hall, the Riveras' house (doors in town) and Your Room (walk up the
+  stairs in your house). The grids that came with the pack were wrong, so each walk grid is drawn by hand in the tool.
+  Rooms are one picture (no "above" layer; `overworld_screen.gd` skips it when a map has none). The library and hall are
+  a little taller than the screen and scroll.
+- **People moved inside:** Toby (comics), Maya (school), Ms. Reed (library), Mayor Hart (Town Hall). New: Rosa the
+  barista (cafe), Vic (comics). Every room has things to read (signs in `hopewell_dialogue.json`).
+- **Gemini faces and bodies** (`tools/use_gemini_art.py`): faces for Hale, Mom, the player, Nurse, Clerk, Ranger, Mayor,
+  Mrs. Bell, plus Route 1 faces (hiker, bug_kid, twins, old_lady) for later. Astra's faces for those people, including
+  their mood faces, are in `assets/portraits/_astra_backup/` (has `.gdignore`); a missing mood now falls back to the
+  Gemini face. Only Hale uses Gemini's body (owner preferred the earlier bodies for everyone else). The player keeps the Astra body
+  (Gemini's walking Max swaps the gauntlet between hands).
+- **Gauntlet picture** in the Esc menu (`GauntletUI.gauntlet`, pre-shrunk sizes in `assets/ui/gauntlet/`); the Stones sit
+  in its six holes (`HAND_SOCKETS`). The old drawn hand stays as a fallback.
+- **Neon Ring** battles use `neon_arena_background.png`. Route 1 / forest / beach / ink cave backgrounds are copied for later.
+- **Walking:** FireRed timing (16 frames per tile, 8 running). The player's walk is moved every frame
+  (`Actor.begin_step` / `advance`, `OverworldScreen._advance_player`): when a tile is reached and a key is still held,
+  the next tile starts in the same frame, so there's no pause; positions are whole pixels. NPCs still use tweens.
+- What else is in the packs, and the next Gemini prompt (maps): `docs/GEMINI_PROMPT_MAPS.md`.
+
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
 - **Characters:** `docs/CHARACTER_LIST.md`. **Prompts for Gemini/ChatGPT:** `docs/AI_PROMPTS.md`.

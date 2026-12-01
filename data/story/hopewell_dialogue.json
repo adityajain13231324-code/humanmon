@@ -233,13 +233,13 @@
      ],
      "lines": [
       "[excited] Whoa! Is that a REAL gauntlet?! It looks just like the one in my comics!",
-      "Panel & Page doesn't open until noon. I've been waiting here since seven!"
+      "I waited outside since seven so I could be the first one in today!"
      ]
     },
     {
      "lines": [
       "[excited] You have a REAL hero?! {hero}?! No way!",
-      "When the comic shop opens, I'm telling everyone!"
+      "I'm telling everyone at the comic shop! ...Well, Vic. Vic is everyone."
      ]
     }
    ]
@@ -310,8 +310,8 @@
    "talk": [
     {
      "lines": [
-      "School's closed today! The principal said it's because of 'astronomical events'.",
-      "I bet there'll be a surprise test about it tomorrow..."
+      "No class today! The principal said it's because of 'astronomical events'.",
+      "I only came back for my backpack. I bet there'll be a surprise test about it tomorrow..."
      ]
     }
    ]
@@ -321,8 +321,9 @@
    "talk": [
     {
      "lines": [
-      "There's an old book about the legend of the Six Stones somewhere in the library...",
-      "If only I could find it. Come back when we reopen!"
+      "Welcome to the library. Quiet voices, please.",
+      "There's an old book about the legend of the Six Stones in here somewhere...",
+      "It's gone missing from its shelf. If you ever find it, bring it to me!"
      ]
     }
    ]
@@ -433,6 +434,46 @@
      ]
     }
    ]
+  },
+  "barista": {
+   "name": "Rosa",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Morning! Everyone's been in asking about the shooting star.",
+      "I named a drink after it. Six syrups, one cup. Nobody has finished one yet."
+     ]
+    },
+    {
+     "lines": [
+      "A real Humanmon partner? On the house, hero!",
+      "...The pancake, I mean. Not the Star Shake. Nobody should have to drink that."
+     ]
+    }
+   ]
+  },
+  "comics_owner": {
+   "name": "Vic",
+   "talk": [
+    {
+     "if": [
+      "!has_starter"
+     ],
+     "lines": [
+      "Welcome to Panel & Page! Every hero you can think of, issue number one onwards.",
+      "Funny thing... since last night, some of the covers look a little blank."
+     ]
+    },
+    {
+     "lines": [
+      "You've got a Humanmon now? Then you're basically in a comic yourself.",
+      "If any of my covers start going blank again, you'll be the first one I call."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -476,10 +517,6 @@
    "Pancakes are cooling on the counter. Mom's famous recipe!",
    "The fridge is covered in your old drawings of superheroes."
   ],
-  "house_stairs": [
-   "The stairs go up to your room.",
-   "(You already got ready for the day.)"
-  ],
   "house_table": [
    "There's a note on the table: \"Gone outside to see the crowd! - Mom\""
   ],
@@ -509,6 +546,125 @@
   ],
   "mart_shelf": [
    "The shelves are half stocked: potions, snacks and comic books."
+  ],
+  "cafe_case": [
+   "Cinnamon rolls, star cookies, and one very large pancake stack.",
+   "A little card says: 'Hero discount - just ask!'"
+  ],
+  "cafe_counter": [
+   "An espresso machine hisses happily.",
+   "The chalkboard menu lists a STAR SHAKE: 'Six flavours. One brave customer.'"
+  ],
+  "cafe_sofa": [
+   "A comfy sofa covered in cushions. It's still warm."
+  ],
+  "cafe_tables": [
+   "Someone left a newspaper open: 'SIX LIGHTS OVER HOPEWELL - WHAT WERE THEY?'"
+  ],
+  "comics_shelves": [
+   "Rows and rows of comics, sorted by hero.",
+   "A few covers have a blank white patch where the hero should be..."
+  ],
+  "comics_case": [
+   "Rare first issues behind glass. The price tags have a lot of zeros."
+  ],
+  "comics_rack": [
+   "A spinning rack of comics. It squeaks when you turn it."
+  ],
+  "comics_beanbag": [
+   "A red beanbag with a sign: 'READING CORNER - NO NAPPING.' Someone has been napping."
+  ],
+  "comics_box": [
+   "A box of new deliveries, not unpacked yet."
+  ],
+  "library_shelves": [
+   "Old books about Hopewell's history, star maps, and a lot of cookbooks."
+  ],
+  "library_desk": [
+   "The librarian's desk. A note says: 'Looking for: LEGEND OF THE SIX STONES. Missing!'"
+  ],
+  "library_stairs": [
+   "The stairs go up to the archive.",
+   "A sign on the rope: 'Upstairs closed for repairs.'"
+  ],
+  "library_globe": [
+   "A big globe. Someone has drawn six little stars over Hopewell with a pencil."
+  ],
+  "library_reading": [
+   "Open books about comets and shooting stars cover the table."
+  ],
+  "library_kids": [
+   "The kids' corner. A teddy bear is guarding the cushions."
+  ],
+  "school_board": [
+   "Drawings by the class: lots of superheroes, and one very good cat."
+  ],
+  "school_teacher_desk": [
+   "The teacher's desk. Today's lesson was going to be 'What is a shooting star?'",
+   "Class got cancelled to go and look at a real one."
+  ],
+  "school_desks": [
+   "A school desk. Someone carved 'HUMANMON RULES' into it."
+  ],
+  "school_cubbies": [
+   "Cubbies full of backpacks and lunch boxes."
+  ],
+  "school_terrarium": [
+   "A class terrarium. A small turtle blinks at you slowly."
+  ],
+  "school_plant": [
+   "A potted plant. It's the class's job to water it."
+  ],
+  "hall_trophies": [
+   "Trophies from the Hopewell Summer Fair.",
+   "'BEST PANCAKES - 10 YEARS IN A ROW.' That's Mom's name on it!"
+  ],
+  "hall_desk": [
+   "Mayor Hart's desk. There's a sketch of a statue... of Mayor Hart."
+  ],
+  "hall_painting": [
+   "A painting of Hopewell from the sea, with the lighthouse shining."
+  ],
+  "hall_model": [
+   "A tiny model of Hopewell Town. You can find your own house!"
+  ],
+  "hall_benches": [
+   "A long wooden bench for people waiting to see the mayor."
+  ],
+  "hall_pillars": [
+   "A tall stone pillar. It's cold to touch."
+  ],
+  "neighbor_kitchen": [
+   "The Riveras' kitchen. A pot of soup is cooling on the stove."
+  ],
+  "neighbor_cat": [
+   "An orange cat is asleep in its basket. Its collar says BISCUIT.",
+   "So this is where the lost cat from the notice board went!"
+  ],
+  "neighbor_piano": [
+   "A piano with sheet music for 'Hopewell by the Sea'."
+  ],
+  "neighbor_tv": [
+   "The TV is off. There's a sticky note: 'Back soon - gone to see the star!'"
+  ],
+  "neighbor_sofa": [
+   "A cosy sofa. A half-finished puzzle of the night sky sits on it."
+  ],
+  "neighbor_table": [
+   "A table set for three, with a note: 'Help yourself to cookies, {name}!'"
+  ],
+  "bedroom_bed": [
+   "Your bed, with your favourite star blanket.",
+   "You barely slept last night after seeing that shooting star."
+  ],
+  "bedroom_desk": [
+   "Your desk. Your homework is... mostly done."
+  ],
+  "bedroom_tv": [
+   "Your game console. You were halfway through a superhero game."
+  ],
+  "bedroom_window": [
+   "From here you watched the shooting star split into six colours."
   ]
  },
  "doors": {
@@ -516,7 +672,7 @@
    "It's your house."
   ],
   "neighbor_house": [
-   "The Riveras' house. Nobody seems to be home."
+   "The Riveras' house. The door is open."
   ],
   "lab": [
    "Professor Hale's lab."

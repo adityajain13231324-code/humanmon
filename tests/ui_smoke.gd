@@ -497,7 +497,7 @@ func story_mode() -> void:
 			await key(KEY_Z)
 		await frames(6)
 		n += 1
-	eq_check(seen.size(), wanted.size(), "every cutscene scene was shown (%s)" % str(seen.keys()))
+	eq_check(seen.size(), wanted.size(), "every cutscene scene was shown (%s; %d loops, now on %s)" % [str(seen.keys()), n, str(screen().name if screen() != null else "none")])
 	check(screen() is OverworldScreen, "after the cutscene: the town map")
 	var story: Dictionary = (main.get("progress") as Dictionary).get("story", {})
 	eq_check(str(story.get("name", "")), "Ava", "the story remembers the name")
@@ -626,6 +626,7 @@ func story_mode() -> void:
 	await finish_talking()
 	check(not story.has("hp"), "the nurse heals the team to full")
 	check(main.sfx_log.has("heal"), "healing plays the heal sound")
+	await gemini_rooms(story)
 	# Menu: TEAM, then back to the title
 	await key(KEY_ESCAPE)
 	await frames(10)
@@ -775,3 +776,53 @@ func wild_catch(story: Dictionary) -> void:
 	check(not ow().wilds.has(sm.actor_id) if is_instance_valid(sm) else true, "the caught Humanmon is gone from the grass")
 	await finish_talking()
 	main.set("wild_seed", 0)
+
+
+# ================================================================== Gemini rooms + smooth walking
+
+func gemini_rooms(story: Dictionary) -> void:
+	var back_map := str(story.get("map", ""))
+	var back_pos: Array = (story.get("pos", [0, 0]) as Array).duplicate()
+	var back_face := str(story.get("facing", "down"))
+	for id in ["cafe", "comics", "library", "school", "town_hall", "neighbor_house", "bedroom"]:
+		var m := TownMap.load_file("res://data/maps/%s.json" % id)
+		var sp := m.spawn("entrance")
+		story["map"] = id
+		story["pos"] = [int(sp[0]), int(sp[1])]
+		story["facing"] = str(sp[2])
+		main.call("show_overworld")
+		await frames(25)
+		check(screen() is OverworldScreen and ow().map.id == id, "the %s room opens" % id)
+		await shot("story_19_room_" + id)
+	# smooth walking: hold left across the Town Hall; the walk never stops between tiles
+	story["map"] = "town_hall"
+	story["pos"] = [8, 8]
+	story["facing"] = "left"
+	main.call("show_overworld")
+	await frames(20)
+	var start: Vector2i = ow().player.cell
+	Input.action_press("ui_left")
+	var gaps := 0
+	var started := false
+	for i in 50:
+		await get_tree().process_frame
+		if ow().player.moving:
+			started = true
+		elif started and ow().player.cell.x > 2:
+			gaps += 1
+	Input.action_release("ui_left")
+	await frames(30)
+	check(start.x - ow().player.cell.x >= 3, "holding a direction walks several tiles (%d)" % (start.x - ow().player.cell.x))
+	eq_check(gaps, 0, "walking doesn't pause between tiles")
+	check(ow().player.position == ow().player.position.round(), "the player stands on whole pixels")
+	story["map"] = back_map
+	story["pos"] = back_pos
+	story["facing"] = back_face
+	main.call("show_overworld")
+	await frames(20)
+	await finish_talking()
+	var w := 0
+	while w < 200 and (ow().busy or ow().player.moving or ow().dialog.active):
+		await frames(2)
+		w += 1
+	await frames(10)

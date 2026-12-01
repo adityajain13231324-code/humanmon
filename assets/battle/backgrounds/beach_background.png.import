@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bf6k5prxtdx5o"
-path="res://.godot/imported/ranger_stern.png-13f35a2567e13749efa8b9c385c0cc28.ctex"
+uid="uid://syvnbv55vjux"
+path="res://.godot/imported/beach_background.png-fdeab124c64850234f0ac37eaa168f65.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/ranger_stern.png"
-dest_files=["res://.godot/imported/ranger_stern.png-13f35a2567e13749efa8b9c385c0cc28.ctex"]
+source_file="res://assets/battle/backgrounds/beach_background.png"
+dest_files=["res://.godot/imported/beach_background.png-fdeab124c64850234f0ac37eaa168f65.ctex"]
 
 [params]
 

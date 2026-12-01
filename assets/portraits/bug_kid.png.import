@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpatonfuvgdnu"
-path="res://.godot/imported/hale_happy.png-63a61d7602d6f2e419b0335c4232c042.ctex"
+uid="uid://dd3a7xmxlqyux"
+path="res://.godot/imported/bug_kid.png-80ca7fed5b9da1ea294cc2a8c42a7fb5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/hale_happy.png"
-dest_files=["res://.godot/imported/hale_happy.png-63a61d7602d6f2e419b0335c4232c042.ctex"]
+source_file="res://assets/portraits/bug_kid.png"
+dest_files=["res://.godot/imported/bug_kid.png-80ca7fed5b9da1ea294cc2a8c42a7fb5.ctex"]
 
 [params]
 

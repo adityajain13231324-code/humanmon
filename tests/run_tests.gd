@@ -721,7 +721,7 @@ func t_town_map() -> void:
 				ok = true
 		check(ok, "sign %s can be read" % s["id"])
 	# doors you can walk through
-	eq(map.warps.size(), 5, "5 door tiles lead inside (house, lab x2, Center, Mart)")
+	eq(map.warps.size(), 13, "13 door tiles lead inside (house, lab x2, Center, Mart + the 6 Gemini rooms, school and hall x2)")
 	for w in map.warps:
 		var c := Vector2i(int(w["x"]), int(w["y"]))
 		check(not map.door_at(c).is_empty() and str(w["kind"]) == "door", "warp at %s is a building door" % str(c))
@@ -764,8 +764,8 @@ func t_interiors() -> void:
 		eq(m.errors.size(), 0, "%s loads %s" % [id, str(m.errors)])
 		if not m.errors.is_empty():
 			continue
-		check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 360, "%s is an indoor room that fits on one screen" % id)
-		check(ResourceLoader.exists(m.ground_path) and ResourceLoader.exists(m.above_path), "%s pictures exist" % id)
+		check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 400, "%s is an indoor room about one screen big (taller ones scroll a little)" % id)
+		check(ResourceLoader.exists(m.ground_path) and (m.above_path == "" or ResourceLoader.exists(m.above_path)), "%s pictures exist" % id)
 		eq(text.check_map(m), [] as Array[String], "%s: every person and sign has text" % id)
 		var sp := m.spawn("entrance")
 		var entry := Vector2i(int(sp[0]), int(sp[1]))
@@ -774,11 +774,16 @@ func t_interiors() -> void:
 		var mats := 0
 		for w in m.warps:
 			var c := Vector2i(int(w["x"]), int(w["y"]))
+			var dest := TownMap.load_file("res://data/maps/%s.json" % w["to"])
+			if str(w["kind"]) == "door":   # stairs up (walk into them like a door)
+				check(dest.errors.is_empty() and dest.spawns.has(str(w["spawn"])), "%s: the stairs lead to %s" % [id, w["to"]])
+				check(not m.find_path(entry, c + Vector2i(0, 1)).is_empty(), "%s: the stairs can be reached" % id)
+				continue
 			mats += 1
-			check(str(w["kind"]) == "step" and str(w["to"]) == Story.TOWN, "%s doormat leads outside" % id)
+			check(str(w["kind"]) == "step" and Story.MAPS.has(str(w["to"])), "%s doormat leads out" % id)
 			check(not m.is_blocked(c) and (c - entry).length() <= 1.5 or not m.find_path(entry, c).is_empty(), "%s doormat can be reached" % id)
-			var out := town.spawn(str(w["spawn"]))
-			check(town.spawns.has(str(w["spawn"])) and not town.is_blocked(Vector2i(int(out[0]), int(out[1]))), "%s doormat puts you outside its door" % id)
+			var out := dest.spawn(str(w["spawn"]))
+			check(dest.spawns.has(str(w["spawn"])) and not dest.is_blocked(Vector2i(int(out[0]), int(out[1]))), "%s doormat puts you outside its door" % id)
 		check(mats >= 1, "%s has a way out" % id)
 		var people := {}
 		for n in m.npcs:

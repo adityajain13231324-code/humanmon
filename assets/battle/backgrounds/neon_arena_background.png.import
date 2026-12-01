@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://diyr7lx7fge57"
-path="res://.godot/imported/player_sad.png-78bf1dde88af8adcae5909d53f43dcd0.ctex"
+uid="uid://cofqkqjjjnl7p"
+path="res://.godot/imported/neon_arena_background.png-5dfd1a864e9ee38cbc2f3122963f13a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/player_sad.png"
-dest_files=["res://.godot/imported/player_sad.png-78bf1dde88af8adcae5909d53f43dcd0.ctex"]
+source_file="res://assets/battle/backgrounds/neon_arena_background.png"
+dest_files=["res://.godot/imported/neon_arena_background.png-5dfd1a864e9ee38cbc2f3122963f13a7.ctex"]
 
 [params]
 

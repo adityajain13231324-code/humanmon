@@ -84,4 +84,10 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/ui/icons/*.png` (5 item icons 24×24, 6 Stone icons 16×16) | Made by Astra (round 3) | Project owner (Astra) | Original, made for this project | Battle ITEMS menu and the bag |
 | `assets/sfx/{stone_socket,stone_swap,gauntlet_open,pocket_switch,title_star,title_start,confirm_box,xp_full,hp_drain,crit_flash}.wav`, `assets/sfx/dialogue/{hiker,bug_kid,twins,old_lady,spider_man}.wav` | Made by Astra with `tools/make_sfx3.py` | Project owner (Astra) | Original, made for this project | Menu, title, battle sounds and voices |
 
+| `assets/overworld/interiors/{cafe,comics,library,school,town_hall,neighbor_house,bedroom}_ground.png` | Made with Google Gemini by the owner for this project; copied by `tools/make_gemini_rooms.py` | Project owner (Gemini) | Original, made for this project | Enterable rooms |
+| `assets/overworld/people/{barista,comics_owner,hale}.png` | Gemini town people sheets (owner), cut to 32x48 by `tools/make_gemini_rooms.py` / `tools/use_gemini_art.py` | Project owner (Gemini) | Original, made for this project | Townspeople |
+| `assets/portraits/{hale,hale_worried,mom,mom_amused,player,player_startled,nurse,clerk,ranger,mayor,lady,lady_surprised,hiker*,bug_kid*,twins*,old_lady*}.png` | Gemini portraits (owner), `tools/use_gemini_art.py` | Project owner (Gemini) | Original, made for this project | Dialogue faces (Astra's old ones in `assets/portraits/_astra_backup/`) |
+| `assets/ui/gauntlet/hand_*.png` | Gemini pause gauntlet (owner), shrunk by `tools/use_gemini_art.py` | Project owner (Gemini) | Original, made for this project | Esc menu gauntlet |
+| `assets/battle/backgrounds/{neon_arena,route1_day,route1_dusk,deep_forest,beach,ink_cave}_background.png` | Gemini (owner) | Project owner (Gemini) | Original, made for this project | Neon Ring battles; the rest for later areas |
+
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.

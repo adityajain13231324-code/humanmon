@@ -102,6 +102,50 @@ func step(dir: String, dur: float) -> void:
 	_update_grass()
 
 
+## Player walking, driven every frame by the screen (see advance()) so one tile flows into the next
+## without a pause. Positions are whole pixels so the player and the town scroll together.
+var _walk_from := Vector2.ZERO
+var _walk_to := Vector2.ZERO
+var _walk_t := 0.0
+var _walk_dur := 0.0
+var _walk_dir := ""
+var frame_walk := false   # true while begin_step()/advance() move this actor (not a tween)
+
+
+func begin_step(dir: String, dur: float) -> void:
+	face(dir)
+	var to: Vector2i = cell + TownMap.DIRS[dir]
+	cell = to
+	moving = true
+	if map != null and not map.is_tall_grass(to):
+		_grass.visible = false
+	_walk_from = feet(to - TownMap.DIRS[dir])
+	_walk_to = feet(to)
+	_walk_t = 0.0
+	_walk_dur = dur
+	_walk_dir = dir
+	frame_walk = true
+	if kind == "person":
+		_step_toggle = not _step_toggle
+		sprite.frame = ROWS[dir] * 3 + (1 if _step_toggle else 2)
+
+
+## Moves the walk on by delta seconds. Returns the time left over once the tile is reached
+## (to start the next tile with), or -1.0 while still walking.
+func advance(delta: float) -> float:
+	_walk_t += delta
+	var k := minf(_walk_t / _walk_dur, 1.0)
+	position = _walk_from.lerp(_walk_to, k).round()
+	if kind == "person" and k >= 0.5:
+		sprite.frame = ROWS[_walk_dir] * 3
+	if k < 1.0:
+		return -1.0
+	moving = false
+	frame_walk = false
+	_update_grass()
+	return _walk_t - _walk_dur
+
+
 func _update_grass() -> void:
 	if _grass != null:
 		_grass.visible = map != null and map.is_tall_grass(cell)

@@ -1,0 +1,180 @@
+{
+ "id": "neighbor_house",
+ "name": "Neighbor's House",
+ "width": 12,
+ "height": 9,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/neighbor_house_ground.png",
+ "blocked": [
+  "############",
+  "############",
+  "############",
+  "####..##.#.#",
+  "#####...#..#",
+  "##.###.###.#",
+  "##.#.......#",
+  "##.........#",
+  "#####..#####"
+ ],
+ "terrain": [
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii",
+  "iiiiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "neighbor_kitchen",
+   "cells": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "neighbor_cat",
+   "cells": [
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "neighbor_piano",
+   "cells": [
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "neighbor_tv",
+   "cells": [
+    [
+     8,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "neighbor_sofa",
+   "cells": [
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "neighbor_table",
+   "cells": [
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     3,
+     6
+    ]
+   ]
+  }
+ ],
+ "npcs": [],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   5,
+   7,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 5,
+   "y": 8,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_neighbor_house"
+  },
+  {
+   "x": 6,
+   "y": 8,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_neighbor_house"
+  }
+ ],
+ "counters": []
+}

@@ -1,0 +1,189 @@
+{
+ "id": "cafe",
+ "name": "Sunny Side Cafe",
+ "width": 14,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "ground": "res://assets/overworld/interiors/cafe_ground.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "##############",
+  "###....#######",
+  "##........##.#",
+  "##...####....#",
+  "##.#.####.####",
+  "#####.....####",
+  "##.#........##",
+  "######..######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "cafe_case",
+   "cells": [
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "cafe_counter",
+   "cells": [
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "cafe_sofa",
+   "cells": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "cafe_tables",
+   "cells": [
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     4,
+     7
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "barista",
+   "sprite": "barista",
+   "x": 12,
+   "y": 4,
+   "facing": "left",
+   "move": "look"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   6,
+   8,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_cafe"
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "kind": "step",
+   "to": "hopewell_town",
+   "spawn": "from_cafe"
+  }
+ ],
+ "counters": []
+}

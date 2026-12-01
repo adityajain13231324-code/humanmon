@@ -211,13 +211,68 @@ static func item_icon(ci: CanvasItem, c: Vector2, kind: String, s := 1.0, a := 1
 ## Where the six sockets sit on the Gauntlet drawn by `gauntlet()` (centre of the back of the hand, scale 1 = ~180px tall).
 ## Order: 0 = the big centre stone, 1..4 = the knuckles left to right, 5 = the thumb.
 static func gauntlet_sockets(c: Vector2, s := 1.0) -> Array:
+	if _hand_tex(s) != null:
+		var k := _hand_k(s)
+		var tl := c + Vector2(0, 18) * s - HAND_SOCKETS[0] * k
+		var out := []
+		for p in HAND_SOCKETS:
+			out.append(tl + p * k)
+		return out
 	return [c + Vector2(0, 18) * s, c + Vector2(-33, -30) * s, c + Vector2(-11, -38) * s, c + Vector2(11, -38) * s,
 		c + Vector2(33, -30) * s, c + Vector2(-56, 16) * s]
 
 
-## The Gauntlet: a gold armoured hand (back view, fingers up) with six sockets.
-## `stones`: six colours (Color.TRANSPARENT = an empty socket). `sel`: the socket to highlight (-1 none).
+## The owner's Gemini gauntlet picture (240x320, pre-shrunk by tools/use_gemini_art.py into assets/ui/gauntlet/).
+## Hole centres in that picture: 0 = big centre stone, 1..4 = knuckles left to right, 5 = the thumb.
+const HAND_SOCKETS := [Vector2(138, 175), Vector2(95, 129), Vector2(127, 123), Vector2(160, 127), Vector2(190, 136), Vector2(52, 177)]
+const HAND_HEIGHTS := [294, 263, 85]
+static var _hands: Dictionary = {}
+
+
+## How much the 240x320 picture is scaled for gauntlet scale s (s = 1 is about 200 px tall, like the drawn one).
+static func _hand_k(s: float) -> float:
+	return 200.0 * s / 316.0
+
+
+## The pre-shrunk picture closest to scale s (or null when the art isn't there: then the hand is drawn).
+static func _hand_tex(s: float) -> Texture2D:
+	var want := 320.0 * _hand_k(s)
+	var best := 0
+	for h in HAND_HEIGHTS:
+		if best == 0 or absf(h - want) < absf(best - want):
+			best = h
+	if not _hands.has(best):
+		var path := "res://assets/ui/gauntlet/hand_%d.png" % best
+		_hands[best] = load(path) if ResourceLoader.exists(path) else null
+	return _hands[best]
+
+
+## The Gauntlet with six sockets. `stones`: six colours (Color.TRANSPARENT = an empty socket). `sel`: the socket to highlight.
 static func gauntlet(ci: CanvasItem, c: Vector2, s: float, stones: Array, sel := -1, t := 0.0, a := 1.0) -> void:
+	var tex := _hand_tex(s)
+	if tex == null:
+		_gauntlet_drawn(ci, c, s, stones, sel, t, a)
+		return
+	var k := _hand_k(s)
+	for i in 4:
+		ci.draw_circle(c + Vector2(0, -10) * s, (110 - i * 18) * s, Color(GOLD_HI, 0.035 * a))
+	var tl := c + Vector2(0, 18) * s - HAND_SOCKETS[0] * k
+	ci.draw_texture_rect(tex, Rect2(tl.round(), Vector2(240, 320) * k), false, Color(1, 1, 1, a))
+	var pos := gauntlet_sockets(c, s)
+	for i in 6:
+		var rad := (17.0 if i == 0 else 8.0) * k
+		var col: Color = stones[i] if i < stones.size() else Color.TRANSPARENT
+		var lit := 0.6 + 0.4 * sin(t * 4.0) if i == sel else 0.0
+		if col.a <= 0.0:
+			gem(ci, pos[i], rad, Color.WHITE, 0.0, t, a, true)
+		else:
+			gem(ci, pos[i], rad, col, maxf(lit, 0.25), t + i * 0.37, a)
+		if i == sel:
+			ci.draw_arc(pos[i], rad + 7 * s, 0, TAU, 24, Color(GOLD_HI, (0.5 + 0.5 * sin(t * 5.0)) * a), 2.0)
+
+
+## The older gauntlet drawn with shapes (used only if the picture is missing).
+static func _gauntlet_drawn(ci: CanvasItem, c: Vector2, s: float, stones: Array, sel := -1, t := 0.0, a := 1.0) -> void:
 	var g_ink := Color(GOLD_INK, a)
 	var g := Color(GOLD, a)
 	var g_hi := Color(GOLD_HI, a)

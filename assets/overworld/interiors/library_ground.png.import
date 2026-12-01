@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmiuy0htvmf34"
-path="res://.godot/imported/nurse_happy.png-3a6114b237830d55b0fad180105da4b5.ctex"
+uid="uid://ei4ywlew6o7x"
+path="res://.godot/imported/library_ground.png-8d2a411986de35ce99d9465304b6baa4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/nurse_happy.png"
-dest_files=["res://.godot/imported/nurse_happy.png-3a6114b237830d55b0fad180105da4b5.ctex"]
+source_file="res://assets/overworld/interiors/library_ground.png"
+dest_files=["res://.godot/imported/library_ground.png-8d2a411986de35ce99d9465304b6baa4.ctex"]
 
 [params]
 

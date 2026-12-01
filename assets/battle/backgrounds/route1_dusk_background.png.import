@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brl67jrlwvkxm"
-path="res://.godot/imported/player_happy.png-96d611939b204349e6505b5dcd0d1bde.ctex"
+uid="uid://rj1p4h3uow2r"
+path="res://.godot/imported/route1_dusk_background.png-e0f068d94d86dfa415af73b4cc1d6672.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/player_happy.png"
-dest_files=["res://.godot/imported/player_happy.png-96d611939b204349e6505b5dcd0d1bde.ctex"]
+source_file="res://assets/battle/backgrounds/route1_dusk_background.png"
+dest_files=["res://.godot/imported/route1_dusk_background.png-e0f068d94d86dfa415af73b4cc1d6672.ctex"]
 
 [params]
 

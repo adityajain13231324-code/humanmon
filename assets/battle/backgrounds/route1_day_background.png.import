@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nh5sxky80rhh"
-path="res://.godot/imported/mom_worried.png-5ecf74e5a1ee910476a914b156288eeb.ctex"
+uid="uid://b4gq3qxwngb1a"
+path="res://.godot/imported/route1_day_background.png-9e9a0a22fcd94f12d823ecccf6e7e1e7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/mom_worried.png"
-dest_files=["res://.godot/imported/mom_worried.png-5ecf74e5a1ee910476a914b156288eeb.ctex"]
+source_file="res://assets/battle/backgrounds/route1_day_background.png"
+dest_files=["res://.godot/imported/route1_day_background.png-9e9a0a22fcd94f12d823ecccf6e7e1e7.ctex"]
 
 [params]
 
