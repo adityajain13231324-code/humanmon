@@ -234,6 +234,7 @@ func _on_name(raw: String) -> void:
 	if dialog.active:
 		return
 	player_name = Story.clean_name(raw)
+	dialog.player_name = player_name
 	_name_edit.release_focus()
 	_name_edit.editable = false
 	main.call("sfx", "menu_select")

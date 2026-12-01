@@ -19,7 +19,7 @@
    "{name}: Huh? A shooting star?!"
   ],
   "split": [
-   "{name}: It's... breaking apart!",
+   "{name}: [startled] It's... breaking apart!",
    "{name}: Six lights... and they're coming this way!"
   ],
   "morning_card": "The next morning...",
@@ -28,8 +28,8 @@
    "{name}: ...Why does my hand feel so heavy?"
   ],
   "gauntlet": [
-   "{name}: W-WHAT IS THIS?!",
-   "{name}: A golden gauntlet... with six glowing stones?!",
+   "{name}: [startled] W-WHAT IS THIS?!",
+   "{name}: [startled] A golden gauntlet... with six glowing stones?!",
    "{name}: And it won't come off!"
   ],
   "mom_call": [
@@ -59,8 +59,8 @@
     "Remarkable! {hero} has chosen to trust you, {name}.",
     "Take these as well. They'll help in a pinch.",
     "(You got 3 Small Potions!)",
-    "Since last night, strange ink creatures have appeared in the North Meadow.",
-    "I call them Blots. They seem to be made of... comic book ink.",
+    "[worried] Since last night, strange ink creatures have appeared in the North Meadow.",
+    "[worried] I call them Blots. They seem to be made of... comic book ink.",
     "Test your partner's strength against them. I'll radio Ranger Kim to let you through the gate.",
     "Every battle you win makes {hero} stronger. Stronger heroes learn new moves!"
    ]
@@ -103,10 +103,10 @@
       "met_mom"
      ],
      "lines": [
-      "Good morning, sleepyhead! Did you see the sky last night?",
+      "[amused] Good morning, sleepyhead! Did you see the sky last night?",
       "A shooting star lit up the whole town, then split into six colored lights!",
       "...Wait. What's that on your hand?",
-      "It's glowing! Is that one of your comic book toys?",
+      "[amused] It's glowing! Is that one of your comic book toys?",
       "Hmm... That looks like something Professor Hale should see.",
       "His lab is the white building at the east end of Upper Street. Go on!"
      ]

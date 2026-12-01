@@ -4,6 +4,9 @@ extends Control
 ## Letters type out; Z / Enter / Space or a left click finishes the line, then goes to the next one.
 ## In a choice list you can also point at an option with the mouse and click it (right click = cancel).
 ## Text speed comes from main.settings["text_speed"] ("slow", "normal", "fast", "instant").
+## Speakers with a picture in assets/portraits/<id>.png get it shown in a gold frame, and their short
+## voice clip (assets/sfx/dialogue/<id>.wav) plays as each line starts. A line can begin with a face tag
+## such as "[worried] " to use <id>_worried.png for that line.
 ## Use from code:   await box.say(["Hello!", "Bye!"], "Mom")
 ##                  var i: int = await box.choose(["YES", "NO"], 1)    # 1 = what Esc/X picks
 
@@ -35,6 +38,15 @@ var _blink := 0.0
 var _wait_frame := 0
 var _aborted := false
 var _blip_at := 0
+var _face: TextureRect
+var _face_frame: Panel
+var _faces := {}              # speaker name -> portrait id (built on first use)
+var _voiced := false          # this line played a voice clip, so no typing blips
+## The player's name before the story is saved (the opening cutscene sets this).
+var player_name := ""
+
+const PORTRAIT_DIR := "res://assets/portraits/"
+const FACE_RECT := Rect2(14, 12, 68, 68)   # inside the box
 
 
 static func box_style(bg := Color("f8f8f8"), border := Color("4a5870"), radius := 6) -> StyleBoxFlat:
@@ -82,6 +94,28 @@ func _ready() -> void:
 	_label.add_theme_constant_override("shadow_offset_y", 1)
 	_label.add_theme_constant_override("line_spacing", 4)
 	_panel.add_child(_label)
+	_face_frame = Panel.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color("26304a")
+	fs.border_color = Color("e2b04a")
+	fs.set_border_width_all(3)
+	fs.set_corner_radius_all(4)
+	fs.shadow_color = Color(0, 0, 0, 0.25)
+	fs.shadow_size = 2
+	_face_frame.add_theme_stylebox_override("panel", fs)
+	_face_frame.position = FACE_RECT.position
+	_face_frame.size = FACE_RECT.size
+	_face_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_face_frame)
+	_face = TextureRect.new()
+	_face.position = Vector2(4, 4)
+	_face.size = FACE_RECT.size - Vector2(8, 8)
+	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_face.stretch_mode = TextureRect.STRETCH_SCALE
+	_face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face_frame.add_child(_face)
+	_face_frame.visible = false
 	_arrow = Label.new()
 	_arrow.text = "v"
 	_arrow.add_theme_font_size_override("font_size", 16)
@@ -122,12 +156,18 @@ func say(lines: Array, speaker := "") -> void:
 		if colon > 0 and colon <= 14 and not line.begins_with("(") and line.substr(0, colon).strip_edges() != "":
 			who = line.substr(0, colon)
 			line = line.substr(colon + 2)
+		var tag := ""
+		if line.begins_with("[") and line.find("] ") > 1 and line.find("] ") < 14:
+			tag = line.substr(1, line.find("] ") - 1)
+			line = line.substr(line.find("] ") + 2)
 		_name_label.text = who
 		_name_panel.visible = who != ""
+		_show_face(_face_id(who), tag)
 		_label.text = line
 		_label.visible_characters = 0
 		_shown = 0.0
 		_blip_at = 0
+		_voiced = _face_frame.visible and _voice(_face_id(who))
 		_typing = true
 		_arrow.visible = false
 		_wait_frame = Engine.get_process_frames()
@@ -147,6 +187,7 @@ func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at 
 		_panel.visible = true
 		_name_label.text = speaker
 		_name_panel.visible = speaker != ""
+		_show_face(_face_id(speaker), "")
 		_label.text = prompt
 		_label.visible_characters = -1
 		_typing = false
@@ -209,7 +250,7 @@ func _process(delta: float) -> void:
 		var speed := _speed() * (3.0 if held and Engine.get_process_frames() - _wait_frame > 8 else 1.0)
 		_shown += delta * speed
 		_label.visible_characters = int(_shown)
-		if int(_shown) >= _blip_at + 3 and speed < 1000.0:
+		if int(_shown) >= _blip_at + 3 and speed < 1000.0 and not _voiced:
 			_blip_at = int(_shown)
 			_sfx("text_blip")
 		if _label.visible_characters >= _label.get_total_character_count():
@@ -307,3 +348,45 @@ func _unhandled_input(event: InputEvent) -> void:
 func _sfx(n: String) -> void:
 	if main != null and main.has_method("sfx"):
 		main.call("sfx", n)
+
+
+## Which portrait belongs to a speaker's name: the player's own name -> "player", an NPC's display
+## name (data/story) -> their id. "" when there is no picture.
+func _face_id(who: String) -> String:
+	if who == "":
+		return ""
+	if _faces.is_empty():
+		var npcs := StoryText.load_file().section("npcs")
+		for id in npcs:
+			_faces[str((npcs[id] as Dictionary).get("name", ""))] = str(id)
+	if player_name != "" and who == player_name:
+		return "player"
+	if main != null:
+		var prog: Variant = main.get("progress")
+		if typeof(prog) == TYPE_DICTIONARY and str(((prog as Dictionary).get("story", {}) as Dictionary).get("name", "")) == who:
+			return "player"
+	return str(_faces.get(who, ""))
+
+
+func _show_face(id: String, tag: String) -> void:
+	var path := ""
+	if id != "":
+		if tag != "" and ResourceLoader.exists(PORTRAIT_DIR + id + "_" + tag + ".png"):
+			path = PORTRAIT_DIR + id + "_" + tag + ".png"
+		elif ResourceLoader.exists(PORTRAIT_DIR + id + ".png"):
+			path = PORTRAIT_DIR + id + ".png"
+	var has := path != ""
+	_face_frame.visible = has
+	if has:
+		_face.texture = load(path)
+	# the words move right to make room for the picture
+	var left := FACE_RECT.end.x + 12 if has else 18.0
+	_label.position.x = left
+	_label.size.x = BOX_RECT.size.x - left - 34
+	_name_panel.position.x = BOX_RECT.position.x + (FACE_RECT.end.x + 6 if has else 10)
+
+
+func _voice(id: String) -> bool:
+	if id == "" or main == null or not main.has_method("voice"):
+		return false
+	return bool(main.call("voice", id))

@@ -1,7 +1,12 @@
 extends Control
-## The battle screen, FireRed-style: enemy at the top, your Humanmon at the bottom, a text box below.
+## The battle screen at full 640x360, in the Gauntlet style: Astra's painted seaside behind, the enemy at
+## the top right, your Humanmon at the bottom left, gold-trimmed info cards, and a bottom plate where the
+## six commands are gems set into a gauntlet plate.
 ## Every message waits for Z / Enter (or a click), so you always see what just happened.
 ## This screen never decides anything: it asks BattleEngine and replays the messages it gets back.
+##
+## How it's built: the menus are real (invisible) Buttons, so keyboard focus, mouse and the smoke test
+## work as before. Everything you see is drawn by the HUD layer from those buttons' text and metadata.
 
 var main: Node
 var party_ids: Array = []
@@ -25,14 +30,14 @@ var _xp_done := false
 var _waiting := false
 var _wait_frame := 0
 var _busy := false
+var _typing := false
 signal advance
 
 # nodes
-var _info: Array = []          # [player box dict, enemy box dict]
+var _info: Array = []          # [player card dict, enemy card dict]
 var _sprite: Array = []        # [player sprite dict, enemy sprite dict]
-var _text_panel: Panel
+var _hud: Control              # draws cards, the bottom plate, the menus, overlays and effects
 var _msg: Label
-var _arrow: Label
 var _menu_area: Control
 var _side_info: RichTextLabel
 var _overlay: Control
@@ -41,25 +46,52 @@ var _log_rich: RichTextLabel
 var _last_focus: Control
 var _bar_tween: Array = [null, null]
 var _fade_tween: Array = [null, null]   # knock-out fade per side (stopped when someone new comes out)
-var _hint: Label
+var _type_tween: Tween
 
-const ENEMY_SPRITE_POS := Vector2(214, 2)
-const PLAYER_SPRITE_POS := Vector2(42, 52)
+# look
+var _t := 0.0
+var _intro := 0.0
+var _cursor := Rect2()                 # the gold highlight glides to the focused button
+var _team_prompt := ""
+var _popups: Array = []                # floating damage numbers: {text, pos, t, col}
+var _flash := 0.0
+var _shake := 0.0
+var _bg: Texture2D
+
+const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
+const ENEMY_HOME := Vector2(404, 20)
+const ENEMY_SIZE := 144.0
+const PLAYER_HOME := Vector2(70, 82)
+const PLAYER_SIZE := 176.0
+const ENEMY_CARD := Rect2(14, 14, 240, 66)
+const PLAYER_CARD := Rect2(386, 176, 240, 80)
+const PLATE := Rect2(6, 264, 628, 90)
+const RIGHT := Rect2(376, 270, 252, 78)    # the gem plate / info area inside the bottom plate
+const MSG_RECT := Rect2(24, 276, 340, 66)
+
+
+class DrawLayer extends Control:
+	var fn: Callable
+
+	func _draw() -> void:
+		fn.call(self)
 
 
 func _ready() -> void:
 	content = main.get("content")
+	if ResourceLoader.exists(BG_PATH):
+		_bg = load(BG_PATH)
 	_build()
 	var r := BattleEngine.create_battle(content, party_ids, encounter_id, options)
 	if r["state"] == null:
 		_msg.text = "Can't start this battle:\n" + "\n".join((r["errors"] as Array).map(func(e): return str(e)))
-		_menu_area.visible = true
-		var b := _button("Back to Town" if story else "Back to Arena", Vector2(220, 30), Vector2(90, 18), func(): _leave(true))
+		var b := _button("Back to Town" if story else "Back to Arena", Vector2(RIGHT.position.x, RIGHT.position.y + 22), Vector2(RIGHT.size.x, 32), func(): _leave(true))
 		_menu_area.add_child(b)
 		b.grab_focus()
 		return
 	state = r["state"]
 	_sync_display()
+	_play_intro()
 	await _play(r["events"])
 	_after_events()
 
@@ -67,128 +99,100 @@ func _ready() -> void:
 # ================================================================== building
 
 func _build() -> void:
-	# ground platforms (simple ovals like FireRed)
-	_add_platform(Vector2(196, 52), Vector2(100, 18))
-	_add_platform(Vector2(22, 104), Vector2(108, 18))
-	_sprite = [_make_sprite(PLAYER_SPRITE_POS), _make_sprite(ENEMY_SPRITE_POS)]
-	_info = [_make_info(Vector2(180, 76), true), _make_info(Vector2(6, 6), false)]
-	_text_panel = Panel.new()
-	_text_panel.position = Vector2(2, 122)
-	_text_panel.size = Vector2(316, 56)
-	_text_panel.add_theme_stylebox_override("panel", UIKit.box(UIKit.PAPER, UIKit.INK, 2, 4, 2))
-	_text_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_text_panel.gui_input.connect(func(ev: InputEvent):
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_sprite = [_make_sprite(PLAYER_HOME, PLAYER_SIZE), _make_sprite(ENEMY_HOME, ENEMY_SIZE)]
+	_hud = DrawLayer.new()
+	_hud.fn = _draw_hud
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hud)
+	_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_info = [_make_info(PLAYER_CARD, true), _make_info(ENEMY_CARD, false)]
+	_msg = _label("", 16, GauntletUI.TEXT)
+	_msg.position = MSG_RECT.position
+	_msg.size = MSG_RECT.size
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_msg.add_theme_constant_override("line_spacing", 3)
+	_hud.add_child(_msg)
+	_side_info = RichTextLabel.new()
+	_side_info.bbcode_enabled = true
+	_side_info.fit_content = false
+	_side_info.scroll_active = false
+	_side_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_side_info.add_theme_font_size_override("normal_font_size", 13)
+	_side_info.add_theme_font_size_override("bold_font_size", 14)
+	_side_info.add_theme_color_override("default_color", GauntletUI.TEXT)
+	_side_info.position = RIGHT.position + Vector2(10, 6)
+	_side_info.size = RIGHT.size - Vector2(20, 10)
+	_side_info.visible = false
+	_hud.add_child(_side_info)
+	_menu_area = Control.new()
+	_menu_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_menu_area)
+	_menu_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# clicking anywhere moves the messages on
+	gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and _waiting:
 			_do_advance())
-	add_child(_text_panel)
-	_msg = UIKit.label("", 8)
-	_msg.position = Vector2(8, 5)
-	_msg.size = Vector2(300, 46)
-	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text_panel.add_child(_msg)
-	_arrow = UIKit.label("v", 8, UIKit.BAD)
-	_arrow.position = Vector2(302, 42)
-	_arrow.visible = false
-	_text_panel.add_child(_arrow)
-	_menu_area = Control.new()
-	_menu_area.position = Vector2.ZERO
-	_menu_area.size = _text_panel.size
-	_text_panel.add_child(_menu_area)
-	_side_info = UIKit.rich(7)
-	_side_info.position = Vector2(214, 4)
-	_side_info.size = Vector2(98, 48)
-	_side_info.visible = false
-	_text_panel.add_child(_side_info)
-	_hint = UIKit.label("", 6, UIKit.MUTED)
-	_hint.position = Vector2(150, 113)
-	_hint.size = Vector2(166, 8)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	add_child(_hint)
-	_set_hint(false)
 
 
-func _add_platform(pos: Vector2, sz: Vector2) -> void:
-	var p := Panel.new()
-	p.position = pos
-	p.size = sz
-	var sb := UIKit.box(UIKit.BG_DARK, UIKit.BG_DARK.darkened(0.15), 1)
-	sb.set_corner_radius_all(int(sz.y / 2))
-	p.add_theme_stylebox_override("panel", sb)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(p)
+func _label(text: String, size: int, col: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
 
 
-func _make_sprite(pos: Vector2) -> Dictionary:
+func _make_sprite(pos: Vector2, sz: float) -> Dictionary:
 	var root := Control.new()
 	root.position = pos
-	root.size = Vector2(64, 64)
+	root.size = Vector2(sz, sz)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	var box := Panel.new()
-	box.size = Vector2(56, 56)
-	box.position = Vector2(4, 6)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(box)
-	var initials := UIKit.label("", 16)
-	initials.size = Vector2(56, 34)
-	initials.position = Vector2(0, 4)
-	initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(initials)
-	var small := UIKit.label("", 6)
-	small.size = Vector2(56, 10)
-	small.position = Vector2(0, 40)
-	small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(small)
 	var tex := FighterSprite.new()
+	tex.size = Vector2(sz, sz)
 	tex.visible = false
 	root.add_child(tex)
-	return {"root": root, "box": box, "initials": initials, "small": small, "tex": tex, "home": pos, "uid": ""}
+	# a stand-in when there's no art yet: a big gem with initials
+	var initials := _label("", 28, GauntletUI.TEXT)
+	initials.size = Vector2(sz, sz * 0.6)
+	initials.position = Vector2(0, sz * 0.25)
+	initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	initials.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	root.add_child(initials)
+	return {"root": root, "tex": tex, "initials": initials, "home": pos, "size": sz, "uid": "", "stone": "", "fallback": false}
 
 
-func _make_info(pos: Vector2, player: bool) -> Dictionary:
-	var p := Panel.new()
-	p.position = pos
-	p.size = Vector2(134, 40) if player else Vector2(128, 36)
-	p.add_theme_stylebox_override("panel", UIKit.box(UIKit.PAPER, UIKit.INK, 2, 3, 2))
-	add_child(p)
-	var nm := UIKit.label("", 8)
-	nm.position = Vector2(5, 1)
-	nm.size = Vector2(88, 11)
+func _make_info(r: Rect2, player: bool) -> Dictionary:
+	var node := Control.new()
+	node.position = r.position
+	node.size = r.size
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(node)
+	var nm := _label("", 16, GauntletUI.TEXT)
+	nm.position = Vector2(30, 6)
+	nm.size = Vector2(r.size.x - 96, 20)
 	nm.clip_text = true
-	p.add_child(nm)
-	var tag := PanelContainer.new()
-	tag.position = Vector2(p.size.x - 34, 3)
-	tag.custom_minimum_size = Vector2(30, 9)
-	var tl := UIKit.label("", 6)
-	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tag.add_child(tl)
-	p.add_child(tag)
-	var hpl := UIKit.label("HP", 6, UIKit.WARN.darkened(0.3))
-	hpl.position = Vector2(5, 13)
-	p.add_child(hpl)
-	var bar_bg := ColorRect.new()
-	bar_bg.position = Vector2(18, 16)
-	bar_bg.size = Vector2(p.size.x - 26, 4)
-	bar_bg.color = Color("d0d4d0")
-	p.add_child(bar_bg)
-	var bar := ColorRect.new()
-	bar.position = bar_bg.position
-	bar.size = bar_bg.size
-	p.add_child(bar)
-	var num := UIKit.label("", 7)
-	num.position = Vector2(5, 21)
-	p.add_child(num)
-	var lv := UIKit.label("", 7)
-	lv.position = Vector2(56, 21)
-	p.add_child(lv)
-	var dots := HBoxContainer.new()
-	dots.position = Vector2(p.size.x - 50, 24)
-	dots.add_theme_constant_override("separation", 1)
-	p.add_child(dots)
-	return {"panel": p, "name": nm, "tag": tag, "tag_label": tl, "bar": bar, "bar_w": bar_bg.size.x, "num": num, "dots": dots, "level": lv}
+	node.add_child(nm)
+	var lv := _label("", 14, GauntletUI.GOLD_HI)
+	lv.position = Vector2(r.size.x - 62, 7)
+	lv.size = Vector2(50, 20)
+	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	node.add_child(lv)
+	var num := _label("", 13, GauntletUI.TEXT)
+	num.position = Vector2(r.size.x - 112, 41)
+	num.size = Vector2(100, 18)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	num.visible = player
+	node.add_child(num)
+	return {"node": node, "rect": r, "player": player, "name": nm, "level": lv, "num": num, "k": 1.0, "ghost": 1.0, "ghost_wait": 0.0, "stone": ""}
 
 
-# ================================================================== drawing
+# ================================================================== state -> display
 
 func _sync_display() -> void:
 	for side in 2:
@@ -203,10 +207,6 @@ func _draw_all() -> void:
 		_draw_side(side)
 
 
-func _set_hint(back: bool) -> void:
-	_hint.text = ("Esc: back    " if back else "") + "Tab: Stone chart    L: messages"
-
-
 func _draw_side(side: int) -> void:
 	var f := state.get_by_uid(str(_disp_uid[side]))
 	if f == null:
@@ -216,22 +216,10 @@ func _draw_side(side: int) -> void:
 	var hp := int(_disp_hp.get(f.uid, f.hp))
 	var ui: Dictionary = _info[side]
 	(ui["name"] as Label).text = f.def.name
-	(ui["tag"] as PanelContainer).add_theme_stylebox_override("panel", UIKit.box(Stones.color(f.def.stone), UIKit.INK, 1, 1, 0))
-	var tl: Label = ui["tag_label"]
-	tl.text = Stones.code(f.def.stone)
-	tl.add_theme_color_override("font_color", UIKit.INK if UIKit.DARK_TEXT_STONES.has(f.def.stone) else Color.WHITE)
 	(ui["level"] as Label).text = "Lv%d" % f.level
+	ui["stone"] = f.def.stone
 	_set_bar(side, hp, f.max_hp)
-	var dots: HBoxContainer = ui["dots"]
-	for ch in dots.get_children():
-		dots.remove_child(ch)
-		ch.queue_free()
-	for t in state.teams[side]:
-		var tf: Fighter = t
-		var r := ColorRect.new()
-		r.custom_minimum_size = Vector2(5, 5)
-		r.color = Color("48b860") if int(_disp_hp.get(tf.uid, tf.hp)) > 0 else Color("b0b4b0")
-		dots.add_child(r)
+	ui["ghost"] = ui["k"]
 	var sp: Dictionary = _sprite[side]
 	if str(sp["uid"]) != _look_key(f):
 		if str(sp["uid"]).get_slice("|", 0) != f.uid:
@@ -243,9 +231,13 @@ func _draw_side(side: int) -> void:
 
 func _set_bar(side: int, hp: int, maxhp: int) -> void:
 	var ui: Dictionary = _info[side]
-	var bar: ColorRect = ui["bar"]
-	bar.size.x = float(ui["bar_w"]) * clampf(float(hp) / float(maxhp), 0.0, 1.0)
-	bar.color = UIKit.hp_color(hp, maxhp)
+	var k := clampf(float(hp) / float(maxi(1, maxhp)), 0.0, 1.0)
+	if k < float(ui["k"]):
+		ui["ghost_wait"] = 0.35
+		ui["ghost"] = maxf(float(ui["ghost"]), float(ui["k"]))
+	else:
+		ui["ghost"] = k
+	ui["k"] = k
 	(ui["num"] as Label).text = "%d / %d" % [hp, maxhp]
 
 
@@ -256,7 +248,8 @@ func _look_key(f: Fighter) -> String:
 
 func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 	var tex: FighterSprite = sp["tex"]
-	var box: Panel = sp["box"]
+	var ini: Label = sp["initials"]
+	sp["stone"] = f.def.stone
 	var path := f.def.sheet
 	if f.transformed and f.def.sheet_transform != "":
 		path = f.def.sheet_transform
@@ -268,23 +261,20 @@ func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 			tex.set_sheet(sheet)
 			tex.flip_h = f.side == 1   # sheets face right; the enemy faces left
 			tex.visible = true
-			box.visible = false
+			ini.visible = false
+			sp["fallback"] = false
 			return
 		push_warning("%s: %s" % [path, problem])
 	tex.set_sheet(null)
 	tex.visible = false
-	tex.visible = false
-	box.visible = true
-	var sb := UIKit.box(Stones.color(f.def.stone).lightened(0.25), Color("e0a020") if f.transformed else UIKit.INK, 3 if f.transformed else 1)
-	sb.set_corner_radius_all(10 if f.def.kind == "humanmon" else 24)
-	box.add_theme_stylebox_override("panel", sb)
+	ini.visible = true
+	sp["fallback"] = true
 	var words := f.def.name.replace("The ", "").split(" ")
-	var ini := ""
+	var s := ""
 	for w in words:
 		if w != "":
-			ini += w.substr(0, 1)
-	(sp["initials"] as Label).text = ini.substr(0, 2)
-	(sp["small"] as Label).text = "(transformed)" if f.transformed else "(no art yet)"
+			s += w.substr(0, 1)
+	ini.text = s.substr(0, 2)
 
 
 # ================================================================== messages + playback
@@ -304,16 +294,21 @@ func _play(events: Array) -> void:
 				_draw_side(side)
 				_pop_in(side)
 				_sfx("send_out")
+				var who := state.get_by_uid(str(e["uid"]))
+				if side == 1 and who != null and who.def.kind != "humanmon":
+					_sfx("blot_appear")
 			"move":
 				var side := int(e["side"])
 				_sfx("attack")
-				if MOVE_SFX.has(str(e.get("move", ""))):
-					_sfx(MOVE_SFX[str(e["move"])])
+				var mid := str(e.get("move", ""))
+				if MOVE_SFX.has(mid):
+					_sfx(MOVE_SFX[mid])
 				_lunge(side)
 				_anim(side, "attack")
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
 				var di := _damage_for_move(events, i)
 				if di >= 0:
+					(events[di] as Dictionary)["_move"] = mid
 					early[di] = false
 					if _reduced():
 						_apply_damage(events[di], early, di)
@@ -361,9 +356,12 @@ func _play(events: Array) -> void:
 	_busy = false
 
 
-## Signature sounds for some moves (played on top of the attack whoosh). See main.SFX_PACK.
+## Signature sounds for some moves (played on top of the attack whoosh). See main.SFX_PACK and Astra's sounds.
 const MOVE_SFX := {"laser": "laser", "mega_beam": "laser", "web_shot": "web_shot", "web_storm": "web_shot",
-	"widows_bite": "widows_bite", "sting_shot": "widows_bite"}
+	"widows_bite": "widows_bite", "sting_shot": "widows_bite", "shield_throw": "shield_throw", "shield_bash": "shield_throw",
+	"lightning": "lightning", "thunderstorm": "lightning", "hammer_throw": "lightning", "batarang": "batarang",
+	"katana_slash": "katana_slash", "pistol_volley": "pistol_volley", "speed_blur": "speed_blur", "super_speed": "speed_blur",
+	"bolt_jab": "speed_blur"}
 
 
 ## Seconds after an attack starts until the hit lands (the attack sheet's release frame is frame 3 of 6 at 10 fps).
@@ -381,7 +379,7 @@ func _damage_for_move(events: Array, move_index: int) -> int:
 	return -1
 
 
-## Shows one damage event (HP bar drain + hurt animation) exactly once.
+## Shows one damage event (HP bar drain + hurt animation + a floating number) exactly once.
 func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 	if not is_inside_tree():
 		return
@@ -395,15 +393,26 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 		return
 	var from := int(_disp_hp.get(uid, 0))
 	_disp_hp[uid] = int(e["hp_after"])
+	var big := false
 	match str(e.get("effect", "")):
 		Stones.SUPER:
 			_sfx("hit_super")
+			big = true
 		Stones.WEAK:
 			_sfx("hit_weak")
 		_:
 			_sfx("hit")
+	var mv: MoveDef = content.get_move(str(e["_move"])) if e.has("_move") else null
+	if mv != null and Stones.is_stone(mv.stone):
+		_sfx("hit_" + mv.stone)
 	_anim(side, "hurt")
 	_hit(side, from, int(e["hp_after"]))
+	if not _reduced():
+		_shake = 7.0 if big else 4.0
+		_flash = 0.55 if big else 0.0
+		var sp: Dictionary = _sprite[side]
+		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
+		_popups.append({"text": "-%d" % maxi(0, from - int(e["hp_after"])), "pos": p, "t": 0.0, "big": big})
 
 
 func _sfx(sound_name: String) -> void:
@@ -436,6 +445,7 @@ func _show_transform(e: Dictionary) -> void:
 		_set_sprite_look(sp, f)
 		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return
+	_flash = 0.8
 	var tw := create_tween()
 	tw.tween_property(root, "modulate", Color(3, 3, 3, 1), 0.15)
 	tw.tween_callback(func():
@@ -456,9 +466,12 @@ func _show_heal(e: Dictionary) -> void:
 	var from := int(_disp_hp.get(uid, 0))
 	_disp_hp[uid] = int(e["hp_after"])
 	if uid != str(_disp_uid[side]):
-		_draw_side(side)   # refresh the team dots (a revived Humanmon turns green again)
+		_draw_side(side)
 		return
 	var f := state.get_by_uid(uid)
+	if not _reduced():
+		var sp: Dictionary = _sprite[side]
+		_popups.append({"text": "+%d" % maxi(0, int(e["hp_after"]) - from), "pos": (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2), "t": 0.0, "big": false, "heal": true})
 	if _reduced():
 		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return
@@ -476,7 +489,7 @@ func _hop(side: int) -> void:
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
 	var tw := create_tween()
-	tw.tween_property(root, "position", home + Vector2(-10 if side == 0 else 10, -10), 0.1)
+	tw.tween_property(root, "position", home + Vector2(-20 if side == 0 else 20, -20), 0.1)
 	tw.tween_property(root, "position", home, 0.15)
 
 
@@ -491,23 +504,45 @@ func _guard_flash(side: int) -> void:
 	tw.parallel().tween_property(root, "modulate:g", 1.0, 0.25)
 
 
+## A message: it types out (text speed from OPTIONS); Z finishes the typing, then Z moves on.
 func _say(txt: String) -> void:
 	mode = "message"
-	_set_hint(false)
 	_side_info.visible = false
 	_msg.text = txt
-	_msg.size.x = 290
-	_arrow.visible = true
+	_msg.size = MSG_RECT.size
 	_waiting = true
 	_wait_frame = Engine.get_process_frames()
+	var cps := _chars_per_sec()
+	if _type_tween != null and _type_tween.is_valid():
+		_type_tween.kill()
+	if cps > 5000.0 or _reduced():
+		_msg.visible_ratio = 1.0
+		_typing = false
+	else:
+		_msg.visible_ratio = 0.0
+		_typing = true
+		_type_tween = create_tween()
+		_type_tween.tween_property(_msg, "visible_ratio", 1.0, maxf(0.05, txt.length() / cps))
+		_type_tween.tween_callback(func(): _typing = false)
 	await advance
-	_arrow.visible = false
+
+
+func _chars_per_sec() -> float:
+	var st: Dictionary = main.get("settings")
+	return float({"slow": 40.0, "normal": 75.0, "fast": 150.0, "instant": 100000.0}.get(str(st.get("text_speed", "normal")), 75.0))
 
 
 func _do_advance() -> void:
 	if not _waiting or Engine.get_process_frames() == _wait_frame:
 		return
+	if _typing:
+		if _type_tween != null and _type_tween.is_valid():
+			_type_tween.kill()
+		_msg.visible_ratio = 1.0
+		_typing = false
+		return
 	_waiting = false
+	_sfx("text_next")
 	advance.emit()
 
 
@@ -520,10 +555,10 @@ func _lunge(side: int) -> void:
 		return
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
-	var dir := Vector2(8, -4) if side == 0 else Vector2(-8, 4)
+	var dir := Vector2(18, -8) if side == 0 else Vector2(-18, 8)
 	var tw := create_tween()
-	tw.tween_property(root, "position", home + dir, 0.08)
-	tw.tween_property(root, "position", home, 0.12)
+	tw.tween_property(root, "position", home + dir, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "position", home, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 func _hit(side: int, from: int, to: int) -> void:
@@ -563,7 +598,7 @@ func _faint(side: int) -> void:
 		return
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(root, "position", home + Vector2(0, 20), 0.35)
+	tw.tween_property(root, "position", home + Vector2(0, 30), 0.35)
 	tw.tween_property(root, "modulate:a", 0.0, 0.35)
 
 
@@ -576,12 +611,26 @@ func _stop_fade(side: int) -> void:
 func _pop_in(side: int) -> void:
 	_stop_fade(side)
 	var root: Control = _sprite[side]["root"]
-	root.position = _sprite[side]["home"]
+	var home: Vector2 = _sprite[side]["home"]
 	if _reduced():
+		root.position = home
 		root.modulate.a = 1.0
 		return
+	# drop in from a little above with a bounce, fading in
+	root.position = home + Vector2(0, -26)
 	root.modulate.a = 0.0
-	create_tween().tween_property(root, "modulate:a", 1.0, 0.25)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(root, "position", home, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 1.0, 0.2)
+
+
+## The battle opens: the cards and bottom plate slide in.
+func _play_intro() -> void:
+	if _reduced():
+		_intro = 1.0
+		return
+	_intro = 0.0
+	create_tween().tween_property(self, "_intro", 1.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 # ================================================================== after a turn
@@ -596,6 +645,12 @@ func _after_events() -> void:
 			var txt := str(m)
 			if txt.contains("grew to level"):
 				_sfx("level_up")
+				var me := state.get_by_uid(str(_disp_uid[0]))
+				if me != null and txt.begins_with(me.def.name):
+					var prog: Dictionary = main.get("progress")
+					(_info[0]["level"] as Label).text = "Lv%d" % Progression.level_of(prog.get("story", {}) if story else prog, me.def.id)
+			elif txt.contains("XP"):
+				_sfx("xp_tick")
 			log_lines.append(txt)
 			await _say(txt)
 		_busy = false
@@ -612,59 +667,79 @@ func _clear_menu() -> void:
 		_menu_area.remove_child(ch)
 		ch.queue_free()
 	_side_info.visible = false
-	_side_info.position = Vector2(214, 4)
-	_side_info.size = Vector2(98, 48)
+	_team_prompt = ""
 
 
-func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: bool = true) -> Button:
-	var b := UIKit.button(text, 8)
+## An invisible button: it handles focus, the keyboard and the mouse; the HUD draws it from its metadata.
+## style: "gem" (battle command), "card" (move / option), "slot" (team), "wide" (yes / no / continue).
+func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: bool = true, style := "card", col := GauntletUI.GOLD, sub := "") -> Button:
+	var b := Button.new()
+	b.text = text
+	b.flat = true
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_font_size_override("font_size", 1)
+	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, Color(0, 0, 0, 0))
 	b.position = pos
 	b.custom_minimum_size = sz
-	# Size must be set after the button joins the screen (before that the default theme makes it taller).
-	b.ready.connect(func(): b.size = sz)
+	b.size = sz
 	b.disabled = not enabled
+	b.set_meta("style", style)
+	b.set_meta("color", col)
+	b.set_meta("sub", sub)
 	b.pressed.connect(func():
 		if _busy or _waiting:
 			return
 		cb.call())
+	b.mouse_entered.connect(func():
+		if not b.disabled and b.focus_mode != Control.FOCUS_NONE:
+			b.grab_focus())
 	b.focus_entered.connect(func(): _last_focus = b)
 	return b
 
 
 func _grid(buttons: Array, cols: int) -> void:
-	# keyboard neighbours for a simple grid
+	# keyboard neighbours for a simple grid; at an edge the cursor stays put (Esc goes back)
 	for i in buttons.size():
 		var b: Button = buttons[i]
-		if i % cols > 0:
-			b.focus_neighbor_left = b.get_path_to(buttons[i - 1])
-		if i % cols < cols - 1 and i + 1 < buttons.size():
-			b.focus_neighbor_right = b.get_path_to(buttons[i + 1])
-		if i - cols >= 0:
-			b.focus_neighbor_top = b.get_path_to(buttons[i - cols])
-		if i + cols < buttons.size():
-			b.focus_neighbor_bottom = b.get_path_to(buttons[i + cols])
+		b.focus_neighbor_left = b.get_path_to(buttons[i - 1]) if i % cols > 0 else NodePath(".")
+		b.focus_neighbor_right = b.get_path_to(buttons[i + 1]) if i % cols < cols - 1 and i + 1 < buttons.size() else NodePath(".")
+		b.focus_neighbor_top = b.get_path_to(buttons[i - cols]) if i - cols >= 0 else NodePath(".")
+		b.focus_neighbor_bottom = b.get_path_to(buttons[i + cols]) if i + cols < buttons.size() else NodePath(".")
+
+
+func _focus_first(buttons: Array) -> Button:
+	for b in buttons:
+		if not (b as Button).disabled:
+			(b as Button).grab_focus()
+			return b
+	return null
+
+
+## Two-by-two option slots on the left of the bottom plate (moves, guard styles, items).
+func _slot(i: int) -> Rect2:
+	return Rect2(16 + (i % 2) * 178, 274 + (i / 2) * 38, 172, 34)
+
+
+func _back_slot() -> Rect2:
+	return Rect2(RIGHT.position.x + 120, RIGHT.end.y - 26, RIGHT.size.x - 124, 24)
 
 
 func _show_main() -> void:
 	mode = "main"
 	_clear_menu()
-	_set_hint(false)
-	_arrow.visible = false
+	_msg.visible_ratio = 1.0
 	_msg.text = "What will %s do?" % state.fighter(0).def.name
-	_msg.size.x = 112
-	# Six buttons (ideas.txt): FIGHT GUARD SPECIAL / TEAM ITEMS YIELD
-	var items := [
-		["FIGHT", func(): _show_fight(), true],
-		["GUARD", func(): _show_guard(), true],
-		["SPECIAL", func(): _show_special(), true],
-		["TEAM", func(): _show_team(false), true],
-		["ITEMS", func(): _show_items(), true],
-		["YIELD", func(): _show_confirm_quit(), true],
-	]
+	_msg.size = Vector2(340, 66)
+	# Six gems (ideas.txt): FIGHT GUARD SPECIAL / TEAM ITEMS YIELD
+	var names := ["FIGHT", "GUARD", "SPECIAL", "TEAM", "ITEMS", "YIELD"]
+	var cbs := [func(): _show_fight(), func(): _show_guard(), func(): _show_special(), func(): _show_team(false), func(): _show_items(), func(): _show_confirm_quit()]
 	var buttons: Array = []
-	for i in items.size():
-		var b := _button(str(items[i][0]), Vector2(122 + (i % 3) * 63, 6 + (i / 3) * 23), Vector2(61, 20), items[i][1], bool(items[i][2]))
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in 6:
+		var r := Rect2(RIGHT.position.x + (i % 3) * 84, RIGHT.position.y + 2 + (i / 3) * 38, 82, 36)
+		var b := _button(names[i], r.position, r.size, cbs[i], true, "gem", GauntletUI.CMD_COLORS[names[i]])
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 3)
@@ -674,7 +749,6 @@ func _show_main() -> void:
 func _show_fight() -> void:
 	mode = "fight"
 	_clear_menu()
-	_set_hint(true)
 	_msg.text = ""
 	_side_info.visible = true
 	var buttons: Array = []
@@ -682,64 +756,52 @@ func _show_fight() -> void:
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var m: MoveDef = o["move"]
-		var b := _button(m.name, Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20), _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]))
-		b.focus_entered.connect(_show_move_info.bind(m, int(o["pp"])))
-		b.mouse_entered.connect(_show_move_info.bind(m, int(o["pp"])))
+		var pp := int(o["pp"])
+		var b := _button(m.name, _slot(i).position, _slot(i).size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
+			Stones.color(m.stone), "%d/%d" % [pp, m.pp] if pp >= 0 else "--")
+		b.focus_entered.connect(_show_move_info.bind(m, pp))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
-	var first: Button = null
-	for b in buttons:
-		if not (b as Button).disabled:
-			first = b
-			break
-	if first == null:
-		first = buttons[0]
-	first.grab_focus()
+	if _focus_first(buttons) == null:
+		(buttons[0] as Button).grab_focus()
 
 
 ## Owner rule (ideas.txt): the effect of a move on the enemy is NOT shown before you pick it.
 ## Like FireRed, you only see the Stone and uses here; "It's super effective!" appears after the hit.
 func _show_move_info(m: MoveDef, pp: int) -> void:
 	var me := state.fighter(0)
-	var t := "%s  " % UIKit.stone_bb(m.stone)
+	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
+	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
 	t += "Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n"
 	t += "Power %d" % m.power
 	if m.stone == me.def.stone:
-		t += "  [color=#2e9d4a]+bonus[/color]"
+		t += "   [color=#7fe08f]+bonus[/color]"
 	_side_info.text = t
 
 
 func _show_guard() -> void:
 	mode = "guard"
 	_clear_menu()
-	_set_hint(true)
 	_msg.text = ""
 	_side_info.visible = true
 	var buttons: Array = []
 	var opts := BattleEngine.guard_options(state)
+	var cols := [Color("3c88e8"), Color("40c8d0"), Color("e8a040")]
 	for i in opts.size():
 		var o: Dictionary = opts[i]
-		var b := _button(_guard_label(o), Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20),
-			_do_action.bind({"kind": "guard", "style": str(o["style"])}), bool(o["enabled"]))
+		var b := _button(_guard_label(o), _slot(i).position, _slot(i).size, _do_action.bind({"kind": "guard", "style": str(o["style"])}), bool(o["enabled"]), "card", cols[i % 3])
 		b.focus_entered.connect(_show_special_info.bind(o))
-		b.mouse_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
-	var first: Button = null
-	for b in buttons:
-		if not (b as Button).disabled:
-			first = b
-			break
-	var shown: Dictionary = opts[buttons.find(first)] if first != null else opts[0]
-	_show_special_info(shown)
+	var first := _focus_first(buttons)
+	_show_special_info(opts[buttons.find(first)] if first != null else opts[0])
 	if first == null:
 		_msg.text = "Can't guard right now."
-		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), func(): _show_main())
+		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_main(), true, "wide")
 		_menu_area.add_child(back)
-		first = back
-	first.grab_focus()
+		back.grab_focus()
 
 
 ## A locked guard button says why, since the keyboard can't focus it: "DODGE  Lv8", "BLOCK  rest", "DODGE  too slow".
@@ -757,18 +819,14 @@ func _guard_label(o: Dictionary) -> String:
 func _show_special() -> void:
 	mode = "special"
 	_clear_menu()
-	_set_hint(true)
 	_msg.text = ""
 	_side_info.visible = true
-	_side_info.size = Vector2(196, 48)
-	_side_info.position = Vector2(114, 4)
 	var buttons: Array = []
 	var opts := BattleEngine.special_options(state)
 	for i in opts.size():
 		var o: Dictionary = opts[i]
-		var b := _button(str(o["name"]), Vector2(6, 6 + i * 23), Vector2(101, 20), _do_action.bind({"kind": str(o["id"])}), bool(o["enabled"]))
+		var b := _button(str(o["name"]), _slot(i * 2).position, _slot(i * 2).size, _do_action.bind({"kind": str(o["id"])}), bool(o["enabled"]), "card", Color("a050e0"))
 		b.focus_entered.connect(_show_special_info.bind(o))
-		b.mouse_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 1)
@@ -779,19 +837,17 @@ func _show_special() -> void:
 func _show_special_info(o: Dictionary) -> void:
 	var t := str(o["info"])
 	if str(o["reason"]) != "":
-		t += "\n[color=#c8423a]%s[/color]" % o["reason"]
+		t += "\n[color=#ff8a7a]%s[/color]" % o["reason"]
 	_side_info.text = t
 
 
 func _show_items() -> void:
 	mode = "items"
 	_clear_menu()
-	_set_hint(true)
 	var opts := BattleEngine.item_options(state)
 	if opts.is_empty():
 		_msg.text = "Your bag is empty."
-		_msg.size.x = 200
-		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), func(): _show_main())
+		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_main(), true, "wide")
 		_menu_area.add_child(back)
 		back.grab_focus()
 		return
@@ -801,10 +857,11 @@ func _show_items() -> void:
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var it: ItemDef = o["item"]
-		var b := _button("%s x%d" % [it.name, int(o["count"])], Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20), _show_item_target.bind(it.id))
-		b.add_theme_font_size_override("font_size", 7)
-		b.focus_entered.connect(func(): _side_info.text = it.description)
-		b.mouse_entered.connect(func(): _side_info.text = it.description)
+		var b := _button("%s x%d" % [it.name, int(o["count"])], _slot(i).position, _slot(i).size, _show_item_target.bind(it.id), true, "card",
+			GauntletUI.GOLD, "x%d" % int(o["count"]))
+		b.set_meta("icon", "heal" if it.kind == "heal" and it.amount < 50 else ("big_heal" if it.kind == "heal" else it.kind))
+		b.set_meta("label", it.name)
+		b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [it.name, it.description])
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
@@ -830,7 +887,6 @@ func _show_item_target(item_id: String) -> void:
 func _show_item_move(item_id: String, target: int) -> void:
 	mode = "item_move"
 	_clear_menu()
-	_set_hint(true)
 	_msg.text = ""
 	_side_info.visible = true
 	_side_info.text = "Refill which move?"
@@ -839,55 +895,39 @@ func _show_item_move(item_id: String, target: int) -> void:
 	for i in f.moves.size():
 		var m := content.get_move(f.moves[i])
 		var left := int(f.pp[m.id])
-		var b := _button("%s %d/%d" % [m.name, left, m.pp], Vector2(6 + (i % 2) * 103, 6 + (i / 2) * 23), Vector2(101, 20),
-			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp)
-		b.add_theme_font_size_override("font_size", 7)
+		var b := _button("%s %d/%d" % [m.name, left, m.pp], _slot(i).position, _slot(i).size,
+			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp, "card", Stones.color(m.stone), "%d/%d" % [left, m.pp])
+		b.set_meta("label", m.name)
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
-	for b in buttons:
-		if not (b as Button).disabled:
-			(b as Button).grab_focus()
-			break
+	_focus_first(buttons)
 
 
-## A big list of your team over the battle screen. `make_cb(option)` returns what pressing a name does.
+## Your team as six Gauntlet slots over the battle. `make_cb(option)` returns what pressing a slot does.
 func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callable) -> void:
 	_clear_menu()
 	_msg.text = prompt
-	_msg.size.x = 220
-	var p := Panel.new()
-	p.position = Vector2(-2, -118)
-	p.size = Vector2(316, 116)
-	p.add_theme_stylebox_override("panel", UIKit.box(UIKit.PAPER, UIKit.INK, 2, 3, 2))
-	_menu_area.add_child(p)
-	var title := UIKit.label("YOUR TEAM", 8)
-	title.position = Vector2(6, 2)
-	p.add_child(title)
+	_team_prompt = "YOUR GAUNTLET"
 	var buttons: Array = []
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var f: Fighter = o["fighter"]
+		var r := Rect2(26 + (i % 2) * 298, 44 + (i / 2) * 70, 290, 62)
 		var txt := "%s  %s  HP %d/%d" % [f.def.name, Stones.code(f.def.stone), f.hp, f.max_hp]
 		if str(o["reason"]) != "":
 			txt += "  (%s)" % o["reason"]
-		var b := _button(txt, Vector2(6 + (i % 2) * 153, 14 + (i / 2) * 22), Vector2(151, 20), make_cb.call(o), bool(o["enabled"]))
-		b.add_theme_font_size_override("font_size", 7)
-		p.add_child(b)
+		var b := _button(txt, r.position, r.size, make_cb.call(o), bool(o["enabled"]), "slot", Stones.color(f.def.stone), str(o["reason"]))
+		b.set_meta("fighter", f)
+		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
-	var first: Button = null
-	for b in buttons:
-		if not (b as Button).disabled:
-			first = b
-			break
+	var first := _focus_first(buttons)
 	if on_back.is_valid():
-		var back := _button("Back (Esc)", Vector2(232, 30), Vector2(76, 18), on_back)
+		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, on_back, true, "wide")
 		_menu_area.add_child(back)
 		if first == null:
-			first = back
-	if first != null:
-		first.grab_focus()
+			back.grab_focus()
 
 
 func _show_team(forced: bool) -> void:
@@ -904,9 +944,8 @@ func _show_confirm_quit() -> void:
 	mode = "confirm_quit"
 	_clear_menu()
 	_msg.text = "Run away from this battle?" if story else "Yield and go back to the arena?"
-	_msg.size.x = 150
-	var no := _button("NO, keep fighting", Vector2(164, 6), Vector2(146, 20), func(): _show_main())
-	var yes := _button("YES, run away" if story else "YES, yield", Vector2(164, 29), Vector2(146, 20), func(): _leave(true))
+	var no := _button("NO, keep fighting", RIGHT.position + Vector2(0, 4), Vector2(RIGHT.size.x, 32), func(): _show_main(), true, "wide")
+	var yes := _button("YES, run away" if story else "YES, yield", RIGHT.position + Vector2(0, 42), Vector2(RIGHT.size.x, 32), func(): _leave(true), true, "wide")
 	_menu_area.add_child(no)
 	_menu_area.add_child(yes)
 	_grid([no, yes], 1)
@@ -916,17 +955,17 @@ func _show_confirm_quit() -> void:
 func _show_end() -> void:
 	mode = "end"
 	_clear_menu()
+	_msg.visible_ratio = 1.0
 	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw."}.get(state.result, state.result)
-	_msg.add_theme_color_override("font_color", UIKit.GOOD if state.result == "victory" else UIKit.BAD)
-	_msg.size.x = 150
+	_msg.add_theme_color_override("font_color", GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD)
+	_msg.add_theme_font_size_override("font_size", 22)
 	if story:
-		var cont := _button("Continue", Vector2(164, 17), Vector2(146, 20), func(): _leave(false))
+		var cont := _button("Continue", RIGHT.position + Vector2(0, 22), Vector2(RIGHT.size.x, 34), func(): _leave(false), true, "wide")
 		_menu_area.add_child(cont)
-		_grid([cont], 1)
 		cont.grab_focus()
 		return
-	var again := _button("Fight again", Vector2(164, 6), Vector2(146, 20), func(): main.call("start_battle", party_ids, encounter_id))
-	var back := _button("Back to Arena", Vector2(164, 29), Vector2(146, 20), func(): main.call("show_arena"))
+	var again := _button("Fight again", RIGHT.position + Vector2(0, 4), Vector2(RIGHT.size.x, 32), func(): main.call("start_battle", party_ids, encounter_id), true, "wide")
+	var back := _button("Back to Arena", RIGHT.position + Vector2(0, 42), Vector2(RIGHT.size.x, 32), func(): main.call("show_arena"), true, "wide")
 	_menu_area.add_child(again)
 	_menu_area.add_child(back)
 	_grid([again, back], 1)
@@ -985,7 +1024,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_overlay("log")
 		return
 	if _overlay != null:
-		if event.is_action_pressed("ui_cancel"):
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
 			get_viewport().set_input_as_handled()
 			_close_overlay()
 		return
@@ -997,8 +1036,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		match mode:
 			"fight", "team", "confirm_quit", "special", "items", "guard":
+				_sfx("menu_back")
 				_show_main()
 			"item_target", "item_move":
+				_sfx("menu_back")
 				_show_items()
 
 
@@ -1014,62 +1055,29 @@ func _toggle_overlay(kind: String) -> void:
 		if same:
 			return
 	_overlay_kind = kind
-	var p := PanelContainer.new()
-	p.position = Vector2(6, 6)
-	p.size = Vector2(308, 168)
-	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	_overlay = p
-	add_child(p)
-	var v := VBoxContainer.new()
-	p.add_child(v)
-	if kind == "chart":
-		_build_chart(v)
-	else:
-		v.add_child(UIKit.label("MESSAGES THIS BATTLE  (Up/Down to scroll)", 8))
-		_log_rich = UIKit.rich(7)
+	var layer := DrawLayer.new()
+	layer.fn = _draw_overlay
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index != MOUSE_BUTTON_WHEEL_UP and (ev as InputEventMouseButton).button_index != MOUSE_BUTTON_WHEEL_DOWN:
+			_close_overlay())
+	add_child(layer)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay = layer
+	if _last_focus != null and is_instance_valid(_last_focus):
+		_last_focus.release_focus()
+	if kind == "log":
+		_log_rich = RichTextLabel.new()
 		_log_rich.bbcode_enabled = false
-		_log_rich.custom_minimum_size = Vector2(300, 134)
+		_log_rich.position = Vector2(46, 62)
+		_log_rich.size = Vector2(548, 250)
 		_log_rich.scroll_active = true
 		_log_rich.scroll_following = true
 		_log_rich.mouse_filter = Control.MOUSE_FILTER_STOP
+		_log_rich.add_theme_font_size_override("normal_font_size", 14)
+		_log_rich.add_theme_color_override("default_color", GauntletUI.TEXT)
 		_log_rich.text = "\n".join(log_lines)
-		v.add_child(_log_rich)
-	var close := UIKit.button("Close (Esc)", 8)
-	close.custom_minimum_size = Vector2(80, 14)
-	close.pressed.connect(_close_overlay)
-	v.add_child(close)
-	close.call_deferred("grab_focus")
-
-
-func _build_chart(v: VBoxContainer) -> void:
-	v.add_child(UIKit.label("STONE CHART: attacking Stone (left) vs defender (top)", 8))
-	var g := GridContainer.new()
-	g.columns = 7
-	g.add_theme_constant_override("h_separation", 1)
-	g.add_theme_constant_override("v_separation", 1)
-	v.add_child(g)
-	var corner := UIKit.label("", 6)
-	corner.custom_minimum_size = Vector2(40, 13)
-	g.add_child(corner)
-	for d in Stones.WHEEL:
-		var tag := UIKit.stone_tag(d, 7)
-		tag.custom_minimum_size = Vector2(40, 13)
-		g.add_child(tag)
-	for a in Stones.WHEEL:
-		var tag := UIKit.stone_tag(a, 7)
-		tag.custom_minimum_size = Vector2(40, 13)
-		g.add_child(tag)
-		for d in Stones.WHEEL:
-			var eff := Stones.effect(a, d)
-			var cell := PanelContainer.new()
-			var col := Color("bfe8bf") if eff == Stones.SUPER else (Color("f2c9c4") if eff == Stones.WEAK else UIKit.PAPER)
-			cell.add_theme_stylebox_override("panel", UIKit.box(col, Color("b0b4b0"), 1, 1, 0))
-			cell.custom_minimum_size = Vector2(40, 13)
-			var l := UIKit.label("x2" if eff == Stones.SUPER else ("x1/2" if eff == Stones.WEAK else "x1"), 7)
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			cell.add_child(l)
-			g.add_child(cell)
-	v.add_child(UIKit.label("Green x2 = super effective.  Red x1/2 = not very effective.\nPLAIN moves (Punch, Kick...) are x1 on everyone.\nA move with the same Stone as its user gets a x1.5 bonus.", 7))
+		layer.add_child(_log_rich)
 
 
 func _close_overlay() -> void:
@@ -1079,3 +1087,257 @@ func _close_overlay() -> void:
 	_overlay_kind = ""
 	if _last_focus != null and is_instance_valid(_last_focus) and _last_focus.is_inside_tree():
 		_last_focus.call_deferred("grab_focus")
+
+
+# ================================================================== drawing
+
+func _process(delta: float) -> void:
+	_t += delta
+	for side in _info.size():
+		var ui: Dictionary = _info[side]
+		if float(ui["ghost_wait"]) > 0.0:
+			ui["ghost_wait"] = float(ui["ghost_wait"]) - delta
+		elif float(ui["ghost"]) > float(ui["k"]):
+			ui["ghost"] = maxf(float(ui["k"]), float(ui["ghost"]) - delta * 0.7)
+		var r: Rect2 = ui["rect"]
+		var off := (1.0 - _intro) * (300.0 if ui["player"] else -300.0)
+		(ui["node"] as Control).position = r.position + Vector2(off, 0)
+		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null
+	for p in _popups:
+		p["t"] = float(p["t"]) + delta
+	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)
+	_flash = maxf(0.0, _flash - delta * 2.5)
+	if _shake > 0.0:
+		_shake = maxf(0.0, _shake - delta * 30.0)
+		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
+	elif position != Vector2.ZERO:
+		position = Vector2.ZERO
+	# the gold cursor glides to the focused button
+	var fo := get_viewport().gui_get_focus_owner()
+	if fo is Button and fo.get_parent() == _menu_area:
+		var target := Rect2(fo.position, fo.size)
+		if _cursor.size == Vector2.ZERO or _reduced():
+			_cursor = target
+		else:
+			var k := minf(1.0, delta * 20.0)
+			_cursor = Rect2(_cursor.position.lerp(target.position, k), _cursor.size.lerp(target.size, k))
+	# sprites breathe a little on their platforms
+	_msg.position = MSG_RECT.position + Vector2(0, (1.0 - _intro) * 120.0)
+	queue_redraw()
+	_hud.queue_redraw()
+	if _overlay != null:
+		_overlay.queue_redraw()
+
+
+## Behind the sprites: the painted background and the two platforms.
+func _draw() -> void:
+	var off := -position
+	if _bg != null:
+		draw_texture_rect(_bg, Rect2(off + Vector2(-4, -4), Vector2(648, 368)), false)
+	else:
+		draw_rect(Rect2(off, Vector2(640, 360)), Color("6a9ad0"))
+	# soft vignette and a darker band behind the bottom plate
+	draw_rect(Rect2(off, Vector2(640, 360)), Color(0.05, 0.04, 0.12, 0.10))
+	for i in 6:
+		draw_rect(Rect2(off + Vector2(0, 220 + i * 8), Vector2(640, 140 - i * 8)), Color(0.04, 0.03, 0.10, 0.05))
+	_platform(Vector2(476, 158), Vector2(92, 20))
+	_platform(Vector2(158, 254), Vector2(118, 24))
+	for side in 2:
+		var sp: Dictionary = _sprite[side]
+		if bool(sp["fallback"]) and (sp["root"] as Control).modulate.a > 0.01:
+			var c: Vector2 = (sp["root"] as Control).position + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.55)
+			GauntletUI.gem(self, c, float(sp["size"]) * 0.28, Stones.color(str(sp["stone"])), 0.6, _t, (sp["root"] as Control).modulate.a)
+
+
+func _platform(c: Vector2, r: Vector2) -> void:
+	draw_set_transform(c, 0.0, Vector2(1.0, r.y / r.x))
+	draw_circle(Vector2(0, 6), r.x + 4, Color(0, 0, 0, 0.28))
+	draw_circle(Vector2.ZERO, r.x, Color("7a6a58"))
+	draw_circle(Vector2(0, -3), r.x - 6, Color("a89478"))
+	draw_circle(Vector2(-r.x * 0.15, -8), r.x * 0.55, Color(1, 1, 1, 0.08))
+	draw_arc(Vector2.ZERO, r.x, 0, TAU, 48, Color("4a3e34"), 3.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## In front of the sprites: the cards, the bottom plate, the menus, damage numbers and the flash.
+func _draw_hud(ci: Control) -> void:
+	var drop := (1.0 - _intro) * 120.0
+	for side in 2:
+		_draw_card(ci, side)
+	# the bottom plate
+	var plate := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
+	GauntletUI.plate(ci, plate)
+	GauntletUI.sweep(ci, plate.grow(-4), _t, 6.0)
+	var right := Rect2(RIGHT.position + Vector2(0, drop), RIGHT.size)
+	if mode in ["fight", "guard", "special", "items", "item_move"] and _side_info.visible:
+		_inset(ci, right)
+	elif mode in ["main"]:
+		_inset(ci, right.grow(2))
+	# a red arrow when a message is waiting
+	if _waiting and not _typing:
+		var ap := Vector2(MSG_RECT.end.x - 6, MSG_RECT.end.y - 10 + drop + 2.0 * sin(_t * 6.0))
+		ci.draw_colored_polygon(PackedVector2Array([ap, ap + Vector2(-6, -7), ap + Vector2(6, -7)]), GauntletUI.GOLD_HI)
+	# the team panel (TEAM, picking a potion target, or choosing who goes next)
+	if _team_prompt != "":
+		var tp := Rect2(14, 10, 612, 248)
+		GauntletUI.plate(ci, tp)
+		GauntletUI.ribbon(ci, Rect2(220, 14, 200, 24), _team_prompt, 14)
+	# the buttons
+	var fo := get_viewport().gui_get_focus_owner()
+	for b in _menu_area.get_children():
+		if b is Button:
+			_draw_button(ci, b as Button, b == fo)
+	# damage numbers
+	for p in _popups:
+		var k := float(p["t"])
+		var a := clampf(1.6 - k * 1.6, 0.0, 1.0)
+		var pos: Vector2 = (p["pos"] as Vector2) + Vector2(0, -34.0 * k - 10.0 * sin(minf(k * 6.0, PI)))
+		var big := bool(p["big"])
+		var col := Color("7fe08f") if bool(p.get("heal", false)) else (Color("ffd23a") if big else Color.WHITE)
+		var sz := 26 if big else 20
+		for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+			ci.draw_string(GauntletUI.font(), pos + o + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(0.1, 0.05, 0.1, a))
+		ci.draw_string(GauntletUI.font(), pos + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(col, a))
+	if _flash > 0.0:
+		ci.draw_rect(Rect2(-position, Vector2(640, 360)), Color(1, 1, 1, _flash * 0.6))
+
+
+func _inset(ci: CanvasItem, r: Rect2) -> void:
+	ci.draw_rect(r, Color(0, 0, 0, 0.28))
+	ci.draw_rect(r, Color(GauntletUI.GOLD_LO, 0.8), false, 1.0)
+
+
+func _draw_card(ci: CanvasItem, side: int) -> void:
+	var ui: Dictionary = _info[side]
+	if not (ui["node"] as Control).visible or state == null:
+		return
+	var r := Rect2((ui["node"] as Control).position, (ui["rect"] as Rect2).size)
+	GauntletUI.plate(ci, r)
+	var stone := str(ui["stone"])
+	GauntletUI.gem(ci, r.position + Vector2(17, 17), 8.0, Stones.color(stone) if stone != "" else Color.GRAY, 0.3, _t)
+	var bar := Rect2(r.position + Vector2(30, 30), Vector2(r.size.x - 44, 8))
+	GauntletUI.text(ci, r.position + Vector2(12, 38), "HP", 10, GauntletUI.GOLD)
+	GauntletUI.bar(ci, bar, float(ui["k"]), float(ui["ghost"]))
+	# the team: one small gem per Humanmon (dark when knocked out)
+	var team: Array = state.teams[side]
+	var gy: float = r.position.y + (r.size.y - 13.0 if side == 1 else 50.0)
+	for i in team.size():
+		var tf: Fighter = team[i]
+		var gp := Vector2(r.position.x + 18 + i * 15, gy)
+		var alive := int(_disp_hp.get(tf.uid, tf.hp)) > 0
+		GauntletUI.gem(ci, gp, 5.0, Stones.color(tf.def.stone) if alive else Color("3a3a48"), 0.0, 0.0)
+	if side == 0:
+		# XP bar along the bottom of your card
+		var f := state.get_by_uid(str(_disp_uid[0]))
+		if f != null:
+			var xr := Rect2(r.position + Vector2(30, r.size.y - 14), Vector2(r.size.x - 44, 4))
+			GauntletUI.text(ci, xr.position + Vector2(-18, 5), "XP", 8, GauntletUI.XP)
+			GauntletUI.bar(ci, xr, _xp_k(f), -1.0, GauntletUI.XP)
+
+
+func _xp_k(f: Fighter) -> float:
+	if main == null:
+		return 0.0
+	var prog: Dictionary = main.get("progress")
+	var src: Dictionary = prog.get("story", {}) if story else prog
+	var rec: Dictionary = (src.get("humanmons", {}) as Dictionary).get(f.def.id, {})
+	var lv := Progression.level_of(src, f.def.id)
+	if lv >= Progression.MAX_LEVEL:
+		return 1.0
+	return clampf(float(int(rec.get("xp", 0))) / float(maxi(1, Progression.xp_to_next(lv))), 0.0, 1.0)
+
+
+func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
+	var r := Rect2(b.position, b.size)
+	var style := str(b.get_meta("style", "card"))
+	var col: Color = b.get_meta("color", GauntletUI.GOLD)
+	var dim := 0.4 if b.disabled else 1.0
+	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
+	match style:
+		"gem":
+			var c := r.position + Vector2(18, r.size.y * 0.5)
+			if focused:
+				_draw_cursor(ci, 0.18)
+			GauntletUI.socket(ci, c, 10.0)
+			GauntletUI.gem(ci, c + Vector2(0, -2.0 * pulse if focused else 0.0), 10.0, col, 1.0 if focused else 0.0, _t)
+			GauntletUI.text(ci, r.position + Vector2(33, r.size.y * 0.5 + 5), b.text, 13, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT)
+		"card":
+			GauntletUI.card(ci, r, false, dim)
+			ci.draw_rect(Rect2(r.position, Vector2(5, r.size.y)), Color(col, dim))
+			if focused:
+				_draw_cursor(ci, 0.12)
+			var label := str(b.get_meta("label", b.text))
+			var x := r.position.x + 12
+			if b.has_meta("icon"):
+				GauntletUI.item_icon(ci, r.position + Vector2(20, r.size.y * 0.5 + 2), str(b.get_meta("icon")), 0.75, dim)
+				x += 22
+			else:
+				GauntletUI.gem(ci, r.position + Vector2(18, r.size.y * 0.5), 6.0, col, 0.8 if focused else 0.0, _t, dim)
+				x += 14
+			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 5), label, 13, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - 46, dim)
+			var sub := str(b.get_meta("sub", ""))
+			if sub != "":
+				GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 5), sub, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
+		"wide":
+			GauntletUI.card(ci, r, false, 1.0)
+			if focused:
+				_draw_cursor(ci, 0.15)
+			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 5), b.text, 14, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		"slot":
+			var f: Fighter = b.get_meta("fighter")
+			GauntletUI.card(ci, r, false, dim)
+			if focused:
+				_draw_cursor(ci, 0.12)
+			var c := r.position + Vector2(28, r.size.y * 0.5)
+			GauntletUI.socket(ci, c, 13.0, dim)
+			GauntletUI.gem(ci, c, 13.0, col if f.hp > 0 else Color("3a3a48"), 1.0 if focused else 0.2, _t, dim)
+			GauntletUI.text(ci, r.position + Vector2(52, 22), f.def.name, 14, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 150, dim)
+			GauntletUI.text(ci, r.position + Vector2(52, 22), "Lv%d" % f.level, 12, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 64, dim)
+			GauntletUI.bar(ci, Rect2(r.position + Vector2(52, 32), Vector2(150, 7)), float(f.hp) / float(maxi(1, f.max_hp)), -1.0, Color.TRANSPARENT, dim)
+			GauntletUI.text(ci, r.position + Vector2(210, 40), "%d/%d" % [f.hp, f.max_hp], 11, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, dim)
+			var why := str(b.get_meta("sub", ""))
+			if why != "":
+				GauntletUI.text(ci, r.position + Vector2(52, 55), why, 10, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 60, 1.0)
+
+
+func _draw_cursor(ci: CanvasItem, fill: float) -> void:
+	var r := _cursor
+	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
+	ci.draw_rect(r, Color(GauntletUI.GOLD, fill))
+	ci.draw_rect(r, GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, pulse), false, 2.0)
+	ci.draw_rect(r.grow(2), Color(GauntletUI.GOLD_HI, 0.25 * pulse), false, 1.0)
+
+
+func _draw_overlay(ci: Control) -> void:
+	GauntletUI.backdrop(ci, _t)
+	var r := Rect2(30, 22, 580, 312)
+	GauntletUI.plate(ci, r)
+	if _overlay_kind == "log":
+		GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "BATTLE MESSAGES", 14)
+		GauntletUI.text(ci, Vector2(30, 326), "Up/Down: scroll    Esc or L: close", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
+		return
+	GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "STONE CHART", 14)
+	GauntletUI.text(ci, Vector2(30, 70), "attacking Stone (left)  vs  defender (top)", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
+	var x0 := 130.0
+	var y0 := 80.0
+	var cw := 62.0
+	var ch := 25.0
+	for j in Stones.WHEEL.size():
+		var d: String = Stones.WHEEL[j]
+		GauntletUI.gem(ci, Vector2(x0 + cw * (j + 1) + cw * 0.5, y0 + 4), 5.0, Stones.color(d))
+		GauntletUI.text(ci, Vector2(x0 + cw * (j + 1), y0 + 22), Stones.code(d), 11, Stones.color(d).lightened(0.3), HORIZONTAL_ALIGNMENT_CENTER, cw)
+	for i in Stones.WHEEL.size():
+		var a: String = Stones.WHEEL[i]
+		var y := y0 + ch * (i + 1)
+		GauntletUI.gem(ci, Vector2(x0 + 12, y + 13), 6.0, Stones.color(a))
+		GauntletUI.text(ci, Vector2(x0 + 24, y + 18), Stones.display_name(a), 12, Stones.color(a).lightened(0.3))
+		for j in Stones.WHEEL.size():
+			var eff := Stones.effect(a, Stones.WHEEL[j])
+			var cell := Rect2(x0 + cw * (j + 1) + 2, y + 2, cw - 4, ch - 4)
+			var bg := Color("2f6a3c") if eff == Stones.SUPER else (Color("6a2f30") if eff == Stones.WEAK else Color("2a2f4a"))
+			ci.draw_rect(cell, bg)
+			ci.draw_rect(cell, Color(GauntletUI.GOLD_LO, 0.6), false, 1.0)
+			GauntletUI.text(ci, cell.position + Vector2(0, 16), "x2" if eff == Stones.SUPER else ("x1/2" if eff == Stones.WEAK else "x1"), 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, cell.size.x)
+	GauntletUI.text(ci, Vector2(30, 280), "Green x2 = super effective.   Red x1/2 = not very effective.", 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 580)
+	GauntletUI.text(ci, Vector2(30, 298), "PLAIN moves are x1 on everyone. Same Stone as its user: x1.5 bonus.", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
+	GauntletUI.text(ci, Vector2(30, 326), "Esc or Tab: close", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)

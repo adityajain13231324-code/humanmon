@@ -1,0 +1,293 @@
+class_name GauntletUI
+extends RefCounted
+## The shared look of HUMANMON's menus: dark indigo plates with gold trim, cut gems in gold sockets,
+## and the Gauntlet itself (six sockets = the six Humanmons you carry).
+## Everything here draws onto any CanvasItem inside its _draw(), at 640x360.
+
+const PLATE := Color("1d2136")
+const PLATE_HI := Color("2b3150")
+const PLATE_LO := Color("141727")
+const GOLD := Color("e2b04a")
+const GOLD_HI := Color("f8e09a")
+const GOLD_LO := Color("8a5e1c")
+const GOLD_INK := Color("3a2410")
+const TEXT := Color("f4ecd8")
+const TEXT_DIM := Color("a8a6b8")
+const TEXT_DARK := Color("252234")
+const GOOD := Color("58d070")
+const WARN := Color("f0c040")
+const BAD := Color("f05a4a")
+const XP := Color("58a8f0")
+
+## The six command gems in battle (and their colours).
+const CMD_COLORS := {
+	"FIGHT": Color("e8483c"), "GUARD": Color("3c88e8"), "SPECIAL": Color("a050e0"),
+	"TEAM": Color("3cb860"), "ITEMS": Color("f09430"), "YIELD": Color("c8ccd8"),
+}
+
+
+static func font() -> Font:
+	return ThemeDB.fallback_font
+
+
+## A dark plate with a gold frame, rivets in the corners and a soft top light.
+static func plate(ci: CanvasItem, r: Rect2, a := 1.0, glow := 0.0, rivets := true) -> void:
+	if a <= 0.0:
+		return
+	ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.35 * a))
+	ci.draw_rect(r, Color(GOLD_INK, a))
+	var outer := r.grow(-1)
+	ci.draw_rect(outer, Color(GOLD_LO, a))
+	ci.draw_rect(Rect2(outer.position, Vector2(outer.size.x, 1)), Color(GOLD_HI, a))
+	ci.draw_rect(Rect2(outer.position, Vector2(1, outer.size.y)), Color(GOLD, a))
+	var inner := r.grow(-3)
+	ci.draw_rect(inner, Color(GOLD_INK, a))
+	var body := r.grow(-4)
+	ci.draw_rect(body, Color(PLATE, a))
+	# a gentle top light and a darker bottom
+	ci.draw_rect(Rect2(body.position, Vector2(body.size.x, body.size.y * 0.45)), Color(PLATE_HI, 0.55 * a))
+	ci.draw_rect(Rect2(body.position + Vector2(0, body.size.y - 3), Vector2(body.size.x, 3)), Color(PLATE_LO, a))
+	ci.draw_rect(Rect2(body.position, Vector2(body.size.x, 1)), Color(1, 1, 1, 0.10 * a))
+	if glow > 0.0:
+		ci.draw_rect(r.grow(1), Color(GOLD_HI, 0.55 * glow * a), false, 2.0)
+	if rivets and r.size.x > 40 and r.size.y > 30:
+		for p in [r.position + Vector2(8, 8), Vector2(r.end.x - 8, r.position.y + 8), Vector2(r.position.x + 8, r.end.y - 8), r.end - Vector2(8, 8)]:
+			ci.draw_circle(p, 2.6, Color(GOLD_INK, a))
+			ci.draw_circle(p, 2.0, Color(GOLD, a))
+			ci.draw_circle(p + Vector2(-0.6, -0.6), 0.9, Color(GOLD_HI, a))
+
+
+## A light parchment card (used for lists and details inside a plate).
+static func card(ci: CanvasItem, r: Rect2, sel := false, a := 1.0, t := 0.0) -> void:
+	ci.draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.25 * a))
+	var bg := Color("2a2f4a") if not sel else Color("3a3560")
+	ci.draw_rect(r, Color(bg, a))
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1, 1, 1, 0.12 * a))
+	if sel:
+		var k := 0.5 + 0.5 * sin(t * 5.0)
+		ci.draw_rect(r, Color(GOLD.lerp(GOLD_HI, k), a), false, 2.0)
+		ci.draw_rect(r.grow(2), Color(GOLD_HI, 0.25 * k * a), false, 1.0)
+	else:
+		ci.draw_rect(r, Color(Color("4a5070"), a), false, 1.0)
+
+
+## A ribbon header: gold band with dark text.
+static func ribbon(ci: CanvasItem, r: Rect2, text: String, size := 15, a := 1.0) -> void:
+	var pts := PackedVector2Array([r.position + Vector2(10, 0), Vector2(r.end.x - 10, r.position.y), Vector2(r.end.x, r.position.y + r.size.y * 0.5),
+		Vector2(r.end.x - 10, r.end.y), Vector2(r.position.x + 10, r.end.y), r.position + Vector2(0, r.size.y * 0.5)])
+	ci.draw_colored_polygon(pts, Color(GOLD_INK, a))
+	var inner := PackedVector2Array()
+	var c := r.get_center()
+	for p in pts:
+		inner.append(c + (p - c) * Vector2((r.size.x - 4) / r.size.x, (r.size.y - 4) / r.size.y))
+	ci.draw_colored_polygon(inner, Color(GOLD, a))
+	ci.draw_rect(Rect2(r.position + Vector2(10, 2), Vector2(r.size.x - 20, 2)), Color(GOLD_HI, a))
+	ci.draw_string(font(), Vector2(r.position.x, r.position.y + r.size.y * 0.5 + size * 0.36), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, Color(GOLD_INK, a))
+
+
+## Text with a dark drop shadow (reads on any background).
+static func text(ci: CanvasItem, p: Vector2, s: String, size := 14, col := TEXT, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0, a := 1.0) -> void:
+	ci.draw_string(font(), p + Vector2(1, 1), s, align, width, size, Color(0, 0, 0, 0.55 * a * col.a))
+	ci.draw_string(font(), p, s, align, width, size, Color(col, col.a * a))
+
+
+## A cut gem (hexagon with facets). `lit` 0..1 adds a glow halo and a moving sparkle.
+static func gem(ci: CanvasItem, c: Vector2, r: float, col: Color, lit := 0.0, t := 0.0, a := 1.0, empty := false) -> void:
+	if empty:
+		ci.draw_circle(c, r * 0.95, Color(PLATE_LO, a))
+		ci.draw_circle(c + Vector2(0, r * 0.15), r * 0.75, Color(0, 0, 0, 0.4 * a))
+		return
+	if lit > 0.0:
+		for i in 3:
+			ci.draw_circle(c, r * (1.5 + i * 0.35), Color(col.lightened(0.2), 0.10 * lit * a))
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for i in 6:
+		var ang := TAU * i / 6.0 - PI / 2.0
+		outer.append(c + Vector2(cos(ang), sin(ang)) * r)
+		inner.append(c + Vector2(cos(ang), sin(ang)) * r * 0.55 + Vector2(0, -r * 0.05))
+	ci.draw_colored_polygon(outer, Color(col.darkened(0.35), a))
+	# facets: the top-left half is lighter
+	for i in 6:
+		var shade: float = [0.25, 0.05, -0.15, -0.25, -0.05, 0.15][i]
+		var fc := col.lightened(shade) if shade > 0 else col.darkened(-shade)
+		ci.draw_colored_polygon(PackedVector2Array([outer[i], outer[(i + 1) % 6], inner[(i + 1) % 6], inner[i]]), Color(fc, a))
+	ci.draw_colored_polygon(inner, Color(col.lightened(0.18), a))
+	ci.draw_colored_polygon(PackedVector2Array([inner[5], inner[0], inner[1], c]), Color(col.lightened(0.45), a))
+	ci.draw_circle(c + Vector2(-r * 0.25, -r * 0.3), r * 0.14, Color(1, 1, 1, 0.85 * a))
+	if lit > 0.0:
+		var k := fmod(t * 0.8, 1.0)
+		var sp := c + Vector2(-r * 0.5 + r * k, -r * 0.45 + r * 0.9 * k)
+		var s := r * 0.32 * sin(k * PI) * lit
+		ci.draw_line(sp - Vector2(s, 0), sp + Vector2(s, 0), Color(1, 1, 1, a), 1.5)
+		ci.draw_line(sp - Vector2(0, s), sp + Vector2(0, s), Color(1, 1, 1, a), 1.5)
+
+
+## A gold ring setting for a gem.
+static func socket(ci: CanvasItem, c: Vector2, r: float, a := 1.0) -> void:
+	ci.draw_circle(c + Vector2(0, 2), r + 4, Color(0, 0, 0, 0.35 * a))
+	ci.draw_circle(c, r + 4, Color(GOLD_INK, a))
+	ci.draw_circle(c, r + 3, Color(GOLD_LO, a))
+	ci.draw_arc(c, r + 2, PI * 1.05, PI * 1.95, 16, Color(GOLD_HI, a), 1.5)
+	ci.draw_arc(c, r + 2, PI * 0.05, PI * 0.95, 16, Color(GOLD, a), 1.5)
+	ci.draw_circle(c, r + 0.5, Color(GOLD_INK, a))
+	for i in 6:
+		var ang := TAU * i / 6.0 - PI / 2.0
+		ci.draw_circle(c + Vector2(cos(ang), sin(ang)) * (r + 1), 1.6, Color(GOLD_HI, a))
+
+
+## An HP / XP bar: dark well, a pale "ghost" that trails behind after damage, the coloured fill and a shine.
+static func bar(ci: CanvasItem, r: Rect2, k: float, ghost := -1.0, fill := Color.TRANSPARENT, a := 1.0) -> void:
+	k = clampf(k, 0.0, 1.0)
+	if fill == Color.TRANSPARENT:
+		fill = GOOD if k > 0.5 else (WARN if k > 0.2 else BAD)
+	ci.draw_rect(r.grow(1), Color(GOLD_INK, a))
+	ci.draw_rect(r, Color(PLATE_LO, a))
+	var inner := r.grow(-1)
+	if ghost > k:
+		ci.draw_rect(Rect2(inner.position, Vector2(inner.size.x * clampf(ghost, 0.0, 1.0), inner.size.y)), Color(1, 0.95, 0.85, 0.85 * a))
+	var w := inner.size.x * k
+	if w > 0.0:
+		ci.draw_rect(Rect2(inner.position, Vector2(w, inner.size.y)), Color(fill, a))
+		ci.draw_rect(Rect2(inner.position, Vector2(w, maxf(1.0, inner.size.y * 0.35))), Color(1, 1, 1, 0.35 * a))
+		ci.draw_rect(Rect2(inner.position + Vector2(0, inner.size.y - 1), Vector2(w, 1)), Color(fill.darkened(0.35), a))
+
+
+## A small stone badge: a gem with the Stone's name next to it.
+static func stone_badge(ci: CanvasItem, p: Vector2, stone: String, a := 1.0, size := 11) -> void:
+	gem(ci, p + Vector2(6, 0), 6.0, Stones.color(stone), 0.0, 0.0, a)
+	text(ci, p + Vector2(15, size * 0.38), Stones.display_name(stone).to_upper(), size, Stones.color(stone).lightened(0.35), HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+
+
+## Little item icons (drawn, no image files): potion bottles, an ether vial, a revive shard.
+static func item_icon(ci: CanvasItem, c: Vector2, kind: String, s := 1.0, a := 1.0) -> void:
+	match kind:
+		"heal", "big_heal":
+			var col := Color("e8506a") if kind == "heal" else Color("f08a30")
+			ci.draw_rect(Rect2(c + Vector2(-3, -12) * s, Vector2(6, 5) * s), Color("d8d0c0", a))
+			ci.draw_rect(Rect2(c + Vector2(-4, -13) * s, Vector2(8, 2) * s), Color("8a6a4a", a))
+			ci.draw_circle(c + Vector2(0, 2) * s, 9 * s, Color(GOLD_INK, a))
+			ci.draw_circle(c + Vector2(0, 2) * s, 8 * s, Color("e8f4fa", a))
+			ci.draw_circle(c + Vector2(0, 4) * s, 6.5 * s, Color(col, a))
+			ci.draw_circle(c + Vector2(-3, -1) * s, 2 * s, Color(1, 1, 1, 0.8 * a))
+		"restore_uses":
+			ci.draw_rect(Rect2(c + Vector2(-4, -12) * s, Vector2(8, 22) * s), Color(GOLD_INK, a))
+			ci.draw_rect(Rect2(c + Vector2(-3, -11) * s, Vector2(6, 20) * s), Color("e8f4fa", a))
+			ci.draw_rect(Rect2(c + Vector2(-3, -3) * s, Vector2(6, 12) * s), Color("58a8f0", a))
+			ci.draw_rect(Rect2(c + Vector2(-5, -14) * s, Vector2(10, 3) * s), Color("6a5a8a", a))
+			ci.draw_rect(Rect2(c + Vector2(-2, -1) * s, Vector2(1.5, 8) * s), Color(1, 1, 1, 0.7 * a))
+		"revive":
+			var pts := PackedVector2Array([c + Vector2(0, -13) * s, c + Vector2(8, -2) * s, c + Vector2(3, 12) * s, c + Vector2(-5, 9) * s, c + Vector2(-8, -3) * s])
+			ci.draw_colored_polygon(pts, Color(GOLD_INK, a))
+			var inner := PackedVector2Array()
+			for p in pts:
+				inner.append(c + (p - c) * 0.82)
+			ci.draw_colored_polygon(inner, Color("f0d050", a))
+			ci.draw_colored_polygon(PackedVector2Array([inner[0], inner[1], c]), Color("fff4b0", a))
+		_:
+			ci.draw_circle(c, 8 * s, Color("a0a8b8", a))
+
+
+## Where the six sockets sit on the Gauntlet drawn by `gauntlet()` (centre of the back of the hand, scale 1 = ~180px tall).
+## Order: 0 = the big centre stone, 1..4 = the knuckles left to right, 5 = the thumb.
+static func gauntlet_sockets(c: Vector2, s := 1.0) -> Array:
+	return [c + Vector2(0, 18) * s, c + Vector2(-33, -30) * s, c + Vector2(-11, -38) * s, c + Vector2(11, -38) * s,
+		c + Vector2(33, -30) * s, c + Vector2(-56, 16) * s]
+
+
+## The Gauntlet: a gold armoured hand (back view, fingers up) with six sockets.
+## `stones`: six colours (Color.TRANSPARENT = an empty socket). `sel`: the socket to highlight (-1 none).
+static func gauntlet(ci: CanvasItem, c: Vector2, s: float, stones: Array, sel := -1, t := 0.0, a := 1.0) -> void:
+	var g_ink := Color(GOLD_INK, a)
+	var g := Color(GOLD, a)
+	var g_hi := Color(GOLD_HI, a)
+	var g_lo := Color(GOLD_LO, a)
+	# soft aura behind
+	for i in 4:
+		ci.draw_circle(c + Vector2(0, -10) * s, (110 - i * 18) * s, Color(GOLD_HI, 0.035 * a))
+	# cuff
+	var cuff := PackedVector2Array([c + Vector2(-46, 52) * s, c + Vector2(46, 52) * s, c + Vector2(54, 104) * s, c + Vector2(-54, 104) * s])
+	_poly_outlined(ci, cuff, g_lo, g_ink, s)
+	for k in 3:
+		var y := (64 + k * 13) * s
+		ci.draw_line(c + Vector2(-48 - k * 2, y / s) * s, c + Vector2(48 + k * 2, y / s) * s, g_ink, 1.5 * s)
+		ci.draw_line(c + Vector2(-47 - k * 2, y / s + 2) * s, c + Vector2(47 + k * 2, y / s + 2) * s, Color(GOLD, 0.6 * a), 1.0 * s)
+	# fingers (behind the hand)
+	var fx := [-33.0, -11.0, 11.0, 33.0]
+	var ftop := [-82.0, -96.0, -92.0, -74.0]
+	for i in 4:
+		var x: float = fx[i]
+		var r := Rect2(c + Vector2(x - 9, ftop[i]) * s, Vector2(18, -ftop[i] - 26) * s)
+		_capsule(ci, r, g, g_ink, s)
+		ci.draw_rect(Rect2(r.position + Vector2(3, 4) * s, Vector2(4, r.size.y / s - 10) * s), Color(GOLD_HI, 0.55 * a))
+		for k in 2:
+			var yy := r.position.y + r.size.y * (0.33 + k * 0.3)
+			ci.draw_line(Vector2(r.position.x + 2 * s, yy), Vector2(r.end.x - 2 * s, yy), g_ink, 1.2 * s)
+	# thumb
+	var thumb := PackedVector2Array([c + Vector2(-44, 0) * s, c + Vector2(-74, -6) * s, c + Vector2(-84, 22) * s, c + Vector2(-58, 40) * s, c + Vector2(-40, 30) * s])
+	_poly_outlined(ci, thumb, g, g_ink, s)
+	# back of the hand
+	var hand := PackedVector2Array([c + Vector2(-46, -40) * s, c + Vector2(46, -40) * s, c + Vector2(52, -10) * s, c + Vector2(48, 54) * s,
+		c + Vector2(-48, 54) * s, c + Vector2(-52, -10) * s])
+	_poly_outlined(ci, hand, g, g_ink, s)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-44, -38) * s, c + Vector2(44, -38) * s, c + Vector2(40, -26) * s, c + Vector2(-40, -26) * s]), g_hi)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-46, 40) * s, c + Vector2(46, 40) * s, c + Vector2(48, 54) * s, c + Vector2(-48, 54) * s]), g_lo)
+	# engraved lines running to the knuckles
+	for i in 4:
+		ci.draw_line(c + Vector2(fx[i] * 0.55, 2) * s, c + Vector2(fx[i], -24) * s, Color(GOLD_LO, 0.8 * a), 1.2 * s)
+	# sockets
+	var pos := gauntlet_sockets(c, s)
+	for i in 6:
+		var big := i == 0
+		var rad := (13.0 if big else 8.0) * s
+		socket(ci, pos[i], rad, a)
+		var col: Color = stones[i] if i < stones.size() else Color.TRANSPARENT
+		var lit := 0.0
+		if i == sel:
+			lit = 0.6 + 0.4 * sin(t * 4.0)
+		if col.a <= 0.0:
+			gem(ci, pos[i], rad, Color.WHITE, 0.0, t, a, true)
+			if i == sel:
+				ci.draw_arc(pos[i], rad + 7 * s, 0, TAU, 24, Color(GOLD_HI, (0.5 + 0.5 * sin(t * 5.0)) * a), 2.0)
+		else:
+			gem(ci, pos[i], rad, col, maxf(lit, 0.25), t + i * 0.37, a)
+			if i == sel:
+				ci.draw_arc(pos[i], rad + 7 * s, 0, TAU, 24, Color(GOLD_HI, (0.5 + 0.5 * sin(t * 5.0)) * a), 2.0)
+
+
+static func _poly_outlined(ci: CanvasItem, pts: PackedVector2Array, fill: Color, ink: Color, s: float) -> void:
+	ci.draw_colored_polygon(pts, fill)
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	ci.draw_polyline(closed, ink, 2.0 * s)
+
+
+static func _capsule(ci: CanvasItem, r: Rect2, fill: Color, ink: Color, s: float) -> void:
+	var rad := r.size.x * 0.5
+	ci.draw_circle(Vector2(r.get_center().x, r.position.y + rad), rad + 1.5 * s, ink)
+	ci.draw_rect(Rect2(r.position - Vector2(1.5 * s, -rad), Vector2(r.size.x + 3 * s, r.size.y - rad)), ink)
+	ci.draw_circle(Vector2(r.get_center().x, r.position.y + rad), rad, fill)
+	ci.draw_rect(Rect2(r.position + Vector2(0, rad), Vector2(r.size.x, r.size.y - rad)), fill)
+
+
+## A thin animated light sweep across a rect (call every frame with the running time).
+static func sweep(ci: CanvasItem, r: Rect2, t: float, period := 4.0, a := 1.0) -> void:
+	var k := fmod(t, period) / period
+	if k > 0.35:
+		return
+	var x := r.position.x + (r.size.x + 80) * (k / 0.35) - 40
+	var pts := PackedVector2Array([Vector2(x, r.position.y), Vector2(x + 24, r.position.y), Vector2(x + 4, r.end.y), Vector2(x - 20, r.end.y)])
+	for i in pts.size():
+		pts[i].x = clampf(pts[i].x, r.position.x, r.end.x)
+	ci.draw_colored_polygon(pts, Color(1, 1, 1, 0.07 * a))
+
+
+## A full-screen backdrop for menus: dark blue with drifting gold motes.
+static func backdrop(ci: CanvasItem, t: float, a := 1.0) -> void:
+	ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.03, 0.035, 0.08, 0.78 * a))
+	for i in 26:
+		var sd := float(i) * 12.9898
+		var x := fmod(absf(sin(sd) * 43758.5453) * 640.0 + t * (6 + i % 5), 660.0) - 10.0
+		var y := fmod(absf(sin(sd * 1.7) * 23421.631) * 360.0 - t * (8 + i % 7) + 400.0, 380.0) - 10.0
+		var tw := 0.5 + 0.5 * sin(t * 2.0 + i)
+		ci.draw_circle(Vector2(x, y), 1.0 + (i % 3) * 0.6, Color(GOLD_HI, 0.25 * tw * a))

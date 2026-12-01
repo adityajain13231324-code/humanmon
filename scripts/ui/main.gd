@@ -338,6 +338,29 @@ func ambience_once(track: String) -> void:
 	p.play()
 
 
+## A speaker's short voice clip (assets/sfx/dialogue/<id>.wav, made with Astra). Returns false when
+## that person has no clip, so the text box falls back to the typing blips.
+var _voice_player: AudioStreamPlayer
+var _voice_cache := {}
+
+func voice(id: String) -> bool:
+	var path := "res://assets/sfx/dialogue/%s.wav" % id
+	if not _voice_cache.has(id):
+		_voice_cache[id] = load(path) if ResourceLoader.exists(path) else null
+	if _voice_cache[id] == null:
+		return false
+	sfx_log.append("voice_" + id)
+	if not bool(settings.get("sound", true)):
+		return true
+	if _voice_player == null:
+		_voice_player = AudioStreamPlayer.new()
+		add_child(_voice_player)
+	_voice_player.stream = _voice_cache[id]
+	_voice_player.volume_db = -4.0 + _vol_db("sfx_vol")
+	_voice_player.play()
+	return true
+
+
 ## Plays a sound effect by name (see SFX_NAMES). Does nothing when sound is turned off.
 func sfx(sound_name: String) -> void:
 	sfx_log.append(sound_name)
@@ -353,6 +376,7 @@ func _set_screen(c: Control, native := false) -> void:
 	current = c
 	if native:
 		add_child(c)
+		move_child(c, ui_root.get_index())
 	else:
 		ui_root.add_child(c)
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -387,61 +411,42 @@ func show_launch() -> void:
 	ambience_stop()
 	battle_context = ""
 	story_session = {"beaten": [], "pending": [], "banner_map": ""}
-	var root := Control.new()
-	# the picture (logo, night sky, six lights, Hopewell rooftops) is made by tools/make_title.py
-	var bg := TextureRect.new()
-	bg.texture = TITLE_BG
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE   # (set before the size, or the picture keeps its 640x360 size)
-	bg.stretch_mode = TextureRect.STRETCH_SCALE
-	bg.position = Vector2.ZERO
-	bg.size = Vector2(320, 180)
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bg)
-	var v := VBoxContainer.new()
-	v.position = Vector2(110, 60)
-	v.size = Vector2(100, 110)
-	v.add_theme_constant_override("separation", 3)
-	root.add_child(v)
+	# the picture (logo, night sky, six lights, Hopewell rooftops) is made by tools/make_title.py;
+	# TitleMenu draws it at 640x360 with the gold menu, sparkles and shooting stars
+	var root := TitleMenu.new()
+	root.name = "Title"
+	root.bg = TITLE_BG
+	root.warning = save_warning
 	var story_buttons: Array = []
 	if (progress.get("story", {}) as Dictionary).is_empty():
-		var b_story := UIKit.button("Story Mode")
+		var b_story := Button.new()
+		b_story.text = "Story Mode"
 		b_story.pressed.connect(show_story_intro)
 		story_buttons.append(b_story)
 	else:
-		var b_cont := UIKit.button("Continue Story")
+		var b_cont := Button.new()
+		b_cont.text = "Continue Story"
 		b_cont.pressed.connect(show_overworld)
-		var b_new := UIKit.button("New Story")
+		var b_new := Button.new()
+		b_new.text = "New Story"
 		b_new.pressed.connect(func(): _confirm("Start a new story? Your current story (team and levels) will be erased.", show_story_intro, b_new))
 		story_buttons.append(b_cont)
 		story_buttons.append(b_new)
-	var b_arena := UIKit.button("Test Arena")
+	var b_arena := Button.new()
+	b_arena.text = "Test Arena"
 	b_arena.pressed.connect(show_arena)
-	var b_help := UIKit.button("Controls & Help")
+	var b_help := Button.new()
+	b_help.text = "Controls & Help"
 	b_help.pressed.connect(func(): _last_focus = b_help; show_help())
-	var b_opts := UIKit.button("Options")
+	var b_opts := Button.new()
+	b_opts.text = "Options"
 	b_opts.pressed.connect(func(): _options(b_opts))
-	var b_quit := UIKit.button("Quit")
+	var b_quit := Button.new()
+	b_quit.text = "Quit"
 	b_quit.pressed.connect(func(): get_tree().quit())
-	for b in story_buttons + [b_arena, b_help, b_opts, b_quit]:
-		(b as Button).custom_minimum_size = Vector2(100, 14)
-		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(b)
-	var foot := UIKit.label("Arrows/WASD move  -  Enter/Z select  -  Esc/X back", 6, Color("fff0c8"))
-	foot.add_theme_color_override("font_outline_color", Color("1a1424"))
-	foot.add_theme_constant_override("outline_size", 2)
-	foot.position = Vector2(0, 169)
-	foot.size = Vector2(320, 10)
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(foot)
-	if save_warning != "":
-		var warn := UIKit.label(save_warning, 6, UIKit.BAD)
-		warn.position = Vector2(4, 150)
-		warn.size = Vector2(312, 14)
-		warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		root.add_child(warn)
-	_set_screen(root)
+	_set_screen(root, true)
+	for btn in story_buttons + [b_arena, b_help, b_opts, b_quit]:
+		root.add_choice(btn)
 	(story_buttons[0] as Button).grab_focus()
 
 
@@ -466,26 +471,28 @@ func open_settings(back_focus: Control = null) -> SettingsScreen:
 
 ## A small YES/NO box over the current screen.
 func _confirm(text: String, on_yes: Callable, back_focus: Control) -> void:
-	var p := PanelContainer.new()
-	p.position = Vector2(40, 60)
-	p.size = Vector2(240, 60)
-	var v := VBoxContainer.new()
-	p.add_child(v)
-	var l := UIKit.label(text, 8)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(230, 0)
-	v.add_child(l)
-	var h := HBoxContainer.new()
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(h)
-	var no := UIKit.button("NO")
-	var yes := UIKit.button("YES")
-	for b in [no, yes]:
-		(b as Button).custom_minimum_size = Vector2(60, 14)
-		h.add_child(b)
-	no.pressed.connect(func(): p.queue_free(); back_focus.grab_focus())
-	yes.pressed.connect(func(): p.queue_free(); on_yes.call())
-	current.add_child(p)
+	var d := GoldDialog.new()
+	d.name = "Confirm"
+	d.title = "ARE YOU SURE?"
+	d.box = Rect2(140, 116, 360, 132)
+	d.add_child(GoldDialog.label(text, Rect2(160, 134, 320, 58), 14))
+	var no := GoldDialog.gold_button("NO", Rect2(196, 202, 110, 30))
+	var yes := GoldDialog.gold_button("YES", Rect2(334, 202, 110, 30))
+	d.add_child(no)
+	d.add_child(yes)
+	no.focus_neighbor_right = no.get_path_to(yes)
+	yes.focus_neighbor_left = yes.get_path_to(no)
+	for btn in [no, yes]:
+		(btn as Button).focus_neighbor_top = NodePath(".")
+		(btn as Button).focus_neighbor_bottom = NodePath(".")
+	var close_no := func():
+		d.queue_free()
+		if back_focus != null and is_instance_valid(back_focus):
+			back_focus.grab_focus()
+	no.pressed.connect(close_no)
+	d.on_cancel = close_no
+	yes.pressed.connect(func(): d.queue_free(); on_yes.call())
+	add_child(d)
 	no.grab_focus()
 
 
@@ -536,7 +543,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String)
 	b.set("encounter_id", encounter_id)
 	b.set("options", o)
 	b.set("story", true)
-	_set_screen(b)
+	_set_screen(b, true)
 
 
 ## Back from a Story Mode battle. Items used are gone; a beaten Blot stays away; losing sends you home.
@@ -587,23 +594,30 @@ func _motion_text() -> String:
 func show_help() -> void:
 	if _help != null and is_instance_valid(_help):
 		_help.queue_free()
-	_help = PanelContainer.new()
-	_help.position = Vector2(6, 6)
-	_help.size = Vector2(308, 168)
-	var v := VBoxContainer.new()
-	_help.add_child(v)
-	v.add_child(UIKit.label("CONTROLS & HOW A ROUND WORKS", 8))
-	var r := UIKit.rich(7)
-	r.custom_minimum_size = Vector2(300, 136)
+	var d := GoldDialog.new()
+	d.name = "Help"
+	d.title = "CONTROLS & HOW A ROUND WORKS"
+	d.box = Rect2(36, 22, 568, 318)
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.position = Vector2(58, 46)
+	r.size = Vector2(524, 240)
 	r.scroll_active = true
 	r.mouse_filter = Control.MOUSE_FILTER_STOP
-	r.text = HELP_TEXT
+	r.add_theme_font_override("normal_font", GauntletUI.font())
+	r.add_theme_font_override("bold_font", GauntletUI.font())
+	r.add_theme_font_size_override("normal_font_size", 13)
+	r.add_theme_font_size_override("bold_font_size", 15)
+	r.add_theme_color_override("default_color", GauntletUI.TEXT)
+	r.add_theme_constant_override("line_separation", 2)
+	r.text = HELP_TEXT.replace("[b]", "[b][color=#f8e09a]").replace("[/b]", "[/color][/b]")
 	_help_rich = r
-	v.add_child(r)
-	var close := UIKit.button("Close (Esc)")
+	d.add_child(r)
+	var close := GoldDialog.gold_button("Close (Esc)", Rect2(250, 298, 140, 28))
 	close.pressed.connect(close_help)
-	v.add_child(close)
-	ui_root.add_child(_help)
+	d.add_child(close)
+	_help = d
+	add_child(d)
 	close.grab_focus()
 
 
@@ -639,7 +653,7 @@ func show_arena() -> void:
 	ambience_stop()
 	var a: Control = ARENA_SCENE.instantiate()
 	a.set("main", self)
-	_set_screen(a)
+	_set_screen(a, true)
 
 
 func start_battle(party: Array, encounter_id: String) -> void:
@@ -651,7 +665,7 @@ func start_battle(party: Array, encounter_id: String) -> void:
 	b.set("party_ids", party.duplicate())
 	b.set("encounter_id", encounter_id)
 	b.set("options", battle_options(party))
-	_set_screen(b)
+	_set_screen(b, true)
 
 
 ## Arena battle setup from the save: your team's levels (moves and GUARD styles unlock by level),

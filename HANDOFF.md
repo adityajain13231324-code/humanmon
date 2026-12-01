@@ -146,7 +146,25 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 
 ## Next steps (owner: "first town fully ready" before Route 1)
 1. ~~House detail pass~~ done. Outside: trees keep a 14px gap from building sides (no canopies tucked behind roofs); the lamp that stood inside the cafe's umbrella table moved; the town hall tower sits lower so its dome stays off Main Street. New details: dormer windows, ridge caps, roof vents and AC units, window lintels, stone foundations, potted plants by front doors, more windows (Greens', Parks', library, Center, Mart, comics), a cafe chimney. Inside: a bookshelf, floor lamp and coat rack at home; lab benches, a water cooler, crates and a rug in the lab; magazine tables and a poster in the Center; a drinks fridge, baskets, another shelf, a rug and a poster in the Mart. The corner clock shows a moon and says "Clear" at night. Check sheets: `tools/preview/houses_0..2.png` and `interiors.png`.
-2. A professional UI pass: rebuild the battle screen, arena and title menu at the full 640×360 in the same style as the new menus.
+2. ~~Professional UI pass~~ done. Every screen is now drawn at the full 640×360 in one gold "gauntlet" style, using the shared kit `scripts/ui/gauntlet_ui.gd` (plates, gems, sockets, bars and the gauntlet hand).
+   - **Esc menu** (`pause_menu.gd`): a big gauntlet showing the team's stones and a gliding menu cursor.
+     - GAUNTLET page: the six sockets hold the team. Arrows move between them; Z, then Z on another socket, swaps two members. The detail card shows an animated sprite, HP/XP bars, stats and moves, including locked moves.
+     - BAG page: MEDICINE and KEY ITEMS pockets. Potions can be used on a team member from here.
+   - **Battle** (`battle_screen.gd`): Astra's painted background, and stat cards with an HP bar that drains with a trailing ghost bar. Also new:
+     - typewriter text and damage/heal numbers
+     - screen shake and a white flash on super-effective hits
+     - an intro slide, six coloured command gems, the "YOUR GAUNTLET" team panel
+     - a drawn Stone chart and battle log
+     - sounds for each move and each Stone
+   - **Title** (`title_menu.gd`): a gold menu with a gliding highlight, rising sparkles and shooting stars.
+   - **Test Arena** (`arena_screen.gd`): the roster, the team order shown as gauntlet stones, an animated preview of the Humanmon under the cursor, and fight cards.
+   - **Help page and YES/NO box** (`gold_dialog.gd`): the same style.
+   - **Dialogue box**: shows Astra's portraits in a gold frame and plays each person's voice clip.
+     - A line can start with a face tag like `[worried] `, which uses `<id>_worried.png`.
+     - Tags in use so far: `hale_worried`, `mom_amused`, `player_startled`.
+   - **Layering:** full-size screens sit under `ui_root`, so the old 2x overlays still draw on top.
+   - **Mouse:** the cursor follows real mouse movement only, so a pointer resting on the screen doesn't steal the keyboard cursor.
+   - **Next Astra round:** `docs/ASTRA_PROMPT_3.md` asks for battle backgrounds, more faces, menu sounds and icons.
 3. Cutscene upgrade: parallax layers, camera moves, particles and depth in `story_intro.gd` and `make_cutscene.py`.
 4. Then Route 1 north of the meadow, then Spider-Man's trust battle.
 - A real shop in the Mart (buy potions), your upstairs bedroom, and the Center PC.

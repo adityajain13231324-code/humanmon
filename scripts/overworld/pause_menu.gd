@@ -1,45 +1,51 @@
 class_name PauseMenu
 extends Control
-## The Story Mode menu (Esc while walking). Drawn at 640x360.
-## Main list: TEAM, BAG, SAVE, OPTIONS, TITLE, CLOSE. TEAM and BAG open their own pages.
-## Keys: Up/Down + Z, Esc/X goes back. Mouse: point and click, right click goes back.
+## The Story Mode menu (Esc while walking), built around the Gauntlet. Drawn at 640x360.
+## Main list: GAUNTLET (your team), BAG, SAVE, OPTIONS, TITLE, CLOSE.
+## GAUNTLET: the six sockets hold your six Humanmons (the big centre stone leads). Pick two to swap them.
+## BAG: pockets (MEDICINE / KEY ITEMS); potions can be used here on a Humanmon in the Gauntlet.
+## Keys: arrows + Z, Esc/X goes back. Mouse: point and click, right click goes back.
 ## `await menu.finished` gives "" (closed) or "title" (the player chose to go back to the title screen).
 
 signal finished(result: String)
 
 const ITEMS := ["TEAM", "BAG", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
-const ICON_COLORS := [Color("e05050"), Color("d89a1c"), Color("4a90d8"), Color("7a8494"), Color("8a58c0"), Color("5a6474")]
-const LIST := Rect2(474, 10, 156, 214)
-const INFO := Rect2(10, 10, 262, 86)
-const INK := Color("343444")
-const GOLD := Color("d8a020")
-const ITEM_H := 32.0
+const LABELS := ["GAUNTLET", "BAG", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
+const SUBS := ["Your six stones", "Items you carry", "Keep your progress", "Sound, text, display", "Back to the start", "Back to the town"]
+const ICONS := [Color("f0c040"), Color("f09430"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("58607a")]
+const LIST := Rect2(416, 18, 210, 300)
+const ROW_H := 46.0
+const POCKETS := ["MEDICINE", "KEY ITEMS"]
 
 var main: Node
 var ow: Node                 # the OverworldScreen (for its save)
 var story: Dictionary
-var page := "main"           # main, team, bag, confirm_title, confirm_save
+var page := "main"           # main, team, bag, bag_target, confirm_title, confirm_save
 var index := 0
 var _sub := 0                # cursor on the team / bag / yes-no page
-var _font: Font
+var _pocket := 0
+var _swap_from := -1         # team page: the socket picked up for a swap
+var _use_item := ""          # bag_target: the item being used
 var _t := 0.0
 var _slide := 0.0            # 0 -> 1 when opening
+var _page_k := 1.0           # 0 -> 1 when a page opens (slides its panels in)
+var _hl := Vector2.ZERO      # the smooth highlight position on the main list
 var _toast := ""
 var _toast_t := 0.0
 var _opened_frame := 0
 var _sprites: Array = []
+var _sprite_for := ""
 var _settings_open := false
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_font = ThemeDB.fallback_font
 	_opened_frame = Engine.get_process_frames()
 	main.call("sfx", "menu_open")
-	main.call("sfx", "menu_select")
+	_hl = _item_rect(0).position
 	var tw := create_tween()
-	tw.tween_property(self, "_slide", 1.0, 0.0 if _reduced() else 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "_slide", 1.0, 0.0 if _reduced() else 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _reduced() -> bool:
@@ -50,6 +56,10 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _toast_t > 0.0:
 		_toast_t -= delta
+	var target := _item_rect(index).position
+	_hl = target if _reduced() else _hl.lerp(target, minf(1.0, delta * 18.0))
+	if page in ["team", "bag_target"]:
+		_sync_sprite()
 	queue_redraw()
 
 
@@ -69,38 +79,90 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			_back()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if page == "bag":
+				var tab := _tab_hit(get_global_transform_with_canvas().affine_inverse() * event.position)
+				if tab >= 0:
+					_set_pocket(tab)
+					return
 			var i := _hit(event.position)
 			if i >= 0:
 				_set_cursor(i)
 				_accept()
 			elif page in ["team", "bag"]:
 				_back()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_move(-1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_move(1)
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed():
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_up", true):
-		_move(-1)
+		_nav(Vector2i(0, -1))
 	elif event.is_action_pressed("ui_down", true):
-		_move(1)
-	elif event.is_action_pressed("ui_left", true) and page.begins_with("confirm"):
-		_move(-1)
-	elif event.is_action_pressed("ui_right", true) and page.begins_with("confirm"):
-		_move(1)
+		_nav(Vector2i(0, 1))
+	elif event.is_action_pressed("ui_left", true):
+		_nav(Vector2i(-1, 0))
+	elif event.is_action_pressed("ui_right", true):
+		_nav(Vector2i(1, 0))
 	elif event.is_action_pressed("ui_accept"):
 		_accept()
 	elif event.is_action_pressed("ui_cancel"):
 		_back()
 
 
+func _nav(d: Vector2i) -> void:
+	match page:
+		"main":
+			if d.y != 0:
+				_move(d.y)
+		"team", "bag_target":
+			# the six sockets: 1..4 knuckles across the top, 5 thumb, 0 centre
+			var grid := {0: [5, 0, 0, 1], 1: [5, 2, 0, 1], 2: [1, 3, 0, 2], 3: [2, 4, 0, 3], 4: [3, 4, 0, 4], 5: [5, 0, 5, 1]}
+			var g: Array = grid[_sub]
+			var nxt: int = _sub
+			if d.x < 0:
+				nxt = g[0]
+			elif d.x > 0:
+				nxt = g[1]
+			elif d.y > 0:
+				nxt = g[2]
+			elif d.y < 0:
+				nxt = g[3]
+			if nxt != _sub:
+				_sub = nxt
+				main.call("sfx", "menu_move")
+		"bag":
+			if d.x != 0:
+				_set_pocket((_pocket + d.x + POCKETS.size()) % POCKETS.size())
+			elif d.y != 0:
+				_move(d.y)
+		_:
+			if d.x != 0:
+				_move(d.x)
+			elif d.y != 0:
+				_move(d.y)
+
+
+func _set_pocket(p: int) -> void:
+	if p == _pocket:
+		return
+	_pocket = p
+	_sub = 0
+	_page_k = 0.0
+	create_tween().tween_property(self, "_page_k", 1.0, 0.0 if _reduced() else 0.18)
+	main.call("sfx", "menu_move")
+
+
 func _count() -> int:
 	match page:
 		"main":
 			return ITEMS.size()
-		"team":
-			return maxi(1, _party().size())
+		"team", "bag_target":
+			return 6
 		"bag":
-			return maxi(1, _bag_ids().size())
+			return maxi(1, _pocket_items().size())
 	return 2
 
 
@@ -141,15 +203,18 @@ func _accept() -> void:
 					_sub = 1
 				"CLOSE":
 					_close("")
-		"team", "bag":
-			_back()
+		"team":
+			_team_pick()
+		"bag":
+			_bag_use()
+		"bag_target":
+			_bag_apply()
 		"confirm_save":
 			if _sub == 0:
 				ow.call("_save")
 				main.call("sfx", "save")
 				main.call("jingle", "save_jingle")
-				_toast = "Your progress was saved!"
-				_toast_t = 2.2
+				_show_toast("Your progress was saved!")
 			else:
 				main.call("sfx", "menu_select")
 			page = "main"
@@ -163,11 +228,22 @@ func _accept() -> void:
 
 func _back() -> void:
 	main.call("sfx", "menu_back")
-	if page == "main":
-		_close("")
-	else:
-		_clear_sprites()
-		page = "main"
+	match page:
+		"main":
+			_close("")
+		"team":
+			if _swap_from >= 0:
+				_swap_from = -1
+				return
+			_clear_sprites()
+			page = "main"
+		"bag_target":
+			_clear_sprites()
+			page = "bag"
+			_sub = maxi(0, _pocket_items().find(_use_item))
+		_:
+			_clear_sprites()
+			page = "main"
 
 
 func _close(result: String) -> void:
@@ -188,21 +264,62 @@ func _open_settings() -> void:
 func _open_page(p: String) -> void:
 	page = p
 	_sub = 0
+	_swap_from = -1
+	_page_k = 0.0
+	create_tween().tween_property(self, "_page_k", 1.0, 0.0 if _reduced() else 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_clear_sprites()
 	if p == "team":
+		_sync_sprite()
+
+
+func _show_toast(s: String) -> void:
+	_toast = s
+	_toast_t = 2.2
+
+
+# ================================================================== team (the Gauntlet)
+
+func _team_pick() -> void:
+	var party := _party()
+	if _sub >= party.size():
+		main.call("sfx", "error")
+		return
+	if _swap_from < 0:
+		_swap_from = _sub
+		main.call("sfx", "menu_select")
+		return
+	if _swap_from != _sub:
+		var a: Variant = party[_swap_from]
+		party[_swap_from] = party[_sub]
+		party[_sub] = a
+		main.call("sfx", "send_out")
 		var content: ContentDB = main.get("content")
-		var party := _party()
-		for i in party.size():
-			var d: CharacterDef = content.characters[str(party[i])]
-			if d.sheet != "" and ResourceLoader.exists(d.sheet):
-				var fs := FighterSprite.new()
-				fs.set_sheet(load(d.sheet))
-				fs.stretch_mode = TextureRect.STRETCH_SCALE
-				fs.size = Vector2(96, 96)
-				fs.position = _team_card(i).position + Vector2(6, -6)
-				add_child(fs)
-				fs.play("idle")
-				_sprites.append(fs)
+		_show_toast("%s now leads the team!" % content.characters[str(party[0])].name if _swap_from == 0 or _sub == 0 else "Swapped!")
+		_sprite_for = ""
+	_swap_from = -1
+
+
+## One big animated sprite for the Humanmon under the cursor (the detail card on the right).
+func _sync_sprite() -> void:
+	var party := _party()
+	var id := str(party[_sub]) if _sub < party.size() else ""
+	if id == _sprite_for:
+		return
+	_sprite_for = id
+	_clear_sprites()
+	if id == "":
+		return
+	var content: ContentDB = main.get("content")
+	var d: CharacterDef = content.characters[id]
+	if d.sheet != "" and ResourceLoader.exists(d.sheet):
+		var fs := FighterSprite.new()
+		fs.set_sheet(load(d.sheet))
+		fs.size = Vector2(128, 128)
+		fs.position = Vector2(336, 40)
+		fs.still_idle = _reduced()
+		add_child(fs)
+		fs.play("idle")
+		_sprites.append(fs)
 
 
 func _clear_sprites() -> void:
@@ -210,7 +327,81 @@ func _clear_sprites() -> void:
 		if is_instance_valid(s):
 			(s as Node).queue_free()
 	_sprites.clear()
+	_sprite_for = ""
 
+
+# ================================================================== bag
+
+func _pocket_items() -> Array:
+	var content: ContentDB = main.get("content")
+	var out: Array = []
+	if _pocket == 0:
+		for id in (story.get("bag", {}) as Dictionary).keys():
+			if int(story["bag"][id]) > 0 and content.get_item(str(id)) != null:
+				out.append(str(id))
+	else:
+		out.append("gauntlet")
+	return out
+
+
+func _bag_use() -> void:
+	var ids := _pocket_items()
+	if ids.is_empty() or _sub >= ids.size():
+		main.call("sfx", "error")
+		return
+	var id := str(ids[_sub])
+	if id == "gauntlet":
+		main.call("sfx", "error")
+		_show_toast("It hums softly. Six empty-looking sockets... waiting.")
+		return
+	var it: ItemDef = (main.get("content") as ContentDB).get_item(id)
+	if it.kind != "heal":
+		main.call("sfx", "error")
+		_show_toast("Save the %s for a battle." % it.name)
+		return
+	if _party().is_empty():
+		main.call("sfx", "error")
+		_show_toast("You don't have a partner to use it on yet.")
+		return
+	main.call("sfx", "menu_select")
+	_use_item = id
+	page = "bag_target"
+	_sub = 0
+	_sync_sprite()
+
+
+func _bag_apply() -> void:
+	var party := _party()
+	if _sub >= party.size():
+		main.call("sfx", "error")
+		return
+	var content: ContentDB = main.get("content")
+	var it: ItemDef = content.get_item(_use_item)
+	var id := str(party[_sub])
+	var d: CharacterDef = content.characters[id]
+	var max_hp := Progression.grow(d.hp, Progression.level_of(story, id))
+	var hps: Dictionary = story.get("hp", {})
+	var hp := clampi(int(hps.get(id, max_hp)), 0, max_hp)
+	if hp >= max_hp:
+		main.call("sfx", "error")
+		_show_toast("%s's HP is already full." % d.name)
+		return
+	var new_hp := mini(max_hp, hp + it.amount)
+	hps[id] = new_hp
+	story["hp"] = hps
+	var bag: Dictionary = story.get("bag", {})
+	bag[_use_item] = int(bag.get(_use_item, 0)) - 1
+	if int(bag[_use_item]) <= 0:
+		bag.erase(_use_item)
+	main.call("sfx", "heal")
+	_show_toast("%s got back %d HP!" % [d.name, new_hp - hp])
+	if not bag.has(_use_item):
+		_clear_sprites()
+		page = "bag"
+		_sub = 0
+
+
+# ================================================================== hit testing
 
 ## Which entry is under the mouse on the current page (-1 = none).
 func _hit(p: Vector2) -> int:
@@ -220,12 +411,13 @@ func _hit(p: Vector2) -> int:
 			for i in ITEMS.size():
 				if _item_rect(i).has_point(local):
 					return i
-		"team":
-			for i in _party().size():
-				if _team_card(i).has_point(local):
+		"team", "bag_target":
+			var pos := GauntletUI.gauntlet_sockets(_gauntlet_c(), _gauntlet_s())
+			for i in 6:
+				if local.distance_to(pos[i]) < (22.0 if i == 0 else 15.0):
 					return i
 		"bag":
-			for i in _bag_ids().size():
+			for i in _pocket_items().size():
 				if _bag_row(i).has_point(local):
 					return i
 		_:
@@ -235,41 +427,63 @@ func _hit(p: Vector2) -> int:
 	return -1
 
 
+func _tab_hit(p: Vector2) -> int:
+	for i in POCKETS.size():
+		if _tab_rect(i).has_point(p):
+			return i
+	return -1
+
+
 # ================================================================== data
 
 func _party() -> Array:
 	return story.get("party", [])
 
 
-func _bag_ids() -> Array:
-	return (story.get("bag", {}) as Dictionary).keys()
+func _stone_colors() -> Array:
+	var content: ContentDB = main.get("content")
+	var out: Array = []
+	for i in 6:
+		if i < _party().size():
+			out.append(Stones.color(content.characters[str(_party()[i])].stone))
+		else:
+			out.append(Color.TRANSPARENT)
+	return out
 
 
 # ================================================================== layout
 
 func _item_rect(i: int) -> Rect2:
-	var off := (1.0 - _slide) * 180.0
-	return Rect2(LIST.position.x + 8 + off, LIST.position.y + 10 + i * ITEM_H, LIST.size.x - 16, ITEM_H - 4)
-
-
-func _team_card(i: int) -> Rect2:
-	return Rect2(28, 52 + i * 98, 584, 90)
+	var off := (1.0 - _slide) * 240.0
+	return Rect2(LIST.position.x + 12 + off, LIST.position.y + 38 + i * ROW_H, LIST.size.x - 24, ROW_H - 6)
 
 
 func _bag_row(i: int) -> Rect2:
-	return Rect2(36, 62 + i * 28, 280, 24)
+	return Rect2(28, 92 + i * 40, 300, 34)
+
+
+func _tab_rect(i: int) -> Rect2:
+	return Rect2(28 + i * 152, 50, 146, 28)
 
 
 func _yes_no_rect(i: int) -> Rect2:
-	return Rect2(392 + i * 80, 262 - 44, 70, 30)
+	return Rect2(440 + i * 90, 274, 80, 30)
+
+
+func _gauntlet_c() -> Vector2:
+	return Vector2(158, 198) if page != "main" else Vector2(206, 200)
+
+
+func _gauntlet_s() -> float:
+	return 1.45 if page != "main" else 1.3
 
 
 # ================================================================== drawing
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 640, 360), Color(0.04, 0.05, 0.10, 0.30 * _slide if page == "main" or page.begins_with("confirm") else 0.6))
+	GauntletUI.backdrop(self, _t, _slide)
 	match page:
-		"team":
+		"team", "bag_target":
 			_draw_team()
 		"bag":
 			_draw_bag()
@@ -279,166 +493,197 @@ func _draw() -> void:
 				_draw_confirm()
 	if _toast_t > 0.0:
 		var a := clampf(_toast_t * 2.0, 0.0, 1.0)
-		var r := Rect2(170, 300, 300, 34)
-		_panel(r, Color(1, 1, 1, a), Color(0.29, 0.35, 0.44, a))
-		draw_string(_font, r.position + Vector2(0, 22), _toast, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, Color(INK, a))
-
-
-func _panel(r: Rect2, bg := Color("f8f8f4"), border := Color("4a5870")) -> void:
-	draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.22 * bg.a))
-	draw_rect(r, bg)
-	draw_rect(r, border, false, 3.0)
-	draw_rect(r.grow(-5), Color(0.66, 0.77, 0.86, bg.a), false, 2.0)
-
-
-func _header(r: Rect2, title: String, hint: String) -> void:
-	var head := Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, 28))
-	draw_rect(head, Color("4a5870"))
-	draw_rect(Rect2(head.position + Vector2(0, head.size.y - 3), Vector2(head.size.x, 3)), Color("2c3444"))
-	draw_string(_font, head.position + Vector2(12, 20), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("f8f8f8"))
-	draw_string(_font, head.position + Vector2(0, 19), hint, HORIZONTAL_ALIGNMENT_RIGHT, head.size.x - 12, 11, Color("c8d4e4"))
+		var r := Rect2(140, 316, 360, 32)
+		GauntletUI.plate(self, r, a, 0.0, false)
+		GauntletUI.text(self, r.position + Vector2(0, 21), _toast, 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, a)
 
 
 func _draw_main() -> void:
-	# the player card: name, day, time and weather
-	var off := (1.0 - _slide) * -300.0
-	var info := Rect2(INFO.position + Vector2(off, 0), INFO.size)
-	_panel(info)
+	var a := _slide
+	# the player card
+	var info := Rect2(14 - (1.0 - a) * 300.0, 14, 290, 64)
+	GauntletUI.plate(self, info, a)
 	var st: Dictionary = main.get("settings")
 	var minute := WorldTime.now(story, st)
 	var w := WorldTime.weather(story, st)
-	draw_string(_font, info.position + Vector2(16, 30), str(story.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
-	draw_string(_font, info.position + Vector2(16, 52), "Day %d    %s" % [int(story.get("day", 1)), WorldTime.clock_text(minute)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("4a5870"))
 	var dark := WorldTime.night_amount(minute) > 0.5
-	OverworldHud.weather_icon(self, info.position + Vector2(info.size.x - 34, 26), w, _t, 1.0, dark)
-	draw_string(_font, info.position + Vector2(16, 72), "%s   -   %s" % [WorldTime.weather_name(w, dark), _team_summary()], HORIZONTAL_ALIGNMENT_LEFT, info.size.x - 30, 12, Color("6a7080"))
-	# the list
-	var list := Rect2(LIST.position + Vector2((1.0 - _slide) * 180.0, 0), LIST.size)
-	_panel(list)
+	GauntletUI.text(self, info.position + Vector2(16, 28), str(story.get("name", "")), 19, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, info.position + Vector2(16, 50), "Day %d   %s   %s" % [int(story.get("day", 1)), WorldTime.clock_text(minute), WorldTime.weather_name(w, dark)], 13, GauntletUI.TEXT_DIM)
+	OverworldHud.weather_icon(self, info.position + Vector2(info.size.x - 30, 32), w, _t, a, dark)
+	# the Gauntlet with your team in its sockets
+	var gc := _gauntlet_c() + Vector2(0, (1.0 - a) * 40.0)
+	GauntletUI.gauntlet(self, gc, _gauntlet_s(), _stone_colors(), -1, _t, a)
+	var n := _party().size()
+	GauntletUI.text(self, Vector2(gc.x - 150, 352), "%d / 6 stones filled" % n if n > 0 else "The Gauntlet's sockets are empty...", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 300, a)
+	# the menu list
+	var list := Rect2(LIST.position + Vector2((1.0 - a) * 240.0, 0), LIST.size)
+	GauntletUI.plate(self, list, a)
+	GauntletUI.ribbon(self, Rect2(list.position.x + 30, list.position.y + 8, list.size.x - 60, 22), "MENU", 13, a)
+	# the smooth highlight that glides between rows
+	if page == "main":
+		var hr := Rect2(_hl, _item_rect(0).size)
+		draw_rect(hr, Color(GauntletUI.GOLD, 0.16 * a))
+		draw_rect(hr, Color(GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, 0.5 + 0.5 * sin(_t * 5.0)), a), false, 2.0)
+		draw_rect(Rect2(hr.position, Vector2(4, hr.size.y)), Color(GauntletUI.GOLD_HI, a))
 	for i in ITEMS.size():
 		var r := _item_rect(i)
 		var sel := i == index and page == "main"
-		if sel:
-			draw_rect(r, Color("fff4cc"))
-			draw_rect(r, GOLD.lerp(Color("f0c040"), 0.5 + 0.5 * sin(_t * 5.0)), false, 2.0)
-		var ic := r.position + Vector2(16, r.size.y * 0.5)
-		draw_circle(ic + Vector2(1, 1), 8, Color(0, 0, 0, 0.2))
-		draw_circle(ic, 8, ICON_COLORS[i])
-		draw_circle(ic + Vector2(-2.5, -2.5), 3, Color(1, 1, 1, 0.55))
-		draw_string(_font, r.position + Vector2(32, 20), ITEMS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
-		if sel:
-			draw_string(_font, r.position + Vector2(0, 20), ">", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 16, Color("d84838"))
-	var hint := "Arrows/mouse: choose    Z/click: open    Esc: close"
-	draw_string(_font, Vector2(0, 352), hint, HORIZONTAL_ALIGNMENT_CENTER, 640, 11, Color(1, 1, 1, 0.75 * _slide))
-
-
-func _team_summary() -> String:
-	var party := _party()
-	if party.is_empty():
-		return "No partner yet"
-	var content: ContentDB = main.get("content")
-	var d: CharacterDef = content.characters[str(party[0])]
-	return "%s Lv%d" % [d.name, Progression.level_of(story, str(party[0]))]
+		var dx := 6.0 if sel else 0.0
+		GauntletUI.gem(self, r.position + Vector2(22 + dx, r.size.y * 0.5), 10.0, ICONS[i], 1.0 if sel else 0.0, _t, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 19), LABELS[i], 15, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 34), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   Z: open   Esc: close", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
 
 
 func _draw_confirm() -> void:
-	var r := Rect2(300, 196, 330, 120)
-	_panel(r)
-	var q := "Save your progress?" if page == "confirm_save" else "Go back to the title screen?"
-	draw_string(_font, r.position + Vector2(18, 30), q, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 30, 16, INK)
+	var r := Rect2(410, 200, 222, 116)
+	GauntletUI.plate(self, r, 1.0, 0.4)
+	var q := "Save your progress?" if page == "confirm_save" else "Back to the title screen?"
+	GauntletUI.text(self, r.position + Vector2(0, 30), q, 15, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	if page == "confirm_title":
-		draw_string(_font, r.position + Vector2(18, 50), "Your progress is saved first.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("6a7080"))
+		GauntletUI.text(self, r.position + Vector2(0, 50), "Your progress is saved first.", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	for i in 2:
 		var b := _yes_no_rect(i)
-		var sel := i == _sub
-		draw_rect(b, Color("fff4cc") if sel else Color("eef0f4"))
-		draw_rect(b, GOLD if sel else Color("8890a0"), false, 2.0)
-		draw_string(_font, b.position + Vector2(0, 21), ["YES", "NO"][i], HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 16, INK)
+		GauntletUI.card(self, b, i == _sub, 1.0, _t)
+		GauntletUI.text(self, b.position + Vector2(0, 21), ["YES", "NO"][i], 15, GauntletUI.GOLD_HI if i == _sub else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, b.size.x)
 
 
 func _draw_team() -> void:
-	var r := Rect2(16, 10, 608, 340)
-	_panel(r)
-	_header(r, "TEAM", "Esc / click: back")
+	var k := _page_k
 	var party := _party()
-	if party.is_empty():
-		draw_string(_font, Vector2(0, 180), "You don't have a partner yet. Professor Hale might know something...", HORIZONTAL_ALIGNMENT_CENTER, 640, 15, INK)
-		return
 	var content: ContentDB = main.get("content")
-	for i in party.size():
-		var id := str(party[i])
-		var d: CharacterDef = content.characters[id]
-		var card := _team_card(i)
-		var sel := i == _sub
-		draw_rect(card, Color("fffaf0") if sel else Color("f0f2f6"))
-		draw_rect(card, GOLD if sel else Color("b8c0cc"), false, 2.0)
-		var sc := Stones.color(d.stone)
-		draw_rect(Rect2(card.position, Vector2(6, card.size.y)), sc)
-		var lv := Progression.level_of(story, id)
-		var max_hp := Progression.grow(d.hp, lv)
-		var hp := clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp)
-		var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(id, {})
-		var x := card.position.x + 116
-		draw_string(_font, Vector2(x, card.position.y + 22), d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
-		draw_string(_font, Vector2(x + 190, card.position.y + 22), "Lv %d" % lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
-		# stone tag
-		var tag := Rect2(x + 226, card.position.y + 8, 92, 18)
-		draw_rect(tag, sc)
-		draw_string(_font, tag.position + Vector2(0, 14), Stones.display_name(d.stone).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 12,
-			Color("202028") if UIKit.DARK_TEXT_STONES.has(d.stone) else Color.WHITE)
-		# HP and XP bars
-		_bar(Vector2(x, card.position.y + 34), 220, float(hp) / float(maxi(1, max_hp)), "HP", "%d / %d" % [hp, max_hp], true)
-		var need := Progression.xp_to_next(lv)
-		var xpk: float = 1.0 if lv >= Progression.MAX_LEVEL else float(int(rec.get("xp", 0))) / float(maxi(1, need))
-		_bar(Vector2(x, card.position.y + 54), 220, xpk, "XP", "MAX" if lv >= Progression.MAX_LEVEL else "%d / %d" % [int(rec.get("xp", 0)), need], false)
-		# moves, 2 x 2
-		var moves := Progression.moves_at(d, lv)
-		for m in moves.size():
-			var mv := content.get_move(moves[m])
-			var mr := Rect2(x + 226 + (m % 2) * 116, card.position.y + 32 + (m / 2) * 24, 110, 20)
-			draw_rect(mr, Color("ffffff"))
-			draw_rect(Rect2(mr.position, Vector2(5, mr.size.y)), Stones.color(mv.stone))
-			draw_rect(mr, Color("c0c6d0"), false, 1.0)
-			draw_string(_font, mr.position + Vector2(10, 15), mv.name, HORIZONTAL_ALIGNMENT_LEFT, mr.size.x - 12, 12, INK)
-
-
-func _bar(p: Vector2, w: float, k: float, label: String, txt: String, hp: bool) -> void:
-	draw_string(_font, p + Vector2(0, 13), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("6a7080"))
-	var r := Rect2(p + Vector2(26, 3), Vector2(w - 26 - 70, 10))
-	draw_rect(r, Color("2c3444"))
-	var fill := Color("48c060")
-	if hp:
-		fill = Color("48c060") if k > 0.5 else (Color("e0b030") if k > 0.2 else Color("e05040"))
-	else:
-		fill = Color("4a90d8")
-	draw_rect(Rect2(r.position + Vector2(1, 1), Vector2((r.size.x - 2) * clampf(k, 0.0, 1.0), r.size.y - 2)), fill)
-	draw_rect(Rect2(r.position + Vector2(1, 1), Vector2((r.size.x - 2) * clampf(k, 0.0, 1.0), 2)), Color(1, 1, 1, 0.35))
-	draw_string(_font, Vector2(r.end.x + 6, p.y + 13), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
+	# title
+	var head := "USE %s ON WHO?" % content.get_item(_use_item).name.to_upper() if page == "bag_target" else "THE GAUNTLET"
+	GauntletUI.ribbon(self, Rect2(20, 12 - (1.0 - k) * 40.0, 276, 26), head, 15, k)
+	var hint := "Z: pick, then Z on another to swap   Esc: back" if page == "team" else "Z: use   Esc: back"
+	if _swap_from >= 0:
+		hint = "Now pick where %s goes   Esc: cancel" % content.characters[str(party[_swap_from])].name
+	# the Gauntlet
+	var gc := _gauntlet_c() + Vector2(-(1.0 - k) * 60.0, 0)
+	GauntletUI.gauntlet(self, gc, _gauntlet_s(), _stone_colors(), _sub, _t, k)
+	# (the hint sits under the detail card, clear of the gauntlet's cuff)
+	GauntletUI.text(self, Vector2(322, 353), hint, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+	var pos := GauntletUI.gauntlet_sockets(gc, _gauntlet_s())
+	if _swap_from >= 0:
+		var p: Vector2 = pos[_swap_from] + Vector2(0, -26 - 3 * sin(_t * 6.0))
+		draw_colored_polygon(PackedVector2Array([p, p + Vector2(-7, -9), p + Vector2(7, -9)]), GauntletUI.GOLD_HI)
+	GauntletUI.text(self, pos[0] + Vector2(-60, 40), "LEAD", 10, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 120, k * 0.8)
+	# the detail card
+	var card := Rect2(320 + (1.0 - k) * 320.0, 14, 306, 326)
+	GauntletUI.plate(self, card, k)
+	if _sub >= party.size():
+		GauntletUI.text(self, card.position + Vector2(0, 150), "An empty socket.", 16, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, card.size.x, k)
+		GauntletUI.text(self, card.position + Vector2(0, 172), "Earn a hero's trust to fill it.", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, card.size.x, k)
+		return
+	var id := str(party[_sub])
+	var d: CharacterDef = content.characters[id]
+	var lv := Progression.level_of(story, id)
+	var max_hp := Progression.grow(d.hp, lv)
+	var hp := clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp)
+	var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(id, {})
+	var sc := Stones.color(d.stone)
+	# a soft stone-coloured glow behind the sprite and a little stage
+	for i in 4:
+		draw_circle(card.position + Vector2(80, 108), 56.0 - i * 10.0, Color(sc, 0.06 * k))
+	draw_set_transform(card.position + Vector2(80, 166), 0.0, Vector2(1, 0.28))
+	draw_circle(Vector2.ZERO, 50, Color(0, 0, 0, 0.35 * k))
+	draw_set_transform(Vector2.ZERO)
+	for s in _sprites:
+		(s as Control).position = card.position + Vector2(16, 40)
+		(s as Control).modulate.a = k
+	if _sprites.is_empty():
+		GauntletUI.gem(self, card.position + Vector2(80, 108), 30.0, sc, 1.0, _t, k)
+	var x := card.position.x + 156
+	GauntletUI.text(self, Vector2(x, card.position.y + 34), d.name, 17, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 166, k)
+	GauntletUI.text(self, Vector2(x, card.position.y + 56), "Lv %d" % lv, 14, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+	GauntletUI.stone_badge(self, Vector2(x + 50, card.position.y + 51), d.stone, k)
+	GauntletUI.text(self, Vector2(x, card.position.y + 82), "HP", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+	GauntletUI.bar(self, Rect2(x + 24, card.position.y + 73, 112, 9), float(hp) / float(maxi(1, max_hp)), -1.0, Color.TRANSPARENT, k)
+	GauntletUI.text(self, Vector2(x, card.position.y + 98), "%d / %d" % [hp, max_hp], 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 136, k)
+	var need := Progression.xp_to_next(lv)
+	var xpk: float = 1.0 if lv >= Progression.MAX_LEVEL else float(int(rec.get("xp", 0))) / float(maxi(1, need))
+	GauntletUI.text(self, Vector2(x, card.position.y + 120), "XP", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+	GauntletUI.bar(self, Rect2(x + 24, card.position.y + 112, 112, 6), xpk, -1.0, GauntletUI.XP, k)
+	GauntletUI.text(self, Vector2(x, card.position.y + 136), "MAX" if lv >= Progression.MAX_LEVEL else "%d to next" % (need - int(rec.get("xp", 0))), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 136, k)
+	# stats
+	var sy := card.position.y + 184
+	var stats := [["ATK", Progression.grow(d.atk, lv)], ["DEF", Progression.grow(d.def, lv)], ["SPD", Progression.grow(d.spd, lv)]]
+	for i in 3:
+		var sx := card.position.x + 18 + i * 96
+		GauntletUI.card(self, Rect2(sx, sy - 16, 88, 24), false, k)
+		GauntletUI.text(self, Vector2(sx + 8, sy + 1), str(stats[i][0]), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+		GauntletUI.text(self, Vector2(sx, sy + 1), str(stats[i][1]), 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 80, k)
+	# moves (locked ones show the level they open at)
+	GauntletUI.text(self, Vector2(card.position.x + 18, sy + 32), "MOVES", 11, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+	for m in d.moves.size():
+		var mv := content.get_move(d.moves[m])
+		var open := lv >= d.move_level(m)
+		var mr := Rect2(card.position.x + 18 + (m % 2) * 138, sy + 40 + (m / 2) * 34, 132, 28)
+		GauntletUI.card(self, mr, false, k)
+		if open:
+			GauntletUI.gem(self, mr.position + Vector2(13, 14), 6.0, Stones.color(mv.stone), 0.0, 0.0, k)
+			GauntletUI.text(self, mr.position + Vector2(25, 13), mv.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, mr.size.x - 28, k)
+			GauntletUI.text(self, mr.position + Vector2(25, 24), "%s  PWR %d" % [Stones.display_name(mv.stone), mv.power], 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+		else:
+			GauntletUI.gem(self, mr.position + Vector2(13, 14), 6.0, Color.WHITE, 0.0, 0.0, k, true)
+			GauntletUI.text(self, mr.position + Vector2(25, 18), "Opens at Lv %d" % d.move_level(m), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 
 
 func _draw_bag() -> void:
-	var r := Rect2(16, 10, 608, 340)
-	_panel(r)
-	_header(r, "BAG", "Items are used in battle from ITEMS    Esc: back")
-	var ids := _bag_ids()
+	var k := _page_k
+	var content: ContentDB = main.get("content")
+	var panel := Rect2(14, 14, 330, 330)
+	GauntletUI.plate(self, panel, _slide)
+	GauntletUI.ribbon(self, Rect2(80, 20, 200, 24), "BAG", 15, _slide)
+	for i in POCKETS.size():
+		var tr := _tab_rect(i)
+		GauntletUI.card(self, tr, i == _pocket, 1.0, _t)
+		GauntletUI.text(self, tr.position + Vector2(0, 19), POCKETS[i], 13, GauntletUI.GOLD_HI if i == _pocket else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, tr.size.x)
+	GauntletUI.text(self, Vector2(28, 336), "Left/Right: pocket   Z: use   Esc: back", 10, GauntletUI.TEXT_DIM)
+	var ids := _pocket_items()
 	var bag: Dictionary = story.get("bag", {})
 	if ids.is_empty():
-		draw_string(_font, Vector2(0, 180), "Your bag is empty.", HORIZONTAL_ALIGNMENT_CENTER, 640, 16, INK)
+		GauntletUI.text(self, Vector2(14, 190), "Nothing in this pocket.", 15, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 330)
 		return
-	var content: ContentDB = main.get("content")
 	for i in ids.size():
 		var row := _bag_row(i)
+		row.position.x -= (1.0 - k) * 30.0
 		var sel := i == _sub
-		if sel:
-			draw_rect(row, Color("fff4cc"))
-			draw_rect(row, GOLD, false, 2.0)
-		var it: ItemDef = content.get_item(str(ids[i]))
-		draw_circle(row.position + Vector2(14, 12), 6, Color("e05050") if it.kind == "heal" else (Color("d8a020") if it.kind == "revive" else Color("4a90d8")))
-		draw_string(_font, row.position + Vector2(28, 17), it.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
-		draw_string(_font, row.position + Vector2(0, 17), "x%d" % int(bag[ids[i]]), HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 8, 15, INK)
-	var it2: ItemDef = content.get_item(str(ids[clampi(_sub, 0, ids.size() - 1)]))
-	var box := Rect2(336, 62, 268, 120)
-	draw_rect(box, Color("eef2f6"))
-	draw_rect(box, Color("b8c0cc"), false, 2.0)
-	draw_string(_font, box.position + Vector2(12, 24), it2.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, INK)
-	draw_multiline_string(_font, box.position + Vector2(12, 48), it2.description, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 24, 13, -1, Color("4a5870"))
+		GauntletUI.card(self, row, sel, k, _t)
+		var id := str(ids[i])
+		if id == "gauntlet":
+			GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, GauntletUI.GOLD, 0.5, _t, k)
+			GauntletUI.text(self, row.position + Vector2(40, 22), "The Gauntlet", 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+			continue
+		var it: ItemDef = content.get_item(id)
+		GauntletUI.item_icon(self, row.position + Vector2(20, 18), _icon_kind(it), 0.85, k)
+		GauntletUI.text(self, row.position + Vector2(40, 22), it.name, 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+		GauntletUI.text(self, row.position + Vector2(0, 22), "x%d" % int(bag.get(id, 0)), 14, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 12, k)
+	# the detail plate
+	var sel_id := str(ids[clampi(_sub, 0, ids.size() - 1)])
+	var box := Rect2(356 + (1.0 - k) * 40.0, 60, 270, 220)
+	GauntletUI.plate(self, box, k)
+	var c := box.position + Vector2(box.size.x * 0.5, 66)
+	for i in 3:
+		draw_circle(c, 40.0 - i * 10.0, Color(GauntletUI.GOLD_HI, 0.05 * k))
+	var bob := sin(_t * 2.4) * 3.0
+	var nm := "The Gauntlet"
+	var desc := "A gold gauntlet that appeared after the wish. Six sockets. Each stone holds a hero who trusts you."
+	var tip := "Key item"
+	if sel_id == "gauntlet":
+		GauntletUI.gauntlet(self, c + Vector2(0, 6 + bob), 0.42, _stone_colors(), -1, _t, k)
+	else:
+		var it2: ItemDef = content.get_item(sel_id)
+		GauntletUI.item_icon(self, c + Vector2(0, bob), _icon_kind(it2), 2.2, k)
+		nm = it2.name
+		desc = it2.description
+		tip = "Z: use it on a Humanmon" if it2.kind == "heal" else "Use it in a battle (ITEMS)"
+	GauntletUI.text(self, box.position + Vector2(0, 132), nm, 17, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, k)
+	draw_multiline_string(GauntletUI.font(), box.position + Vector2(18, 156), desc, HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 36, 12, -1, Color(GauntletUI.TEXT, k))
+	GauntletUI.text(self, box.position + Vector2(0, box.size.y - 12), tip, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, k)
+
+
+func _icon_kind(it: ItemDef) -> String:
+	if it.kind == "heal":
+		return "heal" if it.amount < 50 else "big_heal"
+	return it.kind
