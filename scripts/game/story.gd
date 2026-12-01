@@ -21,6 +21,9 @@ const TOWN := "hopewell_town"
 ## Every map Story Mode can be on (data/maps/<id>.json). A save naming anything else goes back to town.
 const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart"]
 const FACINGS := ["down", "up", "left", "right"]
+## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
+const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]
+const MAX_PARTY := 6
 
 
 static func clean_name(n: String) -> String:
@@ -60,7 +63,27 @@ static func give_starter(story: Dictionary, id: String) -> void:
 	for k in STARTER_BAG:
 		bag[k] = int(bag.get(k, 0)) + int(STARTER_BAG[k])
 	set_flag(story, "has_starter")
+	set_flag(story, "stones")
 	story["starter"] = id
+
+
+## The Infinity Stones the player carries: all six once they have a partner (the "stones" flag).
+static func stones(story: Dictionary) -> Array:
+	return ALL_STONES.duplicate() if has(story, "stones") else []
+
+
+## A caught Humanmon joins the team at its level, with the HP it had left. Returns false if the team is full.
+static func add_caught(story: Dictionary, id: String, level: int, hp: int) -> bool:
+	var party: Array = story.get_or_add("party", [])
+	if party.has(id) or party.size() >= MAX_PARTY:
+		return false
+	party.append(id)
+	(story.get_or_add("humanmons", {}) as Dictionary)[id] = {"level": clampi(level, 1, Progression.MAX_LEVEL), "xp": 0}
+	(story.get_or_add("hp", {}) as Dictionary)[id] = maxi(1, hp)
+	var caught: Array = story.get_or_add("caught", [])
+	if not caught.has(id):
+		caught.append(id)
+	return true
 
 
 ## Makes loaded story data safe: known Humanmons only, levels 1-50, sane position and facing.
@@ -108,6 +131,15 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			out["hp"] = hp
 	if STARTERS.has(str(d.get("starter", ""))):
 		out["starter"] = str(d["starter"])
+	if typeof(d.get("caught")) == TYPE_ARRAY:
+		var caught: Array = []
+		for id in d["caught"]:
+			if content.characters.has(str(id)) and not caught.has(str(id)):
+				caught.append(str(id))
+		out["caught"] = caught
+	# saves from before the Infinity Stones: a player with a partner already has them
+	if has(out, "has_starter"):
+		set_flag(out, "stones")
 	# a starter flag without a team (hand-edited save) is undone, so the story can be replayed
 	if has(out, "has_starter") and (out["party"] as Array).is_empty():
 		set_flag(out, "has_starter", false)

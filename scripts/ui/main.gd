@@ -82,6 +82,10 @@ var _story_blot := ""
 ## New screens (story intro, overworld) are added at full 640x360 detail with `_set_screen(c, true)`.
 const UI_SCALE := 2
 var ui_root: Control
+## Tests set this to make the catch roll repeatable (0 = a new random seed every wild battle).
+var wild_seed := 0
+## Tests turn this off so no wild Humanmon wanders into a scripted walk.
+var wild_spawns := true
 var _help: Control
 var _options_box: Control
 var _last_focus: Control
@@ -546,6 +550,31 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String)
 	_set_screen(b, true)
 
 
+## A wild Humanmon from the grass (see OverworldScreen and data/story/wild_humanmons.json).
+## Same as a Blot battle, plus the Infinity Stones so it can be caught. `key` is its id on the map.
+func start_wild_battle(wild_id: String, level: int, key: String) -> void:
+	music("battle")
+	ambience_stop()
+	var story: Dictionary = progress["story"]
+	var party: Array = story.get("party", [])
+	var o := Progression.battle_options(story, party)
+	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
+	o["enemy_level"] = level
+	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
+	o["wild"] = wild_id
+	o["stones"] = Story.stones(story)
+	o["seed"] = wild_seed if wild_seed != 0 else randi()
+	battle_context = "story"
+	_story_blot = key
+	var b: Control = BATTLE_SCENE.instantiate()
+	b.set("main", self)
+	b.set("party_ids", party.duplicate())
+	b.set("encounter_id", "wild")
+	b.set("options", o)
+	b.set("story", true)
+	_set_screen(b, true)
+
+
 ## Back from a Story Mode battle. Items used are gone; a beaten Blot stays away; losing sends you home.
 func story_battle_done(state: BattleState, fled := false) -> void:
 	battle_context = ""
@@ -562,7 +591,9 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 		for f in state.teams[0]:
 			hp[(f as Fighter).def.id] = maxi(1, (f as Fighter).hp)
 		story["hp"] = hp
-	if state != null and not fled and state.result != "":
+	if state != null and state.wild != "":
+		_wild_done(story, state, fled)
+	elif state != null and not fled and state.result != "":
 		if state.result == "victory":
 			(story_session["beaten"] as Array).append(_story_blot)
 			if not Story.has(story, "first_win"):
@@ -577,6 +608,26 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 	_story_blot = ""
 	save_now()
 	show_overworld()
+
+
+## After a wild battle: caught -> joins the team; knocked out -> gone from the grass; ran -> it stays.
+func _wild_done(story: Dictionary, state: BattleState, fled: bool) -> void:
+	var wild_list: Array = story_session.get_or_add("wild", [])
+	var enemy := state.fighter(1)
+	if state.result == "caught":
+		Story.add_caught(story, enemy.def.id, enemy.level, enemy.hp)
+		(story_session["pending"] as Array).append("%s is now in your gauntlet! Press Esc and pick GAUNTLET to see your team." % enemy.def.name)
+		if not Story.has(story, "first_catch"):
+			Story.set_flag(story, "first_catch")
+	if state.result in ["caught", "victory"]:
+		story_session["wild"] = wild_list.filter(func(w): return str(w.get("key", "")) != _story_blot)
+	elif state.result == "defeat":
+		story_session["wild"] = wild_list.filter(func(w): return str(w.get("key", "")) != _story_blot)
+		story["map"] = Story.TOWN
+		story["pos"] = Story.HOME.duplicate()
+		story["facing"] = "down"
+		story.erase("hp")
+		(story_session["pending"] as Array).append_array(StoryText.load_file().section("events").get("defeat", []))
 
 
 func _music_text() -> String:

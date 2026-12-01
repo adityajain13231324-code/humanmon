@@ -1,0 +1,82 @@
+{
+ "_about": "Wild Humanmons that wander the tall grass. Areas: where they appear (map + every tall-grass tile on it), how many at once, how long they stay, their level range and who can appear (weight = how often). Lines: what each one says when you walk up to them, when they break out of a Stone, and when they're caught. Humanmons already in your team never appear.",
+ "areas": {
+  "north_meadow": {
+   "map": "hopewell_town",
+   "name": "North Meadow",
+   "max_out": 2,
+   "first_delay": 3.0,
+   "respawn": [10.0, 22.0],
+   "stay": [70.0, 120.0],
+   "level": [3, 6],
+   "min_distance": 5,
+   "pool": [
+    {"id": "spider_man", "weight": 30},
+    {"id": "black_widow", "weight": 22},
+    {"id": "flash", "weight": 18},
+    {"id": "edward_elric", "weight": 18},
+    {"id": "batman", "weight": 14},
+    {"id": "deadpool", "weight": 14},
+    {"id": "iron_man", "weight": 5},
+    {"id": "captain_america", "weight": 5},
+    {"id": "thor", "weight": 5}
+   ]
+  }
+ },
+ "lines": {
+  "spider_man": {
+   "appear": ["Spider-Man: Whoa, hey! Didn't see you there. Nice glove, by the way!", "Spider-Man: You want to team up? Prove you can keep up with me first!"],
+   "escape": ["Spider-Man: Ha! Close one! But I'm a little too sticky for that.", "Spider-Man: Nope! Spider-sense saw that coming a mile away."],
+   "caught": ["Spider-Man: Okay, okay, you win! You've got a good heart, I can tell.", "Spider-Man: With great power... yeah, yeah. Let's go be heroes together!"],
+   "flee": ["Spider-Man swung away into the grass!"]
+  },
+  "black_widow": {
+   "appear": ["Black Widow: You've been tracking me. Not bad.", "Black Widow: Let's see if you're worth my time."],
+   "escape": ["Black Widow: Too slow. I was out before it closed.", "Black Widow: Cute trick. Try again."],
+   "caught": ["Black Widow: Fine. You earned it. I'll watch your back.", "Black Widow: Just don't make me regret this."],
+   "flee": ["Black Widow slipped away without a sound."]
+  },
+  "flash": {
+   "appear": ["The Flash: Oh hey! Sorry, I've lapped this meadow like forty times.", "The Flash: Race you! ...Okay, battle first. Then race."],
+   "escape": ["The Flash: Zoom! Gotta be faster than that!", "The Flash: Missed me! Well, technically I left early."],
+   "caught": ["The Flash: Alright, alright! You're quick, I'll give you that.", "The Flash: Team-up time! I'll try not to run ahead... much."],
+   "flee": ["The Flash zipped off in a streak of light!"]
+  },
+  "edward_elric": {
+   "appear": ["Edward Elric: A gauntlet with six stones? That's not something you see every day.", "Edward Elric: Equivalent exchange. You want my help? Show me what you've got!"],
+   "escape": ["Edward Elric: Ha! I'm not so easy to bottle up!", "Edward Elric: Nice try, but I know a thing or two about breaking out of things."],
+   "caught": ["Edward Elric: Tch... fine. You're stronger than you look.", "Edward Elric: Alright, partner. Let's figure out where these stones came from."],
+   "flee": ["Edward Elric clapped his hands and vanished behind a wall of earth!"]
+  },
+  "batman": {
+   "appear": ["Batman: You're not from around here. Neither am I.", "Batman: I don't trust easily. Earn it."],
+   "escape": ["Batman: Predictable.", "Batman: I always have a way out."],
+   "caught": ["Batman: ...You fight with your head. Good. I'm in.", "Batman: I'll be watching. And I'll be ready."],
+   "flee": ["Batman disappeared into the shadows."]
+  },
+  "deadpool": {
+   "appear": ["Deadpool: Oh! A wild player appeared! Wait, that's backwards.", "Deadpool: Is this the part where you throw a shiny rock at me? Love that for us."],
+   "escape": ["Deadpool: Nope! I'm claustrophobic. Also impatient.", "Deadpool: Ha! You thought! Try lowering my health first, it's in the manual."],
+   "caught": ["Deadpool: Fine, FINE. But I want top billing on the team.", "Deadpool: A gem with my name on it! ...It doesn't say my name. Let's fix that."],
+   "flee": ["Deadpool cartwheeled away, yelling something about tacos."]
+  },
+  "iron_man": {
+   "appear": ["Iron Man: Huh. A kid with a gauntlet. Now that's a design I didn't build.", "Iron Man: Let's run a little field test, shall we?"],
+   "escape": ["Iron Man: Rebooting... and I'm out. Better luck next time.", "Iron Man: Cute. My suit has a setting for that."],
+   "caught": ["Iron Man: Alright, you've got skills. Consider me on the team.", "Iron Man: Fine, but I'm upgrading that gauntlet later."],
+   "flee": ["Iron Man blasted off into the sky!"]
+  },
+  "captain_america": {
+   "appear": ["Captain America: Steady, son. Let's see what you're made of.", "Captain America: A good fight is how you learn who someone really is."],
+   "escape": ["Captain America: Not today. Keep at it, though.", "Captain America: I can do this all day."],
+   "caught": ["Captain America: You've got heart. That's what counts. I'm with you.", "Captain America: Alright, partner. Let's protect this town together."],
+   "flee": ["Captain America saluted and marched off into the grass."]
+  },
+  "thor": {
+   "appear": ["Thor: Ho there, small warrior! Do you seek a worthy battle?", "Thor: The stones on your hand sing with power. Let us see if you are worthy!"],
+   "escape": ["Thor: HA! No stone can hold the God of Thunder so easily!", "Thor: A fine effort! Again!"],
+   "caught": ["Thor: You have proven yourself worthy! I shall fight at your side!", "Thor: A glorious battle! Lead on, friend!"],
+   "flee": ["Thor whirled his hammer and flew off with a crack of thunder!"]
+  }
+ }
+}

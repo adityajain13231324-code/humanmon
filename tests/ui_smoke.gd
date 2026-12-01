@@ -382,17 +382,14 @@ func finish_talking(cap: int = 80) -> void:
 
 func others_cells() -> Dictionary:
 	var out := {}
-	for a in ow().npcs.values() + ow().blots.values():
+	for a in ow().npcs.values() + ow().blots.values() + ow().wilds.values():
 		out[(a as Actor).cell] = true
 	return out
 
 
-## One tile in a direction (a tap turns first if facing the other way, like FireRed).
+## One tile in a direction (a single tap walks straight away, even when facing another way).
 func step_dir(dir: String) -> void:
 	var codes := {"up": KEY_UP, "down": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
-	if ow().player.facing != dir:
-		await key(codes[dir])
-		await frames(8)
 	await key(codes[dir])
 	var n := 0
 	while ow() != null and ow().player.moving and n < 120:
@@ -426,6 +423,7 @@ func go_through(dir: String, map_id: String) -> bool:
 
 
 func story_mode() -> void:
+	main.set("wild_spawns", false)   # no random wild Humanmon may wander into the scripted walks
 	main.call("show_launch")
 	await frames(3)
 	var focus := main.get_viewport().gui_get_focus_owner()
@@ -564,6 +562,7 @@ func story_mode() -> void:
 	await finish_talking()
 	check(Story.has(story, "first_win"), "first win message shown")
 	check((story.get("hp", {}) as Dictionary).has("iron_man"), "Iron Man's HP after the battle is remembered")
+	await wild_catch(story)
 	# Humanmon Center: the nurse heals the team (the other Blots are sent away so the walk stays calm)
 	for b in ow().blots.values():
 		(b as Actor).queue_free()
@@ -614,3 +613,123 @@ func story_mode() -> void:
 	await key(KEY_ENTER)
 	await frames(30)
 	check(screen() is OverworldScreen and ow().player.cell == where, "Continue Story puts you back where you were")
+
+
+# ================================================================== wild Humanmons + Infinity Stones
+
+## A seed where the Soul Stone misses on turn 1 (and Iron Man survives) and the Space Stone catches on turn 2.
+func _catch_seed(story: Dictionary, wild: String, level: int) -> int:
+	var content: ContentDB = main.get("content")
+	var party: Array = story.get("party", [])
+	for sd in range(1, 5000):
+		var o := Progression.battle_options(story, party)
+		o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
+		o["enemy_level"] = level
+		o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
+		o["wild"] = wild
+		o["stones"] = Story.stones(story)
+		o["seed"] = sd
+		var s: BattleState = BattleEngine.create_battle(content, party, "wild", o)["state"]
+		BattleEngine.take_turn(s, {"kind": "catch", "stone": "soul"})
+		if s.result != "" or not s.fighter(0).alive():
+			continue
+		if BattleEngine.catch_roll(s, "space") < BattleEngine.catch_chance(s, "space"):
+			return sd
+	return -1
+
+
+func wild_catch(story: Dictionary) -> void:
+	check(Story.has(story, "stones"), "the starter comes with the six Infinity Stones")
+	eq_check(Story.stones(story).size(), 6, "six Stones")
+	# a wild Spider-Man in the grass next to you
+	var spot := Vector2i(-1, -1)
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var c: Vector2i = ow().player.cell + d
+		if ow().map.is_tall_grass(c) and not ow().map.is_blocked(c) and ow()._occupant(c) == null:
+			spot = c
+			break
+	check(spot.x >= 0, "there's tall grass next to the player for the wild test")
+	if spot.x < 0:
+		return
+	var sm: Actor = ow().spawn_wild_at("spider_man", spot, 3)
+	check(sm != null and sm.kind == "wild", "a wild Spider-Man stands in the grass")
+	await frames(20)
+	await shot("story_13b_wild_in_grass")
+	var seed := _catch_seed(story, "spider_man", 3)
+	check(seed > 0, "found a seed for the catch test (%d)" % seed)
+	main.set("wild_seed", seed)
+	await step_dir(TownMap.dir_name(spot - ow().player.cell))
+	var n := 0
+	while n < 200 and not (screen() != null and screen().name == "Battle"):
+		await frames(2)
+		n += 1
+	check(screen() != null and screen().name == "Battle", "walking into a wild Humanmon starts a battle")
+	await frames(5)
+	check(st().wild == "spider_man", "it's a wild battle against Spider-Man")
+	await advance_until(["main"])
+	check(mode() == "main", "the wild battle reaches the action menu")
+	await shot("story_13c_wild_battle")
+	# ITEMS -> Infinity Stones -> Soul (misses)
+	await key(KEY_DOWN)
+	await key(KEY_RIGHT)
+	await key(KEY_Z)
+	check(mode() == "items", "ITEMS opens")
+	var f := main.get_viewport().gui_get_focus_owner()
+	check(f is Button and (f as Button).text == "Infinity Stones", "the Infinity Stones come first in a wild battle")
+	await key(KEY_Z)
+	check(mode() == "stones", "the six Stones are shown")
+	await shot("story_13d_stones")
+	f = main.get_viewport().gui_get_focus_owner()
+	check(f is Button and str((f as Button).get_meta("stone", "")) == "soul", "the Soul Stone is first")
+	var info: RichTextLabel = screen().get("_side_info")
+	check(info.text.contains("Catch odds"), "the Stone shows rough catch odds")
+	await key(KEY_Z)
+	var saw_escape := false
+	var m := 0
+	while mode() != "main" and m < 40:
+		if msg().contains("broke free") or msg().contains("almost") or msg().contains("looked like"):
+			saw_escape = true
+		await key(KEY_Z)
+		m += 1
+	check(saw_escape, "the first throw breaks free")
+	check(st().stones_used.has("soul"), "the Soul Stone is recharging")
+	# ITEMS -> Stones -> Space (catches)
+	await key(KEY_DOWN)
+	await key(KEY_RIGHT)
+	await key(KEY_Z)
+	await key(KEY_Z)
+	var soul_btn: Button = null
+	var space_btn: Button = null
+	for b in (screen().get("_menu_area") as Control).get_children():
+		if b is Button and str((b as Button).get_meta("stone", "")) == "soul":
+			soul_btn = b
+		if b is Button and str((b as Button).get_meta("stone", "")) == "space":
+			space_btn = b
+	check(soul_btn != null and soul_btn.disabled, "a used Stone can't be picked again this battle")
+	check(space_btn != null and not space_btn.disabled, "the Space Stone is ready")
+	space_btn.grab_focus()
+	await frames(2)
+	await key(KEY_Z)
+	var saw_shakes := 0
+	var saw_quote := false
+	m = 0
+	while mode() != "end" and m < 60:
+		if msg().begins_with("..."):
+			saw_shakes += 1
+		if msg().begins_with("Spider-Man:"):
+			saw_quote = true
+		if msg().contains("Gotcha"):
+			await shot("story_13e_caught")
+		await key(KEY_Z)
+		m += 1
+	eq_check(st().result, "caught", "the Space Stone catches Spider-Man")
+	check(saw_shakes >= 1, "the Stone shakes before the catch")
+	check(saw_quote, "Spider-Man says something when caught")
+	await key(KEY_Z)                     # Continue
+	await frames(30)
+	check(screen() is OverworldScreen, "back to town after the catch")
+	check((story.get("party", []) as Array).has("spider_man"), "Spider-Man joined the team")
+	eq_check(Progression.level_of(story, "spider_man"), 3, "Spider-Man keeps his level")
+	check(not ow().wilds.has(sm.actor_id) if is_instance_valid(sm) else true, "the caught Humanmon is gone from the grass")
+	await finish_talking()
+	main.set("wild_seed", 0)

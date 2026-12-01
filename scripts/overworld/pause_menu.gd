@@ -15,7 +15,7 @@ const SUBS := ["Your six stones", "Items you carry", "Keep your progress", "Soun
 const ICONS := [Color("f0c040"), Color("f09430"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("58607a")]
 const LIST := Rect2(416, 18, 210, 300)
 const ROW_H := 46.0
-const POCKETS := ["MEDICINE", "KEY ITEMS"]
+const POCKETS := ["MEDICINE", "STONES", "KEY ITEMS"]
 
 var main: Node
 var ow: Node                 # the OverworldScreen (for its save)
@@ -339,6 +339,9 @@ func _pocket_items() -> Array:
 		for id in (story.get("bag", {}) as Dictionary).keys():
 			if int(story["bag"][id]) > 0 and content.get_item(str(id)) != null:
 				out.append(str(id))
+	elif _pocket == 1:
+		for st in Story.stones(story):
+			out.append("stone_" + str(st))
 	else:
 		out.append("gauntlet")
 	return out
@@ -353,6 +356,10 @@ func _bag_use() -> void:
 	if id == "gauntlet":
 		main.call("sfx", "error")
 		_show_toast("It hums softly. Six empty-looking sockets... waiting.")
+		return
+	if id.begins_with("stone_"):
+		main.call("sfx", "error")
+		_show_toast("Raise it in a battle with a wild Humanmon (ITEMS).")
 		return
 	var it: ItemDef = (main.get("content") as ContentDB).get_item(id)
 	if it.kind != "heal":
@@ -459,11 +466,11 @@ func _item_rect(i: int) -> Rect2:
 
 
 func _bag_row(i: int) -> Rect2:
-	return Rect2(28, 92 + i * 40, 300, 34)
+	return Rect2(28, 90 + i * 38, 300, 34)
 
 
 func _tab_rect(i: int) -> Rect2:
-	return Rect2(28 + i * 152, 50, 146, 28)
+	return Rect2(26 + i * 102, 50, 98, 28)
 
 
 func _yes_no_rect(i: int) -> Rect2:
@@ -655,6 +662,12 @@ func _draw_bag() -> void:
 			GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, GauntletUI.GOLD, 0.5, _t, k)
 			GauntletUI.text(self, row.position + Vector2(40, 22), "The Gauntlet", 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 			continue
+		if id.begins_with("stone_"):
+			var st := id.trim_prefix("stone_")
+			GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, Stones.color(st), 0.6 if sel else 0.2, _t, k)
+			GauntletUI.text(self, row.position + Vector2(40, 22), "%s Stone" % Stones.display_name(st), 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+			GauntletUI.text(self, row.position + Vector2(0, 22), "Ready", 11, GauntletUI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 12, k)
+			continue
 		var it: ItemDef = content.get_item(id)
 		GauntletUI.item_icon(self, row.position + Vector2(20, 18), _icon_kind(it), 0.85, k)
 		GauntletUI.text(self, row.position + Vector2(40, 22), it.name, 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
@@ -672,6 +685,14 @@ func _draw_bag() -> void:
 	var tip := "Key item"
 	if sel_id == "gauntlet":
 		GauntletUI.gauntlet(self, c + Vector2(0, 6 + bob), 0.42, _stone_colors(), -1, _t, k)
+	elif sel_id.begins_with("stone_"):
+		var st := sel_id.trim_prefix("stone_")
+		for i in 3:
+			draw_circle(c + Vector2(0, bob), 34.0 - i * 8.0, Color(Stones.color(st), 0.08 * k))
+		GauntletUI.gem(self, c + Vector2(0, bob), 26.0, Stones.color(st), 0.8, _t, k)
+		nm = "%s Stone" % Stones.display_name(st)
+		desc = "An Infinity Stone. Raise it to pull a wild Humanmon into your gauntlet. Works best on %s Humanmons, and on tired ones." % Stones.display_name(st)
+		tip = "Once per battle - it recharges after"
 	else:
 		var it2: ItemDef = content.get_item(sel_id)
 		GauntletUI.item_icon(self, c + Vector2(0, bob), _icon_kind(it2), 2.2, k)

@@ -4,6 +4,8 @@ extends Node2D
 ## The node's position is the person's feet (bottom middle of their tile), so y-sorting works.
 ## People sheets: 3 columns (stand, step A, step B) x 4 rows (down, up, left, right), 32x48 frames.
 ## Blot sheet: 2 wobble frames of 32x32.
+## Wild Humanmon ("wild"): its battle sheet (6 x 4 frames, idle row), shrunk to about person size, with a
+## soft glow in its Stone's colour so it stands out in the grass.
 
 const T := 32
 const ROWS := {"down": 0, "up": 1, "left": 2, "right": 3}
@@ -12,7 +14,9 @@ const GRASS_FRONT := preload("res://assets/overworld/grass_front.png")
 var cell := Vector2i.ZERO
 var facing := "down"
 var moving := false
-var kind := "person"        # person | blot
+var kind := "person"        # person | blot | wild
+var glow := Color.WHITE     # wild: its Stone's colour
+var _t := 0.0
 var actor_id := ""
 var data: Dictionary = {}   # the map entry (npc or blot)
 var home := Vector2i.ZERO
@@ -33,6 +37,13 @@ func setup(tex: Texture2D, kind_: String, c: Vector2i, f: String, map_: TownMap)
 		sprite.hframes = 3
 		sprite.vframes = 4
 		sprite.offset = Vector2(0, -22)
+	elif kind == "wild":
+		sprite.hframes = 6
+		sprite.vframes = 4
+		var fpx := float(tex.get_width()) / 6.0
+		sprite.scale = Vector2.ONE * (60.0 / fpx)
+		sprite.offset = Vector2(0, -fpx * 0.5 + fpx * 0.05)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if fpx > 64 else CanvasItem.TEXTURE_FILTER_NEAREST
 	else:
 		sprite.hframes = 2
 		sprite.vframes = 1
@@ -65,6 +76,8 @@ func face(f: String) -> void:
 	facing = f
 	if kind == "person":
 		sprite.frame = ROWS[f] * 3
+	elif kind == "wild" and (f == "left" or f == "right"):
+		sprite.flip_h = f == "left"   # battle sheets face right
 
 
 ## Walks one tile. The cell is taken at the start so nobody else can step into it.
@@ -98,6 +111,26 @@ func _process(delta: float) -> void:
 	if kind == "blot":
 		_wobble += delta
 		sprite.frame = int(_wobble / 0.35) % 2
+	elif kind == "wild":
+		_t += delta
+		sprite.frame = int(_t * 8.0) % 6
+		queue_redraw()
+
+
+func _draw() -> void:
+	if kind != "wild":
+		return
+	# a shadow and a slow pulse of its Stone's colour under its feet
+	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, 15.0, Color(0, 0, 0, 0.28))
+	var p := 0.5 + 0.5 * sin(_t * 3.0)
+	draw_arc(Vector2.ZERO, 16.0 + p * 4.0, 0, TAU, 32, Color(glow, 0.55 - p * 0.35), 2.5)
+	draw_set_transform(Vector2.ZERO)
+	# little sparkles rising around it
+	for i in 3:
+		var k := fmod(_t * 0.6 + i * 0.33, 1.0)
+		var x := sin(_t * 2.0 + i * 2.1) * 14.0
+		draw_circle(Vector2(x, -8.0 - k * 50.0), 1.5, Color(glow.lightened(0.4), 0.8 * (1.0 - k)))
 
 
 ## A little "!" bubble above the head (FireRed's surprise mark).
@@ -118,7 +151,7 @@ func show_emote(txt := "!", seconds := 0.7) -> void:
 	l.add_theme_font_size_override("font_size", 16)
 	l.add_theme_color_override("font_color", Color("d83838"))
 	p.add_child(l)
-	p.position = Vector2(-9, -78 if kind == "person" else -58)
+	p.position = Vector2(-9, -58 if kind == "blot" else -78)
 	add_child(p)
 	_emote = p
 	var tw := create_tween()

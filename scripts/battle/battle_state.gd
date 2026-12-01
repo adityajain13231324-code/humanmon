@@ -8,11 +8,18 @@ var turn := 1
 var teams: Array = [[], []]   # [player fighters, enemy fighters]
 var active: Array = [0, 0]    # index of the fighter out on each side
 var phase := "choose"         # choose (pick an action) | replace (pick who goes next) | over
-var result := ""              # "" | victory | defeat | draw
+var result := ""              # "" | victory | defeat | draw | caught
 ## Specials the player has unlocked for this battle (e.g. ["transform"]). Locked at the start of the game.
 var specials: Array = []
 ## The player's bag for this battle: item id -> how many are left.
 var bag: Dictionary = {}
+## A wild Humanmon battle: the id of the wild Humanmon (it can be caught with an Infinity Stone). "" otherwise.
+var wild := ""
+## Infinity Stones the player carries (stone ids) and the ones already used in this battle (each recharges after the battle).
+var stones: Array = []
+var stones_used: Array = []
+## Seed for the catch roll (the only luck in a battle). The same seed and choices always give the same result.
+var seed := 0
 
 
 func fighter(side: int) -> Fighter:
@@ -49,6 +56,10 @@ func clone() -> BattleState:
 	s.result = result
 	s.specials = specials.duplicate()
 	s.bag = bag.duplicate()
+	s.wild = wild
+	s.stones = stones.duplicate()
+	s.stones_used = stones_used.duplicate()
+	s.seed = seed
 	return s
 
 
@@ -59,4 +70,4 @@ func snapshot() -> Dictionary:
 		for f in teams[side]:
 			var ff: Fighter = f
 			t[side].append({"uid": ff.uid, "hp": ff.hp, "pp": ff.pp.duplicate(), "guard": ff.last_guard_turn, "dodge": ff.last_dodge_turn, "charging": ff.charging, "transformed": ff.transformed, "level": ff.level})
-	return {"turn": turn, "teams": t, "active": active.duplicate(), "phase": phase, "result": result, "bag": bag.duplicate()}
+	return {"turn": turn, "teams": t, "active": active.duplicate(), "phase": phase, "result": result, "bag": bag.duplicate(), "stones_used": stones_used.duplicate()}

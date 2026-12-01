@@ -57,17 +57,47 @@ var _popups: Array = []                # floating damage numbers: {text, pos, t,
 var _flash := 0.0
 var _shake := 0.0
 var _bg: Texture2D
+var _gem_tw: Tween
+var _gem: CatchGem                     # the Infinity Stone while it's being thrown
+var _sparks: Array = []                # {pos, vel, t, life, col, size}
+var _wild_lines: Dictionary = {}
 
 const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
-const ENEMY_HOME := Vector2(404, 20)
-const ENEMY_SIZE := 144.0
-const PLAYER_HOME := Vector2(70, 82)
-const PLAYER_SIZE := 176.0
-const ENEMY_CARD := Rect2(14, 14, 240, 66)
-const PLAYER_CARD := Rect2(386, 176, 240, 80)
+# Face to face, like a fighting game: both health cards along the top, both fighters on one ground line.
+const GROUND_Y := 250.0
+const ENEMY_SIZE := 164.0
+const PLAYER_SIZE := 164.0
+const ENEMY_HOME := Vector2(400, GROUND_Y - ENEMY_SIZE + 2)
+const PLAYER_HOME := Vector2(76, GROUND_Y - PLAYER_SIZE + 2)
+const PLAYER_CARD := Rect2(12, 10, 252, 78)
+const ENEMY_CARD := Rect2(376, 10, 252, 70)
+const WILD_PATH := "res://data/story/wild_humanmons.json"
+## Infinity Stones in the order the menu shows them (the Stone wheel).
+const STONE_ORDER := ["soul", "time", "mind", "space", "power", "reality"]
 const PLATE := Rect2(6, 264, 628, 90)
 const RIGHT := Rect2(376, 270, 252, 78)    # the gem plate / info area inside the bottom plate
 const MSG_RECT := Rect2(24, 276, 340, 66)
+
+
+## The Infinity Stone flying out of the gauntlet (drawn around its own position).
+class CatchGem extends Control:
+	var col := Color.WHITE
+	var glow := 0.0
+	var radius := 13.0
+	var t := 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var g := glow + 0.15 * sin(t * 8.0)
+		for i in 4:
+			draw_circle(Vector2.ZERO, radius * (1.6 + i * 0.7) * (0.7 + g), Color(col, 0.10 * (1.0 - i * 0.2) * (0.4 + g)))
+		GauntletUI.gem(self, Vector2.ZERO, radius, col, 1.0, t)
 
 
 class DrawLayer extends Control:
@@ -151,6 +181,7 @@ func _make_sprite(pos: Vector2, sz: float) -> Dictionary:
 	var root := Control.new()
 	root.position = pos
 	root.size = Vector2(sz, sz)
+	root.pivot_offset = Vector2(sz * 0.5, sz * 0.6)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	var tex := FighterSprite.new()
@@ -343,6 +374,17 @@ func _play(events: Array) -> void:
 			"ko":
 				_sfx("faint")
 				_faint(int(e["side"]))
+			"catch_throw":
+				_catch_throw(e)
+			"catch_pull":
+				_catch_pull(e)
+			"catch_shake":
+				_catch_shake()
+			"caught":
+				_music_stop()
+				_catch_done(e)
+			"escaped":
+				_catch_break(e)
 			"victory":
 				_music_stop()
 				_sfx("victory")
@@ -353,7 +395,166 @@ func _play(events: Array) -> void:
 		if txt != "":
 			log_lines.append(txt)
 			await _say(txt)
+		# a wild Humanmon has something to say when it appears, breaks free or is caught
+		var quote := ""
+		if t == "send_out" and bool(e.get("wild", false)):
+			quote = _wild_line(state.wild, "appear")
+		elif t == "escaped" or t == "caught":
+			quote = _wild_line(str(e.get("id", "")), "escape" if t == "escaped" else "caught")
+		if quote != "":
+			log_lines.append(quote)
+			await _say(quote)
+		if t == "caught":
+			var joined := "%s joined your gauntlet!" % state.fighter(1).def.name
+			log_lines.append(joined)
+			await _say(joined)
 	_busy = false
+
+
+# ================================================================== catching (Infinity Stones)
+
+func _wild_line(id: String, kind: String) -> String:
+	if _wild_lines.is_empty() and FileAccess.file_exists(WILD_PATH):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(WILD_PATH))
+		if typeof(d) == TYPE_DICTIONARY:
+			_wild_lines = (d as Dictionary).get("lines", {})
+	var arr: Array = (_wild_lines.get(id, {}) as Dictionary).get(kind, [])
+	return "" if arr.is_empty() else str(arr[randi() % arr.size()])
+
+
+func _sprite_center(side: int) -> Vector2:
+	var sp: Dictionary = _sprite[side]
+	return (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.55)
+
+
+func _burst(at: Vector2, col: Color, n: int, speed: float) -> void:
+	if _reduced():
+		return
+	for i in n:
+		var ang := TAU * float(i) / float(n) + randf_range(-0.2, 0.2)
+		_sparks.append({"pos": at, "vel": Vector2.from_angle(ang) * speed * randf_range(0.6, 1.2), "t": 0.0,
+			"life": randf_range(0.5, 0.9), "col": col.lerp(Color.WHITE, randf_range(0.0, 0.5)), "size": randf_range(3.0, 6.0)})
+
+
+## The gauntlet flares and the Stone arcs across to the wild Humanmon.
+## Jumps the running Stone animation to its end (the player may skip the text faster than it plays).
+func _finish_gem_tw() -> void:
+	if _gem_tw != null and _gem_tw.is_valid():
+		_gem_tw.custom_step(10.0)
+		_gem_tw.kill()
+	_gem_tw = null
+
+
+func _catch_throw(e: Dictionary) -> void:
+	var col := Stones.color(str(e["stone"]))
+	_finish_gem_tw()
+	_sfx("charge")
+	if _gem != null and is_instance_valid(_gem):
+		_gem.queue_free()
+	_gem = CatchGem.new()
+	_gem.col = col
+	add_child(_gem)
+	move_child(_gem, _hud.get_index())
+	var from := _sprite_center(0) + Vector2(30, -20)
+	var to := _sprite_center(1) + Vector2(0, -10)
+	_gem.position = from
+	_burst(from, col, 10, 90.0)
+	if _reduced():
+		_gem.position = to
+		return
+	_gem.scale = Vector2(0.4, 0.4)
+	var tw := create_tween().set_parallel(true)
+	_gem_tw = tw
+	tw.tween_method(func(k: float):
+		if is_instance_valid(_gem):
+			_gem.position = from.lerp(to, k) + Vector2(0, -90.0 * sin(k * PI))
+			_gem.rotation = k * TAU * 1.5, 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_gem, "scale", Vector2.ONE, 0.3)
+
+
+## The Humanmon turns into light and is pulled inside; the Stone drops to the ground.
+func _catch_pull(e: Dictionary) -> void:
+	var col := Stones.color(str(e["stone"]))
+	var root: Control = _sprite[1]["root"]
+	_finish_gem_tw()
+	_sfx("transform")
+	_flash = 0.45
+	if _gem == null or not is_instance_valid(_gem):
+		return
+	_gem.rotation = 0.0
+	_gem.position = _sprite_center(1) + Vector2(0, -10)
+	if _reduced():
+		root.modulate.a = 0.0
+		_gem.position = Vector2(_sprite_center(1).x, GROUND_Y - 14)
+		return
+	var tw := create_tween()
+	_gem_tw = tw
+	tw.tween_property(_gem, "glow", 1.2, 0.15)
+	tw.parallel().tween_property(root, "modulate", Color(col.r * 2.5, col.g * 2.5, col.b * 2.5, 1.0), 0.15)
+	tw.tween_property(root, "scale", Vector2(0.05, 0.05), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(root, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(func(): if _gem != null and is_instance_valid(_gem): _burst(_gem.position, col, 14, 70.0))
+	tw.tween_property(_gem, "glow", 0.2, 0.2)
+	tw.tween_property(_gem, "position:y", GROUND_Y - 14, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): _sfx("bump"))
+
+
+## One wobble on the ground (the light inside pushes against the Stone).
+func _catch_shake() -> void:
+	_finish_gem_tw()
+	_sfx("bump")
+	if _gem == null or not is_instance_valid(_gem) or _reduced():
+		return
+	var tw := create_tween()
+	_gem_tw = tw
+	tw.tween_property(_gem, "rotation", -0.45, 0.08)
+	tw.parallel().tween_property(_gem, "glow", 0.9, 0.08)
+	tw.tween_property(_gem, "rotation", 0.45, 0.14)
+	tw.tween_property(_gem, "rotation", 0.0, 0.08)
+	tw.parallel().tween_property(_gem, "glow", 0.2, 0.2)
+
+
+## Caught: the Stone locks with a gold ring of stars, then flies back to your gauntlet.
+func _catch_done(e: Dictionary) -> void:
+	var col := Stones.color(str(e["stone"]))
+	_finish_gem_tw()
+	_sfx("item_get")
+	_sfx("level_up")
+	if _gem == null or not is_instance_valid(_gem):
+		return
+	_burst(_gem.position, GauntletUI.GOLD_HI, 18, 140.0)
+	_burst(_gem.position, col, 10, 80.0)
+	_flash = 0.35
+	if _reduced():
+		_gem.queue_free()
+		return
+	var g := _gem
+	var tw := create_tween()
+	tw.tween_property(g, "glow", 1.4, 0.2)
+	tw.tween_interval(0.35)
+	tw.tween_property(g, "position", _sprite_center(0) + Vector2(30, -20), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_property(g, "scale", Vector2(0.3, 0.3), 0.45)
+	tw.tween_callback(func():
+		_burst(g.position, col, 8, 60.0)
+		g.queue_free())
+
+
+## Broke free: the Stone cracks into light and the Humanmon pops back out.
+func _catch_break(e: Dictionary) -> void:
+	var col := Stones.color(str(e["stone"]))
+	_finish_gem_tw()
+	_sfx("hit_super")
+	_sfx("blot_appear")
+	if _gem != null and is_instance_valid(_gem):
+		_burst(_gem.position, col, 22, 160.0)
+		_gem.queue_free()
+	_gem = null
+	_shake = 5.0 if not _reduced() else 0.0
+	var root: Control = _sprite[1]["root"]
+	root.scale = Vector2.ONE
+	root.modulate = Color(1, 1, 1, 1)
+	_pop_in(1)
+	_anim(1, "attack")
 
 
 ## Signature sounds for some moves (played on top of the attack whoosh). See main.SFX_PACK and Astra's sounds.
@@ -489,7 +690,7 @@ func _hop(side: int) -> void:
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
 	var tw := create_tween()
-	tw.tween_property(root, "position", home + Vector2(-20 if side == 0 else 20, -20), 0.1)
+	tw.tween_property(root, "position", home + Vector2(-26 if side == 0 else 26, -22), 0.1)
 	tw.tween_property(root, "position", home, 0.15)
 
 
@@ -555,7 +756,7 @@ func _lunge(side: int) -> void:
 		return
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
-	var dir := Vector2(18, -8) if side == 0 else Vector2(-18, 8)
+	var dir := Vector2(24, -4) if side == 0 else Vector2(-24, -4)
 	var tw := create_tween()
 	tw.tween_property(root, "position", home + dir, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(root, "position", home, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
@@ -612,6 +813,8 @@ func _pop_in(side: int) -> void:
 	_stop_fade(side)
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
+	root.scale = Vector2.ONE
+	root.modulate = Color(1, 1, 1, root.modulate.a)
 	if _reduced():
 		root.position = home
 		root.modulate.a = 1.0
@@ -637,7 +840,7 @@ func _play_intro() -> void:
 
 func _after_events() -> void:
 	_sync_display()
-	if state.result == "victory" and not _xp_done and main != null and main.has_method("award_xp"):
+	if state.result in ["victory", "caught"] and not _xp_done and main != null and main.has_method("award_xp"):
 		_xp_done = true
 		_busy = true
 		var msgs: Array = main.call("award_xp", state, party_ids)
@@ -721,6 +924,69 @@ func _focus_first(buttons: Array) -> Button:
 ## Two-by-two option slots on the left of the bottom plate (moves, guard styles, items).
 func _slot(i: int) -> Rect2:
 	return Rect2(16 + (i % 2) * 178, 274 + (i / 2) * 38, 172, 34)
+
+
+## Item slots: the normal 2x2, or three slimmer rows when there are more than four things.
+func _item_slot(i: int, n: int) -> Rect2:
+	if n <= 4:
+		return _slot(i)
+	return Rect2(16 + (i % 2) * 178, 272 + (i / 2) * 25, 172, 23)
+
+
+## The six Infinity Stones (3 x 2). Used ones are dark until the next battle.
+func _show_stones() -> void:
+	mode = "stones"
+	_clear_menu()
+	_msg.text = ""
+	_side_info.visible = true
+	var buttons: Array = []
+	for i in STONE_ORDER.size():
+		var st: String = STONE_ORDER[i]
+		var r := Rect2(16 + (i % 3) * 118, 274 + (i / 3) * 38, 114, 34)
+		var problem := BattleEngine.catch_problem(state, st)
+		var has := state.stones.has(st)
+		var b := _button(Stones.display_name(st).to_upper(), r.position, r.size, _do_action.bind({"kind": "catch", "stone": st}),
+			has and not state.stones_used.has(st), "stone", Stones.color(st), "used" if state.stones_used.has(st) else "")
+		b.set_meta("stone", st)
+		b.focus_entered.connect(_show_stone_info.bind(st))
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 3)
+	var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_items(), true, "wide")
+	_menu_area.add_child(back)
+	var f := _focus_first(buttons)
+	if f == null:
+		back.grab_focus()
+		_side_info.text = "Every Stone has been used. They recharge after this battle."
+	else:
+		_show_stone_info(str(f.get_meta("stone")))
+
+
+## What the Stone is best at, plus a rough idea of the odds right now (no exact numbers).
+func _show_stone_info(st: String) -> void:
+	var col := Stones.color(st).lightened(0.3).to_html(false)
+	var t := "Best on [color=#%s][b]%s[/b][/color] Humanmons.\n" % [col, Stones.display_name(st)]
+	var problem := BattleEngine.catch_problem(state, st)
+	if problem != "":
+		t = "[color=#ff8a7a]%s[/color]" % problem
+	else:
+		var c := BattleEngine.catch_chance(state, st)
+		var word := "Very low"
+		var wc := "ff7a6a"
+		if c >= 0.7:
+			word = "Very good"
+			wc = "7fe08f"
+		elif c >= 0.45:
+			word = "Good"
+			wc = "b8e070"
+		elif c >= 0.25:
+			word = "Fair"
+			wc = "f0c040"
+		elif c >= 0.12:
+			word = "Low"
+			wc = "f09a50"
+		t += "Catch odds: [color=#%s][b]%s[/b][/color]" % [wc, word]
+	_side_info.text = t
 
 
 func _back_slot() -> Rect2:
@@ -845,7 +1111,8 @@ func _show_items() -> void:
 	mode = "items"
 	_clear_menu()
 	var opts := BattleEngine.item_options(state)
-	if opts.is_empty():
+	var stones := state.wild != "" and not state.stones.is_empty()
+	if opts.is_empty() and not stones:
 		_msg.text = "Your bag is empty."
 		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_main(), true, "wide")
 		_menu_area.add_child(back)
@@ -854,10 +1121,21 @@ func _show_items() -> void:
 	_msg.text = ""
 	_side_info.visible = true
 	var buttons: Array = []
+	var n := opts.size() + (1 if stones else 0)
+	var first := 0
+	if stones:
+		var left := state.stones.size() - state.stones_used.size()
+		var sb := _button("Infinity Stones", _item_slot(0, n).position, _item_slot(0, n).size, func(): _show_stones(), true, "card", Color("c070ff"), "%d ready" % left)
+		sb.set_meta("label", "Infinity Stones")
+		sb.focus_entered.connect(func(): _side_info.text = "[b]Infinity Stones[/b]\nThrow one to catch the wild %s. Each Stone works once per battle." % state.fighter(1).def.name)
+		_menu_area.add_child(sb)
+		buttons.append(sb)
+		first = 1
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var it: ItemDef = o["item"]
-		var b := _button("%s x%d" % [it.name, int(o["count"])], _slot(i).position, _slot(i).size, _show_item_target.bind(it.id), true, "card",
+		var r := _item_slot(i + first, n)
+		var b := _button("%s x%d" % [it.name, int(o["count"])], r.position, r.size, _show_item_target.bind(it.id), true, "card",
 			GauntletUI.GOLD, "x%d" % int(o["count"]))
 		b.set_meta("icon", "heal" if it.kind == "heal" and it.amount < 50 else ("big_heal" if it.kind == "heal" else it.kind))
 		b.set_meta("label", it.name)
@@ -956,8 +1234,8 @@ func _show_end() -> void:
 	mode = "end"
 	_clear_menu()
 	_msg.visible_ratio = 1.0
-	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw."}.get(state.result, state.result)
-	_msg.add_theme_color_override("font_color", GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD)
+	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!"}.get(state.result, state.result)
+	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
 	_msg.add_theme_font_size_override("font_size", 22)
 	if story:
 		var cont := _button("Continue", RIGHT.position + Vector2(0, 22), Vector2(RIGHT.size.x, 34), func(): _leave(false), true, "wide")
@@ -1100,12 +1378,17 @@ func _process(delta: float) -> void:
 		elif float(ui["ghost"]) > float(ui["k"]):
 			ui["ghost"] = maxf(float(ui["k"]), float(ui["ghost"]) - delta * 0.7)
 		var r: Rect2 = ui["rect"]
-		var off := (1.0 - _intro) * (300.0 if ui["player"] else -300.0)
+		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
 		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null
 	for p in _popups:
 		p["t"] = float(p["t"]) + delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)
+	for sp in _sparks:
+		sp["t"] = float(sp["t"]) + delta
+		sp["vel"] = (sp["vel"] as Vector2) * (1.0 - delta * 2.2) + Vector2(0, 60.0 * delta)
+		sp["pos"] = (sp["pos"] as Vector2) + (sp["vel"] as Vector2) * delta
+	_sparks = _sparks.filter(func(sp): return float(sp["t"]) < float(sp["life"]))
 	_flash = maxf(0.0, _flash - delta * 2.5)
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 30.0)
@@ -1140,8 +1423,8 @@ func _draw() -> void:
 	draw_rect(Rect2(off, Vector2(640, 360)), Color(0.05, 0.04, 0.12, 0.10))
 	for i in 6:
 		draw_rect(Rect2(off + Vector2(0, 220 + i * 8), Vector2(640, 140 - i * 8)), Color(0.04, 0.03, 0.10, 0.05))
-	_platform(Vector2(476, 158), Vector2(92, 20))
-	_platform(Vector2(158, 254), Vector2(118, 24))
+	_platform(Vector2(ENEMY_HOME.x + ENEMY_SIZE * 0.5, GROUND_Y - 4), Vector2(96, 20))
+	_platform(Vector2(PLAYER_HOME.x + PLAYER_SIZE * 0.5, GROUND_Y - 4), Vector2(96, 20))
 	for side in 2:
 		var sp: Dictionary = _sprite[side]
 		if bool(sp["fallback"]) and (sp["root"] as Control).modulate.a > 0.01:
@@ -1164,12 +1447,27 @@ func _draw_hud(ci: Control) -> void:
 	var drop := (1.0 - _intro) * 120.0
 	for side in 2:
 		_draw_card(ci, side)
+	if _team_prompt == "" and _overlay == null and state != null:
+		var vc := Vector2(320, 40 - (1.0 - _intro) * 80.0)
+		var pts := PackedVector2Array()
+		for i in 6:
+			pts.append(vc + Vector2.from_angle(TAU * i / 6.0 + PI / 6.0) * 30.0)
+		ci.draw_colored_polygon(pts, GauntletUI.GOLD_INK)
+		var inner := PackedVector2Array()
+		for i in 6:
+			inner.append(vc + Vector2.from_angle(TAU * i / 6.0 + PI / 6.0) * 26.0)
+		ci.draw_colored_polygon(inner, GauntletUI.PLATE)
+		inner.append(inner[0])
+		ci.draw_polyline(inner, GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, 0.5 + 0.5 * sin(_t * 3.0)), 2.0)
+		GauntletUI.text(ci, vc + Vector2(-30, 7), "VS", 20, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 60)
+		if state.wild != "":
+			GauntletUI.text(ci, vc + Vector2(-40, 50), "WILD", 11, Color("ff9a6a"), HORIZONTAL_ALIGNMENT_CENTER, 80)
 	# the bottom plate
 	var plate := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 	GauntletUI.plate(ci, plate)
 	GauntletUI.sweep(ci, plate.grow(-4), _t, 6.0)
 	var right := Rect2(RIGHT.position + Vector2(0, drop), RIGHT.size)
-	if mode in ["fight", "guard", "special", "items", "item_move"] and _side_info.visible:
+	if mode in ["fight", "guard", "special", "items", "item_move", "stones"] and _side_info.visible:
 		_inset(ci, right)
 	elif mode in ["main"]:
 		_inset(ci, right.grow(2))
@@ -1198,6 +1496,14 @@ func _draw_hud(ci: Control) -> void:
 		for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 			ci.draw_string(GauntletUI.font(), pos + o + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(0.1, 0.05, 0.1, a))
 		ci.draw_string(GauntletUI.font(), pos + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(col, a))
+	for sp in _sparks:
+		var a2 := clampf(1.0 - float(sp["t"]) / float(sp["life"]), 0.0, 1.0)
+		var p2: Vector2 = sp["pos"]
+		var z := float(sp["size"]) * (0.5 + a2 * 0.5)
+		var c2: Color = sp["col"]
+		ci.draw_line(p2 + Vector2(-z, 0), p2 + Vector2(z, 0), Color(c2, a2), 2.0)
+		ci.draw_line(p2 + Vector2(0, -z), p2 + Vector2(0, z), Color(c2, a2), 2.0)
+		ci.draw_circle(p2, z * 0.35, Color(1, 1, 1, a2))
 	if _flash > 0.0:
 		ci.draw_rect(Rect2(-position, Vector2(640, 360)), Color(1, 1, 1, _flash * 0.6))
 
@@ -1278,6 +1584,20 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 			var sub := str(b.get_meta("sub", ""))
 			if sub != "":
 				GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 5), sub, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
+		"stone":
+			GauntletUI.card(ci, r, false, dim)
+			if focused:
+				_draw_cursor(ci, 0.15)
+			var gc := r.position + Vector2(18, r.size.y * 0.5)
+			GauntletUI.socket(ci, gc, 11.0, dim)
+			if b.disabled:
+				GauntletUI.gem(ci, gc, 10.0, Color("3a3a48"), 0.0, 0.0, 1.0)
+			else:
+				GauntletUI.gem(ci, gc + Vector2(0, -2.0 * pulse if focused else 0.0), 10.0, col, 1.0 if focused else 0.3, _t)
+			GauntletUI.text(ci, r.position + Vector2(34, r.size.y * 0.5 + 5), b.text, 12, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 38, dim)
+			var used := str(b.get_meta("sub", ""))
+			if used != "":
+				GauntletUI.text(ci, r.position + Vector2(0, r.size.y - 4), used, 9, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 1.0)
 		"wide":
 			GauntletUI.card(ci, r, false, 1.0)
 			if focused:

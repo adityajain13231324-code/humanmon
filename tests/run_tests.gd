@@ -21,6 +21,7 @@ func _init() -> void:
 		"t_transform", "t_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
+		"t_catching", "t_wild_data",
 	]
 	for t in tests:
 		_current = t
@@ -864,3 +865,135 @@ func t_story_data() -> void:
 	var no_team := Story.clean({"flags": {"has_starter": true}}, db)
 	check(not Story.has(no_team, "has_starter"), "a starter flag without a team is undone")
 	check(SaveGame.clean({}, db).get("story") == null, "no story in the save = no story")
+
+
+# ------------------------------------------------------------------ catching (Infinity Stones)
+
+const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]
+
+
+func wild_battle(db: ContentDB, party: Array, wild: String, lv: int, seed: int, levels := {}) -> BattleState:
+	var lv_map := levels.duplicate()
+	for id in party:
+		if not lv_map.has(id):
+			lv_map[id] = lv
+	var r := BattleEngine.create_battle(db, party, "", {"wild": wild, "enemy_level": lv, "levels": lv_map, "stones": ALL_STONES, "seed": seed})
+	check(r["state"] != null, "wild battle created (%s)" % str(r["errors"]))
+	return r["state"]
+
+
+func t_catching() -> void:
+	var db := content()
+	# Spider-Man is a Space Humanmon
+	var sm: CharacterDef = db.get_character("spider_man")
+	eq(sm.stone, "space", "Spider-Man's Stone (test assumes Space)")
+	var s := wild_battle(db, ["iron_man"], "spider_man", 5, 1)
+	eq(s.wild, "spider_man", "the battle knows it's a wild Humanmon")
+	eq(s.teams[1].size(), 1, "one wild Humanmon")
+	eq(s.fighter(1).def.id, "spider_man", "the enemy is the wild Humanmon")
+	eq(s.fighter(1).moves.size(), Progression.moves_at(sm, 5).size(), "a wild Humanmon knows the moves of its level")
+	# chance: same Stone > a Stone that beats it > neutral > a Stone it beats; lower HP = better
+	var same := BattleEngine.catch_chance(s, "space")
+	var strong := BattleEngine.catch_chance(s, "mind")      # Mind beats Space (next on the wheel)
+	var weak := BattleEngine.catch_chance(s, "power")       # Space beats Power
+	var neutral := BattleEngine.catch_chance(s, "soul")          # opposite on the wheel: neutral
+	eq(BattleEngine.stone_match("space", "space"), "same", "same Stone")
+	eq(BattleEngine.stone_match("mind", "space"), "strong", "Mind beats Space")
+	eq(BattleEngine.stone_match("power", "space"), "weak", "Space beats Power")
+	eq(BattleEngine.stone_match("soul", "space"), "", "Soul vs Space is neutral")
+	eq(BattleEngine.stone_match("reality", "space"), "weak", "Space beats Reality too")
+	check(same > strong and strong > neutral and neutral > weak, "Stone order: same %.2f > strong %.2f > neutral %.2f > weak %.2f" % [same, strong, neutral, weak])
+	check(absf(neutral - 0.2) < 0.001, "full HP, same level, neutral Stone = 20%% (got %.3f)" % neutral)
+	check(absf(same - 0.4) < 0.001, "full HP, same Stone = 40%% (got %.3f)" % same)
+	s.fighter(1).hp = maxi(1, s.fighter(1).max_hp / 10)
+	var low := BattleEngine.catch_chance(s, "soul")
+	check(low > neutral * 2.5, "low HP makes catching much easier (%.2f vs %.2f)" % [low, neutral])
+	check(BattleEngine.catch_chance(s, "space") <= BattleEngine.CATCH_MAX, "never above 95%")
+	s.fighter(1).hp = s.fighter(1).max_hp
+	# level gap
+	var hi := wild_battle(db, ["iron_man"], "spider_man", 10, 1, {"iron_man": 5})
+	check(BattleEngine.catch_chance(hi, "soul") < neutral, "a higher-level wild Humanmon is harder to catch")
+	check(BattleEngine.catch_chance(hi, "power") >= BattleEngine.CATCH_MIN, "never below 5%")
+	# rules
+	var arena := battle(db, ["iron_man"], "t_slow")
+	check(BattleEngine.check_action(arena, {"kind": "catch", "stone": "space"}).contains("wild"), "can't catch outside a wild battle")
+	var none := BattleEngine.create_battle(db, ["iron_man"], "", {"wild": "spider_man", "seed": 1})["state"] as BattleState
+	check(BattleEngine.check_action(none, {"kind": "catch", "stone": "space"}) != "", "can't use a Stone you don't carry")
+	check(not BattleEngine.create_battle(db, ["spider_man"], "", {"wild": "spider_man"})["errors"].is_empty(), "can't meet a wild copy of a team member")
+	check(not BattleEngine.create_battle(db, ["iron_man"], "", {"wild": "slow_dummy"})["errors"].is_empty(), "only Humanmons can be wild")
+	var full := wild_battle(db, ["iron_man", "captain_america", "thor", "edward_elric", "flash", "batman"], "spider_man", 5, 1)
+	check(BattleEngine.check_action(full, {"kind": "catch", "stone": "space"}).contains("full"), "a full gauntlet can't catch more")
+	# find a seed that misses and one that catches, with the same Stone on turn 1
+	var miss_seed := -1
+	var hit_seed := -1
+	for sd in 200:
+		var t := wild_battle(db, ["iron_man"], "spider_man", 5, sd)
+		var r := BattleEngine.catch_roll(t, "reality")
+		if r >= BattleEngine.catch_chance(t, "reality") and miss_seed < 0:
+			miss_seed = sd
+		if r < BattleEngine.catch_chance(t, "reality") and hit_seed < 0:
+			hit_seed = sd
+	check(miss_seed >= 0 and hit_seed >= 0, "some seeds catch and some miss (%d / %d)" % [hit_seed, miss_seed])
+	# a miss: the Stone is used up for this battle, the wild Humanmon attacks
+	var m := wild_battle(db, ["iron_man"], "spider_man", 5, miss_seed)
+	var hp_before := m.fighter(0).hp
+	var ev := BattleEngine.take_turn(m, {"kind": "catch", "stone": "reality"})
+	eq(of_type(ev, "catch_throw").size(), 1, "the Stone is thrown")
+	eq(of_type(ev, "escaped").size(), 1, "it broke free")
+	check(of_type(ev, "catch_shake").size() <= 2, "a miss shakes 0-2 times")
+	eq(m.result, "", "the battle goes on after a miss")
+	check(m.fighter(0).hp < hp_before, "the wild Humanmon attacks after breaking free")
+	check(m.stones_used.has("reality"), "the Stone is recharging")
+	check(BattleEngine.check_action(m, {"kind": "catch", "stone": "reality"}).contains("recharging"), "the same Stone can't be used twice in one battle")
+	eq(BattleEngine.check_action(m, {"kind": "catch", "stone": "space"}), "", "another Stone still works")
+	# a catch ends the battle at once
+	var h := wild_battle(db, ["iron_man"], "spider_man", 5, hit_seed)
+	var hp_me := h.fighter(0).hp
+	var ev2 := BattleEngine.take_turn(h, {"kind": "catch", "stone": "reality"})
+	eq(of_type(ev2, "catch_shake").size(), 3, "a catch shakes three times")
+	eq(of_type(ev2, "caught").size(), 1, "caught")
+	eq(h.result, "caught", "the battle result is 'caught'")
+	eq(h.phase, "over", "the battle is over")
+	eq(h.fighter(0).hp, hp_me, "no attack after a catch")
+	# the same seed and choices always give the same result
+	var a1 := wild_battle(db, ["iron_man"], "spider_man", 5, 77)
+	var a2 := wild_battle(db, ["iron_man"], "spider_man", 5, 77)
+	BattleEngine.take_turn(a1, {"kind": "catch", "stone": "mind"})
+	BattleEngine.take_turn(a2, {"kind": "catch", "stone": "mind"})
+	eq(a1.snapshot(), a2.snapshot(), "catching is repeatable with the same seed")
+	var c := a1.clone()
+	eq(c.stones_used, a1.stones_used, "clone keeps the used Stones")
+	# over many seeds, the chance shown is roughly what happens
+	var caught_n := 0
+	for sd in 400:
+		var t := wild_battle(db, ["iron_man"], "spider_man", 5, 1000 + sd)
+		if BattleEngine.catch_roll(t, "space") < BattleEngine.catch_chance(t, "space"):
+			caught_n += 1
+	check(caught_n > 120 and caught_n < 200, "about 40%% of same-Stone throws at full HP catch (%d of 400)" % caught_n)
+	_notes.append("catch at full HP: neutral %d%%, same Stone %d%%, low HP neutral %d%%" % [roundi(neutral * 100), roundi(same * 100), roundi(low * 100)])
+
+
+func t_wild_data() -> void:
+	var db := content()
+	var f := FileAccess.open("res://data/story/wild_humanmons.json", FileAccess.READ)
+	check(f != null, "data/story/wild_humanmons.json exists")
+	if f == null:
+		return
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	check(typeof(d) == TYPE_DICTIONARY, "wild_humanmons.json is a JSON object")
+	var areas: Dictionary = d.get("areas", {})
+	check(not areas.is_empty(), "at least one area")
+	for aid in areas:
+		var a: Dictionary = areas[aid]
+		check(Story.MAPS.has(str(a.get("map", ""))), "%s: map is a Story map" % aid)
+		var lv: Array = a.get("level", [])
+		check(lv.size() == 2 and int(lv[0]) >= 1 and int(lv[1]) >= int(lv[0]), "%s: level range" % aid)
+		for p in a.get("pool", []):
+			var id := str((p as Dictionary).get("id", ""))
+			check(db.characters.has(id) and (db.characters[id] as CharacterDef).kind == "humanmon", "%s: '%s' is a Humanmon" % [aid, id])
+			check(int((p as Dictionary).get("weight", 0)) > 0, "%s: '%s' has a weight" % [aid, id])
+	var lines: Dictionary = d.get("lines", {})
+	for id in ContentDB.ROSTER:
+		var l: Dictionary = lines.get(id, {})
+		for k in ["appear", "escape", "caught"]:
+			check(not (l.get(k, []) as Array).is_empty(), "%s has '%s' lines" % [id, k])

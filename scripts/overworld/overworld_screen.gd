@@ -2,8 +2,10 @@ class_name OverworldScreen
 extends Control
 ## Story Mode: walking around Hopewell Town and inside its buildings (FireRed-style, 32x32 tiles at 640x360).
 ## Which map is shown comes from the save (story["map"]); doors and doormats swap maps (see _warp).
-## Arrows/WASD walk (tap to turn), hold X or Shift to run, Z/Enter talks or reads, Esc opens the menu.
+## Arrows/WASD walk straight away in that direction, hold X or Shift to run, Z/Enter talks or reads, Esc opens the menu.
 ## Walk into a Blot (or let one walk into you) to battle it.
+## Wild Humanmons (data/story/wild_humanmons.json) appear in the tall grass, wander about and leave after a while.
+## You can see them: walk up to one (or press Z facing it) to battle it, then catch it with an Infinity Stone.
 
 const T := 32
 const WALK_TIME := 0.22
@@ -15,6 +17,7 @@ const FLOWERS_TEX := preload("res://assets/overworld/anim_flowers.png")
 const SPARKLE_TEX := preload("res://assets/overworld/anim_sparkle.png")
 const VIEW := Vector2(640, 360)
 const OPPOSITE := {"down": "up", "up": "down", "left": "right", "right": "left"}
+const WILD_PATH := "res://data/story/wild_humanmons.json"
 
 var main: Node
 var map: TownMap
@@ -25,6 +28,10 @@ var session: Dictionary = {}
 var player: Actor
 var npcs: Dictionary = {}    # id -> Actor
 var blots: Dictionary = {}   # id -> Actor
+var wilds: Dictionary = {}   # key -> Actor (wild Humanmons in the grass; their records live in session["wild"])
+var _wild_area: Dictionary = {}
+var _wild_cells: Array[Vector2i] = []
+var _wild_lines: Dictionary = {}
 var dialog: DialogueBox
 var busy := false            # a scripted moment is running (talking, menu, battle start)
 var picker_open := false     # the three starter cards are on screen
@@ -35,7 +42,6 @@ var _anim: AnimLayer
 var _flash: ColorRect
 var _banner: PanelContainer
 var _held: Array[String] = []
-var _turn_timer := 0.0
 var _walking := false
 var _bump_cool := 0.0
 var _npc_timer: Dictionary = {}
@@ -156,6 +162,208 @@ func _build_world() -> void:
 		a.data = b
 		blots[a.actor_id] = a
 		_npc_timer[a.actor_id] = _rng.randf_range(0.8, 2.0)
+	_setup_wild()
+
+
+# ================================================================== wild Humanmons in the grass
+
+func _setup_wild() -> void:
+	if not FileAccess.file_exists(WILD_PATH):
+		return
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(WILD_PATH))
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	_wild_lines = (d as Dictionary).get("lines", {})
+	for aid in (d as Dictionary).get("areas", {}):
+		var a: Dictionary = d["areas"][aid]
+		if str(a.get("map", "")) == map.id:
+			_wild_area = a
+	if _wild_area.is_empty():
+		return
+	for y in map.height:
+		for x in map.width:
+			var c := Vector2i(x, y)
+			if map.is_tall_grass(c) and not map.is_blocked(c):
+				_wild_cells.append(c)
+	if not session.has("wild_timer"):
+		session["wild_timer"] = float(_wild_area.get("first_delay", 3.0))
+	var keep: Array = []
+	for w in session.get_or_add("wild", []):
+		if str(w.get("map", "")) != map.id:
+			keep.append(w)
+			continue
+		if (story.get("party", []) as Array).has(str(w["id"])):
+			continue   # caught meanwhile
+		var c := Vector2i(int(w["cell"][0]), int(w["cell"][1]))
+		if _occupant(c) == null:
+			_make_wild(w, c)
+			keep.append(w)
+	session["wild"] = keep
+
+
+func _wild_on() -> bool:
+	return not _wild_area.is_empty() and bool(main.get("wild_spawns")) and Story.has(story, "has_starter") \
+		and not (story.get("party", []) as Array).is_empty()
+
+
+func _make_wild(w: Dictionary, c: Vector2i) -> Actor:
+	var content: ContentDB = main.get("content")
+	var d: CharacterDef = content.get_character(str(w["id"]))
+	if d == null or d.sheet == "" or not ResourceLoader.exists(d.sheet):
+		return null
+	var a := _make_actor(str(w["key"]), "wild", load(d.sheet), c, ["left", "right"][_rng.randi() % 2])
+	a.glow = Stones.color(d.stone)
+	a.data = w
+	wilds[a.actor_id] = a
+	_npc_timer[a.actor_id] = _rng.randf_range(1.0, 2.5)
+	return a
+
+
+## Picks who appears (weighted, never someone already in the team or already out) and where.
+func _spawn_wild() -> void:
+	var out_ids: Array = []
+	for w in session["wild"]:
+		out_ids.append(str(w["id"]))
+	var party: Array = story.get("party", [])
+	var pool: Array = []
+	var total := 0
+	for p in _wild_area.get("pool", []):
+		var id := str(p["id"])
+		if party.has(id) or out_ids.has(id):
+			continue
+		pool.append(p)
+		total += int(p.get("weight", 1))
+	if pool.is_empty():
+		return
+	var r := _rng.randi_range(1, total)
+	var pick: Dictionary = pool[0]
+	for p in pool:
+		r -= int(p.get("weight", 1))
+		if r <= 0:
+			pick = p
+			break
+	var min_d := float(_wild_area.get("min_distance", 5))
+	var cells: Array = _wild_cells.filter(func(c: Vector2i): return _occupant(c) == null and (c - player.cell).length() >= min_d)
+	if cells.is_empty():
+		return
+	var cell: Vector2i = cells[_rng.randi() % cells.size()]
+	var lv: Array = _wild_area.get("level", [3, 5])
+	var stay: Array = _wild_area.get("stay", [70, 120])
+	session["wild_count"] = int(session.get("wild_count", 0)) + 1
+	var w := {"key": "wild_%d" % int(session["wild_count"]), "id": str(pick["id"]), "map": map.id,
+		"level": _rng.randi_range(int(lv[0]), int(lv[1])), "cell": [cell.x, cell.y], "left": _rng.randf_range(float(stay[0]), float(stay[1]))}
+	var a := _make_wild(w, cell)
+	if a == null:
+		return
+	(session["wild"] as Array).append(w)
+	# it fades in with a little hop
+	a.sprite.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(a.sprite, "modulate:a", 1.0, 0.4)
+	tw.parallel().tween_property(a.sprite, "position:y", -10.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(a.sprite, "position:y", 0.0, 0.18).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+## Shows a wild Humanmon right away (used by the UI smoke test). Returns its Actor.
+func spawn_wild_at(id: String, c: Vector2i, level: int) -> Actor:
+	session["wild_count"] = int(session.get("wild_count", 0)) + 1
+	var w := {"key": "wild_%d" % int(session["wild_count"]), "id": id, "map": map.id, "level": level, "cell": [c.x, c.y], "left": 999.0}
+	var a := _make_wild(w, c)
+	if a != null:
+		(session.get_or_add("wild", []) as Array).append(w)
+	return a
+
+
+func _remove_wild(a: Actor, fade := true) -> void:
+	wilds.erase(a.actor_id)
+	_npc_timer.erase(a.actor_id)
+	session["wild"] = (session.get("wild", []) as Array).filter(func(w): return str(w["key"]) != a.actor_id)
+	if not fade:
+		a.queue_free()
+		return
+	a.cell = Vector2i(-99, -99)   # frees the tile at once
+	var tw := create_tween()
+	tw.tween_property(a, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(a.queue_free)
+
+
+func _update_wild(delta: float) -> void:
+	if not _wild_on():
+		return
+	for key in wilds.keys():
+		var a: Actor = wilds[key]
+		var w: Dictionary = a.data
+		w["left"] = float(w.get("left", 60.0)) - delta
+		if float(w["left"]) <= 0.0 and (a.cell - player.cell).length() > 4.0 and not a.moving:
+			_remove_wild(a)
+	session["wild_timer"] = float(session.get("wild_timer", 5.0)) - delta
+	if float(session["wild_timer"]) <= 0.0:
+		var rs: Array = _wild_area.get("respawn", [10, 20])
+		session["wild_timer"] = _rng.randf_range(float(rs[0]), float(rs[1]))
+		if wilds.size() < int(_wild_area.get("max_out", 2)):
+			_spawn_wild()
+	# the first time one is close by, the player notices it
+	if not Story.has(story, "seen_wild"):
+		for a in wilds.values():
+			if ((a as Actor).cell - player.cell).length() <= 6.0 and (a as Actor).sprite.modulate.a > 0.9:
+				_notice_wild(a)
+				break
+
+
+func _notice_wild(a: Actor) -> void:
+	Story.set_flag(story, "seen_wild")
+	busy = true
+	_walking = false
+	a.show_emote("!")
+	_sfx("alert")
+	var nm := (main.get("content") as ContentDB).get_character(str(a.data["id"])).name
+	await dialog.say([
+		"(Something is moving in the tall grass...)",
+		"(It's %s! A wild Humanmon!)" % nm,
+		"(Walk up to it to battle. Then use an Infinity Stone from ITEMS to catch it!)",
+	])
+	busy = false
+
+
+func _wild_wander(a: Actor) -> void:
+	var dirs := ["down", "up", "left", "right"]
+	var dir: String = dirs[_rng.randi() % 4]
+	var to: Vector2i = a.cell + TownMap.DIRS[dir]
+	if dir == "left" or dir == "right":
+		a.face(dir)
+	if (to - a.home).length() > 3.0 or map.is_blocked(to) or _occupant(to) != null or not map.is_tall_grass(to):
+		return
+	(a.data as Dictionary)["cell"] = [to.x, to.y]
+	a.step(dir, WALK_TIME * 1.8)
+
+
+func _start_wild(a: Actor) -> void:
+	if busy:
+		return
+	busy = true
+	_walking = false
+	var w: Dictionary = a.data
+	var d: CharacterDef = (main.get("content") as ContentDB).get_character(str(w["id"]))
+	if (story.get("party", []) as Array).size() >= Story.MAX_PARTY:
+		await dialog.say(["(%s is here... but all six sockets of your gauntlet are full.)" % d.name, "(You can still battle it, but you can't catch it.)"])
+	player.face(TownMap.dir_name(a.cell - player.cell) if (a.cell - player.cell).length() == 1 else player.facing)
+	if a.cell.x != player.cell.x:
+		a.face("left" if a.cell.x > player.cell.x else "right")
+	a.show_emote("!")
+	_sfx("alert")
+	_sfx("encounter")
+	await get_tree().create_timer(0.7).timeout
+	for i in 3:
+		_flash.color = Color(a.glow.r, a.glow.g, a.glow.b, 0.8)
+		await get_tree().create_timer(0.07).timeout
+		_flash.color = Color(1, 1, 1, 0.0)
+		await get_tree().create_timer(0.07).timeout
+	var tw := create_tween()
+	_flash.color = Color(0, 0, 0, 0)
+	tw.tween_property(_flash, "color:a", 1.0, 0.3)
+	await tw.finished
+	_save()
+	main.call("start_wild_battle", str(w["id"]), int(w["level"]), a.actor_id)
 
 
 func _make_actor(id: String, kind: String, tex: Texture2D, c: Vector2i, f: String) -> Actor:
@@ -240,23 +448,15 @@ func _process(delta: float) -> void:
 		atmo.tick(delta, player.cell)
 	_bump_cool -= delta
 	_update_others(delta)
+	if not busy and not dialog.active:
+		_update_wild(delta)
 	if busy or dialog.active or player.moving:
 		return
 	var dir := _held_dir()
 	if dir == "":
 		_walking = false
-		_turn_timer = 0.0
 		return
-	if _turn_timer > 0.0:
-		_turn_timer -= delta
-		if dir != player.facing:
-			player.face(dir)
-			_turn_timer = 0.1
-		return
-	if dir != player.facing and not _walking:
-		player.face(dir)
-		_turn_timer = 0.1
-		return
+	# owner: no "tap to turn first" - a direction key walks that way straight away
 	_walking = true
 	_try_step(dir)
 
@@ -298,6 +498,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if busy or dialog.active or player.moving:
 		return
+	# a quick tap still walks one tile (it may be released before the next frame checks the keys)
+	for d in ["up", "down", "left", "right"]:
+		if event.is_action_pressed("ui_" + d) and not event.is_echo() and menu == null and not picker_open:
+			get_viewport().set_input_as_handled()
+			_walking = true
+			_try_step(d)
+			return
 	if event.is_action_pressed("ui_accept") and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		_interact()
@@ -315,6 +522,9 @@ func _occupant(c: Vector2i) -> Actor:
 	for a in blots.values():
 		if (a as Actor).cell == c:
 			return a
+	for a in wilds.values():
+		if (a as Actor).cell == c:
+			return a
 	if player != null and player.cell == c:
 		return player
 	return null
@@ -325,6 +535,9 @@ func _try_step(dir: String) -> void:
 	var who := _occupant(to)
 	if who != null and who.kind == "blot":
 		_start_encounter(who)
+		return
+	if who != null and who.kind == "wild":
+		_start_wild(who)
 		return
 	var warp := map.warp_at(to)
 	if who == null and str(warp.get("kind", "")) == "door" and dir == "up":
@@ -377,10 +590,13 @@ func _update_others(delta: float) -> void:
 		_npc_timer[id] = float(_npc_timer[id]) - delta
 		if float(_npc_timer[id]) > 0.0:
 			continue
-		var a: Actor = npcs.get(id, blots.get(id))
+		var a: Actor = npcs.get(id, blots.get(id, wilds.get(id)))
 		if a == null or a.moving:
 			continue
-		if a.kind == "blot":
+		if a.kind == "wild":
+			_npc_timer[id] = _rng.randf_range(1.2, 3.0)
+			_wild_wander(a)
+		elif a.kind == "blot":
 			_npc_timer[id] = _rng.randf_range(1.0, 2.4)
 			_blot_wander(a)
 		else:
@@ -427,6 +643,8 @@ func _interact() -> void:
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
 		_start_encounter(who)
+	elif who != null and who.kind == "wild":
+		_start_wild(who)
 	elif who != null:
 		_talk(who)
 	elif map.sign_at(front) != "":

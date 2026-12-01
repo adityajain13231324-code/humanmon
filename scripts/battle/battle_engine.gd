@@ -12,19 +12,38 @@ extends RefCounted
 ## then x1.5 if the move's Stone matches the user's Stone, then x1.5 if the user has transformed,
 ## then x0.5 if the target is guarding.
 ## Rounded to the nearest whole number, at least 1. No luck: the same choices always give the same result.
+##
+## Catching (wild Humanmon battles only): ITEMS -> an Infinity Stone. Each Stone works once per battle.
+## The catch is the only roll of luck in a battle, and it uses the battle's seed, so it can be replayed.
+## Chance = BASE x HP factor x Stone factor x level factor, kept between 5% and 95%:
+##   HP factor    1.0 at full HP, up to 3.0 near 0 HP:  (3 x maxHP - 2 x HP) / maxHP
+##   Stone factor x2.0 same Stone as the Humanmon, x1.4 a Stone that beats it on the wheel,
+##                x0.6 a Stone it beats, x1.0 otherwise
+##   level factor x1.0 at the same level as your Humanmon out now, -6% per level the wild one is above it,
+##                +4% per level below it (between x0.5 and x1.3)
 
 const TURN_CAP := 100
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Every special the game knows (in menu order). Only "transform" exists so far.
 const SPECIALS := ["transform"]
+## Catching (see the top of this file).
+const CATCH_BASE := 0.2
+const CATCH_MIN := 0.05
+const CATCH_MAX := 0.95
+const CATCH_SAME_STONE := 2.0
+const CATCH_STRONG_STONE := 1.4
+const CATCH_WEAK_STONE := 0.6
 
 
 # ------------------------------------------------------------------ setup
 
 ## Returns {"state": BattleState or null, "errors": [...], "events": [...]}.
 ## options: {"specials": ["transform"], "bag": {"small_potion": 3, ...},
-##           "levels": {"iron_man": 5, ...}, "enemy_level": 3}.
+##           "levels": {"iron_man": 5, ...}, "enemy_level": 3,
+##           "wild": "spider_man", "stones": ["mind", ...], "seed": 1234}.
+## With "wild" the encounter id is ignored: the one enemy is that Humanmon (moves unlocked by its level),
+## and it can be caught with the "stones" the player carries.
 ## Nothing is unlocked and the bag is empty by default. Without "levels" the battle is in free mode:
 ## every Humanmon is level 1 with all its moves and every GUARD style (used by tests).
 ## Enemies are level 1 unless "enemy_level" says otherwise.
@@ -41,8 +60,17 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		seen[id] = true
 		if not content.characters.has(id) or (content.characters[id] as CharacterDef).kind != "humanmon":
 			errors.append("'%s' is not a Humanmon." % id)
-	if not content.encounters.has(encounter_id):
+	var wild := str(options.get("wild", ""))
+	if wild != "":
+		if not content.characters.has(wild) or (content.characters[wild] as CharacterDef).kind != "humanmon":
+			errors.append("Wild '%s' is not a Humanmon." % wild)
+		elif party_ids.has(wild):
+			errors.append("'%s' is already in your team." % wild)
+	elif not content.encounters.has(encounter_id):
 		errors.append("Unknown fight '%s'." % encounter_id)
+	for st in options.get("stones", []):
+		if not Stones.is_stone(str(st)):
+			errors.append("Unknown Infinity Stone '%s'." % st)
 	for sp in options.get("specials", []):
 		if not SPECIALS.has(str(sp)):
 			errors.append("Unknown special '%s'." % sp)
@@ -69,12 +97,22 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	for f in s.teams[0]:
 		if hp_in.has(f.def.id):
 			f.hp = clampi(int(hp_in[f.def.id]), 1, f.max_hp)
-	var enc := content.get_encounter(encounter_id)
 	var elevel := clampi(int(options.get("enemy_level", 1)), 1, Progression.MAX_LEVEL)
-	for i in enc.enemy_ids.size():
-		s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, true))
+	s.seed = int(options.get("seed", 0))
+	for st in options.get("stones", []):
+		if not s.stones.has(str(st)):
+			s.stones.append(str(st))
 	var ev: Array = []
-	ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
+	if wild != "":
+		s.wild = wild
+		s.encounter_id = "wild"
+		s.teams[1].append(Fighter.create(content.get_character(wild), content, 1, 0, elevel, false))
+		ev.append(_ev("send_out", "A wild %s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid, "wild": true}))
+	else:
+		var enc := content.get_encounter(encounter_id)
+		for i in enc.enemy_ids.size():
+			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, true))
+		ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
 	return {"state": s, "errors": errors, "events": ev}
 
@@ -276,6 +314,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				if int(tf.pp[mid]) >= state.content.get_move(mid).pp:
 					return "%s still has all its uses." % state.content.get_move(mid).name
 			return ""
+		"catch":
+			return catch_problem(state, str(action.get("stone", "")))
 		"switch":
 			var i := int(action.get("to", -1))
 			if i < 0 or i >= state.teams[0].size():
@@ -332,6 +372,10 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		ev.append(_ev("switch", "Come back, %s! Go, %s!" % [old.def.name, nf.def.name], {"side": 0, "uid": nf.uid, "out": old.uid}))
 	if kind == "item":
 		_use_item(state, action, ev)
+	if kind == "catch":
+		if _try_catch(state, str(action["stone"]), ev):
+			state.turn += 1
+			return ev   # caught: the battle ends before anyone attacks
 	if kind == "transform":
 		var tf := state.fighter(0)
 		var cost := transform_cost(tf)
@@ -384,6 +428,90 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	_after_attacks(state, ev)
 	state.turn += 1
 	return ev
+
+
+# ------------------------------------------------------------------ catching
+
+## "" if this Stone can be used now, otherwise why not (plain language).
+static func catch_problem(state: BattleState, stone: String) -> String:
+	if state.wild == "":
+		return "Only wild Humanmons can be caught."
+	if not Stones.is_stone(stone):
+		return "Unknown Infinity Stone."
+	if not state.stones.has(stone):
+		return "You don't have the %s Stone." % Stones.display_name(stone)
+	if state.stones_used.has(stone):
+		return "The %s Stone is still recharging. It works again after this battle." % Stones.display_name(stone)
+	if state.teams[0].size() >= 6:
+		return "Your gauntlet is full! All six sockets hold a Humanmon."
+	if not state.fighter(1).alive():
+		return "There's nothing to catch."
+	return ""
+
+
+## How well a Stone matches a Humanmon: "same", "strong" (the Stone beats it), "weak" (it beats the Stone) or "".
+static func stone_match(stone: String, target_stone: String) -> String:
+	if stone == target_stone:
+		return "same"
+	var eff := Stones.effect(stone, target_stone)
+	if eff == Stones.SUPER:
+		return "strong"
+	if eff == Stones.WEAK:
+		return "weak"
+	return ""
+
+
+static func stone_factor(stone: String, target_stone: String) -> float:
+	match stone_match(stone, target_stone):
+		"same":
+			return CATCH_SAME_STONE
+		"strong":
+			return CATCH_STRONG_STONE
+		"weak":
+			return CATCH_WEAK_STONE
+	return 1.0
+
+
+## The catch chance (0.05 to 0.95) for this Stone on the wild Humanmon right now.
+static func catch_chance(state: BattleState, stone: String) -> float:
+	var t := state.fighter(1)
+	var me := state.fighter(0)
+	var hp_factor := float(3 * t.max_hp - 2 * t.hp) / float(maxi(1, t.max_hp))
+	var diff := t.level - me.level
+	var level_factor := clampf(1.0 - 0.06 * diff if diff > 0 else 1.0 - 0.04 * diff, 0.5, 1.3)
+	return clampf(CATCH_BASE * hp_factor * stone_factor(stone, t.def.stone) * level_factor, CATCH_MIN, CATCH_MAX)
+
+
+## The roll for this turn and Stone, from the battle's seed (0.0 to 1.0).
+static func catch_roll(state: BattleState, stone: String) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d|%d|%s" % [state.seed, state.turn, stone])
+	return rng.randf()
+
+
+## Plays the Stone throw. Returns true if the Humanmon was caught (the battle is then over).
+static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
+	var t := state.fighter(1)
+	var sname := Stones.display_name(stone)
+	state.stones_used.append(stone)
+	var chance := catch_chance(state, stone)
+	var roll := catch_roll(state, stone)
+	var caught := roll < chance
+	# near misses wobble longer, like a ball in FireRed: 0-2 shakes on a miss, 3 on a catch
+	var shakes := 3 if caught else clampi(int(3.0 * chance / maxf(roll, 0.001)), 0, 2)
+	var info := {"side": 0, "stone": stone, "uid": t.uid, "chance": chance, "match": stone_match(stone, t.def.stone)}
+	ev.append(_ev("catch_throw", "You raise the gauntlet... The %s Stone blazes!" % sname, info))
+	ev.append(_ev("catch_pull", "%s is pulled into the %s Stone!" % [t.def.name, sname], info))
+	for i in shakes:
+		ev.append(_ev("catch_shake", ["...", "... ...", "... ... ..."][i], {"stone": stone, "n": i + 1}))
+	if caught:
+		state.result = "caught"
+		state.phase = "over"
+		ev.append(_ev("caught", "Gotcha! %s was caught in the %s Stone!" % [t.def.name, sname], {"stone": stone, "uid": t.uid, "id": t.def.id}))
+		return true
+	var miss: String = ["Oh no! %s broke free!", "Aww! It looked like %s was caught!", "Argh! %s almost stayed in!"][shakes]
+	ev.append(_ev("escaped", miss % t.def.name, {"stone": stone, "uid": t.uid, "id": t.def.id, "shakes": shakes}))
+	return false
 
 
 static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void:

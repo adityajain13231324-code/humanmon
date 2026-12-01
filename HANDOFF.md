@@ -33,7 +33,7 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Turn order:** switch, then Guard, then the faster fighter attacks first (on a tie, yours goes first).
 - **After a knock-out:** the next enemy comes out, or you pick your next Humanmon.
 - **Boss:** it "gathers power", and the game tells you to GUARD before its big attack.
-- **No luck:** the same choices always give the same result.
+- **No luck in fighting:** the same choices always give the same result. The only dice roll in the game is catching a wild Humanmon (below).
 - **Sprites (M1, done):** Iron Man and Spider-Man use the owner's sheets from `models/`.
   - **idle** loops all the time.
   - **attack** plays when they use a move; the enemy's HP drains at the beam's frame, like FireRed.
@@ -76,7 +76,7 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - 12 buildings: your house, the Riveras' house, Professor Hale's Lab, two more houses, the Humanmon Center, Hopewell Mart, Panel & Page Comics, Sunny Side Cafe, the school, the town hall and the library.
   - Also a plaza with a fountain, a duck pond, a beach with a dock, the sea, and the North Meadow with tall grass behind a fence.
   - Buildings can't be entered yet: walking into a door shows a short message.
-- **Walking (FireRed-style):** arrows/WASD walk tile by tile (a quick tap just turns you), hold X or Shift to run, Z talks or reads signs, and Esc opens the menu.
+- **Walking:** arrows/WASD walk tile by tile. A tap walks straight away in that direction, even if you were facing another way (owner asked for no "turn first" tap). Hold X or Shift to run, Z talks or reads signs, and Esc opens the menu.
   - The camera follows you and stops at the map edges.
   - Tall grass covers your legs. Flowers sway and the water sparkles.
 - **People:** 13 townsfolk, each with their own lines (all text in `data/story/hopewell_dialogue.json`). Some stand still, some look around, and the jogger runs laps of the plaza. What people say changes after you get your partner.
@@ -135,6 +135,26 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Owner sound pack:** `gba_rpg_sfx_pack_38.zip` was extracted to `assets/sfx/gba/`, and `main.gd` → `SFX_PACK` maps game sounds onto it. The owner made it.
 - **Astra (sound helper):** prompts are `docs/ASTRA_PROMPT.md` and `docs/ASTRA_PROMPT_2.md`. Its results are listed in `docs/ASTRA_REPORT.md` (ambience, jingles, extra sfx, boss/route/rain music).
 - **Checks:** `tests/atmosphere_preview.tscn` saves town screenshots at 8 times and weathers to `tools/preview/atmo_*.png`. The UI smoke test only passes the "back to idle" check when run windowed (headless runs frames too fast).
+
+## Wild Humanmons and the Infinity Stones (2026-12-01)
+- **Face-to-face battles:** the enemy stands on the right and your Humanmon on the left, on the same ground line, facing each other. Both stat cards sit at the top (yours left, the enemy's right) with a VS badge between them ("WILD" under it in a wild battle). Attacks lunge sideways.
+- **Wild Humanmons in the grass** (`data/story/wild_humanmons.json`, `overworld_screen.gd`):
+  - In the North Meadow's tall grass, up to 2 at a time appear (fade in with a hop), wander inside the grass, and leave after 70–120 seconds. A new one can show up every 10–22 seconds, never closer than 5 tiles to you.
+  - Who appears is weighted: Spider-Man most often, then Black Widow, Flash, Edward, Batman, Deadpool; Iron Man, Cap and Thor are rare. Anyone already in your team never appears. Levels 3–6.
+  - You can see them (glowing ring in their Stone's colour, sparkles). Walk into one or press Z facing it to battle. The first time one is near, the game explains this.
+  - They're remembered while you stay in Story Mode (`session["wild"]`), including inside buildings.
+- **Catching** (`BattleEngine.catch_chance` / `_try_catch`):
+  - The starter comes with all six Infinity Stones (`"stones"` flag; older saves with a partner get them too). Professor Hale explains them after you pick your partner. They show in the Esc menu → BAG → STONES pocket.
+  - In a wild battle, ITEMS → **Infinity Stones** opens a 3×2 grid. Each Stone says which Humanmons it's best on and gives rough odds (Very good / Good / Fair / Low / Very low) — no exact numbers.
+  - Throwing a Stone uses your turn and happens before the wild one attacks. Each Stone can be used **once per battle** (it recharges after).
+  - Chance = 20% × HP factor × Stone factor × level factor, kept between 5% and 95%.
+    - HP factor: 1 at full HP, up to 3 when almost knocked out (FireRed formula).
+    - Stone factor: same Stone as the Humanmon ×2; a Stone that beats it ×1.4; a Stone it beats ×0.6; others ×1.
+    - Level factor: −6% for each level it's above your Humanmon, +4% for each level below (between ×0.5 and ×1.3).
+    - Same level: full HP 40% / 28% / 20% / 12% (same / strong / neutral / weak Stone); half HP 80% / 56% / 40% / 24%.
+  - Animation: the gauntlet raises, the Stone flies over, pulls the Humanmon in with a burst, shakes 0–3 times, then either "Gotcha!" with sparkles and a jingle, or a burst as it breaks free. The Humanmon says a line when it appears, escapes or is caught (`lines` in the JSON).
+  - A caught Humanmon joins your team at its level with the HP it had left (max 6 in the team). Win the battle instead and it's gone from the grass; run and it stays; lose and you're sent home.
+  - The roll is seeded (`seed` option + turn + Stone), so tests can repeat it. `main.wild_seed` fixes the seed for tests; `main.wild_spawns = false` stops spawns in the scripted smoke test.
 
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.

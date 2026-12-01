@@ -127,3 +127,15 @@ Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable 
 - **Transform is off in Story Mode** (no `transform_unlocked` flag in the story) until the story gives it.
 - **2x resolution:** tiles are 32×32 at 640×360 instead of FireRed's 16×16 at 240×160. Old 320×180 screens are drawn at 2x inside `ui_root`.
 
+## Catching wild Humanmons (2026-12-01)
+- **Catching is the only random roll.** Fights stay deterministic. The roll uses a seed from the battle's `seed` option, the turn number and the Stone, so a given battle replays the same way.
+- **Formula:** 0.2 × HP factor × Stone factor × level factor, clamped to 0.05–0.95.
+  - HP factor = (3·maxHP − 2·HP) / maxHP (1 at full, near 3 at 1 HP), like FireRed.
+  - Stone factor: same Stone 2.0; a Stone that is super effective on it 1.4; a Stone it resists 0.6; otherwise 1.0. Uses the same Stone wheel as moves.
+  - Level factor: 1 − 0.06 per level the wild one is above the active Humanmon, 1 + 0.04 per level below, clamped 0.5–1.3.
+- **Each Stone once per battle.** Six tries at most, so a fight can't be won by spamming one Stone.
+- **Shakes:** 3 on a catch; on a miss, how close the roll was decides 0–2 shakes (only for the animation and text).
+- **Team limit 6.** With a full team you can still battle, but the Stones say the gauntlet is full.
+- **A catch ends the battle** right away (result `caught`) and still gives XP like a win.
+- **Wild ones are not free-mode enemies**: their moves come from their level, like the player's.
+- **Instant walking:** a tap moves at once in the pressed direction (no turn-in-place tap). Bumping a wall still turns you, so you can face a counter or a person.
