@@ -379,7 +379,7 @@
      ],
      "lines": [
       "The professor's been up all night watching the sky.",
-      "He keeps saying six signals landed in town. Go say hi, he's by the machines."
+      "He keeps saying six signals landed in town. Go say hi, he's by the Stones table."
      ]
     },
     {
@@ -532,10 +532,11 @@
    "Three of the words are circled."
   ],
   "lab_table": [
-   "Three glowing models of the Stones sit on the table: Mind, Soul and Power."
+   "Three Stones glow on the table: yellow Mind, orange Soul and purple Power."
   ],
   "lab_scanner": [
-   "A big scanner beeps softly. A sticker on it says \"Do not lick.\""
+   "Test tubes, a microscope and a clipboard of readings: six bright flashes over Hopewell last night.",
+   "A sticker on the cabinet says \"Do not lick.\""
   ],
   "center_machine": [
    "The healing machine glows behind the counter. It has six slots, one for each Stone."
@@ -677,6 +678,12 @@
   ],
   "mart_baskets": [
    "Shopping baskets. A sign says: 'Please return me!'"
+  ],
+  "lab_bench": [
+   "Microscopes and bubbling flasks. One flask is labelled \"Hero juice? (do not drink)\"."
+  ],
+  "lab_telescope": [
+   "The telescope points at the sky. A note taped to it says: \"Six lights. Same moment. NOT a meteor shower.\""
   ]
  },
  "doors": {

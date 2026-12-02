@@ -78,14 +78,15 @@ static func gold_button(text: String, r: Rect2) -> Button:
 
 static func label(text: String, r: Rect2, size := 14, col := GauntletUI.TEXT) -> Label:
 	var l := Label.new()
-	l.text = text
-	l.position = r.position
-	l.size = r.size
+	# wrapping and font must be set BEFORE the text, or the label sizes itself to one long line and keeps that width
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", GauntletUI.font())
 	l.add_theme_font_size_override("font_size", size)
+	l.text = text
+	l.position = r.position
+	l.size = r.size
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color("10121e"))
 	l.add_theme_constant_override("outline_size", 3)

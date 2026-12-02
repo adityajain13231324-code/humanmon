@@ -525,12 +525,12 @@ func story_mode() -> void:
 	check(not ow().npcs.has("hale"), "Professor Hale isn't standing outside any more")
 	check(await walk_to(Vector2i(43, 19)), "you can walk up to the lab door")
 	check(await go_through("up", "lab"), "walking into the lab door takes you inside")
-	eq_check(ow().player.cell, Vector2i(6, 9), "you arrive just inside the lab door")
+	eq_check(ow().player.cell, Vector2i(7, 10), "you arrive just inside the lab door")
 	check(main.sfx_log.has("door"), "the door makes a sound")
 	await frames(20)
 	await shot("story_11b_lab_inside")
 	var hale: Actor = ow().npcs["hale"]
-	check(await walk_to(hale.cell + Vector2i(0, 1)), "you can walk to Professor Hale")
+	check(await walk_to(hale.cell + Vector2i(0, 3)), "you can walk up to the Stones table in front of Professor Hale")
 	await step_dir("up")
 	await key(KEY_Z)
 	var waited := 0
@@ -556,7 +556,7 @@ func story_mode() -> void:
 	eq_check(story.get("party", []), ["iron_man"], "Iron Man joined the team")
 	eq_check(Progression.level_of(story, "iron_man"), 5, "at level 5")
 	# Back outside over the doormat
-	check(await walk_to(Vector2i(6, 9)), "you can walk back to the lab door")
+	check(await walk_to(Vector2i(7, 10)), "you can walk back to the lab door")
 	check(await go_through("down", "hopewell_town"), "the doormat takes you back outside")
 	eq_check(ow().player.cell, Vector2i(43, 19), "you come out in front of the lab")
 	ranger = ow().npcs["ranger"]
@@ -794,6 +794,15 @@ func gemini_rooms(story: Dictionary) -> void:
 		await frames(25)
 		check(screen() is OverworldScreen and ow().map.id == id, "the %s room opens" % id)
 		await shot("story_19_room_" + id)
+		if id == "cafe":
+			# Rosa stands at the end of the counter: you can talk to her across it from where the case ends
+			check(await walk_to(Vector2i(9, 4)), "you can walk up to the cafe counter")
+			await step_dir("right")
+			await key(KEY_Z)
+			await frames(20)
+			var said := dialog_text()
+			check(said.contains("star") or said.contains("Humanmon"), "talking across the counter reaches Rosa the barista (%s)" % said)
+			await finish_talking()
 	# smooth walking: hold left across the Town Hall; the walk never stops between tiles
 	story["map"] = "town_hall"
 	story["pos"] = [8, 8]

@@ -2,7 +2,7 @@
 
     python tools/make_interiors.py
 
-Rooms: house_1f (your house), lab (Professor Hale's Lab), center (Humanmon Center), mart (Hopewell Mart).
+Rooms: house_1f (your house). The lab, Center and Mart are Gemini pictures now (tools/make_gemini_rooms.py).
 Writes assets/overworld/interiors/<room>_ground.png + <room>_above.png, data/maps/<room>.json,
 and tools/preview/interiors.png. Same map format as the town (see data/maps/hopewell_town.json), plus:
   "warps":    doormat tiles that lead back outside ("step" = walking onto it)
@@ -649,7 +649,7 @@ def mart():
 
 
 # The Center and Mart now use the owner's Gemini pictures (tools/make_gemini_rooms.py); center()/mart() stay as the old versions.
-ROOMS = [house, lab]
+ROOMS = [house]   # the lab, Center and Mart now come from Gemini pictures (make_gemini_rooms.py)
 
 
 def main():

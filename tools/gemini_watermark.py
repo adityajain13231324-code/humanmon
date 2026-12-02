@@ -132,7 +132,7 @@ VANISH_UNSURE = -0.05   # between this and VANISH_OK: printed as 'check by eye'
 #   'undo'    = find the star and reverse the blend (normal case),
 #   'rebuild' = find the star and redraw that spot from its surroundings (for pictures Gemini colour-reduced
 #               after adding the star, where the blend can no longer be reversed exactly).
-CONFIRMED = {'12_hopewell_mart': 'undo', '05_town_hall_lobby': 'rebuild'}
+CONFIRMED = {'12_hopewell_mart': 'undo', '05_town_hall_lobby': 'rebuild', '10_professor_hales_lab': 'undo'}
 POWER = 0.8      # the star's outline: |x|^0.8 + |y|^0.8 <= 1 (measured on the neon arena picture)
 
 

@@ -178,8 +178,12 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Walking:** FireRed timing (16 frames per tile, 8 running). The player's walk is moved every frame
   (`Actor.begin_step` / `advance`, `OverworldScreen._advance_player`): when a tile is reached and a key is still held,
   the next tile starts in the same frame, so there's no pause; positions are whole pixels. NPCs still use tweens.
+- **Lab** now uses the Gemini picture too (16x12): Hale stands behind the round Stones table (a two-deep counter, you
+  talk to him across it), Remy by the bench. `make_interiors.py` only makes your house now.
+- Cafe: Rosa is talked to across the end of the counter (counter tiles (10,4), (11,4)) or from below.
+- Text boxes: a Label must get `autowrap_mode` before its `text`, or it stretches to one line (fixed in `GoldDialog.label`).
 - **Center and Mart** now use the Gemini pictures too (`make_gemini_rooms.py`; `make_interiors.py` only makes the house
-  and lab now). You talk to the nurse across the pink counter; the Mart counter is two tiles deep, so `_interact` looks
+  now). You talk to the nurse across the pink counter; the Mart counter is two tiles deep, so `_interact` looks
   up to two counter tiles across.
 - **Cutscene gauntlet** (`tools/use_gemini_art.py` -> `assets/story/gauntlet.png`, `assets/story/stones/<id>.png`,
   `cutscene.json` sockets): Gemini's gauntlet 1:1 on a new dithered glow backdrop, Gemini gems sized to each hole. In

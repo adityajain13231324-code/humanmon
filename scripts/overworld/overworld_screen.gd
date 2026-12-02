@@ -43,8 +43,8 @@ var _anim: AnimLayer
 var _flash: ColorRect
 var _banner: PanelContainer
 var _held: Array[String] = []
-var _walking := false
-var _bump_cool := 0.0
+var _queued_turn := ""
+var _blocked_direction := ""
 var _npc_timer: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var atmo: Atmosphere         # clock, light, weather, smoke, background sounds
@@ -315,7 +315,7 @@ func _update_wild(delta: float) -> void:
 func _notice_wild(a: Actor) -> void:
 	Story.set_flag(story, "seen_wild")
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	a.show_emote("!")
 	_sfx("alert")
 	var nm := (main.get("content") as ContentDB).get_character(str(a.data["id"])).name
@@ -343,7 +343,7 @@ func _start_wild(a: Actor) -> void:
 	if busy:
 		return
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	var w: Dictionary = a.data
 	var d: CharacterDef = (main.get("content") as ContentDB).get_character(str(w["id"]))
 	if (story.get("party", []) as Array).size() >= Story.MAX_PARTY:
@@ -445,23 +445,15 @@ func _show_banner() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	_advance_player(delta)
+	if not _blocked_direction.is_empty() and not Input.is_action_pressed("ui_" + _blocked_direction):
+		_blocked_direction = ""
+	_advance_player(minf(delta, 0.1))
 	_update_camera()
 	if atmo != null:
 		atmo.tick(delta, player.cell)
-	_bump_cool -= delta
 	_update_others(delta)
 	if not busy and not dialog.active:
 		_update_wild(delta)
-	if busy or dialog.active or player.moving:
-		return
-	var dir := _held_dir()
-	if dir == "":
-		_walking = false
-		return
-	# owner: no "tap to turn first" - a direction key walks that way straight away
-	_walking = true
-	_try_step(dir)
 
 
 func _update_camera() -> void:
@@ -499,15 +491,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			main.call("show_launch")
 		return
-	if busy or dialog.active or player.moving:
+	if busy or dialog.active or menu != null or picker_open:
 		return
 	# a quick tap still walks one tile (it may be released before the next frame checks the keys)
 	for d in ["up", "down", "left", "right"]:
 		if event.is_action_pressed("ui_" + d) and not event.is_echo() and menu == null and not picker_open:
 			get_viewport().set_input_as_handled()
-			_walking = true
-			_try_step(d)
+			_blocked_direction = ""
+			if player.moving:
+				_queued_turn = d
+			else:
+				_try_step(d)
 			return
+	if player.moving:
+		return
 	if event.is_action_pressed("ui_accept") and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		_interact()
@@ -548,46 +545,54 @@ func _try_step(dir: String) -> void:
 		return
 	if map.is_blocked(to) or who != null:
 		player.face(dir)
-		if _bump_cool <= 0.0:
+		if _blocked_direction != dir:
 			_sfx("bump")
-			_bump_cool = 0.35
+			_blocked_direction = dir
 			var door := map.door_at(to)
 			if not door.is_empty() and dir == "up":
-				_walking = false
+				_queued_turn = ""
 				_read_door(door)
 		return
+	_blocked_direction = ""
 	player.begin_step(dir, RUN_TIME if _running() else WALK_TIME)
-	_footstep()
 
 
 ## Walks the player on every frame. When a tile is reached and a direction is still held, the next
 ## tile starts in the same frame with the time left over, so walking never stops between tiles.
 func _advance_player(delta: float) -> void:
-	if not player.frame_walk:
-		return
-	var left := player.advance(delta)
-	if left < 0.0:
-		return
-	story["pos"] = [player.cell.x, player.cell.y]
-	story["facing"] = player.facing
-	var mat := map.warp_at(player.cell)
-	if str(mat.get("kind", "")) == "step":
-		_warp(mat)
-		return
-	if busy or dialog.active or menu != null or picker_open:
-		return
-	var dir := _held_dir()
-	if dir == "":
-		return
-	_try_step(dir)
-	if player.moving:
-		player.advance(left)
+	var remaining := delta
+	while true:
+		if not player.frame_walk:
+			if busy or dialog.active or menu != null or picker_open:
+				_queued_turn = ""
+				break
+			var dir := _queued_turn if _queued_turn != "" else _held_dir()
+			_queued_turn = ""
+			if dir == "":
+				break
+			_try_step(dir)
+			if not player.frame_walk:
+				break
+		if remaining <= 0.0:
+			return
+		remaining = player.advance(remaining)
+		if remaining < 0.0:
+			return
+		_footstep()
+		story["pos"] = [player.cell.x, player.cell.y]
+		story["facing"] = player.facing
+		var mat := map.warp_at(player.cell)
+		if str(mat.get("kind", "")) == "step":
+			_warp(mat)
+			break
+	if not player.moving:
+		player.face(player.facing)
 
 
 ## Goes through a door (or out over a doormat): fade to black, then load the other map.
 func _warp(w: Dictionary) -> void:
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	_sfx("door")
 	var target := TownMap.load_file(MAP_PATH % str(w.get("to", "")))
 	if not target.errors.is_empty():
@@ -695,7 +700,7 @@ func _vars(hero_id := "") -> Dictionary:
 
 func _talk(a: Actor) -> void:
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	a.face(OPPOSITE[player.facing])
 	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
@@ -724,7 +729,7 @@ func _talk(a: Actor) -> void:
 
 func _read_sign(id: String) -> void:
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	_sfx("menu_select")
 	await dialog.say(StoryText.fill_all(text.section("signs").get(id, ["..."]), _vars()))
 	busy = false
@@ -732,7 +737,7 @@ func _read_sign(id: String) -> void:
 
 func _read_door(b: Dictionary) -> void:
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	await dialog.say(StoryText.fill_all(text.section("doors").get(str(b["id"]), ["It's locked."]), _vars()))
 	busy = false
 
@@ -857,10 +862,10 @@ func _starter_picker(prompt: String) -> String:
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(nm)
 		var ds := Label.new()
-		ds.text = d.description
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # before the text (else it keeps a one-line width)
 		ds.add_theme_font_size_override("font_size", 11)
 		ds.add_theme_color_override("font_color", Color("5a5a6a"))
-		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ds.text = d.description
 		ds.position = Vector2(6, 182)
 		ds.size = Vector2(172, 28)
 		ds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -979,7 +984,7 @@ func _start_encounter(blot: Actor) -> void:
 	if busy:
 		return
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	if (story.get("party", []) as Array).is_empty():
 		await dialog.say(["A Blot! You have no partner to fight with... Better stay away!"])
 		busy = false
@@ -1008,7 +1013,7 @@ func _start_encounter(blot: Actor) -> void:
 
 func _open_menu() -> void:
 	busy = true
-	_walking = false
+	_queued_turn = ""
 	menu = PauseMenu.new()
 	menu.main = main
 	menu.ow = self
