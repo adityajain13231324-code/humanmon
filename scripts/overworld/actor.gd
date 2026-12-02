@@ -67,6 +67,8 @@ static func feet(c: Vector2i) -> Vector2:
 func place(c: Vector2i) -> void:
 	cell = c
 	position = feet(c)
+	if frame_walk:
+		_end_walk()
 	_update_grass()
 
 
@@ -80,70 +82,83 @@ func face(f: String) -> void:
 		sprite.flip_h = f == "left"   # battle sheets face right
 
 
-## Walks one tile. The cell is taken at the start so nobody else can step into it.
-func step(dir: String, dur: float) -> void:
-	face(dir)
-	var to: Vector2i = cell + TownMap.DIRS[dir]
-	cell = to
-	moving = true
-	if map != null and not map.is_tall_grass(to):
-		_grass.visible = false
-	if kind == "person":
-		_step_toggle = not _step_toggle
-		var row: int = ROWS[dir]
-		sprite.frame = row * 3 + (1 if _step_toggle else 2)
-		get_tree().create_timer(dur * 0.5).timeout.connect(func():
-			if is_instance_valid(sprite) and facing == dir:
-				sprite.frame = row * 3)
-	var tw := create_tween()
-	tw.tween_property(self, "position", feet(to), dur)
-	await tw.finished
-	moving = false
-	_update_grass()
+# ---------------------------------------------------------------- walking (FireRed style)
+# Everyone walks in fixed game ticks of 1/60 s, like the GBA: a tile is 16 ticks walking (2 px a tick) and 8 running
+# (4 px a tick), so steps are always whole, even pixels. The leg is out for the first half of each tile and the
+# person stands for the second half; the next tile uses the other leg (left leg, stand, right leg, stand).
+const TICK := 1.0 / 60.0
 
+signal step_done
 
-## Player walking, driven every frame by the screen (see advance()) so one tile flows into the next
-## without a pause. Positions are whole pixels so the player and the town scroll together.
 var _walk_from := Vector2.ZERO
 var _walk_to := Vector2.ZERO
-var _walk_t := 0.0
-var _walk_dur := 0.0
-var _walk_dir := ""
-var frame_walk := false   # true while begin_step()/advance() move this actor (not a tween)
+var _walk_tick := 0
+var _walk_ticks := 16
+var _walk_row := 0
+var _self_walk := false     # step(): this actor drives its own walk in _process (townspeople, Blots, wilds)
+var _tick_acc := 0.0
+var frame_walk := false     # true while a tile walk is in progress
 
 
-func begin_step(dir: String, dur: float) -> void:
+## Turns real frame time into whole game ticks. Small timing wobbles are absorbed, so a 60 Hz screen gets exactly
+## one tick every frame; after a slow frame it catches up at most one extra tick instead of jumping ahead.
+## Returns Vector2(ticks, time carried over).
+static func take_ticks(acc: float) -> Vector2:
+	var n := clampi(int(floor(acc / TICK + 0.25)), 0, 2)
+	acc = clampf(acc - n * TICK, -0.5 * TICK, TICK)
+	return Vector2(n, acc)
+
+
+## Walks one tile on its own and waits until it arrives. The cell is taken at the start so nobody else can step
+## into it.
+func step(dir: String, ticks: int) -> void:
+	begin_step(dir, ticks)
+	_self_walk = true
+	_tick_acc = 0.0
+	await step_done
+
+
+## Starts walking one tile (the screen then calls advance_ticks() every frame for the player).
+func begin_step(dir: String, ticks: int) -> void:
 	face(dir)
 	var to: Vector2i = cell + TownMap.DIRS[dir]
 	cell = to
 	moving = true
-	if map != null and not map.is_tall_grass(to):
+	if map != null and not map.is_tall_grass(to) and _grass != null:
 		_grass.visible = false
 	_walk_from = feet(to - TownMap.DIRS[dir])
 	_walk_to = feet(to)
-	_walk_t = 0.0
-	_walk_dur = dur
-	_walk_dir = dir
+	_walk_tick = 0
+	_walk_ticks = maxi(1, ticks)
+	_walk_row = int(ROWS.get(dir, 0))
 	frame_walk = true
 	if kind == "person":
 		_step_toggle = not _step_toggle
-		sprite.frame = ROWS[dir] * 3 + (1 if _step_toggle else 2)
+		sprite.frame = _walk_row * 3 + (1 if _step_toggle else 2)
 
 
-## Moves the walk on by delta seconds. Returns the time left over once the tile is reached
-## (to start the next tile with), or -1.0 while still walking.
-func advance(delta: float) -> float:
-	_walk_t += delta
-	var k := minf(_walk_t / _walk_dur, 1.0)
+## Moves the walk on by n ticks. Returns the ticks left over once the tile is reached (to start the next tile
+## with, so holding a direction never pauses), or -1 while still walking.
+func advance_ticks(n: int) -> int:
+	_walk_tick += n
+	var k := minf(float(_walk_tick) / float(_walk_ticks), 1.0)
 	position = _walk_from.lerp(_walk_to, k).round()
-	if kind == "person" and k >= 0.5:
-		sprite.frame = ROWS[_walk_dir] * 3
-	if k < 1.0:
-		return -1.0
+	if kind == "person" and _walk_tick * 2 >= _walk_ticks:
+		sprite.frame = _walk_row * 3
+	if _walk_tick < _walk_ticks:
+		return -1
+	var left := _walk_tick - _walk_ticks
+	_end_walk()
+	return left
+
+
+func _end_walk() -> void:
 	moving = false
 	frame_walk = false
 	_update_grass()
-	return _walk_t - _walk_dur
+	if _self_walk:
+		_self_walk = false
+		step_done.emit()
 
 
 func _update_grass() -> void:
@@ -152,6 +167,12 @@ func _update_grass() -> void:
 
 
 func _process(delta: float) -> void:
+	if _self_walk and frame_walk:
+		_tick_acc += delta
+		var t := take_ticks(_tick_acc)
+		_tick_acc = t.y
+		if t.x > 0:
+			advance_ticks(int(t.x))
 	if kind == "blot":
 		_wobble += delta
 		sprite.frame = int(_wobble / 0.35) % 2

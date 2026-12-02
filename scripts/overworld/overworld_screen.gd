@@ -9,8 +9,10 @@ extends Control
 
 const T := 32
 ## FireRed timing: 16 frames per tile walking, 8 running (2 and 4 whole pixels a frame at 60 fps).
-const WALK_TIME := 16.0 / 60.0
-const RUN_TIME := 8.0 / 60.0
+const WALK_TICKS := 16   # FireRed: 16 frames a tile walking (2 px a frame at 32 px tiles)
+const RUN_TICKS := 8     # and 8 running (4 px a frame)
+const NPC_TICKS := 16    # townspeople walk at the same pace
+const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
 const MAP_PATH := "res://data/maps/%s.json"
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -44,6 +46,7 @@ var _flash: ColorRect
 var _banner: PanelContainer
 var _held: Array[String] = []
 var _queued_turn := ""
+var _tick_acc := 0.0   # real time not yet turned into game ticks (see Actor.take_ticks)
 var _blocked_direction := ""
 var _npc_timer: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
@@ -336,7 +339,7 @@ func _wild_wander(a: Actor) -> void:
 	if (to - a.home).length() > 3.0 or map.is_blocked(to) or _occupant(to) != null or not map.is_tall_grass(to):
 		return
 	(a.data as Dictionary)["cell"] = [to.x, to.y]
-	a.step(dir, WALK_TIME * 1.8)
+	a.step(dir, CALM_TICKS)
 
 
 func _start_wild(a: Actor) -> void:
@@ -447,7 +450,10 @@ func _process(delta: float) -> void:
 		return
 	if not _blocked_direction.is_empty() and not Input.is_action_pressed("ui_" + _blocked_direction):
 		_blocked_direction = ""
-	_advance_player(minf(delta, 0.1))
+	_tick_acc += delta
+	var t := Actor.take_ticks(_tick_acc)
+	_tick_acc = t.y
+	_advance_player(int(t.x))
 	_update_camera()
 	if atmo != null:
 		atmo.tick(delta, player.cell)
@@ -554,13 +560,13 @@ func _try_step(dir: String) -> void:
 				_read_door(door)
 		return
 	_blocked_direction = ""
-	player.begin_step(dir, RUN_TIME if _running() else WALK_TIME)
+	player.begin_step(dir, RUN_TICKS if _running() else WALK_TICKS)
 
 
-## Walks the player on every frame. When a tile is reached and a direction is still held, the next
-## tile starts in the same frame with the time left over, so walking never stops between tiles.
-func _advance_player(delta: float) -> void:
-	var remaining := delta
+## Walks the player by whole game ticks (one per frame on a 60 Hz screen). When a tile is reached and a direction
+## is still held, the next tile starts in the same tick, so walking never stops between tiles.
+func _advance_player(ticks: int) -> void:
+	var remaining := ticks
 	while true:
 		if not player.frame_walk:
 			if busy or dialog.active or menu != null or picker_open:
@@ -573,10 +579,10 @@ func _advance_player(delta: float) -> void:
 			_try_step(dir)
 			if not player.frame_walk:
 				break
-		if remaining <= 0.0:
+		if remaining <= 0:
 			return
-		remaining = player.advance(remaining)
-		if remaining < 0.0:
+		remaining = player.advance_ticks(remaining)
+		if remaining < 0:
 			return
 		_footstep()
 		story["pos"] = [player.cell.x, player.cell.y]
@@ -644,7 +650,7 @@ func _wander(a: Actor, radius: int, grass_only: bool) -> void:
 		return
 	if grass_only and not map.is_tall_grass(to):
 		return
-	a.step(dir, WALK_TIME * 1.4)
+	a.step(dir, NPC_TICKS)
 
 
 func _blot_wander(a: Actor) -> void:
@@ -656,7 +662,7 @@ func _blot_wander(a: Actor) -> void:
 		return
 	if (to - a.home).length() > 2.0 or map.is_blocked(to) or _occupant(to) != null or not map.is_tall_grass(to):
 		return
-	a.step(dir, WALK_TIME * 1.6)
+	a.step(dir, CALM_TICKS)
 
 
 # ================================================================== talking, signs, doors
