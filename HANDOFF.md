@@ -191,6 +191,10 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Gemini watermark** (the small star near the bottom-right): removed from every Gemini picture by
   `tools/gemini_watermark.py` (`gemini_open()`, used by both Gemini tools). It reverses the 30% white blend; the
   `CONFIRMED` table covers spots on busy furniture. Owner rule: always remove it.
+- **White fringes on cut-out Gemini art** (faces, Esc-menu gauntlet, cutscene gauntlet): `_clean_edges()` in
+  `tools/use_gemini_art.py` removes pale grey pixels outside the dark outline and loose specks. Only use it on
+  Gemini cut-outs; on Astra's faces it would eat real white shirts. Gemini also cut out Hale's white lab coat,
+  so `_fill_coat()` paints it back in.
 - Art direction and game-feel plan: `docs/ART_STYLE.md`.
 - What else is in the packs, and the next Gemini prompt (maps): `docs/GEMINI_PROMPT_MAPS.md`.
 

@@ -87,6 +87,9 @@ def main(folders):
                 os.remove(p)
     for game, gem in FACES.items():
         im = gemini_open(find(folders, gem)).convert('RGBA')
+        if game.startswith('hale'):
+            im = _fill_coat(im)
+        im = _clean_edges(im)
         assert im.size == (64, 64), (gem, im.size)
         im.save(os.path.join(PORTRAITS, game + '.png'))
     print('faces', len(FACES), 'retired', len(RETIRE))
@@ -98,12 +101,12 @@ def main(folders):
         assert im.size == (640, 360)
         im.save(os.path.join(BG, game + '_background.png'), optimize=True)
     print('backgrounds', len(BACKGROUNDS))
-    g = gemini_open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA')
+    g = _clean_edges(gemini_open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA'))
     assert g.size == (240, 320)
     os.makedirs(os.path.join(UI, 'gauntlet'), exist_ok=True)
     for h in GAUNTLET_HEIGHTS:
         w = round(240 * h / 320)
-        g.resize((w, h), Image.LANCZOS).save(os.path.join(UI, 'gauntlet', 'hand_%d.png' % h))
+        g.resize((w, h), Image.NEAREST).save(os.path.join(UI, 'gauntlet', 'hand_%d.png' % h))
     print('gauntlet sizes', GAUNTLET_HEIGHTS)
     cutscene_gauntlet(folders)
 
@@ -120,19 +123,84 @@ BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
 def _clean_edges(im):
-    """Hard alpha, and no light speck pixels hanging on the outline (AI pictures leave a white fringe)."""
+    """Hard alpha, and no white fringe on the outline. Gemini draws on a white/grey sheet and cuts it out, which
+    leaves light grey pixels stuck to the outside of the dark outline, plus tiny loose specks. Removed here:
+    - pale, greyish pixels on the outer edge (3 layers deep) that sit next to a clearly darker pixel (they are outside the outline);
+      white hair or a white shirt is kept, because its neighbours are just as light;
+    - pale greyish edge pixels with no colour at all hanging off the shape by one side (spurs);
+    - 1-pixel-wide pale lines between two dark outlines (eaten from the open end);
+    - loose islands of 4 pixels or fewer."""
     import numpy as np
-    a = np.array(im).astype(int)
+    a = np.array(im.convert('RGBA')).astype(int)
     a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)
-    solid = a[..., 3] > 0
-    lum = a[..., :3].mean(axis=2)
-    for _ in range(2):
-        pad = np.pad(solid, 1)
-        edge = solid & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
-        speck = edge & (lum > 185) & (np.abs(a[..., 0] - a[..., 2]) < 40)
-        a[speck, 3] = 0
+    rgb = a[..., :3]
+    lum = rgb.mean(axis=2)
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    pale = ((lum > 120) & (sat < 44)) | ((lum > 85) & (sat < 24))
+    H, W = lum.shape
+    offs = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+
+    def shifted(arr, dy, dx, fill):
+        out = np.full_like(arr, fill)
+        ys, yd = (slice(0, H - dy), slice(dy, H)) if dy >= 0 else (slice(-dy, H), slice(0, H + dy))
+        xs, xd = (slice(0, W - dx), slice(dx, W)) if dx >= 0 else (slice(-dx, W), slice(0, W + dx))
+        out[yd, xd] = arr[ys, xs]
+        return out
+
+    for rnd in range(40):
         solid = a[..., 3] > 0
+        n4 = sum(shifted(solid, dy, dx, True).astype(int) for dy, dx in [(-1, 0), (1, 0), (0, -1), (0, 1)])
+        edge = solid & (n4 < 4)
+        darker = np.zeros_like(solid)
+        for dy, dx in offs:
+            ns = shifted(solid, dy, dx, False)
+            nl = shifted(lum, dy, dx, 0.0)
+            darker |= ns & (nl < lum - 55)
+        # thin pale slivers squeezed between two dark outlines (between the fingers) are eaten from the open end
+        dk = lambda dy, dx: shifted(solid, dy, dx, False) & (shifted(lum, dy, dx, 0.0) < lum - 55)
+        sliver = (dk(0, -1) & dk(0, 1)) | (dk(-1, 0) & dk(1, 0))
+        kill = edge & pale & ((darker | (n4 <= 1)) if rnd < 3 else sliver)
+        if not kill.any():
+            break
+        a[kill, 3] = 0
+    # loose specks
+    solid = a[..., 3] > 0
+    seen = np.zeros_like(solid)
+    for y0 in range(H):
+        for x0 in range(W):
+            if solid[y0, x0] and not seen[y0, x0]:
+                stack, comp = [(y0, x0)], []
+                seen[y0, x0] = True
+                while stack:
+                    y, x = stack.pop()
+                    comp.append((y, x))
+                    for dy, dx in offs:
+                        yy, xx = y + dy, x + dx
+                        if 0 <= yy < H and 0 <= xx < W and solid[yy, xx] and not seen[yy, xx]:
+                            seen[yy, xx] = True
+                            stack.append((yy, xx))
+                if len(comp) <= 4:
+                    for y, x in comp:
+                        a[y, x, 3] = 0
+    a[a[..., 3] == 0, :3] = 0
     return Image.fromarray(a.astype('uint8'), 'RGBA')
+
+
+def _fill_coat(im, top=38):
+    """Gemini cut Hale's white lab coat out together with the white sheet behind him, so only the coat's fold lines
+    were left (you could see through his coat). Below the neck, every gap between the outermost coat lines of a
+    row is filled with lab-coat white, a little shaded on the side away from the light (top-left)."""
+    import numpy as np
+    a = np.array(im.convert('RGBA'))
+    H, W = a.shape[:2]
+    for y in range(top, H):
+        xs = np.nonzero(a[y, :, 3] > 0)[0]
+        if len(xs) < 2:
+            continue
+        for x in range(xs[0], xs[-1] + 1):
+            if a[y, x, 3] == 0:
+                a[y, x] = (236, 238, 246, 255) if x < xs[0] + (xs[-1] - xs[0]) * 0.72 else (204, 208, 224, 255)
+    return Image.fromarray(a, 'RGBA')
 
 
 def cutscene_backdrop(glow_c):
