@@ -184,6 +184,10 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **Cutscene gauntlet** (`tools/use_gemini_art.py` -> `assets/story/gauntlet.png`, `assets/story/stones/<id>.png`,
   `cutscene.json` sockets): Gemini's gauntlet 1:1 on a new dithered glow backdrop, Gemini gems sized to each hole. In
   `story_intro.gd` the hand rises in, each Stone ignites (ring + glow + sparkles), then all six blaze with a flash.
+- **Gemini watermark** (the small star near the bottom-right): removed from every Gemini picture by
+  `tools/gemini_watermark.py` (`gemini_open()`, used by both Gemini tools). It reverses the 30% white blend; the
+  `CONFIRMED` table covers spots on busy furniture. Owner rule: always remove it.
+- Art direction and game-feel plan: `docs/ART_STYLE.md`.
 - What else is in the packs, and the next Gemini prompt (maps): `docs/GEMINI_PROMPT_MAPS.md`.
 
 ## Plan and docs (2026-12-01)

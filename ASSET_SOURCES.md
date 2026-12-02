@@ -93,3 +93,5 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/battle/backgrounds/{neon_arena,route1_day,route1_dusk,deep_forest,beach,ink_cave}_background.png` | Gemini (owner) | Project owner (Gemini) | Original, made for this project | Neon Ring battles; the rest for later areas |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
+
+All Gemini pictures have Gemini's sparkle mark removed by `tools/gemini_watermark.py` before use.

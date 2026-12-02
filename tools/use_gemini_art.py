@@ -14,6 +14,9 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gemini_watermark import gemini_open  # noqa: E402  (every Gemini picture loses its sparkle mark)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORTRAITS = os.path.join(ROOT, 'assets', 'portraits')
 BACKUP = os.path.join(PORTRAITS, '_astra_backup')
@@ -56,7 +59,7 @@ def find(folders, name):
 
 
 def person_sheet(src):
-    im = Image.open(src).convert('RGBA')
+    im = gemini_open(src).convert('RGBA')
     out = Image.new('RGBA', (96, 192))
     for row in range(4):           # Gemini order: down, up, left, right (same as ours)
         fr = im.crop((row * 48, 0, row * 48 + 48, 48))
@@ -83,7 +86,7 @@ def main(folders):
             if os.path.exists(p):
                 os.remove(p)
     for game, gem in FACES.items():
-        im = Image.open(find(folders, gem)).convert('RGBA')
+        im = gemini_open(find(folders, gem)).convert('RGBA')
         assert im.size == (64, 64), (gem, im.size)
         im.save(os.path.join(PORTRAITS, game + '.png'))
     print('faces', len(FACES), 'retired', len(RETIRE))
@@ -91,11 +94,11 @@ def main(folders):
         person_sheet(find(folders, gem)).save(os.path.join(PEOPLE, game + '.png'))
     print('bodies', len(BODIES))
     for game, gem in BACKGROUNDS.items():
-        im = Image.open(find(folders, gem)).convert('RGB')
+        im = gemini_open(find(folders, gem)).convert('RGB')
         assert im.size == (640, 360)
         im.save(os.path.join(BG, game + '_background.png'), optimize=True)
     print('backgrounds', len(BACKGROUNDS))
-    g = Image.open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA')
+    g = gemini_open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA')
     assert g.size == (240, 320)
     os.makedirs(os.path.join(UI, 'gauntlet'), exist_ok=True)
     for h in GAUNTLET_HEIGHTS:
@@ -171,7 +174,7 @@ def cutscene_backdrop(glow_c):
 
 def cutscene_gauntlet(folders):
     import json
-    hand = _clean_edges(Image.open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA'))
+    hand = _clean_edges(gemini_open(find(folders, 'pause_gauntlet_240x320')).convert('RGBA'))
     big = CUT_SOCKETS['power'][0]
     bg = cutscene_backdrop((HAND_AT[0] + big[0], HAND_AT[1] + big[1] - 10))
     bg.alpha_composite(hand, HAND_AT)
@@ -180,7 +183,7 @@ def cutscene_gauntlet(folders):
     os.makedirs(os.path.join(story, 'stones'), exist_ok=True)
     sockets = {}
     for sid, ((hx, hy), (w, h)) in CUT_SOCKETS.items():
-        gem = Image.open(find(folders, GEMS[sid])).convert('RGBA')
+        gem = gemini_open(find(folders, GEMS[sid])).convert('RGBA')
         gem = gem.crop(gem.getbbox())
         if gem.size != (w, h):
             gem = gem.resize((w, h), Image.LANCZOS)

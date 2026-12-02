@@ -18,6 +18,9 @@ from collections import deque
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gemini_watermark import gemini_open  # noqa: E402  (every Gemini picture loses its sparkle mark)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = os.path.join(ROOT, 'assets', 'overworld', 'interiors')
 PEOPLE_DIR = os.path.join(ROOT, 'assets', 'overworld', 'people')
@@ -226,7 +229,7 @@ def find(folders, pattern):
 
 
 def person_sheet(src):
-    im = Image.open(src).convert('RGBA')
+    im = gemini_open(src).convert('RGBA')
     out = Image.new('RGBA', (96, 192))
     for row in range(4):           # Gemini order: down, up, left, right (same as ours)
         fr = im.crop((row * 48, 0, row * 48 + 48, 48))
@@ -256,7 +259,7 @@ def main(folders):
     os.makedirs(IMG_DIR, exist_ok=True)
     for rid, r in ROOMS.items():
         src = find(folders, r['pic'] + '_*.png')
-        img = Image.open(src).convert('RGB')
+        img = gemini_open(src).convert('RGB')
         grid = r['grid']
         h, w = len(grid), len(grid[0])
         assert all(len(row) == w for row in grid), rid

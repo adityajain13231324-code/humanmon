@@ -11,3 +11,24 @@ next goals:
 generating the map, the background
 generating music and characters (players) and npcs.
 generating first town.
+
+--- added 2026-12-02 ---
+owner wants:
+- a MAP in the inventory (bag) - shows the region, where you are, towns/routes you've been to
+- more dialogue at the start that explains what's going on - unskippable story scenes like the Pokemon games
+  (who Professor Hale is, what the gauntlet and the six Stones are, what the Blots are, why the star chose you)
+- a whole Pokedex-style thing for Humanmons - seen / caught, picture, affinity Stone, where they live, a short story entry
+
+Claude's ideas (owner picks):
+- Dex name idea: "Hero Codex" (or "Gauntlet Codex") - unseen ones show as a dark outline, seen ones show the picture, caught ones show the full story page
+- Codex rewards: Professor Hale gives a gift at 5 / 10 / 20 caught
+- the Town Map can later let you fly between towns you've visited (after a story moment)
+- opening scene: Hale gives the Codex + Town Map after you pick your starter, so the menu grows as the story goes
+- trainers show "!" over their head and walk up to you before a battle
+- the six coloured pedestals on Route 1 are a Stone puzzle (light them in the right order to open a secret)
+- Vic's comic shop sells collectible comic pages - each one tells a bit of the world's backstory
+- a rival kid from Hopewell who also wished on the star
+- bond level with each Humanmon (they react, walk behind you, small bonus in battle)
+- weather and time change which Humanmons appear (some only at night or in rain)
+- a journal/quest log in the menu that lists what to do next, so nobody gets lost
+- art/feel ideas: tall grass that hides your legs and rustles, a battle intro swirl, a pixel font, butterflies and birds in town (see docs/ART_STYLE.md)
