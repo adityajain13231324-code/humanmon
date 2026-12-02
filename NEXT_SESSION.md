@@ -1,7 +1,15 @@
 # Next session brief (written 2026-12-02)
 
+## Owner decision: Gemini continues the work for now
+- Gemini works on its own branch (`gemini/...`) from **`docs/GEMINI_HANDOFF.md`** (start file: `GEMINI.md`).
+- When it's done, Claude **reviews that branch** before anything is merged: read `docs/GEMINI_WORKLOG.md`, diff the
+  branch, run both test suites, look at the new screenshots, check for watermarks/white fringes and wrong walk grids,
+  and make sure no `models/` or pack files were committed. Then tell the owner in plain words what's good and what to fix.
+
 ## Where we stopped
-- Everything is committed and pushed to `main`. Tests: 1477 rules checks, 171 UI checks, all passing.
+- Everything is committed and pushed to `main`. Tests: 1479 rules checks, 173 UI checks, all passing.
+- Walking is fixed-tick FireRed style (2 px a frame walking, 4 running). White fringes removed from Gemini
+  cut-outs (`_clean_edges`, `_fill_coat` for Hale's coat).
 - **Gemini watermark removed from every Gemini picture in the game** (9 rooms + 6 battle backgrounds), and it now
   happens automatically: all Gemini art is loaded through `gemini_open()` in `tools/gemini_watermark.py`.
   It reverses the 30% white star exactly. Two busy spots are in its `CONFIRMED` table (Mart: undo, Town Hall: rebuild,

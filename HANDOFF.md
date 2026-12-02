@@ -197,6 +197,7 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   so `_fill_coat()` paints it back in.
 - Art direction and game-feel plan: `docs/ART_STYLE.md`.
 - What else is in the packs, and the next Gemini prompt (maps): `docs/GEMINI_PROMPT_MAPS.md`.
+- **Gemini now continues the work on its own branch:** `GEMINI.md` → `docs/GEMINI_HANDOFF.md`. Claude reviews the branch before merging.
 
 ## Plan and docs (2026-12-01)
 - **Revised plan:** `docs/PLAN_V2.md` (ideas.txt: 6-button menu, Transform, levels, milestones M1–M6). It overrides `Humanmon-Game-Plan.md` where they differ.
