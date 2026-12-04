@@ -19,6 +19,48 @@ const MOVES := {
 		"dark_knight": Vector2i(24, 12),
 		"grapple_kick": Vector2i(18, 9),
 	},
+	"black_widow": {
+		"kick": Vector2i(14, 7),
+		"red_room_flurry": Vector2i(22, 7),
+		"sting_shot": Vector2i(20, 8),
+		"widows_bite": Vector2i(16, 7),
+	},
+	"captain_america": {
+		"hero_charge": Vector2i(20, 9),
+		"kick": Vector2i(14, 7),
+		"shield_bash": Vector2i(16, 8),
+		"shield_throw": Vector2i(20, 9),
+	},
+	"deadpool": {
+		"katana_slash": Vector2i(16, 6),
+		"maximum_effort": Vector2i(24, 6),
+		"pistol_volley": Vector2i(18, 4),
+		"slam": Vector2i(14, 6),
+	},
+	"edward_elric": {
+		"clever_trap": Vector2i(18, 9),
+		"giant_fist": Vector2i(24, 12),
+		"headbutt": Vector2i(14, 6),
+		"stone_spike": Vector2i(18, 8),
+	},
+	"flash": {
+		"bolt_jab": Vector2i(16, 7),
+		"quick_hit": Vector2i(14, 6),
+		"speed_blur": Vector2i(18, 5),
+		"super_speed": Vector2i(24, 6),
+	},
+	"spider_man": {
+		"flip_kick": Vector2i(16, 8),
+		"spider_punch": Vector2i(14, 7),
+		"web_shot": Vector2i(16, 7),
+		"web_storm": Vector2i(24, 9),
+	},
+	"thor": {
+		"hammer_throw": Vector2i(20, 9),
+		"lightning": Vector2i(18, 7),
+		"slam": Vector2i(16, 8),
+		"thunderstorm": Vector2i(26, 9),
+	},
 }
 
 
