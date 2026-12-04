@@ -187,6 +187,8 @@ func _run() -> void:
 	await _run_attack("goku", "kamehameha", "1x")
 	await _run_attack("gojo_satoru", "hollow_purple", "1x", true)
 	await _run_attack("batman_arkham", "batmobile_pursuit_ram", "1x", false, true)
+	await _run_attack("joker", "razor_cards", "1x")
+	await _run_attack("superman", "heat_vision", "1x")
 	if audio_capture != null:
 		var wav := audio_capture.get_recording()
 		audio_capture.set_recording_active(false)
