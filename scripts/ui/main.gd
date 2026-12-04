@@ -72,6 +72,7 @@ var _music: AudioStreamPlayer
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
 ## Remembered arena choices so "Back to Arena" keeps the setup.
+var training_choice := {"fighter": "iron_man", "roster_page": 0}
 var arena_choice := {
 	"party": ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash"],
 	"encounter": "first_fight",
@@ -168,6 +169,8 @@ func _show_save_error() -> void:
 
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
 func award_xp(state: BattleState, party: Array) -> Array[String]:
+	if state.training:
+		return []
 	var story_battle := battle_context == "story" and progress.has("story")
 	var target: Dictionary = progress["story"] if story_battle else progress
 	var msgs := Progression.give_xp(target, content, party, Progression.xp_for_win(state))
@@ -747,6 +750,33 @@ func show_arena() -> void:
 	var a: Control = ARENA_SCENE.instantiate()
 	a.set("main", self)
 	_set_screen(a, true)
+
+
+func show_training_picker(arena_draft: Dictionary = {}) -> void:
+	if arena_draft.has("party"):
+		arena_choice["party"] = (arena_draft["party"] as Array).duplicate()
+		arena_choice["encounter"] = str(arena_draft["encounter"])
+	music("menu" if has_music("menu") else "title")
+	ambience_stop()
+	var a: Control = ARENA_SCENE.instantiate()
+	a.set("main", self)
+	a.set("training_picker", true)
+	_set_screen(a, true)
+
+
+func start_training(fighter_id: String) -> void:
+	if fighter_id not in ContentDB.ROSTER:
+		return
+	training_choice["fighter"] = fighter_id
+	music("battle")
+	var b: Control = BATTLE_SCENE.instantiate()
+	b.set("main", self)
+	b.set("party_ids", [fighter_id])
+	b.set("encounter_id", BattleEngine.TRAINING_ENCOUNTER)
+	b.set("options", {"training": true})
+	b.set("background", "hopewell")
+	_set_screen(b, true)
+
 
 
 func start_battle(party: Array, encounter_id: String) -> void:

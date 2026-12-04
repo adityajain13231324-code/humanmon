@@ -4,6 +4,7 @@ extends RefCounted
 
 var content: ContentDB
 var encounter_id := ""
+var training := false
 var turn := 1
 var teams: Array = [[], []]   # [player fighters, enemy fighters]
 var active: Array = [0, 0]    # index of the fighter out on each side
@@ -46,6 +47,7 @@ func clone() -> BattleState:
 	var s := BattleState.new()
 	s.content = content
 	s.encounter_id = encounter_id
+	s.training = training
 	s.turn = turn
 	s.teams = [[], []]
 	for side in 2:

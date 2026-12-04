@@ -990,7 +990,7 @@ func _play_intro() -> void:
 
 func _after_events() -> void:
 	_sync_display()
-	if state.result in ["victory", "caught"] and not _xp_done and main != null and main.has_method("award_xp"):
+	if not state.training and state.result in ["victory", "caught"] and not _xp_done and main != null and main.has_method("award_xp"):
 		_xp_done = true
 		_busy = true
 		var msgs: Array = main.call("award_xp", state, party_ids)
@@ -1177,7 +1177,7 @@ func _show_main() -> void:
 	_msg.text = "What will %s do?" % state.fighter(0).def.name
 	# Six gems (ideas.txt): FIGHT GUARD SPECIAL / TEAM ITEMS YIELD
 	var names := ["FIGHT", "GUARD", "SPECIAL", "TEAM", "ITEMS", "YIELD"]
-	var cbs := [func(): _show_fight(), func(): _show_guard(), func(): _show_special(), func(): _show_team(false), func(): _show_items(), func(): _show_confirm_quit()]
+	var cbs := [func(): _show_fight(), func(): _show_guard(), func(): _show_special(), func(): _show_team(false), func(): _show_items(), _training_or_yield]
 	if _neon:
 		_show_ring(names, cbs)
 		return
@@ -1185,7 +1185,7 @@ func _show_main() -> void:
 	var buttons: Array = []
 	for i in 6:
 		var r := Rect2(RIGHT.position.x + (i % 3) * 83, RIGHT.position.y + (i / 3) * 29, 81, 28)
-		var b := _button(names[i], r.position, r.size, cbs[i], true, "gem", GauntletUI.CMD_COLORS[names[i]])
+		var b := _button("PICKER" if state.training and names[i] == "YIELD" else names[i], r.position, r.size, cbs[i], true, "gem", GauntletUI.CMD_COLORS[names[i]])
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 3)
@@ -1201,7 +1201,7 @@ func _show_ring(names: Array, cbs: Array) -> void:
 		var ang := -PI * 0.5 + TAU * i / 6.0
 		var c := RING_C + Vector2(cos(ang) * RING_R.x, sin(ang) * RING_R.y)
 		var nm: String = order[i]
-		var b := _button(nm, c - Vector2(36, 11), Vector2(72, 22), cbs[names.find(nm)], true, "ring", GauntletUI.CMD_COLORS[nm])
+		var b := _button("PICKER" if state.training and nm == "YIELD" else nm, c - Vector2(36, 11), Vector2(72, 22), cbs[names.find(nm)], true, "ring", GauntletUI.CMD_COLORS[nm])
 		_menu_area.add_child(b)
 		buttons.append(b)
 	var left := [5, 5, 4, 4, 4, 5]
@@ -1229,7 +1229,7 @@ func _show_fight() -> void:
 		var m: MoveDef = o["move"]
 		var pp := int(o["pp"])
 		var b := _button(m.name, _slot(i).position, _slot(i).size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
-			Stones.color(m.stone), "%d/%d" % [pp, m.pp] if pp >= 0 else "--")
+			Stones.color(m.stone), "UNL." if state.training else ("%d/%d" % [pp, m.pp] if pp >= 0 else "--"))
 		b.focus_entered.connect(_show_move_info.bind(m, pp))
 		_menu_area.add_child(b)
 		buttons.append(b)
@@ -1245,7 +1245,7 @@ func _show_move_info(m: MoveDef, pp: int) -> void:
 	var me := state.fighter(0)
 	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
 	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
-	t += "Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n"
+	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n")
 	t += "Power %d" % m.power
 	if m.stone == me.def.stone:
 		t += "   [color=#7fe08f]+bonus[/color]"
@@ -1326,7 +1326,7 @@ func _show_batmobile() -> void:
 		var o: Dictionary = opts[i]
 		var m: MoveDef = o["move"]
 		var r := _slot(i)
-		var status := "%d/%d PP" % [int(o["pp"]), m.pp] if bool(o["unlocked"]) else "Lv%d" % int(o["level"])
+		var status := "UNL." if state.training else ("%d/%d PP" % [int(o["pp"]), m.pp] if bool(o["unlocked"]) else "Lv%d" % int(o["level"]))
 		var b := _button(m.name, r.position, r.size, _do_action.bind({"kind": "special_move", "move": m.id}), bool(o["enabled"]), "card", Stones.color(m.stone), status)
 		b.set_meta("move_id", m.id)
 		b.focus_entered.connect(_show_batmobile_info.bind(o))
@@ -1351,7 +1351,7 @@ func _show_special_info(o: Dictionary) -> void:
 	var t := ""
 	if reason != "":
 		t = "[color=#ff8a7a]%s[/color]\n" % reason
-	if str(o.get("id", "")) == "transform":
+	if str(o.get("id", "")) == "transform" and not state.training:
 		var fighter := state.fighter(0)
 		if reason == "" and fighter.def.transform_name != "":
 			t += "Becomes %s.\n" % fighter.def.transform_name
@@ -1369,7 +1369,7 @@ func _show_items(focus_label: String = "") -> void:
 	var opts := BattleEngine.item_options(state)
 	var stones := state.wild != "" and not state.stones.is_empty()
 	if opts.is_empty() and not stones:
-		_msg.text = "Your bag is empty."
+		_msg.text = "No items needed in Training." if state.training else "Your bag is empty."
 		_add_menu_back().grab_focus()
 		return
 	_msg.text = ""
@@ -1515,6 +1515,13 @@ func _show_team(forced: bool) -> void:
 	_team_panel(prompt, BattleEngine.team_options(state), make_cb, not forced)
 
 
+func _training_or_yield() -> void:
+	if state.training:
+		_leave(false)
+	else:
+		_show_confirm_quit()
+
+
 func _show_confirm_quit() -> void:
 	mode = "confirm_quit"
 	_clear_menu()
@@ -1555,6 +1562,9 @@ func _music_stop() -> void:
 
 ## Leaves the battle: back to town in Story Mode, otherwise back to the arena.
 func _leave(fled: bool) -> void:
+	if bool(options.get("training", false)):
+		main.call("show_training_picker")
+		return
 	if fled:
 		_sfx("run_away")
 	if story:
@@ -1809,6 +1819,8 @@ func _draw_hud(ci: Control) -> void:
 	var drop := (1.0 - _intro) * 120.0
 	for side in 2:
 		_draw_card(ci, side)
+	if state != null and state.training:
+		GauntletUI.ribbon(ci, Rect2(263, 8, 114, 22), "TRAINING", 11)
 	var right := Rect2(RIGHT.position + Vector2(0, drop), RIGHT.size)
 	var neon_main := _neon and mode == "main" and _team_prompt == ""
 	if neon_main:

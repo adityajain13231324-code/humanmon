@@ -14,6 +14,8 @@ const PAGE_SIZE := 9
 const PAGE_Y := 301.0
 
 var main: Node
+var training_picker := false
+var _train_enter: Button
 var party: Array = []
 var encounter_id := ""
 var _rows: Array = []          # [{"id", "main": Button, "up": Button}]
@@ -39,9 +41,9 @@ var _preview_light: GradientTexture2D
 
 func _ready() -> void:
 	var content: ContentDB = main.get("content")
-	var choice: Dictionary = main.get("arena_choice")
-	party = (choice["party"] as Array).duplicate()
-	encounter_id = str(choice["encounter"])
+	var choice: Dictionary = main.get("training_choice" if training_picker else "arena_choice")
+	party = [str(choice["fighter"])] if training_picker else (choice["party"] as Array).duplicate()
+	encounter_id = str(choice.get("encounter", ""))
 	if ResourceLoader.exists(BG_PATH):
 		_bg = load(BG_PATH)
 	var light := Gradient.new()
@@ -55,19 +57,25 @@ func _ready() -> void:
 	_preview_light.fill_from = Vector2(0.5, 0.49)
 	_preview_light.fill_to = Vector2(0.97, 0.49)
 
-	var back := GoldDialog.gold_button("Back (Esc)", Rect2(536, 8, 94, 24))
-	back.pressed.connect(func(): main.call("show_launch"))
+	var back := GoldDialog.gold_button("Arena (Esc)" if training_picker else "Back (Esc)", Rect2(536, 8, 94, 24))
+	back.pressed.connect(func(): main.call("show_arena" if training_picker else "show_launch"))
 	add_child(back)
-	# Test switch: in the story, Transform is locked at the start. Here you can turn it on or off.
-	_specials = GoldDialog.gold_button("", Rect2(10, 8, 160, 24))
-	_specials.add_theme_font_size_override("font_size", 12)
-	_specials.tooltip_text = "Test switch: is SPECIAL -> Transform unlocked in arena battles?"
-	_specials.pressed.connect(func():
-		var flags: Dictionary = (main.get("progress") as Dictionary).get_or_add("flags", {})
-		flags["transform_unlocked"] = not bool(flags.get("transform_unlocked", false))
-		main.call("save_now")
-		_refresh())
-	add_child(_specials)
+	if not training_picker:
+		_train_enter = GoldDialog.gold_button("Training", Rect2(420, 8, 105, 24))
+		_train_enter.accessibility_name = "Open Training Mode"
+		_train_enter.tooltip_text = "Test all moves against a passive dummy without spending PP or earning XP."
+		_train_enter.pressed.connect(func(): main.call("show_training_picker", {"party": party, "encounter": encounter_id}))
+		add_child(_train_enter)
+		# Test switch: in the story, Transform is locked at the start. Here you can turn it on or off.
+		_specials = GoldDialog.gold_button("", Rect2(10, 8, 160, 24))
+		_specials.add_theme_font_size_override("font_size", 12)
+		_specials.tooltip_text = "Test switch: is SPECIAL -> Transform unlocked in arena battles?"
+		_specials.pressed.connect(func():
+			var flags: Dictionary = (main.get("progress") as Dictionary).get_or_add("flags", {})
+			flags["transform_unlocked"] = not bool(flags.get("transform_unlocked", false))
+			main.call("save_now")
+			_refresh())
+		add_child(_specials)
 
 	# ---- team (left)
 	var i := 0
@@ -115,41 +123,48 @@ func _ready() -> void:
 	_char_desc.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_char_desc)
 
-	# ---- fights (right)
-	var j := 0
-	for eid in content.encounter_order:
-		var e: EncounterDef = content.get_encounter(eid)
-		var b := GoldDialog.ghost(Button.new())
-		b.text = e.name
-		b.toggle_mode = true
-		b.position = Vector2(RIGHT.position.x + 10, 73 + j * 26)
-		b.size = Vector2(RIGHT.size.x - 20, 24)
-		b.pressed.connect(_pick_encounter.bind(eid))
-		b.focus_entered.connect(_show_enc.bind(eid))
-		b.mouse_entered.connect(_show_enc.bind(eid))
-		add_child(b)
-		_enc_buttons[eid] = b
-		j += 1
-	_enc_desc = GoldDialog.label("", Rect2(RIGHT.position.x + 8, 78 + j * 26, RIGHT.size.x - 16, 278 - (78 + j * 26)), 10, GauntletUI.TEXT_DIM)
-	_enc_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_enc_desc.max_lines_visible = 5
-	_enc_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_enc_desc.add_theme_constant_override("outline_size", 2)
-	add_child(_enc_desc)
-	_start = GoldDialog.gold_button("START BATTLE", Rect2(RIGHT.position.x + 10, 284, RIGHT.size.x - 20, 34))
+	if training_picker:
+		_enc_desc = GoldDialog.label("All available moves and forms unlocked.\n\nUnlimited PP. The dummy does not fight back or lose HP.\n\nNo XP or save changes.", Rect2(RIGHT.position.x + 12, 81, RIGHT.size.x - 24, 180), 13, GauntletUI.TEXT)
+		_enc_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_enc_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		add_child(_enc_desc)
+	else:
+		# ---- fights (right)
+		var j := 0
+		for eid in content.encounter_order:
+			var e: EncounterDef = content.get_encounter(eid)
+			var b := GoldDialog.ghost(Button.new())
+			b.text = e.name
+			b.toggle_mode = true
+			b.position = Vector2(RIGHT.position.x + 10, 73 + j * 26)
+			b.size = Vector2(RIGHT.size.x - 20, 24)
+			b.pressed.connect(_pick_encounter.bind(eid))
+			b.focus_entered.connect(_show_enc.bind(eid))
+			b.mouse_entered.connect(_show_enc.bind(eid))
+			add_child(b)
+			_enc_buttons[eid] = b
+			j += 1
+		_enc_desc = GoldDialog.label("", Rect2(RIGHT.position.x + 8, 78 + j * 26, RIGHT.size.x - 16, 278 - (78 + j * 26)), 10, GauntletUI.TEXT_DIM)
+		_enc_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		_enc_desc.max_lines_visible = 5
+		_enc_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_enc_desc.add_theme_constant_override("outline_size", 2)
+		add_child(_enc_desc)
+	_start = GoldDialog.gold_button("START PRACTICE" if training_picker else "START BATTLE", Rect2(RIGHT.position.x + 10, 284, RIGHT.size.x - 20, 34))
 	_start.add_theme_font_size_override("font_size", 16)
 	_start.pressed.connect(_on_start)
 	add_child(_start)
 
-	_reset = GoldDialog.gold_button("Reset levels", Rect2(520, 327, 110, 22))
-	_reset.add_theme_font_size_override("font_size", 11)
-	_reset.tooltip_text = "Start again from level 1 (asks twice)"
-	_reset.pressed.connect(_on_reset)
-	add_child(_reset)
+	if not training_picker:
+		_reset = GoldDialog.gold_button("Reset levels", Rect2(520, 327, 110, 22))
+		_reset.add_theme_font_size_override("font_size", 11)
+		_reset.tooltip_text = "Start again from level 1 (asks twice)"
+		_reset.pressed.connect(_on_reset)
+		add_child(_reset)
 	_refresh()
 	_set_roster_page(int(choice.get("roster_page", 0)))
 	_start.grab_focus()
-	if _roster_page == 0 and not party.is_empty() and _row_is_visible(str(party[0])):
+	if (training_picker or _roster_page == 0) and not party.is_empty() and _row_is_visible(str(party[0])):
 		_show_char(str(party[0]))
 
 
@@ -177,7 +192,7 @@ func _row_is_visible(id: String) -> bool:
 
 func _set_roster_page(page: int, focus_row := false) -> void:
 	_roster_page = clampi(page, 0, _page_count() - 1)
-	(main.get("arena_choice") as Dictionary)["roster_page"] = _roster_page
+	(main.get("training_choice" if training_picker else "arena_choice") as Dictionary)["roster_page"] = _roster_page
 	var first := _roster_page * PAGE_SIZE
 	var end := mini(first + PAGE_SIZE, _rows.size())
 	var has_pages := _page_count() > 1
@@ -191,7 +206,7 @@ func _set_roster_page(page: int, focus_row := false) -> void:
 		var row: Dictionary = _rows[i]
 		var on_page := i >= first and i < end
 		(row["main"] as Button).visible = on_page
-		(row["up"] as Button).visible = on_page
+		(row["up"] as Button).visible = on_page and not training_picker
 	if first < end:
 		var first_button: Button = _rows[first]["main"]
 		var last_button: Button = _rows[end - 1]["main"]
@@ -208,6 +223,12 @@ func _set_roster_page(page: int, focus_row := false) -> void:
 
 
 func _toggle(id: String) -> void:
+	if training_picker:
+		party = [id]
+		(main.get("training_choice") as Dictionary)["fighter"] = id
+		_show_char(id)
+		_refresh()
+		return
 	if party.has(id):
 		party.erase(id)
 	elif party.size() < 6:
@@ -260,7 +281,7 @@ func _show_char(id: String) -> void:
 	var names: Array = []
 	for i in d.moves.size():
 		var nm := content.get_move(d.moves[i]).name
-		names.append(nm if lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
+		names.append(nm if training_picker or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
 	_char_desc.text = "%s\nMoves: %s" % [d.description, ", ".join(names)]
 	_char_desc.tooltip_text = _char_desc.text
 	if id != _shown_id:
@@ -298,13 +319,16 @@ func _refresh() -> void:
 		var i := party.find(id)
 		var b: Button = r["main"]
 		# (the text isn't shown - _draw paints the row - but keeps the screen readable for the tests)
-		b.text = ("#%d  %s  Lv%d" % [i + 1, d.name, _level(id)]) if i >= 0 else ("--  %s  Lv%d" % [d.name, _level(id)])
+		b.text = ("%s: %s" % ["Selected" if i >= 0 else "Choose", d.name]) if training_picker else (("#%d  %s  Lv%d" % [i + 1, d.name, _level(id)]) if i >= 0 else ("--  %s  Lv%d" % [d.name, _level(id)]))
 		(r["up"] as Button).disabled = i <= 0
 	for eid in _enc_buttons:
 		(_enc_buttons[eid] as Button).button_pressed = eid == encounter_id
 	if encounter_id != "":
 		_show_enc(encounter_id)
-	_start.disabled = party.is_empty() or encounter_id == ""
+	_start.disabled = party.is_empty() or (not training_picker and encounter_id == "")
+	if training_picker:
+		queue_redraw()
+		return
 	var unlocked := bool(((main.get("progress") as Dictionary).get("flags", {}) as Dictionary).get("transform_unlocked", false))
 	_specials.text = "Transform: %s" % ("ON" if unlocked else "LOCKED")
 	if party.is_empty():
@@ -313,6 +337,10 @@ func _refresh() -> void:
 
 
 func _on_start() -> void:
+	if training_picker:
+		if not party.is_empty():
+			main.call("start_training", str(party[0]))
+		return
 	if party.is_empty() or encounter_id == "":
 		return
 	main.call("start_battle", party, encounter_id)
@@ -342,7 +370,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		main.call("show_launch")
+		main.call("show_arena" if training_picker else "show_launch")
 
 
 func _process(delta: float) -> void:
@@ -372,13 +400,13 @@ func _draw() -> void:
 	if _bg != null:
 		draw_texture_rect(_bg, Rect2(0, 0, 640, 360), false)
 	GauntletUI.backdrop(self, _t, 0.85)
-	GauntletUI.ribbon(self, Rect2(230, 6, 180, 26), "TEST ARENA", 15)
+	GauntletUI.ribbon(self, Rect2(230, 6, 180, 26), "TRAINING" if training_picker else "TEST ARENA", 15)
 
 	# ---- left: your team
 	GauntletUI.plate(self, LEFT, 0.95)
-	GauntletUI.text(self, LEFT.position + Vector2(12, 20), "1. YOUR TEAM", 14, GauntletUI.GOLD_HI)
-	GauntletUI.text(self, LEFT.position + Vector2(12, 20), "#1 fights first", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, LEFT.size.x - 24)
-	for s in 6:
+	GauntletUI.text(self, LEFT.position + Vector2(12, 20), ("1. PICK A FIGHTER" if training_picker else "1. YOUR TEAM"), 14, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, LEFT.position + Vector2(12, 20), ("Solo practice" if training_picker else "#1 fights first"), 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, LEFT.size.x - 24)
+	for s in (1 if training_picker else 6):
 		var c := Vector2(LEFT.position.x + 30 + s * 38, 84)
 		GauntletUI.socket(self, c, 13.0)
 		if s < party.size():
@@ -402,7 +430,7 @@ func _draw() -> void:
 		GauntletUI.gem(self, b.position + Vector2(10, 11), 6.0, Stones.color(d.stone), 0.3 if idx >= 0 else 0.0, _t, a)
 		GauntletUI.text(self, Vector2(b.position.x + 22, y), ("#%d" % (idx + 1)) if idx >= 0 else "--", 11, GauntletUI.GOLD_HI if idx >= 0 else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 		GauntletUI.text(self, Vector2(b.position.x + 46, y), d.name, 11, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 81, a)
-		GauntletUI.text(self, Vector2(b.position.x, y), "Lv%d" % _level(id), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 4, a)
+		GauntletUI.text(self, Vector2(b.position.x, y), ("ALL" if training_picker else "Lv%d" % _level(id)), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 4, a)
 
 	for r in _rows:
 		var up: Button = r["up"]
@@ -432,13 +460,14 @@ func _draw() -> void:
 		if _sprite == null:
 			GauntletUI.gem(self, Vector2(MID.get_center().x, 108), 30.0, Stones.color(d.stone), 0.5, _t)
 		GauntletUI.text(self, Vector2(MID.position.x, 184), d.name, 15, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, MID.size.x)
-		GauntletUI.text(self, Vector2(MID.position.x + 12, 202), "Lv%d" % _level(_shown_id), 12, GauntletUI.TEXT)
+		GauntletUI.text(self, Vector2(MID.position.x + 12, 202), ("All moves" if training_picker else "Lv%d" % _level(_shown_id)), 12, GauntletUI.TEXT)
 		GauntletUI.stone_badge(self, Vector2(MID.end.x - 70, 191), d.stone)
-		GauntletUI.bar(self, Rect2(MID.position.x + 12, 208, MID.size.x - 24, 5), _xp_k(_shown_id), -1.0, GauntletUI.XP)
+		if not training_picker:
+			GauntletUI.bar(self, Rect2(MID.position.x + 12, 208, MID.size.x - 24, 5), _xp_k(_shown_id), -1.0, GauntletUI.XP)
 
 	# ---- right: the fights
 	GauntletUI.plate(self, RIGHT, 0.95)
-	GauntletUI.text(self, RIGHT.position + Vector2(12, 20), "2. PICK A FIGHT", 14, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, RIGHT.position + Vector2(12, 20), ("2. PRACTICE" if training_picker else "2. PICK A FIGHT"), 14, GauntletUI.GOLD_HI)
 	var fo := get_viewport().gui_get_focus_owner()
 	for eid in _enc_buttons:
 		var b: Button = _enc_buttons[eid]
@@ -451,7 +480,7 @@ func _draw() -> void:
 		if picked:
 			GauntletUI.text(self, r.position + Vector2(0, 18), "PICKED", 9, GauntletUI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8)
 
-	var hints := "Z: add / remove  -  ^: move up  -  Esc: back"
+	var hints := "Z: choose fighter  -  Esc: Arena" if training_picker else "Z: add / remove  -  ^: move up  -  Esc: back"
 	if _page_count() > 1:
 		hints += "  -  PgUp / PgDn: roster"
 	GauntletUI.text(self, Vector2(12, 350), hints, 11, Color("fff0c8"))

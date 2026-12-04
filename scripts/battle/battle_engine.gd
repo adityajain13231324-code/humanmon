@@ -23,6 +23,7 @@ extends RefCounted
 ##                +4% per level below it (between x0.5 and x1.3)
 
 const TURN_CAP := 100
+const TRAINING_ENCOUNTER := "training_dummy"
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
@@ -60,13 +61,18 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		seen[id] = true
 		if not content.characters.has(id) or (content.characters[id] as CharacterDef).kind != "humanmon":
 			errors.append("'%s' is not a Humanmon." % id)
-	var wild := str(options.get("wild", ""))
+	var training := bool(options.get("training", false))
+	if training and party_ids.size() != 1:
+		errors.append("Pick one fighter for Training.")
+	if training and not content.characters.has(TRAINING_ENCOUNTER):
+		errors.append("The Training Dummy is missing.")
+	var wild := "" if training else str(options.get("wild", ""))
 	if wild != "":
 		if not content.characters.has(wild) or (content.characters[wild] as CharacterDef).kind != "humanmon":
 			errors.append("Wild '%s' is not a Humanmon." % wild)
 		elif party_ids.has(wild):
 			errors.append("'%s' is already in your team." % wild)
-	elif not content.encounters.has(encounter_id):
+	elif not training and not content.encounters.has(encounter_id):
 		errors.append("Unknown fight '%s'." % encounter_id)
 	for st in options.get("stones", []):
 		if not Stones.is_stone(str(st)):
@@ -74,7 +80,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	for sp in options.get("specials", []):
 		if not SPECIALS.has(str(sp)):
 			errors.append("Unknown special '%s'." % sp)
-	var bag: Dictionary = options.get("bag", {})
+	var bag: Dictionary = {} if training else options.get("bag", {})
 	for iid in bag:
 		if not content.items.has(iid):
 			errors.append("Unknown item '%s' in the bag." % iid)
@@ -82,18 +88,19 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		return {"state": null, "errors": errors, "events": []}
 	var s := BattleState.new()
 	s.content = content
-	s.encounter_id = encounter_id
-	s.specials = (options.get("specials", []) as Array).duplicate()
+	s.training = training
+	s.encounter_id = TRAINING_ENCOUNTER if training else encounter_id
+	s.specials = ["transform"] if training else (options.get("specials", []) as Array).duplicate()
 	for iid in bag:
 		if int(bag[iid]) > 0:
 			s.bag[str(iid)] = int(bag[iid])
-	var free := not options.has("levels")
-	var levels: Dictionary = options.get("levels", {})
+	var free := training or not options.has("levels")
+	var levels: Dictionary = {} if training else options.get("levels", {})
 	for i in party_ids.size():
 		var pid := str(party_ids[i])
 		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, 1)), 1, Progression.MAX_LEVEL), free))
 	# "hp": HP carried over from an earlier battle (Story Mode). Always at least 1, never above max.
-	var hp_in: Dictionary = options.get("hp", {})
+	var hp_in: Dictionary = {} if training else options.get("hp", {})
 	for f in s.teams[0]:
 		if hp_in.has(f.def.id):
 			f.hp = clampi(int(hp_in[f.def.id]), 1, f.max_hp)
@@ -103,7 +110,10 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		if not s.stones.has(str(st)):
 			s.stones.append(str(st))
 	var ev: Array = []
-	if wild != "":
+	if training:
+		s.teams[1].append(Fighter.create(content.get_character(TRAINING_ENCOUNTER), content, 1, 0))
+		ev.append(_ev("send_out", "Training: every move is unlocked. The dummy will not fight back.", {"side": 1, "uid": s.fighter(1).uid}))
+	elif wild != "":
 		s.wild = wild
 		s.encounter_id = "wild"
 		s.teams[1].append(Fighter.create(content.get_character(wild), content, 1, 0, elevel, false))
@@ -150,11 +160,11 @@ static func damage_against(content: ContentDB, attacker: Fighter, move_id: Strin
 static func move_options(state: BattleState) -> Array:
 	var f := state.fighter(0)
 	var out: Array = []
-	if f.out_of_moves():
+	if not state.training and f.out_of_moves():
 		out.append({"move": state.content.get_move(MoveDef.WILD_SWING), "pp": -1, "enabled": true})
 		return out
 	for mid in f.moves:
-		out.append({"move": state.content.get_move(mid), "pp": int(f.pp[mid]), "enabled": int(f.pp[mid]) > 0})
+		out.append({"move": state.content.get_move(mid), "pp": int(f.pp[mid]), "enabled": (state.training or int(f.pp[mid]) > 0)})
 	return out
 
 
@@ -194,7 +204,11 @@ static func special_options(state: BattleState) -> Array:
 	var info := "Costs %d HP. Attack x1.5 for the rest of the battle. Once per battle." % transform_cost(f)
 	if f.def.transform_name != "":
 		info = ("Becomes %s. " % f.def.transform_name) + info
-	out.append({"id": "transform", "name": "TRANSFORM", "enabled": reason == "", "reason": reason, "info": info})
+	var name := "TRANSFORM"
+	if state.training:
+		name = "RESET FORM" if f.transformed else name
+		info = "Return to the base look." if f.transformed else "Try %s with no HP cost. Reset the form here anytime." % f.def.transform_name
+	out.append({"id": "transform", "name": name, "enabled": reason == "", "reason": reason, "info": info})
 	if not f.def.special_moves.is_empty():
 		out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
 	return out
@@ -276,10 +290,10 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 		"move":
 			var mid := str(action.get("move", ""))
 			if mid == MoveDef.WILD_SWING:
-				return "" if f.out_of_moves() else "Wild Swing is only for when every move is used up."
+				return "" if not state.training and f.out_of_moves() else "Wild Swing is only for when every move is used up."
 			if not f.moves.has(mid):
 				return "%s doesn't know that move." % f.def.name
-			if int(f.pp[mid]) <= 0:
+			if not state.training and int(f.pp[mid]) <= 0:
 				return "%s has no uses left." % state.content.get_move(mid).name
 			return ""
 		"special_move":
@@ -290,7 +304,7 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 			var m := state.content.get_move(mid)
 			if not f.special_moves.has(mid):
 				return "%s unlocks at level %d." % [m.name, f.def.special_move_level(i)]
-			if int(f.pp[mid]) <= 0:
+			if not state.training and int(f.pp[mid]) <= 0:
 				return "%s has no uses left." % m.name
 			return ""
 		"guard":
@@ -312,6 +326,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "Transform isn't unlocked yet."
 			if f.def.transform_name == "":
 				return "%s can't transform." % f.def.name
+			if state.training:
+				return ""
 			if f.transformed:
 				return "%s has already transformed." % f.def.name
 			if f.hp <= transform_cost(f):
@@ -381,7 +397,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	if err != "":
 		ev.append(_ev("error", err, {}))
 		return ev
-	var enemy_plan := enemy_action(state)
+	var enemy_plan := {} if state.training else enemy_action(state)
 	for side in 2:
 		for f in state.teams[side]:
 			(f as Fighter).guarding = false
@@ -402,12 +418,14 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			return ev   # caught: the battle ends before anyone attacks
 	if kind == "transform":
 		var tf := state.fighter(0)
-		var cost := transform_cost(tf)
+		var cost := 0 if state.training else transform_cost(tf)
 		tf.hp -= cost
-		tf.transformed = true
-		ev.append(_ev("transform", "%s transforms! %s!" % [tf.def.name, tf.def.transform_name],
-			{"side": 0, "uid": tf.uid, "hp_after": tf.hp, "cost": cost, "form": tf.def.transform_name}))
-		ev.append(_ev("transform_info", "It cost %d HP. %s's attack is way up for the rest of the battle!" % [cost, tf.def.name], {}))
+		tf.transformed = not tf.transformed if state.training else true
+		var form := tf.def.transform_name if tf.transformed else "Base Form"
+		var msg := "%s transforms! %s!" % [tf.def.name, form] if tf.transformed else "%s returned to base form." % tf.def.name
+		ev.append(_ev("transform", msg, {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "cost": cost, "form": form}))
+		if not state.training:
+			ev.append(_ev("transform_info", "It cost %d HP. %s's attack is way up for the rest of the battle!" % [cost, tf.def.name], {}))
 	# 2. Guard next.
 	if kind == "guard":
 		var g := state.fighter(0)
@@ -428,7 +446,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	var order: Array = []
 	if kind in ["move", "special_move"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
-	order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
+	if not state.training:
+		order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
 		var e: Fighter = order[1]["fighter"]
@@ -449,7 +468,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			continue
 		_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev)
 	# 4. Knock-outs, next fighters, end of battle.
-	_after_attacks(state, ev)
+	if not state.training:
+		_after_attacks(state, ev)
 	state.turn += 1
 	return ev
 
@@ -561,7 +581,7 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 
 static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array) -> void:
 	var m := state.content.get_move(mid)
-	if actor.side == 0 and mid != MoveDef.WILD_SWING:
+	if not state.training and actor.side == 0 and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	if charged:
 		actor.charging = false
@@ -577,6 +597,10 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		ev.append(_ev("effect", "It's super effective!", {"effect": Stones.SUPER}))
 	elif str(r["effect"]) == Stones.WEAK:
 		ev.append(_ev("effect", "It's not very effective...", {"effect": Stones.WEAK}))
+	if state.training and target.side == 1:
+		# Keep HP unchanged but give the real nominal hit number to dialogue and VFX.
+		ev.append(_ev("damage", "Training hit: %d damage." % dmg, {"side": 1, "uid": target.uid, "amount": dmg, "hp_lost": dmg, "hp_after": target.hp, "effect": r["effect"]}))
+		return
 	var hp_lost := mini(dmg, target.hp)
 	target.hp -= hp_lost
 	var txt := "%s took %d damage." % [target.def.name, hp_lost]

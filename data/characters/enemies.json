@@ -2,6 +2,19 @@
  "_note": "Placeholder enemy stats for the prototype; tune after playtesting.",
  "characters": [
   {
+   "id": "training_dummy",
+   "sheet": "res://assets/battle/sheets/smudge_blot.png",
+   "name": "Training Dummy",
+   "kind": "enemy",
+   "stone": "space",
+   "hp": 100,
+   "atk": 1,
+   "def": 10,
+   "spd": 1,
+   "moves": ["bump"],
+   "description": "A practice target that neither fights back nor loses HP."
+  },
+  {
    "id": "smudge_blot",
    "sheet": "res://assets/battle/sheets/smudge_blot.png",
    "name": "Smudge Blot",
