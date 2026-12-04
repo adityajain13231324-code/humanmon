@@ -46,8 +46,44 @@ def render(name, seconds, events, peak=.32):
     cue.write(name, peak)
 
 
+def generate_grass_steps():
+    """Two dry turf steps made entirely from band-limited noise, not a pitched blip."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    n = round(.092 * RATE)
+    t = np.arange(n) / RATE
+    hz = np.fft.rfftfreq(n, 1 / RATE)
+    for variant, seed in enumerate((581, 904), 1):
+        rng = np.random.default_rng(seed)
+
+        def air(center, width):
+            spectrum = np.fft.rfft(rng.normal(size=n))
+            band = np.exp(-.5 * ((hz - center) / width) ** 2)
+            noise = np.fft.irfft(spectrum * band, n)
+            return noise / max(.01, noise.std())
+
+        # Shoe compresses the turf, followed by a few dry blades scraping across it.
+        foot = np.minimum(t / .006, 1) * np.exp(-t / .017)
+        brush_at = .013 if variant == 1 else .018
+        brush_t = np.maximum(t - brush_at, 0)
+        brush = np.minimum(brush_t / .010, 1) * np.exp(-brush_t / .023)
+        grains = np.zeros(n)
+        for center in (.011, .019, .027, .037, .049, .062):
+            center += rng.uniform(-.004, .004)
+            width = rng.uniform(.0012, .0028)
+            grains += rng.uniform(.18, .48) * np.exp(-.5 * ((t - center) / width) ** 2)
+        turf = (.38 * air(460, 280) + .16 * air(175, 80)) * foot
+        turf += (.32 * air(1350, 740) + .15 * air(2650, 1050)) * brush
+        turf += .44 * air(2900 if variant == 1 else 2260, 1250) * grains
+        turf *= np.clip((.090 - t) / .015, 0, 1)
+        cue = Cue(.092)
+        cue.samples = turf
+        cue.write(f"step_grass_{variant}", .22)
+
+
+
 def generate():
     OUT.mkdir(parents=True, exist_ok=True)
+    generate_grass_steps()
     render("text_next",.064,[(0,.064,880,730,1)],.18)
     render("error",.18,[(0,.18,157,119,1,dict(wobble=.07,overtone=.45))],.27)
     render("save",.68,[(0,.17,660,660,1),(.15,.35,880,880,.85),(.29,.39,1760,1760,.25)])
@@ -55,7 +91,7 @@ def generate():
         render(name,.085,[(0,.027,1200,600,.25),(.014,.071,a,b,1)],.24)
     render("slider_tick",.032,[(0,.032,710,570,1)],.15)
     for material, pitch, grit, resonance in [
-        ("grass",2150,.94,310),("path",1460,.5,640),
+        ("path",1460,.5,640),
         ("wood",440,.27,235),("sand",1180,.99,650)
     ]:
         for variant, scale in [(1,1),(2,.84)]:
@@ -101,4 +137,11 @@ def generate():
 
 
 if __name__ == "__main__":
-    generate()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--grass-only", action="store_true", help="regenerate only the two turf footsteps")
+    if parser.parse_args().grass_only:
+        generate_grass_steps()
+    else:
+        generate()

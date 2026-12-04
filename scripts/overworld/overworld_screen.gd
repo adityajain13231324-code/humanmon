@@ -17,8 +17,10 @@ const MAP_PATH := "res://data/maps/%s.json"
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
 const FLOWERS_TEX := preload("res://assets/overworld/anim_flowers.png")
+const HOPEWELL_FLOWERS_TEX := preload("res://assets/overworld/hopewell_anim_flowers.png")
 const SPARKLE_TEX := preload("res://assets/overworld/anim_sparkle.png")
 const VIEW := Vector2(640, 360)
+const MOVE_DIRECTIONS := ["up", "down", "left", "right"]
 const OPPOSITE := {"down": "up", "up": "down", "left": "right", "right": "left"}
 const WILD_PATH := "res://data/story/wild_humanmons.json"
 
@@ -44,7 +46,9 @@ var _actors: Node2D
 var _anim: AnimLayer
 var _flash: ColorRect
 var _banner: PanelContainer
-var _held: Array[String] = []
+var _held_keys: Dictionary = {}       # physical key -> direction (W and Up remain independent)
+var _held_order: Array[int] = []       # most recently pressed key wins
+var _suppressed_dirs: Dictionary = {}  # held through a modal/focus loss; requires a fresh press
 var _queued_turn := ""
 var _pause_requested := false
 var _tick_acc := 0.0   # real time not yet turned into game ticks (see Actor.take_ticks)
@@ -60,6 +64,7 @@ var menu: PauseMenu         # open while the Esc menu is on screen
 class AnimLayer extends Node2D:
 	## Flowers sway and the water sparkles (redrawn a few times a second).
 	var flowers: Array = []
+	var flower_texture: Texture2D = FLOWERS_TEX
 	var sparkles: Array = []
 	var tick := 0
 	var _t := 0.0
@@ -74,7 +79,7 @@ class AnimLayer extends Node2D:
 	func _draw() -> void:
 		for f in flowers:
 			var fr := (tick / 2 + int(f[0]) + int(f[1])) % 2
-			draw_texture_rect_region(FLOWERS_TEX, Rect2(int(f[0]) * 32, int(f[1]) * 32, 32, 32), Rect2(fr * 32, int(f[2]) * 32, 32, 32))
+			draw_texture_rect_region(flower_texture, Rect2(int(f[0]) * 32, int(f[1]) * 32, 32, 32), Rect2(fr * 32, int(f[2]) * 32, 32, 32))
 		for s in sparkles:
 			var fr := (tick + int(s[2])) % 8
 			if fr < 4:
@@ -134,6 +139,7 @@ func _build_world() -> void:
 	_world.add_child(ground)
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
+	_anim.flower_texture = HOPEWELL_FLOWERS_TEX if map.id == Story.TOWN else FLOWERS_TEX
 	_anim.sparkles = map.sparkles
 	_world.add_child(_anim)
 	_actors = Node2D.new()
@@ -439,6 +445,11 @@ func _show_banner() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	for dir: String in _suppressed_dirs.keys():
+		if not Input.is_action_pressed("ui_" + dir):
+			_suppressed_dirs.erase(dir)
+	if not _movement_allowed():
+		_suspend_movement()
 	if not _blocked_direction.is_empty() and not Input.is_action_pressed("ui_" + _blocked_direction):
 		_blocked_direction = ""
 	_tick_acc += delta
@@ -463,32 +474,82 @@ func _update_camera() -> void:
 	_world.position = off.round()
 
 
+func _movement_allowed() -> bool:
+	return player != null and not busy and not dialog.active and menu == null and not picker_open
+
+
 func _held_dir() -> String:
-	for i in range(_held.size() - 1, -1, -1):
-		if Input.is_action_pressed("ui_" + _held[i]):
-			return _held[i]
-	for d in ["up", "down", "left", "right"]:
-		if Input.is_action_pressed("ui_" + d):
-			return d
+	if not _held_order.is_empty():
+		return str(_held_keys[_held_order.back()])
+	# Preserve explicit action input (e.g. programmatic input) without resuming keys held through a modal.
+	for dir: String in MOVE_DIRECTIONS:
+		if not _suppressed_dirs.has(dir) and Input.is_action_pressed("ui_" + dir):
+			return dir
 	return ""
 
 
 func _running() -> bool:
-	return Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_X)
+	return bool(session.get("run_mode", false))
+
+
+func _suspend_movement() -> void:
+	for dir: String in MOVE_DIRECTIONS:
+		if Input.is_action_pressed("ui_" + dir):
+			_suppressed_dirs[dir] = true
+	_held_keys.clear()
+	_held_order.clear()
+	_queued_turn = ""
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_suspend_movement()
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	if not event.pressed:
+		_held_keys.erase(key)
+		_held_order.erase(key)
+		return
+	if event.is_echo() or not _movement_allowed():
+		return
+	if event.keycode == KEY_SHIFT or key == KEY_SHIFT:
+		var running := not _running()
+		session["run_mode"] = running
+		_sfx("toggle_on" if running else "toggle_off")
+		get_viewport().set_input_as_handled()
+		return
+	for dir: String in MOVE_DIRECTIONS:
+		if not event.is_action_pressed("ui_" + dir):
+			continue
+		_suppressed_dirs.erase(dir)
+		_held_keys[key] = dir
+		_held_order.erase(key)
+		_held_order.append(key)
+		_blocked_direction = ""
+		get_viewport().set_input_as_handled()
+		if player.moving:
+			# Keep the newest tap even if it is released before the current tile completes.
+			_queued_turn = dir
+		elif not _pause_requested:
+			_try_step(dir)
+			if player.frame_walk:
+				# Show the first step immediately, borrowing a tick so the top speed stays unchanged.
+				player.advance_ticks(1)
+				_tick_acc -= Actor.TICK
+				_update_camera()
+		return
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	for d in ["up", "down", "left", "right"]:
-		if event.is_action_pressed("ui_" + d) and not event.is_echo():
-			_held.erase(d)
-			_held.append(d)
-		elif event.is_action_released("ui_" + d):
-			_held.erase(d)
 	if player == null:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			main.call("show_launch")
 		return
-	if busy or dialog.active or menu != null or picker_open:
+	if not _movement_allowed():
 		return
 	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
@@ -497,16 +558,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_open_menu()
 		return
-	# a quick tap still walks one tile (it may be released before the next frame checks the keys)
-	for d in ["up", "down", "left", "right"]:
-		if event.is_action_pressed("ui_" + d) and not event.is_echo() and menu == null and not picker_open:
-			get_viewport().set_input_as_handled()
-			_blocked_direction = ""
-			if player.moving:
-				_queued_turn = d
-			else:
-				_try_step(d)
-			return
 	if player.moving:
 		return
 	if event.is_action_pressed("ui_accept") and not event.is_echo():
@@ -564,18 +615,22 @@ func _advance_player(ticks: int) -> void:
 	var remaining := ticks
 	while true:
 		if not player.frame_walk:
-			if busy or dialog.active or menu != null or picker_open:
-				_queued_turn = ""
+			if not _movement_allowed():
+				_suspend_movement()
 				_pause_requested = false
 				break
 			if _pause_requested:
 				_open_menu()
 				break
-			var dir := _queued_turn if _queued_turn != "" else _held_dir()
+			var held := _held_dir()
+			var dir := _queued_turn if _queued_turn != "" else held
 			_queued_turn = ""
 			if dir == "":
 				break
 			_try_step(dir)
+			if not player.frame_walk and held != "" and held != dir and _movement_allowed():
+				# A released corner tap at a wall should not strand the direction still held.
+				_try_step(held)
 			if not player.frame_walk:
 				break
 		if remaining <= 0:
@@ -1035,7 +1090,7 @@ func _encounter_transition(actor: Actor, tint: Color, count: int, opacity: float
 
 func _open_menu() -> void:
 	busy = true
-	_queued_turn = ""
+	_suspend_movement()
 	_pause_requested = false
 	menu = PauseMenu.new()
 	menu.main = main

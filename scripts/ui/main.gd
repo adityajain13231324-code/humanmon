@@ -6,7 +6,7 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 const OVERWORLD_SCRIPT := preload("res://scripts/overworld/overworld_screen.gd")
 const INTRO_SCRIPT := preload("res://scripts/story/story_intro.gd")
-const TITLE_BG := preload("res://assets/ui/title_bg.png")
+const TITLE_BG := preload("res://assets/ui/opening/hopewell_comet.png")
 
 var content: ContentDB
 ## Player settings (saved). Volumes are 0-100. text_speed: "slow", "normal", "fast" or "instant".
@@ -66,6 +66,7 @@ var _amb: Dictionary = {}       # slot -> AudioStreamPlayer
 var _amb_now: Dictionary = {}   # slot -> track name
 var _music_tween: Tween
 var _sfx: Dictionary = {}
+var _last_step_player: AudioStreamPlayer
 ## Music loops: assets/music/<name>.wav, made by tools/make_music.py. `music_now` = what's playing ("" = silence).
 var music_now := ""
 var _music: AudioStreamPlayer
@@ -405,6 +406,10 @@ func sfx(sound_name: String) -> void:
 	if not bool(settings.get("sound", true)) or not _sfx.has(sound_name):
 		return
 	var p: AudioStreamPlayer = _sfx[sound_name]
+	if sound_name.begins_with("step_"):
+		if _last_step_player != null and _last_step_player != p and _last_step_player.playing:
+			_last_step_player.stop()
+		_last_step_player = p
 	p.play()
 
 
@@ -449,8 +454,7 @@ func show_launch() -> void:
 	ambience_stop()
 	battle_context = ""
 	story_session = {"beaten": [], "pending": [], "banner_map": ""}
-	# the picture (logo, night sky, six lights, Hopewell rooftops) is made by tools/make_title.py;
-	# TitleMenu draws it at 640x360 with the gold menu, sparkles and shooting stars
+	# TitleMenu keeps the coastal backdrop visible alongside the title and choices.
 	var root := TitleMenu.new()
 	root.main = self
 	root.name = "Title"
@@ -776,8 +780,8 @@ func battle_options(party: Array) -> Dictionary:
 
 
 const HELP_TEXT := """[b]Exploring Hopewell[/b]
-Arrows or WASD     Walk
-Shift + direction     Run
+Arrows or WASD     Move
+Shift                        Toggle run / walk
 Enter or Z                 Talk, inspect or advance dialogue
 Esc                            Open the town menu
 

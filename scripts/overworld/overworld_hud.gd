@@ -1,7 +1,7 @@
 class_name OverworldHud
 extends Control
 ## The small corner display while walking in Story Mode: the time, the day, a weather icon and your
-## partner's HP. Hidden during conversations and menus, and when "Clock on screen" is off in OPTIONS.
+## partner's HP, plus a run-mode badge while active. Hidden during conversations and menus.
 
 const BOX := Rect2(492, 8, 140, 46)
 
@@ -44,6 +44,11 @@ func _draw() -> void:
 	weather_icon(self, r.position + Vector2(22, 23), w, _t, a, dark)
 	draw_string(_font, r.position + Vector2(42, 22), WorldTime.clock_text(minute), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.2, 0.2, 0.27, a))
 	draw_string(_font, r.position + Vector2(42, 38), "Day %d  %s" % [int(story.get("day", 1)), WorldTime.weather_name(w, dark)], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.35, 0.38, 0.45, a))
+	if bool(ow.call("_running")):
+		var badge := Rect2(r.end.x - 74, r.end.y + 4, 74, 18)
+		draw_rect(badge, Color(0.10, 0.14, 0.24, 0.90 * a))
+		draw_rect(badge, Color(0.88, 0.70, 0.29, a), false, 1.0)
+		draw_string(_font, badge.position + Vector2(0, 13), "RUN / Shift", HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 10, Color(1.0, 0.91, 0.64, a))
 	if party.is_empty():
 		return
 	var content: ContentDB = main.get("content")

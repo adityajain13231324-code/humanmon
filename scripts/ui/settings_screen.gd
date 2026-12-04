@@ -7,6 +7,7 @@ extends Control
 
 signal closed
 
+const OPENING := preload("res://scripts/ui/opening_palette.gd")
 const PANEL := Rect2(110, 14, 420, 332)
 const ROW_H := 19.0
 const ROWS_TOP := 52.0
@@ -40,6 +41,7 @@ var _opened_frame := 0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_font = ThemeDB.fallback_font
 	_opened_frame = Engine.get_process_frames()
 	main.call("sfx", "menu_open")
@@ -178,12 +180,12 @@ func close() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), Color(0.05, 0.06, 0.12, 0.55))
-	_panel(PANEL, Color("1c2135"), Color("5e4322"))
+	OPENING.draw_plate(self, PANEL)
 	# header strip
 	var head := Rect2(PANEL.position + Vector2(6, 6), Vector2(PANEL.size.x - 12, 30))
-	draw_rect(head, Color("5e4322"))
+	draw_rect(head, Color("20364f"))
 	draw_rect(Rect2(head.position + Vector2(0, head.size.y - 3), Vector2(head.size.x, 3)), Color("181c2a"))
-	draw_string(_font, head.position + Vector2(14, 21), "OPTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff0c8"))
+	OPENING.pixel_label(self, head.position + Vector2(10, 24), "OPTIONS", 24, OPENING.GOLD)
 	draw_string(_font, head.position + Vector2(0, 20), "Arrows / mouse to change   Esc: back", HORIZONTAL_ALIGNMENT_RIGHT, head.size.x - 12, 11, Color("f1dbaa"))
 	var s := _settings()
 	for i in ROWS.size():
@@ -192,7 +194,7 @@ func _draw() -> void:
 		var sel := i == index
 		if sel:
 			var pulse := 0.5 + 0.5 * sin(_t * 5.0)
-			draw_rect(r, Color("3f3440"))
+			draw_rect(r, OPENING.SELECTION)
 			draw_rect(r, GOLD.lerp(Color("f0c040"), pulse), false, 2.0)
 			draw_string(_font, r.position + Vector2(4, 15), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f8cf67"))
 		var kind := str(row[2])
@@ -214,15 +216,9 @@ func _draw() -> void:
 				draw_string(_font, Vector2(v.position.x, c.y), name, HORIZONTAL_ALIGNMENT_CENTER, v.size.x, 15, INK)
 	# what the picked row means
 	var info := Rect2(PANEL.position.x + 14, PANEL.end.y - 30, PANEL.size.x - 28, 22)
-	draw_rect(info, Color("2b3046"))
+	draw_rect(info, Color("20364f"))
 	draw_string(_font, info.position + Vector2(8, 15), str(ROWS[index][4]), HORIZONTAL_ALIGNMENT_LEFT, info.size.x - 16, 12, Color("f1dbaa"))
 
-
-func _panel(r: Rect2, bg: Color, border: Color) -> void:
-	draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.25))
-	draw_rect(r, bg)
-	draw_rect(r, border, false, 3.0)
-	draw_rect(r.grow(-5), Color("c59948"), false, 2.0)
 
 
 func _pill(v: Rect2, on: bool) -> void:

@@ -12,6 +12,7 @@ const PLAYER := preload("res://assets/overworld/people/player.png")
 const TOWN_TEX := preload("res://assets/story/night_town.png")
 const NIGHT_TEX := preload("res://assets/story/bedroom_night.png")
 const MORNING_TEX := preload("res://assets/story/bedroom_morning.png")
+const OPENING := preload("res://scripts/ui/opening_palette.gd")
 const GAUNTLET_TEX := preload("res://assets/story/gauntlet.png")
 const LIGHT_ORDER := ["reality", "soul", "time", "mind", "space", "power"]
 
@@ -229,42 +230,51 @@ func intro(key: String) -> Array:
 
 func _show_name_entry() -> void:
 	var town := TextureRect.new()
-	town.texture = TOWN_TEX
+	town.texture = OPENING.BACKDROP
+	town.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	town.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	town.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	town.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(town)
-	var tw := Twinkle.new()
-	tw.setup(Rect2(0, 0, 640, 88), 30, 11)
-	tw.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage.add_child(tw)
+	var rim := ColorRect.new()
+	rim.color = Color("9adbed")
+	rim.position = Vector2(29, 77)
+	rim.size = Vector2(96, 2)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(rim)
 	_name_panel = Panel.new()
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color("172336f5")
-	plate.border_color = GauntletUI.GOLD_LO
-	plate.set_border_width_all(2)
-	plate.set_corner_radius_all(5)
+	var plate := OPENING.panel_style(OPENING.PLATE, OPENING.EDGE)
+	plate.shadow_color = Color("030710c0")
+	plate.shadow_size = 5
+	plate.shadow_offset = Vector2(2, 4)
 	_name_panel.add_theme_stylebox_override("panel", plate)
-	_name_panel.position = Vector2(24, 118)
-	_name_panel.size = Vector2(312, 218)
+	_name_panel.position = Vector2(28, 85)
+	_name_panel.size = Vector2(310, 236)
 	_stage.add_child(_name_panel)
-	_name_panel.add_child(GoldDialog.label("HOPEWELL TOWN", Rect2(16, 12, 280, 18), 12, GauntletUI.GOLD_HI))
-	_name_panel.add_child(GoldDialog.label("Tonight, a wish will wake the town.", Rect2(12, 34, 288, 36), 17))
-	_name_panel.add_child(GoldDialog.label("What’s your name?", Rect2(16, 76, 280, 20), 14))
+	_name_panel.add_child(OPENING.centered_label("NEW STORY / HOPEWELL TOWN", Rect2(12, 14, 286, 18), 12, OPENING.ICE))
+	_name_panel.add_child(OPENING.centered_label("What's your name?", Rect2(12, 40, 286, 32), 24, OPENING.GOLD))
+	_name_panel.add_child(GoldDialog.label("Tonight, a wish will wake the town.", Rect2(12, 77, 286, 20), 13, OPENING.TEXT))
 	_name_edit = LineEdit.new()
 	_name_edit.max_length = Story.MAX_NAME
 	_name_edit.text = Story.DEFAULT_NAME
 	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# The bitmap face does not cover every name; keep the regular Unicode font in the editor.
 	_name_edit.add_theme_font_size_override("font_size", 20)
-	_name_edit.position = Vector2(34, 102)
-	_name_edit.size = Vector2(244, 34)
+	_name_edit.add_theme_color_override("font_color", OPENING.TEXT)
+	_name_edit.add_theme_color_override("font_selected_color", OPENING.INK)
+	_name_edit.add_theme_color_override("selection_color", OPENING.ICE)
+	_name_edit.add_theme_stylebox_override("normal", OPENING.panel_style(Color("0b172b"), Color("48748a")))
+	_name_edit.add_theme_stylebox_override("focus", OPENING.panel_style(Color.TRANSPARENT, OPENING.ICE))
+	_name_edit.position = Vector2(30, 108)
+	_name_edit.size = Vector2(250, 36)
 	_name_edit.select_all_on_focus = true
 	_name_panel.add_child(_name_edit)
-	var begin := GoldDialog.gold_button("Begin story", Rect2(76, 150, 160, 32))
+	var begin := GoldDialog.gold_button("BEGIN STORY", Rect2(72, 160, 166, 32))
+	begin.add_theme_font_override("font", OPENING.BOLD)
+	begin.add_theme_font_size_override("font_size", 12)
 	begin.pressed.connect(func(): _on_name(_name_edit.text))
 	_name_panel.add_child(begin)
-	_name_panel.add_child(GoldDialog.label("Enter to begin    ·    Esc to return", Rect2(12, 186, 288, 22), 12))
+	_name_panel.add_child(OPENING.centered_label("ENTER TO BEGIN   /   ESC TO RETURN", Rect2(12, 201, 286, 20), 12, OPENING.ICE, false))
 	_name_edit.text_submitted.connect(_on_name)
 	_name_edit.grab_focus()
 	_name_edit.select_all()

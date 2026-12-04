@@ -5,7 +5,8 @@ Writes:
   assets/overworld/hopewell_ground.png   everything flat + buildings/trees/props (drawn under people)
   assets/overworld/hopewell_above.png    the parts that hang over people (tree tops, lamp heads, roofs' tops)
   assets/overworld/hopewell_lights.png   night lights (lit windows, porch lights, street-lamp glow), added on top at night
-  assets/overworld/anim_flowers.png      2-frame flower tiles
+  assets/overworld/anim_flowers.png      2-frame flower tiles (shared legacy palette)
+  assets/overworld/hopewell_anim_flowers.png  2-frame flowers with the vibrant Hopewell palette
   assets/overworld/anim_sparkle.png      water sparkle frames
   assets/overworld/grass_front.png       tall-grass blades drawn over a person's legs
   data/maps/hopewell_town.json           blocked cells, buildings, doors, signs, people, Blots
@@ -28,9 +29,9 @@ W, H = 60, 46
 PW, PH = W * T, H * T
 
 P = dict(
-    grass=hexc('84cc68'), grass_d=hexc('60ac50'), grass_l=hexc('aee28c'),
+    grass=hexc('82d458'), grass_d=hexc('46943c'), grass_l=hexc('9ee472'), grass_hi=hexc('c4f29c'), meadow=hexc('72c64c'),
     tall=hexc('5aac4a'), tall_d=hexc('3a7c36'), tall_l=hexc('8ed06a'),
-    path=hexc('ead6a2'), path_d=hexc('c9ad76'), path_s=hexc('d9c18a'), path_shadow=hexc('6caa58'),
+    path=hexc('d8b47c'), path_d=hexc('9a6e45'), path_s=hexc('c99b63'), path_l=hexc('ebd19b'), path_shadow=hexc('39753f'),
     sand=hexc('f4e6b4'), sand_d=hexc('dcc892'), sand_l=hexc('fff6d8'),
     water=hexc('5ea8e6'), water_d=hexc('3e88cc'), water_l=hexc('a6d8f6'), foam=hexc('e4f6ff'), bank=hexc('cdb27a'),
     stone=hexc('dcd4c4'), stone_d=hexc('b2a896'), stone_l=hexc('f2ece0'), curb=hexc('9c9282'),
@@ -360,21 +361,31 @@ def draw_ground(t):
     arr[:, :] = P['grass']
     img = Image.fromarray(arr, 'RGBA')
     d = ImageDraw.Draw(img)
-    # grass tufts
+    # 4 varied GBA grass treatments (soft dappled patches, 3-5 blade tuft clusters, tiny wildflowers)
     for y in range(H):
         for x in range(W):
             r = rng('grass', x, y)
-            for _ in range(r.randint(1, 3)):
-                px, py = x * T + r.randint(2, 25), y * T + r.randint(3, 27)
-                for k in (0, 4):
-                    d.point((px + k, py + 1), fill=P['grass_d'])
-                    d.point((px + k + 1, py), fill=P['grass_d'])
-                    d.point((px + k + 2, py + 1), fill=P['grass_d'])
-                    d.point((px + k + 1, py + 1), fill=P['grass_l'])
-            if r.random() < 0.25:
-                px, py = x * T + r.randint(4, 26), y * T + r.randint(4, 26)
-                d.point((px, py), fill=P['grass_l'])
-                d.point((px + 2, py + 1), fill=P['grass_l'])
+            variant = r.randint(0, 3)
+            tx0, ty0 = x * T, y * T
+            # Subtle organic 3-5px dappled grass blades (no boxy or circular stamps!)
+            if variant == 1:
+                for ox, oy in [(6, 10), (14, 18), (22, 12)]:
+                    d.rectangle([tx0 + ox, ty0 + oy, tx0 + ox + 2, ty0 + oy + 1], fill=P['grass_l'])
+            for _ in range(r.randint(2, 4)):
+                px, py = tx0 + r.randint(3, 24), ty0 + r.randint(4, 26)
+                d.point((px, py + 2), fill=P['grass_d'])
+                d.point((px + 1, py + 1), fill=P['grass_d'])
+                d.point((px + 2, py + 2), fill=P['grass_d'])
+                d.point((px + 3, py), fill=P['grass_d'])
+                d.point((px + 4, py + 2), fill=P['grass_d'])
+                d.point((px + 1, py + 2), fill=P['grass_l'])
+                d.point((px + 3, py + 1), fill=P['grass_hi'])
+            if variant == 3 and r.random() < 0.45:
+                fx, fy = tx0 + r.randint(6, 22), ty0 + r.randint(6, 22)
+                fcol = (248, 232, 110, 255) if r.random() < 0.5 else (255, 250, 235, 255)
+                for ox, oy in [(0, 0), (4, 2), (2, -3)]:
+                    d.point((fx + ox, fy + oy + 1), fill=P['grass_d'])
+                    d.point((fx + ox, fy + oy), fill=fcol)
     arr = np.array(img)
 
     def paint(mask, c):
@@ -389,19 +400,32 @@ def draw_ground(t):
     for i in range(0, len(xs), 37):
         j = r.randrange(len(xs))
         arr[ys[j], xs[j]] = P['sand_d'] if r.random() < 0.7 else P['sand_l']
-    # paths (the square and dock count, so everything joins up smoothly)
-    pm = to_px(tile_mask(t, '=#'), 5)
-    paint(morph(pm, 1, True) & ~pm & ~sand, P['path_shadow'])
+    # paths with rounded corners, darker rim, worn lighter center, overhanging grass blades & pebble clusters
+    pm = to_px(tile_mask(t, '=#'), 6)
+    edge_outer = morph(pm, 2, True) & ~pm & ~sand
+    paint(edge_outer, P['path_shadow'])
     paint(pm, P['path'])
     inner = morph(pm, 2, False)
+    worn = morph(pm, 7, False)
     paint(pm & ~inner, P['path_d'])
-    paint(morph(pm, 3, False) & ~inner, P['path_s'])
+    paint(morph(pm, 4, False) & ~worn, P['path_s'])
+    paint(worn, P['path_l'])
     ys, xs = np.nonzero(inner)
-    for i in range(0, len(xs), 53):
+    for i in range(0, len(xs), 140):
         j = r.randrange(len(xs))
-        arr[ys[j], xs[j]] = P['path_d']
-        if ys[j] + 1 < PH:
-            arr[ys[j] + 1, xs[j]] = P['path_s']
+        px, py = int(xs[j]), int(ys[j])
+        if 1 <= px < PW - 2 and 1 <= py < PH - 2:
+            arr[py, px] = P['path_d']
+            arr[py, px + 1] = P['path_d']
+            arr[py + 1, px] = P['path_s']
+            arr[py - 1, px + 1] = P['path_l']
+    ey, ex = np.nonzero(pm & ~morph(pm, 1, False))
+    for i in range(0, len(ex), 11):
+        px, py = int(ex[i]), int(ey[i])
+        if py > 1 and not pm[py - 1, px] and not sand[py - 1, px]:
+            arr[py, px] = P['grass_d']
+            if py + 1 < PH:
+                arr[py + 1, px] = P['grass']
     img = Image.fromarray(arr, 'RGBA')
     d = ImageDraw.Draw(img)
     # town square: crisp stone tiles with a curb
@@ -531,8 +555,9 @@ def tall_grass_tile(front_only=False):
     return img
 
 
-def flower_tile(variant, f):
-    img = new(T, T, P['grass'])
+def flower_tile(variant, f, grass=None, grass_dark=None):
+    img = new(T, T, P['grass'] if grass is None else grass)
+    grass_dark = P['grass_d'] if grass_dark is None else grass_dark
     d = ImageDraw.Draw(img)
     petal = [hexc('f8f8f8'), hexc('f06070')][variant]
     for (cx, cy) in [(9, 9), (23, 22)]:
@@ -542,8 +567,8 @@ def flower_tile(variant, f):
             ellipse(d, cx + px - 2, cy + py - 2, 4, 4, petal)
             d.point((cx + px, cy + py + 1), fill=shade(petal, 0.8))
         rect(d, cx - 1, cy - 1, 2, 2, hexc('f8c830'))
-        d.point((cx - 4, cy + 6), fill=P['grass_d'])
-        d.point((cx + 4 - o, cy + 6), fill=P['grass_d'])
+        d.point((cx - 4, cy + 6), fill=grass_dark)
+        d.point((cx + 4 - o, cy + 6), fill=grass_dark)
     return img
 
 
@@ -1370,11 +1395,15 @@ def blocked_grid(t):
 
 
 def write_anim(t):
-    fl = new(2 * T, 2 * T)
-    for v in range(2):
-        for f in range(2):
-            fl.alpha_composite(flower_tile(v, f), (f * T, v * T))
-    fl.save(os.path.join(IMG_DIR, 'anim_flowers.png'))
+    for name, grass, grass_dark in [
+        ('anim_flowers.png', hexc('84cc68'), hexc('60ac50')),
+        ('hopewell_anim_flowers.png', P['grass'], P['grass_d']),
+    ]:
+        fl = new(2 * T, 2 * T)
+        for v in range(2):
+            for f in range(2):
+                fl.alpha_composite(flower_tile(v, f, grass, grass_dark), (f * T, v * T))
+        fl.save(os.path.join(IMG_DIR, name))
     sp = new(4 * 16, 16)
     d = ImageDraw.Draw(sp)
     for f, size in enumerate([0, 1, 3, 1]):
