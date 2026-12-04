@@ -176,6 +176,8 @@ func _input(event: InputEvent) -> void:
 						_select(i + _scroll)
 						return
 		return
+	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
+		return
 	if not event is InputEventKey and not event is InputEventJoypadButton:
 		return
 	get_viewport().set_input_as_handled()

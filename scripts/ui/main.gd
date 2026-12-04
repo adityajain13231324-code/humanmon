@@ -68,7 +68,10 @@ const MUSIC_DB := -7.0
 ## Background sound loops from assets/ambience/ (rain, birds, crickets, sea...). Each "slot" plays one loop.
 var _amb: Dictionary = {}       # slot -> AudioStreamPlayer
 var _amb_now: Dictionary = {}   # slot -> track name
+var _amb_tweens: Dictionary = {} # slot -> current gain tween
+var _amb_targets: Dictionary = {} # slot -> target gain while playing
 var _music_tween: Tween
+var _duck_tween: Tween
 var _sfx: Dictionary = {}
 var _last_step_player: AudioStreamPlayer
 ## Music loops: assets/music/<name>.wav, made by tools/make_music.py. `music_now` = what's playing ("" = silence).
@@ -264,6 +267,7 @@ func music(track: String, fade := 0.0) -> void:
 	music_now = track
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
+	_cancel_music_duck()
 	if fade > 0.0 and _music.playing:
 		_music_tween = create_tween()
 		_music_tween.tween_property(_music, "volume_db", -40.0, fade)
@@ -295,13 +299,39 @@ func _vol_db(key: String) -> float:
 
 ## Sets volumes and the window mode from `settings` (call after changing them).
 func apply_settings() -> void:
+	if not bool(settings.get("music", true)):
+		if _music_tween != null and _music_tween.is_valid():
+			_music_tween.kill()
+		_cancel_music_duck()
+		_music.stop()
+		for p in get_tree().get_nodes_in_group("music_jingle"):
+			if p.get_parent() == self:
+				p.stop()
+				p.queue_free()
+	elif not _music.playing and music_now != "":
+		_start_music(music_now)
 	if _music_tween == null or not _music_tween.is_valid():
+		_cancel_music_duck()
 		_music.volume_db = _music_db()
+	var sound := bool(settings.get("sound", true))
 	for n in _sfx:
-		(_sfx[n] as AudioStreamPlayer).volume_db = float(SFX_DB.get(n, 0.0)) + _vol_db("sfx_vol")
-	for slot in _amb:
-		var p: AudioStreamPlayer = _amb[slot]
-		p.volume_db = float(p.get_meta("base_db", 0.0)) + _vol_db("ambience_vol")
+		var p: AudioStreamPlayer = _sfx[n]
+		p.volume_db = float(SFX_DB.get(n, 0.0)) + _vol_db("sfx_vol")
+		if not sound:
+			p.stop()
+	if not sound:
+		ambience_stop()
+		if _voice_player != null:
+			_voice_player.stop()
+		for p in get_tree().get_nodes_in_group("ambience_one_shot"):
+			if p.get_parent() == self:
+				p.stop()
+				p.queue_free()
+	else:
+		for slot in _amb:
+			var p: AudioStreamPlayer = _amb[slot]
+			if not str(_amb_now.get(slot, "")).is_empty():
+				_adjust_ambience_gain(slot, p, float(p.get_meta("base_db", 0.0)) + _vol_db("ambience_vol"))
 	if DisplayServer.get_name() != "headless":
 		var fs := bool(settings.get("fullscreen", false))
 		var mode := DisplayServer.window_get_mode()
@@ -313,41 +343,71 @@ func apply_settings() -> void:
 ## A background loop in a named slot ("bed" = rain/birds/crickets, "sea" = waves). "" fades the slot out.
 ## `db` is extra loudness for this place (e.g. -14 for rain heard from indoors).
 func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
+	var path := "res://assets/ambience/%s.wav" % track
+	var on := bool(settings.get("sound", true))
+	var stop := track.is_empty() or not on or not ResourceLoader.exists(path)
 	if not _amb.has(slot):
+		if stop:
+			return
 		var np := AudioStreamPlayer.new()
 		add_child(np)
 		_amb[slot] = np
 	var p: AudioStreamPlayer = _amb[slot]
-	var on := bool(settings.get("sound", true))
-	var target := db + _vol_db("ambience_vol")
-	var path := "res://assets/ambience/%s.wav" % track
-	if track == "" or not on or not ResourceLoader.exists(path):
+	var previous := str(_amb_now.get(slot, ""))
+	if stop:
+		if not p.playing or (previous.is_empty() and not instant and on):
+			return
+		_cancel_ambience_fade(slot)
 		_amb_now[slot] = ""
-		if p.playing:
-			if instant:
-				p.stop()
-			else:
-				var tw := create_tween()
-				tw.tween_property(p, "volume_db", -50.0, 1.0)
-				tw.tween_callback(func(): if str(_amb_now.get(slot, "")) == "": p.stop())
+		_amb_targets.erase(slot)
+		if instant or not on:
+			p.stop()
+		else:
+			var tw := create_tween()
+			_amb_tweens[slot] = tw
+			tw.tween_property(p, "volume_db", -50.0, 1.0)
+			tw.tween_callback(p.stop)
 		return
+	var target := db + _vol_db("ambience_vol")
 	p.set_meta("base_db", db)
-	if str(_amb_now.get(slot, "")) == track and p.playing:
-		if absf(p.volume_db - target) > 0.5:
-			create_tween().tween_property(p, "volume_db", target, 0.5)
+	if previous == track and p.playing:
+		_adjust_ambience_gain(slot, p, target)
 		return
+	_cancel_ambience_fade(slot)
 	_amb_now[slot] = track
+	_amb_targets[slot] = target
 	var st: AudioStream = load(path)
 	if st is AudioStreamWAV:
 		var w := st as AudioStreamWAV
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
 		w.loop_end = int(w.get_length() * w.mix_rate)
+	p.stop()
 	p.stream = st
 	p.volume_db = target if instant else -40.0
 	p.play()
 	if not instant:
-		create_tween().tween_property(p, "volume_db", target, 1.5)
+		var tw := create_tween()
+		_amb_tweens[slot] = tw
+		tw.tween_property(p, "volume_db", target, 1.5)
+
+
+func _cancel_ambience_fade(slot: String) -> void:
+	var tw: Tween = _amb_tweens.get(slot)
+	if tw != null and tw.is_valid():
+		tw.kill()
+	_amb_tweens.erase(slot)
+
+
+func _adjust_ambience_gain(slot: String, p: AudioStreamPlayer, target: float) -> void:
+	if is_equal_approx(float(_amb_targets.get(slot, INF)), target):
+		return
+	_cancel_ambience_fade(slot)
+	_amb_targets[slot] = target
+	if not is_equal_approx(p.volume_db, target):
+		var tw := create_tween()
+		_amb_tweens[slot] = tw
+		tw.tween_property(p, "volume_db", target, 0.5)
 
 
 ## A short tune from assets/music/ (item_jingle, partner_jingle, save_jingle, level_jingle) played once over the
@@ -363,19 +423,29 @@ func jingle(track: String) -> bool:
 	p.stream = st
 	p.volume_db = _music_db() + 3.0
 	add_child(p)
+	p.add_to_group("music_jingle")
 	p.play()
-	if _music.playing:
-		var tw := create_tween()
-		tw.tween_property(_music, "volume_db", _music_db() - 14.0, 0.15)
-		tw.tween_interval(maxf(0.2, st.get_length() - 0.3))
-		tw.tween_property(_music, "volume_db", _music_db(), 0.6)
+	if _music.playing and (_music_tween == null or not _music_tween.is_valid()):
+		_cancel_music_duck()
+		_duck_tween = create_tween()
+		_duck_tween.tween_property(_music, "volume_db", _music_db() - 14.0, 0.15)
+		_duck_tween.tween_interval(maxf(0.2, st.get_length() - 0.3))
+		_duck_tween.tween_property(_music, "volume_db", _music_db(), 0.6)
 	p.finished.connect(p.queue_free)
 	return true
+
+
+func _cancel_music_duck() -> void:
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = null
 
 
 ## Stops every background loop (leaving Story Mode).
 func ambience_stop() -> void:
 	for slot in _amb:
+		_cancel_ambience_fade(slot)
+		_amb_targets.erase(slot)
 		_amb_now[slot] = ""
 		(_amb[slot] as AudioStreamPlayer).stop()
 
@@ -389,6 +459,7 @@ func ambience_once(track: String) -> void:
 	p.stream = load(path)
 	p.volume_db = _vol_db("ambience_vol")
 	add_child(p)
+	p.add_to_group("ambience_one_shot")
 	p.finished.connect(p.queue_free)
 	p.play()
 
@@ -894,7 +965,7 @@ func close_help() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
 		settings["fullscreen"] = not bool(settings.get("fullscreen", false))
 		apply_settings()
 		save_now()
@@ -978,19 +1049,19 @@ func battle_options(party: Array) -> Dictionary:
 
 
 const HELP_TEXT := """[b]Exploring Hopewell[/b]
-Arrows or WASD     Move
-Shift                        Toggle run / walk
-Enter or Z                 Talk, inspect or advance dialogue
-Esc                            Open the town menu
+Arrows / WASD / D-pad / left stick     Move
+Shift / controller X                         Toggle run / walk
+Enter / Z / controller A                    Talk, inspect or advance dialogue
+Esc / Start                                     Open the field menu
 
 [b]In a menu[/b]
-Arrows or WASD     Move the selection
-Enter or Z                 Choose the highlighted option
-Esc or X                    Go back
+Arrows / WASD / D-pad     Move the selection
+Enter / Z / A                        Confirm
+Esc / X / B                           Go back
 
 [b]During a fight[/b]
-Tab     Read the Stone matchup chart
-L          Read the battle log
+Tab / LB     Read the Stone matchup chart
+L / RB        Read the battle log
 
 Pick one command each turn. Fight spends a move use. Guard reduces incoming damage. Team switches your active Humanmon. Items use a supply from your bag. Special shows unlocked powers. Yield is available in eligible encounters.
 

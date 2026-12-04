@@ -204,20 +204,10 @@ func _change(dir: int, press: bool) -> void:
 
 func _applied(key: String) -> void:
 	main.call("apply_settings")
-	if key == "music":
-		var now: String = main.get("music_now")
-		if bool(_settings()["music"]):
-			main.call("music", now)
-		else:
-			main.call("music", "")
-			# Keep the requested track so enabling music resumes this scene.
-			main.set("music_now", now)
-	elif key == "title_theme":
+	if key == "title_theme":
 		var title := main.get("current") as TitleMenu
 		if title != null:
 			title.set_look(str(_settings()["title_theme"]))
-	elif key == "sound" and not bool(_settings()["sound"]):
-		main.call("ambience_stop")
 	main.call("save_now")
 
 

@@ -103,6 +103,8 @@ func _input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_move(1)
 		return
+	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
+		return
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed():
 		return
 	get_viewport().set_input_as_handled()
@@ -116,7 +118,7 @@ func _input(event: InputEvent) -> void:
 		_nav(Vector2i(1, 0))
 	elif event.is_action_pressed("ui_accept"):
 		_accept()
-	elif event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("ui_cancel") or (page == "main" and event.is_action_pressed("field_menu")):
 		_back()
 
 

@@ -274,7 +274,7 @@ func _show_name_entry() -> void:
 	begin.add_theme_font_size_override("font_size", 12)
 	begin.pressed.connect(func(): _on_name(_name_edit.text))
 	_name_panel.add_child(begin)
-	_name_panel.add_child(OPENING.centered_label("ENTER TO BEGIN   /   ESC TO RETURN", Rect2(12, 201, 286, 20), 12, OPENING.ICE, false))
+	_name_panel.add_child(OPENING.centered_label("ENTER / A: BEGIN     ESC / B: BACK", Rect2(12, 201, 286, 20), 12, OPENING.ICE, false))
 	_name_edit.text_submitted.connect(_on_name)
 	_name_edit.grab_focus()
 	_name_edit.select_all()
@@ -311,7 +311,12 @@ func _on_name(raw: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE):
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_accept") and is_instance_valid(_name_edit) and _name_panel.visible and not dialog.active:
+		get_viewport().set_input_as_handled()
+		_on_name(_name_edit.text)
+		return
+	var controller_back := event is InputEventJoypadButton and event.is_action_pressed("ui_cancel")
+	if not controller_back and not event.is_action_pressed("field_menu"):
 		return
 	if _in_cutscene:
 		get_viewport().set_input_as_handled()

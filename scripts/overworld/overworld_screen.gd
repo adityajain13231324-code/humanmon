@@ -54,8 +54,9 @@ var _actors: Node2D
 var _anim: AnimLayer
 var _flash: ColorRect
 var _banner: PanelContainer
-var _held_keys: Dictionary = {}       # physical key -> direction (W and Up remain independent)
-var _held_order: Array[int] = []       # most recently pressed key wins
+var _held_keys: Dictionary = {}       # physical input -> direction
+var _held_order: Array[String] = []  # most recently pressed direction wins
+var _stick_latch: Dictionary = {}    # keep an axis latched until it returns toward centre
 var _suppressed_dirs: Dictionary = {}  # held through a modal/focus loss; requires a fresh press
 var _queued_turn := ""
 var _pause_requested := false
@@ -115,6 +116,7 @@ func _ready() -> void:
 		main.call("music", "town")
 		return
 	_build_world()
+	Input.joy_connection_changed.connect(_joy_connection_changed)
 	_build_hud()
 	atmo = Atmosphere.new()
 	add_child(atmo)
@@ -651,51 +653,101 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_read_sign("west_trail")
 			return
-	if not event is InputEventKey:
+	if event is InputEventJoypadMotion:
+		_field_stick(event)
 		return
-	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-	if not event.pressed:
-		_held_keys.erase(key)
-		_held_order.erase(key)
+	if not event is InputEventKey and not event is InputEventJoypadButton:
+		return
+	var source: String
+	if event is InputEventKey:
+		var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		source = "key:%d" % key
+	else:
+		source = "pad:%d:%d" % [event.device, event.button_index]
+	if not event.is_pressed():
+		_release_direction(source)
 		return
 	if event.is_echo() or not _movement_allowed():
 		return
-	if event.keycode == KEY_SHIFT or key == KEY_SHIFT:
+	if event.is_action_pressed("field_run"):
 		var running := not _running()
 		session["run_mode"] = running
 		_sfx("toggle_on" if running else "toggle_off")
 		get_viewport().set_input_as_handled()
 		return
 	for dir: String in MOVE_DIRECTIONS:
-		if not event.is_action_pressed("ui_" + dir):
-			continue
-		_suppressed_dirs.erase(dir)
-		_held_keys[key] = dir
-		_held_order.erase(key)
-		_held_order.append(key)
-		_blocked_direction = ""
-		get_viewport().set_input_as_handled()
-		if player.moving:
-			# Keep the newest tap even if it is released before the current tile completes.
-			_queued_turn = dir
-		elif not _pause_requested:
-			_try_step(dir)
-			if player.frame_walk:
-				# Show the first step immediately, borrowing a tick so the top speed stays unchanged.
-				player.advance_ticks(1)
-				_tick_acc -= Actor.TICK
-				_update_camera()
+		if event.is_action_pressed("ui_" + dir):
+			_press_direction(source, dir)
+			return
+
+
+func _release_direction(source: String) -> void:
+	_held_keys.erase(source)
+	_held_order.erase(source)
+
+
+func _joy_connection_changed(device: int, connected: bool) -> void:
+	if connected:
 		return
+	var stick_prefix := "stick:%d:" % device
+	var pad_prefix := "pad:%d:" % device
+	for source: String in _held_keys.keys():
+		if source.begins_with(stick_prefix) or source.begins_with(pad_prefix):
+			if _queued_turn == str(_held_keys[source]):
+				_queued_turn = ""
+			_release_direction(source)
+	for source: String in _stick_latch.keys():
+		if source.begins_with(stick_prefix):
+			_stick_latch.erase(source)
+
+func _field_stick(event: InputEventJoypadMotion) -> void:
+	if event.axis not in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		return
+	var source := "stick:%d:%d" % [event.device, event.axis]
+	var mag := absf(event.axis_value)
+	if mag < 0.35:
+		_stick_latch.erase(source)
+		_release_direction(source)
+		return
+	if mag < 0.62:
+		return
+	var dir := "right" if event.axis_value > 0.0 else "left"
+	if event.axis == JOY_AXIS_LEFT_Y:
+		dir = "down" if event.axis_value > 0.0 else "up"
+	if str(_stick_latch.get(source, "")) == dir:
+		return
+	_stick_latch[source] = dir
+	_release_direction(source)
+	if _movement_allowed():
+		_press_direction(source, dir)
+
+
+func _press_direction(source: String, dir: String) -> void:
+	_suppressed_dirs.erase(dir)
+	_held_keys[source] = dir
+	_held_order.erase(source)
+	_held_order.append(source)
+	_blocked_direction = ""
+	get_viewport().set_input_as_handled()
+	if player.moving:
+		# Keep the newest tap even if released before the current tile completes.
+		_queued_turn = dir
+	elif not _pause_requested:
+		_try_step(dir)
+		if player.frame_walk:
+			player.advance_ticks(1)
+			_tick_acc -= Actor.TICK
+			_update_camera()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if player == null:
-		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if event.is_action_pressed("field_menu"):
 			main.call("show_launch")
 		return
 	if not _movement_allowed():
 		return
-	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE:
+	if event.is_action_pressed("field_menu"):
 		get_viewport().set_input_as_handled()
 		if player.moving:
 			_pause_requested = true

@@ -370,6 +370,11 @@ func _input(event: InputEvent) -> void:
 			step = -1
 		elif event.keycode == KEY_PAGEDOWN:
 			step = 1
+	elif event is InputEventJoypadButton and event.is_pressed():
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			step = -1
+		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			step = 1
 	elif event is InputEventMouseButton and event.pressed:
 		if LEFT.has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
