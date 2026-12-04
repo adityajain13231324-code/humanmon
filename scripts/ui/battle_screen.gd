@@ -457,6 +457,10 @@ func _play(events: Array) -> void:
 				_catch_throw(e)
 			"catch_pull":
 				_catch_pull(e)
+			"catch_deflect":
+				var rebound := _catch_deflect(e)
+				if rebound != null:
+					await rebound.finished
 			"catch_shake":
 				_catch_shake()
 			"caught":
@@ -563,6 +567,42 @@ func _catch_throw(e: Dictionary) -> void:
 			_gem.position = from.lerp(to, k) + Vector2(0, -90.0 * sin(k * PI))
 			_gem.rotation = k * TAU * 1.5, 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_gem, "scale", Vector2.ONE, 0.3)
+
+
+## The sparring partner stays in place and deflects the Stone into the player's gauntlet.
+func _catch_deflect(e: Dictionary) -> Tween:
+	_finish_gem_tw()
+	_sfx("route1_stone_deflect")
+	if not is_instance_valid(_gem):
+		return null
+	if _reduced():
+		_gem.queue_free()
+		_gem = null
+		return null
+	var col := Stones.color(str(e["stone"]))
+	var from := _gem.position
+	var to := _sprite_center(0) + Vector2(30, -20)
+	_burst(from, col.lightened(0.35), 6, 60.0)
+	var fx := Sprite2D.new()
+	fx.texture = preload("res://assets/route1/goku/vfx_stone_bounce_32x32_6f.png")
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fx.hframes = 6
+	fx.position = from
+	add_child(fx)
+	move_child(fx, _hud.get_index())
+	var tw := _battle_tween().set_parallel(true)
+	_gem_tw = tw
+	var gem := _gem
+	tw.tween_method(func(k: float):
+		gem.position = from.lerp(to, k) + Vector2(0, -48.0 * sin(k * PI))
+		gem.rotation = -k * TAU * 1.25, 0.0, 1.0, 0.34)
+	tw.tween_property(gem, "scale", Vector2(0.45, 0.45), 0.33)
+	tw.tween_property(fx, "frame", 5, 0.25)
+	tw.chain().tween_callback(func():
+		gem.queue_free()
+		fx.queue_free()
+		_gem = null)
+	return tw
 
 
 ## The Humanmon turns into light and is pulled inside; the Stone drops to the ground.
@@ -1127,6 +1167,8 @@ func _show_stone_info(st: String) -> void:
 	var problem := BattleEngine.catch_problem(state, st)
 	if problem != "":
 		t = "[color=#ff8a7a]%s[/color]" % problem
+	elif BattleEngine.is_route1_spar(state):
+		t = "Catch odds: [color=#ff8a7a]0%[/color]\nGoku is sparring. Your Stone comes back."
 	else:
 		var c := BattleEngine.catch_chance(state, st)
 		var word := "Very low"
@@ -1373,7 +1415,7 @@ func _show_items(focus_label: String = "") -> void:
 	mode = "items"
 	_clear_menu()
 	var opts := BattleEngine.item_options(state)
-	var stones := state.wild != "" and not state.stones.is_empty()
+	var stones := (state.wild != "" or BattleEngine.is_route1_spar(state)) and not state.stones.is_empty()
 	if opts.is_empty() and not stones:
 		_msg.text = "No items needed in Training." if state.training else "Your bag is empty."
 		_add_menu_back().grab_focus()
@@ -1387,7 +1429,8 @@ func _show_items(focus_label: String = "") -> void:
 		var left := state.stones.size() - state.stones_used.size()
 		var sb := _button("Infinity Stones", _item_slot(0, n).position, _item_slot(0, n).size, func(): _show_stones(), true, "card", Color("c070ff"), "%d ready" % left)
 		sb.set_meta("label", "Infinity Stones")
-		sb.focus_entered.connect(func(): _side_info.text = "[b]Infinity Stones[/b]\nThrow one to catch the wild %s. Each Stone works once per battle." % state.fighter(1).def.name)
+		sb.focus_entered.connect(func():
+			_side_info.text = "[b]Infinity Stones[/b]\nGoku is sparring. Catch odds: 0%." if BattleEngine.is_route1_spar(state) else "[b]Infinity Stones[/b]\nThrow one to catch the wild %s. Each Stone works once per battle." % state.fighter(1).def.name)
 		_menu_area.add_child(sb)
 		buttons.append(sb)
 		first = 1
@@ -1531,9 +1574,10 @@ func _training_or_yield() -> void:
 func _show_confirm_quit() -> void:
 	mode = "confirm_quit"
 	_clear_menu()
-	_msg.text = "Run away from this battle?" if story else "Yield and go back to the arena?"
+	var spar := BattleEngine.is_route1_spar(state)
+	_msg.text = "End the spar for now?" if spar else ("Run away from this battle?" if story else "Yield and go back to the arena?")
 	var no := _button("NO, keep fighting", RIGHT.position + Vector2(0, 1), Vector2(RIGHT.size.x, 27), _cancel_menu, true, "wide")
-	var yes := _button("YES, run away" if story else "YES, yield", RIGHT.position + Vector2(0, 31), Vector2(RIGHT.size.x, 27), func(): _leave(true), true, "wide")
+	var yes := _button("YES, stop sparring" if BattleEngine.is_route1_spar(state) else ("YES, run away" if story else "YES, yield"), RIGHT.position + Vector2(0, 31), Vector2(RIGHT.size.x, 27), func(): _leave(true), true, "wide")
 	_menu_area.add_child(no)
 	_menu_area.add_child(yes)
 	_grid([no, yes], 1)
@@ -1546,7 +1590,10 @@ func _show_end() -> void:
 	_popups.clear()
 	_msg.visible_ratio = 1.0
 	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!"}.get(state.result, state.result)
-	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
+	if BattleEngine.is_route1_spar(state):
+		_msg.text = "You won the spar!" if state.result == "victory" else "Spar complete."
+	var spar := BattleEngine.is_route1_spar(state)
+	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if spar or state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
 	_msg.add_theme_font_size_override("font_size", 22)
 	if story:
 		var cont := _button("Continue", RIGHT.position + Vector2(0, 14), Vector2(RIGHT.size.x, 30), func(): _leave(false), true, "wide")
@@ -1571,7 +1618,7 @@ func _leave(fled: bool) -> void:
 	if bool(options.get("training", false)):
 		main.call("show_training_picker")
 		return
-	if fled:
+	if fled and not BattleEngine.is_route1_spar(state):
 		_sfx("run_away")
 	if story:
 		main.call("story_battle_done", state, fled)

@@ -24,6 +24,10 @@ extends RefCounted
 
 const TURN_CAP := 100
 const TRAINING_ENCOUNTER := "training_dummy"
+const ROUTE1_SPAR := "route1_goku_spar"
+const ROUTE1_SPARRING_FIGHTER := "goku"
+const ROUTE1_SPAR_LEVEL := 20
+const ROUTE1_SPAR_MOVES := ["instant_transmission_strike", "ki_blast_volley", "kamehameha", "meteor_rush"]
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
@@ -68,7 +72,14 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		errors.append("Pick one fighter for Training.")
 	if training and not content.characters.has(TRAINING_ENCOUNTER):
 		errors.append("The Training Dummy is missing.")
-	var wild := "" if training else str(options.get("wild", ""))
+	var route_spar := not training and encounter_id == ROUTE1_SPAR
+	var wild := "" if training or route_spar else str(options.get("wild", ""))
+	if route_spar:
+		if not content.characters.has(ROUTE1_SPARRING_FIGHTER):
+			errors.append("Goku is missing from the roster.")
+		for mid in ROUTE1_SPAR_MOVES:
+			if not content.moves.has(mid):
+				errors.append("The clearing spar is missing '%s'." % mid)
 	if wild != "":
 		if not content.characters.has(wild) or (content.characters[wild] as CharacterDef).kind != "humanmon":
 			errors.append("Wild '%s' is not a Humanmon." % wild)
@@ -76,7 +87,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			errors.append("%s is preview only." % wild)
 		elif party_ids.has(wild):
 			errors.append("'%s' is already in your team." % wild)
-	elif not training and not content.encounters.has(encounter_id):
+	elif not training and not route_spar and not content.encounters.has(encounter_id):
 		errors.append("Unknown fight '%s'." % encounter_id)
 	for st in options.get("stones", []):
 		if not Stones.is_stone(str(st)):
@@ -117,6 +128,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	if training:
 		s.teams[1].append(Fighter.create(content.get_character(TRAINING_ENCOUNTER), content, 1, 0))
 		ev.append(_ev("send_out", "Training: every move is unlocked. The dummy will not fight back.", {"side": 1, "uid": s.fighter(1).uid}))
+	elif route_spar:
+		s.teams[1].append(Fighter.create(content.get_character(ROUTE1_SPARRING_FIGHTER), content, 1, 0, ROUTE1_SPAR_LEVEL, true))
+		ev.append(_ev("send_out", "Goku: Ready? Watch my feet.", {"side": 1, "uid": s.fighter(1).uid}))
 	elif wild != "":
 		s.wild = wild
 		s.encounter_id = "wild"
@@ -227,6 +241,10 @@ static func special_move_options(state: BattleState) -> Array:
 		var reason := check_action(state, {"kind": "special_move", "move": mid})
 		out.append({"move": state.content.get_move(mid), "pp": int(f.pp.get(mid, 0)), "level": f.def.special_move_level(i), "unlocked": f.special_moves.has(mid), "enabled": reason.is_empty(), "reason": reason})
 	return out
+
+
+static func is_route1_spar(state: BattleState) -> bool:
+	return state.encounter_id == ROUTE1_SPAR and not state.training
 
 
 ## The ITEMS menu: [{"item": ItemDef, "count": int}] for everything left in the bag (data order).
@@ -376,6 +394,15 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 ## a boss alternates normal attacks with "gather power" + big attack; otherwise use the move that hurts most.
 static func enemy_action(state: BattleState) -> Dictionary:
 	var e := state.fighter(1)
+	if is_route1_spar(state):
+		# Start with a measured opener, teach the charge tell, then fight normally.
+		if e.charging:
+			return {"kind": "move", "move": "kamehameha", "charged": true}
+		if state.turn == 1:
+			return {"kind": "move", "move": "instant_transmission_strike"}
+		if state.turn % 5 == 2:
+			return {"kind": "charge"}
+		return {"kind": "move", "move": "ki_blast_volley" if state.turn % 2 == 0 else "meteor_rush"}
 	if e.def.kind == "boss":
 		if e.charging:
 			return {"kind": "move", "move": e.def.charge_move, "charged": true}
@@ -482,7 +509,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 
 ## "" if this Stone can be used now, otherwise why not (plain language).
 static func catch_problem(state: BattleState, stone: String) -> String:
-	if state.wild == "":
+	var spar := is_route1_spar(state)
+	if state.wild == "" and not spar:
 		return "Only wild Humanmons can be caught."
 	if not Stones.is_stone(stone):
 		return "Unknown Infinity Stone."
@@ -490,7 +518,7 @@ static func catch_problem(state: BattleState, stone: String) -> String:
 		return "You don't have the %s Stone." % Stones.display_name(stone)
 	if state.stones_used.has(stone):
 		return "The %s Stone is still recharging. It works again after this battle." % Stones.display_name(stone)
-	if state.teams[0].size() >= 6:
+	if not spar and state.teams[0].size() >= 6:
 		return "Your gauntlet is full! All six sockets hold a Humanmon."
 	if not state.fighter(1).alive():
 		return "There's nothing to catch."
@@ -520,8 +548,10 @@ static func stone_factor(stone: String, target_stone: String) -> float:
 	return 1.0
 
 
-## The catch chance (0.05 to 0.95) for this Stone on the wild Humanmon right now.
+## The catch chance (0.05 to 0.95 in the wild, exactly zero in the clearing spar).
 static func catch_chance(state: BattleState, stone: String) -> float:
+	if is_route1_spar(state):
+		return 0.0
 	var t := state.fighter(1)
 	var me := state.fighter(0)
 	var hp_factor := float(3 * t.max_hp - 2 * t.hp) / float(maxi(1, t.max_hp))
@@ -541,6 +571,11 @@ static func catch_roll(state: BattleState, stone: String) -> float:
 static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 	var t := state.fighter(1)
 	var sname := Stones.display_name(stone)
+	if is_route1_spar(state):
+		var deflect := {"side": 0, "stone": stone, "uid": t.uid, "chance": 0.0}
+		ev.append(_ev("catch_throw", "You raise the gauntlet... The %s Stone blazes!" % sname, deflect))
+		ev.append(_ev("catch_deflect", "Goku flicks the Stone back. Not this time. I'm here to spar, not join up.", deflect))
+		return false
 	state.stones_used.append(stone)
 	var chance := catch_chance(state, stone)
 	var roll := catch_roll(state, stone)
@@ -597,6 +632,10 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		return
 	var r := damage_against(state.content, actor, mid, target)
 	var dmg := int(r["damage"])
+	if is_route1_spar(state) and actor.side == 1 and state.turn == 1:
+		# The instructor pulls his opening strike. Even a Lv1 starter gets a
+		# turn to see his Kamehameha tell instead of going straight to a blackout.
+		dmg = mini(dmg, maxi(1, target.max_hp * 3 / 5))
 	if str(r["effect"]) == Stones.SUPER:
 		ev.append(_ev("effect", "It's super effective!", {"effect": Stones.SUPER}))
 	elif str(r["effect"]) == Stones.WEAK:
@@ -627,7 +666,8 @@ static func _after_attacks(state: BattleState, ev: Array) -> void:
 	if not state.fighter(0).alive() and state.alive_count(0) == 0:
 		state.result = "defeat"
 		state.phase = "over"
-		ev.append(_ev("defeat", "All your Humanmons are knocked out... You lost.", {}))
+		var line := "Goku calls the spar. Your team can rest now." if is_route1_spar(state) else "All your Humanmons are knocked out... You lost."
+		ev.append(_ev("defeat", line, {}))
 		return
 	if not state.fighter(1).alive():
 		if state.alive_count(1) == 0:

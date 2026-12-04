@@ -6,6 +6,10 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 const OVERWORLD_SCRIPT := preload("res://scripts/overworld/overworld_screen.gd")
 const INTRO_SCRIPT := preload("res://scripts/story/story_intro.gd")
+const ROUTE1_SPAR_MAP := "route1_fork"
+const ROUTE1_SPAR_ACTOR := "route1_goku"
+const ROUTE1_SPAR_FLAG := "route1_spar_complete"
+const SPAR_FX := "res://assets/route1/goku/vfx_%s.png"
 
 var content: ContentDB
 ## Player settings (saved). Volumes are 0-100. text_speed: "slow", "normal", "fast" or "instant".
@@ -32,7 +36,8 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"low_hp", "xp_tick", "run_away", "blot_appear",
 	# Astra round 3 (tools/make_sfx3.py)
 	"stone_socket", "stone_swap", "gauntlet_open", "pocket_switch", "title_star", "title_start", "confirm_box",
-	"xp_full", "crit_flash", "comet_device_answer"]
+	"xp_full", "crit_flash", "comet_device_answer",
+	"route1_gentle_heal", "route1_departure_gust", "route1_stone_deflect"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -83,6 +88,9 @@ var story_session := {"beaten": [], "pending": [], "banner_map": ""}
 ## "story" while a Story Mode battle is running (XP goes to the story team, not the arena's).
 var battle_context := ""
 var _story_blot := ""
+## Only true while the already-saved spar recovery scene is being shown.
+var route1_spar_departing := false
+var _route1_spar_result := ""
 ## The game draws at 640x360 ("2x pixels"). Menus, arena and battle were laid out at 320x180,
 ## so they live in `ui_root`, which is shown at 2x and looks exactly as before.
 ## New screens (story intro, overworld) are added at full 640x360 detail with `_set_screen(c, true)`.
@@ -169,7 +177,7 @@ func _show_save_error() -> void:
 
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
 func award_xp(state: BattleState, party: Array) -> Array[String]:
-	if state.training:
+	if state.training or BattleEngine.is_route1_spar(state):
 		return []
 	var story_battle := battle_context == "story" and progress.has("story")
 	var target: Dictionary = progress["story"] if story_battle else progress
@@ -596,6 +604,125 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String)
 	_set_screen(b, true)
 
 
+## Goku's one-shot Route 1 lesson. The map holds input while the player talks.
+func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
+	var story: Dictionary = progress.get("story", {})
+	if current != overworld or str(story.get("map", "")) != ROUTE1_SPAR_MAP or Story.has(story, ROUTE1_SPAR_FLAG):
+		return false
+	var dialog: DialogueBox = overworld.get("dialog")
+	var player: Actor = overworld.get("player")
+	if dialog == null or player == null or (story.get("party", []) as Array).is_empty():
+		return false
+	dialog.portrait_overrides["Goku"] = ROUTE1_SPAR_ACTOR
+	await dialog.say(["[curious] Funny. The wind just stopped. Your gauntlet didn't."], "Goku")
+	var picked := await dialog.choose(["Not yet", "Let's spar"], 0, "A quick spar? No stakes. I'll patch up your team first.", "Goku")
+	if picked != 1 or current != overworld:
+		return false
+	await dialog.say(["You made it through the meadow with them? Let me patch you up.", "[focused] Then show me how you move."], "Goku")
+	story["pos"] = [player.cell.x, player.cell.y]
+	story["facing"] = player.facing
+	story.erase("hp")
+	Story.note_seen(story, BattleEngine.ROUTE1_SPARRING_FIGHTER)
+	save_now()
+	sfx("route1_gentle_heal")
+	await _spar_fx(player, "heal_ring_96x96_8f", 8, Vector2(0, -12), 0.47)
+	if not is_instance_valid(overworld) or current != overworld or not is_instance_valid(actor):
+		return false
+	var party: Array = story.get("party", [])
+	var o := Progression.battle_options(story, party)
+	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
+	o["stones"] = Story.stones(story)
+	music("spar_goku_battle", 0.22)
+	ambience_stop()
+	battle_context = "story"
+	_story_blot = ""
+	var b: Control = BATTLE_SCENE.instantiate()
+	b.set("main", self)
+	b.set("party_ids", party.duplicate())
+	b.set("encounter_id", BattleEngine.ROUTE1_SPAR)
+	b.set("options", o)
+	b.set("story", true)
+	b.set("background", "route1_spar")
+	_set_screen(b, true)
+	return true
+
+
+func _finish_route1_spar(story: Dictionary, state: BattleState, fled: bool) -> void:
+	# Do not use the common defeat/catch path: it moves the player home or edits the roster.
+	# Preserve anything used from the bag; both battle-time PP and persistent HP are restored.
+	story.erase("hp")
+	if fled or state.result not in ["victory", "defeat", "draw"]:
+		(story_session["pending"] as Array).append("Goku: Take a breather. I'll be right here when you're ready.")
+	else:
+		Story.set_flag(story, ROUTE1_SPAR_FLAG)
+		_route1_spar_result = state.result
+		route1_spar_departing = true
+	_story_blot = ""
+	# Save position, healing and exit unlock together before the purely visual departure.
+	save_now()
+	show_overworld()
+
+
+## Let the normal map fade finish first. The Overworld keeps movement suspended until this returns.
+func finish_route1_spar_arrival(overworld: Control) -> void:
+	if not route1_spar_departing:
+		return
+	var result := _route1_spar_result
+	_route1_spar_result = ""
+	if current != overworld or str(progress.get("story", {}).get("map", "")) != ROUTE1_SPAR_MAP:
+		route1_spar_departing = false
+		return
+	var dialog: DialogueBox = overworld.get("dialog")
+	var player: Actor = overworld.get("player")
+	var npcs: Dictionary = overworld.get("npcs")
+	var actor: Actor = npcs.get(ROUTE1_SPAR_ACTOR)
+	if dialog != null and player != null:
+		dialog.portrait_overrides["Goku"] = ROUTE1_SPAR_ACTOR
+		var lesson := "[proud] You watched my hands. Next time, watch my feet."
+		if result == "victory":
+			lesson = "[proud] You read me clean. I'll remember that."
+		elif result == "draw":
+			lesson = "[proud] You held your ground. Let's call it even."
+		await dialog.say([lesson, "Hold still. Let's get your team back on its feet."], "Goku")
+		sfx("route1_gentle_heal")
+		await _spar_fx(player, "heal_ring_96x96_8f", 8, Vector2(0, -12), 0.47)
+		await dialog.say(["Three ways out of here. Pick the one you actually want to see.", "And if the wind stops again... listen."], "Goku")
+	if is_instance_valid(actor):
+		sfx("route1_departure_gust")
+		if not bool(settings.get("reduced_motion", false)):
+			# Keep the takeoff in front of the trees, then fall back to normal map layering.
+			actor.z_index = 6
+			actor.face("up")
+			_spar_fx(actor, "air_ribbon_64x96_6f", 6, Vector2(0, -40), 0.36)
+			var lift := actor.create_tween().set_parallel(true)
+			lift.tween_property(actor, "position:y", actor.position.y - 220.0, 0.49).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			lift.tween_property(actor, "modulate:a", 0.0, 0.27).set_delay(0.22)
+			await lift.finished
+		actor.hide()
+		npcs.erase(ROUTE1_SPAR_ACTOR)
+		actor.queue_free()
+	route1_spar_departing = false
+
+
+func _spar_fx(at: Node2D, name: String, frames: int, offset: Vector2, duration: float) -> void:
+	if bool(settings.get("reduced_motion", false)) or not is_instance_valid(at):
+		return
+	var path := SPAR_FX % name
+	if not ResourceLoader.exists(path):
+		return
+	var fx := Sprite2D.new()
+	fx.texture = load(path)
+	fx.hframes = frames
+	fx.position = offset
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fx.z_index = 2
+	at.add_child(fx)
+	var tw := fx.create_tween()
+	tw.tween_property(fx, "frame", frames - 1, duration)
+	await tw.finished
+	fx.queue_free()
+
+
 ## A wild Humanmon from the grass (see OverworldScreen and data/story/wild_humanmons.json).
 ## Same as a Blot battle, plus the Infinity Stones so it can be caught. `key` is its id on the map.
 func start_wild_battle(wild_id: String, level: int, key: String) -> void:
@@ -638,6 +765,9 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 		for f in state.teams[0]:
 			hp[(f as Fighter).def.id] = maxi(1, (f as Fighter).hp)
 		story["hp"] = hp
+	if state != null and BattleEngine.is_route1_spar(state):
+		_finish_route1_spar(story, state, fled)
+		return
 	if state != null and state.wild != "":
 		_wild_done(story, state, fled)
 	elif state != null and not fled and state.result != "":

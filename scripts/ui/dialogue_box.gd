@@ -43,6 +43,8 @@ var _face_frame: Panel
 var _faces := {}              # speaker name -> portrait id (built on first use)
 ## The player's name before the story is saved (the opening cutscene sets this).
 var player_name := ""
+## Optional scene-local display-name -> asset-id mappings for a visiting character.
+var portrait_overrides: Dictionary = {}
 
 const PORTRAIT_DIR := "res://assets/portraits/"
 const FACE_RECT := Rect2(14, 12, 68, 68)   # inside the box
@@ -369,6 +371,8 @@ func _sfx(n: String) -> void:
 func _face_id(who: String) -> String:
 	if who == "":
 		return ""
+	if portrait_overrides.has(who):
+		return str(portrait_overrides[who])
 	if _faces.is_empty():
 		var npcs := StoryText.load_file().section("npcs")
 		for id in npcs:
