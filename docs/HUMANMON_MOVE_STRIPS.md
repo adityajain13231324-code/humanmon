@@ -26,8 +26,8 @@ Atlases use the same eight-column frame grid as the prior packs, preserving deco
 
 The targeted regression covers every base/transformed move on both sides for all 18 fighters in both phases. This validates actual battle dispatch, not the presentation or sound of all 144 distinct clips.
 
-## Arena-only Batman variants
+## Arena-only Arkham Batman
 
-The original Batman entry, its art, and Story data are unchanged. Page 3 in the Test Arena offers two new entries with unique IDs. Arkham Batman uses the same four ordinary move IDs as the original, but the darker base and armoured art and the matching attack tiles from the owner's Arkham overhaul. Batman (Batmobile) shares the same two character sheets and uses the four vehicle-specific move IDs. The vehicle itself is in the attack frames; the standalone Batmobile prop is not needed at runtime.
+The original Batman entry, its art, and Story data are unchanged. Arena offers one additional Arkham Batman entry with the exact normal and armoured model pair from the final overhaul HTML. FIGHT lists its four ordinary moves. SPECIAL offers the four Batmobile moves from the same studio. The car is in those attack frames; a separate fighter or standalone Batmobile prop is not needed.
 
-Each move has a base and an armoured atlas, so the variants add 16 dedicated clips plus two shared model sheets. The vehicle kit unlocks Car Overload at level 12. It is a normal power attack with 1 PP; no self-destruction, forced defeat, recoil, or special status mechanic is applied. An Ether can refill it as it can other moves. Neither variant is available as a Story starter or wild catch.
+The eight attacks have 16 base/transformed clips, no duplicate model sheets, and the legacy vehicle asset filename prefix is retained for the four vehicle moves. Car Overload is a normal power attack with a one-PP cost; it does not damage the user, end the turn beyond a regular action, or force a defeat. For exact source lineage and visual verification, see BATTLE_HTML_ART_SOURCES.md.

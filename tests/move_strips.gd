@@ -8,7 +8,7 @@ const REQUIRED_ROSTER_IDS := [
 	"aerith_gainsborough", "boba_fett", "darth_vader",
 	"dio_brando", "gojo_satoru", "goku",
 	"hulk", "kratos", "loki",
-	"batman_arkham", "batman_batmobile",
+	"batman_arkham",
 ]
 const HOME := Vector2(4, 8)
 const DEFAULT_SIZE := Vector2(176, 176)
@@ -36,6 +36,7 @@ func _run() -> void:
 	var db := ContentDB.load_default()
 	_check(db.is_valid(), "battle data is valid")
 	_check(is_equal_approx(Catalog.CONTACT_SEC, BattleUI.HIT_DELAY), "sprite and impact clocks agree")
+	_check(not Catalog.MOVES.has("batman_batmobile"), "only the Arena Arkham fighter dispatches the old vehicle files")
 	for fighter in REQUIRED_ROSTER_IDS:
 		_check(Catalog.MOVES.has(fighter), "attack catalog includes %s" % fighter)
 	for fighter in Catalog.MOVES:
@@ -43,10 +44,12 @@ func _run() -> void:
 		_check(definition != null, "catalog id resolves to character: %s" % fighter)
 		if definition == null:
 			continue
+		var usable := definition.moves.duplicate()
+		usable.append_array(definition.special_moves)
 		for move in Catalog.MOVES[fighter]:
-			_check(definition.moves.has(move), "%s can actually use %s" % [fighter, move])
+			_check(usable.has(move), "%s can actually use %s" % [fighter, move])
 			_check(db.get_move(move) != null, "move exists: %s" % move)
-		for move in definition.moves:
+		for move in usable:
 			if fighter in REQUIRED_ROSTER_IDS:
 				_check(Catalog.MOVES[fighter].has(move), "%s's current move %s is covered by a dedicated clip" % [fighter, move])
 		for side in [0, 1]:
@@ -101,7 +104,10 @@ func _check_clip(battle: Control, actor: Fighter, tex: FighterSprite, mid: Strin
 	var atlas := tex.texture as AtlasTexture
 	var original := atlas.atlas
 	var form_key := "transformed" if transformed else "classic"
-	var expected_path := Catalog.DIR + "%s_%s_%s.png" % [actor.def.id, form_key, mid]
+	var asset_actor := actor.def.id
+	if actor.def.id == "batman_arkham" and actor.def.special_moves.has(mid):
+		asset_actor = "batman_batmobile"
+	var expected_path := Catalog.DIR + "%s_%s_%s.png" % [asset_actor, form_key, mid]
 	var checked_clip := Catalog.find(actor.def.id, mid, transformed)
 	_check(not checked_clip.is_empty(), "%s imports" % tag)
 	battle.call("_play_move_animation", actor.side, actor.uid, mid)
@@ -109,10 +115,10 @@ func _check_clip(battle: Control, actor: Fighter, tex: FighterSprite, mid: Strin
 	_check(current != null and current.atlas != null and current.atlas.resource_path == expected_path, "%s dispatch selects its own texture" % tag)
 	_check(tex.size == Vector2(528, 176), "%s preserves height" % tag)
 	_check(tex.position == Vector2(-348 if actor.side == 1 else 4, 8), "%s anchors to its platform" % tag)
-	tex._process(0.301)
+	tex._process(BattleUI.HIT_DELAY / float(battle.call("_attack_rate")) + 0.001)
 	_check(tex.frame == Catalog.MOVES[actor.def.id][mid].y, "%s contact frame matches hit" % tag)
 	_check(tex.anim == "attack" and tex.history.has("attack"), "%s uses normal attack state" % tag)
-	tex._process(2.0)
+	tex._process(tex.attack_seconds() + 0.001)
 	_check(tex.position == HOME and tex.size == DEFAULT_SIZE, "%s returns to original dimensions and position" % tag)
 	_check(tex.anim == "idle" and (tex.texture as AtlasTexture).atlas == original, "%s resumes its own form's idle sheet" % tag)
 	completed_clips += 1

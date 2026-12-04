@@ -116,16 +116,14 @@ const MOVES := {
 		"mirror_ambush": Vector2i(16, 8),
 	},
 	"batman_arkham": {
-		"batarang": Vector2i(16, 8),
-		"dark_knight": Vector2i(24, 13),
-		"grapple_kick": Vector2i(18, 9),
-		"punch": Vector2i(16, 8),
-	},
-	"batman_batmobile": {
 		"batmobile_emp_shockwave": Vector2i(20, 10),
 		"batmobile_pursuit_ram": Vector2i(18, 9),
 		"batmobile_self_destruction": Vector2i(24, 14),
 		"batmobile_vulcan_barrage": Vector2i(20, 11),
+		"batarang": Vector2i(16, 8),
+		"dark_knight": Vector2i(24, 13),
+		"grapple_kick": Vector2i(18, 9),
+		"punch": Vector2i(16, 8),
 	},
 }
 
@@ -138,7 +136,10 @@ static func find(character_id: String, move_id: String, transformed: bool) -> Di
 		return {}
 	var frames: Vector2i = moves[move_id]
 	var form := "transformed" if transformed else "classic"
-	var path := DIR + "%s_%s_%s.png" % [character_id, form, move_id]
+	# The final Arkham HTML embeds both move kits. Its vehicle files keep
+	# the previous asset prefix; there is no longer a separate fighter.
+	var asset_actor := "batman_batmobile" if character_id == "batman_arkham" and move_id.begins_with("batmobile_") else character_id
+	var path := DIR + "%s_%s_%s.png" % [asset_actor, form, move_id]
 	if not ResourceLoader.exists(path, "Texture2D"):
 		return {}
 	var tex := ResourceLoader.load(path, "Texture2D") as Texture2D

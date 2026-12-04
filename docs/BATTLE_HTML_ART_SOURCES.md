@@ -1,0 +1,26 @@
+# Battle art source audit
+
+Scope: the project’s supplied `models/organized/animation_packs` and authorized `models` / `aj folder (storing stuff)` trees. This audit distinguishes self-contained final HTML, linked preview assets, and the adjacent authored attack bank. It does not assume an earlier studio or plain character sheet is a final move.
+
+| Source | Roster / material | Runtime match |
+| :-- | :-- | :-- |
+| `batch_01_pro_moves/battle_move_previewer.html` | Black Widow, Captain America, Iron Man, Spider-Man, Thor. Each move/form appears in the HTML’s `ENTRIES`. | 40 external FX-bearing strips, 740 frames. Exact decoded pixels. |
+| `batch_02_pro_moves/battle_move_previewer_batch2.html` | Original Batman, Deadpool, Edward Elric, the Flash. Each move/form appears in the HTML’s `MANIFEST`. | 32 external FX-bearing strips, 580 frames. Exact decoded pixels. |
+| `batch_03_character_animations_v6/humanmon_batch3_animations_studio.html` | Aerith, Boba Fett, Darth Vader, Dio, Goku, Hulk, Kratos, Loki. `ROSTER` embeds both forms of each generic four-row model. | 16 model PNGs byte-for-byte. This studio does not contain named move strips. |
+| `batch_03_pro_moves_v7/pro_moves_manifest_batch3.json` | Exact same eight characters; each fighter entry lists four named attacks, both forms, source timing and individual strip names. Includes Kratos’s Leviathan Cleave and Goku’s Kamehameha. | 64 adjacent authored FX-bearing strips, 1,108 frames. Exact decoded pixels. No final HTML for the v7 bank was found in scope. |
+| `batman_8_moves_overhaul/humanmon_batman_8moves_overhaul_studio.html` | Arkham Batman. `MOVES` embeds four standard and four vehicle attacks, both forms. `SHEETS` embeds two Arkham models. | 16 strips, 312 frames byte-exact as decoded pixels, plus both model PNGs byte-for-byte. |
+| `gojo_overhaul/humanmon_gojo_overhaul_studio.html` | Satoru Gojo (`gojo_satoru`). `MOVES` embeds Lapse Blue, Reversal Red, Hollow Purple and Unlimited Void in both forms. | 8 strips, 192 frames exact as decoded pixels, plus `gojo.png` / `gojo_six_eyes.png` byte-for-byte, including the Awakened Gojo outfit. |
+
+The dedicated move FX are in the art the studios draw with `drawImage()`. The additional canvas layers in these final move previews are framing, ground or target guides (and target flash feedback), not a missing particle system. Those guides do not belong in the game. The older procedural Sprite Studio pages and the audio-only Ink Monster draft are not replacements for any of these final clips. Across 12 supplied ZIPs (364 entries), the only HTML entry was a duplicate of the first batch previewer.
+
+Each installed atlas uses an eight-column grid of 384×128 frames. The validator reverses the packing and compares decoded ARGB checksums rather than comparing encoded PNG bytes after packing. It verifies 160 move atlases (2,932 attack frames) and 20 model PNGs. It does not copy art, run HTML scripts, require a browser, or alter the project. The optional `-ShowCatalog` argument lists the matched source and runtime file for each frame set.
+
+```powershell
+.\tools\audit_battle_html_art.ps1 -AssetRoot '<organized animation_packs path>' -ProjectRoot . -ShowCatalog
+```
+
+An exact asset comparison does not guarantee the game displays every visible pixel or source frame. In particular, the older Arena preview scaled 128-pixel art down to 112 with nearest-neighbor filtering, and old battle timings compressed wide source clips. Those are presentation, not extraction, issues.
+
+## Downloads candidates
+
+The authorized Downloads search also found two earlier Batch 3A/3B HTML previewers inside humanmon_batch3_group_a_kratos_aerith_goku_loki.zip and humanmon_batch3_group_b_boba_vader_dio_hulk.zip. Both manifests call the moves proposed_until_added_to_game_data; their ZIP members are dated Dec 2, 15:54 IST, earlier than the explicitly named humanmon_batch3_pro_moveset_all8_v7_final.zip manifest (20:06 IST). The 32 older strips have only base palettes, 12 are proposed utility/heal/buff actions, and just six move IDs overlap the current bank. Representative old Kratos and Goku silhouettes and impact frames visibly use a different, flatter art style. They do not replace the later final visual set. The older Spider-Hero studio has generic Miles and future2099 palette sheets, not a matching final per-move effects bank; no canonical effects were borrowed for these palettes.
