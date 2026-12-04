@@ -3,11 +3,10 @@ extends SceneTree
 const MAIN := preload("res://scenes/boot/main.tscn")
 const NEW_MOVES := {"kratos":["leviathan_cleave","frost_throw","spartan_shield_bash","blades_of_chaos_cyclone"],"aerith_gainsborough":["tempest_orb","arcane_ward","healing_wind","great_gospel"],"goku":["meteor_rush","ki_blast_volley","instant_transmission_strike","kamehameha"],"loki":["illusion_daggers","mirror_ambush","arcane_scepter_blast","jotun_mischief_storm"],"boba_fett":["ee3_burst","wrist_flamethrower","jetpack_missile","seismic_charge"],"darth_vader":["saber_throw","force_choke","imperial_cleave","sith_storm"],"dio_brando":["knife_barrage","space_ripper","muda_barrage","za_warudo_road_roller"],"hulk":["thunderclap","boulder_hurl","gamma_charge","worldbreaker_smash"],"gojo_satoru":["lapse_blue","reversal_red","hollow_purple","unlimited_void"]}
 const TEAM_PANEL := Rect2(10, 42, 250, 286)
-const BAT_VARIANTS := ["batman_arkham", "batman_batmobile"]
-const ALTERNATE_LOOKS := ["miles_morales", "spider_man_2099", "gojo_awakened"]
+const BAT_VARIANTS := ["batman_arkham"]
+const VEHICLE_EXACT := ["batmobile_pursuit_ram", "batmobile_vulcan_barrage", "batmobile_emp_shockwave", "batmobile_self_destruction"]
+const ALTERNATE_LOOKS := ["miles_morales", "spider_man_2099"]
 const ATLAS_HASHES := {
-	"gojo_awakened.png": "de82ffeba8aec98244604b9a31b32c72466255ef9a26308005c679fc63b628d9",
-	"gojo_honored_one.png": "7cbf3a24895cae42d0d3690d0ef7ea52cf090ee0a43877feb78aeb633196bf1a",
 	"spider_man_2099_sheet_384x256.png": "1dfb905604840baaa16a22603a84b53cec2d278ec67d68e1b9297bbe2f2a739f",
 	"spider_man_miles_morales_sheet_384x256.png": "5d8ec88d733475aaa1b03605d42e41e678b79b16232f8b1a0469d9642067c175",
 }
@@ -106,52 +105,38 @@ func _validation(content: ContentDB) -> void:
 func _verify_batman_variants(content: ContentDB) -> void:
 	var original := content.get_character("batman")
 	var arkham := content.get_character("batman_arkham")
-	var mobile := content.get_character("batman_batmobile")
-	_check(original != null and arkham != null and mobile != null, "all three independent Batman records load")
-	if original == null or arkham == null or mobile == null:
-		return
-	_check(original.name == "Batman" and original.sheet == "res://assets/battle/sheets/batman.png" and original.sheet_transform == "res://assets/battle/sheets/batman_armoured.png", "original Batman remains on his original art paths")
-	_check(Array(original.moves) == ["punch", "batarang", "dark_knight", "grapple_kick"], "original Batman retains the original moves")
-	_check(arkham.name == "Arkham Batman" and mobile.name == "Batman (Batmobile)", "Arena variants have the correct distinct labels")
-	_check(Array(arkham.moves) == Array(original.moves), "Arkham keeps the four old kits' move IDs and stats")
-	_check(Array(mobile.moves) == ["batmobile_pursuit_ram", "batmobile_vulcan_barrage", "batmobile_emp_shockwave", "batmobile_self_destruction"], "Batmobile dispatch uses exactly its four declared IDs")
-	_check(arkham.sheet != original.sheet and arkham.sheet_transform != original.sheet_transform and arkham.sheet == mobile.sheet and arkham.sheet_transform == mobile.sheet_transform, "both variants share a distinct base/armour pair without touching original Batman art")
-	for path in [arkham.sheet, arkham.sheet_transform]:
-		_check(FighterSprite.check_sheet(load(path) as Texture2D) == "", "shared Batman art loads: %s" % path)
-	var wild_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
-	for area: Dictionary in wild_data["areas"].values():
-		for entry: Dictionary in area["pool"]:
-			_check(str(entry["id"]) not in BAT_VARIANTS, "neither variant is in a Story catch pool")
-	_check("batman_arkham" not in Story.STARTERS and "batman_batmobile" not in Story.STARTERS, "neither variant is a Story starter")
-	_check(wild_data["areas"]["north_meadow"]["pool"].any(func(entry: Dictionary) -> bool: return str(entry["id"]) == "batman"), "original Batman remains in Story")
-	for id: String in BAT_VARIANTS:
-		var record := content.get_character(id)
-		_check(Progression.moves_at(record, 1).size() == 2 and Progression.moves_at(record, 12).size() == 4, "%s unlocks his full kit by level 12" % id)
-		var made := BattleEngine.create_battle(content, [id], "first_fight", {"specials": ["transform"], "levels": {id: 12}})
-		var state := made["state"] as BattleState
-		_check(state != null and BattleEngine.check_action(state, {"kind": "transform"}) == "", "%s can enter and transform in Arena" % id)
-		if state == null:
-			continue
-		var transform_events := BattleEngine.take_turn(state, {"kind": "transform"})
-		_check(state.fighter(0).transformed and transform_events.any(func(e: Dictionary) -> bool: return e["type"] == "transform"), "%s emits a real transform event" % id)
-		if id != "batman_batmobile":
-			continue
-		var signature := content.get_move("batmobile_self_destruction")
-		_check(signature.pp == 1 and signature.power <= 75 and signature.description.contains("only PP"), "Overload is capped and explicitly spends its only PP before restoration")
-		var opponent := state.fighter(1)
-		opponent.hp = 600
-		opponent.max_hp = 600
-		var actor := state.fighter(0)
-		var actor_hp := actor.hp
-		var use_signature := {"kind": "move", "move": signature.id}
-		var fight_events := BattleEngine.take_turn(state, use_signature)
-		var enemy_damage := 0
-		for e: Dictionary in fight_events:
-			if str(e.get("uid", "")) == actor.uid and str(e.get("type", "")) in ["damage", "counter"]:
-				enemy_damage += int(e.get("hp_lost", 0))
-		_check(opponent.hp < 600 and opponent.alive() and actor.alive() and state.phase == "choose" and state.result.is_empty(), "Overload does normal nonterminal combat damage against a healthy foe")
-		_check(actor_hp - actor.hp == enemy_damage, "Overload adds no unlogged self-damage or recoil")
-		_check(int(actor.pp[signature.id]) == 0 and BattleEngine.check_action(state, use_signature).contains("no uses left"), "the signature consumes its only PP and cannot immediately repeat")
+	_check(original != null and arkham != null and not content.characters.has("batman_batmobile"), "regular Batman and Arkham are the only Batman fighters")
+	_check(Array(arkham.moves) == Array(original.moves) and original.special_moves.is_empty(), "both retain the original kit and only Arkham gains the vehicle")
+	_check(Array(arkham.special_moves) == VEHICLE_EXACT and Array(arkham.special_move_levels) == [1, 1, 5, 12], "vehicle keeps its four original moves and level gates")
+	_check(BattleEngine.create_battle(content, ["batman_batmobile"], "first_fight")["state"] == null, "vehicle cannot start a battle as a fighter")
+	var low := BattleEngine.create_battle(content, ["batman_arkham"], "first_fight", {"levels":{"batman_arkham":1}})["state"] as BattleState
+	var opts := BattleEngine.special_move_options(low)
+	_check(opts.size() == 4 and opts[0]["enabled"] and opts[1]["enabled"] and not opts[2]["enabled"] and not opts[3]["enabled"], "two vehicle attacks are available at level 1")
+	_check(not BattleEngine.check_action(low, {"kind":"move","move":VEHICLE_EXACT[0]}).is_empty() and not BattleEngine.check_action(low, {"kind":"special_move","move":"batarang"}).is_empty(), "ordinary and special attacks cannot be invoked through the wrong menu")
+	for mid: String in low.fighter(0).moves:
+		low.fighter(0).pp[mid] = 0
+	_check(BattleEngine.move_options(low)[0]["move"].id == MoveDef.WILD_SWING, "normal moves alone determine Wild Swing fallback")
+	var high := BattleEngine.create_battle(content, ["batman_arkham"], "first_fight", {"levels":{"batman_arkham":12},"bag":{"ether":1}})["state"] as BattleState
+	var f := high.fighter(0)
+	var foe := high.fighter(1)
+	foe.hp = 600
+	foe.max_hp = 600
+	var hp_before := f.hp
+	var regular_pp := int(f.pp["punch"])
+	var mid: String = VEHICLE_EXACT[-1]
+	var use := {"kind":"special_move","move":mid}
+	var events := BattleEngine.take_turn(high, use)
+	var incoming := 0
+	for e: Dictionary in events:
+		if str(e.get("uid", "")) == f.uid and e["type"] == "damage":
+			incoming += int(e.get("hp_lost", 0))
+	_check(events.any(func(e: Dictionary) -> bool: return e["type"] == "move" and e.get("move") == mid and e.get("uid") == f.uid), "animation event is an attack by Arkham")
+	_check(foe.hp < 600 and foe.alive() and high.result.is_empty() and f.hp == hp_before - incoming and f.def == arkham and not f.transformed, "Overload deals normal damage, no recoil or persistent swap")
+	_check(int(f.pp[mid]) == 0 and int(f.pp["punch"]) == regular_pp and BattleEngine.check_action(high, use).contains("no uses left"), "Overload uses only its single PP")
+	var ether := {"kind":"item","item":"ether","target":0,"move":mid}
+	BattleEngine.take_turn(high, ether)
+	_check(int(f.pp[mid]) == 1 and int(high.bag.get("ether",0)) == 0, "Ether restores that vehicle move")
+	_check(f.clone().special_moves == f.special_moves, "cloned battles retain unlocked vehicle moves")
 
 
 func _third_arena_page(main: Control, arena: Control) -> void:
@@ -159,11 +144,10 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	var baseline_party: Array = (arena.get("party") as Array).duplicate()
 	await _key(KEY_PAGEUP)
 	await _click(arena, rows[0]["main"])
-	await _click(arena, rows[1]["main"])
-	_check((arena.get("party") as Array).size() == baseline_party.size() - 2, "two team slots are freed for both variants")
+	_check((arena.get("party") as Array).size() == baseline_party.size() - 1, "a slot is freed for Arkham")
 	await _key(KEY_PAGEDOWN)
 	await _click(arena, arena.get("_page_next"))
-	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS + ALTERNATE_LOOKS, "page 3 shows the two Batman variants and the three alternate looks")
+	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS + ALTERNATE_LOOKS, "page 3 shows Arkham and the two Spider variants")
 	_check((arena.get("_page_label") as Label).text == "Page 3 / 3" and (arena.get("_page_next") as Button).disabled, "last-page label and boundaries are correct")
 	_check_layout(arena)
 	var focus := root.gui_get_focus_owner() as Button
@@ -186,7 +170,7 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 		var desc := arena.get("_char_desc") as Label
 		_check(preview_atlas.atlas.resource_path == (main.get("content") as ContentDB).get_character(id).sheet and desc.text.begins_with("Arena only."), "%s has the correct preview and scope copy on page 3" % id)
 	var combined_team: Array = (arena.get("party") as Array).duplicate()
-	_check(combined_team.slice(combined_team.size() - 2) == BAT_VARIANTS, "both distinct variants are selectable on page 3")
+	_check(combined_team.slice(combined_team.size() - 1) == BAT_VARIANTS, "Arkham is selectable on page 3")
 	var roster_image_path := OS.get_environment("HUMANMON_BATMAN_ARENA_SCREENSHOT")
 	if DisplayServer.get_name() != "headless" and not roster_image_path.is_empty():
 		await RenderingServer.frame_post_draw
@@ -194,7 +178,7 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	await _click(arena, arena.get("_start"))
 	await _frames(3)
 	var screen: Control = main.get("current")
-	_check((screen.get("party_ids") as Array) == combined_team, "real Arena battle receives both variants in order")
+	_check((screen.get("party_ids") as Array) == combined_team, "real Arena battle receives Arkham in order")
 	main.call("show_arena")
 	await _frames(3)
 	var reopened: Control = main.get("current")
@@ -209,7 +193,7 @@ func _verify_alternate_looks(main: Control) -> void:
 		if d == null:
 			_check(false, "%s loads as a separate Arena record" % id)
 			continue
-		var canonical_id := "gojo_satoru" if id == "gojo_awakened" else "spider_man"
+		var canonical_id := "spider_man"
 		var original := content.get_character(canonical_id)
 		_check(d.sheet != original.sheet and Array(d.moves) == Array(original.moves) and d.move_levels == original.move_levels, "%s keeps the exact established move/level kit without replacing its original sheet" % id)
 		_check(id not in Story.STARTERS and not wild["areas"].values().any(func(area: Dictionary) -> bool: return area["pool"].any(func(entry: Dictionary) -> bool: return str(entry["id"]) == id)), "%s is absent from every Story starter and catch list" % id)
@@ -233,24 +217,81 @@ func _verify_alternate_looks(main: Control) -> void:
 			s = tex.texture as AtlasTexture
 			_check(s.atlas.resource_path == d.sheet and tex.anim == "attack" and s.region.position.y == s.region.size.y, "%s / %s uses the variant's own stock attack row, not a canonical move clip" % [id, mid])
 		var action := {"kind": "transform"}
-		if id == "gojo_awakened":
-			_check(d.transform_name == "Honored One" and BattleEngine.check_action(state, action).is_empty(), "Awakened Gojo has the real Honored One transformation")
-			var events := BattleEngine.take_turn(state, action)
-			var found := false
-			for e: Dictionary in events:
-				if e["type"] == "transform":
-					found = true
-					screen.call("_show_transform", e)
-					break
-			_check(found and actor.transformed, "Awakened Gojo produces a battle transform event")
-			await create_timer(0.25).timeout
-			s = tex.texture as AtlasTexture
-			_check(s.atlas.resource_path == d.sheet_transform and d.sheet_transform != original.sheet_transform, "transformation dispatches the authored Honored One atlas")
-			screen.call("_play_move_animation", 0, actor.uid, d.moves[0])
-			s = tex.texture as AtlasTexture
-			_check(s.atlas.resource_path == d.sheet_transform and s.region.position.y == s.region.size.y, "transformed Gojo uses the stock Honored One attack row")
-		else:
-			_check(d.sheet_transform.is_empty() and d.transform_name.is_empty() and BattleEngine.check_action(state, action).contains("can't transform."), "%s cannot transform even with the global Arena switch on" % id)
+		_check(d.sheet_transform.is_empty() and d.transform_name.is_empty() and BattleEngine.check_action(state, action).contains("can't transform."), "%s cannot transform even with the global Arena switch on" % id)
+
+
+func _verify_awakened(main: Control) -> void:
+	var content: ContentDB = main.get("content")
+	var d := content.get_character("gojo_satoru")
+	_check(not content.characters.has("gojo_awakened") and not ContentDB.ROSTER.has("gojo_awakened"), "Awakened Gojo is not a selectable fighter")
+	_check(d.name == "Satoru Gojo" and d.transform_name == "Awakened Gojo" and d.sheet_transform == "res://assets/battle/sheets/gojo_six_eyes.png", "Satoru owns the authored awakened form")
+	main.call("start_battle", ["gojo_satoru"], "first_fight")
+	await _frames(3)
+	var screen := main.get("current") as Control
+	var state := screen.get("state") as BattleState
+	var s := (screen.get("_sprite") as Array)[0]["tex"] as FighterSprite
+	_check((s.get("_atlas") as AtlasTexture).atlas.resource_path == d.sheet, "Gojo starts on the regular authored sheet")
+	var events := BattleEngine.take_turn(state, {"kind":"transform"})
+	var found := false
+	for e: Dictionary in events:
+		if e["type"] == "transform":
+			found = str(e["form"]) == "Awakened Gojo"
+			screen.call("_show_transform", e)
+			break
+	await create_timer(0.25).timeout
+	_check(found and state.fighter(0).transformed and (s.get("_atlas") as AtlasTexture).atlas.resource_path == d.sheet_transform, "Gojo really loads the authored Awakened sheet")
+
+
+func _finish_dialogue(screen: Control) -> void:
+	for i in 28:
+		if screen.get("mode") == "main":
+			return
+		await _key(KEY_Z)
+
+
+func _verify_batmobile_menu(main: Control) -> void:
+	(main.get("settings") as Dictionary)["text_speed"] = "instant"
+	var profile := main.get("progress") as Dictionary
+	profile["humanmons"]["batman_arkham"]["level"] = 12
+	main.call("start_battle", ["batman_arkham"], "first_fight")
+	await _frames(3)
+	var screen: Control = main.get("current")
+	await _finish_dialogue(screen)
+	_check(screen.get("mode") == "main", "real Arkham fight reaches the main command plate")
+	var state := screen.get("state") as BattleState
+	var actor := state.fighter(0)
+	var menu := screen.get("_menu_area") as Control
+	screen.call("_show_special")
+	var mobile := menu.get_children().filter(func(b: Button) -> bool: return b.get_meta("special_id", "") == "batmobile")
+	_check(mobile.size() == 1 and not mobile[0].disabled, "Special has a separate Batmobile entry")
+	if mobile.is_empty():
+		return
+	await _click(screen, mobile[0])
+	var cards := menu.get_children().filter(func(b: Button) -> bool: return b.has_meta("move_id"))
+	_check(screen.get("mode") == "batmobile" and cards.size() == 4, "real submenu shows four deploy choices")
+	for b: Button in cards:
+		_check(Rect2(10, 287, 360, 65).encloses(Rect2(b.position, b.size)), "Batmobile option stays within the plate")
+	await _key(KEY_ESCAPE)
+	var focus := root.gui_get_focus_owner() as Button
+	_check(screen.get("mode") == "special" and focus.get_meta("special_id", "") == "batmobile", "Escape restores focus to the Batmobile entry")
+	await _key(KEY_Z)
+	_check(screen.get("mode") == "batmobile", "keyboard opens the deploy menu")
+	var first := root.gui_get_focus_owner() as Button
+	var id: String = first.get_meta("move_id", "")
+	var before := int(actor.pp.get(id,0))
+	state.fighter(1).hp = 600
+	state.fighter(1).max_hp = 600
+	await _key(KEY_Z)
+	await _finish_dialogue(screen)
+	var sprite := (screen.get("_sprite") as Array)[0]["tex"] as FighterSprite
+	_check(int(actor.pp.get(id,0)) == before - 1 and (sprite.get("_atlas") as AtlasTexture).atlas.resource_path == actor.def.sheet and screen.get("mode") == "main", "keyboard attack consumes PP and returns to Arkham’s sprite")
+	screen.call("_show_item_target", "ether")
+	_check(screen.get("mode") == "item_move_type", "Ether keeps the two groups separate in the actual UI")
+	await _key(KEY_Z)
+	_check(menu.get_children().any(func(b: Button) -> bool: return b.get_meta("label", "") == "Pursuit Ram" and not b.disabled), "actual Ether UI shows the spent Special move")
+	for b: Button in menu.get_children():
+		if b.get_meta("label", "") != "":
+			_check(Rect2(10, 287, 360, 65).encloses(Rect2(b.position, b.size)), "Batmobile refill layout stays on the plate: %s (%s, %s)" % [b.get_meta("label"), b.position, b.size])
 
 
 func _run() -> void:
@@ -311,6 +352,8 @@ func _run() -> void:
 	_check(arena.get("_roster_page") == 1 and (arena.get("party") as Array) == second_party, "returning to Arena restores roster page and team")
 	await _third_arena_page(main, arena)
 	await _verify_alternate_looks(main)
+	await _verify_awakened(main)
+	await _verify_batmobile_menu(main)
 	main.queue_free()
 	await _frames(2)
 	print("ARENA ROSTER: %d checks, %d failures" % [checks, failures])

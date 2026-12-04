@@ -19,7 +19,7 @@ const PROTOTYPE_SIX := ["iron_man", "captain_america", "thor", "spider_man", "ed
 const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash", "batman", "black_widow", "deadpool",
 	"kratos", "aerith_gainsborough", "goku", "loki",
 	"boba_fett", "darth_vader", "dio_brando", "hulk", "gojo_satoru",
-	"batman_arkham", "batman_batmobile", "miles_morales", "spider_man_2099", "gojo_awakened"]
+	"batman_arkham", "miles_morales", "spider_man_2099"]
 
 var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef
@@ -107,7 +107,7 @@ func _cross_check() -> void:
 		errors.append("moves: the built-in move '%s' (used when every move is out of uses) is missing" % MoveDef.WILD_SWING)
 	for cid in characters:
 		var c: CharacterDef = characters[cid]
-		for mid in c.moves:
+		for mid in c.moves + c.special_moves:
 			if not moves.has(mid):
 				errors.append("character '%s' uses unknown move '%s'" % [cid, mid])
 			elif mid == MoveDef.WILD_SWING:

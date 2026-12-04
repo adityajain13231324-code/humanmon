@@ -25,7 +25,7 @@ extends RefCounted
 const TURN_CAP := 100
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
-## Every special the game knows (in menu order). Only "transform" exists so far.
+## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
 const SPECIALS := ["transform"]
 ## Catching (see the top of this file).
 const CATCH_BASE := 0.2
@@ -195,6 +195,19 @@ static func special_options(state: BattleState) -> Array:
 	if f.def.transform_name != "":
 		info = ("Becomes %s. " % f.def.transform_name) + info
 	out.append({"id": "transform", "name": "TRANSFORM", "enabled": reason == "", "reason": reason, "info": info})
+	if not f.def.special_moves.is_empty():
+		out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
+	return out
+
+
+## Vehicle attacks spend their own PP and share standard attack ordering/damage.
+static func special_move_options(state: BattleState) -> Array:
+	var out: Array = []
+	var f := state.fighter(0)
+	for i in f.def.special_moves.size():
+		var mid: String = f.def.special_moves[i]
+		var reason := check_action(state, {"kind": "special_move", "move": mid})
+		out.append({"move": state.content.get_move(mid), "pp": int(f.pp.get(mid, 0)), "level": f.def.special_move_level(i), "unlocked": f.special_moves.has(mid), "enabled": reason.is_empty(), "reason": reason})
 	return out
 
 
@@ -264,10 +277,21 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 			var mid := str(action.get("move", ""))
 			if mid == MoveDef.WILD_SWING:
 				return "" if f.out_of_moves() else "Wild Swing is only for when every move is used up."
-			if not f.pp.has(mid):
+			if not f.moves.has(mid):
 				return "%s doesn't know that move." % f.def.name
 			if int(f.pp[mid]) <= 0:
 				return "%s has no uses left." % state.content.get_move(mid).name
+			return ""
+		"special_move":
+			var mid := str(action.get("move", ""))
+			var i := f.def.special_moves.find(mid)
+			if i < 0:
+				return "%s doesn't have that Special attack." % f.def.name
+			var m := state.content.get_move(mid)
+			if not f.special_moves.has(mid):
+				return "%s unlocks at level %d." % [m.name, f.def.special_move_level(i)]
+			if int(f.pp[mid]) <= 0:
+				return "%s has no uses left." % m.name
 			return ""
 		"guard":
 			var style := str(action.get("style", "block"))
@@ -402,7 +426,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 				ev.append(_ev("guard", "%s is guarding! Damage is cut in half this turn." % g.def.name, {"side": 0, "uid": g.uid, "style": "block"}))
 	# 3. Attacks, faster first.
 	var order: Array = []
-	if kind == "move":
+	if kind in ["move", "special_move"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
 	order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
 	if order.size() == 2:

@@ -15,6 +15,9 @@ var spd := 0
 var moves: Array[String] = []
 ## Humanmons: the level each move unlocks at (same order as `moves`). Empty = all at level 1.
 var move_levels: Array[int] = []
+## Extra attacks listed under SPECIAL, never FIGHT. Progressive Humanmons use the parallel level list.
+var special_moves: Array[String] = []
+var special_move_levels: Array[int] = []
 var description := ""
 ## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
 var charge_move := ""
@@ -31,6 +34,10 @@ var transform_name := ""
 ## The level move number `i` unlocks at.
 func move_level(i: int) -> int:
 	return move_levels[i] if i < move_levels.size() else 1
+
+
+func special_move_level(i: int) -> int:
+	return special_move_levels[i] if i < special_move_levels.size() else 1
 
 
 static func from_dict(d: Dictionary, errors: Array[String], source: String) -> CharacterDef:
@@ -55,6 +62,24 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 		c.moves.append(str(m))
 	for lv in d.get("move_levels", []):
 		c.move_levels.append(int(lv))
+	for mid in d.get("special_moves", []):
+		c.special_moves.append(str(mid))
+	for lv in d.get("special_move_levels", []):
+		c.special_move_levels.append(int(lv))
+	if not c.special_moves.is_empty():
+		if c.kind != "humanmon" or c.special_moves.size() > 4:
+			errors.append("%s: only Humanmons can list up to 4 Special moves" % where)
+		var seen := {}
+		for mid in c.special_moves:
+			if seen.has(mid) or c.moves.has(mid):
+				errors.append("%s: duplicate or regular move '%s' in special_moves" % [where, mid])
+			seen[mid] = true
+	if not c.special_move_levels.is_empty():
+		if c.special_move_levels.size() != c.special_moves.size():
+			errors.append("%s: one unlock level is required per Special move" % where)
+		for lv in c.special_move_levels:
+			if lv < 1 or lv > 50:
+				errors.append("%s: Special move levels must be 1-50 (got %d)" % [where, lv])
 	c.description = str(d.get("description", ""))
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))

@@ -66,7 +66,9 @@ var _gem: CatchGem                     # the Infinity Stone while it's being thr
 var _sparks: Array = []                # {pos, vel, t, life, col, size}
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
+
 var _item_return_focus := ""
+var _item_refill_id := ""
 
 const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
 const NEON_ARENA := "res://assets/battle/backgrounds/neon_arena_background.png"
@@ -1249,7 +1251,7 @@ func _guard_label(o: Dictionary) -> String:
 	return "%s  rest" % o["name"]
 
 
-func _show_special() -> void:
+func _show_special(focus_id: String = "") -> void:
 	mode = "special"
 	_clear_menu()
 	_msg.text = ""
@@ -1258,15 +1260,55 @@ func _show_special() -> void:
 	var opts := BattleEngine.special_options(state)
 	for i in opts.size():
 		var o: Dictionary = opts[i]
-		var b := _button(str(o["name"]), _slot(i * 2).position, _slot(i * 2).size, _do_action.bind({"kind": str(o["id"])}), bool(o["enabled"]), "card", Color("a050e0"))
+		var id := str(o["id"])
+		var cb := _show_batmobile if id == "batmobile" else _do_action.bind({"kind": id})
+		var r := _slot(i * 2)
+		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
+		b.set_meta("special_id", id)
 		b.focus_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 1)
 	var back := _add_menu_back(buttons)
 	_show_special_info(opts[0])
+	for b: Button in buttons:
+		if not b.disabled and str(b.get_meta("special_id")) == focus_id:
+			b.grab_focus()
+			return
 	if _focus_first(buttons) == null:
 		back.grab_focus()
+
+
+func _show_batmobile() -> void:
+	mode = "batmobile"
+	_clear_menu()
+	_msg.text = ""
+	_side_info.visible = true
+	_side_info.text = "Deploy the Batmobile for one attack.\nBatman stays your fighter."
+	var buttons: Array = []
+	var opts := BattleEngine.special_move_options(state)
+	for i in opts.size():
+		var o: Dictionary = opts[i]
+		var m: MoveDef = o["move"]
+		var r := _slot(i)
+		var status := "%d/%d PP" % [int(o["pp"]), m.pp] if bool(o["unlocked"]) else "Lv%d" % int(o["level"])
+		var b := _button(m.name, r.position, r.size, _do_action.bind({"kind": "special_move", "move": m.id}), bool(o["enabled"]), "card", Stones.color(m.stone), status)
+		b.set_meta("move_id", m.id)
+		b.focus_entered.connect(_show_batmobile_info.bind(o))
+		b.mouse_entered.connect(_show_batmobile_info.bind(o))
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 2)
+	var back := _add_menu_back(buttons, 2)
+	if _focus_first(buttons) == null:
+		back.grab_focus()
+
+
+func _show_batmobile_info(o: Dictionary) -> void:
+	var m: MoveDef = o["move"]
+	var warning_text := "[color=#ff8a7a]%s[/color]" % o["reason"] if not str(o["reason"]).is_empty() else ""
+	_side_info.text = str(m.description) if warning_text.is_empty() else warning_text
+
 
 
 func _show_special_info(o: Dictionary) -> void:
@@ -1343,13 +1385,41 @@ func _show_item_target(item_id: String) -> void:
 			await _say("Can't use %s on %s (%s)." % [it.name, me.def.name, o["reason"]])
 			_show_items(_item_return_focus)
 			return
-		_show_item_move(item_id, me.index)
+		if me.special_moves.is_empty():
+			_show_item_move(item_id, me.index)
+		else:
+			_show_item_move_type(item_id, me.index)
 		return
 	mode = "item_target"
 	_team_panel("Use %s on who?" % it.name, opts, func(o: Dictionary): return _do_action.bind({"kind": "item", "item": item_id, "target": int(o["index"])}), true)
 
 
-func _show_item_move(item_id: String, target: int) -> void:
+func _show_item_move_type(item_id: String, target: int) -> void:
+	_item_refill_id = item_id
+	mode = "item_move_type"
+	_clear_menu()
+	_msg.text = ""
+	_side_info.visible = true
+	_side_info.text = "Which type of move should Ether refill?"
+	var f: Fighter = state.teams[0][target]
+	var buttons: Array = []
+	for i in 2:
+		var deploy := i == 1
+		var ids: Array[String] = f.special_moves if deploy else f.moves
+		var available := ids.any(func(mid: String) -> bool: return int(f.pp[mid]) < content.get_move(mid).pp)
+		var r := _slot(i * 2)
+		var label := "BATMOBILE" if deploy else "REGULAR MOVES"
+		var b := _button(label, r.position, r.size, _show_item_move.bind(item_id, target, deploy), available)
+		b.set_meta("refill_type", label)
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 1)
+	var back := _add_menu_back(buttons)
+	if _focus_first(buttons) == null:
+		back.grab_focus()
+
+
+func _show_item_move(item_id: String, target: int, deploy: bool = false) -> void:
 	mode = "item_move"
 	_clear_menu()
 	_msg.text = ""
@@ -1357,10 +1427,12 @@ func _show_item_move(item_id: String, target: int) -> void:
 	_side_info.text = "Refill which move?"
 	var f: Fighter = state.teams[0][target]
 	var buttons: Array = []
-	for i in f.moves.size():
-		var m := content.get_move(f.moves[i])
+	var ids: Array[String] = f.special_moves if deploy else f.moves
+	for i in ids.size():
+		var m := content.get_move(ids[i])
 		var left := int(f.pp[m.id])
-		var b := _button("%s %d/%d" % [m.name, left, m.pp], _slot(i).position, _slot(i).size,
+		var r := _slot(i)
+		var b := _button(m.name, r.position, r.size,
 			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp, "card", Stones.color(m.stone), "%d/%d" % [left, m.pp])
 		b.set_meta("label", m.name)
 		_menu_area.add_child(b)
@@ -1512,7 +1584,17 @@ func _cancel_menu() -> bool:
 		"fight", "team", "confirm_quit", "special", "items", "guard":
 			_sfx("menu_back")
 			_show_main()
-		"item_target", "item_move":
+		"batmobile":
+			_sfx("menu_back")
+			_show_special("batmobile")
+		"item_move":
+			_sfx("menu_back")
+			var me := state.fighter(0)
+			if me.special_moves.is_empty():
+				_show_items(_item_return_focus)
+			else:
+				_show_item_move_type(_item_refill_id, me.index)
+		"item_target", "item_move_type":
 			_sfx("menu_back")
 			_show_items(_item_return_focus)
 		"stones":
@@ -1698,14 +1780,14 @@ func _draw_hud(ci: Control) -> void:
 	elif _neon:
 		var plate_n := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 		_neon_box(ci, plate_n, Color(NEON_CYAN, 0.55), 14, 0.22)
-		if mode in ["fight", "guard", "special", "items", "item_move", "stones"] and _side_info.visible:
+		if mode in ["fight", "guard", "special", "batmobile", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
 			_neon_box(ci, right, Color(1, 1, 1, 0.10), 8, 0.0, Color(0, 0, 0, 0.28))
 	else:
 		# the bottom plate
 		var plate := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 		GauntletUI.plate(ci, plate)
 		GauntletUI.sweep(ci, plate.grow(-4), _t, 6.0)
-		if mode in ["fight", "guard", "special", "items", "item_move", "stones"] and _side_info.visible:
+		if mode in ["fight", "guard", "special", "batmobile", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
 			_inset(ci, right)
 		elif mode in ["main"]:
 			_inset(ci, right.grow(2))

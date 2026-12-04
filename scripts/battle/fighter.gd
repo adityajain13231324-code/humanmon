@@ -14,6 +14,7 @@ var atk := 0
 var def_stat := 0
 var spd := 0
 var moves: Array[String] = []   # moves this fighter knows (unlocked by level)
+var special_moves: Array[String] = []  # currently unlocked, shown in SPECIAL only
 var hp := 0
 var pp: Dictionary = {}     # move id -> uses left
 var guarding := false
@@ -39,7 +40,10 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	f.spd = Progression.grow(d.spd, f.level)
 	f.moves = d.moves.duplicate() if free_ or d.kind != "humanmon" else Progression.moves_at(d, f.level)
 	f.hp = f.max_hp
-	for mid in f.moves:
+	for i in d.special_moves.size():
+		if free_ or f.level >= d.special_move_level(i):
+			f.special_moves.append(d.special_moves[i])
+	for mid in f.moves + f.special_moves:
 		f.pp[mid] = content.get_move(mid).pp
 	return f
 
@@ -54,7 +58,7 @@ func alive() -> bool:
 
 
 func out_of_moves() -> bool:
-	for mid in pp:
+	for mid in moves:
 		if int(pp[mid]) > 0:
 			return false
 	return true
@@ -73,6 +77,7 @@ func clone() -> Fighter:
 	f.def_stat = def_stat
 	f.spd = spd
 	f.moves = moves.duplicate()
+	f.special_moves = special_moves.duplicate()
 	f.hp = hp
 	f.pp = pp.duplicate()
 	f.last_dodge_turn = last_dodge_turn
