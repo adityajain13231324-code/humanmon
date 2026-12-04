@@ -1,0 +1,102 @@
+{
+ "id": "kogane_tea_stall",
+ "name": "Kogane Tea Stall",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_tea_stall_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_tea_stall_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "###..######...##",
+  "##...######...##",
+  "##...######..###",
+  "##...#.......###",
+  "##...........###",
+  "###...#..#..####",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_tea_stall"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_tea_stall"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_tea_ledger",
+   "cells": [
+    [
+     10,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "kogane_tea_rubbing",
+   "cells": [
+    [
+     12,
+     3
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_aya",
+   "sprite": "route1_tea_master",
+   "x": 8,
+   "y": 7,
+   "facing": "down",
+   "move": "still"
+  }
+ ],
+ "counters": [
+  [
+   9,
+   5
+  ],
+  [
+   9,
+   6
+  ]
+ ]
+}

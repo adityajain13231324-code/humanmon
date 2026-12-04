@@ -1,0 +1,129 @@
+{
+ "npcs": {
+  "kogane_ren": {
+   "name": "Ren",
+   "talk": [
+    {
+     "lines": [
+      "Hear that? Three turns of the wheel, then a little knock. That's how I tell the river's running right.",
+      "After rain I count the knocks from the bridge. Ayame swears she can hear it from her tea stall."
+     ]
+    }
+   ]
+  },
+  "kogane_mio": {
+   "name": "Mio",
+   "talk": [
+    {
+     "lines": [
+      "Come in. Settle your team here while I put a clean mat down."
+     ],
+     "event": "nurse_heal"
+    }
+   ]
+  },
+  "kogane_aya": {
+   "name": "Ayame",
+   "talk": [
+    {
+     "if": [
+      "comet_hollow_linked",
+      "!kogane_rubbing_read"
+     ],
+     "lines": [
+      "Six blue-green marks, you said? Look at the rubbing by the window.",
+      "I took that from an old brass pin in the wheel. The notch runs the same way as the one you saw.",
+      "The odd part? The pin was here long before the comet fell."
+     ],
+     "set": [
+      "kogane_rubbing_read"
+     ]
+    },
+    {
+     "if": [
+      "kogane_rubbing_read"
+     ],
+     "lines": [
+      "I checked the pin again. Only five marks on the brass. The sixth shows up in the rubbing every time.",
+      "I put a kettle on while I tried to make sense of that. The kettle was easier."
+     ]
+    },
+    {
+     "lines": [
+      "Try the seat by the window. You can hear the wheel over the kettle there.",
+      "That rubbing on the wall is from a brass pin Ren pulled out of it. If you see another notch like that, tell me where."
+     ]
+    }
+   ]
+  },
+  "sable_ink_warden": {
+   "name": "Ink Warden",
+   "talk": [
+    {
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
+     "lines": [
+      "The black pool settles. The Warden lowers its head.",
+      "From this side of the chamber, the marks in the wall look less like writing and more like a row of locks."
+     ]
+    },
+    {
+     "lines": [
+      "Ink rises from the pool and holds its shape. A pale ring tightens around it.",
+      "Guard when that ring appears. You can still turn back."
+     ]
+    }
+   ]
+  },
+  "windline_tetsu": {
+   "name": "Tetsu",
+   "talk": [
+    {
+     "lines": [
+      "A gust up here can take a spanner right out of your hand. That's why those flags go up before I do.",
+      "I'm keeping the ropeway shut until the new anchors pass a load test. The overlook is open. Keep left at the split."
+     ]
+    }
+   ]
+  }
+ },
+ "signs": {
+  "kogane_welcome": [
+   "Kogane Crossing. Clinic at the blue door. Tea below the south bridge."
+  ],
+  "kogane_mill": [
+   "The mill's great wheel carries buckets up from the stream. One rim pin has been replaced with a paler bolt."
+  ],
+  "kogane_river_garden": [
+   "The names of people who rebuilt the flood wall are etched into this bench."
+  ],
+  "kogane_clinic_field_notes": [
+   "Mio's notebook: 'A good Guard can keep a tired partner in the fight. Read the warning before choosing your next move.'"
+  ],
+  "kogane_tea_ledger": [
+   "The tea ledger lists three sacks of rice, two coils of rope, and one brass pin. No price is written beside the pin."
+  ],
+  "kogane_tea_rubbing": [
+   "A graphite rubbing of a brass pin: a crescent notch, with tiny marks around its edge."
+  ],
+  "sable_cairn": [
+   "White chalk on a stone: 'Follow the dry edge. If the water goes still, stop and listen.'"
+  ],
+  "sable_cave_etching": [
+   "A ring is cut into the stone. One place on its edge has been left blank."
+  ],
+  "windline_overlook": [
+   "From the fence you can see both bridges at Kogane. Below the cliffs, the river disappears into a fold in the valley."
+  ],
+  "windline_ropeway_closed": [
+   "WINDLINE ROPEWAY. Closed during construction. Do not cross the red-and-white bars."
+  ],
+  "windline_switchback": [
+   "Left to the overlook. Keep to the path: loose rock below the stairs."
+  ],
+  "kogane_north_rail": [
+   "The north river road is washed out. The two bridges through town are still open."
+  ]
+ }
+}

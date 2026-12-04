@@ -1,0 +1,9 @@
+# Route 1 destinations
+
+- **Kogane Crossing**: follow the main lane from the west, and use either real plank bridge. The blue door is the clinic. Mio uses the established healing interaction across the counter. The southern tea stall has a displayed rubbing; after seeing Comet Hollow's six marks, Ayame connects the notch to an older pin from the waterwheel. The clue changes her text, not the bag. The exposed northern road ends at a marked, fenced washout.
+- **Sable Ink Cave**: the warm spill of daylight marks the return route. Follow the dry land around the lower pool, then the central ledge to the northwestern chamber. There are no forced encounters on the way in or out. Walk up to the fixed, level-11 Ink Warden to begin the encounter; its charge mechanic rewards guarding and the chamber marks are a quiet continuation of the Comet Hollow mystery.
+- **Windline Ridge**: the lower switchbacks lead to a fenced public overlook. Tetsu and the red-and-white barriers make it explicit that the half-built ropeway is not operational. Its restricted side is non-walkable, not a dummy warp.
+
+All five maps use the supplied 32-pixel tile scale and prepared player-style sheets. Outdoors comes from the matching Gemini Drive grounds, with small existing-atlas wayfinding signs and local collision rebuilt from the actual art. The Kogane interiors are Pass C; the three soundtracks, battle stage and charge glyph/rings are Pass B. The Warden's overworld sheet is registered from the existing boss idle art and is not a new roster entry. No changes to Hopewell encounters, spawn tables, base save schema or source asset folders.
+
+`godot --headless --path . -s tests/route1_destinations_test.gd` verifies registrations, collision, walkable landmarks, exits, static boss approach/retreat and story variants.
