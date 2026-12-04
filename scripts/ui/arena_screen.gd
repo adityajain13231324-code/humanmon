@@ -34,6 +34,7 @@ var _hl := Rect2()
 var _shown_id := ""
 var _sprite: FighterSprite
 var _sprite_k := 0.0
+var _preview_light: GradientTexture2D
 
 
 func _ready() -> void:
@@ -43,6 +44,16 @@ func _ready() -> void:
 	encounter_id = str(choice["encounter"])
 	if ResourceLoader.exists(BG_PATH):
 		_bg = load(BG_PATH)
+	var light := Gradient.new()
+	light.offsets = PackedFloat32Array([0.0, 0.54, 1.0])
+	light.colors = PackedColorArray([Color("415678"), Color("344663"), Color("34466300")])
+	_preview_light = GradientTexture2D.new()
+	_preview_light.width = 154
+	_preview_light.height = 131
+	_preview_light.gradient = light
+	_preview_light.fill = GradientTexture2D.FILL_RADIAL
+	_preview_light.fill_from = Vector2(0.5, 0.49)
+	_preview_light.fill_to = Vector2(0.97, 0.49)
 
 	var back := GoldDialog.gold_button("Back (Esc)", Rect2(536, 8, 94, 24))
 	back.pressed.connect(func(): main.call("show_launch"))
@@ -411,6 +422,8 @@ func _draw() -> void:
 
 	# ---- middle: the Humanmon under the cursor
 	GauntletUI.plate(self, MID, 0.95)
+	# A quiet backing separates very dark hair and outlines without editing the source pixels.
+	draw_texture_rect(_preview_light, Rect2(277, 45, 154, 131), false)
 	draw_set_transform(Vector2(MID.get_center().x, 160), 0.0, Vector2(1.0, 0.28))
 	draw_circle(Vector2.ZERO, 48.0, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO)
