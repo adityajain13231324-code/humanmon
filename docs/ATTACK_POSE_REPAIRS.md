@@ -29,3 +29,8 @@ Arkham's before/after SHA256:
 - Arkham: matched additional base and alternate-form leg poses to the original body contours, including the close-up impact frames. This changes only missing body pixels; the projectile and cape effects, vehicle moves and all data are unchanged.
 - All fifteen additional images retained their size and every existing visible pixel in the decoded RGBA comparison. There is no edited collision, hit timing, animation length, or balance data in this follow-up.
 - Kratos: the previously audited Chaos Spin leg repair also provides a donor for registered poses in seven more clips. The transfer only adds pixels from that known mask where the pose and alignment can be confirmed; unmatched effect-covered frames are left as authored. Existing flames, particles, hit behavior, and timing are unchanged.
+## Gemini repaired-strip review
+
+The separately delivered 32-strip pack was compared to the active atlases.
+- Kratos: accepted both complete Frost Throw clips, and the non-flagged frames in both forms of Leviathan Cleave and Spartan Shield Bash. The six strips were repacked into the runtime's 8-column layout without changing dimensions, frame indices, contact settings, or any pixel with authored alpha in the v7 source. Leviathan frames 8–11 and Shield Bash frames 7–9 (one-based) retain the installed art because the repair report flags effect overlaps.
+- Goku and Chaos Spin retain the installed repairs: the broader alternative fill on these clips did not justify replacing the closer existing silhouettes. The referenced Batman v2 clips are different animations, not a lossless patch to the installed Batman/vehicle art; those are unchanged.
