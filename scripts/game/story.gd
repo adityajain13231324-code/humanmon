@@ -21,7 +21,10 @@ const TOWN := "hopewell_town"
 const COMET_HOLLOW := "comet_hollow"
 ## Every map Story Mode can be on (data/maps/<id>.json). A save naming anything else goes back to town.
 const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
-		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall", COMET_HOLLOW]
+		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall", COMET_HOLLOW,
+		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall",
+		"sable_ink_cave", "windline_ridge"]
+const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge"]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]

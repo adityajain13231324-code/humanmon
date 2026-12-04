@@ -88,6 +88,7 @@ var story_session := {"beaten": [], "pending": [], "banner_map": ""}
 ## "story" while a Story Mode battle is running (XP goes to the story team, not the arena's).
 var battle_context := ""
 var _story_blot := ""
+var _story_route_trial: Dictionary = {}
 ## Only true while the already-saved spar recovery scene is being shown.
 var route1_spar_departing := false
 var _route1_spar_result := ""
@@ -198,12 +199,14 @@ func reset_progress() -> void:
 
 
 func _setup_sfx() -> void:
-	var names: Array = SFX_NAMES + SFX_OPTIONAL
+	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning"]
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
 	for n in names:
 		var path := "res://assets/sfx/%s.wav" % n
+		if n == "sable_charge_warning":
+			path = "res://assets/sfx/route1/sable_charge_warning.wav"
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
 			path = SFX_PACK_DIR % SFX_PACK[n]
 		if not ResourceLoader.exists(path):
@@ -583,7 +586,8 @@ func show_overworld() -> void:
 
 
 ## A Blot battle from the town map. The story team fights at its own levels with the story bag.
-func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String) -> void:
+func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String, route_trial: Dictionary = {}) -> void:
+	_story_route_trial = route_trial.duplicate()
 	music("boss" if encounter_id == "boss" and has_music("boss") else "battle")
 	ambience_stop()
 	var story: Dictionary = progress["story"]
@@ -600,7 +604,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String)
 	b.set("encounter_id", encounter_id)
 	b.set("options", o)
 	b.set("story", true)
-	b.set("background", story_background())
+	b.set("background", str(route_trial.get("background", story_background())))
 	_set_screen(b, true)
 
 
@@ -768,6 +772,9 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 	if state != null and BattleEngine.is_route1_spar(state):
 		_finish_route1_spar(story, state, fled)
 		return
+	if not _story_route_trial.is_empty():
+		_finish_route_trial(story, state, fled)
+		return
 	if state != null and state.wild != "":
 		_wild_done(story, state, fled)
 	elif state != null and not fled and state.result != "":
@@ -782,6 +789,33 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 			story["facing"] = "down"
 			story.erase("hp")   # Mom lets your team rest
 			(story_session["pending"] as Array).append_array(events.get("defeat", []))
+	_story_blot = ""
+	save_now()
+	show_overworld()
+
+
+## Route challenges share the real result and XP checkpoint. Only a win marks a fixed opponent.
+func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> void:
+	var trial := _story_route_trial
+	_story_route_trial = {}
+	var pending: Array = story_session["pending"]
+	if state != null and not fled:
+		if state.result == "victory":
+			var flag := str(trial.get("flag", ""))
+			if flag != "":
+				Story.set_flag(story, flag)
+			if bool(trial.get("boss", false)):
+				pending.append("The ink ring sinks into the stone. The way back is quiet now.")
+		elif state.result == "defeat":
+			# Retreat to the near side rather than punishing exploration with a long walk from home.
+			var map_id := str(story.get("map", "route1"))
+			var dest := TownMap.load_file("res://data/maps/%s.json" % map_id)
+			if dest.errors.is_empty() and dest.spawns.has("entrance"):
+				var sp := dest.spawn("entrance")
+				story["pos"] = [int(sp[0]), int(sp[1])]
+				story["facing"] = str(sp[2])
+			story.erase("hp")
+			pending.append("You catch your breath by the entrance. Everyone can go again.")
 	_story_blot = ""
 	save_now()
 	show_overworld()

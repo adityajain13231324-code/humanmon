@@ -23,7 +23,7 @@
  ],
  "blocked": [
   "############################....############################",
-  "############################################################",
+  "#############################..#############################",
   "####.............###.##.##.....#..##...................##.##",
   "####............#######.##.#......##...................##.##",
   "##.............######...............#.#...................##",
@@ -495,6 +495,7 @@
   }
  ],
  "spawns": {
+  "from_route1": [29, 2, "down"],
   "from_comet_hollow": [2, 29, "right"],
   "home": [
    8,
@@ -553,6 +554,8 @@
   ]
  },
  "warps": [
+  {"x": 29, "y": 1, "kind": "step", "to": "route1", "spawn": "entrance", "quiet": true, "require_flag": "has_starter", "blocked_line": "Ranger Kim: Meet Professor Hale and choose a partner first."},
+  {"x": 30, "y": 1, "kind": "step", "to": "route1", "spawn": "entrance", "quiet": true, "require_flag": "has_starter", "blocked_line": "Ranger Kim: Meet Professor Hale and choose a partner first."},
   {"x": 0, "y": 29, "kind": "step", "to": "comet_hollow", "spawn": "entrance", "quiet": true},
   {"x": 0, "y": 30, "kind": "step", "to": "comet_hollow", "spawn": "entrance", "quiet": true},
   {

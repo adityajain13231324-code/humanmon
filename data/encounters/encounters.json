@@ -42,6 +42,20 @@
     "ink_warden"
    ],
    "description": "A strong Soul boss. When it gathers power, GUARD next turn!"
+  },
+  {
+   "id": "route1_mara",
+   "name": "Mara’s Trail Lesson",
+   "enemies": ["captain_america"],
+   "description": "Mara's optional spar on Windbreak Trail.",
+   "story_only": true
+  },
+  {
+   "id": "route1_kenji",
+   "name": "Kenji’s Bridge Run",
+   "enemies": ["flash"],
+   "description": "Kenji's optional spar at the bridge.",
+   "story_only": true
   }
  ]
 }

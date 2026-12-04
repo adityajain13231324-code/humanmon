@@ -18,6 +18,9 @@ const COMET_ART := "res://assets/overworld/comet_hollow/"
 var _comet_device: Sprite2D
 const WestTrail := preload("res://scripts/overworld/west_trail_art.gd")
 var _west_trail: WestTrail
+var _route_gate_patch: Sprite2D
+var _route_pickup_nodes: Dictionary = {}
+var _route_pickup_index: Dictionary = {}
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -146,7 +149,18 @@ func _build_world() -> void:
 		_west_trail = WestTrail.new()
 		_west_trail.source = ground.texture
 		_world.add_child(_west_trail)
+		# The original Hopewell PNG and pre-starter barrier are untouched.
+		var gate_open_path := AtlasTexture.new()
+		gate_open_path.atlas = ground.texture
+		gate_open_path.region = Rect2(29 * T, 4, 2 * T, 31)
+		gate_open_path.filter_clip = true
+		_route_gate_patch = Sprite2D.new()
+		_route_gate_patch.texture = gate_open_path
+		_route_gate_patch.centered = false
+		_route_gate_patch.position = Vector2(29 * T, 37)
+		_world.add_child(_route_gate_patch)
 	_build_comet_details()
+	_build_route_pickups()
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
 	_anim.flower_texture = HOPEWELL_FLOWERS_TEX if map.id == Story.TOWN else FLOWERS_TEX
@@ -182,6 +196,10 @@ func _build_world() -> void:
 		blots[a.actor_id] = a
 		_npc_timer[a.actor_id] = _rng.randf_range(0.8, 2.0)
 	_setup_wild()
+	if Story.LARGE_ROUTE_MAPS.has(map.id) or map.id in ["kogane_clinic", "kogane_tea_stall"]:
+		const LIFE := "res://scripts/overworld/route_life.gd"
+		if ResourceLoader.exists(LIFE):
+			load(LIFE).mount(_world, _actors, map, main, story)
 
 
 
@@ -462,11 +480,15 @@ func _make_actor(id: String, kind: String, tex: Texture2D, c: Vector2i, f: Strin
 ## Reconcile people with the current flags: for example, Mom heads home and Kim steps aside.
 ## A conditional NPC can also specify a fallback tile if the player's save is on their usual spot.
 func _place_npcs_for_flags() -> void:
+	if is_instance_valid(_route_gate_patch):
+		_route_gate_patch.visible = Story.has(story, "has_starter")
 	for n: Dictionary in map.npcs:
 		var id := str(n["id"])
 		var visible_here := str(n.get("move", "")) != "hidden"
 		visible_here = visible_here and (not n.has("show_if") or Story.has(story, str(n["show_if"])))
 		visible_here = visible_here and (not n.has("hide_if") or not Story.has(story, str(n["hide_if"])))
+		if id == "route1_goku" and bool(main.get("route1_spar_departing")):
+			visible_here = true
 		var a: Actor = npcs.get(id)
 		if not visible_here:
 			if a != null:
@@ -479,7 +501,9 @@ func _place_npcs_for_flags() -> void:
 			if spawn == player.cell and n.has("spawn_fallback"):
 				var near: Array = n["spawn_fallback"]
 				spawn = Vector2i(int(near[0]), int(near[1]))
-			a = _make_actor(id, "person", load(PEOPLE % str(n["sprite"])), spawn, str(n["facing"]))
+			var sprite_path := str(n.get("sprite_path", PEOPLE % str(n.get("sprite", ""))))
+			var sprite := load(sprite_path) as Texture2D
+			a = _make_actor(id, str(n.get("actor_kind", "person")), sprite, spawn, str(n["facing"]))
 			a.data = n
 			npcs[id] = a
 			_npc_timer[id] = _rng.randf_range(1.0, 3.0)
@@ -532,6 +556,8 @@ func _on_enter() -> void:
 	if not pending.is_empty():
 		session["pending"] = []
 		await dialog.say(StoryText.fill_all(pending, _vars()))
+	if bool(main.get("route1_spar_departing")):
+		await main.call("finish_route1_spar_arrival", self)
 	busy = false
 
 
@@ -717,6 +743,12 @@ func _try_step(dir: String) -> void:
 			_blocked_direction = dir
 			_comet_trail_closed()
 		return
+	if who == null and _route_warp_locked(warp):
+		player.face(dir)
+		if _blocked_direction != dir:
+			_blocked_direction = dir
+			_route_gate_line(warp)
+		return
 	if who == null and str(warp.get("kind", "")) == "door" and dir == "up":
 		_warp(warp)
 		return
@@ -779,6 +811,9 @@ func _advance_player(ticks: int) -> void:
 
 ## Goes through a door (or out over a doormat): fade to black, then load the other map.
 func _warp(w: Dictionary) -> void:
+	if _route_warp_locked(w):
+		await _route_gate_line(w)
+		return
 	busy = true
 	_queued_turn = ""
 	_pause_requested = false
@@ -869,7 +904,9 @@ func _interact() -> void:
 		who = _occupant(front + d)   # talk across the counter
 		if who == null and map.is_counter(front + d):
 			who = _occupant(front + d * 2)   # a deep counter (the Mart's is two tiles)
-	if who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == "up":
+	if who == null and _route_pickup_index.has(front):
+		await _take_route_pickup(front)
+	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == "up":
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
 		_start_encounter(who)
@@ -904,8 +941,30 @@ func _talk(a: Actor) -> void:
 	busy = true
 	_queued_turn = ""
 	a.face(OPPOSITE[player.facing])
+	if a.actor_id == "route1_goku" and not Story.has(story, "route1_spar_complete"):
+		if await main.call("offer_route1_spar", self, a):
+			return
+		busy = false
+		return
 	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
+	if str(a.data.get("event", "")) in ["route_battle", "route_boss"]:
+		var flag := str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))
+		var party: Array = story.get("party", [])
+		if not party.is_empty() and not Story.has(story, flag):
+			var boss := str(a.data.get("encounter", "")) == "boss"
+			var offer := "Enter the ring?" if boss else "Try a friendly match?"
+			var choice := await dialog.choose(["YES", "NOT YET"], 1, offer, text.npc_name(a.actor_id))
+			if choice == 0:
+				_suspend_movement()
+				_sfx("route_trainer_notice")
+				await _encounter_transition(a, Color("78708e"), 0, 0.0)
+				main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, {
+					"flag": flag,
+					"boss": boss,
+					"background": "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
+				})
+				return
 	for f in entry.get("set", []):
 		Story.set_flag(story, str(f))
 	match str(entry.get("event", "")):
@@ -936,7 +995,12 @@ func _read_sign(id: String) -> void:
 	var lines: Array = text.section("signs").get(id, ["..."])
 	if id == "west_trail" and not Story.has(story, "has_starter"):
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
+	if id == "route_sign":
+		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the stream to the three-way fork."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
 	await dialog.say(StoryText.fill_all(lines, _vars()))
+	const LIFE := "res://scripts/overworld/route_life.gd"
+	if id == "windline_overlook" and ResourceLoader.exists(LIFE):
+		await load(LIFE).show_vista(self).dismissed
 	busy = false
 
 
@@ -944,6 +1008,77 @@ func _read_door(b: Dictionary) -> void:
 	busy = true
 	_queued_turn = ""
 	await dialog.say(StoryText.fill_all(text.section("doors").get(str(b["id"]), ["It's locked."]), _vars()))
+	busy = false
+
+
+# ================================================================== route objects
+
+func _route_warp_locked(w: Dictionary) -> bool:
+	var flag := str(w.get("require_flag", ""))
+	return flag != "" and not Story.has(story, flag)
+
+
+func _route_gate_line(w: Dictionary) -> void:
+	busy = true
+	_suspend_movement()
+	await dialog.say([str(w.get("blocked_line", "Not this way yet."))])
+	busy = false
+
+
+func _build_route_pickups() -> void:
+	for item: Dictionary in map.pickups:
+		var id := str(item.get("id", ""))
+		var c := Vector2i(int(item.get("x", -1)), int(item.get("y", -1)))
+		if id == "" or not map.in_bounds(c) or Story.has(story, "pickup_" + id):
+			continue
+		var path := str(item.get("texture", ""))
+		if path == "" or not ResourceLoader.exists(path, "Texture2D"):
+			continue
+		var icon := Sprite2D.new()
+		icon.texture = load(path) as Texture2D
+		icon.position = Vector2(c * T) + Vector2(16, 19)
+		_world.add_child(icon)
+		_route_pickup_nodes[c] = icon
+		_route_pickup_index[c] = item
+
+
+func _take_route_pickup(cell: Vector2i) -> void:
+	if not _route_pickup_index.has(cell):
+		return
+	var item: Dictionary = _route_pickup_index[cell]
+	var id := str(item.get("id", ""))
+	var key := str(item.get("item", ""))
+	var db: ContentDB = main.get("content")
+	var def := db.get_item(key)
+	if def == null or id == "" or Story.has(story, "pickup_" + id):
+		return
+	busy = true
+	_suspend_movement()
+	var bag: Dictionary = story.get_or_add("bag", {})
+	var count := int(bag.get(key, 0))
+	if count >= 99:
+		await dialog.say(["No room for another %s." % def.name])
+		busy = false
+		return
+	bag[key] = count + 1
+	Story.set_flag(story, "pickup_" + id)
+	if _save() != "":
+		if count == 0:
+			bag.erase(key)
+		else:
+			bag[key] = count
+		Story.set_flag(story, "pickup_" + id, false)
+		await dialog.say(["Could not save the pickup. It is still here."])
+	else:
+		var icon: Sprite2D = _route_pickup_nodes.get(cell)
+		if is_instance_valid(icon):
+			icon.queue_free()
+		_route_pickup_nodes.erase(cell)
+		_route_pickup_index.erase(cell)
+		_sfx("route_pickup")
+		var lines: Array = ["Found a %s." % def.name]
+		lines.append_array(item.get("lines", []))
+		await dialog.say(StoryText.fill_all(lines, _vars()))
 	busy = false
 
 

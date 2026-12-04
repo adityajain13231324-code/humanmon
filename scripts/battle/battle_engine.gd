@@ -139,7 +139,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	else:
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
-			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, true))
+			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
 		ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
 	return {"state": s, "errors": errors, "events": ev}

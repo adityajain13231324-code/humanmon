@@ -765,7 +765,7 @@ func t_town_map() -> void:
 	# doors you can walk through
 	var door_warps := map.warps.filter(func(w: Dictionary) -> bool: return w.get("kind") == "door")
 	eq(door_warps.size(), 13, "13 building door tiles still lead inside")
-	eq(map.warps.size(), 15, "the west trail is two tiles wide")
+	eq(map.warps.size(), 17, "both the west trail and north Route 1 have two lanes")
 	for western_row in [29, 30]:
 		var edge := Vector2i(0, western_row)
 		var west := map.warp_at(edge)
@@ -818,7 +818,7 @@ func t_interiors() -> void:
 			check(not m.indoor and m.width == 30 and m.height == 22, "Comet Hollow is a 30-by-22 outdoor map")
 			check(ResourceLoader.exists(m.lights_path), "Comet Hollow has a night light overlay")
 			check(not m.find_path(Vector2i(27, 16), Vector2i(14, 12)).is_empty(), "crater entrance connects to device approach")
-		else:
+		elif not Story.LARGE_ROUTE_MAPS.has(id):
 			check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 400, "%s is an indoor room about one screen big (taller ones scroll a little)" % id)
 		check(ResourceLoader.exists(m.ground_path) and (m.above_path == "" or ResourceLoader.exists(m.above_path)), "%s pictures exist" % id)
 		eq(text.check_map(m), [] as Array[String], "%s: every person and sign has text" % id)

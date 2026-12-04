@@ -100,7 +100,8 @@ func _ingest(blob: Dictionary, source: String) -> void:
 			errors.append("%s: duplicate encounter id '%s'" % [source, e.id])
 		else:
 			encounters[e.id] = e
-			encounter_order.append(e.id)
+			if not e.story_only:
+				encounter_order.append(e.id)
 
 
 func _cross_check() -> void:
@@ -125,7 +126,7 @@ func _cross_check() -> void:
 		for x in e.enemy_ids:
 			if not characters.has(x):
 				errors.append("encounter '%s' uses unknown enemy '%s'" % [eid, x])
-			elif (characters[x] as CharacterDef).kind == "humanmon":
+			elif (characters[x] as CharacterDef).kind == "humanmon" and not e.story_only:
 				errors.append("encounter '%s' lists Humanmon '%s' as an enemy" % [eid, x])
 
 

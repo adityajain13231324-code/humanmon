@@ -18,6 +18,15 @@ static func load_file(path: String = DEFAULT_PATH) -> StoryText:
 		s.errors.append("Dialogue file is not valid JSON: %s (line %d)" % [path, json.get_error_line()])
 		return s
 	s.data = json.data
+	if path == DEFAULT_PATH:
+		for addon in ["route1_dialogue", "route1_destinations_dialogue"]:
+			var extra_path := "res://data/story/%s.json" % addon
+			if not FileAccess.file_exists(extra_path):
+				continue
+			var extra := load_file(extra_path)
+			s.errors.append_array(extra.errors)
+			for key in ["npcs", "signs", "doors"]:
+				s.section(key).merge(extra.section(key), false)
 	return s
 
 

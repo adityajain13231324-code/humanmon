@@ -5,6 +5,7 @@ extends RefCounted
 var id := ""
 var name := ""
 var description := ""
+var story_only := false
 var enemy_ids: Array[String] = []
 
 
@@ -21,6 +22,7 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 			return null
 	e.name = str(d["name"])
 	e.description = str(d.get("description", ""))
+	e.story_only = bool(d.get("story_only", false))
 	for x in d["enemies"]:
 		e.enemy_ids.append(str(x))
 	if e.enemy_ids.is_empty() or e.enemy_ids.size() > 6:

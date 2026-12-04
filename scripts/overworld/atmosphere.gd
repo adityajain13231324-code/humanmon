@@ -154,7 +154,7 @@ func _apply(_delta: float) -> void:
 	_smoke.wind = 6.0 + rain * 26.0
 	_smoke.rate = 1.0 if night > 0.3 or minute < 600.0 else 0.55
 	_smoke.tint = Color.WHITE.lerp(Color(0.55, 0.58, 0.72), night)
-	_flies.amount = 0.0 if not outdoors else clampf((night - 0.5) * 2.0, 0.0, 1.0) * (1.0 - clampf(rain * 2.0, 0.0, 1.0))
+	_flies.amount = 0.0 if not outdoors or bool(_settings().get("reduced_motion", false)) else clampf((night - 0.5) * 2.0, 0.0, 1.0) * (1.0 - clampf(rain * 2.0, 0.0, 1.0))
 	_screen.amount = rain
 	_screen.wind = 0.25 + rain * 0.35
 	_screen.reduced = bool(_settings().get("reduced_motion", false))
@@ -192,6 +192,9 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 			bed_db = -8.0
 		else:
 			bed_db = -3.0
+	if map.ambience != "" and weather not in ["rain", "storm"] and ResourceLoader.exists("res://assets/ambience/%s.wav" % map.ambience):
+		bed = map.ambience
+		bed_db = -9.0 if map.id == "route1_fork" else -5.0
 	if not outdoors and bed != "":
 		bed_db = -14.0          # rain on the roof, heard from inside
 	main.call("ambience", "bed", bed, bed_db, instant)
@@ -202,11 +205,13 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 			best = minf(best, Vector2(c - player_cell).length())
 		if best < WATER_HEAR:
 			sea_db = lerpf(-2.0, -26.0, best / WATER_HEAR)
-	main.call("ambience", "sea", "sea_waves" if sea_db > -79.0 else "", sea_db, instant)
+	main.call("ambience", "sea", "sea_waves" if sea_db > -79.0 and map.id in [Story.TOWN, Story.COMET_HOLLOW] else "", sea_db, instant)
 	main.call("music", music_track(), 0.0 if instant else 1.2)
 
 
 func music_track() -> String:
+	if map.music != "" and bool(main.call("has_music", map.music)):
+		return map.music
 	if map.id == Story.COMET_HOLLOW and bool(main.call("has_music", "comet_hollow")):
 		return "comet_hollow"
 	var want := "town"

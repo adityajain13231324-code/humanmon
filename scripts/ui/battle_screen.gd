@@ -165,7 +165,18 @@ func _ready() -> void:
 
 # ================================================================== building
 
+var _warden_charge := false
+var _warden_ring: Texture2D
+var _warden_glyph: Texture2D
+
 func _build() -> void:
+	if background == "sable_ink_cave":
+		const RING := "res://assets/battle/route1/ink_warden_charge_rings.png"
+		const GLYPH := "res://assets/battle/route1/ink_warden_charge_glyph.png"
+		if ResourceLoader.exists(RING):
+			_warden_ring = load(RING)
+		if ResourceLoader.exists(GLYPH):
+			_warden_glyph = load(GLYPH)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_sprite = [_make_sprite(_player_home, PLAYER_SIZE), _make_sprite(_enemy_home, ENEMY_SIZE)]
 	for side in _sprite.size():
@@ -405,6 +416,8 @@ func _play(events: Array) -> void:
 					_sfx("send_out")
 			"move":
 				var side := int(e["side"])
+				if side == 1:
+					_warden_charge = false
 				var mid := str(e.get("move", ""))
 				_sfx(str(MOVE_SFX.get(mid, "attack")))
 				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
@@ -449,8 +462,14 @@ func _play(events: Array) -> void:
 				else:
 					_pace_attack(by, counter_time, _apply_damage.bind(e, {}, -1))
 			"charge":
-				_sfx("charge")
+				if background == "sable_ink_cave" and int(e.get("side", -1)) == 1:
+					_warden_charge = true
+					_sfx("sable_charge_warning")
+				else:
+					_sfx("charge")
 			"ko":
+				if int(e.get("side", -1)) == 1:
+					_warden_charge = false
 				_sfx("faint")
 				_faint(int(e["side"]))
 			"catch_throw":
@@ -1869,6 +1888,19 @@ func _platform(c: Vector2, r: Vector2) -> void:
 
 ## In front of the sprites: the cards, the bottom plate, the menus, damage numbers and the flash.
 func _draw_hud(ci: Control) -> void:
+	if _warden_charge and _overlay == null and _team_prompt == "":
+		var r := Rect2(450, 65, 154, 26)
+		ci.draw_rect(r, Color("222037"))
+		ci.draw_rect(r, Color("c695ed"), false, 1.0)
+		var icon := Rect2(453, 68, 20, 20)
+		if _reduced() and _warden_glyph != null:
+			ci.draw_texture_rect(_warden_glyph, icon, false)
+		elif _warden_ring != null:
+			var frame := posmod(int(_t * 7.0), 6)
+			ci.draw_texture_rect_region(_warden_ring, icon, Rect2(frame * 96, 0, 96, 96))
+		else:
+			ci.draw_arc(icon.get_center(), 7.0, 0.0, TAU, 14, Color("d5a5fa"), 1.0)
+		GauntletUI.text(ci, Vector2(475, 82), "CHARGING: GUARD", 11, Color("f5dbff"))
 	var drop := (1.0 - _intro) * 120.0
 	for side in 2:
 		_draw_card(ci, side)
