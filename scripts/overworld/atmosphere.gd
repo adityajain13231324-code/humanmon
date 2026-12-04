@@ -26,6 +26,7 @@ var _smoke: SmokeLayer
 var _flies: FireflyLayer
 var _screen: RainLayer
 var _bolt: ColorRect
+var _bolt_tween: Tween
 var _bolt_timer := 8.0
 var _sound_timer := 0.0
 var _last_hour := -1
@@ -86,9 +87,20 @@ func setup(p_main: Node, p_map: TownMap, p_story: Dictionary, world: Node2D, scr
 	rain = _rain_target()
 	_tint = _target_tint()
 	_last_hour = int(minute / 60.0)
-	_lights_were_on = night > 0.35
-	_apply(0.0)
-	update_sound(Vector2i(-99, -99), true)
+	_lights_were_on = night > 0.35 or rain > 0.8
+	_apply()
+	update_sound(_entry_cell())
+	_sound_timer = 0.5
+
+
+func _entry_cell() -> Vector2i:
+	# Match the world spawn fallback so positional audio starts at the actual entry.
+	var saved: Array = story.get("pos", Story.HOME)
+	var cell := Vector2i(int(saved[0]), int(saved[1]))
+	if map.is_blocked(cell) or str(map.warp_at(cell).get("kind", "")) == "step":
+		var sp := map.spawn("home" if map.spawns.has("home") else "entrance")
+		cell = Vector2i(int(sp[0]), int(sp[1]))
+	return cell
 
 
 func _settings() -> Dictionary:
@@ -121,16 +133,16 @@ func tick(delta: float, player_cell: Vector2i) -> void:
 	rain = move_toward(rain, _rain_target(), delta * 0.25)
 	var tt := _target_tint()
 	_tint = _tint.lerp(tt, clampf(delta * 1.5, 0.0, 1.0))
-	_apply(delta)
+	_apply()
 	# lamps switching on at dusk, the town clock at 6, 12, 18 and midnight
 	var on := night > 0.35 or rain > 0.8
-	if on and not _lights_were_on and outdoors:
+	if on and not _lights_were_on and outdoors and map.id == Story.TOWN and _lights != null:
 		main.call("sfx", "lights_on")
 	_lights_were_on = on
 	var hour := int(minute / 60.0)
 	if hour != _last_hour:
 		_last_hour = hour
-		if outdoors and hour % 6 == 0:
+		if outdoors and map.id == Story.TOWN and hour % 6 == 0:
 			main.call("sfx", "clock_chime")
 	# storms: lightning now and then, thunder a moment later
 	if outdoors and weather == "storm" and rain > 0.7:
@@ -144,35 +156,46 @@ func tick(delta: float, player_cell: Vector2i) -> void:
 		update_sound(player_cell)
 
 
-func _apply(_delta: float) -> void:
+func _apply() -> void:
+	var reduced := bool(_settings().get("reduced_motion", false))
+	_shade.reduced = reduced
 	_shade.tint = _tint
 	_shade.cloud_amount = 0.0 if not outdoors else (1.0 - night) * (1.0 - rain) * (1.6 if weather == "cloudy" else 1.0)
 	_shade.wind = 1.0 + rain * 2.0
 	if _lights != null:
 		var lit := maxf(night, rain * 0.45)
-		_lights.modulate.a = clampf(lit * (0.96 + 0.04 * sin(Time.get_ticks_msec() * 0.011)), 0.0, 1.0)
+		_lights.modulate.a = lit if reduced else clampf(lit * (0.96 + 0.04 * sin(Time.get_ticks_msec() * 0.011)), 0.0, 1.0)
+	_smoke.reduced = reduced
 	_smoke.wind = 6.0 + rain * 26.0
 	_smoke.rate = 1.0 if night > 0.3 or minute < 600.0 else 0.55
 	_smoke.tint = Color.WHITE.lerp(Color(0.55, 0.58, 0.72), night)
-	_flies.amount = 0.0 if not outdoors or bool(_settings().get("reduced_motion", false)) else clampf((night - 0.5) * 2.0, 0.0, 1.0) * (1.0 - clampf(rain * 2.0, 0.0, 1.0))
+	_flies.amount = 0.0 if not outdoors or reduced else clampf((night - 0.5) * 2.0, 0.0, 1.0) * (1.0 - clampf(rain * 2.0, 0.0, 1.0))
 	_screen.amount = rain
 	_screen.wind = 0.25 + rain * 0.35
-	_screen.reduced = bool(_settings().get("reduced_motion", false))
+	_screen.reduced = reduced
+	if reduced or not outdoors or weather != "storm":
+		_clear_lightning()
+
+
+func _clear_lightning() -> void:
+	if _bolt_tween != null and _bolt_tween.is_valid():
+		_bolt_tween.kill()
+	if _bolt.color.a > 0.0:
+		_bolt.color.a = 0.0
 
 
 func _lightning() -> void:
-	if bool(_settings().get("reduced_motion", false)):
-		_bolt.color.a = 0.0
-	else:
-		var tw := _bolt.create_tween()
-		tw.tween_property(_bolt, "color:a", 0.75, 0.04)
-		tw.tween_property(_bolt, "color:a", 0.1, 0.08)
-		tw.tween_property(_bolt, "color:a", 0.55, 0.04)
-		tw.tween_property(_bolt, "color:a", 0.0, 0.35)
+	_clear_lightning()
+	if not bool(_settings().get("reduced_motion", false)):
+		_bolt_tween = _bolt.create_tween()
+		_bolt_tween.tween_property(_bolt, "color:a", 0.75, 0.04)
+		_bolt_tween.tween_property(_bolt, "color:a", 0.1, 0.08)
+		_bolt_tween.tween_property(_bolt, "color:a", 0.55, 0.04)
+		_bolt_tween.tween_property(_bolt, "color:a", 0.0, 0.35)
 	var wait := _rng.randf_range(0.35, 1.4)
 	var which := "thunder_1" if _rng.randf() < 0.5 else "thunder_2"
 	get_tree().create_timer(wait).timeout.connect(func():
-		if is_instance_valid(self):
+		if is_instance_valid(self) and outdoors and weather == "storm":
 			main.call("ambience_once", which))
 
 
@@ -192,6 +215,11 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 			bed_db = -8.0
 		else:
 			bed_db = -3.0
+	if map.id == "windline_ridge" and weather not in ["rain", "storm"]:
+		bed = "wind"
+		bed_db = -8.0
+	if map.id == "sable_ink_cave":
+		bed = ""  # Separate from a building with thin walls: no rain leak underground.
 	if map.ambience != "" and weather not in ["rain", "storm"] and ResourceLoader.exists("res://assets/ambience/%s.wav" % map.ambience):
 		bed = map.ambience
 		bed_db = -9.0 if map.id == "route1_fork" else -5.0
@@ -239,6 +267,7 @@ class ShadeLayer extends Node2D:
 	var outdoors := true
 	var cloud_amount := 0.0
 	var wind := 1.0
+	var reduced := false
 	var _clouds: Array = []
 	var _tex: GradientTexture2D
 	var _k := 1.0
@@ -264,13 +293,14 @@ class ShadeLayer extends Node2D:
 				"size": Vector2(r.randf_range(320, 520), r.randf_range(150, 240)), "speed": r.randf_range(7, 13)})
 
 	func _process(delta: float) -> void:
-		for c in _clouds:
-			c["pos"].x += c["speed"] * wind * delta
-			c["pos"].y += c["speed"] * 0.35 * wind * delta
-			if c["pos"].x > map_size.x + 40:
-				c["pos"].x = -c["size"].x - 40
-			if c["pos"].y > map_size.y + 40:
-				c["pos"].y = -c["size"].y - 40
+		if not reduced and cloud_amount > 0.05:
+			for c in _clouds:
+				c["pos"].x += c["speed"] * wind * delta
+				c["pos"].y += c["speed"] * 0.35 * wind * delta
+				if c["pos"].x > map_size.x + 40:
+					c["pos"].x = -c["size"].x - 40
+				if c["pos"].y > map_size.y + 40:
+					c["pos"].y = -c["size"].y - 40
 		queue_redraw()
 
 	func _draw() -> void:
@@ -296,6 +326,7 @@ class SmokeLayer extends Node2D:
 	var wind := 6.0
 	var rate := 1.0
 	var tint := Color.WHITE
+	var reduced := false
 	var _puffs: Array = []
 	var _timers: Array = []
 	var _r := RandomNumberGenerator.new()
@@ -306,6 +337,11 @@ class SmokeLayer extends Node2D:
 			_timers.append(_r.randf() * 1.0)
 
 	func _process(delta: float) -> void:
+		if reduced:
+			if not _puffs.is_empty():
+				_puffs.clear()
+				queue_redraw()
+			return
 		for i in chimneys.size():
 			_timers[i] -= delta * rate
 			if _timers[i] <= 0.0:
@@ -380,6 +416,7 @@ class RainLayer extends Control:
 	var reduced := false
 	var _drops: Array = []
 	var _splash: Array = []
+	var _had_rain := false
 	var _r := RandomNumberGenerator.new()
 
 	func _ready() -> void:
@@ -389,14 +426,20 @@ class RainLayer extends Control:
 
 	func _process(delta: float) -> void:
 		if amount <= 0.01:
-			if not _splash.is_empty():
+			if _had_rain:
+				_had_rain = false
 				_splash.clear()
 				queue_redraw()
+			return
+		_had_rain = true
+		if reduced:
+			_splash.clear()
+			queue_redraw()
 			return
 		var count := int(_drops.size() * amount)
 		for i in count:
 			var d: Dictionary = _drops[i]
-			d["p"] += Vector2(wind, 1.0) * d["s"] * delta * (0.4 if reduced else 1.0)
+			d["p"] += Vector2(wind, 1.0) * d["s"] * delta
 			if d["p"].y > 370:
 				if _r.randf() < 0.35:
 					_splash.append({"p": Vector2(d["p"].x - 20, _r.randf_range(40, 356)), "age": 0.0})
@@ -412,7 +455,9 @@ class RainLayer extends Control:
 	func _draw() -> void:
 		if amount <= 0.01:
 			return
-		draw_rect(Rect2(0, 0, 640, 360), Color(0.35, 0.40, 0.55, 0.10 * amount))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.35, 0.40, 0.55, 0.10 * amount))
+		if reduced:
+			return
 		var count := int(_drops.size() * amount)
 		for i in count:
 			var d: Dictionary = _drops[i]
