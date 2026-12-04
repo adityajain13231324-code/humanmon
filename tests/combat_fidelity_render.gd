@@ -2,7 +2,6 @@ extends SceneTree
 ## Real Arena menu, fight, timing and viewport captures. Run windowed, off-screen, with a disposable APPDATA.
 const BOOT := preload("res://scenes/boot/main.tscn")
 const Catalog := preload("res://scripts/ui/move_strip_catalog.gd")
-const PREVIEW_IDS := ["kratos", "goku", "gojo_satoru", "batman_arkham"]
 var _main: Control
 var _checks := 0
 var _fails := 0
@@ -36,11 +35,14 @@ func _key(code: Key) -> void:
 		await process_frame
 
 
-func _capture(name: String) -> void:
+func _capture(name: String, crop := Rect2i()) -> void:
 	if DisplayServer.get_name() == "headless" or _artifacts.is_empty():
 		return
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
+	if image != null and crop.has_area():
+		var scale := Vector2(image.get_size()) / Vector2(640, 360)
+		image = image.get_region(Rect2i(Vector2(crop.position) * scale, Vector2(crop.size) * scale))
 	_check(image != null and image.save_png(_artifacts.path_join(name + ".png")) == OK, "capture " + name)
 
 
@@ -77,9 +79,9 @@ func _preview_roster() -> void:
 		if atlas == null:
 			continue
 		_check(atlas.region.size.x < 128.0 or tex.size == Vector2(128, 128), "%s is not downsampled in HD preview" % id)
-		if id in PREVIEW_IDS:
-			await create_timer(0.23).timeout
-			await _capture(id + "-picker")
+		if DisplayServer.get_name() != "headless" and not _artifacts.is_empty():
+			await create_timer(0.22).timeout
+			await _capture("preview-" + id, Rect2i(274, 44, 160, 131))
 
 
 func _advance_until_ready(battle: Control) -> void:
