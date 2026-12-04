@@ -13,6 +13,7 @@ signal finished(anim: String)
 signal authored_attack_changed(active: bool)
 
 const MoveStrips := preload("res://scripts/ui/move_strip_catalog.gd")
+const PoseRepair := preload("res://scripts/ui/move_pose_repair.gd")
 const FRAME := Vector2i(64, 64)        # size on screen
 const COLS := 6
 const ROWS := 4
@@ -39,6 +40,8 @@ var _done := false
 var _playback_rate := 1.0
 var _move_atlas := AtlasTexture.new()
 var _move_count := 0
+var _move_repair: ShaderMaterial
+var _previous_material: Material
 var _move_frame_size := MoveStrips.FRAME
 var _move_columns := MoveStrips.COLUMNS
 var _move_contact_frame := 0
@@ -104,6 +107,10 @@ func play_move(character_id: String, move_id: String, transformed: bool, rate :=
 		return false
 	_stop_move()
 	_move_atlas.atlas = clip["texture"]
+	_move_repair = PoseRepair.make_material(character_id, move_id, transformed)
+	if _move_repair != null:
+		_previous_material = material
+		material = _move_repair
 	_playback_rate = maxf(rate, 0.01)
 	_move_count = clip["count"]
 	_move_frame_size = clip["frame_size"]
@@ -153,6 +160,10 @@ func _stop_move() -> void:
 	if _move_count == 0:
 		return
 	texture = _atlas
+	if _move_repair != null:
+		material = _previous_material
+		_previous_material = null
+		_move_repair = null
 	_move_atlas.atlas = null
 	_move_count = 0
 	size = _move_base_size
@@ -231,6 +242,8 @@ func _show_frame() -> void:
 		@warning_ignore("integer_division")
 		var row_idx := frame / _move_columns
 		_move_atlas.region = Rect2(Vector2(col * _move_frame_size.x, row_idx * _move_frame_size.y), Vector2(_move_frame_size))
+		if _move_repair != null:
+			PoseRepair.update_frame(_move_repair, frame, _move_atlas.region.position)
 		return
 	var row := int(ANIMS[anim]["row"])
 	_atlas.region = Rect2(Vector2(frame * _frame_px.x, row * _frame_px.y), Vector2(_frame_px))
