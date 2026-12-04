@@ -754,7 +754,9 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 			_sfx("hit_weak")
 		_:
 			_sfx("hit")
-	_anim(side, "hurt")
+	# The authored hurt row itself starts with a white hit-flash.
+	if not _reduced():
+		_anim(side, "hurt")
 	_hit(side, from, int(e["hp_after"]))
 	if not _reduced():
 		_shake = 7.0 if big else 4.0
