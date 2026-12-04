@@ -79,6 +79,10 @@ func _preview_roster() -> void:
 		if atlas == null:
 			continue
 		_check(atlas.region.size.x < 128.0 or tex.size == Vector2(128, 128), "%s is not downsampled in HD preview" % id)
+		var repaired := {"goku": Vector2i(72, 17), "kratos": Vector2i(30, 84), "batman_arkham": Vector2i(73, 72)}
+		if repaired.has(id):
+			var pixels := atlas.atlas.get_image()
+			_check(pixels != null and pixels.get_pixelv(repaired[id]).a > 0.9, "%s retains the repaired silhouette pixel in the imported atlas" % id)
 		if DisplayServer.get_name() != "headless" and not _artifacts.is_empty():
 			await create_timer(0.22).timeout
 			await _capture("preview-" + id, Rect2i(274, 44, 160, 131))
