@@ -87,16 +87,21 @@ func _s() -> Dictionary:
 	return _main.get("settings")
 
 
-func _layout(group: int) -> void:
-	var font := ThemeDB.fallback_font
+func _layout() -> void:
+	var font: Font = _opts.get("_font")
 	var previous := Rect2()
-	for row: int in SettingsScreen.GROUPS[group][2]:
-		var rect: Rect2 = _opts.call("_row_rect", row)
-		var value: Rect2 = _opts.call("_value_rect", row)
-		_check(SettingsScreen.PANEL.encloses(rect) and rect.encloses(value) and not rect.intersects(previous) and not rect.intersects(SettingsScreen.INFO), "setting row stays inside its section: " + str(SettingsScreen.ROWS[row][0]))
+	_check(font == SettingsScreen.OPENING.REGULAR, "uses the same pixel typeface as the opening")
+	_check(SettingsScreen.ROWS.size() == 14, "all thirteen settings and Back appear at once")
+	for i in SettingsScreen.ROWS.size():
+		var row: Array = SettingsScreen.ROWS[i]
+		var rect: Rect2 = _opts.call("_row_rect", i)
+		var value: Rect2 = _opts.call("_value_rect", i)
+		_check(SettingsScreen.PANEL.encloses(rect) and rect.encloses(value) and not rect.intersects(previous) and not rect.intersects(SettingsScreen.INFO), "row fits without overlap: " + str(row[1]))
+		_check(font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < value.position.x - rect.position.x - 26, "label fits: " + str(row[1]))
+		_check(font.get_string_size(row[4], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < SettingsScreen.INFO.size.x - 18, "help fits: " + str(row[1]))
+		for choice: Array in row[3]:
+			_check(font.get_string_size(choice[1], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < value.size.x - 34, "choice fits: " + str(choice[1]))
 		previous = rect
-		for line in str(SettingsScreen.ROWS[row][4]).split("\n"):
-			_check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x < SettingsScreen.INFO.size.x - 19, "help fits: " + str(SettingsScreen.ROWS[row][0]))
 
 
 func _run() -> void:
@@ -127,12 +132,12 @@ func _run() -> void:
 	options.grab_focus()
 	await _key(KEY_ENTER)
 	_opts = _main.get("_options_box")
-	_check(_opts != null and _selected() == "music", "opens on Audio and correctly routes the end of the opening key event")
+	_check(_opts != null and _selected() == "music", "opens on the original Music row without toggling it")
 	if _opts == null:
 		quit(1)
 		return
-	await _capture("audio")
-	_layout(0)
+	await _capture("title")
+	_layout()
 	var track: String = _main.get("music_now")
 	var music: AudioStreamPlayer = _main.get("_music")
 	await _joy(JOY_BUTTON_A)
@@ -143,33 +148,28 @@ func _run() -> void:
 	await _key(KEY_LEFT)
 	_check(_s()["music_vol"] == 54 and is_equal_approx(music.volume_db, -7.0 + linear_to_db(.54)), "keyboard adjusts live soundtrack volume exactly one step")
 	var volume: Rect2 = _opts.call("_value_rect", 1)
-	var rail: Rect2 = _opts.call("_track_rect", volume)
-	await _click(Vector2(rail.position.x + rail.size.x * 0.4, rail.get_center().y))
-	_check(_s()["music_vol"] == 40, "clicking the slider chooses a displayed percentage")
-	await _click(Vector2(120, volume.get_center().y))
-	_check(_s()["music_vol"] == 40, "clicking a label selects without changing settings")
-
-	await _joy(JOY_BUTTON_RIGHT_SHOULDER)
-	_check(_selected() == "fullscreen", "controller Right Shoulder opens Display & Accessibility")
-	_layout(1)
-	await _capture("display")
+	await _click(Vector2(volume.end.x - 5, volume.get_center().y))
+	_check(_s()["music_vol"] == 64, "clicking the right half makes volume one step louder")
+	await _click(volume.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+	_check(_s()["music_vol"] == 54, "mouse wheel adjusts the selected row")
 	if DisplayServer.get_name() == "headless":
 		await _key(KEY_F11)
-		_check(_s()["fullscreen"], "F11 still reaches the existing fullscreen callback through the overlay")
+		_check(_s()["fullscreen"], "F11 reaches the existing fullscreen callback")
 		await _key(KEY_F11)
-		_check(not _s()["fullscreen"], "F11 toggles the stored value back; physical fullscreen is intentionally not entered during tests")
-	await _joy(JOY_BUTTON_DPAD_DOWN)
+		_check(not _s()["fullscreen"], "F11 restores windowed mode")
+	_opts.index = 10
+	await _axis(JOY_AXIS_LEFT_Y, 0.88)
+	_check(_selected() == "reduced_motion", "analog stick selects the next row")
+	await _axis(JOY_AXIS_LEFT_Y, 0.92)
+	_check(_selected() == "reduced_motion", "holding the analog stick does not skip rows")
 	await _joy(JOY_BUTTON_A)
 	_check(_s()["reduced_motion"], "controller toggles reduced motion")
-	await _axis(JOY_AXIS_LEFT_Y, 0.88)
-	_check(_selected() == "text_speed", "analog stick selects the next row")
-	await _axis(JOY_AXIS_LEFT_Y, 0.92)
-	_check(_selected() == "text_speed", "holding the analog stick does not repeat on drift")
 	await _axis(JOY_AXIS_LEFT_Y, 0.0)
 	await _axis(JOY_AXIS_LEFT_Y, 0.90)
-	_check(_selected() == "title_theme", "releasing the stick rearms it")
-	await _axis(JOY_AXIS_LEFT_X, 0.88)
-	_check(title.look == "coastal" and _s()["battle_theme"] == "neon", "title look previews live and doesn't change the battle interface")
+	_check(_selected() == "fullscreen", "releasing the stick rearms it")
+	var look: Rect2 = _opts.call("_value_rect", 9)
+	await _click(Vector2(look.end.x - 6, look.get_center().y))
+	_check(title.look == "coastal" and _s()["battle_theme"] == "neon", "title look previews live without changing battle look")
 	await _joy(JOY_BUTTON_B)
 	_check(_main.get("_options_box") == null and root.gui_get_focus_owner() == options, "controller Back restores title Options focus")
 
@@ -190,21 +190,15 @@ func _run() -> void:
 	if _opts == null:
 		quit(1)
 		return
-	var tab: Rect2 = _opts.call("_tab_rect", 2)
-	await _click(tab.get_center())
-	_check(_selected() == "clock", "mouse switches directly to Gameplay")
-	_layout(2)
-	await _capture("gameplay")
-	await _key(KEY_RIGHT)
-	_check(_s()["clock"] == "day", "world clock applies immediately while paused")
+	await _capture("story")
+	var clock: Rect2 = _opts.call("_value_rect", 6)
+	await _click(Vector2(clock.end.x - 6, clock.get_center().y))
+	_check(_s()["clock"] == "day", "pointer changes the world clock while paused")
 	var weather: Rect2 = _opts.call("_value_rect", 7)
-	await _click(weather.position + Vector2(20, weather.size.y * 0.5))
-	_check(not _s()["weather"], "mouse OFF option changes live weather")
-	await _click(weather.position + Vector2(20, weather.size.y * 0.5))
-	_check(not _s()["weather"], "clicking the active OFF option does not turn it back on")
-	await _click(weather.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
-	_check(_selected() == "hud" and not _s()["weather"] and _s()["hud"], "mouse wheel navigates without toggling the pointed setting")
-	await _click(SettingsScreen.BACK.get_center())
+	await _click(weather.get_center())
+	_check(not _s()["weather"], "mouse toggles weather")
+	var back: Rect2 = _opts.call("_row_rect", SettingsScreen.ROWS.size() - 1)
+	await _click(back.get_center())
 	_check(_main.get("_options_box") == null and not pause.get("_settings_open") and PauseMenu.ITEMS[pause.index] == "OPTIONS" and is_instance_valid(pause), "visible Back returns to Story Mode Options row")
 	await _key(KEY_ESCAPE)
 	_check(world.get("menu") == null, "Story pause remains usable after Settings closes")
@@ -214,7 +208,7 @@ func _run() -> void:
 	var written_keys := stored.keys()
 	written_keys.sort()
 	_check(written_keys == keys, "menu does not add or rename persisted setting keys")
-	_check(stored["title_theme"] == "coastal" and stored["battle_theme"] == "neon" and stored["music_vol"] == 40 and stored["ambience_vol"] == 23 and stored["clock"] == "day" and not stored["weather"], "title/story changes survive reload and untouched old values remain")
+	_check(stored["title_theme"] == "coastal" and stored["battle_theme"] == "neon" and stored["music_vol"] == 54 and stored["ambience_vol"] == 23 and stored["clock"] == "day" and not stored["weather"], "title/story changes survive reload and untouched old values remain")
 	_main.queue_free()
 	await _frames(2)
 	for path in [_save, _save + ".bak"]:

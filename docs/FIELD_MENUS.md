@@ -6,8 +6,8 @@
 - Bag distinguishes field supplies, battle-only items and key items.
   Healing selects the first injured partner and previews the exact HP gain.
   A full-HP partner spends nothing. Motion settings steady the item preview.
-- Settings groups audio, display/accessibility, and gameplay while retaining
-  the existing values, profiles and live behavior.
+- Options uses its original single list, with the title menu pixel font and
+  more consistent spacing. Existing settings still apply and save immediately.
 
 ## Good next improvements, after this pass
 
@@ -16,6 +16,6 @@
    not as a quest marker or a spoiler.
 2. **Pin a supply:** Let the player pin one common item in the Bag, without
    changing the consume confirmation or moving Stones out of their pocket.
-3. **Controls reference:** Put a one-screen controls card under Gameplay
+3. **Controls reference:** Add a one-screen controls reference
    before adding remapping. Keep separate keyboard and controller labels and
    test both from an old save.
