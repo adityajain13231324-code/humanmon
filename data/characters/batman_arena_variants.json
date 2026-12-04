@@ -1,0 +1,56 @@
+{
+ "characters": [
+  {
+   "id": "batman_arkham",
+   "name": "Arkham Batman",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 105,
+   "atk": 12,
+   "def": 12,
+   "spd": 12,
+   "moves": [
+    "punch",
+    "batarang",
+    "dark_knight",
+    "grapple_kick"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "Arena-only: Batman's classic kit in a darker Arkham style.",
+   "sheet": "res://assets/battle/sheets/batman_arkham.png",
+   "sheet_transform": "res://assets/battle/sheets/batman_arkham_armoured.png",
+   "transform_name": "Armoured Batsuit"
+  },
+  {
+   "id": "batman_batmobile",
+   "name": "Batman (Batmobile)",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 109,
+   "atk": 11,
+   "def": 12,
+   "spd": 10,
+   "moves": [
+    "batmobile_pursuit_ram",
+    "batmobile_vulcan_barrage",
+    "batmobile_emp_shockwave",
+    "batmobile_self_destruction"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "Arena-only vehicle kit. Car Overload has one PP.",
+   "sheet": "res://assets/battle/sheets/batman_arkham.png",
+   "sheet_transform": "res://assets/battle/sheets/batman_arkham_armoured.png",
+   "transform_name": "Armoured Batsuit"
+  }
+ ]
+}

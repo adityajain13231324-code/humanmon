@@ -115,6 +115,18 @@ const MOVES := {
 		"jotun_mischief_storm": Vector2i(20, 11),
 		"mirror_ambush": Vector2i(16, 8),
 	},
+	"batman_arkham": {
+		"batarang": Vector2i(16, 8),
+		"dark_knight": Vector2i(24, 13),
+		"grapple_kick": Vector2i(18, 9),
+		"punch": Vector2i(16, 8),
+	},
+	"batman_batmobile": {
+		"batmobile_emp_shockwave": Vector2i(20, 10),
+		"batmobile_pursuit_ram": Vector2i(18, 9),
+		"batmobile_self_destruction": Vector2i(24, 14),
+		"batmobile_vulcan_barrage": Vector2i(20, 11),
+	},
 }
 
 

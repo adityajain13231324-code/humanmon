@@ -8,6 +8,7 @@ const REQUIRED_ROSTER_IDS := [
 	"aerith_gainsborough", "boba_fett", "darth_vader",
 	"dio_brando", "gojo_satoru", "goku",
 	"hulk", "kratos", "loki",
+	"batman_arkham", "batman_batmobile",
 ]
 const HOME := Vector2(4, 8)
 const DEFAULT_SIZE := Vector2(176, 176)

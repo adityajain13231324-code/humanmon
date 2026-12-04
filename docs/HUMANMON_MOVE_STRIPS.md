@@ -16,7 +16,7 @@ Clip metadata is taken from the corresponding declared first impact. Multi-hit a
 
 Existing test command: run Godot editor import on an isolated copy, then run `--headless --path . -s res://tests/move_strips.gd`. This checks all catalogued moves in both forms and on both sides, as well as unsupported and reduced-motion fallback paths.
 
-Not included: the alternate Batman overhaul, which does not share the current bank's matching idle look, or the generator/review HTML.
+The raw generator and review HTML are not part of the runtime.
 
 ## Phase two: bonus Arena fighters
 
@@ -25,3 +25,9 @@ Batch 3 Pro Wide-Reach v7 supplies 64 clips (Aerith, Boba Fett, Darth Vader, Dio
 Atlases use the same eight-column frame grid as the prior packs, preserving decoded ARGB pixels during retiling, including translucent effect edges. Only runtime atlases and Godot metadata are present. The source packs and their standalone preview tools remain outside the game.
 
 The targeted regression covers every base/transformed move on both sides for all 18 fighters in both phases. This validates actual battle dispatch, not the presentation or sound of all 144 distinct clips.
+
+## Arena-only Batman variants
+
+The original Batman entry, its art, and Story data are unchanged. Page 3 in the Test Arena offers two new entries with unique IDs. Arkham Batman uses the same four ordinary move IDs as the original, but the darker base and armoured art and the matching attack tiles from the owner's Arkham overhaul. Batman (Batmobile) shares the same two character sheets and uses the four vehicle-specific move IDs. The vehicle itself is in the attack frames; the standalone Batmobile prop is not needed at runtime.
+
+Each move has a base and an armoured atlas, so the variants add 16 dedicated clips plus two shared model sheets. The vehicle kit unlocks Car Overload at level 12. It is a normal power attack with 1 PP; no self-destruction, forced defeat, recoil, or special status mechanic is applied. An Ether can refill it as it can other moves. Neither variant is available as a Story starter or wild catch.

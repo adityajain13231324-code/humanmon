@@ -1,0 +1,36 @@
+{
+ "moves": [
+  {
+   "id": "batmobile_pursuit_ram",
+   "name": "Pursuit Ram",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 18,
+   "description": "The Batmobile rushes across the arena and hits once."
+  },
+  {
+   "id": "batmobile_vulcan_barrage",
+   "name": "Vulcan Burst",
+   "stone": "space",
+   "power": 42,
+   "pp": 12,
+   "description": "The Batmobile fires a ranged barrage as one attack."
+  },
+  {
+   "id": "batmobile_emp_shockwave",
+   "name": "EMP Pulse",
+   "stone": "mind",
+   "power": 46,
+   "pp": 6,
+   "description": "A close, Mind-stone pulse. It deals damage, not a stun."
+  },
+  {
+   "id": "batmobile_self_destruction",
+   "name": "Car Overload",
+   "stone": "power",
+   "power": 72,
+   "pp": 1,
+   "description": "A heavy Batmobile blast. Costs its only PP unless restored; Batman takes no recoil."
+  }
+ ]
+}

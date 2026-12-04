@@ -5,7 +5,9 @@ extends RefCounted
 
 const DEFAULT_FILES := [
 	"res://data/moves/moves.json",
+	"res://data/moves/batmobile_arena_moves.json",
 	"res://data/characters/humanmons.json",
+	"res://data/characters/batman_arena_variants.json",
 	"res://data/characters/enemies.json",
 	"res://data/encounters/encounters.json",
 	"res://data/items/items.json",
@@ -15,7 +17,8 @@ const PROTOTYPE_SIX := ["iron_man", "captain_america", "thor", "spider_man", "ed
 ## Every playable hero in the arena list (the first six, then the newer models).
 const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash", "batman", "black_widow", "deadpool",
 	"kratos", "aerith_gainsborough", "goku", "loki",
-	"boba_fett", "darth_vader", "dio_brando", "hulk", "gojo_satoru"]
+	"boba_fett", "darth_vader", "dio_brando", "hulk", "gojo_satoru",
+	"batman_arkham", "batman_batmobile"]
 
 var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef
