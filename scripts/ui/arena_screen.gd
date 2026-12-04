@@ -259,9 +259,12 @@ func _show_char(id: String) -> void:
 		_sprite = null
 		if d.sheet != "" and ResourceLoader.exists(d.sheet):
 			_sprite = FighterSprite.new()
-			_sprite.set_sheet(load(d.sheet))
-			_sprite.size = Vector2(112, 112)
-			_sprite.position = Vector2(MID.get_center().x - 56, 52)
+			var sheet := load(d.sheet) as Texture2D
+			_sprite.set_sheet(sheet)
+			# Nearest-neighbor at 112x112 was discarding detail from the HD frames.
+			var edge := 128.0 if sheet != null and sheet.get_width() == FighterSprite.SHEET_SIZE_HD.x else 112.0
+			_sprite.size = Vector2(edge, edge)
+			_sprite.position = Vector2(MID.get_center().x - edge * 0.5, 108.0 - edge * 0.5)
 			_sprite.still_idle = bool((main.get("settings") as Dictionary).get("reduced_motion", false))
 			add_child(_sprite)
 			_sprite.play("idle")
@@ -336,7 +339,6 @@ func _process(delta: float) -> void:
 	_sprite_k = minf(1.0, _sprite_k + delta * 5.0)
 	if _sprite != null and is_instance_valid(_sprite):
 		_sprite.modulate.a = _sprite_k
-		_sprite.position.y = 52 + (1.0 - _sprite_k) * 10.0
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is Button and (fo as Button).flat and fo.get_parent() == self:
 		var target := Rect2((fo as Control).position, (fo as Control).size)
