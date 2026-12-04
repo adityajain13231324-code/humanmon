@@ -595,6 +595,8 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	var o := Progression.battle_options(story, party)
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = enemy_level
+	if blot_id == "sable_ink_warden":
+		o["sable_warden"] = true
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	battle_context = "story"
 	_story_blot = blot_id

@@ -140,6 +140,13 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
 			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
+		# Sable is an early optional lesson. Keep the arena version and the
+		# Warden's identity, charge cycle, type chart and move power unchanged.
+		if encounter_id == "boss" and bool(options.get("sable_warden", false)) and s.fighter(1).def.id == "ink_warden":
+			var warden := s.fighter(1)
+			warden.max_hp = 210
+			warden.hp = warden.max_hp
+			warden.atk = 7
 		ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
 	return {"state": s, "errors": errors, "events": ev}
