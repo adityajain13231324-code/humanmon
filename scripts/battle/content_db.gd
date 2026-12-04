@@ -6,7 +6,6 @@ extends RefCounted
 const DEFAULT_FILES := [
 	"res://data/moves/moves.json",
 	"res://data/moves/batmobile_arena_moves.json",
-	"res://data/moves/arena_guest_moves.json",
 	"res://data/characters/humanmons.json",
 	"res://data/characters/batman_arena_variants.json",
 	"res://data/characters/arena_alternate_looks.json",

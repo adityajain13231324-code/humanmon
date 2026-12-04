@@ -9,19 +9,9 @@
    "atk": 11,
    "def": 10,
    "spd": 13,
-   "moves": [
-    "razor_cards",
-    "joy_buzzer",
-    "laughing_gas",
-    "bang_cannon"
-   ],
-   "move_levels": [
-    1,
-    1,
-    5,
-    12
-   ],
-   "description": "Arena only. A quick trickster with Mind and Reality attacks. No transformation.",
+   "preview_only": true,
+   "moves": [],
+   "description": "Arena only. Model preview; attacks are being reworked.",
    "sheet": "res://assets/battle/sheets/joker.png"
   },
   {
@@ -33,19 +23,9 @@
    "atk": 12,
    "def": 12,
    "spd": 11,
-   "moves": [
-    "heat_vision",
-    "arctic_breath",
-    "super_dash_punch",
-    "solar_flare"
-   ],
-   "move_levels": [
-    1,
-    1,
-    5,
-    12
-   ],
-   "description": "Arena only. A durable hero who mixes ranged and Power attacks. No transformation.",
+   "preview_only": true,
+   "moves": [],
+   "description": "Arena only. Model preview; attacks are being reworked.",
    "sheet": "res://assets/battle/sheets/superman.png"
   }
  ]

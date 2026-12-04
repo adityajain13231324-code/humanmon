@@ -36,6 +36,6 @@ The eight attacks have 16 base/transformed clips, no duplicate model sheets, and
 
 - The Test Arena displays native 128-pixel HD frames on a lighter backing, rather than shrinking them to 112 pixels. In battle the authored effects are preserved; the added game flash is softer over custom effects.
 - Awakened Gojo is a transform of Satoru Gojo. The Batmobile is a single-action animation under Arkham Batman's Special menu, not a character, form or replacement.
-- Joker and Superman each use their supplied dedicated four-move, 24-frame effect sheets. These are native 128x128 frames rather than wide-reach strips. No transformation sheets were supplied for either fighter; neither is in Story encounters.
+- Joker and Superman remain as Arena model previews. Their eight unfinished dedicated moves and clips are not in this build.
 - Combat speed applies in Arena and Story battles only. It does not change PP, damage, or overworld timing. Confirm can queue one advance but cannot skip the impact or recovery.
 - Miles Morales and Spider-Man 2099 retain their own palette-matched generic attacks; no dedicated final effects bank was supplied for them. See [the source audit](BATTLE_HTML_ART_SOURCES.md) for the exact artwork traced to HTML, linked assets and ZIPs.

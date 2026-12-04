@@ -32,7 +32,7 @@ The supplied Joker and Superman ZIPs contain one six-column by four-row fighter 
 - Joker: Razor Cards 12, Joy Buzzer 9, Laughing Gas 14, Bang Cannon 13.
 - Superman: Heat Vision 10, Arctic Breath 10, Super Dash Punch 9, Solar Flare 10.
 
-| Archive basename | Entry | Runtime path | Bytes | SHA-256 |
+| Archive basename | Entry | Previous runtime path | Bytes | SHA-256 |
 |---|---|---|---:|---|
 | joker_humanmon_pack.zip | joker.png | assets/battle/sheets/joker.png | 273179 | 6784f38fb22ca0a4b9bf9415a5b1973c7f4d1159454dd806ef68829b8c063138 |
 | joker_humanmon_pack.zip | joker_attack1_razor_cards_24f.png | assets/battle/move_strips/joker_classic_razor_cards.png | 290283 | 2458c09b84ca82b863f4cd6a10c041e916d7248e395b935f63949ced2651525f |

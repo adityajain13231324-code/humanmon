@@ -7,6 +7,7 @@ const KINDS := ["humanmon", "enemy", "boss"]
 var id := ""
 var name := ""
 var kind := ""
+var preview_only := false
 var stone := ""
 var hp := 0
 var atk := 0
@@ -53,6 +54,7 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 			return null
 	c.name = str(d["name"])
 	c.kind = str(d["kind"])
+	c.preview_only = bool(d.get("preview_only", false))
 	c.stone = str(d["stone"])
 	c.hp = int(d["hp"])
 	c.atk = int(d["atk"])
@@ -102,7 +104,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 		errors.append("%s has unknown stone '%s'" % [where, c.stone])
 	if c.hp < 1 or c.atk < 1 or c.def < 1 or c.spd < 1:
 		errors.append("%s needs HP, ATK, DEF and SPD of at least 1" % where)
-	if c.moves.is_empty() or c.moves.size() > 4:
+	if c.preview_only:
+		if c.kind != "humanmon" or not c.moves.is_empty() or not c.special_moves.is_empty() or c.transform_name != "":
+			errors.append("%s: preview-only Humanmons can't have a battle kit" % where)
+	elif c.moves.is_empty() or c.moves.size() > 4:
 		errors.append("%s must have 1-4 moves (has %d)" % [where, c.moves.size()])
 	if not c.move_levels.is_empty():
 		if c.move_levels.size() != c.moves.size():
