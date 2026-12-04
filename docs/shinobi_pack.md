@@ -25,3 +25,15 @@ The HTML preview is not part of the running game.
 Speed changes presentation, not PP, damage, turn order, or overworld time.
 The chosen label persists in Options. Existing saves, manual slots and settings
 remain compatible.
+
+## Verification
+- `tests/shinobi_roster_qa.gd`: all 40 actions legal, menu and field previews work,
+  one action spends one PP, and no Story spawns are added.
+- `tests/shinobi_studio_regressions.gd`: frame boundaries, registered textures,
+  both battle orientations, Reduced Motion and all four speeds.
+- `tests/shinobi_studio_live.gd`: actual Training move cards, contact, native
+  sound cue dispatch, idle recovery and unchanged Training HP/PP. Set
+  `HUMANMON_STUDIO_SPEED` to 1x, 2x, 3x or 4x for each run.
+- `tests/full_training_render.gd`: existing 168 authored/fallback moves and
+  forms at each of those speeds. `tests/combat_speed_regressions.gd` separately
+  measures wall-clock contact through a real Story and Arena attack loop.
