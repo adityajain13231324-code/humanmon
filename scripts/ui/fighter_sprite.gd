@@ -38,6 +38,8 @@ var _done := false
 var _playback_rate := 1.0
 var _move_atlas := AtlasTexture.new()
 var _move_count := 0
+var _move_frame_size := MoveStrips.FRAME
+var _move_columns := MoveStrips.COLUMNS
 var _move_contact_frame := 0
 var _move_duration := 0.0
 var _move_base_size := Vector2.ZERO
@@ -90,7 +92,7 @@ func play(anim_name: String, rate := 1.0) -> void:
 	_show_frame()
 
 
-## Plays a dedicated wide-reach move while keeping the generic idle/hurt sheet.
+## Plays a dedicated move strip while keeping the generic idle/hurt sheet.
 ## Contact stays in sync with BattleScreen's normal impact; recovery keeps more
 ## frames for longer moves. Returns false without changing state on a miss.
 func play_move(character_id: String, move_id: String, transformed: bool, rate := 1.0) -> bool:
@@ -103,11 +105,13 @@ func play_move(character_id: String, move_id: String, transformed: bool, rate :=
 	_move_atlas.atlas = clip["texture"]
 	_playback_rate = maxf(rate, 0.01)
 	_move_count = clip["count"]
+	_move_frame_size = clip["frame_size"]
+	_move_columns = clip["columns"]
 	_move_contact_frame = clip["contact"]
 	_move_duration = MoveStrips.CONTACT_SEC + clampf(float(_move_count - _move_contact_frame) / 25.0, 0.28, 0.72)
 	_move_base_size = size
 	_move_base_position = position
-	var extended_width := _move_base_size.x * 2.0
+	var extended_width := _move_base_size.x * (float(_move_frame_size.x) / float(_move_frame_size.y) - 1.0)
 	size = Vector2(_move_base_size.x + extended_width, _move_base_size.y)
 	if flip_h:
 		position.x -= extended_width
@@ -198,10 +202,10 @@ func _process(delta: float) -> void:
 
 func _show_frame() -> void:
 	if _move_count > 0:
-		var col := frame % MoveStrips.COLUMNS
+		var col := frame % _move_columns
 		@warning_ignore("integer_division")
-		var row_idx := frame / MoveStrips.COLUMNS
-		_move_atlas.region = Rect2(Vector2(col * MoveStrips.FRAME.x, row_idx * MoveStrips.FRAME.y), Vector2(MoveStrips.FRAME))
+		var row_idx := frame / _move_columns
+		_move_atlas.region = Rect2(Vector2(col * _move_frame_size.x, row_idx * _move_frame_size.y), Vector2(_move_frame_size))
 		return
 	var row := int(ANIMS[anim]["row"])
 	_atlas.region = Rect2(Vector2(frame * _frame_px.x, row * _frame_px.y), Vector2(_frame_px))

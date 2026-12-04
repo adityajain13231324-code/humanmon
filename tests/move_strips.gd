@@ -8,7 +8,7 @@ const REQUIRED_ROSTER_IDS := [
 	"aerith_gainsborough", "boba_fett", "darth_vader",
 	"dio_brando", "gojo_satoru", "goku",
 	"hulk", "kratos", "loki",
-	"batman_arkham",
+	"batman_arkham", "joker", "superman",
 ]
 const HOME := Vector2(4, 8)
 const DEFAULT_SIZE := Vector2(176, 176)
@@ -56,7 +56,7 @@ func _run() -> void:
 			_exercise_dispatch(db, definition, side)
 	var expected_clips := 0
 	for fighter in Catalog.MOVES:
-		expected_clips += Catalog.MOVES[fighter].size() * 4
+		expected_clips += Catalog.MOVES[fighter].size() * (2 if Catalog.BASE_ONLY_SQUARE_ACTORS.has(fighter) else 4)
 	_check(completed_clips == expected_clips, "all %d form and side dispatch cases ran" % expected_clips)
 	_exercise_fallbacks(db)
 	print("MOVE STRIPS: %d checks, %d failures" % [checks, fails])
@@ -85,14 +85,20 @@ func _exercise_dispatch(db: ContentDB, definition: CharacterDef, side: int) -> v
 	_check(tex.flip_h == (side == 1), "%s starts facing its opponent" % definition.id)
 	# The engine can already be in the new form while an earlier action is
 	# replayed. Dispatch must follow the visible form, not the live state.
-	actor.transformed = true
+	var base_only := Catalog.BASE_ONLY_SQUARE_ACTORS.has(definition.id)
+	actor.transformed = not base_only
 	for mid in Catalog.MOVES[definition.id]:
 		_check_clip(battle, actor, tex, mid, false)
-	sp["uid"] = battle._look_key(actor)
-	battle._set_sprite_look(sp, actor)
-	_check(tex.has_sheet(), "%s has an imported transformed sheet (side %d)" % [definition.id, side])
-	for mid in Catalog.MOVES[definition.id]:
-		_check_clip(battle, actor, tex, mid, true)
+	if base_only:
+		_check(definition.transform_name.is_empty(), "%s does not offer an unsupplied form" % definition.id)
+		for mid in Catalog.MOVES[definition.id]:
+			_check(Catalog.find(definition.id, mid, true).is_empty(), "%s/%s has no fabricated transformed art" % [definition.id, mid])
+	else:
+		sp["uid"] = battle._look_key(actor)
+		battle._set_sprite_look(sp, actor)
+		_check(tex.has_sheet(), "%s has an imported transformed sheet (side %d)" % [definition.id, side])
+		for mid in Catalog.MOVES[definition.id]:
+			_check_clip(battle, actor, tex, mid, true)
 	tex.free()
 	initials.free()
 	battle.free()
@@ -113,10 +119,18 @@ func _check_clip(battle: Control, actor: Fighter, tex: FighterSprite, mid: Strin
 	battle.call("_play_move_animation", actor.side, actor.uid, mid)
 	var current := tex.texture as AtlasTexture
 	_check(current != null and current.atlas != null and current.atlas.resource_path == expected_path, "%s dispatch selects its own texture" % tag)
-	_check(tex.size == Vector2(528, 176), "%s preserves height" % tag)
-	_check(tex.position == Vector2(-348 if actor.side == 1 else 4, 8), "%s anchors to its platform" % tag)
+	var square := Catalog.BASE_ONLY_SQUARE_ACTORS.has(actor.def.id)
+	var expected_frame := Vector2i(128 if square else 384, 128)
+	var cols := 6 if square else 8
+	_check(checked_clip.get("frame_size") == expected_frame and checked_clip.get("columns") == cols, "%s selects native frame geometry" % tag)
+	_check(tex.size == Vector2(176 if square else 528, 176), "%s preserves native aspect ratio and fighter height" % tag)
+	_check(tex.position == Vector2(-348 if actor.side == 1 and not square else 4, 8), "%s anchors to its platform" % tag)
 	tex._process(BattleUI.HIT_DELAY / float(battle.call("_attack_rate")) + 0.001)
-	_check(tex.frame == Catalog.MOVES[actor.def.id][mid].y, "%s contact frame matches hit" % tag)
+	var contact := int(Catalog.MOVES[actor.def.id][mid].y)
+	_check(tex.frame == contact, "%s contact frame matches hit" % tag)
+	@warning_ignore("integer_division")
+	var expected_region := Rect2(Vector2((contact % cols) * expected_frame.x, (contact / cols) * expected_frame.y), Vector2(expected_frame))
+	_check(current.region == expected_region, "%s samples the correct contact region on the native grid" % tag)
 	_check(tex.anim == "attack" and tex.history.has("attack"), "%s uses normal attack state" % tag)
 	tex._process(tex.attack_seconds() + 0.001)
 	_check(tex.position == HOME and tex.size == DEFAULT_SIZE, "%s returns to original dimensions and position" % tag)

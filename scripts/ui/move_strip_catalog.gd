@@ -5,6 +5,9 @@ extends RefCounted
 const DIR := "res://assets/battle/move_strips/"
 const FRAME := Vector2i(384, 128)
 const COLUMNS := 8
+const NATIVE_SQUARE_FRAME := Vector2i(128, 128)
+const NATIVE_SQUARE_COLUMNS := 6
+const BASE_ONLY_SQUARE_ACTORS := {"joker": true, "superman": true}
 const CONTACT_SEC := 0.3
 const MOVES := {
 	"iron_man": {
@@ -125,6 +128,18 @@ const MOVES := {
 		"grapple_kick": Vector2i(18, 9),
 		"punch": Vector2i(16, 8),
 	},
+	"joker": {
+		"razor_cards": Vector2i(24, 12),
+		"joy_buzzer": Vector2i(24, 9),
+		"laughing_gas": Vector2i(24, 14),
+		"bang_cannon": Vector2i(24, 13),
+	},
+	"superman": {
+		"heat_vision": Vector2i(24, 10),
+		"arctic_breath": Vector2i(24, 10),
+		"super_dash_punch": Vector2i(24, 9),
+		"solar_flare": Vector2i(24, 10),
+	},
 }
 
 
@@ -134,6 +149,11 @@ static func find(character_id: String, move_id: String, transformed: bool) -> Di
 	var moves: Dictionary = MOVES[character_id]
 	if not moves.has(move_id):
 		return {}
+	var square := BASE_ONLY_SQUARE_ACTORS.has(character_id)
+	if square and transformed:
+		return {} # No transformed clips were provided for these fighters.
+	var frame_size := NATIVE_SQUARE_FRAME if square else FRAME
+	var columns := NATIVE_SQUARE_COLUMNS if square else COLUMNS
 	var frames: Vector2i = moves[move_id]
 	var form := "transformed" if transformed else "classic"
 	# The final Arkham HTML embeds both move kits. Its vehicle files keep
@@ -143,7 +163,7 @@ static func find(character_id: String, move_id: String, transformed: bool) -> Di
 	if not ResourceLoader.exists(path, "Texture2D"):
 		return {}
 	var tex := ResourceLoader.load(path, "Texture2D") as Texture2D
-	var rows := ceili(float(frames.x) / float(COLUMNS))
-	if tex == null or Vector2i(tex.get_size()) != Vector2i(FRAME.x * COLUMNS, FRAME.y * rows):
+	var rows := ceili(float(frames.x) / float(columns))
+	if tex == null or Vector2i(tex.get_size()) != Vector2i(frame_size.x * columns, frame_size.y * rows):
 		return {}
-	return {"texture": tex, "count": frames.x, "contact": frames.y}
+	return {"texture": tex, "count": frames.x, "contact": frames.y, "frame_size": frame_size, "columns": columns}
