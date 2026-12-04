@@ -106,6 +106,7 @@ var wild_seed := 0
 var wild_spawns := true
 var _help: Control
 var _options_box: Control
+var _story_slots_panel: SaveSlotsScreen
 var _last_focus: Control
 var _help_rich: RichTextLabel
 
@@ -131,9 +132,16 @@ func _ready() -> void:
 	if not content.is_valid():
 		show_errors(content.errors)
 		return
+	var auto := StorySlots.inspect_slot(save_path, StorySlots.AUTO, content)
 	var loaded := SaveGame.load_file(save_path, content)
 	progress = loaded["progress"]
 	save_warning = str(loaded["warning"])
+	if auto["status"] in ["ready", "recovered"]:
+		progress["story"] = auto["story"]
+		if auto["status"] == "recovered" and save_warning.is_empty():
+			save_warning = "Autosave was recovered from its safety backup."
+	else:
+		progress.erase("story")
 	if typeof(progress.get("settings")) == TYPE_DICTIONARY:
 		for k in progress["settings"]:
 			if settings.has(k):
@@ -145,7 +153,7 @@ func _ready() -> void:
 ## Writes levels, unlocks and settings. An empty result means the save succeeded.
 func save_now() -> String:
 	progress["settings"] = settings.duplicate()
-	var err := SaveGame.save_file(save_path, progress)
+	var err := SaveGame.save_file(save_path, progress, StorySlots.valid_profile_payload.bind(content))
 	if err != "":
 		push_warning(err)
 		_show_save_error()
@@ -537,10 +545,10 @@ func show_errors(errors: Array) -> void:
 
 
 func show_launch() -> void:
+	_reset_story_session()
 	music("title")
 	ambience_stop()
 	battle_context = ""
-	story_session = {"beaten": [], "pending": [], "banner_map": ""}
 	# TitleMenu keeps both starting-menu looks without changing how choices work.
 	var root := TitleMenu.new()
 	root.main = self
@@ -559,9 +567,20 @@ func show_launch() -> void:
 		b_cont.pressed.connect(show_overworld)
 		var b_new := Button.new()
 		b_new.text = "New Story"
-		b_new.pressed.connect(func(): _confirm("Start a new story? Your current story (team and levels) will be erased.", show_story_intro, b_new))
+		b_new.pressed.connect(func(): _confirm("Start a new story? Your current game moves to Previous Story. Manual slots stay untouched.", show_story_intro, b_new))
 		story_buttons.append(b_cont)
 		story_buttons.append(b_new)
+	var has_checkpoint := progress.has("story")
+	if not has_checkpoint:
+		for entry: Dictionary in list_story_slots():
+			if entry["status"] != "empty":
+				has_checkpoint = true
+				break
+	if has_checkpoint:
+		var b_load := Button.new()
+		b_load.text = "Load Game"
+		b_load.pressed.connect(func(): open_story_slots("load", b_load))
+		story_buttons.insert(1, b_load)
 	var b_arena := Button.new()
 	b_arena.text = "Test Arena"
 	b_arena.pressed.connect(show_arena)
@@ -638,14 +657,118 @@ func show_story_intro() -> void:
 	_set_screen(s, true)
 
 
-## Starts a fresh story (erases the old one) and puts the player outside their house.
+## Starts a fresh story only after safely stashing the current story, if present.
 func begin_story(player_name: String) -> void:
 	var story := Story.new_story(player_name)
 	Story.set_flag(story, "intro_done")
-	progress["story"] = story
-	story_session = {"beaten": [], "pending": [], "banner_map": ""}
-	save_now()
+	var err := _activate_story(story)
+	if not err.is_empty():
+		save_warning = "Couldn't start a new story. Your current game was kept."
+		push_warning(err)
+		show_launch()
+
+
+func has_active_story() -> bool:
+	return not (progress.get("story", {}) as Dictionary).is_empty()
+
+
+func is_story_in_field() -> bool:
+	return current is OverworldScreen and battle_context.is_empty()
+
+
+func open_story_slots(mode: String, back_focus: Control = null) -> SaveSlotsScreen:
+	if is_instance_valid(_story_slots_panel):
+		return _story_slots_panel
+	var panel := SaveSlotsScreen.new()
+	panel.name = "StorySlots"
+	panel.main = self
+	panel.mode = "save" if mode == "save" else "load"
+	add_child(panel)
+	_story_slots_panel = panel
+	panel.closed.connect(func():
+		_story_slots_panel = null
+		if is_instance_valid(back_focus) and back_focus.is_visible_in_tree() and not back_focus.get_parent().is_queued_for_deletion():
+			back_focus.grab_focus())
+	return panel
+
+
+func list_story_slots() -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	var areas := {}
+	for slot_id in range(StorySlots.PREVIOUS + 1):
+		var entry := StorySlots.inspect_slot(save_path, slot_id, content)
+		if slot_id == StorySlots.PREVIOUS and entry["status"] == "empty":
+			continue
+		entry["id"] = slot_id
+		var story: Dictionary = entry.get("story", {})
+		if not story.is_empty():
+			var map_id := str(story.get("map", Story.TOWN))
+			if not areas.has(map_id):
+				var field := TownMap.load_file("res://data/maps/%s.json" % map_id)
+				areas[map_id] = field.display_name if field.errors.is_empty() else "Hopewell Town"
+			entry["area"] = areas[map_id]
+			var party: Array = story.get("party", [])
+			entry["party_label"] = "No partner yet"
+			if not party.is_empty():
+				var lead := str(party[0])
+				var hero := content.get_character(lead)
+				var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(lead, {})
+				if hero != null:
+					entry["party_label"] = "Lv. %d %s  /  Party %d" % [int(rec.get("level", 1)), hero.name, party.size()]
+		list.append(entry)
+	return list
+
+
+func write_story_slot(slot_id: int) -> String:
+	if not is_story_in_field() or slot_id < 1 or slot_id > StorySlots.MANUAL_COUNT:
+		return "A manual checkpoint can only be written in the field."
+	var field := current as OverworldScreen
+	if field.player == null or field.player.moving:
+		return "Wait until the current step is finished."
+	var s: Dictionary = (progress["story"] as Dictionary).duplicate(true)
+	s["pos"] = [field.player.cell.x, field.player.cell.y]
+	s["facing"] = field.player.facing
+	return StorySlots.write_slot(save_path, slot_id, s, content)
+
+
+func load_story_slot(slot_id: int) -> String:
+	var entry := StorySlots.inspect_slot(save_path, slot_id, content)
+	if entry["status"] not in ["ready", "recovered"]:
+		return "No readable checkpoint was found in that slot."
+	var story: Dictionary = entry["story"]
+	# Continue at the title does not rewrite an unchanged legacy save.
+	if slot_id == StorySlots.AUTO and not is_story_in_field() and progress.get("story", {}) == story:
+		_reset_story_session()
+		show_overworld()
+		return ""
+	return _activate_story(story)
+
+
+func _activate_story(story: Dictionary) -> String:
+	var old: Dictionary = progress.get("story", {})
+	if not old.is_empty() and old != story:
+		var backup_error := StorySlots.write_slot(save_path, StorySlots.PREVIOUS, old, content)
+		if not backup_error.is_empty():
+			return backup_error
+	var candidate := progress.duplicate(true)
+	candidate["story"] = story.duplicate(true)
+	candidate["settings"] = settings.duplicate()
+	var issue := SaveGame.save_file(save_path, candidate, StorySlots.valid_profile_payload.bind(content))
+	if not issue.is_empty():
+		return issue
+	progress = candidate
+	save_warning = ""
+	_reset_story_session()
 	show_overworld()
+	return ""
+
+
+func _reset_story_session() -> void:
+	story_session = {"beaten": [], "pending": [], "banner_map": ""}
+	_story_route_trial = {}
+	_story_blot = ""
+	route1_spar_departing = false
+	_route1_spar_result = ""
 
 
 func show_overworld() -> void:

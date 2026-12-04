@@ -39,6 +39,17 @@ static func write_slot(base_path: String, id: int, story: Dictionary, content: C
 		return not _clean_playable(data.get("story"), content).is_empty())
 
 
+## Allows the combined Arena/settings profile without a story, but protects any
+## last known usable autosave if a valid-looking JSON payload lost its story.
+static func valid_profile_payload(data: Dictionary, content: ContentDB) -> bool:
+	if data.has("story"):
+		return not _clean_playable(data["story"], content).is_empty()
+	for key in ["humanmons", "flags", "settings"]:
+		if typeof(data.get(key)) == TYPE_DICTIONARY:
+			return true
+	return false
+
+
 static func _slot_path(base_path: String, id: int) -> String:
 	if base_path.is_empty():
 		return ""

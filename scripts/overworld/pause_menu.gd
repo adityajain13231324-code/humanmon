@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends Control
 ## The Story Mode menu (Esc while walking), built around the Gauntlet. Drawn at 640x360.
-## Main list: GAUNTLET (your team), BAG, SAVE, OPTIONS, TITLE, CLOSE.
+## Story field menu; SAVE/LOAD use the shared checkpoint panel.
 ## GAUNTLET: the six sockets hold your six Humanmons (the big centre stone leads). Pick two to swap them.
 ## BAG: pockets (MEDICINE / KEY ITEMS); potions can be used here on a Humanmon in the Gauntlet.
 ## Keys: arrows + Z, Esc/X goes back. Mouse: point and click, right click goes back.
@@ -9,12 +9,12 @@ extends Control
 
 signal finished(result: String)
 
-const ITEMS := ["TEAM", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
-const LABELS := ["GAUNTLET", "BAG", "HUMANDEX", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
-const SUBS := ["Your six stones", "Items you carry", "Story field notes", "Keep your progress", "Sound, text, display", "Back to the start", "Back to the town"]
-const ICONS := [Color("f0c040"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("58607a")]
+const ITEMS := ["TEAM", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "LOAD", "CLOSE"]
+const LABELS := ["GAUNTLET", "BAG", "HUMANDEX", "SAVE GAME", "OPTIONS", "TITLE", "LOAD GAME", "CLOSE"]
+const SUBS := ["Your six stones", "Items you carry", "Story field notes", "Create a manual checkpoint", "Sound, text, display", "Back to the start", "Resume a checkpoint", "Back to the field"]
+const ICONS := [Color("f0c040"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("559eae"), Color("58607a")]
 const LIST := Rect2(416, 18, 210, 308)
-const ROW_H := 38.0
+const ROW_H := 33.0
 const JOURNAL := preload("res://scripts/overworld/humandex_screen.gd")
 const POCKETS := ["SUPPLIES", "STONES", "KEY ITEMS"]
 const BAG_ROWS := 6
@@ -23,7 +23,7 @@ const BAG_ACTION := Rect2(356, 286, 270, 44)
 var main: Node
 var ow: Node                 # the OverworldScreen (for its save)
 var story: Dictionary
-var page := "main"           # main, team, bag, bag_target, confirm_title, confirm_save
+var page := "main"           # main, team, bag, bag_target, confirm_title
 var index := 0
 var _sub := 0                # cursor on the team / bag / yes-no page
 var _pocket := 0
@@ -40,6 +40,7 @@ var _sprites: Array = []
 var _sprite_for := ""
 var _settings_open := false
 var _journal_open := false
+var _slots_open := false
 
 
 func _ready() -> void:
@@ -70,7 +71,7 @@ func _process(delta: float) -> void:
 # ================================================================== input
 
 func _input(event: InputEvent) -> void:
-	if _settings_open or _journal_open or not is_visible_in_tree() or Engine.get_process_frames() == _opened_frame:
+	if _settings_open or _journal_open or _slots_open or not is_visible_in_tree() or Engine.get_process_frames() == _opened_frame:
 		return
 	if event is InputEventMouseMotion:
 		var i := _hit(event.position)
@@ -207,8 +208,9 @@ func _accept() -> void:
 				"DEX":
 					_open_journal()
 				"SAVE":
-					page = "confirm_save"
-					_sub = 0
+					_open_slots("save")
+				"LOAD":
+					_open_slots("load")
 				"OPTIONS":
 					_open_settings()
 				"TITLE":
@@ -222,15 +224,6 @@ func _accept() -> void:
 			_bag_use()
 		"bag_target":
 			_bag_apply()
-		"confirm_save":
-			if _sub == 0:
-				if _save_progress():
-					main.call("sfx", "save")
-					main.call("jingle", "save_jingle")
-					_show_toast("Your progress was saved!")
-			else:
-				main.call("sfx", "menu_select")
-			page = "main"
 		"confirm_title":
 			main.call("sfx", "menu_select")
 			if _sub == 0 and _save_progress():
@@ -290,6 +283,14 @@ func _open_settings() -> void:
 	var scr: SettingsScreen = main.call("open_settings", null)
 	await scr.closed
 	_settings_open = false
+	_opened_frame = Engine.get_process_frames()
+
+
+func _open_slots(mode: String) -> void:
+	_slots_open = true
+	var panel: SaveSlotsScreen = main.call("open_story_slots", mode)
+	await panel.closed
+	_slots_open = false
 	_opened_frame = Engine.get_process_frames()
 
 
@@ -612,16 +613,16 @@ func _draw_main() -> void:
 		var r := _item_rect(i)
 		var sel := i == index and page == "main"
 		var dx := 5.0 if sel else 0.0
-		GauntletUI.gem(self, r.position + Vector2(22 + dx, r.size.y * 0.5), 10.0, ICONS[i], 1.0 if sel else 0.0, _t, a)
-		GauntletUI.text(self, r.position + Vector2(42 + dx, 15), LABELS[i], 14, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
-		GauntletUI.text(self, r.position + Vector2(42 + dx, 28), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.gem(self, r.position + Vector2(22 + dx, r.size.y * 0.5), 8.0, ICONS[i], 1.0 if sel else 0.0, _t, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 12), LABELS[i], 14, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 23), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   Z: open   Esc: close", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
 
 
 func _draw_confirm() -> void:
 	var r := Rect2(410, 200, 222, 116)
 	GauntletUI.plate(self, r, 1.0, 0.4)
-	var q := "Save your progress?" if page == "confirm_save" else "Back to the title screen?"
+	var q := "Back to the title screen?"
 	GauntletUI.text(self, r.position + Vector2(0, 30), q, 15, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	if page == "confirm_title":
 		GauntletUI.text(self, r.position + Vector2(0, 50), "Your progress is saved first.", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)

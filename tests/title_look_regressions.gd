@@ -135,14 +135,14 @@ func _run() -> void:
 	_main.call("show_launch")
 	await _frames(5)
 	title = _main.get("current") as TitleMenu
-	_check(_layout(title, 6, 32.0) and title.buttons[0].text == "Continue Story", "coastal Continue and New Story fit")
+	_check(_layout(title, 7, 32.0) and title.buttons[0].text == "Continue Story", "coastal Continue and New Story fit")
 	await _capture("coastal-continue")
 	await _set_in_options(title, "classic", KEY_LEFT)
-	_check(_layout(title, 6, 220.0) and title.buttons[0].text == "Continue Story", "classic Continue and New Story fit")
+	_check(_layout(title, 7, 220.0) and title.buttons[0].text == "Continue Story", "classic Continue and New Story fit")
 	title.buttons[0].grab_focus()
 	await _capture("classic-continue")
 	title = await _boot()
-	_check(title.look == "classic" and _layout(title, 6, 220.0), "classic selection and story survive a restart")
+	_check(title.look == "classic" and _layout(title, 7, 220.0), "classic selection and story survive a restart")
 	var old := {"settings": {"battle_theme": "neon"}}
 	_check(SaveGame.save_file(_save_path, old) == "", "write disposable old-schema fixture")
 	title = await _boot()

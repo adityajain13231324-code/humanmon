@@ -65,7 +65,7 @@ func _left() -> float:
 
 
 func _top() -> float:
-	var mid := 231.0 if look == "classic" else 228.0
+	var mid := (227.0 if buttons.size() > 6 else 231.0) if look == "classic" else 228.0
 	return roundf(mid - buttons.size() * _gap() * 0.5)
 
 
