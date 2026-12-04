@@ -70,13 +70,14 @@ static func _clean_settings(data: Dictionary) -> Dictionary:
 
 
 ## Returns "" on success; rotates only a known-good live save into the backup.
-static func save_file(path: String, progress: Dictionary) -> String:
+static func save_file(path: String, progress: Dictionary, validator: Callable = Callable()) -> String:
 	var temp := _unique(path + ".tmp")
 	var err := _stage(temp, JSON.stringify(progress, "  "))
 	if err != OK:
 		_remove_temp(temp)
 		return _error("write the temporary save", err)
-	if not _read_json(temp)["valid"]:
+	var staged := _read_json(temp)
+	if not _valid_write_payload(staged, validator):
 		_remove_temp(temp)
 		return "Couldn't verify the temporary save. Your old save was left unchanged."
 
@@ -84,7 +85,7 @@ static func save_file(path: String, progress: Dictionary) -> String:
 	if current["exists"] and not current["readable"]:
 		_remove_temp(temp)
 		return "Couldn't read the previous save. It was left unchanged."
-	if current["valid"]:
+	if _valid_write_payload(current, validator):
 		var backup := path + ".bak"
 		var backup_temp := _unique(backup + ".tmp")
 		err = _stage(backup_temp, current["text"])
@@ -106,6 +107,11 @@ static func save_file(path: String, progress: Dictionary) -> String:
 		_remove_temp(temp)
 		return _error("replace the save file", err)
 	return ""
+
+
+## Shape-aware callers can reject JSON objects that would not be useful backups.
+static func _valid_write_payload(read: Dictionary, validator: Callable) -> bool:
+	return read["valid"] and (not validator.is_valid() or validator.call(read["data"]))
 
 
 static func _read_json(path: String) -> Dictionary:
