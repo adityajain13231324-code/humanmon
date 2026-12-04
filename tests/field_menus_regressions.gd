@@ -211,6 +211,21 @@ func _run() -> void:
 	check(menu.get("_pocket") == 1 and menu.call("_pocket_items").size() == 6, "All six stones still get their own pocket")
 	await tap(KEY_Z)
 	check(int(bag["small_potion"]) == count - 1, "Reading a stone never consumes an item")
+	var before_title: Vector2i = w.player.cell
+	await tap(KEY_ESCAPE)
+	check(menu.page == "main", "Back from Bag returns to pause")
+	var title := PauseMenu.ITEMS.find("TITLE")
+	for i in posmod(title - menu.index, PauseMenu.ITEMS.size()):
+		await tap(KEY_DOWN)
+	await tap(KEY_Z)
+	check(menu.page == "confirm_title", "Title still requests confirmation after adding Humandex")
+	await tap(KEY_LEFT)
+	await tap(KEY_Z)
+	var focus := root.gui_get_focus_owner() as Button
+	check(focus != null and focus.text == "Continue Story", "Going to title exposes Continue Story")
+	await tap(KEY_Z)
+	w = await wait_overworld()
+	check(w != null and w.player.cell == before_title, "Continue restores the same position")
 	print("FIELD MENUS: %d checks, %d failures" % [checks, failures])
 	main.queue_free()
 	await process_frame

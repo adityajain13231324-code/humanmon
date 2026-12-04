@@ -655,7 +655,7 @@ func story_mode() -> void:
 	await frames(3)
 	check(ow().menu != null and ow().menu.page == "main", "Esc goes back to the menu list")
 	var where: Vector2i = ow().player.cell
-	for i in 4:
+	for i in PauseMenu.ITEMS.find("TITLE"):
 		await key(KEY_DOWN)
 	await key(KEY_Z)                     # TITLE
 	await frames(3)
