@@ -9,8 +9,8 @@ signal closed
 
 const OPENING := preload("res://scripts/ui/opening_palette.gd")
 const PANEL := Rect2(110, 14, 420, 332)
-const ROW_H := 19.0
-const ROWS_TOP := 52.0
+const ROW_H := 18.0
+const ROWS_TOP := 48.0
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -25,6 +25,7 @@ const ROWS := [
 	["clock", "Clock", "choice", [["game", "Game time"], ["pc", "PC clock"], ["day", "Always day"]], "Game time: a full day takes 24 minutes. PC clock: matches your computer."],
 	["weather", "Weather", "bool", [], "Rain, clouds and storms in Story Mode."],
 	["hud", "Clock on screen", "bool", [], "The small clock, weather and partner HP while walking."],
+	["title_theme", "Title look", "choice", [["classic", "Classic"], ["coastal", "Coastal Comet"]], "Choose the look of the starting menu only."],
 	["battle_theme", "Battle look", "choice", [["classic", "Gold"], ["neon", "Neon Ring"]], "Gold: the gauntlet menu. Neon Ring: dark glass and a ring of commands."],
 	["reduced_motion", "Reduced motion", "bool", [], "Fewer flashes, shakes and moving effects."],
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
@@ -165,6 +166,10 @@ func _applied(key: String) -> void:
 			main.call("music", "")
 			# Keep the requested track so enabling music resumes this scene.
 			main.set("music_now", now)
+	elif key == "title_theme":
+		var title := main.get("current") as TitleMenu
+		if title != null:
+			title.set_look(str(_settings()["title_theme"]))
 	elif key == "sound" and not bool(_settings()["sound"]):
 		main.call("ambience_stop")
 	main.call("save_now")

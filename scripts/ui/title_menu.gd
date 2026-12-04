@@ -1,21 +1,26 @@
 class_name TitleMenu
 extends Control
-## A left-aligned menu leaves the shooting star and the right-hand harbour visible.
-## Choices remain real Buttons for focus, keyboard navigation and mouse interaction.
+## The Classic lobby keeps the original centered artwork and gold plate;
+## Coastal Comet optionally moves the choices left to reveal the harbour.
 
 const OPENING := preload("res://scripts/ui/opening_palette.gd")
-const ROW := Vector2(236, 24)
-const GAP := 26.0
-const MID_Y := 228.0
-const LEFT := 32.0
+const CLASSIC_BG := preload("res://assets/ui/title_bg.png")
+const CLASSIC_ROW := Vector2(200, 24)
+const COASTAL_ROW := Vector2(236, 24)
 
-var bg: Texture2D
-var buttons: Array = []
+var buttons: Array[Button] = []
 var warning := ""
 var main: Node
+var look := "classic"
 
 var _t := 0.0
 var _hl := Rect2()
+var _last_focus: Button
+var _notice: Panel
+var _notice_title: Label
+var _notice_text: Label
+var _star_timer := 1.5
+var _star: Dictionary = {}
 
 
 func _ready() -> void:
@@ -25,51 +30,133 @@ func _ready() -> void:
 		_add_save_notice()
 
 
+func set_look(value: String) -> void:
+	look = "coastal" if value == "coastal" else "classic"
+	_layout_choices()
+	_layout_notice()
+	queue_redraw()
+
+
 func add_choice(b: Button) -> void:
 	GoldDialog.ghost(b)
-	var i := buttons.size()
-	b.custom_minimum_size = ROW
-	b.size = ROW
 	add_child(b)
-	# The inherited theme can enlarge a Button when it enters the tree.
-	b.set_deferred("size", ROW)
+	var i := buttons.size()
 	buttons.append(b)
 	if i > 0:
-		var prev: Button = buttons[i - 1]
+		var prev := buttons[i - 1]
 		prev.focus_neighbor_bottom = prev.get_path_to(b)
 		b.focus_neighbor_top = b.get_path_to(prev)
-	var first: Button = buttons[0]
+	var first := buttons[0]
 	first.focus_neighbor_top = first.get_path_to(b)
 	b.focus_neighbor_bottom = b.get_path_to(first)
-	for k in buttons.size():
-		(buttons[k] as Button).position = Vector2(LEFT, _top() + k * GAP)
+	_layout_choices()
+
+
+func _row() -> Vector2:
+	return CLASSIC_ROW if look == "classic" else COASTAL_ROW
+
+
+func _gap() -> float:
+	return 27.0 if look == "classic" else 26.0
+
+
+func _left() -> float:
+	return 320.0 - CLASSIC_ROW.x * 0.5 if look == "classic" else 32.0
 
 
 func _top() -> float:
-	return roundf(MID_Y - buttons.size() * GAP * 0.5)
+	var mid := 231.0 if look == "classic" else 228.0
+	return roundf(mid - buttons.size() * _gap() * 0.5)
+
+
+func _layout_choices() -> void:
+	var row := _row()
+	for i in buttons.size():
+		var b := buttons[i]
+		b.custom_minimum_size = row
+		b.position = Vector2(_left(), _top() + i * _gap())
+		# Allow the inherited theme's queued minimum-size update to settle first.
+		b.set_deferred("size", row)
+	if is_instance_valid(_last_focus):
+		_hl = Rect2(_last_focus.position, row)
+	else:
+		_hl = Rect2()
 
 
 func _process(delta: float) -> void:
 	var reduced := main != null and bool((main.get("settings") as Dictionary).get("reduced_motion", false))
 	if not reduced:
 		_t += delta
+		if look == "classic":
+			_star_timer -= delta
+			if _star_timer <= 0.0:
+				_star_timer = randf_range(4.0, 7.5)
+				var y := randf_range(20.0, 120.0)
+				_star = {"from": Vector2(randf_range(380.0, 640.0), y), "to": Vector2(randf_range(60.0, 260.0), y + randf_range(60.0, 120.0)), "k": 0.0}
+			if not _star.is_empty():
+				_star["k"] = float(_star["k"]) + delta * 1.4
+				if float(_star["k"]) > 1.3:
+					_star.clear()
+	elif not _star.is_empty():
+		_star.clear()
 	var focus := get_viewport().gui_get_focus_owner()
-	if focus in buttons:
-		var target := Rect2((focus as Control).position, (focus as Control).size)
+	if focus is Button and focus in buttons:
+		_last_focus = focus
+		var target := Rect2(_last_focus.position, _row())
 		if reduced or _hl.size == Vector2.ZERO:
 			_hl = target
 		else:
 			_hl = Rect2(_hl.position.lerp(target.position, minf(1.0, delta * 16.0)), target.size)
 			if _hl.position.distance_to(target.position) <= 1.0:
 				_hl = target
-	# The visible highlight need not move while an overlay owns focus.
 	queue_redraw()
 
 
 func _draw() -> void:
-	if bg != null:
-		draw_texture_rect(bg, Rect2(0, 0, 640, 360), false)
-	# This left-hand matte is independent of the pixel art.
+	if look == "classic":
+		_draw_classic()
+	else:
+		_draw_coastal()
+
+
+func _draw_classic() -> void:
+	draw_texture_rect(CLASSIC_BG, Rect2(0, 0, 640, 360), false)
+	for i in 18:
+		var seed := float(i) * 7.31
+		var x := fmod(absf(sin(seed) * 9137.0) * 640.0 + sin(_t * 0.5 + i) * 10.0, 640.0)
+		var y := 360.0 - fmod(_t * (10.0 + i % 5 * 3.0) + absf(cos(seed) * 4231.0) * 360.0, 300.0)
+		var alpha := 0.35 * (0.5 + 0.5 * sin(_t * 3.0 + i)) * clampf((y - 60.0) / 120.0, 0.0, 1.0)
+		draw_circle(Vector2(x, y), 1.2, Color(1.0, 0.9, 0.6, alpha))
+	if not _star.is_empty():
+		var k := clampf(float(_star["k"]), 0.0, 1.0)
+		var origin := _star["from"] as Vector2
+		var end := _star["to"] as Vector2
+		var fade := 1.0 - clampf((float(_star["k"]) - 1.0) / 0.3, 0.0, 1.0)
+		for j in 14:
+			var p := origin.lerp(end, maxf(0.0, k - j * 0.018))
+			draw_circle(p, 2.2 - j * 0.14, Color(1, 0.97, 0.85, (0.9 - j * 0.06) * fade))
+		draw_circle(origin.lerp(end, k), 3.0, Color(1, 1, 1, fade))
+	if buttons.is_empty():
+		return
+	var plate := Rect2(_left() - 16, _top() - 10, CLASSIC_ROW.x + 32, buttons.size() * _gap() + 16)
+	GauntletUI.plate(self, plate, 0.94)
+	if _hl.size != Vector2.ZERO:
+		var rect := Rect2(_hl.position.round(), _hl.size)
+		var pulse := 0.5 + 0.5 * sin(_t * 5.0)
+		draw_rect(rect, Color(GauntletUI.GOLD, 0.18))
+		draw_rect(rect, GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, pulse), false, 2.0)
+		GauntletUI.gem(self, Vector2(rect.position.x + 12, rect.get_center().y), 6.0, Color("e8483c"), 1.0, _t)
+		GauntletUI.gem(self, Vector2(rect.end.x - 12, rect.get_center().y), 6.0, Color("3c88e8"), 1.0, _t + 0.5)
+	for btn in buttons:
+		var selected := btn == _last_focus
+		draw_string(OPENING.BOLD if selected else OPENING.REGULAR, btn.position + Vector2(0, 17),
+			btn.text, HORIZONTAL_ALIGNMENT_CENTER, CLASSIC_ROW.x, 12, GauntletUI.GOLD_HI if selected else GauntletUI.TEXT)
+	draw_string(OPENING.REGULAR, Vector2(0, 350), "UP / DOWN  CHOOSE     ENTER  SELECT",
+		HORIZONTAL_ALIGNMENT_CENTER, 640, 12, GauntletUI.GOLD_HI)
+
+
+func _draw_coastal() -> void:
+	draw_texture_rect(OPENING.BACKDROP, Rect2(0, 0, 640, 360), false)
 	draw_rect(Rect2(18, 18, 290, 96), Color("0b1428ab"))
 	OPENING.pixel_label(self, Vector2(31, 75), "HUMANMON", 48, Color("050a16"))
 	OPENING.pixel_label(self, Vector2(29, 70), "HUMANMON", 48, OPENING.GOLD)
@@ -79,34 +166,52 @@ func _draw() -> void:
 		var seed_x := fmod(absf(sin(float(i) * 7.31) * 9137.0), 1.0)
 		var x := 309.0 + seed_x * 309.0
 		var y := 300.0 - fmod(_t * (3.0 + i % 3) + float(i * 23), 215.0)
-		var a := 0.18 * (0.5 + 0.5 * sin(_t * 2.0 + i))
-		draw_rect(Rect2(Vector2(roundf(x), roundf(y)), Vector2(1, 1)), Color(1.0, 0.9, 0.6, a))
+		var alpha := 0.18 * (0.5 + 0.5 * sin(_t * 2.0 + i))
+		draw_rect(Rect2(Vector2(roundf(x), roundf(y)), Vector2(1, 1)), Color(1.0, 0.9, 0.6, alpha))
 	if buttons.is_empty():
 		return
-	var plate := Rect2(LEFT - 10, _top() - 10, ROW.x + 20, buttons.size() * GAP + 18)
+	var plate := Rect2(_left() - 10, _top() - 10, COASTAL_ROW.x + 20, buttons.size() * _gap() + 18)
 	OPENING.draw_plate(self, plate)
-	var focus := get_viewport().gui_get_focus_owner()
 	if _hl.size != Vector2.ZERO:
-		draw_rect(_hl, OPENING.SELECTION)
-		draw_rect(_hl, OPENING.GOLD, false, 1.0)
-		draw_rect(Rect2(_hl.position + Vector2(1, 1), Vector2(3, _hl.size.y - 2)), OPENING.ICE)
-	for raw_btn in buttons:
-		var btn: Button = raw_btn
-		var selected := btn == focus
-		# Use an integer multiplier of the asset's baked 12px grid.
+		var rect := Rect2(_hl.position.round(), _hl.size)
+		draw_rect(rect, OPENING.SELECTION)
+		draw_rect(rect, OPENING.GOLD, false, 1.0)
+		draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2(3, rect.size.y - 2)), OPENING.ICE)
+	for btn in buttons:
+		var selected := btn == _last_focus
 		OPENING.pixel_label(self, btn.position + Vector2(11, 17), btn.text, 12, OPENING.GOLD if selected else OPENING.TEXT, selected)
 		if selected:
 			OPENING.pixel_label(self, btn.position + Vector2(218, 17), ">", 12, OPENING.ICE)
 	OPENING.pixel_label(self, Vector2(32, 346), "UP / DOWN  CHOOSE     ENTER  SELECT", 12, OPENING.ICE, false)
 
+
 func _add_save_notice() -> void:
-	var panel := Panel.new()
-	panel.position = Vector2(324, 256)
-	panel.size = Vector2(296, 79)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", OPENING.panel_style(OPENING.PLATE, OPENING.EDGE))
-	add_child(panel)
-	panel.add_child(OPENING.centered_label("SAVE NOTICE", Rect2(8, 6, 280, 19), 12, OPENING.GOLD))
-	var text := GoldDialog.label(warning, Rect2(11, 25, 274, 46), 11, OPENING.TEXT)
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(text)
+	_notice = Panel.new()
+	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice.add_theme_stylebox_override("panel", OPENING.panel_style(OPENING.PLATE, OPENING.EDGE))
+	add_child(_notice)
+	_notice_title = OPENING.centered_label("SAVE NOTICE", Rect2(8, 6, 280, 19), 12, OPENING.GOLD)
+	_notice.add_child(_notice_title)
+	_notice_text = GoldDialog.label(warning, Rect2(11, 25, 274, 46), 11, OPENING.TEXT)
+	_notice_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice.add_child(_notice_text)
+	_layout_notice()
+
+
+func _layout_notice() -> void:
+	if _notice == null:
+		return
+	if look == "classic":
+		_notice.position = Vector2(26, 323)
+		_notice.size = Vector2(588, 21)
+		_notice_title.hide()
+		_notice_text.position = Vector2(5, 0)
+		_notice_text.size = Vector2(578, 21)
+		_notice_text.add_theme_font_size_override("font_size", 10)
+	else:
+		_notice.position = Vector2(324, 256)
+		_notice.size = Vector2(296, 79)
+		_notice_title.show()
+		_notice_text.position = Vector2(11, 25)
+		_notice_text.size = Vector2(274, 46)
+		_notice_text.add_theme_font_size_override("font_size", 11)

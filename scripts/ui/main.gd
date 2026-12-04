@@ -6,14 +6,13 @@ const ARENA_SCENE := preload("res://scenes/arena/arena.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 const OVERWORLD_SCRIPT := preload("res://scripts/overworld/overworld_screen.gd")
 const INTRO_SCRIPT := preload("res://scripts/story/story_intro.gd")
-const TITLE_BG := preload("res://assets/ui/opening/hopewell_comet.png")
 
 var content: ContentDB
 ## Player settings (saved). Volumes are 0-100. text_speed: "slow", "normal", "fast" or "instant".
 ## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
 	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "fullscreen": false,
-	"battle_theme": "classic"}
+	"battle_theme": "classic", "title_theme": "classic"}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -457,11 +456,11 @@ func show_launch() -> void:
 	ambience_stop()
 	battle_context = ""
 	story_session = {"beaten": [], "pending": [], "banner_map": ""}
-	# TitleMenu keeps the coastal backdrop visible alongside the title and choices.
+	# TitleMenu keeps both starting-menu looks without changing how choices work.
 	var root := TitleMenu.new()
 	root.main = self
 	root.name = "Title"
-	root.bg = TITLE_BG
+	root.set_look(str(settings.get("title_theme", "classic")))
 	root.warning = save_warning
 	var story_buttons: Array = []
 	if (progress.get("story", {}) as Dictionary).is_empty():
