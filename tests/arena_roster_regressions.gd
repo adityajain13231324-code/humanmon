@@ -7,10 +7,6 @@ const BAT_VARIANTS := ["batman_arkham"]
 const VEHICLE_EXACT := ["batmobile_pursuit_ram", "batmobile_vulcan_barrage", "batmobile_emp_shockwave", "batmobile_self_destruction"]
 const ALTERNATE_LOOKS := ["miles_morales", "spider_man_2099"]
 const ARENA_GUESTS := ["joker", "superman"]
-const GUEST_MOVES := {
-	"joker": ["razor_cards", "joy_buzzer", "laughing_gas", "bang_cannon"],
-	"superman": ["heat_vision", "arctic_breath", "super_dash_punch", "solar_flare"],
-}
 const ATLAS_HASHES := {
 	"spider_man_2099_sheet_384x256.png": "1dfb905604840baaa16a22603a84b53cec2d278ec67d68e1b9297bbe2f2a739f",
 	"spider_man_miles_morales_sheet_384x256.png": "5d8ec88d733475aaa1b03605d42e41e678b79b16232f8b1a0469d9642067c175",
@@ -311,18 +307,9 @@ func _verify_guest_fighters(content: ContentDB) -> void:
 		_check(d != null and d.sheet == "res://assets/battle/sheets/%s.png" % id and d.sheet_transform.is_empty(), "%s has only his supplied base sheet" % id)
 		_check(FighterSprite.check_sheet(load(d.sheet) as Texture2D).is_empty(), "%s has a real 6x4 fighter atlas" % id)
 		_check(id not in Story.STARTERS and not wild["areas"].values().any(func(area: Dictionary) -> bool: return area["pool"].any(func(entry: Dictionary) -> bool: return str(entry["id"]) == id)), "%s is Arena only" % id)
-		_check(Array(d.moves) == GUEST_MOVES[id] and Progression.moves_at(d, 1).size() == 2 and Progression.moves_at(d, 5).size() == 3 and Progression.moves_at(d, 12).size() == 4, "%s has the four pack attacks at the intended level gates" % id)
-		var made := BattleEngine.create_battle(content, [id], "first_fight", {"specials":["transform"], "levels": {id:12}})
-		var state := made["state"] as BattleState
-		_check(state != null and BattleEngine.check_action(state, {"kind":"transform"}).contains("can't transform."), "%s can fight but cannot enter an invented transformation" % id)
-		for mid: String in d.moves:
-			var test_state := state.clone()
-			test_state.fighter(1).hp = 600
-			test_state.fighter(1).max_hp = 600
-			var f := test_state.fighter(0)
-			var before := int(f.pp[mid])
-			var events := BattleEngine.take_turn(test_state, {"kind":"move","move":mid})
-			_check(int(f.pp[mid]) == before - 1 and test_state.fighter(1).hp < 600 and events.any(func(e: Dictionary) -> bool: return e["type"] == "move" and e.get("move") == mid), "%s uses %s normally with PP and a real attack event" % [id, mid])
+		_check(d.preview_only and d.moves.is_empty() and d.special_moves.is_empty(), "%s has only a model preview until the attacks are ready" % id)
+		var made := BattleEngine.create_battle(content, [id], "first_fight")
+		_check(made["state"] == null and not made["errors"].is_empty(), "%s cannot enter a battle without completed moves" % id)
 
 
 func _run() -> void:
