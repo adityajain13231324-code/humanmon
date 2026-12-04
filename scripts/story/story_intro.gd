@@ -278,7 +278,7 @@ func _on_name(raw: String) -> void:
 	_name_edit.release_focus()
 	_name_edit.editable = false
 	_name_panel.hide()
-	var pick: int = await dialog.choose(["YES", "NO"], 1, "So your name is %s?" % player_name)
+	var pick: int = await dialog.choose(["YES", "NO"], 1, "So your name is %s?" % player_name, "", Vector2(-1, -1), true)
 	if pick != 0:
 		_name_panel.show()
 		_name_edit.editable = true
@@ -288,10 +288,12 @@ func _on_name(raw: String) -> void:
 		return
 	_name_panel.queue_free()
 	_name_edit = null
-	await _fade_to(1.0, 0.4)
-	_clear_stage()
 	_in_cutscene = true
 	_skip_hint.visible = true
+	if await _fade_to(1.0, 0.4):
+		_finish()
+		return
+	_clear_stage()
 	# the night scenes: the owner's cutscene_night music if it exists, otherwise quiet
 	main.call("music", "cutscene_night" if bool(main.call("has_music", "cutscene_night")) else "", 1.0)
 	await _run()
@@ -301,11 +303,13 @@ func _on_name(raw: String) -> void:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE):
 		return
-	get_viewport().set_input_as_handled()
 	if _in_cutscene:
+		get_viewport().set_input_as_handled()
 		_skip()
 	elif not dialog.active:
+		get_viewport().set_input_as_handled()
 		main.call("show_launch")
+	# While the name YES/NO is active, DialogueBox handles Esc like X.
 
 
 # ================================================================== the cutscene
@@ -386,7 +390,7 @@ func _run() -> void:
 			return
 	if await _say(intro("split")):
 		return
-	# they fly into the boy's hand, then everything goes white
+	# they fly into the boy's hand; use a dark transition when reduced motion is on
 	var hand := boy.position + Vector2(30, 20)
 	var starts: Array = lights.items.map(func(it): return it[0])
 	t = 0.0
@@ -402,7 +406,7 @@ func _run() -> void:
 		if _over:
 			return
 	main.call("sfx", "flash")
-	_flash.color = Color(1, 1, 1, 0)
+	_flash.color = Color(0, 0, 0, 0) if _reduced_motion() else Color(1, 1, 1, 0)
 	if await _fade_to(1.0, 0.25):
 		return
 	lights.queue_free()
@@ -436,9 +440,10 @@ func _run() -> void:
 	stones.size = Vector2(640, 360)
 	gl.add_child(stones)
 	# the hand rises into view as the picture fades in (whole pixels, so it stays crisp)
-	gl.position = Vector2(0, 36)
-	var rise := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	rise.tween_method(func(v: float): gl.position = Vector2(0, roundf(v)), 36.0, 0.0, 0.7)
+	if not _reduced_motion():
+		gl.position = Vector2(0, 36)
+		var rise := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		rise.tween_method(func(v: float): gl.position = Vector2(0, roundf(v)), 36.0, 0.0, 0.7)
 	if await _fade_to(0.0, 0.35):
 		return
 	if await _wait(0.4):
@@ -455,19 +460,20 @@ func _run() -> void:
 		tt.tween_method(func(v: float): stones.lit[id] = v, 0.0, 1.0, 0.18)
 		if await _wait(0.42):
 			return
-	# all six blaze together: a white flash and a shake
-	var flash := ColorRect.new()
-	flash.color = Color(1, 0.97, 0.88, 0.0)
-	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage.add_child(flash)
 	main.call("sfx", "transform")
-	_shake(gl)
-	var ft := create_tween()
-	ft.tween_property(flash, "color:a", 0.75, 0.08)
-	ft.parallel().tween_property(stones, "finale", 1.0, 0.08)
-	ft.tween_property(flash, "color:a", 0.0, 0.6)
-	ft.parallel().tween_property(stones, "finale", 0.35, 1.2)
+	if not _reduced_motion():
+		# all six blaze together: a white flash and a shake
+		var flash := ColorRect.new()
+		flash.color = Color(1, 0.97, 0.88, 0.0)
+		flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stage.add_child(flash)
+		_shake(gl)
+		var ft := create_tween()
+		ft.tween_property(flash, "color:a", 0.75, 0.08)
+		ft.parallel().tween_property(stones, "finale", 1.0, 0.08)
+		ft.tween_property(flash, "color:a", 0.0, 0.6)
+		ft.parallel().tween_property(stones, "finale", 0.35, 1.2)
 	if await _wait(0.8):
 		return
 	if await _say(g_lines.slice(1)):
@@ -573,7 +579,13 @@ func _card(line: String) -> bool:
 	return _over
 
 
+func _reduced_motion() -> bool:
+	return bool((main.get("settings") as Dictionary).get("reduced_motion", false))
+
+
 func _shake(c: Control) -> void:
+	if _reduced_motion():
+		return
 	var tw := create_tween()
 	for i in 6:
 		tw.tween_property(c, "position", Vector2(6 if i % 2 == 0 else -6, 0), 0.04)

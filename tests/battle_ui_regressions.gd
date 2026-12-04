@@ -1,0 +1,195 @@
+extends SceneTree
+## Focused battle UI regressions. Run with --headless --script res://tests/battle_ui_regressions.gd.
+
+const BATTLE := preload("res://scenes/battle/battle.tscn")
+
+class FixtureMain extends Node:
+	var content := ContentDB.load_default()
+	var progress := {"story": {}}
+	var settings := {"battle_theme": "classic", "text_speed": "instant", "reduced_motion": true}
+
+var _count := 0
+var _fail := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, description: String) -> void:
+	_count += 1
+	if not ok:
+		_fail += 1
+		push_error(description)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _key(code: Key) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		await process_frame
+	await _frames(2)
+
+
+func _mouse(b: Control, btn: MouseButton, p: Vector2) -> void:
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = btn
+		e.position = root.get_final_transform() * b.get_global_transform_with_canvas() * p
+		e.global_position = e.position
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		await process_frame
+	await _frames(2)
+
+
+func _button(b: Control, caption: String) -> Button:
+	for child in (b.get("_menu_area") as Control).get_children():
+		if child is Button and child.text == caption:
+			return child
+	return null
+
+
+func _click(b: Control, caption: String) -> void:
+	var button := _button(b, caption)
+	_check(button != null, "%s is visible in %s" % [caption, b.get("mode")])
+	if button != null:
+		await _mouse(b, MOUSE_BUTTON_LEFT, button.position + button.size * 0.5)
+
+
+func _advance_to_commands(b: Control) -> void:
+	for i in range(12):
+		if b.get("mode") == "main":
+			return
+		# Use the same callback as a real left-click without depending on window
+		# focus in headless mode. Deferred frames separate successive messages.
+		b.call("_do_advance")
+		await _frames(2)
+
+
+func _run() -> void:
+	var content := ContentDB.load_default()
+	var normal: BattleState = BattleEngine.create_battle(content, ["iron_man"], "first_fight")["state"]
+	var foe_hp := normal.fighter(1).hp
+	var events := BattleEngine.take_turn(normal, {"kind": "move", "move": "laser"})
+	var found := false
+	for e: Dictionary in events:
+		if e.get("type") != "damage":
+			continue
+		found = true
+		_check(int(e["amount"]) == 105, "Laser's raw damage calculation remains 105")
+		_check(int(e["hp_lost"]) == foe_hp and foe_hp == 70, "Laser removes the 70 HP Smudge Blot had")
+		_check(str(e["text"]).contains("took 70 damage"), "Laser dialogue matches effective HP loss")
+		break
+	_check(found, "Laser generated a damage event")
+
+	for theme in ["classic", "neon"]:
+		await _exercise_theme(theme)
+
+	print("BATTLE UI REGRESSIONS: %d checks, %d failures" % [_count, _fail])
+	quit(0 if _fail == 0 else 1)
+
+
+func _exercise_theme(theme: String) -> void:
+	var proxy := FixtureMain.new()
+	proxy.settings["battle_theme"] = theme
+	root.add_child(proxy)
+	var b: Control = BATTLE.instantiate()
+	b.set("main", proxy)
+	b.set("party_ids", ["iron_man", "thor"])
+	b.set("options", {"wild": "spider_man", "stones": ["soul", "mind"], "bag": {"small_potion": 2}})
+	b.set("story", true)
+	proxy.add_child(b)
+	await _frames(4)
+	var msg: Label = b.get("_msg")
+	var opened := msg.text
+	await _mouse(b, MOUSE_BUTTON_WHEEL_DOWN, Vector2(310, 160))
+	_check(msg.text == opened and bool(b.get("_waiting")), "%s: wheel does not advance dialogue" % theme)
+	await _mouse(b, MOUSE_BUTTON_RIGHT, Vector2(310, 160))
+	_check(msg.text == opened and bool(b.get("_waiting")), "%s: right-click does not advance dialogue" % theme)
+	await _mouse(b, MOUSE_BUTTON_LEFT, Vector2(310, 160))
+	_check(msg.text != opened, "%s: left-click advances dialogue" % theme)
+	await _advance_to_commands(b)
+
+	await _key(KEY_L)
+	_check(b.get("_overlay_kind") == "log", "%s: battle log opens" % theme)
+	await _mouse(b, MOUSE_BUTTON_WHEEL_DOWN, Vector2(315, 180))
+	_check(b.get("_overlay_kind") == "log", "%s: wheel leaves log overlay open" % theme)
+	await _key(KEY_X)
+	await _click(b, "FIGHT")
+	_check(b.get("mode") == "fight", "%s: mouse opens Fight" % theme)
+	await _click(b, "Back (Esc)")
+	_check(b.get("mode") == "main", "%s: visible Back closes Fight" % theme)
+	await _click(b, "SPECIAL")
+	var side: RichTextLabel = b.get("_side_info")
+	_check(side.text.begins_with("[color=#ff8a7a]Transform isn't unlocked yet."), "%s: Special prioritizes story lock reason" % theme)
+	await _mouse(b, MOUSE_BUTTON_RIGHT, Vector2(315, 180))
+	_check(b.get("mode") == "main", "%s: right-click closes Special" % theme)
+	var state: BattleState = b.get("state")
+	state.specials.append("transform")
+	state.fighter(0).hp = BattleEngine.transform_cost(state.fighter(0))
+	await _click(b, "SPECIAL")
+	_check(side.text.begins_with("[color=#ff8a7a]Not enough HP"), "%s: low HP reason is first" % theme)
+	await _key(KEY_X)
+	state.fighter(0).hp = state.fighter(0).max_hp
+	state.fighter(0).transformed = true
+	await _click(b, "SPECIAL")
+	_check(side.text.begins_with("[color=#ff8a7a]Iron Man has already transformed."), "%s: transformed reason is first" % theme)
+	_check(side.get_content_height() <= int(side.size.y), "%s: Transform lock copy fits its panel" % theme)
+	await _click(b, "Back (Esc)")
+
+	await _click(b, "ITEMS")
+	var turn := state.turn
+	await _click(b, "Small Potion x2")
+	_check(b.get("mode") == "items" and side.text.contains("Everyone is already at full HP."), "%s: full-health potion remains in Items" % theme)
+	_check(state.turn == turn and int(state.bag["small_potion"]) == 2, "%s: impossible potion does not consume the item or turn" % theme)
+	for code: Key in [KEY_ESCAPE, KEY_X]:
+		await _click(b, "Infinity Stones")
+		_check(b.get("mode") == "stones", "%s: Stones can be opened" % theme)
+		await _key(code)
+		_check(b.get("mode") == "items" and root.gui_get_focus_owner() == _button(b, "Infinity Stones"), "%s: %s restores Infinity Stones focus" % [theme, OS.get_keycode_string(code)])
+	await _click(b, "Infinity Stones")
+	await _click(b, "Back (Esc)")
+	_check(b.get("mode") == "items" and root.gui_get_focus_owner() == _button(b, "Infinity Stones"), "%s: visible Stones Back restores focus" % theme)
+
+	await _click(b, "Back (Esc)")
+	await _click(b, "TEAM")
+	var team_focus := root.gui_get_focus_owner()
+	await _key(KEY_RIGHT)
+	_check(team_focus is Button and root.gui_get_focus_owner() == team_focus and (team_focus as Button).text.begins_with("Thor"), "%s: Right at the Team grid edge does not select Back" % theme)
+	await _key(KEY_ESCAPE)
+
+	b.call("_show_team", true)
+	_check(_button(b, "Back (Esc)") == null, "%s: no Back during mandatory replacement" % theme)
+	await _mouse(b, MOUSE_BUTTON_RIGHT, Vector2(310, 155))
+	await _key(KEY_ESCAPE)
+	_check(b.get("mode") == "replace", "%s: cancel cannot bypass mandatory replacement" % theme)
+	state.result = "caught"
+	b.call("_play", [{"type": "caught", "stone": "mind", "id": "spider_man"}])
+	await _frames(3)
+	var cards: Array = b.get("_info")
+	var sprites: Array = b.get("_sprite")
+	_check(not (cards[1]["node"] as Control).visible, "%s: caught presentation hides enemy HP and WILD badge" % theme)
+	_check(not (sprites[1]["root"] as Control).visible, "%s: caught presentation keeps the opponent hidden" % theme)
+	for i in range(10):
+		if not b.get("_busy"):
+			break
+		b.call("_do_advance")
+		await _frames(2)
+	b.call("_after_events")
+	await _frames(2)
+	_check(b.get("mode") == "end" and not (cards[1]["node"] as Control).visible, "%s: caught result does not re-show the opponent card" % theme)
+	state.result = "victory"
+	(b.get("_popups") as Array).append({"text": "-10"})
+	b.call("_show_end")
+	_check((b.get("_popups") as Array).is_empty(), "%s: victory clears floating text" % theme)
+	proxy.queue_free()
+	await _frames(3)

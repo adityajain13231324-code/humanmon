@@ -87,61 +87,81 @@ static func add_caught(story: Dictionary, id: String, level: int, hp: int) -> bo
 	return true
 
 
+## JSON numbers decode as floats; verify type and clamp before converting to int.
+static func bounded_int(value: Variant, fallback: int, minimum: int, maximum: int) -> int:
+	if typeof(value) == TYPE_INT:
+		return clampi(int(value), minimum, maximum)
+	if typeof(value) == TYPE_FLOAT and is_finite(float(value)):
+		return int(clampf(float(value), float(minimum), float(maximum)))
+	return fallback
+
+
+static func clean_progress_entry(record: Dictionary) -> Dictionary:
+	return {
+		"level": bounded_int(record.get("level"), 1, 1, Progression.MAX_LEVEL),
+		"xp": bounded_int(record.get("xp"), 0, 0, 1000000),
+	}
+
+
 ## Makes loaded story data safe: known Humanmons only, levels 1-50, sane position and facing.
 ## Returns {} if there is no usable story.
 static func clean(data: Variant, content: ContentDB) -> Dictionary:
 	if typeof(data) != TYPE_DICTIONARY:
 		return {}
 	var d: Dictionary = data
-	var out := new_story(str(d.get("name", DEFAULT_NAME)))
+	var name_value: Variant = d.get("name")
+	var out := new_story(name_value if typeof(name_value) == TYPE_STRING else DEFAULT_NAME)
 	var pos: Variant = d.get("pos")
-	if MAPS.has(str(d.get("map", TOWN))):
-		out["map"] = str(d.get("map", TOWN))
+	var map_id: Variant = d.get("map", TOWN)
+	if typeof(map_id) == TYPE_STRING and MAPS.has(map_id):
+		out["map"] = map_id
 	else:
-		pos = null   # unknown map: start again in front of home
+		pos = null # unknown map: start again in front of home
 	if typeof(pos) == TYPE_ARRAY and (pos as Array).size() == 2:
-		out["pos"] = [clampi(int(pos[0]), 0, 999), clampi(int(pos[1]), 0, 999)]
-	if FACINGS.has(str(d.get("facing", ""))):
-		out["facing"] = str(d["facing"])
+		out["pos"] = [bounded_int(pos[0], HOME[0], 0, 999), bounded_int(pos[1], HOME[1], 0, 999)]
+	var facing: Variant = d.get("facing")
+	if typeof(facing) == TYPE_STRING and FACINGS.has(facing):
+		out["facing"] = facing
 	if typeof(d.get("flags")) == TYPE_DICTIONARY:
-		for k in d["flags"]:
-			if bool(d["flags"][k]):
-				out["flags"][str(k)] = true
+		for key in d["flags"]:
+			if typeof(d["flags"][key]) == TYPE_BOOL and d["flags"][key]:
+				out["flags"][str(key)] = true
 	if typeof(d.get("humanmons")) == TYPE_DICTIONARY:
 		for id in d["humanmons"]:
-			if content.characters.has(str(id)) and (content.characters[str(id)] as CharacterDef).kind == "humanmon" and typeof(d["humanmons"][id]) == TYPE_DICTIONARY:
-				var rec: Dictionary = d["humanmons"][id]
-				out["humanmons"][str(id)] = {
-					"level": clampi(int(rec.get("level", 1)), 1, Progression.MAX_LEVEL),
-					"xp": maxi(0, int(rec.get("xp", 0))),
-				}
+			if content.characters.has(id) and (content.characters[id] as CharacterDef).kind == "humanmon" and typeof(d["humanmons"][id]) == TYPE_DICTIONARY:
+				out["humanmons"][id] = clean_progress_entry(d["humanmons"][id])
 	if typeof(d.get("party")) == TYPE_ARRAY:
 		for id in d["party"]:
-			if out["humanmons"].has(str(id)) and not (out["party"] as Array).has(str(id)) and (out["party"] as Array).size() < 6:
-				out["party"].append(str(id))
+			if typeof(id) == TYPE_STRING and out["humanmons"].has(id) and not (out["party"] as Array).has(id) and (out["party"] as Array).size() < MAX_PARTY:
+				out["party"].append(id)
 	if typeof(d.get("bag")) == TYPE_DICTIONARY:
-		for k in d["bag"]:
-			if content.items.has(str(k)) and int(d["bag"][k]) > 0:
-				out["bag"][str(k)] = mini(int(d["bag"][k]), 99)
+		for key in d["bag"]:
+			var count := bounded_int(d["bag"][key], 0, 0, 99)
+			if content.items.has(key) and count > 0:
+				out["bag"][key] = count
 	if typeof(d.get("hp")) == TYPE_DICTIONARY:
 		var hp := {}
 		for id in d["hp"]:
-			if (out["party"] as Array).has(str(id)):
-				hp[str(id)] = maxi(1, int(d["hp"][id]))
+			if (out["party"] as Array).has(id):
+				var limit := Progression.grow(content.get_character(id).hp, Progression.level_of(out, id))
+				var value := bounded_int(d["hp"][id], 0, 1, limit)
+				if value > 0:
+					hp[id] = value
 		if not hp.is_empty():
 			out["hp"] = hp
-	if STARTERS.has(str(d.get("starter", ""))):
-		out["starter"] = str(d["starter"])
+	var starter: Variant = d.get("starter")
+	if typeof(starter) == TYPE_STRING and STARTERS.has(starter):
+		out["starter"] = starter
 	if typeof(d.get("caught")) == TYPE_ARRAY:
 		var caught: Array = []
 		for id in d["caught"]:
-			if content.characters.has(str(id)) and not caught.has(str(id)):
-				caught.append(str(id))
+			if typeof(id) == TYPE_STRING and content.characters.has(id) and not caught.has(id):
+				caught.append(id)
 		out["caught"] = caught
-	# saves from before the Infinity Stones: a player with a partner already has them
+	# Saves from before Infinity Stones: a player with a partner already has them.
 	if has(out, "has_starter"):
-		set_flag(out, "stones")
-	# a starter flag without a team (hand-edited save) is undone, so the story can be replayed
-	if has(out, "has_starter") and (out["party"] as Array).is_empty():
-		set_flag(out, "has_starter", false)
+		if (out["party"] as Array).is_empty():
+			set_flag(out, "has_starter", false)
+		else:
+			set_flag(out, "stones")
 	return out

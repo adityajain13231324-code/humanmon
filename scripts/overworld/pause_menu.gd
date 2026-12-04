@@ -13,8 +13,8 @@ const ITEMS := ["TEAM", "BAG", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
 const LABELS := ["GAUNTLET", "BAG", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
 const SUBS := ["Your six stones", "Items you carry", "Keep your progress", "Sound, text, display", "Back to the start", "Back to the town"]
 const ICONS := [Color("f0c040"), Color("f09430"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("58607a")]
-const LIST := Rect2(416, 18, 210, 300)
-const ROW_H := 46.0
+const LIST := Rect2(416, 18, 210, 308)
+const ROW_H := 44.0
 const POCKETS := ["MEDICINE", "STONES", "KEY ITEMS"]
 
 var main: Node
@@ -211,19 +211,27 @@ func _accept() -> void:
 			_bag_apply()
 		"confirm_save":
 			if _sub == 0:
-				ow.call("_save")
-				main.call("sfx", "save")
-				main.call("jingle", "save_jingle")
-				_show_toast("Your progress was saved!")
+				if _save_progress():
+					main.call("sfx", "save")
+					main.call("jingle", "save_jingle")
+					_show_toast("Your progress was saved!")
 			else:
 				main.call("sfx", "menu_select")
 			page = "main"
 		"confirm_title":
 			main.call("sfx", "menu_select")
-			if _sub == 0:
+			if _sub == 0 and _save_progress():
 				_close("title")
 			else:
 				page = "main"
+
+
+func _save_progress() -> bool:
+	if str(ow.call("_save")).is_empty():
+		return true
+	main.call("sfx", "error")
+	_show_toast("Couldn't save. Try again.")
+	return false
 
 
 func _back() -> void:

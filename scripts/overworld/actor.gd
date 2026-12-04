@@ -87,6 +87,7 @@ func face(f: String) -> void:
 # (4 px a tick), so steps are always whole, even pixels. The leg is out for the first half of each tile and the
 # person stands for the second half; the next tile uses the other leg (left leg, stand, right leg, stand).
 const TICK := 1.0 / 60.0
+const MAX_FRAME_TICKS := 6    # cover ordinary low frame rates, but drop time from long hitches
 
 signal step_done
 
@@ -100,13 +101,12 @@ var _tick_acc := 0.0
 var frame_walk := false     # true while a tile walk is in progress
 
 
-## Turns real frame time into whole game ticks. Small timing wobbles are absorbed, so a 60 Hz screen gets exactly
-## one tick every frame; after a slow frame it catches up at most one extra tick instead of jumping ahead.
-## Returns Vector2(ticks, time carried over).
+## Turns elapsed time into fixed movement ticks while bounding catch-up after an extreme hitch.
+## Keep only the fractional leftover, so ordinary slow frames do not change walking speed.
 static func take_ticks(acc: float) -> Vector2:
-	var n := clampi(int(floor(acc / TICK + 0.25)), 0, 2)
-	acc = clampf(acc - n * TICK, -0.5 * TICK, TICK)
-	return Vector2(n, acc)
+	var bounded := minf(acc, MAX_FRAME_TICKS * TICK)
+	var n := clampi(int(floor(bounded / TICK + 0.25)), 0, MAX_FRAME_TICKS)
+	return Vector2(n, bounded - n * TICK)
 
 
 ## Walks one tile on its own and waits until it arrives. The cell is taken at the start so nobody else can step

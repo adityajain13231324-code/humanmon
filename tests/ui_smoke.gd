@@ -22,8 +22,9 @@ func _ready() -> void:
 				DirAccess.remove_absolute(dir.path_join(f))
 	AudioServer.set_bus_mute(0, true)   # keep the speakers quiet while testing
 	# Use a separate save file so the test never touches the owner's real save.
-	if FileAccess.file_exists(SMOKE_SAVE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SMOKE_SAVE))
+	for file in [SMOKE_SAVE, SMOKE_SAVE + ".bak"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	main = load("res://scenes/boot/main.tscn").instantiate()
 	main.set("save_path", SMOKE_SAVE)
 	add_child(main)
@@ -33,8 +34,9 @@ func _ready() -> void:
 		print("  FAIL: " + f)
 	main.queue_free()
 	await frames(3)
-	if FileAccess.file_exists(SMOKE_SAVE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SMOKE_SAVE))
+	for file in [SMOKE_SAVE, SMOKE_SAVE + ".bak"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 
@@ -106,6 +108,9 @@ func run() -> void:
 	await key(KEY_DOWN)
 	await key(KEY_ENTER)
 	check(screen().name == "Arena", "Down + Enter on the start screen opens the arena")
+	var enc_desc: Label = screen().get("_enc_desc")
+	var start_btn: Button = screen().get("_start")
+	check(enc_desc.position.y + enc_desc.size.y <= start_btn.position.y, "Arena encounter text fits above Start Battle")
 	await shot("02_arena")
 	var lv_buttons := screen().find_children("*", "Button", true, false).filter(func(b): return (b as Button).text.contains("Lv1"))
 	check(lv_buttons.size() >= 6, "arena shows each Humanmon's level (%d buttons with Lv1)" % lv_buttons.size())
@@ -146,13 +151,16 @@ func run() -> void:
 	check(st().turn == before_turn + 1, "one press played exactly one turn")
 	check(me_sprite.history.has("attack"), "Iron Man plays his attack animation (%s)" % str(me_sprite.history))
 	await shot("06a_attack_hit")   # about 1/3 second in: the beam is firing
-	await frames(30)
+	var animation_deadline := Time.get_ticks_msec() + 2000
+	while me_sprite.anim != "idle" and Time.get_ticks_msec() < animation_deadline:
+		await frames(1)
 	check(me_sprite.anim == "idle", "after the attack Iron Man is back to idle")
 	await key(KEY_Z)
 	check(msg() == "It's super effective!", "next message: It's super effective! (got '%s')" % msg())
 	await shot("06_super_effective")
 	await key(KEY_Z)
-	check(msg().contains("took 105 damage"), "next message shows the damage number (got '%s')" % msg())
+	await shot("06b_damage_message")
+	check(msg().contains("took 70 damage"), "next message shows the damage number (got '%s')" % msg())
 	var saw_level := false
 	var guard := 0
 	while mode() != "end" and guard < 60:
@@ -210,7 +218,7 @@ func run() -> void:
 	for b in (screen().get("_menu_area") as Control).get_children():
 		if b is Button:
 			gb.append([(b as Button).text, (b as Button).disabled])
-	eq_check(gb, [["BLOCK", false], ["DODGE  Lv8", true], ["COUNTER  Lv15", true]], "guard menu: Block open, Dodge and Counter locked")
+	eq_check(gb, [["BLOCK", false], ["DODGE  Lv8", true], ["COUNTER  Lv15", true], ["Back (Esc)", false]], "guard menu: Block open, Dodge and Counter locked")
 	check((screen().get("_side_info") as RichTextLabel).text.to_lower().contains("half"), "Block's info explains it")
 	var gi: RichTextLabel = screen().get("_side_info")
 	check(gi.visible and gi.size.x >= 90 and gi.size.y >= 40, "the guard info box is visible (size %s)" % str(gi.size))
@@ -335,14 +343,21 @@ func run() -> void:
 	if opts is SettingsScreen:
 		var ss := opts as SettingsScreen
 		eq_check(str(SettingsScreen.ROWS[ss.index][0]), "music", "the first row is Music")
+		var cues: Array = main.get("sfx_log")
+		var mark := cues.size()
+		var title_track: String = main.get("music_now")
 		await key(KEY_Z)
+		eq_check(cues.slice(mark), ["toggle_off"], "turning music off plays only the toggle cue")
 		check(not bool(main.get("settings")["music"]), "Music can be turned off")
 		await shot("12b_options")
 		await key(KEY_Z)
 		check(bool(main.get("settings")["music"]), "...and back on")
+		eq_check(main.get("music_now"), title_track, "enabling music resumes the current track")
 		await key(KEY_DOWN)
 		var vol := int(main.get("settings")["music_vol"])
+		mark = cues.size()
 		await key(KEY_LEFT)
+		eq_check(cues.slice(mark), ["slider_tick"], "changing music volume plays only the slider cue")
 		eq_check(int(main.get("settings")["music_vol"]), vol - 10, "Left turns the music volume down")
 		await key(KEY_RIGHT)
 		await key(KEY_UP)

@@ -61,6 +61,8 @@ var _gem_tw: Tween
 var _gem: CatchGem                     # the Infinity Stone while it's being thrown
 var _sparks: Array = []                # {pos, vel, t, life, col, size}
 var _wild_lines: Dictionary = {}
+var _opponent_caught := false
+var _item_return_focus := ""
 
 const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
 const NEON_ARENA := "res://assets/battle/backgrounds/neon_arena_background.png"
@@ -188,9 +190,9 @@ func _build() -> void:
 	_menu_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(_menu_area)
 	_menu_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# clicking anywhere moves the messages on
+	# Only an intentional left-click on the battlefield advances dialogue.
 	gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and _waiting:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and _waiting:
 			_do_advance())
 
 
@@ -362,8 +364,7 @@ func _play(events: Array) -> void:
 				var side := int(e["side"])
 				var mid := str(e.get("move", ""))
 				_sfx(str(MOVE_SFX.get(mid, "attack")))
-				_lunge(side)
-				_anim(side, "attack")
+				_play_move_animation(side, str(e.get("uid", "")), mid)
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
 				var di := _damage_for_move(events, i)
 				if di >= 0:
@@ -409,11 +410,16 @@ func _play(events: Array) -> void:
 			"catch_shake":
 				_catch_shake()
 			"caught":
+				_opponent_caught = true
+				(_sprite[1]["root"] as Control).hide()
+				(_info[1]["node"] as Control).hide()
+				_popups.clear()
 				_music_stop()
 				_catch_done(e)
 			"escaped":
 				_catch_break(e)
 			"victory":
+				_popups.clear()
 				_music_stop()
 				_sfx("victory")
 			"defeat":
@@ -511,7 +517,8 @@ func _catch_pull(e: Dictionary) -> void:
 	var root: Control = _sprite[1]["root"]
 	_finish_gem_tw()
 	_sfx("transform")
-	_flash = 0.45
+	if not _reduced():
+		_flash = 0.45
 	if _gem == null or not is_instance_valid(_gem):
 		return
 	_gem.rotation = 0.0
@@ -554,12 +561,12 @@ func _catch_done(e: Dictionary) -> void:
 	_sfx("item_get")
 	if _gem == null or not is_instance_valid(_gem):
 		return
-	_burst(_gem.position, GauntletUI.GOLD_HI, 18, 140.0)
-	_burst(_gem.position, col, 10, 80.0)
-	_flash = 0.35
 	if _reduced():
 		_gem.queue_free()
 		return
+	_burst(_gem.position, GauntletUI.GOLD_HI, 18, 140.0)
+	_burst(_gem.position, col, 10, 80.0)
+	_flash = 0.35
 	var g := _gem
 	var tw := create_tween()
 	tw.tween_property(g, "glow", 1.4, 0.2)
@@ -641,12 +648,22 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 		_flash = 0.55 if big else 0.0
 		var sp: Dictionary = _sprite[side]
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
-		_popups.append({"text": "-%d" % maxi(0, from - int(e["hp_after"])), "pos": p, "t": 0.0, "big": big})
+		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big})
 
 
 func _sfx(sound_name: String) -> void:
 	if main != null and main.has_method("sfx"):
 		main.call("sfx", sound_name)
+
+
+func _play_move_animation(side: int, uid: String, move_id: String) -> void:
+	var tex: FighterSprite = _sprite[side]["tex"]
+	var f := state.get_by_uid(uid if uid != "" else str(_disp_uid[side]))
+	var transformed := str(_sprite[side]["uid"]).ends_with("|T")
+	if not _reduced() and f != null and tex.visible and tex.has_sheet() and tex.play_move(f.def.id, move_id, transformed):
+		return
+	_lunge(side)
+	_anim(side, "attack")
 
 
 func _anim(side: int, anim_name: String) -> void:
@@ -900,8 +917,8 @@ func _clear_menu() -> void:
 	_team_prompt = ""
 	_cursor = Rect2()
 	_side_info.size = RIGHT.size - Vector2(20, 5)
-	for card in _info:
-		(card["node"] as Control).show()
+	for side in _info.size():
+		(_info[side]["node"] as Control).visible = side == 0 or not _opponent_caught
 
 
 ## An invisible button: it handles focus, the keyboard and the mouse; the HUD draws it from its metadata.
@@ -974,7 +991,6 @@ func _show_stones() -> void:
 	for i in STONE_ORDER.size():
 		var st: String = STONE_ORDER[i]
 		var r := Rect2(16 + (i % 3) * 118, 292 + (i / 3) * 29, 114, 27)
-		var problem := BattleEngine.catch_problem(state, st)
 		var has := state.stones.has(st)
 		var b := _button(Stones.display_name(st).to_upper(), r.position, r.size, _do_action.bind({"kind": "catch", "stone": st}),
 			has and not state.stones_used.has(st), "stone", Stones.color(st), "used" if state.stones_used.has(st) else "")
@@ -983,9 +999,7 @@ func _show_stones() -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 3)
-	_side_info.size.x = RIGHT.size.x - 96
-	var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_items(), true, "wide")
-	_menu_area.add_child(back)
+	var back := _add_menu_back(buttons, 3)
 	var f := _focus_first(buttons)
 	if f == null:
 		back.grab_focus()
@@ -1023,6 +1037,31 @@ func _show_stone_info(st: String) -> void:
 
 func _back_slot() -> Rect2:
 	return Rect2(RIGHT.end.x - 80, RIGHT.end.y - 26, 76, 24)
+
+
+## Every cancellable submenu routes its visible Back button through the same input handler.
+func _add_menu_back(buttons: Array = [], cols: int = 1) -> Button:
+	if _side_info.visible:
+		_side_info.size.x = _back_slot().position.x - _side_info.position.x - 6.0
+	var r := _back_slot()
+	var back := _button("Back (Esc)", r.position, r.size, _cancel_menu, true, "wide")
+	_menu_area.add_child(back)
+	var last: Button = null
+	var bottom_row := -1
+	for i in buttons.size():
+		var b: Button = buttons[i]
+		if not b.disabled:
+			last = b
+			bottom_row = i / cols
+	if last != null:
+		# Preserve left/right option selection. Back is below the final enabled row.
+		for i in range(bottom_row * cols, mini((bottom_row + 1) * cols, buttons.size())):
+			var b: Button = buttons[i]
+			if not b.disabled:
+				b.focus_neighbor_bottom = b.get_path_to(back)
+		back.focus_neighbor_left = back.get_path_to(last)
+		back.focus_neighbor_top = back.get_path_to(last)
+	return back
 
 
 func _show_main() -> void:
@@ -1089,8 +1128,9 @@ func _show_fight() -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
+	var back := _add_menu_back(buttons, 2)
 	if _focus_first(buttons) == null:
-		(buttons[0] as Button).grab_focus()
+		back.grab_focus()
 
 
 ## Owner rule (ideas.txt): the effect of a move on the enemy is NOT shown before you pick it.
@@ -1121,13 +1161,10 @@ func _show_guard() -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
+	var back := _add_menu_back(buttons, 2)
 	var first := _focus_first(buttons)
 	_show_special_info(opts[buttons.find(first)] if first != null else opts[0])
 	if first == null:
-		_side_info.text = "Guard is resting."
-		_side_info.size.x = RIGHT.size.x - 96
-		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_main(), true, "wide")
-		_menu_area.add_child(back)
 		back.grab_focus()
 
 
@@ -1157,27 +1194,37 @@ func _show_special() -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 1)
+	var back := _add_menu_back(buttons)
 	_show_special_info(opts[0])
-	(buttons[0] as Button).grab_focus()
+	if _focus_first(buttons) == null:
+		back.grab_focus()
 
 
 func _show_special_info(o: Dictionary) -> void:
-	var t := str(o["info"])
-	if str(o["reason"]) != "":
-		t += "\n[color=#ff8a7a]%s[/color]" % o["reason"]
+	var reason := str(o["reason"])
+	var t := ""
+	if reason != "":
+		t = "[color=#ff8a7a]%s[/color]\n" % reason
+	if str(o.get("id", "")) == "transform":
+		var fighter := state.fighter(0)
+		if reason == "" and fighter.def.transform_name != "":
+			t += "Becomes %s.\n" % fighter.def.transform_name
+		t += "Costs %d HP. ATK ×1.5." % BattleEngine.transform_cost(fighter)
+		if reason == "":
+			t += "\nOnce per battle."
+	else:
+		t += str(o["info"])
 	_side_info.text = t
 
 
-func _show_items() -> void:
+func _show_items(focus_label: String = "") -> void:
 	mode = "items"
 	_clear_menu()
 	var opts := BattleEngine.item_options(state)
 	var stones := state.wild != "" and not state.stones.is_empty()
 	if opts.is_empty() and not stones:
 		_msg.text = "Your bag is empty."
-		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, func(): _show_main(), true, "wide")
-		_menu_area.add_child(back)
-		back.grab_focus()
+		_add_menu_back().grab_focus()
 		return
 	_msg.text = ""
 	_side_info.visible = true
@@ -1204,23 +1251,33 @@ func _show_items() -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
-	(buttons[0] as Button).grab_focus()
+	_add_menu_back(buttons, 2)
+	for b: Button in buttons:
+		if not focus_label.is_empty() and str(b.get_meta("label", b.text)) == focus_label:
+			b.grab_focus()
+			return
+	_focus_first(buttons)
 
 
 func _show_item_target(item_id: String) -> void:
 	var it := content.get_item(item_id)
 	var opts := BattleEngine.item_targets(state, item_id)
+	_item_return_focus = it.name
+	if it.kind == "heal" and not opts.any(func(o: Dictionary) -> bool: return bool(o["enabled"])):
+		var all_full := opts.all(func(o: Dictionary) -> bool: return str(o["reason"]) == "HP is full")
+		_side_info.text = "[color=#ffcf88]%s[/color]" % ("Everyone is already at full HP." if all_full else "No ally can use this Potion.")
+		return
 	if it.kind == "restore_uses":
 		var me := state.fighter(0)
 		var o: Dictionary = opts[me.index]
 		if not bool(o["enabled"]):
 			await _say("Can't use %s on %s (%s)." % [it.name, me.def.name, o["reason"]])
-			_show_items()
+			_show_items(_item_return_focus)
 			return
 		_show_item_move(item_id, me.index)
 		return
 	mode = "item_target"
-	_team_panel("Use %s on who?" % it.name, opts, func(o: Dictionary): return _do_action.bind({"kind": "item", "item": item_id, "target": int(o["index"])}), func(): _show_items())
+	_team_panel("Use %s on who?" % it.name, opts, func(o: Dictionary): return _do_action.bind({"kind": "item", "item": item_id, "target": int(o["index"])}), true)
 
 
 func _show_item_move(item_id: String, target: int) -> void:
@@ -1240,11 +1297,13 @@ func _show_item_move(item_id: String, target: int) -> void:
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
-	_focus_first(buttons)
+	var back := _add_menu_back(buttons, 2)
+	if _focus_first(buttons) == null:
+		back.grab_focus()
 
 
 ## Your team as six Gauntlet slots over the battle. `make_cb(option)` returns what pressing a slot does.
-func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callable) -> void:
+func _team_panel(prompt: String, opts: Array, make_cb: Callable, can_back: bool) -> void:
 	_clear_menu()
 	_msg.text = prompt
 	_team_prompt = "YOUR GAUNTLET"
@@ -1264,9 +1323,8 @@ func _team_panel(prompt: String, opts: Array, make_cb: Callable, on_back: Callab
 		buttons.append(b)
 	_grid(buttons, 2)
 	var first := _focus_first(buttons)
-	if on_back.is_valid():
-		var back := _button("Back (Esc)", _back_slot().position, _back_slot().size, on_back, true, "wide")
-		_menu_area.add_child(back)
+	if can_back:
+		var back := _add_menu_back(buttons, 2)
 		if first == null:
 			back.grab_focus()
 
@@ -1278,14 +1336,14 @@ func _show_team(forced: bool) -> void:
 		if forced:
 			return _do_replace.bind(int(o["index"]))
 		return _do_action.bind({"kind": "switch", "to": int(o["index"])})
-	_team_panel(prompt, BattleEngine.team_options(state), make_cb, Callable() if forced else func(): _show_main())
+	_team_panel(prompt, BattleEngine.team_options(state), make_cb, not forced)
 
 
 func _show_confirm_quit() -> void:
 	mode = "confirm_quit"
 	_clear_menu()
 	_msg.text = "Run away from this battle?" if story else "Yield and go back to the arena?"
-	var no := _button("NO, keep fighting", RIGHT.position + Vector2(0, 1), Vector2(RIGHT.size.x, 27), func(): _show_main(), true, "wide")
+	var no := _button("NO, keep fighting", RIGHT.position + Vector2(0, 1), Vector2(RIGHT.size.x, 27), _cancel_menu, true, "wide")
 	var yes := _button("YES, run away" if story else "YES, yield", RIGHT.position + Vector2(0, 31), Vector2(RIGHT.size.x, 27), func(): _leave(true), true, "wide")
 	_menu_area.add_child(no)
 	_menu_area.add_child(yes)
@@ -1296,6 +1354,7 @@ func _show_confirm_quit() -> void:
 func _show_end() -> void:
 	mode = "end"
 	_clear_menu()
+	_popups.clear()
 	_msg.visible_ratio = 1.0
 	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!"}.get(state.result, state.result)
 	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
@@ -1373,20 +1432,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_do_advance()
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and _cancel_menu():
 		get_viewport().set_input_as_handled()
-		match mode:
-			"fight", "team", "confirm_quit", "special", "items", "guard":
-				_sfx("menu_back")
-				_show_main()
-			"item_target", "item_move":
-				_sfx("menu_back")
-				_show_items()
+
+
+func _cancel_menu() -> bool:
+	if _busy or _waiting:
+		return false
+	match mode:
+		"fight", "team", "confirm_quit", "special", "items", "guard":
+			_sfx("menu_back")
+			_show_main()
+		"item_target", "item_move":
+			_sfx("menu_back")
+			_show_items(_item_return_focus)
+		"stones":
+			_sfx("menu_back")
+			_show_items("Infinity Stones")
+		_:
+			# A forced replacement or result screen cannot be bypassed.
+			return false
+	return true
 
 
 func _input(event: InputEvent) -> void:
 	if _overlay_kind == "log" and UIKit.scroll_rich(_log_rich, event):
 		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if _overlay != null:
+			_close_overlay()
+			get_viewport().set_input_as_handled()
+		elif _cancel_menu():
+			get_viewport().set_input_as_handled()
 
 
 func _toggle_overlay(kind: String) -> void:
@@ -1400,7 +1478,7 @@ func _toggle_overlay(kind: String) -> void:
 	layer.fn = _draw_overlay
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index != MOUSE_BUTTON_WHEEL_UP and (ev as InputEventMouseButton).button_index != MOUSE_BUTTON_WHEEL_DOWN:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_close_overlay())
 	add_child(layer)
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1443,7 +1521,7 @@ func _process(delta: float) -> void:
 		var r: Rect2 = ui["rect"]
 		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
-		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null
+		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not _opponent_caught)
 	for p in _popups:
 		p["t"] = float(p["t"]) + delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)

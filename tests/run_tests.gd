@@ -624,41 +624,83 @@ func t_counter() -> void:
 
 func t_save_file() -> void:
 	var db := content()
-	var path := "user://test_save_rules.json"
-	for f in [path, path + ".bad"]:
-		if FileAccess.file_exists(f):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	var folder := "user://save_rule_test_%d_%s" % [Time.get_ticks_usec(), Crypto.new().generate_random_bytes(4).hex_encode()]
+	eq(DirAccess.make_dir_absolute(ProjectSettings.globalize_path(folder)), OK, "create isolated test save folder")
+	var path := folder.path_join("progress.json")
 	var r := SaveGame.load_file(path, db)
 	eq(r["warning"], "", "no save file = fresh save, no warning")
 	eq(Progression.level_of(r["progress"], "flash"), 1, "fresh save is level 1")
 	var p: Dictionary = r["progress"]
 	p["humanmons"]["flash"] = {"level": 7, "xp": 33}
 	p["settings"] = {"sound": false}
-	eq(SaveGame.save_file(path, p), "", "save works")
+	eq(SaveGame.save_file(path, p), "", "initial save works")
 	var r2 := SaveGame.load_file(path, db)
 	eq(Progression.level_of(r2["progress"], "flash"), 7, "level comes back after loading")
 	eq(int(r2["progress"]["humanmons"]["flash"]["xp"]), 33, "XP comes back after loading")
 	eq(bool(r2["progress"]["settings"]["sound"]), false, "settings come back after loading")
-	# Broken file
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	f.store_string("{this is not json")
-	f.close()
-	var r3 := SaveGame.load_file(path, db)
-	check(str(r3["warning"]).contains("broken"), "a broken save gives a warning")
-	check(FileAccess.file_exists(path + ".bad"), "the broken save is kept as .bad")
-	eq(Progression.level_of(r3["progress"], "flash"), 1, "and a fresh save starts")
-	# Cleaning odd data
-	var cl := SaveGame.clean({"humanmons": {"thor": {"level": 99, "xp": -5}, "nobody": {"level": 3}, "flash": "x"},
-		"flags": {"transform_unlocked": false}}, db)
-	eq(Progression.level_of(cl, "thor"), 50, "level above 50 is clamped")
-	eq(int(cl["humanmons"]["thor"]["xp"]), 0, "negative XP becomes 0")
+	# A blocked backup must not truncate or replace the live save.
+	var backup := path + ".bak"
+	eq(DirAccess.make_dir_absolute(ProjectSettings.globalize_path(backup)), OK, "simulate a blocked backup destination")
+	var before := FileAccess.get_file_as_string(path)
+	p["humanmons"]["flash"]["level"] = 8
+	check(not SaveGame.save_file(path, p).is_empty(), "a save reports failure if the backup cannot be rotated")
+	eq(FileAccess.get_file_as_string(path), before, "a failed save leaves the live save byte-for-byte intact")
+	eq(DirAccess.remove_absolute(ProjectSettings.globalize_path(backup)), OK, "clear the simulated blocked backup")
+	eq(SaveGame.save_file(path, p), "", "a subsequent save can replace the live file")
+	eq(FileAccess.get_file_as_string(backup), before, "the previous good save remains in the backup")
+	p["humanmons"]["flash"]["level"] = 9
+	eq(SaveGame.save_file(path, p), "", "rotate onto an existing backup")
+	# Two corrupt payloads must both be preserved. Backup recovery does not consume the backup.
+	for payload in ["{this is not json", "[\"not a save\"]"]:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(payload)
+		f.close()
+		var recovery := SaveGame.load_file(path, db)
+		check(str(recovery["warning"]).contains("broken") and str(recovery["warning"]).contains("backup"), "a broken save gives a truthful backup recovery warning")
+		eq(Progression.level_of(recovery["progress"], "flash"), 8, "the previous save can still be played")
+		check(not FileAccess.file_exists(path), "the corrupt file is no longer at the live path")
+	var quarantined: Array[String] = []
+	var dir := DirAccess.open(folder)
+	for name in dir.get_files():
+		if name.begins_with("progress.json.bad"):
+			quarantined.append(FileAccess.get_file_as_string(folder.path_join(name)))
+	eq(quarantined.size(), 2, "each bad save gets its own quarantine file")
+	check(quarantined.has("{this is not json") and quarantined.has("[\"not a save\"]"), "both original broken payloads were preserved")
+	eq(Progression.level_of(SaveGame.load_file(path, db)["progress"], "flash"), 8, "backup recovery remains available after quarantine")
+
+	# Valid JSON with malformed individual fields is not a broken save. Keep the healthy fields.
+	var mixed := {
+		"humanmons": {"iron_man": {"level": [], "xp": {}}, "thor": {"level": 1.0e30, "xp": -5}, "nobody": {"level": 3}, "flash": {"level": 7, "xp": null}},
+		"flags": {"transform_unlocked": false},
+		"settings": {"sound": false, "sfx_vol": {}, "music_vol": 500, "ambience_vol": -4, "weather": [], "clock": "pc", "battle_theme": "typo"},
+		"story": {"name": "Ava", "map": "hopewell_town", "pos": [{}, 20], "party": ["iron_man", "thor", false],
+			"humanmons": {"iron_man": {"level": null, "xp": 18}, "thor": {"level": 6, "xp": [4]}},
+			"bag": {"small_potion": [], "ether": 120}, "hp": {"iron_man": {}, "thor": 1.0e30}, "flags": {"has_starter": true}},
+	}
+	eq(SaveGame.save_file(path, mixed), "", "stage valid JSON containing malformed fields")
+	var mixed_load := SaveGame.load_file(path, db)
+	eq(mixed_load["warning"], "", "field-level fallback does not quarantine valid JSON")
+	var cl: Dictionary = mixed_load["progress"]
+	eq(cl["humanmons"]["iron_man"], {"level": 1, "xp": 0}, "arrays and objects never reach int conversion")
+	eq(Progression.level_of(cl, "thor"), 50, "a very large but finite level is clamped before converting")
+	eq(cl["humanmons"]["thor"]["xp"], 0, "negative XP becomes 0")
+	eq(cl["humanmons"]["flash"], {"level": 7, "xp": 0}, "null XP does not discard a healthy level")
 	check(not (cl["humanmons"] as Dictionary).has("nobody"), "unknown Humanmons are dropped")
-	eq(Progression.level_of(cl, "flash"), 1, "bad entries become level 1")
 	eq((cl["humanmons"] as Dictionary).size(), ContentDB.ROSTER.size(), "every Humanmon is present")
-	eq(bool(cl["flags"]["transform_unlocked"]), false, "flags are kept")
-	for g in [path, path + ".bad"]:
-		if FileAccess.file_exists(g):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	eq(cl["flags"]["transform_unlocked"], false, "healthy flags are kept")
+	eq(cl["settings"], {"sound": false, "music_vol": 100, "ambience_vol": 0, "clock": "pc"}, "settings fall back individually and valid settings are kept")
+	var story: Dictionary = cl["story"]
+	eq(story["name"], "Ava", "continue keeps the story name")
+	eq(story["pos"], [Story.HOME[0], 20], "only the invalid coordinate falls back")
+	eq(story["humanmons"]["iron_man"], {"level": 1, "xp": 18}, "story progression keeps valid XP")
+	eq(story["humanmons"]["thor"], {"level": 6, "xp": 0}, "story progression keeps a valid level")
+	eq(story["party"], ["iron_man", "thor"], "members with repaired stats stay on the team")
+	eq(story["bag"], {"ether": 99}, "bad counts are dropped, valid counts are bounded")
+	eq(story["hp"], {"thor": Progression.grow(db.get_character("thor").hp, 6)}, "bad HP falls back to full and excessive HP is capped")
+	for name in dir.get_files():
+		dir.remove(name)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
+
 
 
 # ------------------------------------------------------------------ Story Mode (M4)

@@ -22,6 +22,7 @@ const SPEEDS := {"slow": 30.0, "normal": 55.0, "fast": 110.0, "instant": 100000.
 var active := false
 var main: Node
 var _panel: Panel
+var _inner_style: StyleBoxFlat
 var _label: Label
 var _name_panel: PanelContainer
 var _name_label: Label
@@ -62,6 +63,10 @@ static func box_style(bg := Color("f8f8f8"), border := Color("4a5870"), radius :
 	return s
 
 
+static func gold_style(selected := false) -> StyleBoxFlat:
+	return box_style(Color("242b45") if selected else Color("172336"), GauntletUI.GOLD if selected else GauntletUI.GOLD_LO, 5)
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -76,7 +81,8 @@ func _ready() -> void:
 	st.border_color = Color("a8c4dc")
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(4)
-	inner.add_theme_stylebox_override("panel", st)
+	_inner_style = st
+	inner.add_theme_stylebox_override("panel", _inner_style)
 	inner.position = Vector2(4, 4)
 	inner.size = BOX_RECT.size - Vector2(8, 8)
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -180,9 +186,15 @@ func say(lines: Array, speaker := "") -> void:
 
 
 ## Keeps the last line on screen and shows a choice list. Returns the picked index.
-func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at := Vector2(-1, -1)) -> int:
+func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at := Vector2(-1, -1), gold := false) -> int:
 	active = true
 	visible = true
+	if gold:
+		_panel.add_theme_stylebox_override("panel", gold_style())
+		_choice_panel.add_theme_stylebox_override("panel", gold_style(true))
+		_inner_style.border_color = GauntletUI.GOLD_LO.darkened(0.25)
+		_label.add_theme_color_override("font_color", GauntletUI.TEXT)
+		_label.add_theme_color_override("font_shadow_color", Color("11182a"))
 	if prompt != "":
 		_panel.visible = true
 		_name_label.text = speaker
@@ -204,7 +216,7 @@ func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at 
 		var l := Label.new()
 		l.text = "   " + str(o)
 		l.add_theme_font_size_override("font_size", 18)
-		l.add_theme_color_override("font_color", TEXT_COLOR)
+		l.add_theme_color_override("font_color", GauntletUI.TEXT if gold else TEXT_COLOR)
 		v.add_child(l)
 		_choice_labels.append(l)
 		widest = maxf(widest, str(o).length() * 11.0 + 40)
@@ -223,6 +235,12 @@ func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at 
 	_choosing = false
 	_hide_all()
 	active = false
+	if gold:
+		_panel.add_theme_stylebox_override("panel", box_style())
+		_choice_panel.add_theme_stylebox_override("panel", box_style())
+		_inner_style.border_color = Color("a8c4dc")
+		_label.add_theme_color_override("font_color", TEXT_COLOR)
+		_label.add_theme_color_override("font_shadow_color", SHADOW_COLOR)
 	return picked
 
 

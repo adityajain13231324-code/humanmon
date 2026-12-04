@@ -89,16 +89,18 @@ func _ready() -> void:
 		var b := GoldDialog.ghost(Button.new())
 		b.text = e.name
 		b.toggle_mode = true
-		b.position = Vector2(RIGHT.position.x + 10, 74 + j * 28)
-		b.size = Vector2(RIGHT.size.x - 20, 25)
+		b.position = Vector2(RIGHT.position.x + 10, 73 + j * 26)
+		b.size = Vector2(RIGHT.size.x - 20, 24)
 		b.pressed.connect(_pick_encounter.bind(eid))
 		b.focus_entered.connect(_show_enc.bind(eid))
 		b.mouse_entered.connect(_show_enc.bind(eid))
 		add_child(b)
 		_enc_buttons[eid] = b
 		j += 1
-	_enc_desc = GoldDialog.label("", Rect2(RIGHT.position.x + 8, 78 + j * 28, RIGHT.size.x - 16, 280 - (78 + j * 28)), 10, GauntletUI.TEXT_DIM)
+	_enc_desc = GoldDialog.label("", Rect2(RIGHT.position.x + 8, 78 + j * 26, RIGHT.size.x - 16, 278 - (78 + j * 26)), 10, GauntletUI.TEXT_DIM)
 	_enc_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_enc_desc.max_lines_visible = 5
+	_enc_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_enc_desc.add_theme_constant_override("outline_size", 2)
 	add_child(_enc_desc)
 	_start = GoldDialog.gold_button("START BATTLE", Rect2(RIGHT.position.x + 10, 284, RIGHT.size.x - 20, 34))
@@ -106,7 +108,7 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start)
 	add_child(_start)
 
-	_reset = GoldDialog.gold_button("Reset levels", Rect2(520, 334, 110, 22))
+	_reset = GoldDialog.gold_button("Reset levels", Rect2(520, 327, 110, 22))
 	_reset.add_theme_font_size_override("font_size", 11)
 	_reset.tooltip_text = "Start again from level 1 (asks twice)"
 	_reset.pressed.connect(_on_reset)
@@ -190,7 +192,10 @@ func _show_char(id: String) -> void:
 
 func _show_enc(eid: String) -> void:
 	var lv := Progression.arena_enemy_level(main.get("progress"), party)
-	_enc_desc.text = "%s\nEnemy level %d (your team's average)" % [(main.get("content") as ContentDB).get_encounter(eid).description, lv]
+	var description := (main.get("content") as ContentDB).get_encounter(eid).description
+	_enc_desc.text = "Enemy Lv. %d (team average)\n%s" % [lv, description]
+	_enc_desc.tooltip_text = _enc_desc.text
+	_enc_desc.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _refresh() -> void:

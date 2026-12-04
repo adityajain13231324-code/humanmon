@@ -553,18 +553,20 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		ev.append(_ev("effect", "It's super effective!", {"effect": Stones.SUPER}))
 	elif str(r["effect"]) == Stones.WEAK:
 		ev.append(_ev("effect", "It's not very effective...", {"effect": Stones.WEAK}))
-	target.hp = maxi(0, target.hp - dmg)
-	var txt := "%s took %d damage." % [target.def.name, dmg]
+	var hp_lost := mini(dmg, target.hp)
+	target.hp -= hp_lost
+	var txt := "%s took %d damage." % [target.def.name, hp_lost]
 	if target.guarding:
-		txt = "%s guarded and took only %d damage." % [target.def.name, dmg]
-	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_after": target.hp, "effect": r["effect"]}))
+		txt = "%s guarded and took only %d damage." % [target.def.name, hp_lost]
+	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"]}))
 	if target.hp == 0:
 		ev.append(_ev("ko", "%s was knocked out!" % target.def.name, {"side": target.side, "uid": target.uid}))
 	elif target.countering:
 		var back := maxi(1, (dmg + 1) / 2)   # half, rounded up
-		actor.hp = maxi(0, actor.hp - back)
-		ev.append(_ev("counter", "%s hits back for %d damage!" % [target.def.name, back],
-			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_after": actor.hp}))
+		var counter_loss := mini(back, actor.hp)
+		actor.hp -= counter_loss
+		ev.append(_ev("counter", "%s hits back for %d damage!" % [target.def.name, counter_loss],
+			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
 		if actor.hp == 0:
 			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
 

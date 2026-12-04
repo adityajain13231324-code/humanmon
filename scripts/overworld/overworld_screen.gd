@@ -46,6 +46,7 @@ var _flash: ColorRect
 var _banner: PanelContainer
 var _held: Array[String] = []
 var _queued_turn := ""
+var _pause_requested := false
 var _tick_acc := 0.0   # real time not yet turned into game ticks (see Actor.take_ticks)
 var _blocked_direction := ""
 var _npc_timer: Dictionary = {}
@@ -319,6 +320,7 @@ func _notice_wild(a: Actor) -> void:
 	Story.set_flag(story, "seen_wild")
 	busy = true
 	_queued_turn = ""
+	_pause_requested = false
 	a.show_emote("!")
 	_sfx("alert")
 	var nm := (main.get("content") as ContentDB).get_character(str(a.data["id"])).name
@@ -347,6 +349,7 @@ func _start_wild(a: Actor) -> void:
 		return
 	busy = true
 	_queued_turn = ""
+	_pause_requested = false
 	var w: Dictionary = a.data
 	var d: CharacterDef = (main.get("content") as ContentDB).get_character(str(w["id"]))
 	if (story.get("party", []) as Array).size() >= Story.MAX_PARTY:
@@ -354,19 +357,7 @@ func _start_wild(a: Actor) -> void:
 	player.face(TownMap.dir_name(a.cell - player.cell) if (a.cell - player.cell).length() == 1 else player.facing)
 	if a.cell.x != player.cell.x:
 		a.face("left" if a.cell.x > player.cell.x else "right")
-	a.show_emote("!")
-	_sfx("alert")
-	_sfx("encounter")
-	await get_tree().create_timer(0.7).timeout
-	for i in 3:
-		_flash.color = Color(a.glow.r, a.glow.g, a.glow.b, 0.8)
-		await get_tree().create_timer(0.07).timeout
-		_flash.color = Color(1, 1, 1, 0.0)
-		await get_tree().create_timer(0.07).timeout
-	var tw := create_tween()
-	_flash.color = Color(0, 0, 0, 0)
-	tw.tween_property(_flash, "color:a", 1.0, 0.3)
-	await tw.finished
+	await _encounter_transition(a, a.glow, 3, 0.8)
 	_save()
 	main.call("start_wild_battle", str(w["id"]), int(w["level"]), a.actor_id)
 
@@ -499,6 +490,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if busy or dialog.active or menu != null or picker_open:
 		return
+	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		if player.moving:
+			_pause_requested = true
+		else:
+			_open_menu()
+		return
 	# a quick tap still walks one tile (it may be released before the next frame checks the keys)
 	for d in ["up", "down", "left", "right"]:
 		if event.is_action_pressed("ui_" + d) and not event.is_echo() and menu == null and not picker_open:
@@ -514,9 +512,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		_interact()
-	elif event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		_open_menu()
 
 
 # ================================================================== moving
@@ -571,6 +566,10 @@ func _advance_player(ticks: int) -> void:
 		if not player.frame_walk:
 			if busy or dialog.active or menu != null or picker_open:
 				_queued_turn = ""
+				_pause_requested = false
+				break
+			if _pause_requested:
+				_open_menu()
 				break
 			var dir := _queued_turn if _queued_turn != "" else _held_dir()
 			_queued_turn = ""
@@ -584,13 +583,13 @@ func _advance_player(ticks: int) -> void:
 		remaining = player.advance_ticks(remaining)
 		if remaining < 0:
 			return
-		_footstep()
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
 		var mat := map.warp_at(player.cell)
 		if str(mat.get("kind", "")) == "step":
 			_warp(mat)
 			break
+		_footstep()
 	if not player.moving:
 		player.face(player.facing)
 
@@ -599,6 +598,7 @@ func _advance_player(ticks: int) -> void:
 func _warp(w: Dictionary) -> void:
 	busy = true
 	_queued_turn = ""
+	_pause_requested = false
 	_sfx("door")
 	var target := TownMap.load_file(MAP_PATH % str(w.get("to", "")))
 	if not target.errors.is_empty():
@@ -768,11 +768,12 @@ func _nurse_heal(nurse: Actor) -> void:
 	nurse.face("right")
 	await get_tree().create_timer(0.35).timeout
 	_heal_team()
-	for i in 3:
-		_flash.color = Color(1, 0.85, 0.9, 0.35)
-		await get_tree().create_timer(0.12).timeout
-		_flash.color = Color(1, 1, 1, 0.0)
-		await get_tree().create_timer(0.18).timeout
+	if not _reduced_motion():
+		for i in 3:
+			_flash.color = Color(1, 0.85, 0.9, 0.35)
+			await get_tree().create_timer(0.12).timeout
+			_flash.color = Color(1, 1, 1, 0.0)
+			await get_tree().create_timer(0.18).timeout
 	nurse.face("down")
 	await dialog.say(StoryText.fill_all(ev.get("done", []), _vars()), who)
 
@@ -788,7 +789,7 @@ func _choose_starter(hale: Actor) -> void:
 		if pick == "":
 			await dialog.say(["Take your time. Talk to me when you're ready."], text.npc_name("hale"))
 			return
-		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"))
+		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"), Vector2(-1, -1), true)
 		if yes == 0:
 			break
 	Story.give_starter(story, pick)
@@ -862,7 +863,7 @@ func _starter_picker(prompt: String) -> String:
 		var nm := Label.new()
 		nm.text = d.name
 		nm.add_theme_font_size_override("font_size", 18)
-		nm.add_theme_color_override("font_color", Color("343444"))
+		nm.add_theme_color_override("font_color", GauntletUI.GOLD_HI)
 		nm.position = Vector2(0, 158)
 		nm.size = Vector2(184, 24)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -870,7 +871,7 @@ func _starter_picker(prompt: String) -> String:
 		var ds := Label.new()
 		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # before the text (else it keeps a one-line width)
 		ds.add_theme_font_size_override("font_size", 11)
-		ds.add_theme_color_override("font_color", Color("5a5a6a"))
+		ds.add_theme_color_override("font_color", GauntletUI.TEXT_DIM)
 		ds.text = d.description
 		ds.position = Vector2(6, 182)
 		ds.size = Vector2(172, 28)
@@ -890,26 +891,30 @@ func _starter_picker(prompt: String) -> String:
 	dialog.active = true
 	dialog.visible = true
 	var prompt_box := Panel.new()
-	prompt_box.add_theme_stylebox_override("panel", DialogueBox.box_style())
+	prompt_box.add_theme_stylebox_override("panel", DialogueBox.gold_style())
 	prompt_box.position = DialogueBox.BOX_RECT.position
 	prompt_box.size = DialogueBox.BOX_RECT.size
 	root.add_child(prompt_box)
 	var pl := Label.new()
 	pl.text = prompt
 	pl.add_theme_font_size_override("font_size", 18)
-	pl.add_theme_color_override("font_color", DialogueBox.TEXT_COLOR)
+	pl.add_theme_color_override("font_color", GauntletUI.TEXT)
+	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pl.position = Vector2(18, 12)
+	pl.size = prompt_box.size - Vector2(36, 24)
 	prompt_box.add_child(pl)
 	var index := 0
 	var result := ""
 	picker_open = true
 	var start_frame := Engine.get_process_frames()
+	var last_index := -1
+	var normal_style := DialogueBox.gold_style()
+	var highlighted_style := DialogueBox.gold_style(true)
 	while true:
-		for i in cards.size():
-			(cards[i] as Panel).add_theme_stylebox_override("panel", DialogueBox.box_style(
-				Color("fff6d0") if i == index else Color("f4f4f0"),
-				Color("d8a020") if i == index else Color("6a7484"), 8))
-			(cards[i] as Panel).scale = Vector2.ONE
+		if index != last_index:
+			for i in cards.size():
+				(cards[i] as Panel).add_theme_stylebox_override("panel", highlighted_style if i == index else normal_style)
+			last_index = index
 		await get_tree().process_frame
 		if Engine.get_process_frames() - start_frame < 3:
 			continue
@@ -991,28 +996,39 @@ func _start_encounter(blot: Actor) -> void:
 		return
 	busy = true
 	_queued_turn = ""
+	_pause_requested = false
 	if (story.get("party", []) as Array).is_empty():
 		await dialog.say(["A Blot! You have no partner to fight with... Better stay away!"])
 		busy = false
 		return
 	player.face(TownMap.dir_name(blot.cell - player.cell) if (blot.cell - player.cell).length() == 1 else player.facing)
-	blot.show_emote("!")
-	_sfx("alert")
-	_sfx("encounter")
-	await get_tree().create_timer(0.7).timeout
-	for i in 2:
-		_flash.color = Color(1, 1, 1, 0.9)
-		await get_tree().create_timer(0.07).timeout
-		_flash.color = Color(1, 1, 1, 0.0)
-		await get_tree().create_timer(0.07).timeout
-	var tw := create_tween()
-	_flash.color = Color(0, 0, 0, 0)
-	tw.tween_property(_flash, "color:a", 1.0, 0.3)
-	await tw.finished
+	await _encounter_transition(blot, Color.WHITE, 2, 0.9)
 	story["pos"] = [player.cell.x, player.cell.y]
 	story["facing"] = player.facing
 	_save()
 	main.call("start_story_battle", str(blot.data["encounter"]), int(blot.data["level"]), blot.actor_id)
+
+
+func _reduced_motion() -> bool:
+	return bool((main.get("settings") as Dictionary).get("reduced_motion", false))
+
+
+## The alert belongs to the bubble; the sting belongs to the actual transition.
+func _encounter_transition(actor: Actor, tint: Color, count: int, opacity: float) -> void:
+	actor.show_emote("!")
+	_sfx("alert")
+	await get_tree().create_timer(0.7).timeout
+	_sfx("encounter")
+	if not _reduced_motion():
+		for i in count:
+			_flash.color = Color(tint, opacity)
+			await get_tree().create_timer(0.07).timeout
+			_flash.color = Color(0, 0, 0, 0)
+			await get_tree().create_timer(0.07).timeout
+	_flash.color = Color(0, 0, 0, 0)
+	var fade := create_tween()
+	fade.tween_property(_flash, "color:a", 1.0, 0.3)
+	await fade.finished
 
 
 # ================================================================== the menu
@@ -1020,6 +1036,7 @@ func _start_encounter(blot: Actor) -> void:
 func _open_menu() -> void:
 	busy = true
 	_queued_turn = ""
+	_pause_requested = false
 	menu = PauseMenu.new()
 	menu.main = main
 	menu.ow = self
@@ -1029,17 +1046,16 @@ func _open_menu() -> void:
 	var result: String = await menu.finished
 	menu = null
 	if result == "title":
-		_save()
 		main.call("show_launch")
 		return
 	busy = false
 
 
-func _save() -> void:
+func _save() -> String:
 	if player != null:
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
-	main.call("save_now")
+	return str(main.call("save_now"))
 
 
 ## A quiet footstep that matches the ground (grass, street, sand, wood), alternating two sounds.

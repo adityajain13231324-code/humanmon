@@ -18,6 +18,8 @@ var settings := {"reduced_motion": false, "sound": true, "music": true, "music_v
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
 var save_warning := ""
+var _save_error_panel: PanelContainer
+var _save_error_timer: Timer
 ## Sound effects: assets/sfx/<name>.wav, made by tools/make_sfx.py (original, no outside files).
 const SFX_NAMES := ["menu_move", "menu_select", "menu_back", "attack", "hit", "hit_super", "hit_weak",
 	"faint", "guard", "send_out", "charge", "victory", "defeat", "transform", "heal", "level_up", "dodge",
@@ -41,7 +43,6 @@ const SFX_PACK := {
 	"text_blip": "ui/ui_dialogue_blip", "save": "ui/ui_save_game",
 	"step_path_1": "overworld/ow_step_stone", "step_path_2": "overworld/ow_step_stone",
 	"step_wood_1": "overworld/ow_step_stone", "step_wood_2": "overworld/ow_step_stone",
-	"step_grass_1": "overworld/ow_step_grass", "step_grass_2": "overworld/ow_step_grass",
 	"step_sand_1": "overworld/ow_step_grass", "step_sand_2": "overworld/ow_step_grass",
 	"bump": "overworld/ow_wall_bump", "door": "overworld/ow_door_open", "alert": "overworld/ow_alert_exclaim",
 	"item_get": "overworld/ow_item_pickup", "heal": "overworld/ow_heal_station", "coin": "overworld/ow_shop_coin",
@@ -128,12 +129,41 @@ func _ready() -> void:
 	show_launch()
 
 
-## Writes levels, unlocks and settings to the save file.
-func save_now() -> void:
+## Writes levels, unlocks and settings. An empty result means the save succeeded.
+func save_now() -> String:
 	progress["settings"] = settings.duplicate()
 	var err := SaveGame.save_file(save_path, progress)
 	if err != "":
 		push_warning(err)
+		_show_save_error()
+	elif _save_error_panel != null:
+		_save_error_panel.hide()
+	return err
+
+
+## Automatic saves also make failures visible without stealing input or showing false success.
+func _show_save_error() -> void:
+	if _save_error_panel == null:
+		_save_error_panel = PanelContainer.new()
+		_save_error_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_save_error_panel)
+		_save_error_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_save_error_panel.offset_left = -172
+		_save_error_panel.offset_right = 172
+		_save_error_panel.offset_top = 12
+		_save_error_panel.offset_bottom = 40
+		var label := Label.new()
+		label.text = "Couldn't save progress. Try again."
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_save_error_panel.add_child(label)
+		_save_error_timer = Timer.new()
+		_save_error_timer.one_shot = true
+		_save_error_timer.timeout.connect(_save_error_panel.hide)
+		add_child(_save_error_timer)
+	_save_error_panel.show()
+	_save_error_timer.start(5.0)
+
 
 
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.

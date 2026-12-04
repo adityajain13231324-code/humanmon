@@ -383,7 +383,7 @@ PEOPLE = {
     'jogger': dict(skin=SKIN['brown'], hair=hexc('2a1a10'), hair_style='short', top=hexc('e04848'), style='shirt',
                    bottom=hexc('282830'), shorts=True, shoes=hexc('48b0e0'), headband=hexc('f8f8f8')),
     # indoor people (M5)
-    'nurse': dict(skin=SKIN['light'], hair=hexc('e07890'), hair_style='bun', top=hexc('f8f8f8'), style='dress',
+    'nurse': dict(skin=SKIN['light'], hair=hexc('734634'), hair_style='bun', top=hexc('f8f8f8'), style='dress',
                   skirt=hexc('f0a0b8'), apron=hexc('ffffff'), bottom=hexc('f0a0b8'), shoes=hexc('f8f8f8'), headband=hexc('f05878')),
     'aide': dict(skin=SKIN['brown'], hair=hexc('201410'), hair_style='spiky', top=hexc('f4f4f0'), style='coat',
                  inner=hexc('48a060'), glasses=True, bottom=hexc('3a4050'), shoes=hexc('2a2a2a')),

@@ -10,8 +10,8 @@ signal closed
 const PANEL := Rect2(110, 14, 420, 332)
 const ROW_H := 19.0
 const ROWS_TOP := 52.0
-const INK := Color("343444")
-const GOLD := Color("d8a020")
+const INK := Color("f5ebd5")
+const GOLD := Color("d5a744")
 
 ## key, label, kind ("bool", "vol", "choice", "back"), choices, what it means
 const ROWS := [
@@ -130,14 +130,12 @@ func _change(dir: int, press: bool) -> void:
 		"bool":
 			s[key] = not bool(s.get(key, false))
 			main.call("sfx", "toggle_on" if bool(s[key]) else "toggle_off")
-			main.call("sfx", "menu_select")
 		"vol":
 			var v := clampi(int(s.get(key, 80)) + dir * 10, 0, 100)
 			if v == int(s.get(key, 80)):
 				return
 			s[key] = v
 			main.call("sfx", "slider_tick")
-			main.call("sfx", "menu_move")
 		"choice":
 			var opts: Array = row[3]
 			var cur := 0
@@ -159,8 +157,12 @@ func _applied(key: String) -> void:
 	main.call("apply_settings")
 	if key == "music":
 		var now: String = main.get("music_now")
-		main.set("music_now", "")
-		main.call("music", now if bool(_settings()["music"]) else "")
+		if bool(_settings()["music"]):
+			main.call("music", now)
+		else:
+			main.call("music", "")
+			# Keep the requested track so enabling music resumes this scene.
+			main.set("music_now", now)
 	elif key == "sound" and not bool(_settings()["sound"]):
 		main.call("ambience_stop")
 	main.call("save_now")
@@ -176,13 +178,13 @@ func close() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), Color(0.05, 0.06, 0.12, 0.55))
-	_panel(PANEL, Color("f8f8f4"), Color("4a5870"))
+	_panel(PANEL, Color("1c2135"), Color("5e4322"))
 	# header strip
 	var head := Rect2(PANEL.position + Vector2(6, 6), Vector2(PANEL.size.x - 12, 30))
-	draw_rect(head, Color("4a5870"))
-	draw_rect(Rect2(head.position + Vector2(0, head.size.y - 3), Vector2(head.size.x, 3)), Color("2c3444"))
-	draw_string(_font, head.position + Vector2(14, 21), "OPTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f8f8f8"))
-	draw_string(_font, head.position + Vector2(0, 20), "Arrows / mouse to change   Esc: back", HORIZONTAL_ALIGNMENT_RIGHT, head.size.x - 12, 11, Color("c8d4e4"))
+	draw_rect(head, Color("5e4322"))
+	draw_rect(Rect2(head.position + Vector2(0, head.size.y - 3), Vector2(head.size.x, 3)), Color("181c2a"))
+	draw_string(_font, head.position + Vector2(14, 21), "OPTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff0c8"))
+	draw_string(_font, head.position + Vector2(0, 20), "Arrows / mouse to change   Esc: back", HORIZONTAL_ALIGNMENT_RIGHT, head.size.x - 12, 11, Color("f1dbaa"))
 	var s := _settings()
 	for i in ROWS.size():
 		var row: Array = ROWS[i]
@@ -190,9 +192,9 @@ func _draw() -> void:
 		var sel := i == index
 		if sel:
 			var pulse := 0.5 + 0.5 * sin(_t * 5.0)
-			draw_rect(r, Color("fff4cc"))
+			draw_rect(r, Color("3f3440"))
 			draw_rect(r, GOLD.lerp(Color("f0c040"), pulse), false, 2.0)
-			draw_string(_font, r.position + Vector2(4, 15), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("d84838"))
+			draw_string(_font, r.position + Vector2(4, 15), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f8cf67"))
 		var kind := str(row[2])
 		draw_string(_font, r.position + Vector2(18, 15), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
 		var v := _value_rect(i)
@@ -207,30 +209,30 @@ func _draw() -> void:
 					if str(o[0]) == str(s.get(row[0], "")):
 						name = str(o[1])
 				var c := v.position + Vector2(v.size.x * 0.5, 16)
-				draw_string(_font, Vector2(v.position.x, c.y), "<", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("8890a0") if not sel else Color("d84838"))
-				draw_string(_font, Vector2(v.position.x, c.y), ">", HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 4, 15, Color("8890a0") if not sel else Color("d84838"))
+				draw_string(_font, Vector2(v.position.x, c.y), "<", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("c3b69d") if not sel else Color("f8cf67"))
+				draw_string(_font, Vector2(v.position.x, c.y), ">", HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 4, 15, Color("c3b69d") if not sel else Color("f8cf67"))
 				draw_string(_font, Vector2(v.position.x, c.y), name, HORIZONTAL_ALIGNMENT_CENTER, v.size.x, 15, INK)
 	# what the picked row means
 	var info := Rect2(PANEL.position.x + 14, PANEL.end.y - 30, PANEL.size.x - 28, 22)
-	draw_rect(info, Color("e8eef4"))
-	draw_string(_font, info.position + Vector2(8, 15), str(ROWS[index][4]), HORIZONTAL_ALIGNMENT_LEFT, info.size.x - 16, 12, Color("4a5870"))
+	draw_rect(info, Color("2b3046"))
+	draw_string(_font, info.position + Vector2(8, 15), str(ROWS[index][4]), HORIZONTAL_ALIGNMENT_LEFT, info.size.x - 16, 12, Color("f1dbaa"))
 
 
 func _panel(r: Rect2, bg: Color, border: Color) -> void:
 	draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.25))
 	draw_rect(r, bg)
 	draw_rect(r, border, false, 3.0)
-	draw_rect(r.grow(-5), Color("a8c4dc"), false, 2.0)
+	draw_rect(r.grow(-5), Color("c59948"), false, 2.0)
 
 
 func _pill(v: Rect2, on: bool) -> void:
 	var w := 64.0
 	var r := Rect2(v.end.x - w - 4, v.position.y + 3, w, v.size.y - 6)
-	draw_rect(r, Color("48a860") if on else Color("b8bcc4"))
-	draw_rect(r, Color("2c3444"), false, 1.5)
+	draw_rect(r, Color("48a860") if on else Color("4f5264"))
+	draw_rect(r, Color("181c2a"), false, 1.5)
 	var knob := Rect2(r.position + Vector2(r.size.x - 18 if on else 2, 2), Vector2(16, r.size.y - 4))
-	draw_rect(knob, Color("f8f8f8"))
-	draw_string(_font, r.position + Vector2(6 if on else 22, r.size.y - 2), "ON" if on else "OFF", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE if on else Color("4a4e58"))
+	draw_rect(knob, Color("fff0c8"))
+	draw_string(_font, r.position + Vector2(6 if on else 22, r.size.y - 2), "ON" if on else "OFF", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE if on else Color("fff0c8"))
 
 
 func _volume(v: Rect2, vol: int, sel: bool) -> void:
@@ -239,6 +241,6 @@ func _volume(v: Rect2, vol: int, sel: bool) -> void:
 		var filled := k < vol / 10
 		var h := 6.0 + k * 1.0
 		var r := Rect2(x0 + k * 14, v.position.y + v.size.y - 3 - h, 10, h)
-		draw_rect(r, Color("4a90d8").lerp(Color("48c0a0"), k / 9.0) if filled else Color("d4d8e0"))
-		draw_rect(r, Color("2c3444"), false, 1.0)
-	draw_string(_font, Vector2(v.position.x, v.position.y + 16), "%d" % vol, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 4, 14, INK if sel else Color("6a7080"))
+		draw_rect(r, Color("4a90d8").lerp(Color("48c0a0"), k / 9.0) if filled else Color("545a70"))
+		draw_rect(r, Color("181c2a"), false, 1.0)
+	draw_string(_font, Vector2(v.position.x, v.position.y + 16), "%d" % vol, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 4, 14, INK if sel else Color("d4c5ac"))

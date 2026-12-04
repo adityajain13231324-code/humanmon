@@ -11,6 +11,7 @@ extends TextureRect
 
 signal finished(anim: String)
 
+const MoveStrips := preload("res://scripts/ui/move_strip_catalog.gd")
 const FRAME := Vector2i(64, 64)        # size on screen
 const COLS := 6
 const ROWS := 4
@@ -34,6 +35,12 @@ var _atlas := AtlasTexture.new()
 var _frame_px := FRAME           # size of one frame inside the sheet
 var _time := 0.0
 var _done := false
+var _move_atlas := AtlasTexture.new()
+var _move_count := 0
+var _move_contact_frame := 0
+var _move_duration := 0.0
+var _move_base_size := Vector2.ZERO
+var _move_base_position := Vector2.ZERO
 
 
 func _init() -> void:
@@ -56,6 +63,7 @@ static func check_sheet(tex: Texture2D) -> String:
 
 
 func set_sheet(tex: Texture2D) -> void:
+	_stop_move()
 	_atlas.atlas = tex
 	if tex != null:
 		_frame_px = Vector2i(tex.get_width() / COLS, tex.get_height() / ROWS)
@@ -71,6 +79,7 @@ func play(anim_name: String) -> void:
 	if not ANIMS.has(anim_name):
 		push_warning("FighterSprite: unknown animation '%s'" % anim_name)
 		return
+	_stop_move()
 	anim = anim_name
 	frame = 0
 	_time = 0.0
@@ -79,6 +88,63 @@ func play(anim_name: String) -> void:
 	_show_frame()
 
 
+## Plays a dedicated wide-reach move while keeping the generic idle/hurt sheet.
+## Contact stays in sync with BattleScreen's normal impact; recovery keeps more
+## frames for longer moves. Returns false without changing state on a miss.
+func play_move(character_id: String, move_id: String, transformed: bool) -> bool:
+	if not has_sheet() or still_idle:
+		return false
+	var clip: Dictionary = MoveStrips.find(character_id, move_id, transformed)
+	if clip.is_empty():
+		return false
+	_stop_move()
+	_move_atlas.atlas = clip["texture"]
+	_move_count = clip["count"]
+	_move_contact_frame = clip["contact"]
+	_move_duration = MoveStrips.CONTACT_SEC + clampf(float(_move_count - _move_contact_frame) / 25.0, 0.28, 0.72)
+	_move_base_size = size
+	_move_base_position = position
+	var extended_width := _move_base_size.x * 2.0
+	size = Vector2(_move_base_size.x + extended_width, _move_base_size.y)
+	if flip_h:
+		position.x -= extended_width
+	texture = _move_atlas
+	anim = "attack"
+	frame = 0
+	_time = 0.0
+	_done = false
+	history.append(anim)
+	_show_frame()
+	return true
+
+
+func _stop_move() -> void:
+	if _move_count == 0:
+		return
+	texture = _atlas
+	_move_atlas.atlas = null
+	_move_count = 0
+	size = _move_base_size
+	position = _move_base_position
+
+
+func _advance_move(delta: float) -> void:
+	_time += delta
+	if _time >= _move_duration:
+		_stop_move()
+		anim = "idle"
+		frame = 0
+		_time = 0.0
+		_show_frame()
+		finished.emit("attack")
+		return
+	if _time < MoveStrips.CONTACT_SEC:
+		frame = mini(_move_contact_frame, int(_time / MoveStrips.CONTACT_SEC * float(_move_contact_frame)))
+	else:
+		var recovery := (_time - MoveStrips.CONTACT_SEC) / (_move_duration - MoveStrips.CONTACT_SEC)
+		frame = mini(_move_count - 1, _move_contact_frame + int(recovery * float(_move_count - _move_contact_frame)))
+	_show_frame()
+
 ## Seconds an animation takes to play once.
 static func duration(anim_name: String) -> float:
 	return COLS / float(ANIMS[anim_name]["fps"])
@@ -86,6 +152,9 @@ static func duration(anim_name: String) -> float:
 
 func _process(delta: float) -> void:
 	if not visible or _atlas.atlas == null or _done:
+		return
+	if _move_count > 0:
+		_advance_move(delta)
 		return
 	if anim == "idle" and still_idle:
 		return
@@ -111,5 +180,11 @@ func _process(delta: float) -> void:
 
 
 func _show_frame() -> void:
+	if _move_count > 0:
+		var col := frame % MoveStrips.COLUMNS
+		@warning_ignore("integer_division")
+		var row_idx := frame / MoveStrips.COLUMNS
+		_move_atlas.region = Rect2(Vector2(col * MoveStrips.FRAME.x, row_idx * MoveStrips.FRAME.y), Vector2(MoveStrips.FRAME))
+		return
 	var row := int(ANIMS[anim]["row"])
 	_atlas.region = Rect2(Vector2(frame * _frame_px.x, row * _frame_px.y), Vector2(_frame_px))
