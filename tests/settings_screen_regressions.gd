@@ -205,7 +205,7 @@ func _run() -> void:
 	await _click(weather.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
 	_check(_selected() == "hud" and not _s()["weather"] and _s()["hud"], "mouse wheel navigates without toggling the pointed setting")
 	await _click(SettingsScreen.BACK.get_center())
-	_check(_main.get("_options_box") == null and not pause.get("_settings_open") and pause.index == 3 and is_instance_valid(pause), "visible Back returns to Story Mode Options row")
+	_check(_main.get("_options_box") == null and not pause.get("_settings_open") and PauseMenu.ITEMS[pause.index] == "OPTIONS" and is_instance_valid(pause), "visible Back returns to Story Mode Options row")
 	await _key(KEY_ESCAPE)
 	_check(world.get("menu") == null, "Story pause remains usable after Settings closes")
 
