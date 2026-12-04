@@ -391,6 +391,7 @@ func _play(events: Array) -> void:
 	for i in events.size():
 		var e: Dictionary = events[i]
 		var t := str(e["type"])
+		var transform_tween: Tween
 		match t:
 			"send_out", "switch":
 				var side := int(e["side"])
@@ -430,7 +431,7 @@ func _play(events: Array) -> void:
 				_guard_flash(int(e["side"]))
 			"transform":
 				_sfx("transform")
-				_show_transform(e)
+				transform_tween = _show_transform(e)
 			"heal":
 				_sfx("heal")
 				_show_heal(e)
@@ -478,6 +479,10 @@ func _play(events: Array) -> void:
 		if txt != "":
 			log_lines.append(txt)
 			await _say(txt)
+		# Quick text advance must not leave a pending sprite swap that can
+		# reset the next attack to idle or change its form mid-animation.
+		if transform_tween != null and transform_tween.is_running():
+			await transform_tween.finished
 		# a wild Humanmon has something to say when it appears, breaks free or is caught
 		var quote := ""
 		if t == "send_out" and bool(e.get("wild", false)):
@@ -779,7 +784,7 @@ func _has_sheet(side: int) -> bool:
 
 
 ## Transform: a white flash, the new look (transform sheet), and the HP cost drains from the bar.
-func _show_transform(e: Dictionary) -> void:
+func _show_transform(e: Dictionary) -> Tween:
 	var side := int(e["side"])
 	var uid := str(e["uid"])
 	var f := state.get_by_uid(uid)
@@ -791,7 +796,7 @@ func _show_transform(e: Dictionary) -> void:
 		sp["uid"] = _look_key(f)
 		_set_sprite_look(sp, f)
 		_set_bar(side, int(e["hp_after"]), f.max_hp)
-		return
+		return null
 	_flash = 0.8
 	var tw := _battle_tween()
 	tw.tween_property(root, "modulate", Color(3, 3, 3, 1), 0.15)
@@ -804,6 +809,7 @@ func _show_transform(e: Dictionary) -> void:
 	var bt := _battle_tween()
 	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.max_hp), float(from), float(e["hp_after"]), 0.5)
 	_bar_tween[side] = bt
+	return tw
 
 
 ## Potion / Revive: the HP bar fills up (only if that Humanmon is the one on screen).
