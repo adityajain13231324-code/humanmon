@@ -13,6 +13,7 @@ signal finished(anim: String)
 signal authored_attack_changed(active: bool)
 
 const MoveStrips := preload("res://scripts/ui/move_strip_catalog.gd")
+const Studio := preload("res://scripts/ui/shinobi_move_catalog.gd")
 const PoseRepair := preload("res://scripts/ui/move_pose_repair.gd")
 const FRAME := Vector2i(64, 64)        # size on screen
 const COLS := 6
@@ -48,6 +49,9 @@ var _move_contact_frame := 0
 var _move_duration := 0.0
 var _move_base_size := Vector2.ZERO
 var _move_base_position := Vector2.ZERO
+var _studio_clip: Dictionary
+var _studio_starts: PackedFloat64Array
+var _studio_offset := Vector2.ZERO
 
 
 func _init() -> void:
@@ -99,15 +103,27 @@ func play(anim_name: String, rate := 1.0) -> void:
 ## Plays a dedicated move strip while keeping the generic idle/hurt sheet.
 ## Contact stays in sync with BattleScreen's normal impact; recovery keeps more
 ## frames for longer moves. Returns false without changing state on a miss.
-func play_move(character_id: String, move_id: String, transformed: bool, rate := 1.0) -> bool:
-	if not has_sheet() or still_idle:
+func play_move(character_id: String, move_id: String, transformed: bool, rate := 1.0, studio_speed := 1.0) -> bool:
+	if not has_sheet():
 		return false
-	var clip: Dictionary = MoveStrips.find(character_id, move_id, transformed)
-	if clip.is_empty():
-		return false
+	var studio := Studio.find(character_id, move_id, transformed)
+	var clip: Dictionary
+	if studio.is_empty():
+		if still_idle:
+			return false
+		clip = MoveStrips.find(character_id, move_id, transformed)
+		if clip.is_empty():
+			return false
+	else:
+		var art: Dictionary = studio["layers"]["actor"]
+		clip = {"texture": art["texture"], "count": studio["frame_count"], "contact": studio["hit_frames"][0],
+			"frame_size": Vector2i(Studio.pair(art["cell"])), "columns": art["columns"]}
 	_stop_move()
+	_studio_clip = studio
+	if not studio.is_empty():
+		_studio_starts = Studio.frame_starts(studio, studio_speed)
 	_move_atlas.atlas = clip["texture"]
-	_move_repair = PoseRepair.make_material(character_id, move_id, transformed)
+	_move_repair = PoseRepair.make_material(character_id, move_id, transformed) if studio.is_empty() else null
 	if _move_repair != null:
 		_previous_material = material
 		material = _move_repair
@@ -118,7 +134,7 @@ func play_move(character_id: String, move_id: String, transformed: bool, rate :=
 	_move_contact_frame = clip["contact"]
 	_move_duration = MoveStrips.CONTACT_SEC + clampf(float(_move_count - _move_contact_frame) / 25.0, 0.28, 0.72)
 	_move_base_size = size
-	_move_base_position = position
+	_move_base_position = position - _studio_offset
 	_fit_move()
 	texture = _move_atlas
 	anim = "attack"
@@ -147,13 +163,13 @@ func fit_battle_slot(slot: Vector2, canvas_scale: float) -> void:
 		_fit_move()
 	else:
 		size = rect_size
-		position = foot
+		position = foot + _studio_offset
 
 
 func _fit_move() -> void:
 	var extended_width := _move_base_size.x * (float(_move_frame_size.x) / float(_move_frame_size.y) - 1.0)
 	size = Vector2(_move_base_size.x + extended_width, _move_base_size.y)
-	position = _move_base_position - Vector2(extended_width if flip_h else 0.0, 0.0)
+	position = _move_base_position + _studio_offset - Vector2(extended_width if flip_h else 0.0, 0.0)
 
 
 func _stop_move() -> void:
@@ -166,8 +182,10 @@ func _stop_move() -> void:
 		_move_repair = null
 	_move_atlas.atlas = null
 	_move_count = 0
+	_studio_clip = {}
+	_studio_starts = PackedFloat64Array()
 	size = _move_base_size
-	position = _move_base_position
+	position = _move_base_position + _studio_offset
 	authored_attack_changed.emit(false)
 
 
@@ -175,21 +193,53 @@ func is_authored_attack() -> bool:
 	return _move_count > 0
 
 
+func authored_studio_clip() -> Dictionary:
+	return _studio_clip
+
+
+func studio_offset() -> Vector2:
+	return _studio_offset
+
+
+func set_studio_offset(next: Vector2) -> void:
+	position += next - _studio_offset
+	_studio_offset = next
+
+
+func authored_studio_contact_seconds() -> float:
+	return -1.0 if _studio_starts.is_empty() else _studio_starts[_move_contact_frame]
+
+
 ## How long the current attack takes to play once at its selected rate.
 func attack_seconds() -> float:
+	if not _studio_starts.is_empty():
+		return _studio_starts[-1]
 	return (_move_duration if _move_count > 0 else duration("attack")) / _playback_rate
 
 
+func _finish_move() -> void:
+	_stop_move()
+	anim = "idle"
+	frame = 0
+	_playback_rate = 1.0
+	_time = 0.0
+	_show_frame()
+	finished.emit("attack")
+
+
 func _advance_move(delta: float) -> void:
+	if not _studio_starts.is_empty():
+		_time += delta
+		if _time >= _studio_starts[-1]:
+			_finish_move()
+			return
+		while frame < _move_count - 1 and _time >= _studio_starts[frame + 1]:
+			frame += 1
+		_show_frame()
+		return
 	_time += delta * _playback_rate
 	if _time >= _move_duration:
-		_stop_move()
-		anim = "idle"
-		frame = 0
-		_playback_rate = 1.0
-		_time = 0.0
-		_show_frame()
-		finished.emit("attack")
+		_finish_move()
 		return
 	if _time < MoveStrips.CONTACT_SEC:
 		frame = mini(_move_contact_frame, int(_time / MoveStrips.CONTACT_SEC * float(_move_contact_frame)))

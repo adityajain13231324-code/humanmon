@@ -44,6 +44,9 @@ signal advance
 var _info: Array = []          # [player card dict, enemy card dict]
 var _sprite: Array = []        # [player sprite dict, enemy sprite dict]
 var _hud: Control              # draws cards, the bottom plate, the menus, overlays and effects
+const ShinobiStudio := preload("res://scripts/ui/shinobi_move_catalog.gd")
+const ShinobiLayers := preload("res://scripts/ui/shinobi_battle_layers.gd")
+var _shinobi_fx: ShinobiLayers
 var _msg: Label
 var _menu_area: Control
 var _side_info: RichTextLabel
@@ -191,6 +194,8 @@ func _build() -> void:
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hud)
 	_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shinobi_fx = ShinobiLayers.new()
+	_shinobi_fx.bind_to(self, _sprite, _hud, _sfx)
 	_info = [_make_info(PLAYER_CARD, true), _make_info(ENEMY_CARD, false)]
 	_msg = _label("", 16, GauntletUI.TEXT)
 	_msg.position = MSG_RECT.position
@@ -423,21 +428,24 @@ func _play(events: Array) -> void:
 				if side == 1:
 					_warden_charge = false
 				var mid := str(e.get("move", ""))
-				_sfx(str(MOVE_SFX.get(mid, "attack")))
 				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
+				var styled_attack: FighterSprite = _sprite[side]["tex"]
+				var studio_contact := styled_attack.authored_studio_contact_seconds()
+				if studio_contact < 0.0:
+					_sfx(str(MOVE_SFX.get(mid, "attack")))
 				var impact := Callable()
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
 				var di := _damage_for_move(events, i)
 				if di >= 0:
 					(events[di] as Dictionary)["_move"] = mid
-					var styled_attack: FighterSprite = _sprite[side]["tex"]
 					(events[di] as Dictionary)["_authored_fx"] = styled_attack.is_authored_attack()
+					(events[di] as Dictionary)["_studio_fx"] = studio_contact >= 0.0
 					early[di] = false
-					if _reduced():
+					if _reduced() and studio_contact < 0.0:
 						_apply_damage(events[di], early, di)
 					else:
 						impact = _apply_damage.bind(events[di], early, di)
-				_pace_attack(side, attack_time, impact)
+				_pace_attack(side, attack_time, impact, studio_contact)
 			"damage":
 				if early.has(i):
 					_apply_damage(e, early, i)   # does nothing if already shown
@@ -763,9 +771,10 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 		_anim(side, "hurt")
 	_hit(side, from, int(e["hp_after"]))
 	if not _reduced():
-		_shake = 7.0 if big else 4.0
-		# Do not wash out a clip's own colored impact effects.
-		_flash = (0.24 if bool(e.get("_authored_fx", false)) else 0.55) if big else 0.0
+		if not bool(e.get("_studio_fx", false)):
+			_shake = 7.0 if big else 4.0
+			# Do not wash out a clip's own colored impact effects.
+			_flash = (0.24 if bool(e.get("_authored_fx", false)) else 0.55) if big else 0.0
 		var sp: Dictionary = _sprite[side]
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
 		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big})
@@ -790,8 +799,10 @@ func _play_move_animation(side: int, uid: String, move_id: String) -> float:
 	var tex: FighterSprite = _sprite[side]["tex"]
 	var f := state.get_by_uid(uid if uid != "" else str(_disp_uid[side]))
 	var transformed := str(_sprite[side]["uid"]).ends_with("|T")
-	if not _reduced() and f != null and tex.visible and tex.has_sheet() and tex.play_move(f.def.id, move_id, transformed, _attack_rate()):
-		return tex.attack_seconds()
+	if f != null and tex.visible and tex.has_sheet():
+		var play_authored := not _reduced() or ShinobiStudio.has_move(f.def.id, move_id, transformed)
+		if play_authored and tex.play_move(f.def.id, move_id, transformed, _attack_rate(), _combat_speed):
+			return tex.attack_seconds()
 	return _generic_attack(side)
 
 
@@ -807,8 +818,10 @@ func _generic_attack(side: int) -> float:
 ## The same battle-local sequence drives contact and recovery. A tap can still
 ## reveal the current line, but rapid taps queue only one advance and cannot
 ## bring the damage event forward or replace the attack sprite prematurely.
-func _pace_attack(side: int, seconds: float, impact: Callable = Callable()) -> void:
-	var contact := HIT_DELAY / _attack_rate() if impact.is_valid() else 0.0
+func _pace_attack(side: int, seconds: float, impact: Callable = Callable(), studio_contact := -1.0) -> void:
+	var contact := 0.0
+	if impact.is_valid():
+		contact = studio_contact if studio_contact >= 0.0 else HIT_DELAY / _attack_rate()
 	var finish := maxf(seconds, contact)
 	if finish <= 0.0:
 		return
@@ -1851,12 +1864,13 @@ func _process(delta: float) -> void:
 		sp["pos"] = (sp["pos"] as Vector2) + (sp["vel"] as Vector2) * fx_delta
 	_sparks = _sparks.filter(func(sp): return float(sp["t"]) < float(sp["life"]))
 	_flash = maxf(0.0, _flash - fx_delta * 2.5)
+	var camera_shift := _shinobi_fx.camera_offset() if _shinobi_fx != null else Vector2.ZERO
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - fx_delta * 30.0)
 		var pixel_scale := _canvas_scale()
-		position = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * pixel_scale).round() / pixel_scale
-	elif position != Vector2.ZERO:
-		position = Vector2.ZERO
+		camera_shift += (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * pixel_scale).round() / pixel_scale
+	if position != camera_shift:
+		position = camera_shift
 	# the gold cursor glides to the focused button
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is Button and fo.get_parent() == _menu_area:
