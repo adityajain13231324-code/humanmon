@@ -2,7 +2,7 @@ class_name OverworldScreen
 extends Control
 ## Story Mode: walking around Hopewell Town and inside its buildings (FireRed-style, 32x32 tiles at 640x360).
 ## Which map is shown comes from the save (story["map"]); doors and doormats swap maps (see _warp).
-## Arrows/WASD walk straight away in that direction, hold X or Shift to run, Z/Enter talks or reads, Esc opens the menu.
+## Arrows/WASD move, Shift toggles running, Z/Enter talks or reads, Esc opens the menu.
 ## Walk into a Blot (or let one walk into you) to battle it.
 ## Wild Humanmons (data/story/wild_humanmons.json) appear in the tall grass, wander about and leave after a while.
 ## You can see them: walk up to one (or press Z facing it) to battle it, then catch it with an Infinity Stone.
@@ -68,6 +68,17 @@ var atmo: Atmosphere         # clock, light, weather, smoke, background sounds
 var _step_alt := 0
 var hud: OverworldHud
 var menu: PauseMenu         # open while the Esc menu is on screen
+
+
+## Low-contrast static trail blazes: show the bend without looking like a collectable.
+class TrailBlaze extends Node2D:
+	var direction := Vector2.RIGHT
+
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, direction.angle())
+		var points := PackedVector2Array([Vector2(-9, 0), Vector2(7, 0), Vector2(2, -5), Vector2(7, 0), Vector2(2, 5)])
+		draw_polyline(points, Color("815b37"), 3.0)
+		draw_polyline(points, Color("fff1bc"), 1.0)
 
 
 class AnimLayer extends Node2D:
@@ -162,6 +173,7 @@ func _build_world() -> void:
 		_route_gate_patch.position = Vector2(29 * T, 37)
 		_world.add_child(_route_gate_patch)
 	_build_comet_details()
+	_build_route_blazes()
 	_build_route_pickups()
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
@@ -522,7 +534,11 @@ func _build_hud() -> void:
 	_banner.add_theme_stylebox_override("panel", DialogueBox.box_style(Color("f4e8c8"), Color("7a5430"), 4))
 	var bl := Label.new()
 	bl.text = "  %s  " % map.display_name.to_upper()
-	bl.add_theme_font_size_override("font_size", 18)
+	if map.id == "route1":
+		bl.text += "\n  Follow the bends north to the Goku clearing.  "
+	elif map.id == "route1_fork":
+		bl.text += "\n  %s  " % ("Three paths are open." if Story.has(story, "route1_spar_complete") else "Goku is just past the stairs to the north.")
+	bl.add_theme_font_size_override("font_size", 18 if not map.id in ["route1", "route1_fork"] else 15)
 	bl.add_theme_color_override("font_color", Color("4a3018"))
 	_banner.add_child(bl)
 	_banner.position = Vector2(8, -50)
@@ -854,6 +870,9 @@ func _advance_player(ticks: int) -> void:
 			_warp(mat)
 			break
 		_footstep()
+		if _route_pickup_index.has(player.cell):
+			_take_route_pickup(player.cell)
+			break
 		if _is_first_comet_rim(player.cell):
 			_first_comet_rim()
 			break
@@ -970,6 +989,8 @@ func _interact() -> void:
 		_read_sign(map.sign_at(front))
 	elif not map.door_at(front).is_empty():
 		_read_door(map.door_at(front))
+	elif _route_pickup_index.has(player.cell):
+		await _take_route_pickup(player.cell)
 	elif _near_west_sign():
 		_read_sign("west_trail")
 	elif map.is_water(front):
@@ -1055,7 +1076,7 @@ func _read_sign(id: String) -> void:
 	if id == "west_trail" and not Story.has(story, "has_starter"):
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
 	if id == "route_sign":
-		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the stream to the three-way fork."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
+		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the dirt trail north around the cliffs.", "Goku waits in the clearing beyond the north exit."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
 	await dialog.say(StoryText.fill_all(lines, _vars()))
 	const LIFE := "res://scripts/overworld/route_life.gd"
 	if id == "windline_overlook" and ResourceLoader.exists(LIFE):
@@ -1084,12 +1105,35 @@ func _route_gate_line(w: Dictionary) -> void:
 	busy = false
 
 
+func _build_route_blazes() -> void:
+	# These marks sit on the already walkable painted path, not on the cliff/water.
+	if map.id != "route1":
+		return
+	var marks := {
+		Vector2i(23, 26): Vector2.LEFT,
+		Vector2i(21, 25): Vector2.UP,
+		Vector2i(23, 12): Vector2.LEFT,
+		Vector2i(21, 11): Vector2.UP,
+		Vector2i(22, 6): Vector2.RIGHT,
+		Vector2i(23, 2): Vector2.UP,
+	}
+	var layer := Node2D.new()
+	layer.name = "TrailBlazes"
+	_world.add_child(layer)
+	for tile: Vector2i in marks:
+		var mark := TrailBlaze.new()
+		mark.position = Vector2(tile * T) + Vector2(16, 20)
+		mark.direction = marks[tile]
+		layer.add_child(mark)
+
+
 func _build_route_pickups() -> void:
 	for item: Dictionary in map.pickups:
 		var id := str(item.get("id", ""))
 		var c := Vector2i(int(item.get("x", -1)), int(item.get("y", -1)))
 		if id == "" or not map.in_bounds(c) or Story.has(story, "pickup_" + id):
 			continue
+		_route_pickup_index[c] = item
 		var path := str(item.get("texture", ""))
 		if path == "" or not ResourceLoader.exists(path, "Texture2D"):
 			continue
@@ -1098,7 +1142,6 @@ func _build_route_pickups() -> void:
 		icon.position = Vector2(c * T) + Vector2(16, 19)
 		_world.add_child(icon)
 		_route_pickup_nodes[c] = icon
-		_route_pickup_index[c] = item
 
 
 func _take_route_pickup(cell: Vector2i) -> void:

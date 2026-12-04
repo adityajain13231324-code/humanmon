@@ -32,7 +32,7 @@
   }
  },
  "signs": {
-  "route1_trailhead": ["WINDBREAK TRAIL", "Hopewell south. The upper fork is straight ahead."],
+  "route1_trailhead": ["WINDBREAK TRAIL", "Hopewell is south. Follow the dirt trail as it bends north.", "Goku waits in the clearing beyond the north exit."],
   "route1_survey_cabin": ["TRAIL SURVEY HUT", "Use the bridge. Loose shale along the east bank."],
   "route1_lower_hollow": ["OLD SURVEY HOLLOW · NO ENTRY", "The lower seam has collapsed. Use the cave stair at the upper fork."],
   "route1_fork_west_marker": ["SABLE INK CAVE ←", "Wet steps. Don't go in farther than you're willing to walk back."],

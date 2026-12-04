@@ -54,7 +54,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "A blue gust sweeps across the fork. I should talk to Goku first."
+   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
   },
   {
    "x": 24,
@@ -64,7 +64,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "A blue gust sweeps across the fork. I should talk to Goku first."
+   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
   },
   {
    "x": 4,
@@ -74,7 +74,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "A blue gust sweeps across the fork. I should talk to Goku first."
+   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
   },
   {
    "x": 41,
@@ -84,14 +84,15 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "A blue gust sweeps across the fork. I should talk to Goku first."
+   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
   }
  ],
  "npcs": [
   {
    "id": "route1_goku",
    "x": 23,
-   "y": 14,
+   "y": 21,
+   "spawn_fallback": [24, 21],
    "sprite": "route1_goku",
    "facing": "down",
    "move": "still",
