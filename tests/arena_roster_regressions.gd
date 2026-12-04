@@ -6,6 +6,11 @@ const TEAM_PANEL := Rect2(10, 42, 250, 286)
 const BAT_VARIANTS := ["batman_arkham"]
 const VEHICLE_EXACT := ["batmobile_pursuit_ram", "batmobile_vulcan_barrage", "batmobile_emp_shockwave", "batmobile_self_destruction"]
 const ALTERNATE_LOOKS := ["miles_morales", "spider_man_2099"]
+const ARENA_GUESTS := ["joker", "superman"]
+const GUEST_MOVES := {
+	"joker": ["razor_cards", "joy_buzzer", "laughing_gas", "bang_cannon"],
+	"superman": ["heat_vision", "arctic_breath", "super_dash_punch", "solar_flare"],
+}
 const ATLAS_HASHES := {
 	"spider_man_2099_sheet_384x256.png": "1dfb905604840baaa16a22603a84b53cec2d278ec67d68e1b9297bbe2f2a739f",
 	"spider_man_miles_morales_sheet_384x256.png": "5d8ec88d733475aaa1b03605d42e41e678b79b16232f8b1a0469d9642067c175",
@@ -147,7 +152,7 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	_check((arena.get("party") as Array).size() == baseline_party.size() - 1, "a slot is freed for Arkham")
 	await _key(KEY_PAGEDOWN)
 	await _click(arena, arena.get("_page_next"))
-	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS + ALTERNATE_LOOKS, "page 3 shows Arkham and the two Spider variants")
+	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS + ALTERNATE_LOOKS + ARENA_GUESTS, "page 3 shows Arkham, the two Spider variants, and the two guests")
 	_check((arena.get("_page_label") as Label).text == "Page 3 / 3" and (arena.get("_page_next") as Button).disabled, "last-page label and boundaries are correct")
 	_check_layout(arena)
 	var focus := root.gui_get_focus_owner() as Button
@@ -161,7 +166,7 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 		_check(width <= row_btn.size.x - 81.0, "%s fits its roster row at the actual game font size" % shown)
 		if str(rows[i]["id"]) in BAT_VARIANTS:
 			await _click(arena, row_btn)
-	for id: String in ALTERNATE_LOOKS:
+	for id: String in ALTERNATE_LOOKS + ARENA_GUESTS:
 		var row_btn: Button = rows[ContentDB.ROSTER.find(id)]["main"]
 		row_btn.grab_focus()
 		await _frames(1)
@@ -243,7 +248,8 @@ func _verify_awakened(main: Control) -> void:
 
 
 func _finish_dialogue(screen: Control) -> void:
-	for i in 28:
+	var deadline := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < deadline:
 		if screen.get("mode") == "main":
 			return
 		await _key(KEY_Z)
@@ -284,7 +290,11 @@ func _verify_batmobile_menu(main: Control) -> void:
 	await _key(KEY_Z)
 	await _finish_dialogue(screen)
 	var sprite := (screen.get("_sprite") as Array)[0]["tex"] as FighterSprite
-	_check(int(actor.pp.get(id,0)) == before - 1 and (sprite.get("_atlas") as AtlasTexture).atlas.resource_path == actor.def.sheet and screen.get("mode") == "main", "keyboard attack consumes PP and returns to Arkham’s sprite")
+	_check(int(actor.pp.get(id,0)) == before - 1 and screen.get("mode") == "main", "keyboard attack consumes PP and returns to commands")
+	var idle_deadline := Time.get_ticks_msec() + 2500
+	while sprite.anim != "idle" and Time.get_ticks_msec() < idle_deadline:
+		await process_frame
+	_check(sprite.anim == "idle" and sprite.texture is AtlasTexture and (sprite.texture as AtlasTexture).atlas.resource_path == actor.def.sheet, "Arkham uses the Batman sprite after vehicle and foe animations finish")
 	screen.call("_show_item_target", "ether")
 	_check(screen.get("mode") == "item_move_type", "Ether keeps the two groups separate in the actual UI")
 	await _key(KEY_Z)
@@ -294,6 +304,27 @@ func _verify_batmobile_menu(main: Control) -> void:
 			_check(Rect2(10, 287, 360, 65).encloses(Rect2(b.position, b.size)), "Batmobile refill layout stays on the plate: %s (%s, %s)" % [b.get_meta("label"), b.position, b.size])
 
 
+func _verify_guest_fighters(content: ContentDB) -> void:
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
+	for id: String in ARENA_GUESTS:
+		var d := content.get_character(id)
+		_check(d != null and d.sheet == "res://assets/battle/sheets/%s.png" % id and d.sheet_transform.is_empty(), "%s has only his supplied base sheet" % id)
+		_check(FighterSprite.check_sheet(load(d.sheet) as Texture2D).is_empty(), "%s has a real 6x4 fighter atlas" % id)
+		_check(id not in Story.STARTERS and not wild["areas"].values().any(func(area: Dictionary) -> bool: return area["pool"].any(func(entry: Dictionary) -> bool: return str(entry["id"]) == id)), "%s is Arena only" % id)
+		_check(Array(d.moves) == GUEST_MOVES[id] and Progression.moves_at(d, 1).size() == 2 and Progression.moves_at(d, 5).size() == 3 and Progression.moves_at(d, 12).size() == 4, "%s has the four pack attacks at the intended level gates" % id)
+		var made := BattleEngine.create_battle(content, [id], "first_fight", {"specials":["transform"], "levels": {id:12}})
+		var state := made["state"] as BattleState
+		_check(state != null and BattleEngine.check_action(state, {"kind":"transform"}).contains("can't transform."), "%s can fight but cannot enter an invented transformation" % id)
+		for mid: String in d.moves:
+			var test_state := state.clone()
+			test_state.fighter(1).hp = 600
+			test_state.fighter(1).max_hp = 600
+			var f := test_state.fighter(0)
+			var before := int(f.pp[mid])
+			var events := BattleEngine.take_turn(test_state, {"kind":"move","move":mid})
+			_check(int(f.pp[mid]) == before - 1 and test_state.fighter(1).hp < 600 and events.any(func(e: Dictionary) -> bool: return e["type"] == "move" and e.get("move") == mid), "%s uses %s normally with PP and a real attack event" % [id, mid])
+
+
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var main: Control = MAIN.instantiate()
@@ -301,8 +332,13 @@ func _run() -> void:
 	root.add_child(main)
 	await _frames(3)
 	var content: ContentDB = main.get("content")
+	if not content.is_valid():
+		_check(false, "content loads: %s" % ", ".join(content.errors))
+		quit(1)
+		return
 	_validation(content)
 	_verify_batman_variants(content)
+	_verify_guest_fighters(content)
 	main.call("show_arena")
 	await _frames(3)
 	var arena: Control = main.get("current")
