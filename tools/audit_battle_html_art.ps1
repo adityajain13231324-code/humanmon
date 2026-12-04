@@ -42,10 +42,23 @@ function Sha256([byte[]] $Buffer) {
 	return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Buffer))
 }
 
+# Matching-pose cleaned model exports supplied separately; they supersede the
+# HTML model sheets only, not any named attack or transformed art.
+$script:CleanedBase = @{
+	'goku.png' = '51944366B9E55CF5F3FF835D02FA892F544F53D761200CF31F99270CDB4C0B6D'
+	'kratos.png' = '4F1DB4E3E0653AE7CF762DCAF96942B76041D85553229411EA89B26AA14FA8EE'
+	'batman_arkham.png' = '26210627455D57B8028FF0FE0646DAB5709141D20DF9577372B7BCB7EF3639EE'
+}
+
 function Model-Sheet([string] $Source, [string] $File, [byte[]] $Embedded) {
 	$path = Join-Path $ProjectRoot "assets/battle/sheets/$File"
 	$selected = [IO.File]::ReadAllBytes($path)
-	if ((Sha256 $selected) -ne (Sha256 $Embedded)) { throw "$Source does not match the runtime model file $File" }
+	if ($script:CleanedBase.ContainsKey($File)) {
+		if ((Sha256 $selected) -ne $script:CleanedBase[$File]) { throw "Clean pack digest differs for $File" }
+		$Source = 'humanmon_all_characters_clean_pack.zip'
+	} elseif ((Sha256 $selected) -ne (Sha256 $Embedded)) {
+		throw "$Source does not match the runtime model file $File"
+	}
 	$script:Verified.Add([pscustomobject]@{ Source = $Source; Kind = 'model'; File = $File; Frames = 24 })
 }
 

@@ -44,3 +44,11 @@ The supplied Joker and Superman ZIPs contain one six-column by four-row fighter 
 | superman_humanmon_pack.zip | superman_attack2_arctic_breath_24f.png | assets/battle/move_strips/superman_classic_arctic_breath.png | 383340 | a136b61a45ba712876f08168344d227fe3e2881f6389fea3968f8d25dad53266 |
 | superman_humanmon_pack.zip | superman_attack3_super_dash_punch_24f.png | assets/battle/move_strips/superman_classic_super_dash_punch.png | 319326 | 97c1026044d736016899c0eaa1efa12feef6c6d8b4f89c887bb891704c42fc99 |
 | superman_humanmon_pack.zip | superman_attack4_solar_flare_24f.png | assets/battle/move_strips/superman_classic_solar_flare.png | 427368 | 1c0e1262efa507f9d0ca265965f196c754ad70ea5eb38dd5e8e5bf82a8fa8570 |
+## Corrected matching poses
+
+The cleaned Goku, Kratos and Arkham Batman base sheets from the supplied
+humanmon_all_characters_clean_pack.zip replace the original model plates. They
+restore interior alpha that was absent in the preview source, particularly
+Goku's hair, Kratos's legs and Arkham Batman's boots. The dedicated wide
+attack strips, classic Batman and all transformed sheets still use their
+original matching sources. The audit verifies the three replacement digests.
