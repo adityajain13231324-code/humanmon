@@ -19,6 +19,7 @@ pool, available roster, title layouts and save file location remain unchanged.
   request every half-second. Leaving and returning quickly cannot leave a stale
   fade attached to the new stream. Music and Sound toggles stop their active
   audio and the soundtrack resumes on the correct scene.
+- Weather effects clear as rain stops; Reduced Motion also settles cloud, smoke, rain and lightning effects. Route sound beds no longer use town bells or roof rain in the cave, and the Ridge gets a soft wind bed.
 - Reduced Motion preserves damage, impact cues and sound without swapping in
   the authored white hit flash that normally covers the defender.
 
@@ -34,7 +35,7 @@ Use Godot 4.7.2 with an isolated user-data directory. First import with
   `route1_destinations_test` and `route1_destinations_live`.
 - Input, menus, sound and scenery: `input_audio_qa`, `title_look_regressions`,
   `field_menus_regressions`, `settings_screen_regressions`, `grass_audio_test`
-  and `route_life_regressions`.
+  `world_atmosphere_qa` and `route_life_regressions`.
 - Combat: `arena_roster_regressions`, `training_mode_regressions`,
   `battle_ui_regressions`, `combat_speed_regressions`,
   `battle_impact_accessibility` and `battle_render_layers`.
