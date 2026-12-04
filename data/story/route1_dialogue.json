@@ -1,0 +1,45 @@
+{
+ "npcs": {
+  "route1_mara": {
+   "name": "Mara",
+   "talk": [
+    {
+     "if": ["route1_mara_won"],
+     "lines": ["You move better when you stop watching my feet.", "Try the little bridge east of here. Kenji'll be counting the ripples."]
+    },
+    {
+     "lines": ["Hear the leaves? The wind's blowing uphill today.", "I was going to practice before it turns. Spare me a round?"]
+    }
+   ]
+  },
+  "route1_kenji": {
+   "name": "Kenji",
+   "talk": [
+    {
+     "if": ["route1_kenji_won"],
+     "lines": ["All those afternoons watching this stream, and I still missed your timing.", "The south bank is quieter. Go look while I've got my breath back."]
+    },
+    {
+     "lines": ["See the driftwood? It spins before it breaks out of the current.", "A good fight's the same. Find the pause and you get a turn."]
+    }
+   ]
+  },
+  "route1_goku": {
+   "name": "Goku",
+   "talk": [
+    {"lines": ["Goku is watching the grass bend against the wind."]}
+   ]
+  }
+ },
+ "signs": {
+  "route1_trailhead": ["WINDBREAK TRAIL", "Hopewell south. The upper fork is straight ahead."],
+  "route1_survey_cabin": ["TRAIL SURVEY HUT", "Use the bridge. Loose shale along the east bank."],
+  "route1_lower_hollow": ["OLD SURVEY HOLLOW · NO ENTRY", "The lower seam has collapsed. Use the cave stair at the upper fork."],
+  "route1_fork_west_marker": ["SABLE INK CAVE ←", "Wet steps. Don't go in farther than you're willing to walk back."],
+  "route1_fork_east_marker": ["KOGANE CROSSING →", "The steps north rise to Windline Ridge. Ropeway service is suspended."],
+  "route1_stone_garden": ["The carved faces point uphill.", "A thin line of moss skips the same notch on every stone."]
+ },
+ "world": {
+  "water": "Cold water runs down from the ridge. Better stick to the bridge."
+ }
+}
