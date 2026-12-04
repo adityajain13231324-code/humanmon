@@ -1,6 +1,6 @@
 # Selected move animations
 
-HUMANMON now plays dedicated strips for Iron Man (including War Machine Armor) and Batman (including Armoured Batsuit). This covers the four moves already defined for each fighter. No moves, stats, or unlocks were added.
+The initial pass added dedicated strips for Iron Man (including War Machine Armor) and Batman (including Armoured Batsuit). Later passes complete the original nine fighters and the nine bonus Arena fighters. Animation registration does not change move stats or unlocks.
 
 The runtime sheets are re-tiled into 8 columns to keep texture size under 4096 pixels while preserving the source frame size, transparency and detail. The attack uses the existing hit point at 0.3 seconds; long moves retain more recovery frames. The same technique keeps the attacker anchored on either platform. Missing or incompatible clips, other characters, and reduced motion use the existing generic row.
 
@@ -16,4 +16,12 @@ Clip metadata is taken from the corresponding declared first impact. Multi-hit a
 
 Existing test command: run Godot editor import on an isolated copy, then run `--headless --path . -s res://tests/move_strips.gd`. This checks all catalogued moves in both forms and on both sides, as well as unsupported and reduced-motion fallback paths.
 
-Not included: Batch 3 or Gojo, which require additional combat registrations; the alternate Batman overhaul, which does not share the current bank's matching idle look; or the generator/review HTML.
+Not included: the alternate Batman overhaul, which does not share the current bank's matching idle look, or the generator/review HTML.
+
+## Phase two: bonus Arena fighters
+
+Batch 3 Pro Wide-Reach v7 supplies 64 clips (Aerith, Boba Fett, Darth Vader, Dio, Goku, Hulk, Kratos, and Loki). The owner's Gojo Overhaul supplies 8 more. Both are paired with the matching runtime base/transformed character records from the separate Arena roster changes. The catalog uses those exact fighter and move IDs. Gojo's art filenames use the prefix gojo; its combat registration and runtime atlas filenames use gojo_satoru.
+
+Atlases use the same eight-column frame grid as the prior packs, preserving decoded ARGB pixels during retiling, including translucent effect edges. Only runtime atlases and Godot metadata are present. The source packs and their standalone preview tools remain outside the game.
+
+The targeted regression covers every base/transformed move on both sides for all 18 fighters in both phases. This validates actual battle dispatch, not the presentation or sound of all 144 distinct clips.

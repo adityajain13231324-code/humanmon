@@ -2,9 +2,12 @@ extends SceneTree
 ## Focused runtime regression: Godot --headless --path . -s res://tests/move_strips.gd
 const Catalog := preload("res://scripts/ui/move_strip_catalog.gd")
 const BattleUI := preload("res://scripts/ui/battle_screen.gd")
-const PHASE_ONE_IDS := [
+const REQUIRED_ROSTER_IDS := [
 	"batman", "black_widow", "captain_america", "deadpool", "edward_elric", "flash",
 	"iron_man", "spider_man", "thor",
+	"aerith_gainsborough", "boba_fett", "darth_vader",
+	"dio_brando", "gojo_satoru", "goku",
+	"hulk", "kratos", "loki",
 ]
 const HOME := Vector2(4, 8)
 const DEFAULT_SIZE := Vector2(176, 176)
@@ -32,8 +35,8 @@ func _run() -> void:
 	var db := ContentDB.load_default()
 	_check(db.is_valid(), "battle data is valid")
 	_check(is_equal_approx(Catalog.CONTACT_SEC, BattleUI.HIT_DELAY), "sprite and impact clocks agree")
-	for fighter in PHASE_ONE_IDS:
-		_check(Catalog.MOVES.has(fighter), "phase one includes %s" % fighter)
+	for fighter in REQUIRED_ROSTER_IDS:
+		_check(Catalog.MOVES.has(fighter), "attack catalog includes %s" % fighter)
 	for fighter in Catalog.MOVES:
 		var definition := db.get_character(fighter)
 		_check(definition != null, "catalog id resolves to character: %s" % fighter)
@@ -43,8 +46,8 @@ func _run() -> void:
 			_check(definition.moves.has(move), "%s can actually use %s" % [fighter, move])
 			_check(db.get_move(move) != null, "move exists: %s" % move)
 		for move in definition.moves:
-			if fighter in PHASE_ONE_IDS:
-				_check(Catalog.MOVES[fighter].has(move), "%s's current move %s is in phase one" % [fighter, move])
+			if fighter in REQUIRED_ROSTER_IDS:
+				_check(Catalog.MOVES[fighter].has(move), "%s's current move %s is covered by a dedicated clip" % [fighter, move])
 		for side in [0, 1]:
 			_exercise_dispatch(db, definition, side)
 	var expected_clips := 0

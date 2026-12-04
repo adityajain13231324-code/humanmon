@@ -61,6 +61,60 @@ const MOVES := {
 		"slam": Vector2i(16, 8),
 		"thunderstorm": Vector2i(26, 9),
 	},
+	"aerith_gainsborough": {
+		"arcane_ward": Vector2i(18, 9),
+		"great_gospel": Vector2i(20, 11),
+		"healing_wind": Vector2i(16, 8),
+		"tempest_orb": Vector2i(14, 8),
+	},
+	"boba_fett": {
+		"ee3_burst": Vector2i(14, 7),
+		"jetpack_missile": Vector2i(16, 9),
+		"seismic_charge": Vector2i(20, 13),
+		"wrist_flamethrower": Vector2i(18, 9),
+	},
+	"darth_vader": {
+		"force_choke": Vector2i(20, 10),
+		"imperial_cleave": Vector2i(16, 8),
+		"saber_throw": Vector2i(18, 9),
+		"sith_storm": Vector2i(20, 11),
+	},
+	"dio_brando": {
+		"knife_barrage": Vector2i(14, 7),
+		"muda_barrage": Vector2i(18, 9),
+		"space_ripper": Vector2i(18, 9),
+		"za_warudo_road_roller": Vector2i(22, 13),
+	},
+	"gojo_satoru": {
+		"hollow_purple": Vector2i(24, 15),
+		"lapse_blue": Vector2i(24, 16),
+		"reversal_red": Vector2i(24, 15),
+		"unlimited_void": Vector2i(24, 14),
+	},
+	"goku": {
+		"instant_transmission_strike": Vector2i(16, 8),
+		"kamehameha": Vector2i(22, 12),
+		"ki_blast_volley": Vector2i(14, 7),
+		"meteor_rush": Vector2i(16, 8),
+	},
+	"hulk": {
+		"boulder_hurl": Vector2i(16, 9),
+		"gamma_charge": Vector2i(14, 7),
+		"thunderclap": Vector2i(18, 9),
+		"worldbreaker_smash": Vector2i(20, 11),
+	},
+	"kratos": {
+		"blades_of_chaos_cyclone": Vector2i(20, 11),
+		"frost_throw": Vector2i(18, 9),
+		"leviathan_cleave": Vector2i(16, 8),
+		"spartan_shield_bash": Vector2i(14, 7),
+	},
+	"loki": {
+		"arcane_scepter_blast": Vector2i(18, 9),
+		"illusion_daggers": Vector2i(14, 7),
+		"jotun_mischief_storm": Vector2i(20, 11),
+		"mirror_ambush": Vector2i(16, 8),
+	},
 }
 
 
