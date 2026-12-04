@@ -31,7 +31,10 @@ var _waiting := false
 var _wait_frame := 0
 var _busy := false
 var _typing := false
-var _combat_speed := 1.0
+## Local FX rate relative to the previous 1x (the new 2x). The setting labels
+## describe relative speed against the new slower baseline, not engine time.
+const COMBAT_SPEED_SCALE := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
+var _combat_speed := 0.5
 var _attack_side := -1
 var _attack_clock_done := false
 var _advance_after_attack := false
@@ -139,7 +142,8 @@ func _ready() -> void:
 	elif ResourceLoader.exists(BG_PATH):
 		_bg = load(BG_PATH)
 	var set_d: Variant = main.get("settings") if main != null else null
-	_combat_speed = 2.0 if set_d is Dictionary and set_d.get("battle_speed") == "2x" else 1.0
+	var speed_label := str((set_d as Dictionary).get("battle_speed", "1x")) if set_d is Dictionary else "1x"
+	_combat_speed = float(COMBAT_SPEED_SCALE.get(speed_label, COMBAT_SPEED_SCALE["1x"]))
 	_neon = typeof(set_d) == TYPE_DICTIONARY and str((set_d as Dictionary).get("battle_theme", "classic")) == "neon"
 	_ground_y = 240.0 if _neon else 278.0
 	# the Neon Ring look always fights in the owner's Gemini neon arena
@@ -773,8 +777,8 @@ func _sfx(sound_name: String) -> void:
 
 
 func _attack_rate() -> float:
-	# At 1x, keep every attack visible for twice the old playback time.
-	# At 2x, use the original in-game contact and recovery timing.
+	# Preserve the established held-attack presentation relative to other FX.
+	# At new 1x the authored contact is 1.2 seconds; at new 4x it is 0.3.
 	return _combat_speed * 0.5
 
 

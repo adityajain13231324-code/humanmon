@@ -151,7 +151,9 @@ func _ui(main: Control) -> void:
 	await _until_main(fight)
 	var state := fight.get("state") as BattleState
 	_check(state.training and state.fighter(0).def.id == "batman_arkham" and state.specials.has("transform"), "actual session ignores save's locked Transform flag")
-	await create_timer(0.6).timeout
+	var reveal_deadline := Time.get_ticks_msec() + 2000
+	while float(fight.get("_intro")) < 1.0 and Time.get_ticks_msec() < reveal_deadline:
+		await process_frame
 	await _picture("training-battle")
 	var fight_btn := _menu_button(fight, "FIGHT")
 	await _click(fight, fight_btn)

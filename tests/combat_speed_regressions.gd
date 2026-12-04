@@ -4,6 +4,7 @@ extends SceneTree
 
 const Boot := preload("res://scenes/boot/main.tscn")
 const Catalog := preload("res://scripts/ui/move_strip_catalog.gd")
+const PRESETS := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
 
 var check_count := 0
 var failures := 0
@@ -64,7 +65,7 @@ func resolve_to_menu(battle: Control) -> bool:
 	return battle.get("mode") == "main"
 
 
-func attack_window(battle: Control, side: int, display_speed: float) -> Dictionary:
+func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 	# Repeated Z may be queued, but the pane and source sprite stay until the clip's end.
 	var motions: Array = battle.get("_sprite")
 	var tex: FighterSprite = motions[side]["tex"]
@@ -92,15 +93,15 @@ func attack_window(battle: Control, side: int, display_speed: float) -> Dictiona
 		pressed = not pressed
 		send_key(KEY_Z, pressed)
 	send_key(KEY_Z, false)
-	check(hit_at >= 600.0 / display_speed - 90.0, "rapid input did not advance damage ahead of contact")
-	check(hit_at <= 600.0 / display_speed + 100.0, "the visual damage still landed at contact")
+	check(hit_at >= 600.0 / float(PRESETS[speed]) - 90.0, "rapid input did not advance damage ahead of contact")
+	check(hit_at <= 600.0 / float(PRESETS[speed]) + 100.0, "the visual damage still landed at contact")
 	check(stayed_in_line and release_at >= expected_ms - 90.0 and release_at <= expected_ms + 150.0 and tex.anim == "idle", "rapid input held the line until the complete recovery and returned to idle")
 	var impacts := 0
 	for cue in sounds.slice(mark):
 		if cue in ["hit", "hit_weak", "hit_super"]:
 			impacts += 1
 	check(impacts == 1, "exactly one impact cue played")
-	print("COMBAT SPEED ", display_speed, "x side=", side, " hit_ms=", hit_at, " recovery_ms=", release_at, " expected_ms=", expected_ms)
+	print("COMBAT SPEED ", speed, " side=", side, " hit_ms=", hit_at, " recovery_ms=", release_at, " expected_ms=", expected_ms)
 	return {"hit_ms": hit_at, "release_ms": release_at, "before_hp": hp, "after_hp": battle.get("_disp_hp")[opposite_uid]}
 
 
@@ -130,7 +131,7 @@ func _run() -> void:
 	var tex := FighterSprite.new()
 	tex.set_sheet(load(content.get_character("iron_man").sheet))
 	for delta in [1.0 / 30, 1.0 / 60, 1.0 / 120]:
-		for rate in [0.5, 1.0]:
+		for rate in [0.25, 0.5, 0.75, 1.0]:
 			detect_timers(tex, rate, delta, true)
 			detect_timers(tex, rate, delta, false)
 	tex.free()
@@ -144,16 +145,25 @@ func _run() -> void:
 	var row: Rect2 = opts.call("_row_rect", opts.index)
 	var footer: Rect2 = opts.call("_row_rect", SettingsScreen.ROWS.size() - 1)
 	check(SettingsScreen.ROWS[opts.index][0] == "battle_speed" and SettingsScreen.PANEL.encloses(row) and not footer.intersects(SettingsScreen.INFO), "classic single-list Options fits speed and Back above the footer")
-	await tap(KEY_RIGHT)
+	check(SettingsScreen.ROWS[opts.index][3].map(func(choice: Array) -> String: return choice[0]) == PRESETS.keys(), "the Options row offers all four speeds in ascending order")
+	for speed: String in PRESETS:
+		var kept := SaveGame.clean({"settings": {"battle_speed": speed}}, content)["settings"] as Dictionary
+		check(kept.get("battle_speed") == speed, "%s survives loading (including both legacy labels)" % speed)
+	for speed: String in ["2x", "3x", "4x"]:
+		await tap(KEY_RIGHT)
+		check(settings["battle_speed"] == speed and SaveGame.load_file(saved, content)["progress"]["settings"]["battle_speed"] == speed, "keyboard selects and persists %s" % speed)
 	await capture()
-	check(settings["battle_speed"] == "2x" and SaveGame.load_file(saved, content)["progress"]["settings"]["battle_speed"] == "2x", "keyboard selects 2x and saves the validated value")
+	await tap(KEY_RIGHT)
+	check(settings["battle_speed"] == "4x", "right clamps at the fastest option")
+	await tap(KEY_Z)
+	check(settings["battle_speed"] == "1x" and SaveGame.load_file(saved, content)["progress"]["settings"]["battle_speed"] == "1x", "confirm wraps and persists the slowest option")
 	await tap(KEY_ESCAPE)
 
 	var expected_time_scale := Engine.time_scale
 	var old_pacing_damage := -1
-	for speed in ["1x", "2x"]:
+	for speed: String in PRESETS:
 		settings["battle_speed"] = speed
-		var multiplier := 2.0 if speed == "2x" else 1.0
+		var multiplier := float(PRESETS[speed])
 		for story in [false, true]:
 			if story:
 				var state_story := Story.new_story("Tempo")
@@ -164,7 +174,7 @@ func _run() -> void:
 				main.call("start_battle", ["iron_man"], "blot_pair")
 			await process_frame
 			var battle: Control = main.get("current")
-			check(is_equal_approx(battle.get("_combat_speed"), multiplier) and battle.get("story") == story, "Arena and Story share the same speed preference")
+			check(is_equal_approx(battle.get("_combat_speed"), multiplier) and battle.get("story") == story and is_equal_approx(float(battle.call("_attack_rate")), multiplier * 0.5), "Arena and Story use the same local %s FX / attack rates" % speed)
 			if not await resolve_to_menu(battle):
 				check(false, "combat reached the Fight menu")
 				continue
@@ -178,19 +188,19 @@ func _run() -> void:
 			check(battle.get("_attack_side") == 0, "player attack started")
 			if battle.get("_attack_side") != 0:
 				continue
-			var beat := await attack_window(battle, 0, multiplier)
+			var beat := await attack_window(battle, 0, speed)
 			if not story:
 				var removed: int = beat["before_hp"] - beat["after_hp"]
 				if old_pacing_damage < 0:
 					old_pacing_damage = removed
 				else:
-					check(removed == old_pacing_damage, "Arena damage is the same at both speeds")
+					check(removed == old_pacing_damage, "Arena damage is the same at every speed")
 			var deadline := Time.get_ticks_msec() + 2600
 			while battle.get("_attack_side") != 1 and battle.get("mode") != "main" and Time.get_ticks_msec() < deadline:
 				await tap(KEY_Z)
 			check(battle.get("_attack_side") == 1, "enemy attack uses the same speed gate")
 			if battle.get("_attack_side") == 1:
-				await attack_window(battle, 1, multiplier)
+				await attack_window(battle, 1, speed)
 			check(is_equal_approx(Engine.time_scale, expected_time_scale), "combat speed never changes global engine time")
 	main.queue_free()
 	await process_frame

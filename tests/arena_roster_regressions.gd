@@ -238,9 +238,10 @@ func _verify_awakened(main: Control) -> void:
 	for e: Dictionary in events:
 		if e["type"] == "transform":
 			found = str(e["form"]) == "Awakened Gojo"
-			screen.call("_show_transform", e)
+			var form_swap := screen.call("_show_transform", e) as Tween
+			if form_swap != null and form_swap.is_running():
+				await form_swap.finished
 			break
-	await create_timer(0.25).timeout
 	_check(found and state.fighter(0).transformed and (s.get("_atlas") as AtlasTexture).atlas.resource_path == d.sheet_transform, "Gojo really loads the authored Awakened sheet")
 
 

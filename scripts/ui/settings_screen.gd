@@ -29,7 +29,7 @@ const ROWS := [
 	["hud", "Clock on screen", "bool", [], "The small clock, weather and partner HP while walking."],
 	["title_theme", "Title look", "choice", [["classic", "Classic"], ["coastal", "Coastal Comet"]], "Choose the look of the starting menu only."],
 	["battle_theme", "Battle look", "choice", [["classic", "Gold"], ["neon", "Neon Ring"]], "Gold: gauntlet menu. Neon Ring: circular commands."],
-	["battle_speed", "Combat speed", "choice", [["1x", "1x"], ["2x", "2x"]], "1x: full attack animations. 2x: quicker battles."],
+	["battle_speed", "Combat speed", "choice", [["1x", "1x"], ["2x", "2x"], ["3x", "3x"], ["4x", "4x"]], "1x is slowest. Faster speeds do not change damage."],
 	["reduced_motion", "Reduced motion", "bool", [], "Fewer flashes, shakes and moving effects."],
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
 	["", "Back", "back", [], "Close the options."],
