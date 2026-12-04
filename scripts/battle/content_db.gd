@@ -13,7 +13,9 @@ const DEFAULT_FILES := [
 ## Order of the six in the arena's team picker.
 const PROTOTYPE_SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash"]
 ## Every playable hero in the arena list (the first six, then the newer models).
-const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash", "batman", "black_widow", "deadpool"]
+const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric", "flash", "batman", "black_widow", "deadpool",
+	"kratos", "aerith_gainsborough", "goku", "loki",
+	"boba_fett", "darth_vader", "dio_brando", "hulk", "gojo_satoru"]
 
 var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef

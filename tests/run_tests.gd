@@ -1043,6 +1043,7 @@ func t_wild_data() -> void:
 	var d: Variant = JSON.parse_string(f.get_as_text())
 	check(typeof(d) == TYPE_DICTIONARY, "wild_humanmons.json is a JSON object")
 	var areas: Dictionary = d.get("areas", {})
+	var wild_ids: Dictionary = {}
 	check(not areas.is_empty(), "at least one area")
 	for aid in areas:
 		var a: Dictionary = areas[aid]
@@ -1051,10 +1052,11 @@ func t_wild_data() -> void:
 		check(lv.size() == 2 and int(lv[0]) >= 1 and int(lv[1]) >= int(lv[0]), "%s: level range" % aid)
 		for p in a.get("pool", []):
 			var id := str((p as Dictionary).get("id", ""))
+			wild_ids[id] = true
 			check(db.characters.has(id) and (db.characters[id] as CharacterDef).kind == "humanmon", "%s: '%s' is a Humanmon" % [aid, id])
 			check(int((p as Dictionary).get("weight", 0)) > 0, "%s: '%s' has a weight" % [aid, id])
 	var lines: Dictionary = d.get("lines", {})
-	for id in ContentDB.ROSTER:
+	for id in wild_ids:
 		var l: Dictionary = lines.get(id, {})
 		for k in ["appear", "escape", "caught"]:
 			check(not (l.get(k, []) as Array).is_empty(), "%s has '%s' lines" % [id, k])

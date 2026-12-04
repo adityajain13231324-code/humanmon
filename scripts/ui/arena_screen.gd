@@ -9,12 +9,18 @@ const LEFT := Rect2(10, 42, 250, 286)
 const MID := Rect2(268, 42, 172, 286)
 const RIGHT := Rect2(448, 42, 182, 286)
 const ROW_Y := 106.0
-const ROW_GAP := 24.0
+const ROW_GAP := 21.0
+const PAGE_SIZE := 9
+const PAGE_Y := 301.0
 
 var main: Node
 var party: Array = []
 var encounter_id := ""
 var _rows: Array = []          # [{"id", "main": Button, "up": Button}]
+var _roster_page := 0
+var _page_prev: Button
+var _page_next: Button
+var _page_label: Label
 var _enc_buttons: Dictionary = {}
 var _enc_desc: Label
 var _char_desc: Label
@@ -58,7 +64,7 @@ func _ready() -> void:
 		var d: CharacterDef = content.get_character(id)
 		if d == null:
 			continue
-		var y := ROW_Y + i * ROW_GAP
+		var y := ROW_Y + (i % PAGE_SIZE) * ROW_GAP
 		var b := GoldDialog.ghost(Button.new())
 		b.position = Vector2(LEFT.position.x + 8, y)
 		b.size = Vector2(204, ROW_GAP - 2)
@@ -66,9 +72,11 @@ func _ready() -> void:
 		b.focus_entered.connect(_show_char.bind(id))
 		b.mouse_entered.connect(_show_char.bind(id))
 		b.set_meta("id", id)
+		b.tooltip_text = d.name
 		add_child(b)
 		var up := GoldDialog.ghost(Button.new())
-		up.text = "^"
+		up.text = ""
+		up.accessibility_name = "Move %s up in the team" % d.name
 		up.position = Vector2(LEFT.position.x + 218, y)
 		up.size = Vector2(24, ROW_GAP - 2)
 		up.tooltip_text = "Move up in the order"
@@ -76,10 +84,24 @@ func _ready() -> void:
 		add_child(up)
 		_rows.append({"id": id, "main": b, "up": up})
 		i += 1
+
+	_page_prev = _make_pager_button(LEFT.position.x + 8, "Previous roster page (Page Up)")
+	_page_next = _make_pager_button(LEFT.end.x - 78, "Next roster page (Page Down)")
+	_page_prev.pressed.connect(func(): _set_roster_page(_roster_page - 1, true))
+	_page_next.pressed.connect(func(): _set_roster_page(_roster_page + 1, true))
+	add_child(_page_prev)
+	add_child(_page_next)
+	_page_label = GoldDialog.label("", Rect2(LEFT.position.x + 82, PAGE_Y, LEFT.size.x - 164, 19), 10, GauntletUI.TEXT_DIM)
+	_page_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_page_label)
+
 	_char_desc = GoldDialog.label("", Rect2(MID.position.x + 10, 222, MID.size.x - 20, 100), 11)
 	_char_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_char_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_char_desc.add_theme_constant_override("outline_size", 2)
+	_char_desc.max_lines_visible = 8
+	_char_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_char_desc.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_char_desc)
 
 	# ---- fights (right)
@@ -114,9 +136,64 @@ func _ready() -> void:
 	_reset.pressed.connect(_on_reset)
 	add_child(_reset)
 	_refresh()
+	_set_roster_page(int(choice.get("roster_page", 0)))
 	_start.grab_focus()
-	if not party.is_empty():
+	if _roster_page == 0 and not party.is_empty() and _row_is_visible(str(party[0])):
 		_show_char(str(party[0]))
+
+
+func _make_pager_button(x: float, label: String) -> Button:
+	# Written onto the same canvas as the rows to avoid the default theme's
+	# minimum height pushing the actual click area outside the roster card.
+	var b := GoldDialog.ghost(Button.new())
+	b.position = Vector2(x, PAGE_Y)
+	b.size = Vector2(70, 19)
+	b.accessibility_name = label
+	b.tooltip_text = label
+	return b
+
+
+func _page_count() -> int:
+	return maxi(1, (_rows.size() + PAGE_SIZE - 1) / PAGE_SIZE)
+
+
+func _row_is_visible(id: String) -> bool:
+	for row in _rows:
+		if str(row["id"]) == id:
+			return (row["main"] as Button).visible
+	return false
+
+
+func _set_roster_page(page: int, focus_row := false) -> void:
+	_roster_page = clampi(page, 0, _page_count() - 1)
+	(main.get("arena_choice") as Dictionary)["roster_page"] = _roster_page
+	var first := _roster_page * PAGE_SIZE
+	var end := mini(first + PAGE_SIZE, _rows.size())
+	var has_pages := _page_count() > 1
+	_page_prev.visible = has_pages
+	_page_next.visible = has_pages
+	_page_label.visible = has_pages
+	_page_prev.disabled = _roster_page == 0
+	_page_next.disabled = _roster_page >= _page_count() - 1
+	_page_label.text = "Page %d / %d" % [_roster_page + 1, _page_count()]
+	for i in _rows.size():
+		var row: Dictionary = _rows[i]
+		var on_page := i >= first and i < end
+		(row["main"] as Button).visible = on_page
+		(row["up"] as Button).visible = on_page
+	if first < end:
+		var first_button: Button = _rows[first]["main"]
+		var last_button: Button = _rows[end - 1]["main"]
+		if has_pages:
+			var to: Button = _page_prev if _page_next.disabled else _page_next
+			last_button.focus_neighbor_bottom = last_button.get_path_to(to)
+			_page_prev.focus_neighbor_top = _page_prev.get_path_to(last_button)
+			_page_next.focus_neighbor_top = _page_next.get_path_to(last_button)
+		if focus_row:
+			first_button.grab_focus()
+		elif not _row_is_visible(_shown_id):
+			_show_char(str(_rows[first]["id"]))
+	queue_redraw()
 
 
 func _toggle(id: String) -> void:
@@ -174,6 +251,7 @@ func _show_char(id: String) -> void:
 		var nm := content.get_move(d.moves[i]).name
 		names.append(nm if lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
 	_char_desc.text = "%s\nMoves: %s" % [d.description, ", ".join(names)]
+	_char_desc.tooltip_text = _char_desc.text
 	if id != _shown_id:
 		_shown_id = id
 		if _sprite != null and is_instance_valid(_sprite):
@@ -226,6 +304,27 @@ func _on_start() -> void:
 	main.call("start_battle", party, encounter_id)
 
 
+func _input(event: InputEvent) -> void:
+	if _page_count() <= 1:
+		return
+	var step := 0
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_PAGEUP:
+			step = -1
+		elif event.keycode == KEY_PAGEDOWN:
+			step = 1
+	elif event is InputEventMouseButton and event.pressed:
+		if LEFT.has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				step = -1
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				step = 1
+	if step != 0:
+		if clampi(_roster_page + step, 0, _page_count() - 1) != _roster_page:
+			_set_roster_page(_roster_page + step, true)
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -245,6 +344,14 @@ func _process(delta: float) -> void:
 	else:
 		_hl = Rect2()
 	queue_redraw()
+
+
+func _draw_pager_button(button: Button, caption: String) -> void:
+	var r := Rect2(button.position, button.size)
+	var alpha := 0.4 if button.disabled else 1.0
+	GauntletUI.card(self, r, button.has_focus(), alpha)
+	GauntletUI.text(self, r.position + Vector2(0, 13), caption, 11, GauntletUI.GOLD_HI if button.has_focus() else GauntletUI.TEXT,
+		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, alpha)
 
 
 func _draw() -> void:
@@ -272,6 +379,8 @@ func _draw() -> void:
 		draw_rect(_hl.grow(1), GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, 0.5 + 0.5 * sin(_t * 5.0)), false, 1.5)
 	for r in _rows:
 		var b: Button = r["main"]
+		if not b.visible:
+			continue
 		var id := str(r["id"])
 		var d: CharacterDef = content.get_character(id)
 		var idx := party.find(id)
@@ -279,11 +388,13 @@ func _draw() -> void:
 		var a := 1.0 if idx >= 0 else 0.55
 		GauntletUI.gem(self, b.position + Vector2(10, 11), 6.0, Stones.color(d.stone), 0.3 if idx >= 0 else 0.0, _t, a)
 		GauntletUI.text(self, Vector2(b.position.x + 22, y), ("#%d" % (idx + 1)) if idx >= 0 else "--", 11, GauntletUI.GOLD_HI if idx >= 0 else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
-		GauntletUI.text(self, Vector2(b.position.x + 46, y), d.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.text(self, Vector2(b.position.x + 46, y), d.name, 11, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 81, a)
 		GauntletUI.text(self, Vector2(b.position.x, y), "Lv%d" % _level(id), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 4, a)
 
 	for r in _rows:
 		var up: Button = r["up"]
+		if not up.visible:
+			continue
 		var ur := Rect2(up.position, up.size).grow(-2)
 		var on := not up.disabled
 		draw_rect(ur, Color(GauntletUI.PLATE_HI, 0.9 if on else 0.35))
@@ -291,6 +402,10 @@ func _draw() -> void:
 		var c := ur.get_center()
 		var col := GauntletUI.GOLD_HI if on else Color(GauntletUI.TEXT_DIM, 0.35)
 		draw_polyline(PackedVector2Array([c + Vector2(-5, 3), c + Vector2(0, -3), c + Vector2(5, 3)]), col, 2.0)
+
+	if _page_count() > 1:
+		_draw_pager_button(_page_prev, "< Prev")
+		_draw_pager_button(_page_next, "Next >")
 
 	# ---- middle: the Humanmon under the cursor
 	GauntletUI.plate(self, MID, 0.95)
@@ -321,4 +436,7 @@ func _draw() -> void:
 		if picked:
 			GauntletUI.text(self, r.position + Vector2(0, 18), "PICKED", 9, GauntletUI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8)
 
-	GauntletUI.text(self, Vector2(12, 350), "Z: add / remove a Humanmon   -   ^: move up   -   Esc: back", 11, Color("fff0c8"))
+	var hints := "Z: add / remove  -  ^: move up  -  Esc: back"
+	if _page_count() > 1:
+		hints += "  -  PgUp / PgDn: roster"
+	GauntletUI.text(self, Vector2(12, 350), hints, 11, Color("fff0c8"))
