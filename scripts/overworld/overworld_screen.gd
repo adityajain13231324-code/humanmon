@@ -1008,6 +1008,13 @@ func _talk(a: Actor) -> void:
 			var offer := "Enter the ring?" if boss else "Try a friendly match?"
 			var choice := await dialog.choose(["YES", "NOT YET"], 1, offer, text.npc_name(a.actor_id))
 			if choice == 0:
+				# Relaunching during a trial should resume at its approach,
+				# without saving victory, healing or any battle-only inventory.
+				if not _save().is_empty():
+					await dialog.say(["The challenge could not be saved. Try again when saving is available."])
+					a.face(str(a.data.get("facing", "down")))
+					busy = false
+					return
 				_suspend_movement()
 				_sfx("route_trainer_notice")
 				await _encounter_transition(a, Color("78708e"), 0, 0.0)

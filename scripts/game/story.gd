@@ -133,6 +133,14 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 	var facing: Variant = d.get("facing")
 	if typeof(facing) == TYPE_STRING and FACINGS.has(facing):
 		out["facing"] = facing
+	# The field clock drives lighting, ambience and deterministic weather. Keep
+	# fractional minutes, but do not accept a string or unbounded clock/day.
+	var clock_value: Variant = d.get("clock")
+	if typeof(clock_value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(clock_value)):
+		out["clock"] = clampf(float(clock_value), 0.0, 1439.99)
+	var day_value := bounded_int(d.get("day"), 0, 1, 2147483647)
+	if day_value > 0:
+		out["day"] = day_value
 	if typeof(d.get("flags")) == TYPE_DICTIONARY:
 		for key in d["flags"]:
 			if typeof(d["flags"][key]) == TYPE_BOOL and d["flags"][key]:
