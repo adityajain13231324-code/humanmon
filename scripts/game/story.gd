@@ -49,6 +49,13 @@ static func has(story: Dictionary, flag: String) -> bool:
 	return bool((story.get("flags", {}) as Dictionary).get(flag, false))
 
 
+## Keep a compact, unique list of the Humanmons encountered in Story Mode.
+static func note_seen(story: Dictionary, id: String) -> void:
+	var seen: Array = story.get_or_add("field_seen", [])
+	if not seen.has(id):
+		seen.append(id)
+
+
 static func set_flag(story: Dictionary, flag: String, on := true) -> void:
 	var f: Dictionary = story.get_or_add("flags", {})
 	if on:
@@ -159,6 +166,10 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			if typeof(id) == TYPE_STRING and content.characters.has(id) and not caught.has(id):
 				caught.append(id)
 		out["caught"] = caught
+	if typeof(d.get("field_seen")) == TYPE_ARRAY:
+		for id in d["field_seen"]:
+			if typeof(id) == TYPE_STRING and content.characters.has(id) and content.get_character(id).kind == "humanmon":
+				note_seen(out, id)
 	# Saves from before Infinity Stones: a player with a partner already has them.
 	if has(out, "has_starter"):
 		if (out["party"] as Array).is_empty():

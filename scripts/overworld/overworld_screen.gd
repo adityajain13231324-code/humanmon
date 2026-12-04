@@ -446,6 +446,7 @@ func _start_wild(a: Actor) -> void:
 	if a.cell.x != player.cell.x:
 		a.face("left" if a.cell.x > player.cell.x else "right")
 	await _encounter_transition(a, a.glow, 3, 0.8)
+	Story.note_seen(story, d.id)
 	_save()
 	main.call("start_wild_battle", str(w["id"]), int(w["level"]), a.actor_id)
 

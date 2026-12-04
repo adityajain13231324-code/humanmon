@@ -9,13 +9,16 @@ extends Control
 
 signal finished(result: String)
 
-const ITEMS := ["TEAM", "BAG", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
-const LABELS := ["GAUNTLET", "BAG", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
-const SUBS := ["Your six stones", "Items you carry", "Keep your progress", "Sound, text, display", "Back to the start", "Back to the town"]
-const ICONS := [Color("f0c040"), Color("f09430"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("58607a")]
+const ITEMS := ["TEAM", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
+const LABELS := ["GAUNTLET", "BAG", "HUMANDEX", "SAVE", "OPTIONS", "TITLE", "CLOSE"]
+const SUBS := ["Your six stones", "Items you carry", "Story field notes", "Keep your progress", "Sound, text, display", "Back to the start", "Back to the town"]
+const ICONS := [Color("f0c040"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("58607a")]
 const LIST := Rect2(416, 18, 210, 308)
-const ROW_H := 44.0
-const POCKETS := ["MEDICINE", "STONES", "KEY ITEMS"]
+const ROW_H := 38.0
+const JOURNAL := preload("res://scripts/overworld/humandex_screen.gd")
+const POCKETS := ["SUPPLIES", "STONES", "KEY ITEMS"]
+const BAG_ROWS := 6
+const BAG_ACTION := Rect2(356, 286, 270, 44)
 
 var main: Node
 var ow: Node                 # the OverworldScreen (for its save)
@@ -36,6 +39,7 @@ var _opened_frame := 0
 var _sprites: Array = []
 var _sprite_for := ""
 var _settings_open := false
+var _journal_open := false
 
 
 func _ready() -> void:
@@ -66,7 +70,7 @@ func _process(delta: float) -> void:
 # ================================================================== input
 
 func _input(event: InputEvent) -> void:
-	if _settings_open or not is_visible_in_tree() or Engine.get_process_frames() == _opened_frame:
+	if _settings_open or _journal_open or not is_visible_in_tree() or Engine.get_process_frames() == _opened_frame:
 		return
 	if event is InputEventMouseMotion:
 		var i := _hit(event.position)
@@ -80,7 +84,11 @@ func _input(event: InputEvent) -> void:
 			_back()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if page == "bag":
-				var tab := _tab_hit(get_global_transform_with_canvas().affine_inverse() * event.position)
+				var local: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+				if BAG_ACTION.has_point(local) and _bag_can_use():
+					_bag_use()
+					return
+				var tab := _tab_hit(local)
 				if tab >= 0:
 					_set_pocket(tab)
 					return
@@ -88,7 +96,7 @@ func _input(event: InputEvent) -> void:
 			if i >= 0:
 				_set_cursor(i)
 				_accept()
-			elif page in ["team", "bag"]:
+			elif page == "team":
 				_back()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_move(-1)
@@ -149,6 +157,7 @@ func _set_pocket(p: int) -> void:
 	if p == _pocket:
 		return
 	_pocket = p
+	_toast_t = 0.0
 	_sub = 0
 	_page_k = 0.0
 	create_tween().tween_property(self, "_page_k", 1.0, 0.0 if _reduced() else 0.18)
@@ -193,6 +202,8 @@ func _accept() -> void:
 				"BAG":
 					main.call("sfx", "bag_open")
 					_open_page("bag")
+				"DEX":
+					_open_journal()
 				"SAVE":
 					page = "confirm_save"
 					_sub = 0
@@ -261,6 +272,17 @@ func _close(result: String) -> void:
 	queue_free()
 
 
+func _open_journal() -> void:
+	_journal_open = true
+	var journal := JOURNAL.new()
+	journal.main = main
+	journal.story = story
+	add_child(journal)
+	await journal.closed
+	_journal_open = false
+	_opened_frame = Engine.get_process_frames()
+
+
 func _open_settings() -> void:
 	_settings_open = true
 	var scr: SettingsScreen = main.call("open_settings", null)
@@ -313,8 +335,8 @@ func _sync_sprite() -> void:
 	var id := str(party[_sub]) if _sub < party.size() else ""
 	if id == _sprite_for:
 		return
-	_sprite_for = id
 	_clear_sprites()
+	_sprite_for = id
 	if id == "":
 		return
 	var content: ContentDB = main.get("content")
@@ -347,12 +369,45 @@ func _pocket_items() -> Array:
 		for id in (story.get("bag", {}) as Dictionary).keys():
 			if int(story["bag"][id]) > 0 and content.get_item(str(id)) != null:
 				out.append(str(id))
+		out.sort_custom(func(a: String, b: String) -> bool:
+			var first := content.get_item(a)
+			var second := content.get_item(b)
+			if first.kind != second.kind:
+				return ItemDef.KINDS.find(first.kind) < ItemDef.KINDS.find(second.kind)
+			return first.amount < second.amount if first.amount != second.amount else first.name.naturalnocasecmp_to(second.name) < 0)
 	elif _pocket == 1:
 		for st in Story.stones(story):
 			out.append("stone_" + str(st))
 	else:
 		out.append("gauntlet")
 	return out
+
+
+func _bag_first() -> int:
+	return maxi(0, _sub - BAG_ROWS + 1)
+
+
+func _hp_for(id: String) -> Vector2i:
+	var content: ContentDB = main.get("content")
+	var max_hp := Progression.grow(content.get_character(id).hp, Progression.level_of(story, id))
+	return Vector2i(clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp), max_hp)
+
+
+func _first_injured() -> int:
+	var party := _party()
+	for i in party.size():
+		var hp := _hp_for(str(party[i]))
+		if hp.x < hp.y:
+			return i
+	return -1
+
+
+func _bag_can_use() -> bool:
+	var ids := _pocket_items()
+	if _pocket != 0 or _sub < 0 or _sub >= ids.size():
+		return false
+	var content: ContentDB = main.get("content")
+	return content.get_item(str(ids[_sub])).kind == "heal" and _first_injured() >= 0
 
 
 func _bag_use() -> void:
@@ -378,10 +433,16 @@ func _bag_use() -> void:
 		main.call("sfx", "error")
 		_show_toast("You don't have a partner to use it on yet.")
 		return
+	var target := _first_injured()
+	if target < 0:
+		main.call("sfx", "error")
+		_show_toast("Everyone is already at full HP.")
+		return
 	main.call("sfx", "menu_select")
 	_use_item = id
+	_toast_t = 0.0
 	page = "bag_target"
-	_sub = 0
+	_sub = target
 	_sync_sprite()
 
 
@@ -392,6 +453,10 @@ func _bag_apply() -> void:
 		return
 	var content: ContentDB = main.get("content")
 	var it: ItemDef = content.get_item(_use_item)
+	if it == null or int((story.get("bag", {}) as Dictionary).get(_use_item, 0)) < 1:
+		main.call("sfx", "error")
+		_show_toast("There aren’t any left.")
+		return
 	var id := str(party[_sub])
 	var d: CharacterDef = content.characters[id]
 	var max_hp := Progression.grow(d.hp, Progression.level_of(story, id))
@@ -432,8 +497,9 @@ func _hit(p: Vector2) -> int:
 				if local.distance_to(pos[i]) < (22.0 if i == 0 else 15.0):
 					return i
 		"bag":
-			for i in _pocket_items().size():
-				if _bag_row(i).has_point(local):
+			var first := _bag_first()
+			for i in range(first, mini(first + BAG_ROWS, _pocket_items().size())):
+				if _bag_row(i - first).has_point(local):
 					return i
 		_:
 			for i in 2:
@@ -543,10 +609,10 @@ func _draw_main() -> void:
 	for i in ITEMS.size():
 		var r := _item_rect(i)
 		var sel := i == index and page == "main"
-		var dx := 6.0 if sel else 0.0
+		var dx := 5.0 if sel else 0.0
 		GauntletUI.gem(self, r.position + Vector2(22 + dx, r.size.y * 0.5), 10.0, ICONS[i], 1.0 if sel else 0.0, _t, a)
-		GauntletUI.text(self, r.position + Vector2(42 + dx, 19), LABELS[i], 15, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
-		GauntletUI.text(self, r.position + Vector2(42 + dx, 34), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 15), LABELS[i], 14, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 28), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   Z: open   Esc: close", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
 
 
@@ -577,7 +643,8 @@ func _draw_team() -> void:
 	var gc := _gauntlet_c() + Vector2(-(1.0 - k) * 60.0, 0)
 	GauntletUI.gauntlet(self, gc, _gauntlet_s(), _stone_colors(), _sub, _t, k)
 	# (the hint sits under the detail card, clear of the gauntlet's cuff)
-	GauntletUI.text(self, Vector2(322, 353), hint, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+	if page == "team":
+		GauntletUI.text(self, Vector2(322, 353), hint, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 	var pos := GauntletUI.gauntlet_sockets(gc, _gauntlet_s())
 	if _swap_from >= 0:
 		var p: Vector2 = pos[_swap_from] + Vector2(0, -26 - 3 * sin(_t * 6.0))
@@ -622,6 +689,16 @@ func _draw_team() -> void:
 	GauntletUI.text(self, Vector2(x, card.position.y + 120), "XP", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 	GauntletUI.bar(self, Rect2(x + 24, card.position.y + 112, 112, 6), xpk, -1.0, GauntletUI.XP, k)
 	GauntletUI.text(self, Vector2(x, card.position.y + 136), "MAX" if lv >= Progression.MAX_LEVEL else "%d to next" % (need - int(rec.get("xp", 0))), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 136, k)
+	if page == "bag_target":
+		var item: ItemDef = content.get_item(_use_item)
+		var gain := mini(max_hp - hp, item.amount)
+		var preview := Rect2(card.position + Vector2(16, 184), Vector2(274, 117))
+		GauntletUI.card(self, preview, false, k)
+		GauntletUI.text(self, preview.position + Vector2(13, 22), "TREATMENT PREVIEW", 11, GauntletUI.GOLD_HI)
+		GauntletUI.text(self, preview.position + Vector2(13, 47), "%d HP → %d HP" % [hp, hp + gain], 17, GauntletUI.TEXT)
+		GauntletUI.text(self, preview.position + Vector2(13, 71), "+%d HP / costs one %s" % [gain, item.name] if gain > 0 else "Already at full health. Nothing spent.", 11, GauntletUI.GOOD if gain > 0 else GauntletUI.TEXT_DIM)
+		GauntletUI.text(self, preview.position + Vector2(13, 96), "Z / Enter: confirm   Esc: cancel", 11, GauntletUI.TEXT_DIM)
+		return
 	# stats
 	var sy := card.position.y + 184
 	var stats := [["ATK", Progression.grow(d.atk, lv)], ["DEF", Progression.grow(d.def, lv)], ["SPD", Progression.grow(d.spd, lv)]]
@@ -656,14 +733,17 @@ func _draw_bag() -> void:
 		var tr := _tab_rect(i)
 		GauntletUI.card(self, tr, i == _pocket, 1.0, _t)
 		GauntletUI.text(self, tr.position + Vector2(0, 19), POCKETS[i], 13, GauntletUI.GOLD_HI if i == _pocket else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, tr.size.x)
-	GauntletUI.text(self, Vector2(28, 336), "Left/Right: pocket   Z: use   Esc: back", 10, GauntletUI.TEXT_DIM)
+	GauntletUI.text(self, Vector2(28, 336), "Left/Right: pocket   ↑/↓: item   Esc: back", 10, GauntletUI.TEXT_DIM)
 	var ids := _pocket_items()
 	var bag: Dictionary = story.get("bag", {})
 	if ids.is_empty():
-		GauntletUI.text(self, Vector2(14, 190), "Nothing in this pocket.", 15, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 330)
+		GauntletUI.text(self, Vector2(14, 178), "Nothing in this pocket.", 15, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 330)
+		var hint := "Hale and the Mart offer supplies." if _pocket == 0 else "Choose a starter to unlock the Stones."
+		GauntletUI.text(self, Vector2(14, 204), hint, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 330)
 		return
-	for i in ids.size():
-		var row := _bag_row(i)
+	var first := _bag_first()
+	for i in range(first, mini(first + BAG_ROWS, ids.size())):
+		var row := _bag_row(i - first)
 		row.position.x -= (1.0 - k) * 30.0
 		var sel := i == _sub
 		GauntletUI.card(self, row, sel, k, _t)
@@ -695,7 +775,7 @@ func _draw_bag() -> void:
 	var c := box.position + Vector2(box.size.x * 0.5, 66)
 	for i in 3:
 		draw_circle(c, 40.0 - i * 10.0, Color(GauntletUI.GOLD_HI, 0.05 * k))
-	var bob := sin(_t * 2.4) * 3.0
+	var bob := 0.0 if _reduced() else sin(_t * 2.4) * 3.0
 	var nm := "The Gauntlet"
 	var desc := "A gold gauntlet that appeared after the wish. Six sockets. Each stone holds a hero who trusts you."
 	var tip := "Key item"
@@ -714,10 +794,16 @@ func _draw_bag() -> void:
 		GauntletUI.item_icon(self, c + Vector2(0, bob), _icon_kind(it2), 2.2, k)
 		nm = it2.name
 		desc = it2.description
-		tip = "Z: use it on a Humanmon" if it2.kind == "heal" else "Use it in a battle (ITEMS)"
+		tip = "%d HP • %d in bag" % [it2.amount, int(bag.get(sel_id, 0))] if it2.kind == "heal" else "Use it in a battle (ITEMS)"
 	GauntletUI.text(self, box.position + Vector2(0, 132), nm, 17, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, k)
 	draw_multiline_string(GauntletUI.font(), box.position + Vector2(18, 156), desc, HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 36, 12, -1, Color(GauntletUI.TEXT, k))
 	GauntletUI.text(self, box.position + Vector2(0, box.size.y - 12), tip, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, k)
+	var usable := _bag_can_use()
+	var action := "Z / Enter: choose a target" if usable else ("Battle only" if _pocket == 1 else ("Key item • inspect only" if _pocket == 2 else "No target to treat here"))
+	if _pocket == 0 and content.get_item(sel_id).kind != "heal":
+		action = "Battle only"
+	GauntletUI.card(self, BAG_ACTION, usable, k, _t)
+	GauntletUI.text(self, BAG_ACTION.position + Vector2(0, 26), action, 13, GauntletUI.GOLD_HI if usable else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, BAG_ACTION.size.x, k)
 
 
 func _icon_kind(it: ItemDef) -> String:
