@@ -1,10 +1,10 @@
 # Targeted authored attack pose repairs
 
-The frame order, impact, move data, and existing effect colors remain unchanged. For Goku and Kratos the original PNGs also remain unchanged: the sprite renderer applies a temporary drawing material and removes it at the end of the move or on interruption. Arkham Batman's Batarang Volley has a separate transparency-only atlas retouch.
+The frame order, impact, move data, and existing effect colors remain unchanged. For base Kamehameha and Chaos Spin the original PNGs also remain unchanged: the sprite renderer applies a temporary drawing material and removes it at the end of the move or on interruption. Arkham Batman's Batarang Volley has a separate transparency-only atlas retouch.
 
 - Goku, Kamehameha: the 22 original frames map to the six model-sheet attack poses. Twenty frames draw dark, opaque reference hair into the original fully transparent gaps. The two aura frames remain unchanged. The complete original beam and every existing visible pixel are preserved.
 - Kratos, Chaos Spin: all twenty poses registered against the original model-sheet attack row; 1,970 audited lower-body texels are drawn from the cleaned poses. The original alpha gate protects every baked effect. The mask deliberately omits borderline areas and known overlaid flames.
-- Arkham Batman, Batarang Volley: the cleaned idle sheet does not match the attack poses. Retouched the original pose silhouettes directly. The audit checked all 16 frames: exactly 862 transparent pixels gained opaque shadow color inside the selected lower-body regions, and no existing visible RGBA pixel changed. The cape, projectile, contact timing, and transformed atlas were not replaced.
+- Arkham Batman, Batarang Volley: the cleaned idle sheet does not match the attack poses. Retouched the original pose silhouettes directly. The audit checked all 16 frames: exactly 862 transparent pixels gained opaque shadow color inside the selected lower-body regions, and no existing visible RGBA pixel changed. The original cape, projectile, and contact timing remain unchanged.
 
 Kratos source hashes for the verified mask:
 - Authored atlas: 2873777976fade3517c9d7c6dbb7429d457a1b99677fa974fd48385dd1da4212
@@ -24,3 +24,7 @@ Run with a disposable user profile:
 Arkham's before/after SHA256:
 - Before: b7d2c7d22cbf9e705166a752b5522a67eca820859bae678911d25f8be565c90a
 - After: d690daa5156f54f551c64d606c49ca2235cc8c63ec744167f4b7b678635a3230
+## Additional visual fixes found in the full playtest
+- Goku: registered the original body poses and used the cleaned matching hair silhouettes for the other seven dedicated strips. Base Kamehameha retains its earlier rendered repair. The Super Saiyan sheet includes idle, attack, hurt, and defeat restorations; the intact aura and white hit flash remain unchanged. Missing gold pixels use a palette constrained to the existing highlight and shadow colors.
+- Arkham: matched additional base and alternate-form leg poses to the original body contours, including the close-up impact frames. This changes only missing body pixels; the projectile and cape effects, vehicle moves and all data are unchanged.
+- All fifteen additional images retained their size and every existing visible pixel in the decoded RGBA comparison. There is no edited collision, hit timing, animation length, or balance data in this follow-up.
