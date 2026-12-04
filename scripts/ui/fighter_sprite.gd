@@ -3,13 +3,14 @@ extends TextureRect
 ## Plays one fighter's animations from an Arcade Sprite Studio sheet
 ## 6 columns x 4 rows, character facing right. Two sizes work:
 ##   384x256 (64x64 frames)   and   768x512 (128x128 frames, the detailed ChatGPT models).
-## The sprite is always shown 64x64 on the 320x180 screens (128 real pixels at 2x), so 128 frames are pixel-perfect.
+## Callers can pick their layout; battles snap each native texel to a whole screen-pixel multiple.
 ##   row 0 idle   - loops forever
 ##   row 1 attack - plays once, then back to idle
 ##   row 2 hurt   - plays once (frame 0 is the white hit-flash), then back to idle
 ##   row 3 defeat - plays once and stays on the last frame (knocked out)
 
 signal finished(anim: String)
+signal authored_attack_changed(active: bool)
 
 const MoveStrips := preload("res://scripts/ui/move_strip_catalog.gd")
 const FRAME := Vector2i(64, 64)        # size on screen
@@ -111,10 +112,7 @@ func play_move(character_id: String, move_id: String, transformed: bool, rate :=
 	_move_duration = MoveStrips.CONTACT_SEC + clampf(float(_move_count - _move_contact_frame) / 25.0, 0.28, 0.72)
 	_move_base_size = size
 	_move_base_position = position
-	var extended_width := _move_base_size.x * (float(_move_frame_size.x) / float(_move_frame_size.y) - 1.0)
-	size = Vector2(_move_base_size.x + extended_width, _move_base_size.y)
-	if flip_h:
-		position.x -= extended_width
+	_fit_move()
 	texture = _move_atlas
 	anim = "attack"
 	frame = 0
@@ -122,7 +120,33 @@ func play_move(character_id: String, move_id: String, transformed: bool, rate :=
 	_done = false
 	history.append(anim)
 	_show_frame()
+	authored_attack_changed.emit(true)
 	return true
+
+
+## Size by whole on-screen source-pixel multiples without resizing the stage slot.
+## Keep the platform center and foot line fixed, including during a live resize.
+func fit_battle_slot(slot: Vector2, canvas_scale: float) -> void:
+	var native_edge := float(_frame_px.x)
+	if _move_count > 0:
+		native_edge = float(_move_frame_size.y)
+	var steps := maxi(1, roundi(slot.x * canvas_scale / native_edge))
+	var edge := native_edge * steps / canvas_scale
+	var foot := Vector2(roundf((slot.x - edge) * 0.5 * canvas_scale), roundf((slot.y - edge) * canvas_scale)) / canvas_scale
+	var rect_size := Vector2(edge, edge)
+	if _move_count > 0:
+		_move_base_size = rect_size
+		_move_base_position = foot
+		_fit_move()
+	else:
+		size = rect_size
+		position = foot
+
+
+func _fit_move() -> void:
+	var extended_width := _move_base_size.x * (float(_move_frame_size.x) / float(_move_frame_size.y) - 1.0)
+	size = Vector2(_move_base_size.x + extended_width, _move_base_size.y)
+	position = _move_base_position - Vector2(extended_width if flip_h else 0.0, 0.0)
 
 
 func _stop_move() -> void:
@@ -133,13 +157,14 @@ func _stop_move() -> void:
 	_move_count = 0
 	size = _move_base_size
 	position = _move_base_position
+	authored_attack_changed.emit(false)
 
 
-## How long the current attack takes to play once at its selected rate.
 func is_authored_attack() -> bool:
 	return _move_count > 0
 
 
+## How long the current attack takes to play once at its selected rate.
 func attack_seconds() -> float:
 	return (_move_duration if _move_count > 0 else duration("attack")) / _playback_rate
 

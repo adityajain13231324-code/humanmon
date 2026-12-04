@@ -148,6 +148,7 @@ func _ready() -> void:
 	_player_home = Vector2(52 if _neon else 60, _ground_y - PLAYER_SIZE + 2)
 	_enemy_home = Vector2(412 if _neon else 404, _ground_y - ENEMY_SIZE + 2)
 	_build()
+	get_viewport().size_changed.connect(_fit_fighter_slots)
 	var r := BattleEngine.create_battle(content, party_ids, encounter_id, options)
 	if r["state"] == null:
 		_msg.text = "Can't start this battle:\n" + "\n".join((r["errors"] as Array).map(func(e): return str(e)))
@@ -167,6 +168,9 @@ func _ready() -> void:
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_sprite = [_make_sprite(_player_home, PLAYER_SIZE), _make_sprite(_enemy_home, ENEMY_SIZE)]
+	for side in _sprite.size():
+		var tex: FighterSprite = _sprite[side]["tex"]
+		tex.authored_attack_changed.connect(_order_fighters.bind(side))
 	_hud = DrawLayer.new()
 	_hud.fn = _draw_hud
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -234,6 +238,36 @@ func _make_sprite(pos: Vector2, sz: float) -> Dictionary:
 	initials.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	root.add_child(initials)
 	return {"root": root, "tex": tex, "initials": initials, "home": pos, "size": sz, "uid": "", "stone": "", "fallback": false}
+
+
+## Only swap the two fighter siblings; the HUD and its damage/menus still draw above both.
+## A hit on the defender must not hide the attacker's authored impact or recovery.
+func _order_fighters(active: bool, side: int) -> void:
+	_fit_fighter_slot(_sprite[side])
+	var front := side if active else 1 - side
+	if not active and not (_sprite[front]["tex"] as FighterSprite).is_authored_attack():
+		front = 1
+	var top: Control = _sprite[front]["root"]
+	var bottom: Control = _sprite[1 - front]["root"]
+	if top.get_index() < bottom.get_index():
+		move_child(top, bottom.get_index())
+
+
+func _fit_fighter_slots() -> void:
+	for sp in _sprite:
+		_fit_fighter_slot(sp)
+
+
+func _fit_fighter_slot(sp: Dictionary) -> void:
+	if not sp.has("size") or not is_inside_tree():
+		return
+	var tex: FighterSprite = sp["tex"]
+	if tex.has_sheet():
+		tex.fit_battle_slot(Vector2.ONE * float(sp["size"]), _canvas_scale())
+
+
+func _canvas_scale() -> float:
+	return maxf(1.0, get_viewport().get_stretch_transform().get_scale().x)
 
 
 func _make_info(r: Rect2, player: bool) -> Dictionary:
@@ -329,6 +363,7 @@ func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 			tex.still_idle = _reduced()
 			tex.set_sheet(sheet)
 			tex.flip_h = f.side == 1   # sheets face right; the enemy faces left
+			_fit_fighter_slot(sp)
 			tex.visible = true
 			ini.visible = false
 			sp["fallback"] = false
@@ -1686,7 +1721,8 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - fx_delta * 2.5)
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - fx_delta * 30.0)
-		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
+		var pixel_scale := _canvas_scale()
+		position = (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * pixel_scale).round() / pixel_scale
 	elif position != Vector2.ZERO:
 		position = Vector2.ZERO
 	# the gold cursor glides to the focused button
