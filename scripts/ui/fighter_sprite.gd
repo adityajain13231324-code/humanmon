@@ -132,6 +132,10 @@ func _stop_move() -> void:
 
 
 ## How long the current attack takes to play once at its selected rate.
+func is_authored_attack() -> bool:
+	return _move_count > 0
+
+
 func attack_seconds() -> float:
 	return (_move_duration if _move_count > 0 else duration("attack")) / _playback_rate
 

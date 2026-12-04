@@ -375,6 +375,8 @@ func _play(events: Array) -> void:
 				var di := _damage_for_move(events, i)
 				if di >= 0:
 					(events[di] as Dictionary)["_move"] = mid
+					var styled_attack: FighterSprite = _sprite[side]["tex"]
+					(events[di] as Dictionary)["_authored_fx"] = styled_attack.is_authored_attack()
 					early[di] = false
 					if _reduced():
 						_apply_damage(events[di], early, di)
@@ -655,7 +657,8 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 	_hit(side, from, int(e["hp_after"]))
 	if not _reduced():
 		_shake = 7.0 if big else 4.0
-		_flash = 0.55 if big else 0.0
+		# Do not wash out a clip's own colored impact effects.
+		_flash = (0.24 if bool(e.get("_authored_fx", false)) else 0.55) if big else 0.0
 		var sp: Dictionary = _sprite[side]
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
 		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big})
