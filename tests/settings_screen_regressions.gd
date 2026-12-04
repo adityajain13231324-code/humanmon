@@ -91,7 +91,7 @@ func _layout() -> void:
 	var font: Font = _opts.get("_font")
 	var previous := Rect2()
 	_check(font == SettingsScreen.OPENING.REGULAR, "uses the same pixel typeface as the opening")
-	_check(SettingsScreen.ROWS.size() == 14, "all thirteen settings and Back appear at once")
+	_check(SettingsScreen.ROWS.size() == 15, "all fourteen settings and Back appear at once")
 	for i in SettingsScreen.ROWS.size():
 		var row: Array = SettingsScreen.ROWS[i]
 		var rect: Rect2 = _opts.call("_row_rect", i)
@@ -157,7 +157,7 @@ func _run() -> void:
 		_check(_s()["fullscreen"], "F11 reaches the existing fullscreen callback")
 		await _key(KEY_F11)
 		_check(not _s()["fullscreen"], "F11 restores windowed mode")
-	_opts.index = 10
+	_opts.index = 11
 	await _axis(JOY_AXIS_LEFT_Y, 0.88)
 	_check(_selected() == "reduced_motion", "analog stick selects the next row")
 	await _axis(JOY_AXIS_LEFT_Y, 0.92)
