@@ -46,6 +46,8 @@ func _settle(battle: Control) -> bool:
 
 
 func _run() -> void:
+	if _capture_root.is_empty():
+		_capture_root = OS.get_environment("HUMANMON_TEST_ARTIFACTS")
 	if not TIERS.has(_requested):
 		_requested = "1x"
 	if DisplayServer.get_name() != "headless":
@@ -119,7 +121,7 @@ func _exercise(battle: Control, id: String, move_id: String, jutsu: bool) -> voi
 			if not landed and sprite.frame >= contact:
 				landed = true
 				elapsed = float(Time.get_ticks_msec() - start) / 1000.0 * Engine.time_scale
-				if jutsu and not _capture_root.is_empty() and DisplayServer.get_name() != "headless":
+				if (jutsu or move_id == "rock_lee_primary_lotus") and not _capture_root.is_empty() and DisplayServer.get_name() != "headless":
 					await RenderingServer.frame_post_draw
 					var image := root.get_texture().get_image()
 					_check(image != null and image.save_png(_capture_root.path_join("%s-%s.png" % [move_id, _requested])) == OK,
