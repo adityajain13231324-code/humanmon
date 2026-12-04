@@ -384,7 +384,8 @@
    "x": 10,
    "y": 19,
    "facing": "left",
-   "move": "still"
+   "move": "still",
+   "hide_if": "has_starter"
   },
   {
    "id": "ranger",

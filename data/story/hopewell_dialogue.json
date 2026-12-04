@@ -94,7 +94,7 @@
   },
   "home_heal": [
    "(You and {hero} took a short rest. {hero} is full of energy again!)",
-   "Mom: Be careful in the North Meadow. Come home any time you need a rest."
+   "Mom: Come home any time you need a rest."
   ]
  },
  "npcs": {
@@ -103,7 +103,8 @@
    "talk": [
     {
      "if": [
-      "!met_mom"
+      "!met_mom",
+      "!has_starter"
      ],
      "set": [
       "met_mom"
@@ -127,9 +128,24 @@
      ]
     },
     {
+     "if": [
+      "has_starter",
+      "!mom_welcomed_starter"
+     ],
+     "set": [
+      "mom_welcomed_starter",
+      "met_mom"
+     ],
      "lines": [
-      "A real hero lives in that gauntlet? {hero}?!",
-      "[happy] I'm so proud of you, sweetie. You look tired, though. Let's take a break."
+      "[happy] You and {hero} make a wonderful team. I'm proud of you!",
+      "I saw a glow low over the west trail before dawn.",
+      "No need to rush out there. For now, come in and catch your breath."
+     ],
+     "event": "heal"
+    },
+    {
+     "lines": [
+      "[happy] Welcome home, sweetie. You and {hero} can rest here."
      ],
      "event": "heal"
     }
@@ -518,7 +534,7 @@
    "The fridge is covered in your old drawings of superheroes."
   ],
   "house_table": [
-   "There's a note on the table: \"Gone outside to see the crowd! - Mom\""
+   "There's a note on the table: \"Save room for pancakes! - Mom\""
   ],
   "lab_books": [
    "The shelves are packed with books about stars, energy and... comic books?",
@@ -709,19 +725,19 @@
    "HOPEWELL MART."
   ],
   "comics": [
-   "PANEL & PAGE COMICS - Opens at noon!"
+   "PANEL & PAGE COMICS. New issues on the front rack."
   ],
   "cafe": [
-   "SUNNY SIDE CAFE - It smells like pancakes... but the door is locked."
+   "SUNNY SIDE CAFE. Fresh pancakes and hot coffee."
   ],
   "school": [
-   "HOPEWELL SCHOOL - Closed today for 'astronomical events'."
+   "HOPEWELL SCHOOL. Class is out today. Hand-drawn stars line the windows."
   ],
   "town_hall": [
-   "TOWN HALL - Office hours are 9 to 5. It's locked."
+   "TOWN HALL. Public notices and lost property."
   ],
   "library": [
-   "LIBRARY - Closed for inventory."
+   "HOPEWELL LIBRARY. Local history and sky charts."
   ]
  },
  "world": {

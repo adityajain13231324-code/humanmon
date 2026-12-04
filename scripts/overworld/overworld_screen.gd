@@ -157,14 +157,7 @@ func _build_world() -> void:
 		var sp := map.spawn("home" if map.spawns.has("home") else "entrance")
 		c = Vector2i(int(sp[0]), int(sp[1]))
 	player = _make_actor("player", "person", load(PEOPLE % "player"), c, str(story.get("facing", "down")))
-	# townspeople
-	for n in map.npcs:
-		if str(n.get("move", "")) == "hidden":
-			continue
-		var a := _make_actor(str(n["id"]), "person", load(PEOPLE % str(n["sprite"])), Vector2i(int(n["x"]), int(n["y"])), str(n["facing"]))
-		a.data = n
-		npcs[a.actor_id] = a
-		_npc_timer[a.actor_id] = _rng.randf_range(1.0, 3.0)
+	# townspeople (some only live here before or after a story milestone)
 	_place_npcs_for_flags()
 	# Blots (beaten ones stay away until you leave Story Mode)
 	for b in map.blots:
@@ -376,11 +369,30 @@ func _make_actor(id: String, kind: String, tex: Texture2D, c: Vector2i, f: Strin
 	return a
 
 
-## People who stand somewhere else once a flag is set (Ranger Kim steps aside from the gate).
+## Reconcile people with the current flags: for example, Mom heads home and Kim steps aside.
+## A conditional NPC can also specify a fallback tile if the player's save is on their usual spot.
 func _place_npcs_for_flags() -> void:
-	for id in npcs:
-		var a: Actor = npcs[id]
-		var n: Dictionary = a.data
+	for n: Dictionary in map.npcs:
+		var id := str(n["id"])
+		var visible_here := str(n.get("move", "")) != "hidden"
+		visible_here = visible_here and (not n.has("show_if") or Story.has(story, str(n["show_if"])))
+		visible_here = visible_here and (not n.has("hide_if") or not Story.has(story, str(n["hide_if"])))
+		var a: Actor = npcs.get(id)
+		if not visible_here:
+			if a != null:
+				a.queue_free()
+				npcs.erase(id)
+				_npc_timer.erase(id)
+			continue
+		if a == null:
+			var spawn := Vector2i(int(n["x"]), int(n["y"]))
+			if spawn == player.cell and n.has("spawn_fallback"):
+				var near: Array = n["spawn_fallback"]
+				spawn = Vector2i(int(near[0]), int(near[1]))
+			a = _make_actor(id, "person", load(PEOPLE % str(n["sprite"])), spawn, str(n["facing"]))
+			a.data = n
+			npcs[id] = a
+			_npc_timer[id] = _rng.randf_range(1.0, 3.0)
 		if n.has("after_flag") and Story.has(story, str(n["after_flag"])):
 			var c := Vector2i(int(n["after_x"]), int(n["after_y"]))
 			if a.cell != c:

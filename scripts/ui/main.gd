@@ -169,9 +169,12 @@ func _show_save_error() -> void:
 
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
 func award_xp(state: BattleState, party: Array) -> Array[String]:
-	var target: Dictionary = progress["story"] if battle_context == "story" and progress.has("story") else progress
+	var story_battle := battle_context == "story" and progress.has("story")
+	var target: Dictionary = progress["story"] if story_battle else progress
 	var msgs := Progression.give_xp(target, content, party, Progression.xp_for_win(state))
-	save_now()
+	# Persist Story XP with the rest of the battle results on Continue.
+	if not story_battle:
+		save_now()
 	return msgs
 
 

@@ -313,7 +313,7 @@ def layout():
             t.decals.append(('stones', x, y))
 
     # ---- people (dialogue lives in data/story/hopewell_dialogue.json) ----
-    t.npc('mom', 'mom', 10, 19, 'left')
+    t.npc('mom', 'mom', 10, 19, 'left', hide_if='has_starter')
     t.npc('ranger', 'ranger', 29, 12, 'down', after_flag='has_starter', after_x=28, after_y=13, after_facing='right')
     t.npc('grandpa', 'grandpa', 27, 24, 'right')
     t.npc('girl', 'girl', 11, 37, 'down', move='look')

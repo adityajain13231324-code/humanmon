@@ -87,7 +87,21 @@
    ]
   }
  ],
- "npcs": [],
+ "npcs": [
+  {
+   "id": "mom",
+   "sprite": "mom",
+   "x": 7,
+   "y": 3,
+   "facing": "down",
+   "move": "still",
+   "show_if": "has_starter",
+   "spawn_fallback": [
+    8,
+    3
+   ]
+  }
+ ],
  "blots": [],
  "spawns": {
   "from_bedroom": [

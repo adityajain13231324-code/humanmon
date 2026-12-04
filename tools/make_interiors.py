@@ -570,6 +570,7 @@ def house():
     r.obj(obj_coat_rack(), 7, 8, 1, 1, 30)
     r.obj(obj_table(2, 2), 8, 4, 2, 2, 8)
     r.sign('house_table', [(8, 4), (9, 4), (8, 5), (9, 5)])
+    r.npc('mom', 'mom', 7, 3, 'down', show_if='has_starter', spawn_fallback=[8, 3])
     r.obj(obj_chair(), 7, 5, 1, 1, 12)
     r.obj(obj_chair(), 10, 5, 1, 1, 12)
     r.obj(obj_plant(1), 0, 7, 1, 1, 20)
