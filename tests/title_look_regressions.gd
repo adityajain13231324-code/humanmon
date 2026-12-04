@@ -89,9 +89,12 @@ func _set_in_options(t: TitleMenu, name: String, key: Key, capture: String = "")
 	_check(title_row >= 0 and SettingsScreen.ROWS[title_row][1] == "Title look", "dedicated Title look row")
 	if title_row < 0:
 		return
-	options.index = title_row
+	await _key(KEY_E)
+	for i in 3:
+		await _key(KEY_DOWN)
+	_check(options.index == title_row, "Display category makes Title look easy to reach")
 	var back_rect: Rect2 = options.call("_row_rect", SettingsScreen.ROWS.size() - 1)
-	_check(back_rect.end.y <= SettingsScreen.PANEL.end.y - 34, "Back is above the description footer")
+	_check(SettingsScreen.PANEL.encloses(back_rect) and not back_rect.intersects(SettingsScreen.INFO), "Back fits in the footer without covering the help")
 	await _key(key)
 	_check(t.look == name and _main.get("current") == t, "setting updates active title in place")
 	if capture != "":
