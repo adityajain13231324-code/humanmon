@@ -763,8 +763,13 @@ func t_town_map() -> void:
 				ok = true
 		check(ok, "sign %s can be read" % s["id"])
 	# doors you can walk through
-	eq(map.warps.size(), 13, "13 door tiles lead inside (house, lab x2, Center, Mart + the 6 Gemini rooms, school and hall x2)")
-	for w in map.warps:
+	var door_warps := map.warps.filter(func(w: Dictionary) -> bool: return w.get("kind") == "door")
+	eq(door_warps.size(), 13, "13 building door tiles still lead inside")
+	eq(map.warps.size(), 14, "town also has one west trail")
+	var west := map.warp_at(Vector2i(2, 29))
+	check(west.get("to") == Story.COMET_HOLLOW and west.get("kind") == "step", "west trail leads to Comet Hollow")
+	check(not map.find_path(home, Vector2i(2, 29)).is_empty(), "west trail is reachable from home")
+	for w in door_warps:
 		var c := Vector2i(int(w["x"]), int(w["y"]))
 		check(not map.door_at(c).is_empty() and str(w["kind"]) == "door", "warp at %s is a building door" % str(c))
 		var inside := TownMap.load_file("res://data/maps/%s.json" % w["to"])
@@ -806,7 +811,12 @@ func t_interiors() -> void:
 		eq(m.errors.size(), 0, "%s loads %s" % [id, str(m.errors)])
 		if not m.errors.is_empty():
 			continue
-		check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 400, "%s is an indoor room about one screen big (taller ones scroll a little)" % id)
+		if id == Story.COMET_HOLLOW:
+			check(not m.indoor and m.width == 30 and m.height == 22, "Comet Hollow is a 30-by-22 outdoor map")
+			check(ResourceLoader.exists(m.lights_path), "Comet Hollow has a night light overlay")
+			check(not m.find_path(Vector2i(27, 16), Vector2i(14, 12)).is_empty(), "crater entrance connects to device approach")
+		else:
+			check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 400, "%s is an indoor room about one screen big (taller ones scroll a little)" % id)
 		check(ResourceLoader.exists(m.ground_path) and (m.above_path == "" or ResourceLoader.exists(m.above_path)), "%s pictures exist" % id)
 		eq(text.check_map(m), [] as Array[String], "%s: every person and sign has text" % id)
 		var sp := m.spawn("entrance")

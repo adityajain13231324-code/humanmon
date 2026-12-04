@@ -186,6 +186,12 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 		bed = "rain_light"
 	elif outdoors:
 		bed = "crickets_night" if night > 0.5 else ("wind" if weather == "cloudy" else "birds_day")
+	if map.id == Story.COMET_HOLLOW:
+		if weather not in ["rain", "storm"]:
+			bed = "comet_hollow_wind" if ResourceLoader.exists("res://assets/ambience/comet_hollow_wind.wav") else "wind"
+			bed_db = -8.0
+		else:
+			bed_db = -3.0
 	if not outdoors and bed != "":
 		bed_db = -14.0          # rain on the roof, heard from inside
 	main.call("ambience", "bed", bed, bed_db, instant)
@@ -201,6 +207,8 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 
 
 func music_track() -> String:
+	if map.id == Story.COMET_HOLLOW and bool(main.call("has_music", "comet_hollow")):
+		return "comet_hollow"
 	var want := "town"
 	if map.indoor:
 		# one shared song for every building in town (the owner's `indoors` file); otherwise each room's own tune

@@ -1,6 +1,6 @@
 # COMET HOLLOW | art and story handoff
 
-**Proposed optional location.** A left/west trail out of Hopewell leads to a contained impact site. A mysterious, deliberately crafted contraption sits in the middle. The player can leave at any time, there is no mandatory battle, and nothing here changes the Six Stones or grants a power.
+**Optional location, now wired into Story Mode.** A left/west trail out of Hopewell leads to a contained impact site. A mysterious, deliberately crafted contraption sits in the middle. The player can leave at any time, there is no mandatory battle, and nothing here changes the Six Stones or grants a power.
 
 **Continuity:** the intro shows the star splitting into six lights and the gauntlet appearing on the player's hand. Hale detected six signals. This visit adds an unexplained connection: the contraption's six markings match the gauntlet, but there is a small unlit notch outside its ring. The notch is not a socket. Do not establish a seventh Stone, a builder, an origin, or that the machine itself fell with the meteor.
 
@@ -15,7 +15,7 @@
 
 - Match HUMANMON's bright GBA-inspired top-down art at **native 32 px per tile**. Walker frames are 32×48. Light upper-left, shadows lower-right; 3–4 hue-shifted tones per material, colored outlines, crisp clusters, no blur or painted horizon.
 - Map **30 columns × 22 rows, 960×704 px**, zero-based (x,y) from top left. All full-map layers share size, origin and registration. One east-edge exit **(29,16)**; arrival **(27,16)** facing west. Keep **x24–29/y16** clean, then arc southwest-to-center through **(22,15), (20,14), (18,13)** to the walkable south approach **(14,12)–(15,12)**. There should be at least two clear tiles between tall obstacles. No other edge should look like an exit.
-- **Proposed town connection (not wired):** Hopewell is 60 x 46. Add a step portal at **(2,29)**, reachable from home (8,19). Return to **(3,29)** facing right so it cannot bounce back. Confirm ground art and adjacency first; leave the existing north gate and town boundary intact.
+- **Town connection:** Hopewell is 60 x 46. Add a step portal at **(2,29)**, reachable from home (8,19). Return to **(3,29)** facing right so it cannot bounce back. Confirm ground art and adjacency first; leave the existing north gate and town boundary intact.
 - Crater rim: irregular ellipse **x5–24/y3–18**, not a perfect circle. The low north shoulder **x7–22/y4–6** can hold a short optional lookout. Don't paint a sheer cliff across a walkable route. The author supplies collision separately.
 - Device fits **x13–16/y9–11**: separate **128×96 px** sprite at pixel origin **(416,288)**. No sprite overhang on the south interaction path; action from **(14,12)** facing north. Ground under it is scuffed and flat. No device drawn onto ground.
 - Clue spots: fused grit near **(20,14)** (flat and walkable; interact from a neighbor if needed), trail marker at **(27,17)**, clear of the exit. Palette: Hopewell green and honey path at entry; wine-purple soil shadows, cool slate and sparse ember-gold cracks in the bowl; ink navy, worn brass and subdued teal on the device. Bright cyan reserved for the reveal.
@@ -64,4 +64,4 @@ Keep existing Mom, Hale, starter and progression beats. Speaker/condition labels
 
 ## Greenlight before implementation
 
-Approve precise west/east connection and ground art first. Inspect the route at the normal gameplay viewport, then acquire registered sprite states. Night glow, props and Hale are polish. Later playtest gate behavior, uninterrupted return, repeat/save/reload behavior, readable lighting and Reduced Motion. This document is a proposal, not an implementation or a new canon claim; generated images remain working files until approved.
+Approve precise west/east connection and ground art first. Inspect the route at the normal gameplay viewport, then acquire registered sprite states. Night glow, props and Hale are polish. Later playtest gate behavior, uninterrupted return, repeat/save/reload behavior, readable lighting and Reduced Motion. The map and reveal are implemented. Optional Hale dialogue is not implemented. For the remaining audio, see COMET HOLLOW - MUSIC AND ASSET PROMPTS.txt.

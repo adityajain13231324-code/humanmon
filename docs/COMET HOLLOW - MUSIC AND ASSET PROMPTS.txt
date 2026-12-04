@@ -1,0 +1,28 @@
+HUMANMON | COMET HOLLOW
+Production prompts for the remaining assets
+
+Already supplied: all 10 map, foreground, lighting, prop and device art PNGs, including the six-frame pulse. Do not regenerate them. Make the score first, then the device sound. The wind loop is polish; the current build can use the game's existing wind in the meantime.
+
+01 | AREA MUSIC | comet_hollow.ogg
+Copy/paste:
+Compose an original instrumental loop for Comet Hollow, a hidden meteor scar west of Hopewell in a warm, GBA-inspired pixel RPG. The player leaves a green town, follows amber dirt past a purple impact rim, and finds a cold brass instrument that seems to recognize their gauntlet. It should feel like discovery, not danger: a quiet, lonely place that makes you want to stay a minute. Use a slightly detuned felt key, a soft hollow pulse bass, spare glass notes and a distant breathy texture, with the intimate scale of a handheld game. Approx. 72 BPM, 24 bars (80 seconds), 4/4. Open with a six-note question spread over two bars; leave the response unresolved. Introduce a warm counterline only in bars 9-16, then recede back to the opening texture. No vocals, drums up front, trailer rise, impact hits, recognizable franchise melodies, or horror stingers. Leave room for dialogue and footsteps. Deliver a truly seamless stereo loop, 48 kHz WAV master and Ogg Vorbis runtime, from downbeat to downbeat, no intro padding or final fade. Check the join over at least three repeats. Rough mix target -22 LUFS integrated and peaks under -3 dBTP.
+
+02 | DEVICE ANSWER | comet_device_answer.wav
+Copy/paste:
+Design a 0.72-second sound for an old brass instrument answering the player's gauntlet. Start with one dry muted mechanical click in the first 80 ms. Follow with six soft teal-glass ticks of slightly different pitch, drawn from a narrow range, over the duration of the in-game six-frame light sweep. The last resonance should settle into a thin metallic tail before 0.72 s; harmonic rather than flashy. Let the click read at low volume on laptop speakers. No big bass hit, UI confirmation ping, electrical zap, weapon sound, voice, or triumphant reward cue. This plays once on first response, not on repeat inspection. Deliver mono 48 kHz 16-bit PCM WAV, no lead-in silence, under -6 dBFS peak; leave the end clean.
+
+03 | QUIET CRATER WIND | comet_hollow_wind.wav
+Copy/paste:
+Create a seamless 24-36 second stereo ambience loop for a sheltered meteor hollow. Soft air over a grassy rim, a little dry grit brushing stone, and a distant roomy hollow resonance. It should sit under the music and never compete with the six ticks or dialogue. Keep it plausible outdoors, with no recognizable repeated gust, nearby animals, speech, machinery, thunder, music, or heavy bass. No fade at the file boundaries. Deliver stereo 48 kHz 16-bit PCM WAV with a seamless loop seam and peaks under -12 dBFS. Keep rain separate; the game already mixes its existing rain and storm beds.
+
+04 | OPTIONAL VISUAL POLISH | comet_hollow_motes.png
+Only make this if the site feels too still after the audio pass; it is not needed for the current build.
+Copy/paste:
+Make a native 64x16 RGBA pixel-art strip, four 16x16 frames in one row, for a few drifting dust flecks above the crater. Use 1-3 warm desaturated grit pixels per frame. Tiny shifts only, transparent canvas, no glow haze, rings, white flashes, UI, or baked-in ground. Make each frame register consistently from the top-left. These particles should disappear in Reduced Motion and not obscure the six teal device marks.
+
+Drop-in paths
+  assets/music/comet_hollow.ogg
+  assets/sfx/comet_device_answer.wav
+  assets/ambience/comet_hollow_wind.wav
+
+Before delivery: loop-test the music and wind, listen with the game sound and dialogue enabled, and retain the WAV master plus asset provenance. The player should hear the click once, notice the six marks, and leave with a question, not a new item or objective.

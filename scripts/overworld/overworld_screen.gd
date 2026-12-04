@@ -14,6 +14,8 @@ const RUN_TICKS := 8     # and 8 running (4 px a frame)
 const NPC_TICKS := 16    # townspeople walk at the same pace
 const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
 const MAP_PATH := "res://data/maps/%s.json"
+const COMET_ART := "res://assets/overworld/comet_hollow/"
+var _comet_device: Sprite2D
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
 const FLOWERS_TEX := preload("res://assets/overworld/anim_flowers.png")
@@ -137,6 +139,7 @@ func _build_world() -> void:
 	ground.texture = load(map.ground_path)
 	ground.centered = false
 	_world.add_child(ground)
+	_build_comet_details()
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
 	_anim.flower_texture = HOPEWELL_FLOWERS_TEX if map.id == Story.TOWN else FLOWERS_TEX
@@ -168,6 +171,73 @@ func _build_world() -> void:
 		blots[a.actor_id] = a
 		_npc_timer[a.actor_id] = _rng.randf_range(0.8, 2.0)
 	_setup_wild()
+
+
+
+func _build_comet_details() -> void:
+	if map.id == Story.TOWN:
+		_comet_prop("trail_marker.png", Vector2i(3, 28))
+	elif map.id == Story.COMET_HOLLOW:
+		_comet_prop("fused_grit.png", Vector2i(20, 14))
+		_comet_prop("rim_pebbles.png", Vector2i(18, 15))
+		_comet_device = Sprite2D.new()
+		_comet_device.centered = false
+		_comet_device.position = Vector2(13, 9) * T
+		_comet_device.texture = load(COMET_ART + ("device_afterglow.png" if Story.has(story, "comet_hollow_linked") else "device_dormant.png"))
+		_world.add_child(_comet_device)
+
+
+func _comet_prop(file: String, cell: Vector2i) -> void:
+	var prop := Sprite2D.new()
+	prop.texture = load(COMET_ART + file)
+	prop.centered = false
+	prop.position = Vector2(cell) * T
+	_world.add_child(prop)
+
+
+func _comet_trail_closed() -> void:
+	busy = true
+	_queued_turn = ""
+	await dialog.say(text.lines("comet_gate"))
+	busy = false
+
+
+func _is_first_comet_rim(c: Vector2i) -> bool:
+	return map.id == Story.COMET_HOLLOW and Rect2i(6, 4, 17, 12).has_point(c) and not Story.has(story, "comet_hollow_seen")
+
+
+func _first_comet_rim() -> void:
+	busy = true
+	_queued_turn = ""
+	await dialog.say(text.lines("comet_first_rim"))
+	Story.set_flag(story, "comet_hollow_seen")
+	_save()
+	busy = false
+
+
+func _inspect_comet_device() -> void:
+	busy = true
+	_queued_turn = ""
+	if Story.has(story, "comet_hollow_linked"):
+		await dialog.say(text.lines("comet_repeat"))
+	else:
+		await dialog.say(text.lines("comet_cold"))
+		_sfx("comet_device_answer" if ResourceLoader.exists("res://assets/sfx/comet_device_answer.wav") else "lights_on")
+		if not _reduced_motion():
+			_comet_device.texture = load(COMET_ART + "device_pulse.png")
+			_comet_device.hframes = 6
+			var pulse := create_tween()
+			pulse.tween_property(_comet_device, "frame", 5, 0.72)
+			await pulse.finished
+			_comet_device.frame = 0
+			_comet_device.hframes = 1
+		_comet_device.texture = load(COMET_ART + "device_answer.png")
+		await dialog.say(text.lines("comet_response"))
+		_comet_device.texture = load(COMET_ART + "device_afterglow.png")
+		await dialog.say(text.lines("comet_dim"))
+		Story.set_flag(story, "comet_hollow_linked")
+		_save()
+	busy = false
 
 
 # ================================================================== wild Humanmons in the grass
@@ -604,6 +674,13 @@ func _try_step(dir: String) -> void:
 		_start_wild(who)
 		return
 	var warp := map.warp_at(to)
+	if who == null and warp.get("to", "") == Story.COMET_HOLLOW and not Story.has(story, "has_starter"):
+		player.face(dir)
+		# A held direction must not repeatedly reopen the gate dialogue.
+		if _blocked_direction != dir:
+			_blocked_direction = dir
+			_comet_trail_closed()
+		return
 	if who == null and str(warp.get("kind", "")) == "door" and dir == "up":
 		_warp(warp)
 		return
@@ -657,6 +734,9 @@ func _advance_player(ticks: int) -> void:
 			_warp(mat)
 			break
 		_footstep()
+		if _is_first_comet_rim(player.cell):
+			_first_comet_rim()
+			break
 	if not player.moving:
 		player.face(player.facing)
 
@@ -666,7 +746,8 @@ func _warp(w: Dictionary) -> void:
 	busy = true
 	_queued_turn = ""
 	_pause_requested = false
-	_sfx("door")
+	if not bool(w.get("quiet", false)):
+		_sfx("door")
 	var target := TownMap.load_file(MAP_PATH % str(w.get("to", "")))
 	if not target.errors.is_empty():
 		await dialog.say(["(This door won't open.)"])
@@ -736,6 +817,9 @@ func _blot_wander(a: Actor) -> void:
 
 func _interact() -> void:
 	var front: Vector2i = player.cell + TownMap.DIRS[player.facing]
+	if map.id == Story.COMET_HOLLOW and Rect2i(13, 9, 4, 3).has_point(front):
+		_inspect_comet_device()
+		return
 	var who := _occupant(front)
 	if who == null and map.is_counter(front):
 		var d: Vector2i = TownMap.DIRS[player.facing]
@@ -804,7 +888,10 @@ func _read_sign(id: String) -> void:
 	busy = true
 	_queued_turn = ""
 	_sfx("menu_select")
-	await dialog.say(StoryText.fill_all(text.section("signs").get(id, ["..."]), _vars()))
+	var lines: Array = text.section("signs").get(id, ["..."])
+	if id == "west_trail" and not Story.has(story, "has_starter"):
+		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
+	await dialog.say(StoryText.fill_all(lines, _vars()))
 	busy = false
 
 

@@ -1,4 +1,10 @@
 {
+ "comet_gate": ["I'll see Professor Hale before I go out there."],
+ "comet_first_rim": ["The grass stops in a ring.","What made that?"],
+ "comet_cold": ["The metal is cold. Then your gauntlet hums."],
+ "comet_response": ["A soft click. Six tiny marks light up.","That's the same pattern as my gauntlet.","Except for that little notch outside the ring."],
+ "comet_dim": ["The marks dim. The notch stays."],
+ "comet_repeat": ["The lights are gone. The notch is still there."],
  "_help": "All Story Mode text for Hopewell Town. {name} = the player's name, {hero} = the starter's name, {stone} = its Stone. Each person's 'talk' list is checked top to bottom; the first entry whose 'if' flags all match is used ('!flag' means the flag is NOT set). 'set' turns flags on. Keep lines short: about 70 letters fit in the text box. 'event' runs something special after the lines: choose_starter, nurse_heal, heal (Mom), give (adds 'items' to the bag).",
  "intro": {
   "name_prompt": "Before we begin... what's your name?",
@@ -493,6 +499,9 @@
   }
  },
  "signs": {
+  "west_trail": ["West Trail: Fresh cracks ahead. Watch your step."],
+  "comet_trail_marker": ["HOPEWELL - EAST","Someone drove the post in after the ground cracked."],
+  "comet_fused_grit": ["The dirt has fused into little black beads.","The cracks all lead back to the middle."],
   "town_sign": [
    "HOPEWELL TOWN",
    "Where wishes take flight."

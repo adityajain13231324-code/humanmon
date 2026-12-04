@@ -32,7 +32,7 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"low_hp", "xp_tick", "run_away", "blot_appear",
 	# Astra round 3 (tools/make_sfx3.py)
 	"stone_socket", "stone_swap", "gauntlet_open", "pocket_switch", "title_star", "title_start", "confirm_box",
-	"xp_full", "crit_flash"]
+	"xp_full", "crit_flash", "comet_device_answer"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -58,7 +58,7 @@ const SFX_PACK := {
 ## Quieter sounds that play very often.
 const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.0, "step_path_1": -10.0,
 	"step_path_2": -10.0, "step_wood_1": -10.0, "step_wood_2": -10.0, "step_sand_1": -10.0, "step_sand_2": -10.0,
-	"menu_move": -12.0, "menu_select": -7.0, "menu_back": -8.0, "xp_tick": -8.0, "slider_tick": -6.0}
+	"comet_device_answer": -7.0, "menu_move": -12.0, "menu_select": -7.0, "menu_back": -8.0, "xp_tick": -8.0, "slider_tick": -6.0}
 const MUSIC_DB := -7.0
 ## Background sound loops from assets/ambience/ (rain, birds, crickets, sea...). Each "slot" plays one loop.
 var _amb: Dictionary = {}       # slot -> AudioStreamPlayer

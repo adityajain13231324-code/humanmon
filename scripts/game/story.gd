@@ -18,9 +18,10 @@ const STARTER_LEVEL := 5
 const STARTER_BAG := {"small_potion": 3}
 const HOME := [8, 19]
 const TOWN := "hopewell_town"
+const COMET_HOLLOW := "comet_hollow"
 ## Every map Story Mode can be on (data/maps/<id>.json). A save naming anything else goes back to town.
 const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
-		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall"]
+		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall", COMET_HOLLOW]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]
