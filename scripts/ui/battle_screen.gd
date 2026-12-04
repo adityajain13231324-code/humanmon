@@ -1098,7 +1098,7 @@ func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: boo
 	var b := Button.new()
 	b.text = text
 	b.flat = true
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 1)
 	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
@@ -1123,13 +1123,38 @@ func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: boo
 
 
 func _grid(buttons: Array, cols: int) -> void:
-	# keyboard neighbours for a simple grid; at an edge the cursor stays put (Esc goes back)
+	# Keep directional control inside the grid. Unavailable actions are still
+	# drawn but cannot trap focus. Prefer straight neighbors, then a diagonal
+	# when the desired row or column has no other usable action.
 	for i in buttons.size():
 		var b: Button = buttons[i]
-		b.focus_neighbor_left = b.get_path_to(buttons[i - 1]) if i % cols > 0 else NodePath(".")
-		b.focus_neighbor_right = b.get_path_to(buttons[i + 1]) if i % cols < cols - 1 and i + 1 < buttons.size() else NodePath(".")
-		b.focus_neighbor_top = b.get_path_to(buttons[i - cols]) if i - cols >= 0 else NodePath(".")
-		b.focus_neighbor_bottom = b.get_path_to(buttons[i + cols]) if i + cols < buttons.size() else NodePath(".")
+		if b.disabled:
+			continue
+		b.focus_neighbor_left = _grid_neighbor(buttons, cols, i, Vector2i.LEFT)
+		b.focus_neighbor_right = _grid_neighbor(buttons, cols, i, Vector2i.RIGHT)
+		b.focus_neighbor_top = _grid_neighbor(buttons, cols, i, Vector2i.UP)
+		b.focus_neighbor_bottom = _grid_neighbor(buttons, cols, i, Vector2i.DOWN)
+
+
+func _grid_neighbor(buttons: Array, cols: int, index: int, direction: Vector2i) -> NodePath:
+	var from := Vector2i(index % cols, index / cols)
+	var source: Button = buttons[index]
+	var best := NodePath(".")
+	var best_score := 10000
+	for i in buttons.size():
+		var choice: Button = buttons[i]
+		if choice.disabled:
+			continue
+		var delta := Vector2i(i % cols, i / cols) - from
+		var forward := delta.x * direction.x + delta.y * direction.y
+		if forward <= 0:
+			continue
+		var sideways := absi(delta.x * direction.y + delta.y * direction.x)
+		var score := forward + sideways * buttons.size()
+		if score < best_score:
+			best_score = score
+			best = source.get_path_to(choice)
+	return best
 
 
 func _focus_first(buttons: Array) -> Button:

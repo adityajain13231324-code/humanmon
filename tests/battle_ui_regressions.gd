@@ -90,6 +90,17 @@ func _run() -> void:
 		_check(str(e["text"]).contains("took 70 damage"), "Laser dialogue matches effective HP loss")
 		break
 	_check(found, "Laser generated a damage event")
+	for fixture: Dictionary in [
+		{"id": "first_fight", "options": {}, "text": "Smudge Blot appears!"},
+		{"id": "first_fight", "options": {"wild": "spider_man"}, "text": "A wild Spider-Man appears!"},
+		{"id": BattleEngine.TRAINING_ENCOUNTER, "options": {"training": true}, "text": "Training: every move is unlocked."},
+		{"id": BattleEngine.ROUTE1_SPAR, "options": {}, "text": "Goku: Ready? Watch my feet."},
+	]:
+		var started := BattleEngine.create_battle(content, ["iron_man"], fixture["id"], fixture["options"])
+		var intro: Array = started["events"]
+		var opponent := intro.filter(func(e: Dictionary) -> bool: return e["type"] == "send_out" and e["side"] == 1)
+		_check(opponent.size() == 1 and str(opponent[0]["text"]).begins_with(fixture["text"]), "one context-specific opponent intro: %s" % fixture["text"])
+		_check(intro.size() == 2 and intro[-1]["side"] == 0, "the player's send-out follows once")
 
 	for theme in ["classic", "neon"]:
 		await _exercise_theme(theme)
@@ -126,6 +137,17 @@ func _exercise_theme(theme: String) -> void:
 	await _key(KEY_X)
 	await _click(b, "FIGHT")
 	_check(b.get("mode") == "fight", "%s: mouse opens Fight" % theme)
+	var fighter := (b.get("state") as BattleState).fighter(0)
+	var former_pp := fighter.pp.duplicate()
+	fighter.pp["laser"] = 0
+	fighter.pp["mega_beam"] = 0
+	b.call("_show_fight")
+	_check((_button(b, "Laser") as Button).disabled, "%s: depleted move is displayed but disabled" % theme)
+	await _key(KEY_RIGHT)
+	_check(root.gui_get_focus_owner() == _button(b, "Missiles"), "%s: Right skips the unavailable card to a usable choice" % theme)
+	await _key(KEY_LEFT)
+	_check(root.gui_get_focus_owner() == _button(b, "Punch"), "%s: Left returns through the sparse grid without focusing unavailable attacks" % theme)
+	fighter.pp = former_pp
 	await _click(b, "Back (Esc)")
 	_check(b.get("mode") == "main", "%s: visible Back closes Fight" % theme)
 	await _click(b, "SPECIAL")
