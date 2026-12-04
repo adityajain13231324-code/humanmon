@@ -1,0 +1,29 @@
+HUMANMON — Comet Hollow Audio & Polish Pack — Asset Provenance
+===============================================================
+Created: 2026-12-04
+License / Provenance: 100% original procedural DSP synthesis & original pixel art created specifically for HUMANMON. Zero third-party samples, zero copyrighted melodies, zero stock audio.
+
+Files & Verified Technical Specs
+--------------------------------
+1. assets/music/comet_hollow.ogg (runtime) & masters/comet_hollow.wav (master)
+   - Composition: Original 72 BPM, 24-bar (80.000 s exact), 4/4 instrumental loop
+   - Voices: Slightly detuned felt key, soft hollow pulse bass, spare glass notes, distant breathy texture, warm counterline in bars 9–16 only
+   - Structure: 6-note unresolved question in bars 1–2; warm counterline bars 9–16; recedes to opening texture bars 17–24
+   - Master WAV: Stereo, 48 kHz, 16-bit PCM, -22.00 LUFS integrated, -8.70 dBTP true peak
+   - Runtime OGG: Stereo, 48 kHz Ogg Vorbis (q=6), -21.90 LUFS integrated, -8.60 dBTP true peak
+   - Loop Seam: Sample-exact circular convolution wrap-around verified across 3 repeats (zero click, no intro padding, no boundary fade)
+
+2. assets/sfx/comet_device_answer.wav
+   - Design: 0.720 s (34,560 samples) — dry muted brass mechanical click (0–65 ms, audible on laptop speakers), six soft teal-glass ticks across narrow harmonic range (88–484 ms), thin metallic brass tail settling cleanly before 0.72 s
+   - Format: Mono, 48 kHz, 16-bit PCM WAV, no lead-in silence, clean zero end
+   - Peak: -7.50 dBFS (under -6 dBFS target)
+
+3. assets/ambience/comet_hollow_wind.wav
+   - Design: 30.000 s (1,440,000 samples) — soft air over grassy rim, sparse dry grit brushing stone, distant roomy hollow resonance; no rain, no heavy bass, no repeated gust
+   - Format: Stereo, 48 kHz, 16-bit PCM WAV, no boundary fades
+   - Loudness / Peak: -26.70 LUFS integrated, -14.50 dBFS peak (under -12 dBFS target)
+   - Loop Seam: Frequency-domain periodic synthesis verified seamless across 3 repeats
+
+4. optional/comet_hollow_motes.png
+   - Design: 64x16 RGBA pixel-art strip (four 16x16 frames, top-left origin), 2–3 warm desaturated grit pixels per frame with tiny 1px shifts, zero glow/haze/ground
+   - Accessibility: Hide in Reduced Motion mode
