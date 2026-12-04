@@ -19,6 +19,9 @@ func check(result: bool, label: String) -> void:
 
 
 func wait_map(id: String) -> OverworldScreen:
+	# First let the deferred scene-entry fade mark the new screen busy.
+	await process_frame
+	await process_frame
 	for i in 160:
 		var w := main.get("current") as OverworldScreen
 		if w != null and w.map != null and w.map.id == id and not w.busy:
@@ -87,6 +90,27 @@ func lines(w: OverworldScreen, reveal := false) -> String:
 	return "\n".join(seen)
 
 
+func tap(code: Key) -> void:
+	for state in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = state
+		root.push_input(event, true)
+		await process_frame
+
+
+func click_board(w: OverworldScreen) -> void:
+	var world := w.get("_world") as Node2D
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = world.get_global_transform_with_canvas() * Vector2(80, 901)
+	event.global_position = event.position
+	root.push_input(event, true)
+	await process_frame
+
+
 func exercise() -> void:
 	var save := "user://hollow_%d.json" % OS.get_process_id()
 	main.set("save_path", save)
@@ -97,27 +121,39 @@ func exercise() -> void:
 	var w := await wait_map(Story.TOWN)
 	if w == null:
 		return
-	check(w.map.find_path(Vector2i(8, 19), Vector2i(3, 29)).size() > 0, "West sign reachable from home")
-	w.player.place(Vector2i(3, 29))
-	w.player.face("up")
-	w.call("_interact")
-	check((await lines(w)).contains("Professor Hale"), "West sign can be inspected without a starter")
+	check(w.map.find_path(Vector2i(8, 19), Vector2i(2, 29)).size() > 0, "West sign reachable from home")
+	w.player.place(Vector2i(2, 29))
+	w.player.face("right")
+	await process_frame
+	await process_frame
+	check(bool(w.get("_west_trail").show_hint), "The read-sign prompt appears beside the board")
+	await capture("west-trail-opening")
+	await tap(KEY_ENTER)
+	check((await lines(w)).contains("Professor Hale"), "West sign responds to Enter even facing the road")
+	w.player.place(Vector2i(1, 29))
 	await step(w, "left")
 	var gate := await lines(w)
-	check(gate.contains("Professor Hale") and w.player.cell == Vector2i(3, 29), "West trail is gated before a starter")
+	check(gate.contains("Professor Hale") and w.player.cell == Vector2i(1, 29), "West trail is gated before a starter")
 	Story.give_starter(story, "iron_man")
 	var bag_before: Dictionary = (story["bag"] as Dictionary).duplicate()
+	w.player.place(Vector2i(2, 29))
 	w.player.face("up")
-	w.call("_interact")
+	await process_frame
+	await process_frame
+	await click_board(w)
 	var open_sign := await lines(w)
-	check(open_sign.contains("Fresh cracks"), "West sign hints at crater after starter (saw: %s)" % open_sign)
-	await step(w, "left")
+	check(open_sign.contains("Comet Hollow") and open_sign.contains("loose rock"), "Board reads the destination by mouse (saw: %s)" % open_sign)
+	await walk(w, Vector2i(0, 29), false)
 	w = await wait_map(Story.COMET_HOLLOW)
 	if w == null:
 		return
 	check(w.player.cell == Vector2i(27, 16) and w.player.facing == "left", "Correct east arrival; not on warp")
 	check(w.map.is_blocked(Vector2i(14, 11)), "Device body has collision")
 	check(w.blots.is_empty() and w.wilds.is_empty(), "No forced battle or wild spawns")
+	check(w.atmo.music_track() == "comet_hollow", "New score is selected only in the Hollow")
+	var wind: AudioStreamWAV = load("res://assets/ambience/comet_hollow_wind.wav")
+	check(wind.stereo and is_equal_approx(wind.get_length(), 30.0), "Comet wind asset is stereo and 30 seconds")
+	check(w.get("_comet_motes").size() == 3 and w.get("_comet_motes")[0].visible, "Subtle dust shows in normal motion")
 	await capture("east-arrival")
 	await walk(w, Vector2i(14, 12), true)
 	check(w.player.cell == Vector2i(14, 12), "Player reaches southern inspection point")
@@ -129,6 +165,7 @@ func exercise() -> void:
 	var reveal := await lines(w, true)
 	check(reveal.contains("gauntlet") and reveal.contains("notch") and Story.has(story, "comet_hollow_linked"), "Complete reveal marks the visit")
 	check(device.texture.resource_path.ends_with("device_afterglow.png"), "Device remains in afterglow")
+	check((main.get("sfx_log") as Array).count("comet_device_answer") == 1, "Reveal plays supplied device cue once")
 	check(bag_before == story["bag"] and Story.stones(story).size() == 6, "No bag change or seventh stone")
 	await capture("afterglow")
 	var loaded: Dictionary = SaveGame.load_file(save, main.get("content"))["progress"]
@@ -146,13 +183,15 @@ func exercise() -> void:
 	w = await wait_map(Story.TOWN)
 	if w == null:
 		return
-	check(w.player.cell == Vector2i(3, 29) and w.player.facing == "right", "East trail returns safely to western Hopewell")
+	check(w.player.cell == Vector2i(2, 29) and w.player.facing == "right", "East trail returns inside the marked west opening")
+	check(w.atmo.music_track() != "comet_hollow", "Hopewell resumes its own score")
 	var slot: Dictionary = main.get("settings")
 	slot["reduced_motion"] = true
-	await step(w, "left")
+	await walk(w, Vector2i(0, 30), false)
 	w = await wait_map(Story.COMET_HOLLOW)
 	if w == null:
 		return
+	check(not w.get("_comet_motes")[0].visible, "Reduced Motion removes the drifting grains")
 	Story.set_flag(w.story, "comet_hollow_linked", false)
 	w.player.place(Vector2i(14, 12))
 	w.player.face("up")

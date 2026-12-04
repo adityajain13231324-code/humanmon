@@ -16,6 +16,9 @@ const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
 const MAP_PATH := "res://data/maps/%s.json"
 const COMET_ART := "res://assets/overworld/comet_hollow/"
 var _comet_device: Sprite2D
+const WestTrail := preload("res://scripts/overworld/west_trail_art.gd")
+var _west_trail: WestTrail
+var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
 const FLOWERS_TEX := preload("res://assets/overworld/anim_flowers.png")
@@ -139,6 +142,10 @@ func _build_world() -> void:
 	ground.texture = load(map.ground_path)
 	ground.centered = false
 	_world.add_child(ground)
+	if map.id == Story.TOWN:
+		_west_trail = WestTrail.new()
+		_west_trail.source = ground.texture
+		_world.add_child(_west_trail)
 	_build_comet_details()
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
@@ -149,10 +156,14 @@ func _build_world() -> void:
 	_actors.y_sort_enabled = true
 	_world.add_child(_actors)
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
-		var above := Sprite2D.new()
-		above.texture = load(map.above_path)
-		above.centered = false
-		_world.add_child(above)
+		var above_tex := load(map.above_path) as Texture2D
+		if map.id == Story.TOWN:
+			WestTrail.mount_foreground(_world, above_tex)
+		else:
+			var above := Sprite2D.new()
+			above.texture = above_tex
+			above.centered = false
+			_world.add_child(above)
 	# player
 	var pos: Array = story.get("pos", Story.HOME)
 	var c := Vector2i(int(pos[0]), int(pos[1]))
@@ -175,9 +186,7 @@ func _build_world() -> void:
 
 
 func _build_comet_details() -> void:
-	if map.id == Story.TOWN:
-		_comet_prop("trail_marker.png", Vector2i(3, 28))
-	elif map.id == Story.COMET_HOLLOW:
+	if map.id == Story.COMET_HOLLOW:
 		_comet_prop("fused_grit.png", Vector2i(20, 14))
 		_comet_prop("rim_pebbles.png", Vector2i(18, 15))
 		_comet_device = Sprite2D.new()
@@ -185,6 +194,16 @@ func _build_comet_details() -> void:
 		_comet_device.position = Vector2(13, 9) * T
 		_comet_device.texture = load(COMET_ART + ("device_afterglow.png" if Story.has(story, "comet_hollow_linked") else "device_dormant.png"))
 		_world.add_child(_comet_device)
+		var mote_texture := preload("res://assets/overworld/comet_hollow/comet_hollow_motes.png")
+		for p in [Vector2(350, 318), Vector2(619, 410), Vector2(500, 469)]:
+			var mote := Sprite2D.new()
+			mote.texture = mote_texture
+			mote.hframes = 4
+			mote.position = p
+			mote.modulate.a = 0.65
+			mote.visible = not _reduced_motion()
+			_world.add_child(mote)
+			_comet_motes.append(mote)
 
 
 func _comet_prop(file: String, cell: Vector2i) -> void:
@@ -539,6 +558,16 @@ func _process(delta: float) -> void:
 	_tick_acc = t.y
 	_advance_player(int(t.x))
 	_update_camera()
+	if _west_trail != null:
+		_west_trail.show_hint = _near_west_sign() and not player.moving and _movement_allowed()
+	if not _comet_motes.is_empty():
+		var show_motes := not _reduced_motion()
+		var f := int(Time.get_ticks_msec() / 440.0)
+		for i in _comet_motes.size():
+			var mote := _comet_motes[i]
+			mote.visible = show_motes
+			if show_motes:
+				mote.frame = (f + i) % 4
 	if atmo != null:
 		atmo.tick(delta, player.cell)
 	_update_others(delta)
@@ -589,6 +618,12 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _movement_allowed() and not player.moving and _near_west_sign():
+		var local: Vector2 = _world.get_global_transform_with_canvas().affine_inverse() * event.position
+		if WestTrail.SIGN_HIT.has_point(local):
+			get_viewport().set_input_as_handled()
+			_read_sign("west_trail")
+			return
 	if not event is InputEventKey:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
@@ -815,6 +850,13 @@ func _blot_wander(a: Actor) -> void:
 
 # ================================================================== talking, signs, doors
 
+func _near_west_sign() -> bool:
+	if map.id != Story.TOWN:
+		return false
+	var gap := (player.cell - WestTrail.SIGN_CELL).abs()
+	return gap.x + gap.y == 1
+
+
 func _interact() -> void:
 	var front: Vector2i = player.cell + TownMap.DIRS[player.facing]
 	if map.id == Story.COMET_HOLLOW and Rect2i(13, 9, 4, 3).has_point(front):
@@ -838,6 +880,8 @@ func _interact() -> void:
 		_read_sign(map.sign_at(front))
 	elif not map.door_at(front).is_empty():
 		_read_door(map.door_at(front))
+	elif _near_west_sign():
+		_read_sign("west_trail")
 	elif map.is_water(front):
 		busy = true
 		await dialog.say([str(text.section("world").get("water", ""))])

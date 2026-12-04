@@ -765,10 +765,13 @@ func t_town_map() -> void:
 	# doors you can walk through
 	var door_warps := map.warps.filter(func(w: Dictionary) -> bool: return w.get("kind") == "door")
 	eq(door_warps.size(), 13, "13 building door tiles still lead inside")
-	eq(map.warps.size(), 14, "town also has one west trail")
-	var west := map.warp_at(Vector2i(2, 29))
-	check(west.get("to") == Story.COMET_HOLLOW and west.get("kind") == "step", "west trail leads to Comet Hollow")
-	check(not map.find_path(home, Vector2i(2, 29)).is_empty(), "west trail is reachable from home")
+	eq(map.warps.size(), 15, "the west trail is two tiles wide")
+	for western_row in [29, 30]:
+		var edge := Vector2i(0, western_row)
+		var west := map.warp_at(edge)
+		check(west.get("to") == Story.COMET_HOLLOW and west.get("kind") == "step", "both visible trail lanes exit to Comet Hollow")
+		check(not map.find_path(home, edge).is_empty(), "west trail is reachable from home")
+	check(map.is_blocked(Vector2i(0, 28)) and map.is_blocked(Vector2i(0, 31)), "west tree line still bounds the trail opening")
 	for w in door_warps:
 		var c := Vector2i(int(w["x"]), int(w["y"]))
 		check(not map.door_at(c).is_empty() and str(w["kind"]) == "door", "warp at %s is a building door" % str(c))
