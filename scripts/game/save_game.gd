@@ -60,6 +60,7 @@ static func _clean_settings(data: Dictionary) -> Dictionary:
 		"text_speed": ["slow", "normal", "fast", "instant"],
 		"clock": ["game", "pc", "day"],
 		"battle_theme": ["classic", "neon"],
+		"battle_speed": ["1x", "2x"],
 		"title_theme": ["classic", "coastal"],
 	}
 	for key in choices:

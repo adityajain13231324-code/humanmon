@@ -35,6 +35,7 @@ var _atlas := AtlasTexture.new()
 var _frame_px := FRAME           # size of one frame inside the sheet
 var _time := 0.0
 var _done := false
+var _playback_rate := 1.0
 var _move_atlas := AtlasTexture.new()
 var _move_count := 0
 var _move_contact_frame := 0
@@ -75,11 +76,12 @@ func has_sheet() -> bool:
 	return _atlas.atlas != null
 
 
-func play(anim_name: String) -> void:
+func play(anim_name: String, rate := 1.0) -> void:
 	if not ANIMS.has(anim_name):
 		push_warning("FighterSprite: unknown animation '%s'" % anim_name)
 		return
 	_stop_move()
+	_playback_rate = 1.0 if anim_name == "idle" else maxf(rate, 0.01)
 	anim = anim_name
 	frame = 0
 	_time = 0.0
@@ -91,7 +93,7 @@ func play(anim_name: String) -> void:
 ## Plays a dedicated wide-reach move while keeping the generic idle/hurt sheet.
 ## Contact stays in sync with BattleScreen's normal impact; recovery keeps more
 ## frames for longer moves. Returns false without changing state on a miss.
-func play_move(character_id: String, move_id: String, transformed: bool) -> bool:
+func play_move(character_id: String, move_id: String, transformed: bool, rate := 1.0) -> bool:
 	if not has_sheet() or still_idle:
 		return false
 	var clip: Dictionary = MoveStrips.find(character_id, move_id, transformed)
@@ -99,6 +101,7 @@ func play_move(character_id: String, move_id: String, transformed: bool) -> bool
 		return false
 	_stop_move()
 	_move_atlas.atlas = clip["texture"]
+	_playback_rate = maxf(rate, 0.01)
 	_move_count = clip["count"]
 	_move_contact_frame = clip["contact"]
 	_move_duration = MoveStrips.CONTACT_SEC + clampf(float(_move_count - _move_contact_frame) / 25.0, 0.28, 0.72)
@@ -128,12 +131,18 @@ func _stop_move() -> void:
 	position = _move_base_position
 
 
+## How long the current attack takes to play once at its selected rate.
+func attack_seconds() -> float:
+	return (_move_duration if _move_count > 0 else duration("attack")) / _playback_rate
+
+
 func _advance_move(delta: float) -> void:
-	_time += delta
+	_time += delta * _playback_rate
 	if _time >= _move_duration:
 		_stop_move()
 		anim = "idle"
 		frame = 0
+		_playback_rate = 1.0
 		_time = 0.0
 		_show_frame()
 		finished.emit("attack")
@@ -159,7 +168,7 @@ func _process(delta: float) -> void:
 	if anim == "idle" and still_idle:
 		return
 	var a: Dictionary = ANIMS[anim]
-	_time += delta
+	_time += delta * _playback_rate
 	var step := 1.0 / float(a["fps"])
 	while _time >= step and not _done:
 		_time -= step
@@ -175,7 +184,11 @@ func _process(delta: float) -> void:
 				var ended := anim
 				anim = "idle"
 				frame = 0
+				_time = 0.0
+				_playback_rate = 1.0
+				_show_frame()
 				finished.emit(ended)
+				return
 		_show_frame()
 
 

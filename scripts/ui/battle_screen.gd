@@ -31,6 +31,10 @@ var _waiting := false
 var _wait_frame := 0
 var _busy := false
 var _typing := false
+var _combat_speed := 1.0
+var _attack_side := -1
+var _attack_clock_done := false
+var _advance_after_attack := false
 signal advance
 
 # nodes
@@ -133,6 +137,7 @@ func _ready() -> void:
 	elif ResourceLoader.exists(BG_PATH):
 		_bg = load(BG_PATH)
 	var set_d: Variant = main.get("settings") if main != null else null
+	_combat_speed = 2.0 if set_d is Dictionary and set_d.get("battle_speed") == "2x" else 1.0
 	_neon = typeof(set_d) == TYPE_DICTIONARY and str((set_d as Dictionary).get("battle_theme", "classic")) == "neon"
 	_ground_y = 240.0 if _neon else 278.0
 	# the Neon Ring look always fights in the owner's Gemini neon arena
@@ -364,7 +369,8 @@ func _play(events: Array) -> void:
 				var side := int(e["side"])
 				var mid := str(e.get("move", ""))
 				_sfx(str(MOVE_SFX.get(mid, "attack")))
-				_play_move_animation(side, str(e.get("uid", "")), mid)
+				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
+				var impact := Callable()
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
 				var di := _damage_for_move(events, i)
 				if di >= 0:
@@ -373,7 +379,8 @@ func _play(events: Array) -> void:
 					if _reduced():
 						_apply_damage(events[di], early, di)
 					else:
-						get_tree().create_timer(HIT_DELAY).timeout.connect(_apply_damage.bind(events[di], early, di))
+						impact = _apply_damage.bind(events[di], early, di)
+				_pace_attack(side, attack_time, impact)
 			"damage":
 				if early.has(i):
 					_apply_damage(e, early, i)   # does nothing if already shown
@@ -395,9 +402,12 @@ func _play(events: Array) -> void:
 				_hop(int(e["side"]))
 			"counter":
 				var by := int(e["by_side"])
-				_lunge(by)
-				_anim(by, "attack")
-				_apply_damage(e, {}, -1)
+				var counter_time := _generic_attack(by)
+				if _reduced():
+					_apply_damage(e, {}, -1)
+					_pace_attack(by, counter_time)
+				else:
+					_pace_attack(by, counter_time, _apply_damage.bind(e, {}, -1))
 			"charge":
 				_sfx("charge")
 			"ko":
@@ -502,7 +512,7 @@ func _catch_throw(e: Dictionary) -> void:
 		_gem.position = to
 		return
 	_gem.scale = Vector2(0.4, 0.4)
-	var tw := create_tween().set_parallel(true)
+	var tw := _battle_tween().set_parallel(true)
 	_gem_tw = tw
 	tw.tween_method(func(k: float):
 		if is_instance_valid(_gem):
@@ -527,7 +537,7 @@ func _catch_pull(e: Dictionary) -> void:
 		root.modulate.a = 0.0
 		_gem.position = Vector2(_sprite_center(1).x, _ground_y - 14)
 		return
-	var tw := create_tween()
+	var tw := _battle_tween()
 	_gem_tw = tw
 	tw.tween_property(_gem, "glow", 1.2, 0.15)
 	tw.parallel().tween_property(root, "modulate", Color(col.r * 2.5, col.g * 2.5, col.b * 2.5, 1.0), 0.15)
@@ -545,7 +555,7 @@ func _catch_shake() -> void:
 	_sfx("bump")
 	if _gem == null or not is_instance_valid(_gem) or _reduced():
 		return
-	var tw := create_tween()
+	var tw := _battle_tween()
 	_gem_tw = tw
 	tw.tween_property(_gem, "rotation", -0.45, 0.08)
 	tw.parallel().tween_property(_gem, "glow", 0.9, 0.08)
@@ -568,7 +578,7 @@ func _catch_done(e: Dictionary) -> void:
 	_burst(_gem.position, col, 10, 80.0)
 	_flash = 0.35
 	var g := _gem
-	var tw := create_tween()
+	var tw := _battle_tween()
 	tw.tween_property(g, "glow", 1.4, 0.2)
 	tw.tween_interval(0.35)
 	tw.tween_property(g, "position", _sprite_center(0) + Vector2(30, -20), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -656,20 +666,71 @@ func _sfx(sound_name: String) -> void:
 		main.call("sfx", sound_name)
 
 
-func _play_move_animation(side: int, uid: String, move_id: String) -> void:
+func _attack_rate() -> float:
+	# At 1x, keep every attack visible for twice the old playback time.
+	# At 2x, use the original in-game contact and recovery timing.
+	return _combat_speed * 0.5
+
+
+func _battle_tween() -> Tween:
+	return create_tween().set_speed_scale(_combat_speed)
+
+
+func _play_move_animation(side: int, uid: String, move_id: String) -> float:
 	var tex: FighterSprite = _sprite[side]["tex"]
 	var f := state.get_by_uid(uid if uid != "" else str(_disp_uid[side]))
 	var transformed := str(_sprite[side]["uid"]).ends_with("|T")
-	if not _reduced() and f != null and tex.visible and tex.has_sheet() and tex.play_move(f.def.id, move_id, transformed):
-		return
+	if not _reduced() and f != null and tex.visible and tex.has_sheet() and tex.play_move(f.def.id, move_id, transformed, _attack_rate()):
+		return tex.attack_seconds()
+	return _generic_attack(side)
+
+
+func _generic_attack(side: int) -> float:
 	_lunge(side)
 	_anim(side, "attack")
+	if _has_sheet(side):
+		var tex: FighterSprite = _sprite[side]["tex"]
+		return tex.attack_seconds()
+	return 0.0 if _reduced() else 0.22 / _attack_rate()
+
+
+## The same battle-local sequence drives contact and recovery. A tap can still
+## reveal the current line, but rapid taps queue only one advance and cannot
+## bring the damage event forward or replace the attack sprite prematurely.
+func _pace_attack(side: int, seconds: float, impact: Callable = Callable()) -> void:
+	var contact := HIT_DELAY / _attack_rate() if impact.is_valid() else 0.0
+	var finish := maxf(seconds, contact)
+	if finish <= 0.0:
+		return
+	_attack_side = side
+	_attack_clock_done = false
+	_advance_after_attack = false
+	var clock := create_tween()
+	if impact.is_valid():
+		clock.tween_interval(contact)
+		clock.tween_callback(impact)
+	if finish > contact:
+		clock.tween_interval(finish - contact)
+	clock.tween_callback(func(): _attack_clock_done = true)
+
+
+func _finish_attack_if_ready() -> void:
+	if _attack_side < 0 or not _attack_clock_done:
+		return
+	var tex: FighterSprite = _sprite[_attack_side]["tex"]
+	if tex.visible and tex.has_sheet() and tex.anim == "attack":
+		# Tween time and sprite time can differ by a frame; let the sprite finish.
+		return
+	_attack_side = -1
+	if _advance_after_attack and _overlay == null:
+		_advance_after_attack = false
+		_do_advance()
 
 
 func _anim(side: int, anim_name: String) -> void:
 	var tex: FighterSprite = _sprite[side]["tex"]
 	if tex.visible and tex.has_sheet():
-		tex.play(anim_name)
+		tex.play(anim_name, _attack_rate() if anim_name == "attack" else _combat_speed)
 
 
 func _has_sheet(side: int) -> bool:
@@ -692,7 +753,7 @@ func _show_transform(e: Dictionary) -> void:
 		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return
 	_flash = 0.8
-	var tw := create_tween()
+	var tw := _battle_tween()
 	tw.tween_property(root, "modulate", Color(3, 3, 3, 1), 0.15)
 	tw.tween_callback(func():
 		sp["uid"] = _look_key(f)
@@ -700,7 +761,7 @@ func _show_transform(e: Dictionary) -> void:
 	tw.tween_property(root, "modulate", Color(1, 1, 1, 1), 0.35)
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
-	var bt := create_tween()
+	var bt := _battle_tween()
 	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.max_hp), float(from), float(e["hp_after"]), 0.5)
 	_bar_tween[side] = bt
 
@@ -723,7 +784,7 @@ func _show_heal(e: Dictionary) -> void:
 		return
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
-	var bt := create_tween()
+	var bt := _battle_tween()
 	bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.max_hp), float(from), float(e["hp_after"]), 0.5)
 	_bar_tween[side] = bt
 
@@ -734,7 +795,7 @@ func _hop(side: int) -> void:
 		return
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
-	var tw := create_tween()
+	var tw := _battle_tween()
 	tw.tween_property(root, "position", home + Vector2(-26 if side == 0 else 26, -22), 0.1)
 	tw.tween_property(root, "position", home, 0.15)
 
@@ -743,7 +804,7 @@ func _guard_flash(side: int) -> void:
 	if _reduced():
 		return
 	var root: Control = _sprite[side]["root"]
-	var tw := create_tween()
+	var tw := _battle_tween()
 	tw.tween_property(root, "modulate:r", 0.55, 0.12)
 	tw.parallel().tween_property(root, "modulate:g", 0.8, 0.12)
 	tw.tween_property(root, "modulate:r", 1.0, 0.25)
@@ -757,6 +818,7 @@ func _say(txt: String) -> void:
 	_msg.text = txt
 	_msg.size = MSG_RECT.size
 	_waiting = true
+	_advance_after_attack = false
 	_wait_frame = Engine.get_process_frames()
 	var cps := _chars_per_sec()
 	if _type_tween != null and _type_tween.is_valid():
@@ -767,7 +829,7 @@ func _say(txt: String) -> void:
 	else:
 		_msg.visible_ratio = 0.0
 		_typing = true
-		_type_tween = create_tween()
+		_type_tween = _battle_tween()
 		_type_tween.tween_property(_msg, "visible_ratio", 1.0, maxf(0.05, txt.length() / cps))
 		_type_tween.tween_callback(func(): _typing = false)
 	await advance
@@ -787,6 +849,10 @@ func _do_advance() -> void:
 		_msg.visible_ratio = 1.0
 		_typing = false
 		return
+	if _attack_side >= 0:
+		_advance_after_attack = true
+		return
+	_advance_after_attack = false
 	_waiting = false
 	advance.emit()
 
@@ -801,7 +867,7 @@ func _lunge(side: int) -> void:
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
 	var dir := Vector2(24, -4) if side == 0 else Vector2(-24, -4)
-	var tw := create_tween()
+	var tw := create_tween().set_speed_scale(_attack_rate())
 	tw.tween_property(root, "position", home + dir, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(root, "position", home, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
@@ -815,12 +881,12 @@ func _hit(side: int, from: int, to: int) -> void:
 		return
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
-	var tw := create_tween()
+	var tw := _battle_tween()
 	tw.tween_method(func(v: float): _set_bar(side, int(round(v)), maxhp), float(from), float(to), 0.5)
 	_bar_tween[side] = tw
 	if _has_sheet(side):
 		return
-	var blink := create_tween()
+	var blink := _battle_tween()
 	for i in 3:
 		blink.tween_property(root, "modulate:a", 0.2, 0.06)
 		blink.tween_property(root, "modulate:a", 1.0, 0.06)
@@ -833,7 +899,7 @@ func _faint(side: int) -> void:
 		# Play the knock-out animation, hold the last pose for a moment, then fade away.
 		_anim(side, "defeat")
 		_stop_fade(side)
-		var ft := create_tween()
+		var ft := _battle_tween()
 		_fade_tween[side] = ft
 		ft.tween_interval(FighterSprite.duration("defeat") + 0.4)
 		ft.tween_property(root, "modulate:a", 0.0, 0.3)
@@ -841,7 +907,7 @@ func _faint(side: int) -> void:
 	if _reduced():
 		root.modulate.a = 0.0
 		return
-	var tw := create_tween()
+	var tw := _battle_tween()
 	tw.set_parallel(true)
 	tw.tween_property(root, "position", home + Vector2(0, 30), 0.35)
 	tw.tween_property(root, "modulate:a", 0.0, 0.35)
@@ -866,7 +932,7 @@ func _pop_in(side: int) -> void:
 	# drop in from a little above with a bounce, fading in
 	root.position = home + Vector2(0, -26)
 	root.modulate.a = 0.0
-	var tw := create_tween().set_parallel(true)
+	var tw := _battle_tween().set_parallel(true)
 	tw.tween_property(root, "position", home, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(root, "modulate:a", 1.0, 0.2)
 
@@ -877,7 +943,7 @@ func _play_intro() -> void:
 		_intro = 1.0
 		return
 	_intro = 0.0
-	create_tween().tween_property(self, "_intro", 1.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_battle_tween().tween_property(self, "_intro", 1.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 # ================================================================== after a turn
@@ -1512,27 +1578,29 @@ func _close_overlay() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_finish_attack_if_ready()
+	var fx_delta := delta * _combat_speed
 	for side in _info.size():
 		var ui: Dictionary = _info[side]
 		if float(ui["ghost_wait"]) > 0.0:
-			ui["ghost_wait"] = float(ui["ghost_wait"]) - delta
+			ui["ghost_wait"] = float(ui["ghost_wait"]) - fx_delta
 		elif float(ui["ghost"]) > float(ui["k"]):
-			ui["ghost"] = maxf(float(ui["k"]), float(ui["ghost"]) - delta * 0.7)
+			ui["ghost"] = maxf(float(ui["k"]), float(ui["ghost"]) - fx_delta * 0.7)
 		var r: Rect2 = ui["rect"]
 		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
 		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not _opponent_caught)
 	for p in _popups:
-		p["t"] = float(p["t"]) + delta
+		p["t"] = float(p["t"]) + fx_delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)
 	for sp in _sparks:
-		sp["t"] = float(sp["t"]) + delta
-		sp["vel"] = (sp["vel"] as Vector2) * (1.0 - delta * 2.2) + Vector2(0, 60.0 * delta)
-		sp["pos"] = (sp["pos"] as Vector2) + (sp["vel"] as Vector2) * delta
+		sp["t"] = float(sp["t"]) + fx_delta
+		sp["vel"] = (sp["vel"] as Vector2) * maxf(0.0, 1.0 - fx_delta * 2.2) + Vector2(0, 60.0 * fx_delta)
+		sp["pos"] = (sp["pos"] as Vector2) + (sp["vel"] as Vector2) * fx_delta
 	_sparks = _sparks.filter(func(sp): return float(sp["t"]) < float(sp["life"]))
-	_flash = maxf(0.0, _flash - delta * 2.5)
+	_flash = maxf(0.0, _flash - fx_delta * 2.5)
 	if _shake > 0.0:
-		_shake = maxf(0.0, _shake - delta * 30.0)
+		_shake = maxf(0.0, _shake - fx_delta * 30.0)
 		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
 	elif position != Vector2.ZERO:
 		position = Vector2.ZERO
