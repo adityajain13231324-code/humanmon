@@ -67,6 +67,16 @@ func _picture(name: String) -> void:
 
 
 func _engine(db: ContentDB) -> void:
+	for id: String in ContentDB.ROSTER:
+		var definition := db.get_character(id)
+		var entry := BattleEngine.create_battle(db, [id], TARGET, {"training": true})
+		var practice := entry["state"] as BattleState
+		if definition.preview_only:
+			_check(practice == null, "%s is preview-only in Training" % id)
+		else:
+			_check(practice != null and BattleEngine.move_options(practice).size() == definition.moves.size() and BattleEngine.move_options(practice).all(func(move: Dictionary) -> bool: return bool(move["enabled"])), "%s can practice every completed move" % id)
+			if practice != null and not definition.special_moves.is_empty():
+				_check(BattleEngine.special_move_options(practice).all(func(move: Dictionary) -> bool: return bool(move["enabled"])), "%s can practice every Special move" % id)
 	var made := BattleEngine.create_battle(db, ["batman_arkham"], TARGET, {"training": true, "levels": {"batman_arkham": 50}, "hp": {"batman_arkham": 1}, "bag": {"ether": 1}})
 	var s := made["state"] as BattleState
 	_check(s != null and s.training, "Training is an explicit battle context")
@@ -127,6 +137,9 @@ func _ui(main: Control) -> void:
 	await _key(KEY_PAGEDOWN)
 	await _key(KEY_PAGEDOWN)
 	var rows := picker.get("_rows") as Array
+	var joker := rows[ContentDB.ROSTER.find("joker")]["main"] as Button
+	await _click(picker, joker)
+	_check((picker.get("party") as Array).is_empty() and start.disabled, "a guest portrait is available without starting the last selected fighter by accident")
 	var arkham := rows[ContentDB.ROSTER.find("batman_arkham")]["main"] as Button
 	await _click(picker, arkham)
 	var selected := picker.get("party") as Array

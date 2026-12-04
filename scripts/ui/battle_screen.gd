@@ -1913,7 +1913,9 @@ func _draw_card(ci: CanvasItem, side: int) -> void:
 		GauntletUI.gem(ci, gp, 4.0, Stones.color(tf.def.stone) if alive else Color("3a3a48"), 0.0, 0.0)
 	if side == 1 and state.wild != "":
 		GauntletUI.text(ci, Vector2(r.position.x, r.end.y - 4), "WILD", 10, Color("ff9a6a"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 12)
-	if side == 0:
+	if side == 1 and state.training:
+		GauntletUI.text(ci, Vector2(r.position.x, r.end.y - 4), "INFINITE HP", 9, NEON_CYAN if _neon else GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 12)
+	if side == 0 and not state.training:
 		# XP bar along the bottom of your card
 		var f := state.get_by_uid(str(_disp_uid[0]))
 		if f != null:
