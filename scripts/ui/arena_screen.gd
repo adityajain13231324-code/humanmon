@@ -43,6 +43,7 @@ func _ready() -> void:
 	var content: ContentDB = main.get("content")
 	var choice: Dictionary = main.get("training_choice" if training_picker else "arena_choice")
 	party = [str(choice["fighter"])] if training_picker else (choice["party"] as Array).duplicate()
+	party = party.filter(func(id: String) -> bool: return _can_battle(id))
 	encounter_id = str(choice.get("encounter", ""))
 	if ResourceLoader.exists(BG_PATH):
 		_bg = load(BG_PATH)
@@ -91,7 +92,7 @@ func _ready() -> void:
 		b.focus_entered.connect(_show_char.bind(id))
 		b.mouse_entered.connect(_show_char.bind(id))
 		b.set_meta("id", id)
-		b.tooltip_text = d.name
+		b.accessibility_name = d.name + (" (preview only)" if d.preview_only else "")
 		add_child(b)
 		var up := GoldDialog.ghost(Button.new())
 		up.text = ""
@@ -222,7 +223,19 @@ func _set_roster_page(page: int, focus_row := false) -> void:
 	queue_redraw()
 
 
+func _can_battle(id: String) -> bool:
+	var db: ContentDB = main.get("content")
+	var fighter: CharacterDef = db.get_character(id)
+	return fighter != null and not fighter.preview_only
+
+
 func _toggle(id: String) -> void:
+	if not _can_battle(id):
+		_show_char(id)
+		if training_picker:
+			party.clear()
+			_refresh()
+		return
 	if training_picker:
 		party = [id]
 		(main.get("training_choice") as Dictionary)["fighter"] = id
@@ -282,7 +295,7 @@ func _show_char(id: String) -> void:
 	for i in d.moves.size():
 		var nm := content.get_move(d.moves[i]).name
 		names.append(nm if training_picker or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
-	_char_desc.text = "%s\nMoves: %s" % [d.description, ", ".join(names)]
+	_char_desc.text = d.description if d.preview_only else "%s\nMoves: %s" % [d.description, ", ".join(names)]
 	_char_desc.tooltip_text = _char_desc.text
 	if id != _shown_id:
 		_shown_id = id
@@ -320,6 +333,8 @@ func _refresh() -> void:
 		var b: Button = r["main"]
 		# (the text isn't shown - _draw paints the row - but keeps the screen readable for the tests)
 		b.text = ("%s: %s" % ["Selected" if i >= 0 else "Choose", d.name]) if training_picker else (("#%d  %s  Lv%d" % [i + 1, d.name, _level(id)]) if i >= 0 else ("--  %s  Lv%d" % [d.name, _level(id)]))
+		if d.preview_only:
+			b.text = "%s (preview only)" % d.name
 		(r["up"] as Button).disabled = i <= 0
 	for eid in _enc_buttons:
 		(_enc_buttons[eid] as Button).button_pressed = eid == encounter_id
@@ -430,7 +445,7 @@ func _draw() -> void:
 		GauntletUI.gem(self, b.position + Vector2(10, 11), 6.0, Stones.color(d.stone), 0.3 if idx >= 0 else 0.0, _t, a)
 		GauntletUI.text(self, Vector2(b.position.x + 22, y), ("#%d" % (idx + 1)) if idx >= 0 else "--", 11, GauntletUI.GOLD_HI if idx >= 0 else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 		GauntletUI.text(self, Vector2(b.position.x + 46, y), d.name, 11, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 81, a)
-		GauntletUI.text(self, Vector2(b.position.x, y), ("ALL" if training_picker else "Lv%d" % _level(id)), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 4, a)
+		GauntletUI.text(self, Vector2(b.position.x, y), ("VIEW" if d.preview_only else ("ALL" if training_picker else "Lv%d" % _level(id))), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 4, a)
 
 	for r in _rows:
 		var up: Button = r["up"]
@@ -460,9 +475,9 @@ func _draw() -> void:
 		if _sprite == null:
 			GauntletUI.gem(self, Vector2(MID.get_center().x, 108), 30.0, Stones.color(d.stone), 0.5, _t)
 		GauntletUI.text(self, Vector2(MID.position.x, 184), d.name, 15, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, MID.size.x)
-		GauntletUI.text(self, Vector2(MID.position.x + 12, 202), ("All moves" if training_picker else "Lv%d" % _level(_shown_id)), 12, GauntletUI.TEXT)
+		GauntletUI.text(self, Vector2(MID.position.x + 12, 202), ("Preview only" if d.preview_only else ("All moves" if training_picker else "Lv%d" % _level(_shown_id))), 12, GauntletUI.TEXT)
 		GauntletUI.stone_badge(self, Vector2(MID.end.x - 70, 191), d.stone)
-		if not training_picker:
+		if not training_picker and not d.preview_only:
 			GauntletUI.bar(self, Rect2(MID.position.x + 12, 208, MID.size.x - 24, 5), _xp_k(_shown_id), -1.0, GauntletUI.XP)
 
 	# ---- right: the fights

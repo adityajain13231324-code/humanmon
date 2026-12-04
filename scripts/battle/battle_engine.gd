@@ -61,6 +61,8 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		seen[id] = true
 		if not content.characters.has(id) or (content.characters[id] as CharacterDef).kind != "humanmon":
 			errors.append("'%s' is not a Humanmon." % id)
+		elif (content.characters[id] as CharacterDef).preview_only:
+			errors.append("%s is preview only." % id)
 	var training := bool(options.get("training", false))
 	if training and party_ids.size() != 1:
 		errors.append("Pick one fighter for Training.")
@@ -70,6 +72,8 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	if wild != "":
 		if not content.characters.has(wild) or (content.characters[wild] as CharacterDef).kind != "humanmon":
 			errors.append("Wild '%s' is not a Humanmon." % wild)
+		elif (content.characters[wild] as CharacterDef).preview_only:
+			errors.append("%s is preview only." % wild)
 		elif party_ids.has(wild):
 			errors.append("'%s' is already in your team." % wild)
 	elif not training and not content.encounters.has(encounter_id):

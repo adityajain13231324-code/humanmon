@@ -765,7 +765,7 @@ func show_training_picker(arena_draft: Dictionary = {}) -> void:
 
 
 func start_training(fighter_id: String) -> void:
-	if fighter_id not in ContentDB.ROSTER:
+	if fighter_id not in ContentDB.ROSTER or content.get_character(fighter_id).preview_only:
 		return
 	training_choice["fighter"] = fighter_id
 	music("battle")
