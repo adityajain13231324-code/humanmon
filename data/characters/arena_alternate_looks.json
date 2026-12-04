@@ -1,0 +1,78 @@
+{
+ "characters": [
+  {
+   "id": "miles_morales",
+   "name": "Miles Morales",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 100,
+   "atk": 11,
+   "def": 10,
+   "spd": 13,
+   "moves": [
+    "flip_kick",
+    "web_shot",
+    "web_storm",
+    "spider_punch"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "Arena only. Miles uses Spider-Man's quick web kit. No transformation.",
+   "sheet": "res://assets/battle/sheets/spider_man_miles_morales_sheet_384x256.png"
+  },
+  {
+   "id": "spider_man_2099",
+   "name": "Spider-Man 2099",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 100,
+   "atk": 11,
+   "def": 10,
+   "spd": 13,
+   "moves": [
+    "flip_kick",
+    "web_shot",
+    "web_storm",
+    "spider_punch"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "Arena only. Miguel O'Hara uses Spider-Man's web kit. No transformation.",
+   "sheet": "res://assets/battle/sheets/spider_man_2099_sheet_384x256.png"
+  },
+  {
+   "id": "gojo_awakened",
+   "name": "Awakened Gojo",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 92,
+   "atk": 13,
+   "def": 9,
+   "spd": 14,
+   "moves": [
+    "lapse_blue",
+    "reversal_red",
+    "hollow_purple",
+    "unlimited_void"
+   ],
+   "move_levels": [
+    1,
+    1,
+    12,
+    5
+   ],
+   "description": "Arena only. Gojo fights unmasked and can transform into Honored One.",
+   "sheet": "res://assets/battle/sheets/gojo_awakened.png",
+   "sheet_transform": "res://assets/battle/sheets/gojo_honored_one.png",
+   "transform_name": "Honored One"
+  }
+ ]
+}

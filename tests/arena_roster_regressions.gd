@@ -4,6 +4,13 @@ const MAIN := preload("res://scenes/boot/main.tscn")
 const NEW_MOVES := {"kratos":["leviathan_cleave","frost_throw","spartan_shield_bash","blades_of_chaos_cyclone"],"aerith_gainsborough":["tempest_orb","arcane_ward","healing_wind","great_gospel"],"goku":["meteor_rush","ki_blast_volley","instant_transmission_strike","kamehameha"],"loki":["illusion_daggers","mirror_ambush","arcane_scepter_blast","jotun_mischief_storm"],"boba_fett":["ee3_burst","wrist_flamethrower","jetpack_missile","seismic_charge"],"darth_vader":["saber_throw","force_choke","imperial_cleave","sith_storm"],"dio_brando":["knife_barrage","space_ripper","muda_barrage","za_warudo_road_roller"],"hulk":["thunderclap","boulder_hurl","gamma_charge","worldbreaker_smash"],"gojo_satoru":["lapse_blue","reversal_red","hollow_purple","unlimited_void"]}
 const TEAM_PANEL := Rect2(10, 42, 250, 286)
 const BAT_VARIANTS := ["batman_arkham", "batman_batmobile"]
+const ALTERNATE_LOOKS := ["miles_morales", "spider_man_2099", "gojo_awakened"]
+const ATLAS_HASHES := {
+	"gojo_awakened.png": "de82ffeba8aec98244604b9a31b32c72466255ef9a26308005c679fc63b628d9",
+	"gojo_honored_one.png": "7cbf3a24895cae42d0d3690d0ef7ea52cf090ee0a43877feb78aeb633196bf1a",
+	"spider_man_2099_sheet_384x256.png": "1dfb905604840baaa16a22603a84b53cec2d278ec67d68e1b9297bbe2f2a739f",
+	"spider_man_miles_morales_sheet_384x256.png": "5d8ec88d733475aaa1b03605d42e41e678b79b16232f8b1a0469d9642067c175",
+}
 var checks := 0
 var failures := 0
 
@@ -156,19 +163,28 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	_check((arena.get("party") as Array).size() == baseline_party.size() - 2, "two team slots are freed for both variants")
 	await _key(KEY_PAGEDOWN)
 	await _click(arena, arena.get("_page_next"))
-	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS, "page 3 shows both Batman variants and no original fighters")
+	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS + ALTERNATE_LOOKS, "page 3 shows the two Batman variants and the three alternate looks")
 	_check((arena.get("_page_label") as Label).text == "Page 3 / 3" and (arena.get("_page_next") as Button).disabled, "last-page label and boundaries are correct")
 	_check_layout(arena)
 	var focus := root.gui_get_focus_owner() as Button
 	_check(focus != null and str(focus.get_meta("id", "")) == BAT_VARIANTS[0], "page 3 focuses Arkham Batman")
 	await _key(KEY_PAGEDOWN)
-	_check(arena.get("_roster_page") == 2, "cannot page past the two variants")
-	for i in range(rows.size() - 2, rows.size()):
+	_check(arena.get("_roster_page") == 2, "cannot page past the alternate looks")
+	for i in range(18, rows.size()):
 		var row_btn: Button = rows[i]["main"]
 		var shown := (main.get("content") as ContentDB).get_character(str(rows[i]["id"])).name
 		var width := GauntletUI.font().get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		_check(width <= row_btn.size.x - 81.0, "%s fits its roster row at the actual game font size" % shown)
-		await _click(arena, row_btn)
+		if str(rows[i]["id"]) in BAT_VARIANTS:
+			await _click(arena, row_btn)
+	for id: String in ALTERNATE_LOOKS:
+		var row_btn: Button = rows[ContentDB.ROSTER.find(id)]["main"]
+		row_btn.grab_focus()
+		await _frames(1)
+		var preview := arena.get("_sprite") as FighterSprite
+		var preview_atlas := preview.texture as AtlasTexture
+		var desc := arena.get("_char_desc") as Label
+		_check(preview_atlas.atlas.resource_path == (main.get("content") as ContentDB).get_character(id).sheet and desc.text.begins_with("Arena only."), "%s has the correct preview and scope copy on page 3" % id)
 	var combined_team: Array = (arena.get("party") as Array).duplicate()
 	_check(combined_team.slice(combined_team.size() - 2) == BAT_VARIANTS, "both distinct variants are selectable on page 3")
 	var roster_image_path := OS.get_environment("HUMANMON_BATMAN_ARENA_SCREENSHOT")
@@ -183,6 +199,58 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	await _frames(3)
 	var reopened: Control = main.get("current")
 	_check(reopened.get("_roster_page") == 2 and (reopened.get("party") as Array) == combined_team, "returning from battle restores the third page and its team")
+
+
+func _verify_alternate_looks(main: Control) -> void:
+	var content: ContentDB = main.get("content")
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
+	for id: String in ALTERNATE_LOOKS:
+		var d := content.get_character(id)
+		if d == null:
+			_check(false, "%s loads as a separate Arena record" % id)
+			continue
+		var canonical_id := "gojo_satoru" if id == "gojo_awakened" else "spider_man"
+		var original := content.get_character(canonical_id)
+		_check(d.sheet != original.sheet and Array(d.moves) == Array(original.moves) and d.move_levels == original.move_levels, "%s keeps the exact established move/level kit without replacing its original sheet" % id)
+		_check(id not in Story.STARTERS and not wild["areas"].values().any(func(area: Dictionary) -> bool: return area["pool"].any(func(entry: Dictionary) -> bool: return str(entry["id"]) == id)), "%s is absent from every Story starter and catch list" % id)
+		for path: String in [d.sheet, d.sheet_transform]:
+			if path.is_empty():
+				continue
+			_check(ATLAS_HASHES.has(path.get_file()) and FileAccess.get_sha256(path) == ATLAS_HASHES.get(path.get_file()), "%s is an exact original atlas" % path)
+		var profile: Dictionary = main.get("progress")
+		profile["flags"]["transform_unlocked"] = true
+		main.call("start_battle", [id], "first_fight")
+		await _frames(3)
+		var screen: Control = main.get("current")
+		var state := screen.get("state") as BattleState
+		var actor := state.fighter(0)
+		var sprites: Array = screen.get("_sprite")
+		var tex := sprites[0]["tex"] as FighterSprite
+		var s := tex.texture as AtlasTexture
+		_check(s.atlas.resource_path == d.sheet, "%s dispatches its real battle base asset" % id)
+		for mid: String in d.moves:
+			screen.call("_play_move_animation", 0, actor.uid, mid)
+			s = tex.texture as AtlasTexture
+			_check(s.atlas.resource_path == d.sheet and tex.anim == "attack" and s.region.position.y == s.region.size.y, "%s / %s uses the variant's own stock attack row, not a canonical move clip" % [id, mid])
+		var action := {"kind": "transform"}
+		if id == "gojo_awakened":
+			_check(d.transform_name == "Honored One" and BattleEngine.check_action(state, action).is_empty(), "Awakened Gojo has the real Honored One transformation")
+			var events := BattleEngine.take_turn(state, action)
+			var found := false
+			for e: Dictionary in events:
+				if e["type"] == "transform":
+					found = true
+					screen.call("_show_transform", e)
+					break
+			_check(found and actor.transformed, "Awakened Gojo produces a battle transform event")
+			await create_timer(0.25).timeout
+			s = tex.texture as AtlasTexture
+			_check(s.atlas.resource_path == d.sheet_transform and d.sheet_transform != original.sheet_transform, "transformation dispatches the authored Honored One atlas")
+			screen.call("_play_move_animation", 0, actor.uid, d.moves[0])
+			s = tex.texture as AtlasTexture
+			_check(s.atlas.resource_path == d.sheet_transform and s.region.position.y == s.region.size.y, "transformed Gojo uses the stock Honored One attack row")
+		else:
+			_check(d.sheet_transform.is_empty() and d.transform_name.is_empty() and BattleEngine.check_action(state, action).contains("can't transform."), "%s cannot transform even with the global Arena switch on" % id)
 
 
 func _run() -> void:
@@ -242,6 +310,7 @@ func _run() -> void:
 	arena = main.get("current")
 	_check(arena.get("_roster_page") == 1 and (arena.get("party") as Array) == second_party, "returning to Arena restores roster page and team")
 	await _third_arena_page(main, arena)
+	await _verify_alternate_looks(main)
 	main.queue_free()
 	await _frames(2)
 	print("ARENA ROSTER: %d checks, %d failures" % [checks, failures])
