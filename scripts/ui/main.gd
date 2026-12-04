@@ -210,12 +210,15 @@ func reset_progress() -> void:
 
 
 func _setup_sfx() -> void:
-	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning"]
+	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"]
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
 	for n in names:
 		var path := "res://assets/sfx/%s.wav" % n
+		if str(n).begins_with("shinobi_"):
+			path = "res://assets/sfx/shinobi/%s.wav" % n
 		if n == "sable_charge_warning":
 			path = "res://assets/sfx/route1/sable_charge_warning.wav"
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
