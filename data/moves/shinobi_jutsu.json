@@ -1,0 +1,370 @@
+{
+ "moves": [
+  {
+   "id": "naruto_kunai_combo",
+   "name": "Kunai Rush",
+   "full_name": "Kunai Rush Combo",
+   "stone": "soul",
+   "power": 44,
+   "pp": 18,
+   "description": "A feint into a quick two-hit rush."
+  },
+  {
+   "id": "naruto_shadow_clone_feint",
+   "name": "Clone Feint",
+   "full_name": "Shadow Clone Feint",
+   "stone": "soul",
+   "power": 55,
+   "pp": 9,
+   "description": "Two clones distract while Naruto lands the real hit."
+  },
+  {
+   "id": "naruto_rasengan",
+   "name": "Rasengan",
+   "full_name": "Rasengan",
+   "stone": "soul",
+   "power": 76,
+   "pp": 7,
+   "description": "A compressed sphere of spinning chakra."
+  },
+  {
+   "id": "naruto_clone_barrage",
+   "name": "Clone Storm",
+   "full_name": "Uzumaki Clone Barrage",
+   "stone": "soul",
+   "power": 83,
+   "pp": 5,
+   "description": "A synchronized clone barrage."
+  },
+  {
+   "id": "naruto_rasenshuriken",
+   "name": "Rasen Shurik",
+   "full_name": "Wind Style: Rasenshuriken",
+   "stone": "soul",
+   "power": 113,
+   "pp": 2,
+   "description": "A wind blade with a delayed, explosive bloom."
+  },
+  {
+   "id": "sasuke_kusanagi_slash",
+   "name": "Kusanagi Cut",
+   "full_name": "Kusanagi Draw Cut",
+   "stone": "space",
+   "power": 46,
+   "pp": 16,
+   "description": "A swift draw cut."
+  },
+  {
+   "id": "sasuke_sharingan_read",
+   "name": "Sharingan",
+   "full_name": "Sharingan Read",
+   "stone": "space",
+   "power": 30,
+   "pp": 4,
+   "description": "Chip damage and counter the incoming hit.",
+   "turn_trait": "counter"
+  },
+  {
+   "id": "sasuke_fireball_jutsu",
+   "name": "Fireball",
+   "full_name": "Fire Style: Fireball Jutsu",
+   "stone": "space",
+   "power": 66,
+   "pp": 8,
+   "description": "A short wind-up into a wide fireball."
+  },
+  {
+   "id": "sasuke_chidori",
+   "name": "Chidori",
+   "full_name": "Chidori",
+   "stone": "space",
+   "power": 85,
+   "pp": 5,
+   "description": "Lightning concentrates into a piercing dash."
+  },
+  {
+   "id": "sasuke_kirin",
+   "name": "Kirin",
+   "full_name": "Kirin",
+   "stone": "space",
+   "power": 113,
+   "pp": 2,
+   "description": "One bolt falls from the sky."
+  },
+  {
+   "id": "kakashi_kunai_feint",
+   "name": "Kunai Cut",
+   "full_name": "Tactical Kunai Cut",
+   "stone": "mind",
+   "power": 44,
+   "pp": 17,
+   "description": "A measured and reliable knife strike."
+  },
+  {
+   "id": "kakashi_substitution_counter",
+   "name": "Substitution",
+   "full_name": "Substitution Counter",
+   "stone": "mind",
+   "power": 30,
+   "pp": 4,
+   "description": "Chip damage and counter the incoming hit.",
+   "turn_trait": "counter"
+  },
+  {
+   "id": "kakashi_earth_mud_wall",
+   "name": "Mud Wall",
+   "full_name": "Earth Style: Mud Wall",
+   "stone": "mind",
+   "power": 28,
+   "pp": 3,
+   "description": "Halve incoming damage this turn and chip back.",
+   "turn_trait": "brace"
+  },
+  {
+   "id": "kakashi_lightning_blade",
+   "name": "Raikiri",
+   "full_name": "Lightning Blade (Raikiri)",
+   "stone": "mind",
+   "power": 81,
+   "pp": 6,
+   "description": "A close, grounded lightning thrust."
+  },
+  {
+   "id": "kakashi_kamui",
+   "name": "Kamui",
+   "full_name": "Kamui",
+   "stone": "mind",
+   "power": 108,
+   "pp": 2,
+   "description": "A localized spiral folds around the target."
+  },
+  {
+   "id": "itachi_shuriken_pin",
+   "name": "Shuriken Fan",
+   "full_name": "Shuriken Precision Fan",
+   "stone": "mind",
+   "power": 43,
+   "pp": 18,
+   "description": "A precisely timed fan of shuriken."
+  },
+  {
+   "id": "itachi_crow_feint",
+   "name": "Crow Feint",
+   "full_name": "Crow Clone Feint",
+   "stone": "mind",
+   "power": 55,
+   "pp": 9,
+   "description": "A scattering murder of crows masks the strike."
+  },
+  {
+   "id": "itachi_fireball_sweep",
+   "name": "Flame Sweep",
+   "full_name": "Crimson Fireball Sweep",
+   "stone": "mind",
+   "power": 68,
+   "pp": 8,
+   "description": "A low sweep of crimson flame."
+  },
+  {
+   "id": "itachi_amaterasu",
+   "name": "Amaterasu",
+   "full_name": "Amaterasu",
+   "stone": "mind",
+   "power": 86,
+   "pp": 5,
+   "description": "Dark flames ignite around the target."
+  },
+  {
+   "id": "itachi_tsukuyomi",
+   "name": "Tsukuyomi",
+   "full_name": "Tsukuyomi",
+   "stone": "mind",
+   "power": 112,
+   "pp": 2,
+   "description": "An ink-red illusion closes around the target."
+  },
+  {
+   "id": "madara_gunbai_cleave",
+   "name": "Gunbai Cut",
+   "full_name": "Gunbai Heavy Cleave",
+   "stone": "power",
+   "power": 47,
+   "pp": 16,
+   "description": "A broad cut driven by the war fan."
+  },
+  {
+   "id": "madara_gunbai_return",
+   "name": "Uchiha Ret.",
+   "full_name": "Uchiha Return",
+   "stone": "power",
+   "power": 31,
+   "pp": 3,
+   "description": "Chip damage and counter the incoming hit.",
+   "turn_trait": "counter"
+  },
+  {
+   "id": "madara_majestic_destroyer_flame",
+   "name": "Flame Sea",
+   "full_name": "Majestic Destroyer Flame",
+   "stone": "power",
+   "power": 78,
+   "pp": 6,
+   "description": "A broad wave of fire rolls low."
+  },
+  {
+   "id": "madara_susanoo_strike",
+   "name": "Susanoo",
+   "full_name": "Susanoo Ribcage Strike",
+   "stone": "power",
+   "power": 89,
+   "pp": 4,
+   "description": "The armored ribcage forms before the strike."
+  },
+  {
+   "id": "madara_meteor_descent",
+   "name": "Meteor Fall",
+   "full_name": "Tengai Shinsei (Meteor)",
+   "stone": "power",
+   "power": 123,
+   "pp": 1,
+   "description": "A widening shadow warns of the heavy impact."
+  },
+  {
+   "id": "minato_kunai_flick",
+   "name": "Kunai Flick",
+   "full_name": "Tri-Prong Kunai Flick",
+   "stone": "time",
+   "power": 43,
+   "pp": 18,
+   "description": "A fast flick of a marked kunai."
+  },
+  {
+   "id": "minato_flying_raijin_mark",
+   "name": "Raijin Mark",
+   "full_name": "Flying Raijin Mark",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "A seal appears at the target before the hit."
+  },
+  {
+   "id": "minato_flash_intercept",
+   "name": "Yellow Flash",
+   "full_name": "Yellow Flash Intercept",
+   "stone": "time",
+   "power": 74,
+   "pp": 7,
+   "description": "A precise teleport intercept."
+  },
+  {
+   "id": "minato_guiding_thunder",
+   "name": "Thunder Gate",
+   "full_name": "Guiding Thunder Barrier",
+   "stone": "time",
+   "power": 30,
+   "pp": 3,
+   "description": "Halve incoming damage this turn and chip back.",
+   "turn_trait": "brace"
+  },
+  {
+   "id": "minato_raijin_rasengan",
+   "name": "Warp Raseng.",
+   "full_name": "Flying Raijin Lv.2 Rasengan",
+   "stone": "time",
+   "power": 112,
+   "pp": 2,
+   "description": "A teleport brings the spiraling strike to its mark."
+  },
+  {
+   "id": "rock_lee_strong_fist",
+   "name": "Strong Fist",
+   "full_name": "Strong Fist 1-2",
+   "stone": "power",
+   "power": 46,
+   "pp": 18,
+   "description": "Two clean body blows."
+  },
+  {
+   "id": "rock_lee_gates_burst",
+   "name": "Gates Burst",
+   "full_name": "Inner Gates Burst",
+   "stone": "power",
+   "power": 60,
+   "pp": 8,
+   "description": "His posture changes before a sudden burst forward."
+  },
+  {
+   "id": "rock_lee_leaf_whirlwind",
+   "name": "Whirlwind",
+   "full_name": "Leaf Whirlwind",
+   "stone": "power",
+   "power": 72,
+   "pp": 7,
+   "description": "A low kick flows into a rising follow-up."
+  },
+  {
+   "id": "rock_lee_primary_lotus",
+   "name": "Lotus",
+   "full_name": "Primary Lotus",
+   "stone": "power",
+   "power": 86,
+   "pp": 5,
+   "description": "An upward lift and a heavy landing."
+  },
+  {
+   "id": "rock_lee_morning_peacock",
+   "name": "Peacock",
+   "full_name": "Morning Peacock",
+   "stone": "power",
+   "power": 117,
+   "pp": 2,
+   "description": "A flurry finishes with a ring of heated air."
+  },
+  {
+   "id": "gaara_sand_shuriken",
+   "name": "Sand Volley",
+   "full_name": "Sand Shuriken Volley",
+   "stone": "reality",
+   "power": 45,
+   "pp": 18,
+   "description": "A compact volley of sculpted sand."
+  },
+  {
+   "id": "gaara_sand_shield",
+   "name": "Sand Shield",
+   "full_name": "Shield of Sand",
+   "stone": "reality",
+   "power": 28,
+   "pp": 4,
+   "description": "Halve incoming damage this turn and chip back.",
+   "turn_trait": "brace"
+  },
+  {
+   "id": "gaara_sand_coffin",
+   "name": "Sand Coffin",
+   "full_name": "Sand Coffin",
+   "stone": "reality",
+   "power": 72,
+   "pp": 7,
+   "description": "Sand closes in around the target silhouette."
+  },
+  {
+   "id": "gaara_quicksand_wave",
+   "name": "Sand Surge",
+   "full_name": "Quicksand Surge",
+   "stone": "reality",
+   "power": 82,
+   "pp": 5,
+   "description": "A low wave sweeps across the arena."
+  },
+  {
+   "id": "gaara_desert_burial",
+   "name": "Sand Burial",
+   "full_name": "Desert Burial",
+   "stone": "reality",
+   "power": 111,
+   "pp": 2,
+   "description": "A heavy compression ends in an expanding dust ring."
+  }
+ ]
+}

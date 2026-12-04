@@ -19,6 +19,7 @@ var move_levels: Array[int] = []
 ## Extra attacks listed under SPECIAL, never FIGHT. Progressive Humanmons use the parallel level list.
 var special_moves: Array[String] = []
 var special_move_levels: Array[int] = []
+var special_group := ""
 var description := ""
 ## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
 var charge_move := ""
@@ -28,6 +29,7 @@ var charge_every := 0
 ## idle, attack, hurt, defeat), facing right. `sheet_transform`: the same layout for the Transform look.
 var sheet := ""
 var sheet_transform := ""
+var field_sheet := ""  # optional 3×4 overworld look for roster preview
 ## SPECIAL -> Transform (Humanmons only). The name of the new form, e.g. "Symbiote Suit". Empty = can't transform.
 var transform_name := ""
 
@@ -66,6 +68,9 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 		c.move_levels.append(int(lv))
 	for mid in d.get("special_moves", []):
 		c.special_moves.append(str(mid))
+	c.special_group = str(d.get("special_group", "batmobile" if c.id == "batman_arkham" else ""))
+	if c.special_group not in ["", "batmobile", "jutsu"]:
+		errors.append("%s has an unknown special_group" % where)
 	for lv in d.get("special_move_levels", []):
 		c.special_move_levels.append(int(lv))
 	if not c.special_moves.is_empty():
@@ -90,7 +95,8 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 		errors.append("%s: only Humanmons can have a transform_name" % where)
 	c.sheet = str(d.get("sheet", ""))
 	c.sheet_transform = str(d.get("sheet_transform", ""))
-	for key in ["sheet", "sheet_transform"]:
+	c.field_sheet = str(d.get("field_sheet", ""))
+	for key in ["sheet", "sheet_transform", "field_sheet"]:
 		var path := str(c.get(key))
 		if path == "":
 			continue

@@ -37,6 +37,7 @@ var _shown_id := ""
 var _sprite: FighterSprite
 var _sprite_k := 0.0
 var _preview_light: GradientTexture2D
+var _field_preview: Texture2D
 
 
 func _ready() -> void:
@@ -296,9 +297,12 @@ func _show_char(id: String) -> void:
 		var nm := content.get_move(d.moves[i]).name
 		names.append(nm if training_picker or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
 	_char_desc.text = d.description if d.preview_only else "%s\nMoves: %s" % [d.description, ", ".join(names)]
+	if d.special_group == "jutsu" and not d.special_moves.is_empty():
+		_char_desc.text += "\nJutsu: %s" % content.get_move(d.special_moves[0]).name
 	_char_desc.tooltip_text = _char_desc.text
 	if id != _shown_id:
 		_shown_id = id
+		_field_preview = load(d.field_sheet) as Texture2D if not d.field_sheet.is_empty() else null
 		if _sprite != null and is_instance_valid(_sprite):
 			_sprite.queue_free()
 		_sprite = null
@@ -477,6 +481,12 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if _shown_id != "":
 		var d: CharacterDef = content.get_character(_shown_id)
+		if _field_preview != null:
+			var field := Rect2(275, 113, 36, 51)
+			draw_rect(field, Color("111b2a"))
+			draw_rect(field, Color("43677a"), false, 1.0)
+			draw_texture_rect_region(_field_preview, Rect2(277, 115, 32, 48), Rect2(0, 0, 32, 48))
+			GauntletUI.text(self, Vector2(273, 174), "FIELD", 8, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 40)
 		if _sprite == null:
 			GauntletUI.gem(self, Vector2(MID.get_center().x, 108), 30.0, Stones.color(d.stone), 0.5, _t)
 		GauntletUI.text(self, Vector2(MID.position.x, 184), d.name, 15, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, MID.size.x)

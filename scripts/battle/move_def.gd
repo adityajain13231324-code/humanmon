@@ -7,6 +7,8 @@ const WILD_SWING := "wild_swing"
 
 var id := ""
 var name := ""
+var full_name := ""
+var turn_trait := ""
 var stone := ""
 var power := 0
 var pp := 0
@@ -25,6 +27,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> M
 			errors.append("%s is missing '%s'" % [where, f])
 			return null
 	m.name = str(d["name"])
+	m.full_name = str(d.get("full_name", m.name))
+	m.turn_trait = str(d.get("turn_trait", ""))
+	if m.turn_trait not in ["", "brace", "counter"]:
+		errors.append("%s has an unknown turn_trait" % where)
 	m.stone = str(d["stone"])
 	m.power = int(d["power"])
 	m.pp = int(d["pp"])

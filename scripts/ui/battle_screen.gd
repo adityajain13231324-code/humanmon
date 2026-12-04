@@ -1324,6 +1324,7 @@ func _show_fight() -> void:
 		var pp := int(o["pp"])
 		var b := _button(m.name, _slot(i).position, _slot(i).size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
 			Stones.color(m.stone), "UNL." if state.training else ("%d/%d" % [pp, m.pp] if pp >= 0 else "--"))
+		b.tooltip_text = m.full_name + "\n" + m.description
 		b.focus_entered.connect(_show_move_info.bind(m, pp))
 		_menu_area.add_child(b)
 		buttons.append(b)
@@ -1341,6 +1342,10 @@ func _show_move_info(m: MoveDef, pp: int) -> void:
 	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
 	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n")
 	t += "Power %d" % m.power
+	if m.turn_trait == "brace":
+		t += "\nHalves incoming damage"
+	elif m.turn_trait == "counter":
+		t += "\nCounters incoming damage"
 	if m.stone == me.def.stone:
 		t += "   [color=#7fe08f]+bonus[/color]"
 	_side_info.text = t
@@ -1390,7 +1395,11 @@ func _show_special(focus_id: String = "") -> void:
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var id := str(o["id"])
-		var cb := _show_batmobile if id == "batmobile" else _do_action.bind({"kind": id})
+		var cb := _do_action.bind({"kind": id})
+		if id == "batmobile":
+			cb = _show_batmobile
+		elif id == "jutsu":
+			cb = _show_jutsu
 		var r := _slot(i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
@@ -1399,7 +1408,8 @@ func _show_special(focus_id: String = "") -> void:
 		buttons.append(b)
 	_grid(buttons, 1)
 	var back := _add_menu_back(buttons)
-	_show_special_info(opts[0])
+	if not opts.is_empty():
+		_show_special_info(opts[0])
 	for b: Button in buttons:
 		if not b.disabled and str(b.get_meta("special_id")) == focus_id:
 			b.grab_focus()
@@ -1409,11 +1419,19 @@ func _show_special(focus_id: String = "") -> void:
 
 
 func _show_batmobile() -> void:
-	mode = "batmobile"
+	_show_extra_moves("batmobile")
+
+
+func _show_jutsu() -> void:
+	_show_extra_moves("jutsu")
+
+
+func _show_extra_moves(group: String) -> void:
+	mode = group
 	_clear_menu()
 	_msg.text = ""
 	_side_info.visible = true
-	_side_info.text = "Deploy the Batmobile for one attack.\nBatman stays your fighter."
+	_side_info.text = "Deploy the Batmobile for one attack.\nBatman stays your fighter." if group == "batmobile" else "Signature jutsu. Uses separate PP."
 	var buttons: Array = []
 	var opts := BattleEngine.special_move_options(state)
 	for i in opts.size():
@@ -1423,8 +1441,9 @@ func _show_batmobile() -> void:
 		var status := "UNL." if state.training else ("%d/%d PP" % [int(o["pp"]), m.pp] if bool(o["unlocked"]) else "Lv%d" % int(o["level"]))
 		var b := _button(m.name, r.position, r.size, _do_action.bind({"kind": "special_move", "move": m.id}), bool(o["enabled"]), "card", Stones.color(m.stone), status)
 		b.set_meta("move_id", m.id)
-		b.focus_entered.connect(_show_batmobile_info.bind(o))
-		b.mouse_entered.connect(_show_batmobile_info.bind(o))
+		b.tooltip_text = m.full_name + "\n" + m.description
+		b.focus_entered.connect(_show_extra_move_info.bind(o))
+		b.mouse_entered.connect(_show_extra_move_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
@@ -1433,10 +1452,10 @@ func _show_batmobile() -> void:
 		back.grab_focus()
 
 
-func _show_batmobile_info(o: Dictionary) -> void:
+func _show_extra_move_info(o: Dictionary) -> void:
 	var m: MoveDef = o["move"]
 	var warning_text := "[color=#ff8a7a]%s[/color]" % o["reason"] if not str(o["reason"]).is_empty() else ""
-	_side_info.text = str(m.description) if warning_text.is_empty() else warning_text
+	_side_info.text = ((m.full_name + "\n" if m.full_name != m.name else "") + m.description) if warning_text.is_empty() else warning_text
 
 
 
@@ -1538,7 +1557,7 @@ func _show_item_move_type(item_id: String, target: int) -> void:
 		var ids: Array[String] = f.special_moves if deploy else f.moves
 		var available := ids.any(func(mid: String) -> bool: return int(f.pp[mid]) < content.get_move(mid).pp)
 		var r := _slot(i * 2)
-		var label := "BATMOBILE" if deploy else "REGULAR MOVES"
+		var label := ("BATMOBILE" if f.def.special_group == "batmobile" else "JUTSU") if deploy else "REGULAR MOVES"
 		var b := _button(label, r.position, r.size, _show_item_move.bind(item_id, target, deploy), available)
 		b.set_meta("refill_type", label)
 		_menu_area.add_child(b)
@@ -1728,9 +1747,9 @@ func _cancel_menu() -> bool:
 		"fight", "team", "confirm_quit", "special", "items", "guard":
 			_sfx("menu_back")
 			_show_main()
-		"batmobile":
+		"batmobile", "jutsu":
 			_sfx("menu_back")
-			_show_special("batmobile")
+			_show_special(mode)
 		"item_move":
 			_sfx("menu_back")
 			var me := state.fighter(0)
@@ -1940,14 +1959,14 @@ func _draw_hud(ci: Control) -> void:
 	elif _neon:
 		var plate_n := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 		_neon_box(ci, plate_n, Color(NEON_CYAN, 0.55), 14, 0.22)
-		if mode in ["fight", "guard", "special", "batmobile", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
+		if mode in ["fight", "guard", "special", "batmobile", "jutsu", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
 			_neon_box(ci, right, Color(1, 1, 1, 0.10), 8, 0.0, Color(0, 0, 0, 0.28))
 	else:
 		# the bottom plate
 		var plate := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 		GauntletUI.plate(ci, plate)
 		GauntletUI.sweep(ci, plate.grow(-4), _t, 6.0)
-		if mode in ["fight", "guard", "special", "batmobile", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
+		if mode in ["fight", "guard", "special", "batmobile", "jutsu", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
 			_inset(ci, right)
 		elif mode in ["main"]:
 			_inset(ci, right.grow(2))

@@ -225,21 +225,25 @@ static func transform_cost(f: Fighter) -> int:
 static func special_options(state: BattleState) -> Array:
 	var out: Array = []
 	var f := state.fighter(0)
-	var reason := check_action(state, {"kind": "transform"})
-	var info := "Costs %d HP. Attack x1.5 for the rest of the battle. Once per battle." % transform_cost(f)
-	if f.def.transform_name != "":
-		info = ("Becomes %s. " % f.def.transform_name) + info
-	var name := "TRANSFORM"
-	if state.training:
-		name = "RESET FORM" if f.transformed else name
-		info = "Return to the base look." if f.transformed else "Try %s with no HP cost. Reset the form here anytime." % f.def.transform_name
-	out.append({"id": "transform", "name": name, "enabled": reason == "", "reason": reason, "info": info})
+	if f.def.special_group != "jutsu" or f.def.transform_name != "":
+		var reason := check_action(state, {"kind": "transform"})
+		var info := "Costs %d HP. Attack x1.5 for the rest of the battle. Once per battle." % transform_cost(f)
+		if f.def.transform_name != "":
+			info = ("Becomes %s. " % f.def.transform_name) + info
+		var name := "TRANSFORM"
+		if state.training:
+			name = "RESET FORM" if f.transformed else name
+			info = "Return to the base look." if f.transformed else "Try %s with no HP cost. Reset the form here anytime." % f.def.transform_name
+		out.append({"id": "transform", "name": name, "enabled": reason == "", "reason": reason, "info": info})
 	if not f.def.special_moves.is_empty():
-		out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
+		if f.def.special_group == "batmobile":
+			out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
+		else:
+			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": "Use a signature technique. It has its own PP."})
 	return out
 
 
-## Vehicle attacks spend their own PP and share standard attack ordering/damage.
+## Extra attacks spend their own PP and share standard attack ordering/damage.
 static func special_move_options(state: BattleState) -> Array:
 	var out: Array = []
 	var f := state.fighter(0)
@@ -480,6 +484,18 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 				g.guarding = true
 				g.last_guard_turn = state.turn
 				ev.append(_ev("guard", "%s is guarding! Damage is cut in half this turn." % g.def.name, {"side": 0, "uid": g.uid, "style": "block"}))
+	if kind in ["move", "special_move"]:
+		var tech := state.content.get_move(str(action["move"]))
+		var actor := state.fighter(0)
+		# Defensive jutsu prime the existing one-turn stance before the speed
+		# comparison, so slower protectors can use them against fast opponents.
+		if tech.turn_trait == "brace":
+			actor.guarding = true
+			actor.last_guard_turn = state.turn
+		elif tech.turn_trait == "counter":
+			actor.countering = true
+			actor.last_guard_turn = state.turn
+
 	# 3. Attacks, faster first.
 	var order: Array = []
 	if kind in ["move", "special_move"]:
@@ -631,9 +647,9 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	if charged:
 		actor.charging = false
-		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.name], {"side": actor.side, "uid": actor.uid, "move": mid}))
+		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
 	else:
-		ev.append(_ev("move", "%s used %s!" % [actor.def.name, m.name], {"side": actor.side, "uid": actor.uid, "move": mid}))
+		ev.append(_ev("move", "%s used %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
 	if target.dodging:
 		ev.append(_ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
 		return

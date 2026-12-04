@@ -148,13 +148,14 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	_check((arena.get("party") as Array).size() == baseline_party.size() - 1, "a slot is freed for Arkham")
 	await _key(KEY_PAGEDOWN)
 	await _click(arena, arena.get("_page_next"))
-	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == BAT_VARIANTS + ALTERNATE_LOOKS + ARENA_GUESTS, "page 3 shows Arkham, the two Spider variants, and the two guests")
-	_check((arena.get("_page_label") as Label).text == "Page 3 / 3" and (arena.get("_page_next") as Button).disabled, "last-page label and boundaries are correct")
+	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == ContentDB.ROSTER.slice(18, 27), "page 3 keeps earlier variants and adds four Shinobi")
+	_check((arena.get("_page_label") as Label).text == "Page 3 / 4" and not (arena.get("_page_next") as Button).disabled, "page 3 can advance to the remaining Shinobi")
 	_check_layout(arena)
 	var focus := root.gui_get_focus_owner() as Button
 	_check(focus != null and str(focus.get_meta("id", "")) == BAT_VARIANTS[0], "page 3 focuses Arkham Batman")
 	await _key(KEY_PAGEDOWN)
-	_check(arena.get("_roster_page") == 2, "cannot page past the alternate looks")
+	_check(arena.get("_roster_page") == 3 and _visible_ids(arena) == ContentDB.ROSTER.slice(27, 31) and (arena.get("_page_next") as Button).disabled, "page 4 displays its remaining four fighters and stops at the end")
+	await _key(KEY_PAGEUP)
 	for i in range(18, rows.size()):
 		var row_btn: Button = rows[i]["main"]
 		var shown := (main.get("content") as ContentDB).get_character(str(rows[i]["id"])).name

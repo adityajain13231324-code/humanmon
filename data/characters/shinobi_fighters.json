@@ -1,0 +1,188 @@
+{
+ "characters": [
+  {
+   "id": "naruto",
+   "name": "Naruto",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 105,
+   "atk": 12,
+   "def": 10,
+   "spd": 14,
+   "moves": [
+    "naruto_kunai_combo",
+    "naruto_shadow_clone_feint",
+    "naruto_rasengan",
+    "naruto_clone_barrage"
+   ],
+   "special_moves": [
+    "naruto_rasenshuriken"
+   ],
+   "special_group": "jutsu",
+   "description": "Clones create openings for quick Soul strikes.",
+   "sheet": "res://assets/battle/sheets/shinobi/naruto.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/naruto.png"
+  },
+  {
+   "id": "sasuke",
+   "name": "Sasuke",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 95,
+   "atk": 14,
+   "def": 10,
+   "spd": 14,
+   "moves": [
+    "sasuke_kusanagi_slash",
+    "sasuke_sharingan_read",
+    "sasuke_fireball_jutsu",
+    "sasuke_chidori"
+   ],
+   "special_moves": [
+    "sasuke_kirin"
+   ],
+   "special_group": "jutsu",
+   "description": "Fast Space strikes with a reactive counter.",
+   "sheet": "res://assets/battle/sheets/shinobi/sasuke.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/sasuke.png"
+  },
+  {
+   "id": "kakashi",
+   "name": "Kakashi",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 104,
+   "atk": 12,
+   "def": 12,
+   "spd": 13,
+   "moves": [
+    "kakashi_kunai_feint",
+    "kakashi_substitution_counter",
+    "kakashi_earth_mud_wall",
+    "kakashi_lightning_blade"
+   ],
+   "special_moves": [
+    "kakashi_kamui"
+   ],
+   "special_group": "jutsu",
+   "description": "A Mind tactician with two defensive jutsu.",
+   "sheet": "res://assets/battle/sheets/shinobi/kakashi.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/kakashi.png"
+  },
+  {
+   "id": "itachi",
+   "name": "Itachi",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 92,
+   "atk": 14,
+   "def": 11,
+   "spd": 13,
+   "moves": [
+    "itachi_shuriken_pin",
+    "itachi_crow_feint",
+    "itachi_fireball_sweep",
+    "itachi_amaterasu"
+   ],
+   "special_moves": [
+    "itachi_tsukuyomi"
+   ],
+   "special_group": "jutsu",
+   "description": "Mind pressure built around crows and feints.",
+   "sheet": "res://assets/battle/sheets/shinobi/itachi.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/itachi.png"
+  },
+  {
+   "id": "madara",
+   "name": "Madara",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 118,
+   "atk": 14,
+   "def": 12,
+   "spd": 9,
+   "moves": [
+    "madara_gunbai_cleave",
+    "madara_gunbai_return",
+    "madara_majestic_destroyer_flame",
+    "madara_susanoo_strike"
+   ],
+   "special_moves": [
+    "madara_meteor_descent"
+   ],
+   "special_group": "jutsu",
+   "description": "Heavy Power attacks. Strongest at deliberate tempo.",
+   "sheet": "res://assets/battle/sheets/shinobi/madara.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/madara.png"
+  },
+  {
+   "id": "minato",
+   "name": "Minato",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 94,
+   "atk": 12,
+   "def": 10,
+   "spd": 17,
+   "moves": [
+    "minato_kunai_flick",
+    "minato_flying_raijin_mark",
+    "minato_flash_intercept",
+    "minato_guiding_thunder"
+   ],
+   "special_moves": [
+    "minato_raijin_rasengan"
+   ],
+   "special_group": "jutsu",
+   "description": "Time techniques with quick teleports and precise marks.",
+   "sheet": "res://assets/battle/sheets/shinobi/minato.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/minato.png"
+  },
+  {
+   "id": "rock_lee",
+   "name": "Rock Lee",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 101,
+   "atk": 13,
+   "def": 10,
+   "spd": 16,
+   "moves": [
+    "rock_lee_strong_fist",
+    "rock_lee_gates_burst",
+    "rock_lee_leaf_whirlwind",
+    "rock_lee_primary_lotus"
+   ],
+   "special_moves": [
+    "rock_lee_morning_peacock"
+   ],
+   "special_group": "jutsu",
+   "description": "A physical Power fighter with fast, readable footwork.",
+   "sheet": "res://assets/battle/sheets/shinobi/rock_lee.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/rock_lee.png"
+  },
+  {
+   "id": "gaara",
+   "name": "Gaara",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 112,
+   "atk": 11,
+   "def": 15,
+   "spd": 9,
+   "moves": [
+    "gaara_sand_shuriken",
+    "gaara_sand_shield",
+    "gaara_sand_coffin",
+    "gaara_quicksand_wave"
+   ],
+   "special_moves": [
+    "gaara_desert_burial"
+   ],
+   "special_group": "jutsu",
+   "description": "A patient Reality defender behind living sand.",
+   "sheet": "res://assets/battle/sheets/shinobi/gaara.png",
+   "field_sheet": "res://assets/overworld/people/shinobi/gaara.png"
+  }
+ ]
+}

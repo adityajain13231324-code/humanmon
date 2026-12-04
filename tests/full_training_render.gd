@@ -1,5 +1,6 @@
 extends SceneTree
-## Run rendered with -- --1x or --2x. Use a disposable profile and keep the window offscreen.
+## Original roster only; the separate Shinobi matrix validates its multi-layer renderer.
+## Run rendered with -- --1x, --2x, --3x or --4x. Use a disposable profile.
 const Boot := preload("res://scenes/boot/main.tscn")
 const Catalog := preload("res://scripts/ui/move_strip_catalog.gd")
 var speed := "1x"
@@ -84,7 +85,9 @@ func _attack(battle: Control, move_id: String, special: bool) -> void:
 func _run() -> void:
 	root.unfocusable = true
 	AudioServer.set_bus_mute(0, true)
-	speed = "2x" if "--2x" in OS.get_cmdline_user_args() else "1x"
+	for candidate in ["1x", "2x", "3x", "4x"]:
+		if "--" + candidate in OS.get_cmdline_user_args():
+			speed = candidate
 	captures = OS.get_environment("HUMANMON_MATRIX_ARTIFACTS")
 	main = Boot.instantiate() as Control
 	main.set("save_path", "user://full-matrix-%d.json" % OS.get_process_id())
@@ -98,7 +101,7 @@ func _run() -> void:
 	var players := 0
 	for id: String in ContentDB.ROSTER:
 		var d := db.get_character(id)
-		if d.preview_only or (OS.has_environment("HUMANMON_QA_FIGHTER") and id != OS.get_environment("HUMANMON_QA_FIGHTER")):
+		if d.preview_only or d.special_group == "jutsu" or (OS.has_environment("HUMANMON_QA_FIGHTER") and id != OS.get_environment("HUMANMON_QA_FIGHTER")):
 			continue
 		players += 1
 		main.call("start_training", id)
