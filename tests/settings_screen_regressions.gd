@@ -182,7 +182,7 @@ func _run() -> void:
 	if pause == null:
 		quit(1)
 		return
-	for i in 3:
+	for i in PauseMenu.ITEMS.find("OPTIONS"):
 		await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_opts = _main.get("_options_box")
