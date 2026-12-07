@@ -103,6 +103,9 @@ func advance_until(modes: Array, cap: int = 60) -> void:
 func run() -> void:
 	# battle messages type out; the test reads each message whole, so the arena part uses instant text
 	(main.get("settings") as Dictionary)["text_speed"] = "instant"
+	# The default battle pace was halved (combat speed presets); this walkthrough checks the screens, not the pace
+	# (combat_speed_regressions covers that), so it plays at 2x = the old normal speed its timings were written for.
+	(main.get("settings") as Dictionary)["battle_speed"] = "2x"
 	await shot("01_launch")
 	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Story Mode", "the start screen focuses Story Mode first")
 	await key(KEY_DOWN)

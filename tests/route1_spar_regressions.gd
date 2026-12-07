@@ -96,7 +96,8 @@ func _playback(main: Control, state: BattleState) -> void:
 
 func _drive_field(main: Control, world: Control, choice_index: int) -> void:
 	var dialog: DialogueBox = world.get("dialog")
-	for _i in range(260):
+	var until := Time.get_ticks_msec() + 8000   # by clock, so fast headless frames still wait out the hush
+	while Time.get_ticks_msec() < until:
 		if not is_instance_valid(world) or main.get("current") != world or not bool(world.get("busy")):
 			break
 		if bool(dialog.get("_choosing")):
@@ -136,8 +137,11 @@ func _integrated(main: Control, content: ContentDB, path: String) -> void:
 		return
 	player.place(approach)
 	world.call("_talk", goku)
+	await process_frame
+	_check(bool(main.get("ambience_hushed")), "the wind falls silent before Goku speaks")
 	await _drive_field(main, world, 0)
 	_check(main.get("current") == world and not Story.has(story, FLAG) and int(story["hp"]["iron_man"]) == 7, "declining neither heals nor unlocks nor forces battle")
+	_check(not bool(main.get("ambience_hushed")), "declining brings the wind back")
 	world.call("_talk", goku)
 	await _drive_field(main, world, 1)
 	var battle: Control = main.get("current")

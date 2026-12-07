@@ -70,17 +70,6 @@ var hud: OverworldHud
 var menu: PauseMenu         # open while the Esc menu is on screen
 
 
-## Low-contrast static trail blazes: show the bend without looking like a collectable.
-class TrailBlaze extends Node2D:
-	var direction := Vector2.RIGHT
-
-	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, direction.angle())
-		var points := PackedVector2Array([Vector2(-9, 0), Vector2(7, 0), Vector2(2, -5), Vector2(7, 0), Vector2(2, 5)])
-		draw_polyline(points, Color("815b37"), 3.0)
-		draw_polyline(points, Color("fff1bc"), 1.0)
-
-
 class AnimLayer extends Node2D:
 	## Flowers sway and the water sparkles (redrawn a few times a second).
 	var flowers: Array = []
@@ -173,7 +162,6 @@ func _build_world() -> void:
 		_route_gate_patch.position = Vector2(29 * T, 37)
 		_world.add_child(_route_gate_patch)
 	_build_comet_details()
-	_build_route_blazes()
 	_build_route_pickups()
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
@@ -534,11 +522,7 @@ func _build_hud() -> void:
 	_banner.add_theme_stylebox_override("panel", DialogueBox.box_style(Color("f4e8c8"), Color("7a5430"), 4))
 	var bl := Label.new()
 	bl.text = "  %s  " % map.display_name.to_upper()
-	if map.id == "route1":
-		bl.text += "\n  Follow the bends north to the Goku clearing.  "
-	elif map.id == "route1_fork":
-		bl.text += "\n  %s  " % ("Three paths are open." if Story.has(story, "route1_spar_complete") else "Goku is just past the stairs to the north.")
-	bl.add_theme_font_size_override("font_size", 18 if not map.id in ["route1", "route1_fork"] else 15)
+	bl.add_theme_font_size_override("font_size", 18)
 	bl.add_theme_color_override("font_color", Color("4a3018"))
 	_banner.add_child(bl)
 	_banner.position = Vector2(8, -50)
@@ -1076,7 +1060,7 @@ func _read_sign(id: String) -> void:
 	if id == "west_trail" and not Story.has(story, "has_starter"):
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
 	if id == "route_sign":
-		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the dirt trail north around the cliffs.", "Goku waits in the clearing beyond the north exit."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
+		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the dirt trail north around the cliffs.", "Three paths meet beyond the north stairs."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
 	await dialog.say(StoryText.fill_all(lines, _vars()))
 	const LIFE := "res://scripts/overworld/route_life.gd"
 	if id == "windline_overlook" and ResourceLoader.exists(LIFE):
@@ -1103,28 +1087,6 @@ func _route_gate_line(w: Dictionary) -> void:
 	_suspend_movement()
 	await dialog.say([str(w.get("blocked_line", "Not this way yet."))])
 	busy = false
-
-
-func _build_route_blazes() -> void:
-	# These marks sit on the already walkable painted path, not on the cliff/water.
-	if map.id != "route1":
-		return
-	var marks := {
-		Vector2i(23, 26): Vector2.LEFT,
-		Vector2i(21, 25): Vector2.UP,
-		Vector2i(23, 12): Vector2.LEFT,
-		Vector2i(21, 11): Vector2.UP,
-		Vector2i(22, 6): Vector2.RIGHT,
-		Vector2i(23, 2): Vector2.UP,
-	}
-	var layer := Node2D.new()
-	layer.name = "TrailBlazes"
-	_world.add_child(layer)
-	for tile: Vector2i in marks:
-		var mark := TrailBlaze.new()
-		mark.position = Vector2(tile * T) + Vector2(16, 20)
-		mark.direction = marks[tile]
-		layer.add_child(mark)
 
 
 func _build_route_pickups() -> void:

@@ -70,6 +70,7 @@ var _amb: Dictionary = {}       # slot -> AudioStreamPlayer
 var _amb_now: Dictionary = {}   # slot -> track name
 var _amb_tweens: Dictionary = {} # slot -> current gain tween
 var _amb_targets: Dictionary = {} # slot -> target gain while playing
+var ambience_hushed := false     # Goku's "the wind just stopped": background loops stay silent until cleared
 var _music_tween: Tween
 var _duck_tween: Tween
 var _sfx: Dictionary = {}
@@ -354,6 +355,8 @@ func apply_settings() -> void:
 ## A background loop in a named slot ("bed" = rain/birds/crickets, "sea" = waves). "" fades the slot out.
 ## `db` is extra loudness for this place (e.g. -14 for rain heard from indoors).
 func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
+	if ambience_hushed and not track.is_empty():
+		return
 	var path := "res://assets/ambience/%s.wav" % track
 	var on := bool(settings.get("sound", true))
 	var stop := track.is_empty() or not on or not ResourceLoader.exists(path)
@@ -453,6 +456,14 @@ func _cancel_music_duck() -> void:
 
 
 ## Stops every background loop (leaving Story Mode).
+## Fades every background loop out and keeps it quiet (the map re-asks for its sounds twice a second) until
+## ambience_hushed is cleared again.
+func ambience_hush() -> void:
+	ambience_hushed = true
+	for slot in _amb:
+		ambience(slot, "")
+
+
 func ambience_stop() -> void:
 	for slot in _amb:
 		_cancel_ambience_fade(slot)
@@ -777,6 +788,7 @@ func _reset_story_session() -> void:
 func show_overworld() -> void:
 	# the overworld picks its own music and background sounds (town, night, rain, rooms): see Atmosphere
 	battle_context = ""
+	ambience_hushed = false
 	var o: Control = OVERWORLD_SCRIPT.new()
 	o.set("main", self)
 	_set_screen(o, true)
@@ -817,9 +829,13 @@ func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
 	if dialog == null or player == null or (story.get("party", []) as Array).is_empty():
 		return false
 	dialog.portrait_overrides["Goku"] = ROUTE1_SPAR_ACTOR
+	# Owner beat: the wind falls away first, then he speaks.
+	ambience_hush()
+	await get_tree().create_timer(0.9).timeout
 	await dialog.say(["[curious] Funny. The wind just stopped. Your gauntlet didn't."], "Goku")
 	var picked := await dialog.choose(["Not yet", "Let's spar"], 0, "A quick spar? No stakes. I'll patch up your team first.", "Goku")
 	if picked != 1 or current != overworld:
+		ambience_hushed = false
 		return false
 	await dialog.say(["You made it through the meadow with them? Let me patch you up.", "[focused] Then show me how you move."], "Goku")
 	story["pos"] = [player.cell.x, player.cell.y]
@@ -830,6 +846,7 @@ func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
 	sfx("route1_gentle_heal")
 	await _spar_fx(player, "heal_ring_96x96_8f", 8, Vector2(0, -12), 0.47)
 	if not is_instance_valid(overworld) or current != overworld or not is_instance_valid(actor):
+		ambience_hushed = false
 		return false
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
@@ -851,6 +868,7 @@ func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
 
 
 func _finish_route1_spar(story: Dictionary, state: BattleState, fled: bool) -> void:
+	ambience_hushed = false
 	# Do not use the common defeat/catch path: it moves the player home or edits the roster.
 	# Preserve anything used from the bag; both battle-time PP and persistent HP are restored.
 	story.erase("hp")

@@ -123,5 +123,17 @@
    "move": "still"
   }
  ],
+ "pickups": [
+  {
+   "id": "windline_overlook_ether",
+   "x": 6,
+   "y": 3,
+   "item": "ether",
+   "texture": "res://assets/overworld/route1/pickup_ether_32x32.png",
+   "lines": [
+    "Someone left an Ether wedged against the fence post, out of the wind."
+   ]
+  }
+ ],
  "counters": []
 }

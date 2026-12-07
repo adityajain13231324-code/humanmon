@@ -54,7 +54,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
+   "blocked_line": "Someone is waiting by the southern stairs, watching you. Better go see who it is first."
   },
   {
    "x": 24,
@@ -64,7 +64,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
+   "blocked_line": "Someone is waiting by the southern stairs, watching you. Better go see who it is first."
   },
   {
    "x": 4,
@@ -74,7 +74,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
+   "blocked_line": "Someone is waiting by the southern stairs, watching you. Better go see who it is first."
   },
   {
    "x": 41,
@@ -84,7 +84,7 @@
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
-   "blocked_line": "Goku is waiting just north of the southern stairs. Spar with him first."
+   "blocked_line": "Someone is waiting by the southern stairs, watching you. Better go see who it is first."
   }
  ],
  "npcs": [

@@ -88,6 +88,8 @@ func _run() -> void:
 	var ridge := TownMap.load_file(MAP_PATH % "windline_ridge")
 	var from := _cell(ridge.spawn("entrance"))
 	check(not ridge.find_path(from, Vector2i(7, 3)).is_empty(), "Ridge can reach its overlook")
+	var ridge_reward: Array = ridge.pickups.filter(func(p): return str(p.get("id", "")) == "windline_overlook_ether")
+	check(ridge_reward.size() == 1 and not ridge.find_path(from, Vector2i(int(ridge_reward[0]["x"]), int(ridge_reward[0]["y"]))).is_empty(), "Ridge overlook ends in a reachable reward")
 	check(ridge.is_blocked(Vector2i(19, 9)) and ridge.warp_at(Vector2i(19, 9)).is_empty(), "The construction barricade is real and does not teleport")
 	check(ridge.is_blocked(Vector2i(12, 8)), "The scenery campfire does not share a walkable tile")
 
