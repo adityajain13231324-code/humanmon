@@ -515,6 +515,21 @@ func t_give_xp() -> void:
 	check(msgs.has("Iron Man can now COUNTER!"), "Counter announced at level 15")
 	check(msgs.has("Iron Man learned Mega Beam!") or msgs.any(func(m): return str(m).contains("learned") and str(m).begins_with("Iron Man")), "big move announced at level 12")
 	eq(Progression.give_xp(p, db, ["thor"], 0).size(), 0, "0 XP = no messages")
+	# The FireRed staging data: the XP bar's start and end, stat gains per level, and each new move as its own event.
+	var p2 := Progression.new_progress(db)
+	var ev := Progression.give_xp_events(p2, db, ["iron_man"], 207)
+	var gain: Dictionary = ev.filter(func(e): return e["kind"] == "gain")[0]
+	check(gain["from_level"] == 1 and gain["from_xp"] == 0 and gain["to_level"] == 5 and gain["to_xp"] == 7, "the XP bar knows where it starts and ends (%s)" % str(gain))
+	var lv: Array = ev.filter(func(e): return e["kind"] == "level")
+	eq(lv.size(), 4, "one level-up event per level gained")
+	var iron := db.get_character("iron_man")
+	check(lv[0]["before"] == Progression.stats_at(iron, 1) and lv[0]["after"] == Progression.stats_at(iron, 2), "the stat box compares the old and new level")
+	check(int(lv[0]["after"]["HP"]) >= int(lv[0]["before"]["HP"]) and lv[0]["after"]["DEF"] == lv[0]["before"]["DEF"], "HP grows, DEF stays (the level rule)")
+	var mv: Array = ev.filter(func(e): return e["kind"] == "move")
+	check(mv.size() >= 1 and mv.any(func(e): return e["text"] == "Iron Man learned Missiles!"), "learning a move is its own event")
+	var texts: Array = ev.filter(func(e): return str(e.get("text", "")) != "").map(func(e): return e["text"])
+	var p3 := Progression.new_progress(db)
+	eq(texts, Array(Progression.give_xp(p3, db, ["iron_man"], 207)), "give_xp says exactly what the events say")
 	# XP for a win: 10 x enemy level, bosses x3
 	var s := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 1}, "enemy_level": 3})
 	eq(Progression.xp_for_win(s), 30, "one level-3 enemy gives 30 XP")

@@ -72,6 +72,33 @@ func interact(w: OverworldScreen, point: Vector2i, facing: String, choice := 0) 
 	return await drive(w, choice)
 
 
+func fork_test() -> void:
+	var w := await setup("route1_fork")
+	if w == null:
+		return
+	var captures := OS.get_environment("HUMANMON_TEST_ARTIFACTS")
+	if not captures.is_empty() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png(captures.path_join("fork-arrival.png")) == OK, "Capture the entry sign from the southern path")
+	var south := await interact(w, Vector2i(23, 29), "left")
+	check(south.contains("WINDBREAK TRAIL") and south.contains("Follow the stones north"), "Southern board is readable from the route")
+	var west := await interact(w, Vector2i(22, 10), "up")
+	var east := await interact(w, Vector2i(25, 10), "up")
+	var north := await interact(w, Vector2i(24, 5), "right")
+	check(west.contains("SABLE INK CAVE") and east.contains("KOGANE CROSSING") and north.contains("WINDLINE RIDGE"), "All three direction boards can be read from the walking route")
+	w.player.place(Vector2i(23, 10))
+	w.player.face("up")
+	if not captures.is_empty() and DisplayServer.get_name() != "headless":
+		await process_frame
+		await process_frame
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png(captures.path_join("fork-junction.png")) == OK, "Capture the decision point")
+	for warp: Dictionary in w.map.warps:
+		var cell := Vector2i(int(warp["x"]), int(warp["y"]))
+		var approach := cell + Vector2i.UP if cell.y == 35 else cell + Vector2i.DOWN
+		check(not w.map.find_path(Vector2i(23, 34), approach, {}).is_empty() or approach == Vector2i(23, 34), "The marked route still leads to " + str(warp["to"]))
+
+
 func town_test() -> void:
 	var w := await setup("kogane_crossing")
 	if w == null:
@@ -209,6 +236,7 @@ func run() -> void:
 	Story.give_starter(story, "iron_man")
 	(main.get("progress") as Dictionary)["story"] = story
 	main.set("wild_spawns", false)
+	await fork_test()
 	await town_test()
 	await cave_test()
 	await ridge_test()

@@ -3,20 +3,22 @@ extends RefCounted
 ## Reads and writes progress as JSON. A failed write never truncates the live save.
 
 const DEFAULT_PATH := "user://humanmon_save.json"
+const DEFAULT_BATTLE_SPEED := "2x"
 
 
 ## Missing live file: use the last known good save if there is one; otherwise start fresh.
-static func load_file(path: String, content: ContentDB) -> Dictionary:
+static func load_file(path: String, content: ContentDB, validator: Callable = Callable()) -> Dictionary:
 	var fresh := Progression.new_progress(content)
 	var backup := path + ".bak"
 	var current := _read_json(path)
-	if current["valid"]:
+	if _valid_payload(current, validator):
 		return {"progress": clean(current["data"], content), "warning": ""}
 	var previous := _read_json(backup)
-	var progress := clean(previous["data"], content) if previous["valid"] else fresh
-	var recovery := "The previous backup was loaded." if previous["valid"] else "A fresh game was loaded."
+	var usable_backup := _valid_payload(previous, validator)
+	var progress := clean(previous["data"], content) if usable_backup else fresh
+	var recovery := "The previous backup was loaded." if usable_backup else "A fresh game was loaded."
 	if not current["exists"]:
-		return {"progress": progress, "warning": "The save file was missing. " + recovery if previous["valid"] else ""}
+		return {"progress": progress, "warning": "The save file was missing. " + recovery if usable_backup else ""}
 	if not current["readable"]:
 		return {"progress": progress, "warning": "The save could not be read and was left unchanged. " + recovery}
 	var quarantine := _quarantine(path)
@@ -62,6 +64,7 @@ static func _clean_settings(data: Dictionary) -> Dictionary:
 		"battle_theme": ["classic", "neon"],
 		"battle_speed": ["1x", "2x", "3x", "4x"],
 		"title_theme": ["classic", "coastal"],
+		"run_style": ["toggle", "hold"],
 	}
 	for key in choices:
 		if typeof(data.get(key)) == TYPE_STRING and choices[key].has(data[key]):
@@ -77,7 +80,7 @@ static func save_file(path: String, progress: Dictionary, validator: Callable = 
 		_remove_temp(temp)
 		return _error("write the temporary save", err)
 	var staged := _read_json(temp)
-	if not _valid_write_payload(staged, validator):
+	if not _valid_payload(staged, validator):
 		_remove_temp(temp)
 		return "Couldn't verify the temporary save. Your old save was left unchanged."
 
@@ -85,7 +88,7 @@ static func save_file(path: String, progress: Dictionary, validator: Callable = 
 	if current["exists"] and not current["readable"]:
 		_remove_temp(temp)
 		return "Couldn't read the previous save. It was left unchanged."
-	if _valid_write_payload(current, validator):
+	if _valid_payload(current, validator):
 		var backup := path + ".bak"
 		var backup_temp := _unique(backup + ".tmp")
 		err = _stage(backup_temp, current["text"])
@@ -110,7 +113,7 @@ static func save_file(path: String, progress: Dictionary, validator: Callable = 
 
 
 ## Shape-aware callers can reject JSON objects that would not be useful backups.
-static func _valid_write_payload(read: Dictionary, validator: Callable) -> bool:
+static func _valid_payload(read: Dictionary, validator: Callable) -> bool:
 	return read["valid"] and (not validator.is_valid() or validator.call(read["data"]))
 
 

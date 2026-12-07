@@ -72,6 +72,25 @@ func _run() -> void:
 	check(river_safe, "Kogane water stays blocked apart from bridge deck")
 	for deck: Vector2i in [Vector2i(20, 9), Vector2i(26, 19)]:
 		check(not kogane.is_blocked(deck) and kogane.terrain_at(deck) == "+", "Distinct bridge deck stays traversable and sounds like wood")
+	# Review pass: river by the wheel, bushes, rocks, the lamp post, fences and house walls are solid.
+	for c: Vector2i in [Vector2i(24, 6), Vector2i(26, 6), Vector2i(24, 7), Vector2i(16, 5), Vector2i(4, 18), Vector2i(4, 19),
+			Vector2i(5, 11), Vector2i(10, 7), Vector2i(8, 16), Vector2i(3, 21), Vector2i(35, 15), Vector2i(36, 21), Vector2i(38, 13)]:
+		check(kogane.is_blocked(c), "Kogane scenery at %s can't be walked through" % str(c))
+	var town_entry := _cell(kogane.spawn("entrance"))
+	var residents := 0
+	for n: Dictionary in kogane.npcs:
+		var at := Vector2i(int(n["x"]), int(n["y"]))
+		var reachable := false
+		for d: Vector2i in TownMap.DIRS.values():
+			if not kogane.is_blocked(at + d) and not kogane.find_path(town_entry, at + d).is_empty():
+				reachable = true
+		check(reachable and not kogane.is_blocked(at), str(n["id"]) + " stands on open ground you can walk up to")
+		residents += 1
+	check(residents >= 4, "Kogane has people outdoors, not just Ren (%d)" % residents)
+	check(ResourceLoader.exists("res://assets/ambience/kogane_river.wav"), "Kogane has its own river and waterwheel sound")
+	var fork := TownMap.load_file(MAP_PATH % "route1_fork")
+	var mouth := fork.warp_at(Vector2i(4, 5))
+	check(mouth.get("to") == "sable_ink_cave" and mouth.get("kind") == "door" and fork.warp_at(Vector2i(4, 6)).is_empty(), "Sable Ink Cave is entered by walking up into its painted mouth")
 
 	var cave := TownMap.load_file(MAP_PATH % "sable_ink_cave")
 	var boss: Dictionary = cave.npcs.front()

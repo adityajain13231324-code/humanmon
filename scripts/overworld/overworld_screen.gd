@@ -11,8 +11,10 @@ const T := 32
 ## FireRed timing: 16 frames per tile walking, 8 running (2 and 4 whole pixels a frame at 60 fps).
 const WALK_TICKS := 16   # FireRed: 16 frames a tile walking (2 px a frame at 32 px tiles)
 const RUN_TICKS := 8     # and 8 running (4 px a frame)
+const HOP_TICKS := 32    # a ledge hop covers two tiles in the same time walking or running (FireRed)
 const NPC_TICKS := 16    # townspeople walk at the same pace
 const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
+const SIGHT := 4         # how many tiles a route trainer can see you from
 const MAP_PATH := "res://data/maps/%s.json"
 const COMET_ART := "res://assets/overworld/comet_hollow/"
 var _comet_device: Sprite2D
@@ -40,6 +42,7 @@ var session: Dictionary = {}
 
 var player: Actor
 var npcs: Dictionary = {}    # id -> Actor
+var _spotted: Dictionary = {}   # route trainers that already walked up to you on this visit
 var blots: Dictionary = {}   # id -> Actor
 var wilds: Dictionary = {}   # key -> Actor (wild Humanmons in the grass; their records live in session["wild"])
 var _wild_area: Dictionary = {}
@@ -147,6 +150,11 @@ func _build_world() -> void:
 	ground.texture = load(map.ground_path)
 	ground.centered = false
 	_world.add_child(ground)
+	if map.id == "route1_fork":
+		const Waymarks := preload("res://scripts/overworld/route1_fork_waymarks.gd")
+		var waymarks := Waymarks.new()
+		waymarks.map = map
+		_world.add_child(waymarks)
 	if map.id == Story.TOWN:
 		_west_trail = WestTrail.new()
 		_west_trail.source = ground.texture
@@ -294,10 +302,14 @@ func _setup_wild() -> void:
 			_wild_area = a
 	if _wild_area.is_empty():
 		return
+	var item_cells := {}
+	for item: Dictionary in map.pickups:
+		item_cells[Vector2i(int(item.get("x", -1)), int(item.get("y", -1)))] = true
 	for y in map.height:
 		for x in map.width:
 			var c := Vector2i(x, y)
-			if map.is_tall_grass(c) and not map.is_blocked(c):
+			# never on a field item: a wild standing there would hide it
+			if map.is_tall_grass(c) and not map.is_blocked(c) and not item_cells.has(c):
 				_wild_cells.append(c)
 	if not session.has("wild_timer"):
 		session["wild_timer"] = float(_wild_area.get("first_delay", 3.0))
@@ -446,7 +458,7 @@ func _wild_wander(a: Actor) -> void:
 	var to: Vector2i = a.cell + TownMap.DIRS[dir]
 	if dir == "left" or dir == "right":
 		a.face(dir)
-	if (to - a.home).length() > 3.0 or map.is_blocked(to) or _occupant(to) != null or not map.is_tall_grass(to):
+	if (to - a.home).length() > 3.0 or map.is_blocked(to) or _occupant(to) != null or not _wild_cells.has(to):
 		return
 	(a.data as Dictionary)["cell"] = [to.x, to.y]
 	a.step(dir, CALM_TICKS)
@@ -629,7 +641,14 @@ func _held_dir() -> String:
 
 
 func _running() -> bool:
+	if _hold_to_run():
+		return Input.is_action_pressed("field_run")
 	return bool(session.get("run_mode", false))
+
+
+## Options > Running: "hold" runs only while Shift / the run button is held (FireRed), "toggle" switches on a tap.
+func _hold_to_run() -> bool:
+	return str((main.get("settings") as Dictionary).get("run_style", "toggle")) == "hold"
 
 
 func _suspend_movement() -> void:
@@ -669,7 +688,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_echo() or not _movement_allowed():
 		return
-	if event.is_action_pressed("field_run"):
+	if event.is_action_pressed("field_run") and not _hold_to_run():
 		var running := not _running()
 		session["run_mode"] = running
 		_sfx("toggle_on" if running else "toggle_off")
@@ -804,10 +823,16 @@ func _try_step(dir: String) -> void:
 	if who == null and str(warp.get("kind", "")) == "door" and dir == "up":
 		_warp(warp)
 		return
+	if who == null and map.ledge_dir(to) == dir:
+		var land: Vector2i = to + TownMap.DIRS[dir]
+		if not map.is_blocked(land) and _occupant(land) == null and map.warp_at(land).is_empty():
+			_blocked_direction = ""
+			_sfx("ledge")
+			player.begin_hop(dir, HOP_TICKS)
+			return
 	if map.is_blocked(to) or who != null:
 		player.face(dir)
 		if _blocked_direction != dir:
-			_sfx("bump")
 			_blocked_direction = dir
 			var door := map.door_at(to)
 			if not door.is_empty() and dir == "up":
@@ -856,6 +881,10 @@ func _advance_player(ticks: int) -> void:
 		_footstep()
 		if _route_pickup_index.has(player.cell):
 			_take_route_pickup(player.cell)
+			break
+		var spotter := _trainer_sees_player()
+		if spotter != null:
+			_trainer_walk_up(spotter)
 			break
 		if _is_first_comet_rim(player.cell):
 			_first_comet_rim()
@@ -992,6 +1021,51 @@ func _vars(hero_id := "") -> Dictionary:
 		v["hero"] = d.name
 		v["stone"] = Stones.display_name(d.stone)
 	return v
+
+
+## FireRed trainers: step into the line a route trainer is facing (up to SIGHT tiles, nothing in between) and they
+## notice you with a "!" and walk up to talk. Saying NOT YET sends them back to their spot for the rest of this visit.
+func _trainer_sees_player() -> Actor:
+	if (story.get("party", []) as Array).is_empty():
+		return null
+	for a: Actor in npcs.values():
+		if str(a.data.get("event", "")) != "route_battle" or a.moving or _spotted.has(a.actor_id):
+			continue
+		if Story.has(story, str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))):
+			continue
+		var ahead: Vector2i = TownMap.DIRS[a.facing]
+		for i in range(1, int(a.data.get("sight", SIGHT)) + 1):
+			var c: Vector2i = a.cell + ahead * i
+			if c == player.cell:
+				return a
+			if map.is_blocked(c) or _occupant(c) != null:
+				break
+	return null
+
+
+func _trainer_walk_up(a: Actor) -> void:
+	busy = true
+	_queued_turn = ""
+	_pause_requested = false
+	_suspend_movement()
+	_spotted[a.actor_id] = true
+	var dir := a.facing
+	a.show_emote("!")
+	_sfx("alert")
+	await get_tree().create_timer(0.7).timeout
+	var walked := 0
+	while a.cell + TownMap.DIRS[dir] != player.cell:
+		await a.step(dir, NPC_TICKS)
+		walked += 1
+	player.face(OPPOSITE[dir])
+	await _talk(a)
+	if busy:
+		return    # YES: the battle is starting
+	busy = true
+	for i in walked:
+		await a.step(OPPOSITE[dir], NPC_TICKS)
+	a.face(dir)
+	busy = false
 
 
 func _talk(a: Actor) -> void:

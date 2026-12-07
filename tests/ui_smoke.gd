@@ -22,7 +22,7 @@ func _ready() -> void:
 				DirAccess.remove_absolute(dir.path_join(f))
 	AudioServer.set_bus_mute(0, true)   # keep the speakers quiet while testing
 	# Use a separate save file so the test never touches the owner's real save.
-	for file in [SMOKE_SAVE, SMOKE_SAVE + ".bak"]:
+	for file in _smoke_files():
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	main = load("res://scenes/boot/main.tscn").instantiate()
@@ -34,10 +34,30 @@ func _ready() -> void:
 		print("  FAIL: " + f)
 	main.queue_free()
 	await frames(3)
-	for file in [SMOKE_SAVE, SMOKE_SAVE + ".bak"]:
+	for file in _smoke_files():
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+## The smoke save plus every slot it can spawn (manual slots, Previous Story, backups): leftovers from a
+## killed run would add a "Load Game" button and shift the title menu.
+func _smoke_files() -> Array:
+	var out := [SMOKE_SAVE, SMOKE_SAVE + ".bak"]
+	for id in range(1, StorySlots.MANUAL_COUNT + 1):
+		out.append(SMOKE_SAVE + ".story-slot-%d.json" % id)
+	out.append(SMOKE_SAVE + ".story-previous.json")
+	for f in out.duplicate():
+		if f != SMOKE_SAVE and not f.ends_with(".bak"):
+			out.append(f + ".bak")
+	return out
+
+
+## The window opens wherever the real pointer is, and a mouse move over a gold menu button selects it, so the
+## walkthrough would start on whichever button happened to sit under the cursor. The test drives keys only.
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		get_viewport().set_input_as_handled()
 
 
 func check(cond: bool, what: String) -> void:
@@ -155,28 +175,37 @@ func run() -> void:
 	check(me_sprite.history.has("attack"), "Iron Man plays his attack animation (%s)" % str(me_sprite.history))
 	await shot("06a_attack_hit")   # about 1/3 second in: the beam is firing
 	var animation_deadline := Time.get_ticks_msec() + 2000
+	while not info.visible and me_sprite.anim != "idle" and Time.get_ticks_msec() < animation_deadline:
+		await frames(1)
+	check(info.visible and info.text.contains("It's super effective!"), "effectiveness appears on the same attack beat")
+	check(info.visible and info.text.contains("took 70 damage"), "damage appears without a separate confirm")
+	await shot("06b_damage_message")
 	while me_sprite.anim != "idle" and Time.get_ticks_msec() < animation_deadline:
 		await frames(1)
 	check(me_sprite.anim == "idle", "after the attack Iron Man is back to idle")
-	await key(KEY_Z)
-	check(msg() == "It's super effective!", "next message: It's super effective! (got '%s')" % msg())
-	await shot("06_super_effective")
-	await key(KEY_Z)
-	await shot("06b_damage_message")
-	check(msg().contains("took 70 damage"), "next message shows the damage number (got '%s')" % msg())
 	var saw_level := false
+	var box_pages := {}
 	var guard := 0
 	while mode() != "end" and guard < 60:
 		if msg() == "Iron Man grew to level 2!" and not saw_level:
 			saw_level = true
 			await shot("07a_level_up")
+		var box: Dictionary = screen().get("_stat_box")
+		if not box.is_empty() and not box_pages.has(box["page"]):
+			box_pages[box["page"]] = box.duplicate(true)
+			await shot("07b_level_stats_gains" if box["page"] == 1 else "07c_level_stats_totals")
 		await key(KEY_Z)
 		guard += 1
 	check(st().result == "victory", "First Fight is won with one Laser")
 	var lines: Array = screen().get("log_lines")
 	check(lines.has("Your team got 10 XP!"), "after the win: 'Your team got 10 XP!'")
 	check(saw_level, "after the win: 'Iron Man grew to level 2!'")
-	check((main.get("sfx_log") as Array).has("level_up"), "level-up sound played")
+	check((main.get("sfx_log") as Array).has("jingle:level_jingle"), "the level-up fanfare played")
+	check(box_pages.has(1) and box_pages.has(2), "the FireRed stat box showed the gains, then the totals (%s)" % str(box_pages.keys()))
+	if box_pages.has(1):
+		check(box_pages[1]["name"] == "Iron Man" and int(box_pages[1]["after"]["HP"]) > int(box_pages[1]["before"]["HP"]), "the stat box shows Iron Man's HP going up")
+		eq_check(st().fighter(0).max_hp, int(box_pages[1]["after"]["HP"]), "the HP bar grows to the new max HP, as in FireRed")
+		eq_check((screen().get("_info")[0]["level"] as Label).text, "Lv2", "the card shows the new level")
 	eq_check(Progression.level_of(main.get("progress"), "iron_man"), 2, "Iron Man is level 2 in the save")
 	check(FileAccess.file_exists(SMOKE_SAVE) and FileAccess.get_file_as_string(SMOKE_SAVE).contains("\"level\": 2"), "the save file was written")
 	var log: Array = main.get("sfx_log")
@@ -511,7 +540,8 @@ func story_mode() -> void:
 				seen[k] = true
 				await frames(50)
 				await shot(wanted[k])
-		if t != "":
+		# re-check: the town can take over during a screenshot, and a stray Z would skip its first thought
+		if t != "" and screen() is StoryIntro:
 			await key(KEY_Z)
 		await frames(6)
 		n += 1
@@ -747,13 +777,19 @@ func wild_catch(story: Dictionary) -> void:
 	await key(KEY_Z)
 	var saw_escape := false
 	var m := 0
-	while mode() != "main" and m < 40:
+	while mode() != "main" and m < 240:
 		if msg().contains("broke free") or msg().contains("almost") or msg().contains("looked like"):
 			saw_escape = true
-		await key(KEY_Z)
+		if float(screen().get("_auto_advance_left")) >= 0.0:
+			await frames(1)
+		else:
+			await key(KEY_Z)
 		m += 1
 	check(saw_escape, "the first throw breaks free")
 	check(st().stones_used.has("soul"), "the Soul Stone is recharging")
+	check(mode() == "main", "the failed catch and enemy response return to the command menu")
+	if mode() != "main":
+		return
 	# ITEMS -> Stones -> Space (catches)
 	await key(KEY_DOWN)
 	await key(KEY_RIGHT)
@@ -768,6 +804,8 @@ func wild_catch(story: Dictionary) -> void:
 			space_btn = b
 	check(soul_btn != null and soul_btn.disabled, "a used Stone can't be picked again this battle")
 	check(space_btn != null and not space_btn.disabled, "the Space Stone is ready")
+	if space_btn == null or space_btn.disabled:
+		return
 	space_btn.grab_focus()
 	await frames(2)
 	await key(KEY_Z)

@@ -25,6 +25,7 @@ var warps: Array = []        # {x, y, kind: "door" (walk up into it) or "step" (
 var pickups: Array = []     # optional one-time world items; flags live in Story
 var music := ""
 var ambience := ""
+var grass_front := ""          # optional per-map "grass in front of your legs" picture (default: assets/overworld/grass_front.png)
 var indoor := false
 var lights_path := ""          # night light map (added on top at night), made by tools/make_town.py
 var smoke: Array = []         # [x, y] pixel spots of chimney tops
@@ -34,6 +35,7 @@ var _door_index: Dictionary = {}   # Vector2i -> building dict
 var _sign_index: Dictionary = {}   # Vector2i -> sign id
 var _warp_index: Dictionary = {}   # Vector2i -> warp dict
 var _counters: Dictionary = {}     # Vector2i -> true (you can talk across these)
+var _ledges: Dictionary = {}       # Vector2i -> direction you may hop over it ("down" = FireRed south ledge)
 
 
 static func load_file(path: String) -> TownMap:
@@ -69,6 +71,7 @@ func _from(d: Dictionary) -> void:
 	pickups = d.get("pickups", [])
 	music = str(d.get("music", ""))
 	ambience = str(d.get("ambience", ""))
+	grass_front = str(d.get("grass_front", ""))
 	indoor = bool(d.get("indoor", false))
 	lights_path = str(d.get("lights", ""))
 	smoke = d.get("smoke", [])
@@ -94,6 +97,22 @@ func _from(d: Dictionary) -> void:
 		_warp_index[Vector2i(int(w["x"]), int(w["y"]))] = w
 	for c in d.get("counters", []):
 		_counters[Vector2i(int(c[0]), int(c[1]))] = true
+	# "ledges": [{"dir": "down", "row": 11, "from": 16, "to": 18}, ...] or {"dir": ..., "cells": [[x, y], ...]}
+	for l in d.get("ledges", []):
+		var dir := str(l.get("dir", ""))
+		if not DIRS.has(dir):
+			errors.append("Map %s: ledge with unknown direction '%s'." % [id, dir])
+			continue
+		var cells: Array = l.get("cells", [])
+		if l.has("row"):
+			for x in range(int(l["from"]), int(l["to"]) + 1):
+				cells.append([x, int(l["row"])])
+		for c in cells:
+			var v := Vector2i(int(c[0]), int(c[1]))
+			if not is_blocked(v):
+				errors.append("Map %s: ledge %s must be a blocked cell (it is only crossed by hopping)." % [id, str(v)])
+				continue
+			_ledges[v] = dir
 
 
 func in_bounds(c: Vector2i) -> bool:
@@ -133,6 +152,11 @@ func warp_at(c: Vector2i) -> Dictionary:
 
 func is_counter(c: Vector2i) -> bool:
 	return _counters.has(c)
+
+
+## The direction a ledge at c can be hopped in, or "" (FireRed ledges are one-way: from any other side they are a wall).
+func ledge_dir(c: Vector2i) -> String:
+	return str(_ledges.get(c, ""))
 
 
 func spawn(name: String) -> Array:

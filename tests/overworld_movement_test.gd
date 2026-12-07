@@ -161,6 +161,52 @@ func run() -> void:
 	world.call("_advance_player", 2)
 	check(world.player.frame_walk and world.player.facing == turn, "programmatic held movement remains supported")
 	Input.action_release("ui_" + turn)
+	world.call("_advance_player", 20)
+
+	# Options > Running = Hold: run only while the run key is held, like FireRed.
+	var settings: Dictionary = main.get("settings")
+	settings["run_style"] = "hold"
+	world.session["run_mode"] = false
+	tap(KEY_SHIFT)
+	check(not world.call("_running") and not bool(world.session.get("run_mode", false)), "hold mode: a Shift tap does not latch running")
+	Input.action_press("field_run")
+	check(world.call("_running"), "hold mode: running while the run key is held")
+	Input.action_release("field_run")
+	check(not world.call("_running"), "hold mode: letting go walks again")
+	settings["run_style"] = "toggle"
+
+	var log: Array = main.get("sfx_log")
+	for obstacle: Array in [
+		["house wall", Vector2i(7, 19), "up", false],
+		["town prop", Vector2i(12, 23), "up", false],
+		["standing NPC", Vector2i(10, 20), "up", true],
+	]:
+		var origin: Vector2i = obstacle[1]
+		var direction: String = obstacle[2]
+		var target: Vector2i = origin + TownMap.DIRS[direction]
+		var occupied: bool = world.call("_occupant", target) != null
+		check(clear_cell(origin), "can stand beside %s" % obstacle[0])
+		check(occupied if obstacle[3] else world.map.is_blocked(target), "%s is a real obstacle" % obstacle[0])
+		world.player.place(origin)
+		world.call("_suspend_movement")
+		log.clear()
+		send_key(KEYS[direction], true)
+		world.call("_advance_player", 20)
+		send_key(KEYS[direction], false)
+		check(world.player.cell == origin and world.player.facing == direction and log.is_empty(), "%s blocks movement silently while the key is held" % obstacle[0])
+
+	world.call("_suspend_movement")
+	world.player.place(start)
+	log.clear()
+	tap(first_key)
+	world.call("_advance_player", 20)
+	check(log.size() == 1 and str(log[0]).begins_with("step_"), "an unobstructed tile still plays its footstep")
+
+	world.call("_suspend_movement")
+	world.player.place(Vector2i(8, 19))
+	log.clear()
+	tap(KEY_UP)
+	check(log.has("door") and not log.has("bump"), "entering the house still plays the door cue")
 	print("OVERWORLD MOVEMENT: %d checks, %d failures" % [checks, failures])
 	main.queue_free()
 	await process_frame

@@ -2,7 +2,7 @@ extends Control
 ## The battle screen at full 640x360, in the Gauntlet style: Astra's painted seaside behind, the enemy at
 ## the top right, your Humanmon at the bottom left, gold-trimmed info cards, and a bottom plate where the
 ## six commands are gems set into a gauntlet plate.
-## Every message waits for Z / Enter (or a click), so you always see what just happened.
+## At 2x and faster, routine attacks advance after their animation. Key messages wait for input.
 ## This screen never decides anything: it asks BattleEngine and replays the messages it gets back.
 ##
 ## How it's built: the menus are real (invisible) Buttons, so keyboard focus, mouse and the smoke test
@@ -27,14 +27,17 @@ var _disp_hp: Dictionary = {}
 var _disp_uid: Array = ["", ""]
 
 var _xp_done := false
+var _xp_show := -1.0              # while the XP bar animates after a win: its fill (0..1); -1 = read the save
+var _stat_box: Dictionary = {}    # FireRed level-up box: {name, before, after, page 1 = gains / 2 = totals}
 var _waiting := false
 var _wait_frame := 0
+var _auto_advance_left := -1.0
 var _busy := false
 var _typing := false
 ## Local FX rate relative to the previous 1x (the new 2x). The setting labels
 ## describe relative speed against the new slower baseline, not engine time.
 const COMBAT_SPEED_SCALE := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
-var _combat_speed := 0.5
+var _combat_speed: float = COMBAT_SPEED_SCALE[SaveGame.DEFAULT_BATTLE_SPEED]
 var _attack_side := -1
 var _attack_clock_done := false
 var _advance_after_attack := false
@@ -145,8 +148,9 @@ func _ready() -> void:
 	elif ResourceLoader.exists(BG_PATH):
 		_bg = load(BG_PATH)
 	var set_d: Variant = main.get("settings") if main != null else null
-	var speed_label := str((set_d as Dictionary).get("battle_speed", "1x")) if set_d is Dictionary else "1x"
-	_combat_speed = float(COMBAT_SPEED_SCALE.get(speed_label, COMBAT_SPEED_SCALE["1x"]))
+	var default_speed := SaveGame.DEFAULT_BATTLE_SPEED
+	var speed_label := str(set_d.get("battle_speed", default_speed)) if set_d is Dictionary else default_speed
+	_combat_speed = float(COMBAT_SPEED_SCALE.get(speed_label, COMBAT_SPEED_SCALE[default_speed]))
 	_neon = typeof(set_d) == TYPE_DICTIONARY and str((set_d as Dictionary).get("battle_theme", "classic")) == "neon"
 	_ground_y = 240.0 if _neon else 278.0
 	# the Neon Ring look always fights in the owner's Gemini neon arena
@@ -408,9 +412,11 @@ func _play(events: Array) -> void:
 	_clear_menu()
 	# Damage events whose hit is shown early, during the attack animation: index -> already shown?
 	var early: Dictionary = {}
+	var merged_through := -1
 	for i in events.size():
 		var e: Dictionary = events[i]
 		var t := str(e["type"])
+		var automatic_move := t == "move" and _combat_speed >= 1.0
 		var transform_tween: Tween
 		match t:
 			"send_out", "switch":
@@ -441,10 +447,13 @@ func _play(events: Array) -> void:
 					(events[di] as Dictionary)["_authored_fx"] = styled_attack.is_authored_attack()
 					(events[di] as Dictionary)["_studio_fx"] = studio_contact >= 0.0
 					early[di] = false
-					if _reduced() and studio_contact < 0.0:
-						_apply_damage(events[di], early, di)
-					else:
-						impact = _apply_damage.bind(events[di], early, di)
+					var result := ""
+					if automatic_move:
+						merged_through = di
+						result = str(events[di]["text"])
+						if di > i + 1 and events[di - 1]["type"] == "effect":
+							result += "\n" + str(events[di - 1]["text"])
+					impact = _apply_damage.bind(events[di], early, di, result)
 				_pace_attack(side, attack_time, impact, studio_contact)
 			"damage":
 				if early.has(i):
@@ -468,11 +477,7 @@ func _play(events: Array) -> void:
 			"counter":
 				var by := int(e["by_side"])
 				var counter_time := _generic_attack(by)
-				if _reduced():
-					_apply_damage(e, {}, -1)
-					_pace_attack(by, counter_time)
-				else:
-					_pace_attack(by, counter_time, _apply_damage.bind(e, {}, -1))
+				_pace_attack(by, counter_time, _apply_damage.bind(e, {}, -1))
 			"charge":
 				if background == "sable_ink_cave" and int(e.get("side", -1)) == 1:
 					_warden_charge = true
@@ -513,7 +518,8 @@ func _play(events: Array) -> void:
 		var txt := str(e.get("text", ""))
 		if txt != "":
 			log_lines.append(txt)
-			await _say(txt)
+			if i > merged_through or t not in ["effect", "damage"]:
+				await _say(txt, automatic_move)
 		# Quick text advance must not leave a pending sprite swap that can
 		# reset the next attack to idle or change its form mid-animation.
 		if transform_tween != null and transform_tween.is_running():
@@ -744,7 +750,7 @@ func _damage_for_move(events: Array, move_index: int) -> int:
 
 
 ## Shows one damage event (HP bar drain + hurt animation + a floating number) exactly once.
-func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
+func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> void:
 	if not is_inside_tree():
 		return
 	if idx >= 0:
@@ -769,7 +775,10 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int) -> void:
 	# The authored hurt row itself starts with a white hit-flash.
 	if not _reduced():
 		_anim(side, "hurt")
-	_hit(side, from, int(e["hp_after"]))
+	_hit(side, int(e["hp_after"]))
+	if not result.is_empty():
+		_side_info.text = result
+		_side_info.visible = true
 	if not _reduced():
 		if not bool(e.get("_studio_fx", false)):
 			_shake = 7.0 if big else 4.0
@@ -821,16 +830,20 @@ func _generic_attack(side: int) -> float:
 func _pace_attack(side: int, seconds: float, impact: Callable = Callable(), studio_contact := -1.0) -> void:
 	var contact := 0.0
 	if impact.is_valid():
-		contact = studio_contact if studio_contact >= 0.0 else HIT_DELAY / _attack_rate()
+		if studio_contact >= 0.0:
+			contact = studio_contact
+		elif not _reduced():
+			contact = HIT_DELAY / _attack_rate()
 	var finish := maxf(seconds, contact)
-	if finish <= 0.0:
+	if finish <= 0.0 and not impact.is_valid():
 		return
 	_attack_side = side
 	_attack_clock_done = false
 	_advance_after_attack = false
 	var clock := create_tween()
 	if impact.is_valid():
-		clock.tween_interval(contact)
+		if contact > 0.0:
+			clock.tween_interval(contact)
 		clock.tween_callback(impact)
 	if finish > contact:
 		clock.tween_interval(finish - contact)
@@ -935,13 +948,14 @@ func _guard_flash(side: int) -> void:
 	tw.parallel().tween_property(root, "modulate:g", 1.0, 0.25)
 
 
-## A message: it types out (text speed from OPTIONS); Z finishes the typing, then Z moves on.
-func _say(txt: String) -> void:
+## Z finishes typing or advances. Routine moves can advance once their animation and text are ready.
+func _say(txt: String, automatic := false) -> void:
 	mode = "message"
 	_side_info.visible = false
 	_msg.text = txt
 	_msg.size = MSG_RECT.size
 	_waiting = true
+	_auto_advance_left = 0.55 / _combat_speed if automatic else -1.0
 	_advance_after_attack = false
 	_wait_frame = Engine.get_process_frames()
 	var cps := _chars_per_sec()
@@ -978,6 +992,7 @@ func _do_advance() -> void:
 		return
 	_advance_after_attack = false
 	_waiting = false
+	_auto_advance_left = -1.0
 	advance.emit()
 
 
@@ -996,19 +1011,16 @@ func _lunge(side: int) -> void:
 	tw.tween_property(root, "position", home, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
-func _hit(side: int, from: int, to: int) -> void:
+func _hit(side: int, to: int) -> void:
 	var f := state.get_by_uid(str(_disp_uid[side]))
 	var maxhp := f.max_hp if f != null else 1
 	var root: Control = _sprite[side]["root"]
-	if _reduced():
-		_set_bar(side, to, maxhp)
-		return
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
-	var tw := _battle_tween()
-	tw.tween_method(func(v: float): _set_bar(side, int(round(v)), maxhp), float(from), float(to), 0.5)
-	_bar_tween[side] = tw
-	if _has_sheet(side):
+	# HP, the floating number, and the impact cue start together. The ghost bar
+	# still trails the new HP so the size of the hit is readable.
+	_set_bar(side, to, maxhp)
+	if _reduced() or _has_sheet(side):
 		return
 	var blink := _battle_tween()
 	for i in 3:
@@ -1077,19 +1089,7 @@ func _after_events() -> void:
 	if not state.training and state.result in ["victory", "caught"] and not _xp_done and main != null and main.has_method("award_xp"):
 		_xp_done = true
 		_busy = true
-		var msgs: Array = main.call("award_xp", state, party_ids)
-		for m in msgs:
-			var txt := str(m)
-			if txt.contains("grew to level"):
-				_sfx("level_up")
-				var me := state.get_by_uid(str(_disp_uid[0]))
-				if me != null and txt.begins_with(me.def.name):
-					var prog: Dictionary = main.get("progress")
-					(_info[0]["level"] as Label).text = "Lv%d" % Progression.level_of(prog.get("story", {}) if story else prog, me.def.id)
-			elif txt.contains("XP"):
-				_sfx("xp_tick")
-			log_lines.append(txt)
-			await _say(txt)
+		await _play_xp_events(main.call("award_xp_events", state, party_ids) if main.has_method("award_xp_events") else [])
 		_busy = false
 	if state.result != "":
 		_show_end()
@@ -1258,9 +1258,13 @@ func _back_slot() -> Rect2:
 
 ## Every cancellable submenu routes its visible Back button through the same input handler.
 func _add_menu_back(buttons: Array = [], cols: int = 1) -> Button:
-	if _side_info.visible:
-		_side_info.size.x = _back_slot().position.x - _side_info.position.x - 6.0
 	var r := _back_slot()
+	if mode == "special":
+		# Special uses only the left column. Set Back next to the options so the
+		# description can use the whole right panel.
+		r.position = Vector2(_slot(3).end.x - r.size.x, r.position.y)
+	if _side_info.visible and mode != "special":
+		_side_info.size.x = r.position.x - _side_info.position.x - 6.0
 	var back := _button("Back (Esc)", r.position, r.size, _cancel_menu, true, "wide")
 	_menu_area.add_child(back)
 	var last: Button = null
@@ -1814,7 +1818,7 @@ func _toggle_overlay(kind: String) -> void:
 	add_child(layer)
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay = layer
-	if _last_focus != null and is_instance_valid(_last_focus):
+	if is_instance_valid(_last_focus) and _last_focus.is_inside_tree():
 		_last_focus.release_focus()
 	if kind == "log":
 		_log_rich = RichTextLabel.new()
@@ -1844,6 +1848,10 @@ func _close_overlay() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_finish_attack_if_ready()
+	if _auto_advance_left >= 0.0 and _overlay == null:
+		_auto_advance_left = maxf(0.0, _auto_advance_left - delta)
+		if _auto_advance_left == 0.0 and not _typing and _attack_side < 0:
+			_do_advance()
 	var fx_delta := delta * _combat_speed
 	for side in _info.size():
 		var ui: Dictionary = _info[side]
@@ -1977,19 +1985,19 @@ func _draw_hud(ci: Control) -> void:
 	elif _neon:
 		var plate_n := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 		_neon_box(ci, plate_n, Color(NEON_CYAN, 0.55), 14, 0.22)
-		if mode in ["fight", "guard", "special", "batmobile", "jutsu", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
+		if _side_info.visible:
 			_neon_box(ci, right, Color(1, 1, 1, 0.10), 8, 0.0, Color(0, 0, 0, 0.28))
 	else:
 		# the bottom plate
 		var plate := Rect2(PLATE.position + Vector2(0, drop), PLATE.size)
 		GauntletUI.plate(ci, plate)
 		GauntletUI.sweep(ci, plate.grow(-4), _t, 6.0)
-		if mode in ["fight", "guard", "special", "batmobile", "jutsu", "items", "item_move", "item_move_type", "stones"] and _side_info.visible:
+		if _side_info.visible:
 			_inset(ci, right)
 		elif mode in ["main"]:
 			_inset(ci, right.grow(2))
 	# an arrow when a message is waiting
-	if _waiting and not _typing:
+	if _waiting and not _typing and _auto_advance_left < 0.0:
 		var ap := Vector2(MSG_RECT.end.x - 6, MSG_RECT.end.y - 8 + drop + 2.0 * sin(_t * 6.0))
 		ci.draw_colored_polygon(PackedVector2Array([ap, ap + Vector2(-6, -7), ap + Vector2(6, -7)]), NEON_CYAN if _neon else GauntletUI.GOLD_HI)
 	# the team panel (TEAM, picking a potion target, or choosing who goes next)
@@ -2006,6 +2014,7 @@ func _draw_hud(ci: Control) -> void:
 	for b in _menu_area.get_children():
 		if b is Button:
 			_draw_button(ci, b as Button, b == fo)
+	_draw_stat_box(ci)
 	# damage numbers
 	for p in _popups:
 		var k := float(p["t"])
@@ -2074,6 +2083,8 @@ func _draw_card(ci: CanvasItem, side: int) -> void:
 
 
 func _xp_k(f: Fighter) -> float:
+	if _xp_show >= 0.0:
+		return _xp_show
 	if main == null:
 		return 0.0
 	var prog: Dictionary = main.get("progress")
@@ -2307,3 +2318,131 @@ func _draw_overlay(ci: Control) -> void:
 	GauntletUI.text(ci, Vector2(30, 280), "Green x2 = super effective.   Red x1/2 = not very effective.", 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 580)
 	GauntletUI.text(ci, Vector2(30, 298), "PLAIN moves are x1 on everyone. Same Stone as its user: x1.5 bonus.", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
 	GauntletUI.text(ci, Vector2(30, 326), "Esc or Tab: close", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
+
+
+# ================================================================== XP, levels and new moves (FireRed style)
+
+## Stages the XP events from Progression.give_xp_events: the XP bar on your card fills (with its sound), a level-up
+## plays the level fanfare and opens the stat box (gains, then totals), and every new move or guard style gets the
+## move fanfare and its own "X learned Y!" line. Every line also goes to the battle log.
+func _play_xp_events(events: Array) -> void:
+	var me := state.get_by_uid(str(_disp_uid[0]))
+	var my_id := me.def.id if me != null else ""
+	var gain: Dictionary = {}
+	var my_levels := 0
+	for e: Dictionary in events:
+		if e["kind"] == "gain" and e["id"] == my_id:
+			gain = e
+		elif e["kind"] == "level" and e["id"] == my_id:
+			my_levels += 1
+	var done_levels := 0
+	if not gain.is_empty():
+		_xp_show = _xp_frac(int(gain["from_level"]), int(gain["from_xp"]))
+	for e: Dictionary in events:
+		var txt := str(e.get("text", ""))
+		match str(e["kind"]):
+			"gain":
+				continue
+			"xp":
+				log_lines.append(txt)
+				await _say(txt)
+				if not gain.is_empty():
+					await _fill_xp(1.0 if my_levels > 0 else _xp_frac(int(gain["to_level"]), int(gain["to_xp"])))
+			"level":
+				var mine: bool = e["id"] == my_id
+				if not bool(main.call("jingle", "level_jingle")):
+					_sfx("level_up")
+				_grow_hp(str(e["id"]), int(e["level"]), e["before"], e["after"])
+				if mine:
+					(_info[0]["level"] as Label).text = "Lv%d" % int(e["level"])
+					_xp_show = 0.0
+					_sync_display()
+				log_lines.append(txt)
+				await _say(txt)
+				await _show_stat_box(content.get_character(str(e["id"])).name, e["before"], e["after"])
+				if mine:
+					done_levels += 1
+					await _fill_xp(1.0 if done_levels < my_levels else _xp_frac(int(gain["to_level"]), int(gain["to_xp"])))
+			_:
+				if not bool(main.call("jingle", "move_jingle")):
+					_sfx("level_up")
+				log_lines.append(txt)
+				await _say(txt)
+	_xp_show = -1.0
+
+
+## FireRed rule: a level-up raises max HP and current HP by the same amount (a knocked-out Humanmon stays out).
+## Story Mode saves HP from the battle, so the new HP carries back to the field.
+func _grow_hp(id: String, level: int, before: Dictionary, after: Dictionary) -> void:
+	var gain := int(after["HP"]) - int(before["HP"])
+	for f in state.teams[0]:
+		var ff: Fighter = f
+		if ff.def.id == id:
+			ff.level = level
+			ff.max_hp += gain
+			if ff.hp > 0:
+				ff.hp = mini(ff.max_hp, ff.hp + gain)
+
+
+func _xp_frac(level: int, xp: int) -> float:
+	if level >= Progression.MAX_LEVEL:
+		return 1.0
+	return clampf(float(xp) / float(maxi(1, Progression.xp_to_next(level))), 0.0, 1.0)
+
+
+## The XP bar slides to `to` (a full bar takes about a second at normal battle speed).
+func _fill_xp(to: float) -> void:
+	if _xp_show < 0.0 or is_equal_approx(_xp_show, to):
+		_xp_show = to
+		return
+	if _reduced() or _chars_per_sec() > 5000.0:
+		_xp_show = to
+		return
+	_sfx("exp_fill")
+	var tw := _battle_tween()
+	tw.tween_property(self, "_xp_show", to, maxf(0.15, absf(to - _xp_show) * 0.9))
+	await tw.finished
+
+
+## The level-up box over the battlefield: first the gains (+2 HP ...), then the new totals, one press each.
+func _show_stat_box(who: String, before: Dictionary, after: Dictionary) -> void:
+	_stat_box = {"name": who, "before": before, "after": after, "page": 1}
+	await _wait_press()
+	_stat_box["page"] = 2
+	await _wait_press()
+	_stat_box = {}
+
+
+## Waits for Z / Enter / a click with the current message still showing.
+func _wait_press() -> void:
+	mode = "message"
+	_waiting = true
+	_typing = false
+	_auto_advance_left = -1.0
+	_wait_frame = Engine.get_process_frames()
+	await advance
+
+
+func _draw_stat_box(ci: CanvasItem) -> void:
+	if _stat_box.is_empty():
+		return
+	var r := Rect2(452, 150, 172, 124)
+	if _neon:
+		_neon_box(ci, r, Color(NEON_CYAN, 0.75), 10, 0.3, Color(0, 0, 0, 0.75))
+	else:
+		GauntletUI.plate(ci, r)
+	var page := int(_stat_box["page"])
+	GauntletUI.text(ci, r.position + Vector2(12, 20), str(_stat_box["name"]), 12, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24)
+	var before: Dictionary = _stat_box["before"]
+	var after: Dictionary = _stat_box["after"]
+	var y := r.position.y + 44.0
+	for k in ["HP", "ATK", "DEF", "SPD"]:
+		var col := GauntletUI.TEXT
+		var val := str(int(after[k]))
+		if page == 1:
+			var d := int(after[k]) - int(before[k])
+			val = "+%d" % d
+			col = GauntletUI.GOOD if d > 0 else GauntletUI.TEXT_DIM
+		GauntletUI.text(ci, Vector2(r.position.x + 16, y), k, 12, NEON_CYAN if _neon else GauntletUI.GOLD)
+		GauntletUI.text(ci, Vector2(r.position.x + 16, y), val, 12, col, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 32)
+		y += 20.0

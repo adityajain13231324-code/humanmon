@@ -162,6 +162,25 @@ func _exercise_theme(theme: String) -> void:
 	_check(side.text.begins_with("[color=#ff8a7a]Not enough HP"), "%s: low HP reason is first" % theme)
 	await _key(KEY_X)
 	state.fighter(0).hp = state.fighter(0).max_hp
+	await _click(b, "SPECIAL")
+	var back := _button(b, "Back (Esc)")
+	_check(side.text.contains("War Machine Armor") and side.text.contains("Once per battle."), "%s: enabled Transform shows the name and use limit" % theme)
+	_check(side.get_content_height() <= int(side.size.y) and not side.get_global_rect().intersects(back.get_global_rect()), "%s: all Transform text fits beside Back" % theme)
+	var form_name := state.fighter(0).def.transform_name
+	state.fighter(0).def.transform_name = "Widow's Bite Overcharge"
+	b.call("_show_special")
+	await process_frame
+	_check(side.get_content_height() <= int(side.size.y), "%s: long Transform name fits its panel" % theme)
+	state.fighter(0).def.transform_name = form_name
+	b.call("_show_special")
+	await process_frame
+	var artifact_dir := OS.get_environment("HUMANMON_TEST_ARTIFACTS")
+	if not artifact_dir.is_empty() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		_check(root.get_texture().get_image().save_png(artifact_dir.path_join("transform-fixed-%s.png" % theme)) == OK, "%s: capture enabled Transform" % theme)
+	await _key(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == _button(b, "Back (Esc)"), "%s: Down from Transform still reaches Back" % theme)
+	await _click(b, "Back (Esc)")
 	state.fighter(0).transformed = true
 	await _click(b, "SPECIAL")
 	_check(side.text.begins_with("[color=#ff8a7a]Iron Man has already transformed."), "%s: transformed reason is first" % theme)

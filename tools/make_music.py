@@ -356,6 +356,12 @@ def level_jingle():
                                        (1.5,.5,"A5",1),(2,2,"B5",1),(2,2,"D5",.5)])
 
 
+def move_jingle():
+    """A Humanmon learned a move: a quick climb in C, then a bright held chord (shorter than level_jingle)."""
+    return chime_notes(Song(150,1),[(0,.25,"G4",.9),(.25,.25,"C5",.9),(.5,.25,"E5",.9),(.75,.5,"G5",1),
+                                       (1.25,.25,"E5",.8),(1.5,2.5,"C6",1),(1.5,2.5,"G5",.55),(1.5,2.5,"E5",.4)])
+
+
 def save_jingle():
     return chime_notes(Song(180,1),[(0,1,"E5",.85),(1,1,"D5",.65),(2,2,"C5",1),(2,2,"G4",.45)])
 
@@ -390,6 +396,7 @@ if __name__ == "__main__":
              "item_jingle": item_jingle,
              "partner_jingle": partner_jingle,
              "level_jingle": level_jingle,
+             "move_jingle": move_jingle,
              "save_jingle": save_jingle,
              "town_rain": town_rain,
              "route1": route1,

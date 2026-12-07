@@ -72,9 +72,9 @@ func _run() -> void:
 		battle._apply_damage(result, shown, 0)
 		_check(battle.get("_disp_hp")[target.uid] == target.hp - lost, "impact updates the displayed HP")
 		_check(host.cues == ["hit_super"], "impact audio still plays once")
+		var hp_label := battle.get("_info")[0]["num"] as Label
+		_check(hp_label.text == "%d / %d" % [target.hp - lost, target.max_hp], "both motion settings show the updated HP on impact")
 		if reduced:
-			var hp_label := battle.get("_info")[0]["num"] as Label
-			_check(hp_label.text == "%d / %d" % [target.hp - lost, target.max_hp], "reduced motion still shows the updated HP bar immediately")
 			_check(battle.get("_flash") == 0.0 and battle.get("_shake") == 0.0 and battle.get("_popups").is_empty(), "reduced motion avoids the additional flash, shake and popup")
 			_check(defender.anim == "idle" and Rect2i(atlas.region) == idle_cell and not defender.history.has("hurt"), "reduced motion does not select the white flash baked into the hurt sheet")
 		else:

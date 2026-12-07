@@ -51,6 +51,8 @@ func setup(tex: Texture2D, kind_: String, c: Vector2i, f: String, map_: TownMap)
 	add_child(sprite)
 	_grass = Sprite2D.new()
 	_grass.texture = GRASS_FRONT
+	if map_ != null and map_.grass_front != "" and ResourceLoader.exists(map_.grass_front, "Texture2D"):
+		_grass.texture = load(map_.grass_front)
 	_grass.centered = false
 	_grass.position = Vector2(-16, -30)
 	_grass.visible = false
@@ -99,6 +101,9 @@ var _walk_row := 0
 var _self_walk := false     # step(): this actor drives its own walk in _process (townspeople, Blots, wilds)
 var _tick_acc := 0.0
 var frame_walk := false     # true while a tile walk is in progress
+var _rustle_tw: Tween
+var hopping := false        # true during a ledge hop (two tiles, in an arc, with a shadow on the ground)
+const HOP_HEIGHT := 14.0
 
 
 ## Turns elapsed time into fixed movement ticks while bounding catch-up after an extreme hitch.
@@ -137,12 +142,36 @@ func begin_step(dir: String, ticks: int) -> void:
 		sprite.frame = _walk_row * 3 + (1 if _step_toggle else 2)
 
 
+## Hops over a one-way ledge: lands two tiles away (the ledge tile itself is never stood on).
+func begin_hop(dir: String, ticks: int) -> void:
+	face(dir)
+	var from := cell
+	cell = from + TownMap.DIRS[dir] * 2
+	moving = true
+	hopping = true
+	if _grass != null:
+		_grass.visible = false
+	_walk_from = feet(from)
+	_walk_to = feet(cell)
+	_walk_tick = 0
+	_walk_ticks = maxi(1, ticks)
+	_walk_row = int(ROWS.get(dir, 0))
+	frame_walk = true
+	if kind == "person":
+		_step_toggle = not _step_toggle
+		sprite.frame = _walk_row * 3 + (1 if _step_toggle else 2)
+	queue_redraw()
+
+
 ## Moves the walk on by n ticks. Returns the ticks left over once the tile is reached (to start the next tile
 ## with, so holding a direction never pauses), or -1 while still walking.
 func advance_ticks(n: int) -> int:
 	_walk_tick += n
 	var k := minf(float(_walk_tick) / float(_walk_ticks), 1.0)
 	position = _walk_from.lerp(_walk_to, k).round()
+	if hopping:
+		sprite.position.y = -roundf(sin(PI * k) * HOP_HEIGHT)
+		queue_redraw()
 	if kind == "person" and _walk_tick * 2 >= _walk_ticks:
 		sprite.frame = _walk_row * 3
 	if _walk_tick < _walk_ticks:
@@ -155,7 +184,12 @@ func advance_ticks(n: int) -> int:
 func _end_walk() -> void:
 	moving = false
 	frame_walk = false
+	if hopping:
+		hopping = false
+		sprite.position.y = 0.0
+		queue_redraw()
 	_update_grass()
+	_rustle()
 	if _self_walk:
 		_self_walk = false
 		step_done.emit()
@@ -164,6 +198,18 @@ func _end_walk() -> void:
 func _update_grass() -> void:
 	if _grass != null:
 		_grass.visible = map != null and map.is_tall_grass(cell)
+
+
+## The grass in front of the legs shivers for a moment when someone steps into it (FireRed's rustle).
+func _rustle() -> void:
+	if _grass == null or not _grass.visible:
+		return
+	if _rustle_tw != null and _rustle_tw.is_valid():
+		_rustle_tw.kill()
+	_grass.position = Vector2(-16, -30)
+	_rustle_tw = create_tween()
+	for x in [-15.0, -17.0, -16.0]:
+		_rustle_tw.tween_property(_grass, "position:x", x, 0.05)
 
 
 func _process(delta: float) -> void:
@@ -183,6 +229,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if hopping:
+		# the shadow stays on the ground and shrinks a little at the top of the hop
+		var lift := -sprite.position.y / HOP_HEIGHT
+		draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.4))
+		draw_circle(Vector2.ZERO, 11.0 - 3.0 * lift, Color(0, 0, 0, 0.32))
+		draw_set_transform(Vector2.ZERO)
 	if kind != "wild":
 		return
 	# a shadow and a slow pulse of its Stone's colour under its feet

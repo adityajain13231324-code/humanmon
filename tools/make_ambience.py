@@ -1,4 +1,8 @@
-"""Synthesize Hopewell's quiet outdoor beds and two distant thunder cues."""
+"""Synthesize Hopewell's quiet outdoor beds, two distant thunder cues and Kogane's river with its waterwheel.
+
+    python tools/make_ambience.py              -> every sound
+    python tools/make_ambience.py kogane_river -> just that one
+"""
 from pathlib import Path
 import wave
 
@@ -89,6 +93,33 @@ def sea():
     return (.19+swell)*noise(t,rng,55,770) + .65*foam*noise(t,rng,800,4300)
 
 
+def kogane_river():
+    """Kogane Crossing: running water, a slow wooden creak, and Ren's "three turns of the wheel, then a little knock"."""
+    t = timebase(12)
+    rng = np.random.default_rng(83)
+    swirl = .5 + .5*np.sin(TAU*t/4 + .6*np.sin(TAU*t/12))
+    water = (.55 + .25*swirl)*noise(t, rng, 140, 1900) + .35*swirl*noise(t, rng, 1800, 5200)
+    # little bubbles over the stones, added circularly so the loop has no seam
+    for onset in rng.integers(0, len(t), 70):
+        u = timebase(rng.uniform(.03, .07))
+        pitch = rng.uniform(420, 900)
+        bub = np.sin(TAU*pitch*(u + 6*u*u)) * np.hanning(len(u))**2
+        water[(onset + np.arange(len(u))) % len(t)] += rng.uniform(.4, 1.0)*bub
+    # one turn of the wheel = 1 s: a soft wooden creak each turn, and on every fourth beat a hollow knock
+    wheel = np.zeros_like(t)
+    for beat in range(12):
+        start = round(beat*RATE)
+        u = timebase(.32)
+        creak = np.sin(TAU*(210*u + 90*u*u))*np.exp(-u*9)*(1 + .4*np.sin(TAU*31*u))
+        wheel[(start + np.arange(len(u))) % len(t)] += .5*creak
+        if beat % 4 == 3:
+            k = timebase(.22)
+            knock = (np.sin(TAU*240*k) + .55*np.sin(TAU*480*k + 1) + .25*np.sin(TAU*710*k))*np.exp(-k*28)
+            knock += .5*noise(k, rng, 300, 2600)*np.exp(-k*60)
+            wheel[(start + round(.45*RATE) + np.arange(len(k))) % len(t)] += 3.2*knock
+    return water + .9*wheel
+
+
 def save(name, sound, rms, peak):
     level = min(rms / np.sqrt(np.mean(sound**2)), peak / np.max(np.abs(sound)))
     pcm = np.rint(sound * level * 32767).astype("<i2")
@@ -98,7 +129,11 @@ def save(name, sound, rms, peak):
 
 
 if __name__ == "__main__":
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["kogane_river"]:
+        save("kogane_river", kogane_river(), .03, .2)
+        raise SystemExit
     save("rain_light", rain(False), .022, .12)
     save("rain_heavy", rain(True), .047, .22)
     save("thunder_1", thunder(3.8, 61), .053, .26)
@@ -107,3 +142,4 @@ if __name__ == "__main__":
     save("birds_day", birds(), .016, .105)
     save("crickets_night", crickets(), .016, .09)
     save("sea_waves", sea(), .033, .19)
+    save("kogane_river", kogane_river(), .03, .2)

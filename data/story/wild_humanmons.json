@@ -21,6 +21,63 @@
     {"id": "captain_america", "weight": 5},
     {"id": "thor", "weight": 5}
    ]
+  },
+  "windbreak_trail": {
+   "map": "route1",
+   "name": "Windbreak Trail",
+   "max_out": 2,
+   "first_delay": 4.0,
+   "respawn": [
+    12.0,
+    24.0
+   ],
+   "stay": [
+    70.0,
+    120.0
+   ],
+   "level": [
+    4,
+    7
+   ],
+   "min_distance": 5,
+   "pool": [
+    {
+     "id": "spider_man",
+     "weight": 30
+    },
+    {
+     "id": "black_widow",
+     "weight": 22
+    },
+    {
+     "id": "flash",
+     "weight": 18
+    },
+    {
+     "id": "edward_elric",
+     "weight": 18
+    },
+    {
+     "id": "batman",
+     "weight": 14
+    },
+    {
+     "id": "deadpool",
+     "weight": 14
+    },
+    {
+     "id": "iron_man",
+     "weight": 5
+    },
+    {
+     "id": "captain_america",
+     "weight": 5
+    },
+    {
+     "id": "thor",
+     "weight": 5
+    }
+   ]
   }
  },
  "lines": {

@@ -34,9 +34,12 @@
  "signs": {
   "route1_trailhead": ["WINDBREAK TRAIL", "Hopewell is south. Follow the dirt trail as it bends north.", "Three paths meet beyond the north stairs."],
   "route1_survey_cabin": ["TRAIL SURVEY HUT", "Use the bridge. Loose shale along the east bank."],
+  "route1_pedestals": ["Six stone pedestals stand in a ring, each holding a coloured stone.", "Thin grooves run from one pedestal to the next, as if they were meant to light up in turn."],
   "route1_lower_hollow": ["OLD SURVEY HOLLOW · NO ENTRY", "The lower seam has collapsed. Use the cave stair at the upper fork."],
-  "route1_fork_west_marker": ["SABLE INK CAVE ←", "Wet steps. Don't go in farther than you're willing to walk back."],
-  "route1_fork_east_marker": ["KOGANE CROSSING →", "The steps north rise to Windline Ridge. Ropeway service is suspended."],
+  "route1_fork_west_marker": ["← SABLE INK CAVE", "Follow the dirt west to the cave mouth. Watch the wet steps."],
+  "route1_fork_east_marker": ["KOGANE CROSSING →", "Cross the bridge and follow the dirt to the blue-roofed building."],
+  "route1_fork_south_marker": ["↑ THREE-WAY FORK    ↓ WINDBREAK TRAIL", "Follow the stones north. Cave to the west, Kogane across the east bridge, Ridge up the north stairs."],
+  "route1_fork_ridge_marker": ["↑ WINDLINE RIDGE", "Take the stairs north to the ridge. Ropeway service is suspended."],
   "route1_stone_garden": ["The carved faces point uphill.", "A thin line of moss skips the same notch on every stone."]
  },
  "world": {

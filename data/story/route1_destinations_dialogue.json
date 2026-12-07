@@ -76,6 +76,30 @@
     }
    ]
   },
+  "kogane_sora": {
+   "name": "Sora",
+   "talk": [
+    {
+     "lines": ["Shh! There's a koi under the bridge as big as my arm.", "It's been there longer than the bridge, Grandma says. I think it just likes the shade."]
+    }
+   ]
+  },
+  "kogane_haru": {
+   "name": "Haru",
+   "talk": [
+    {
+     "lines": ["The stall's open, but the shelves are thin this week.", "Everything comes up on the Windline ropeway, and they've stopped it until the wind behaves."]
+    }
+   ]
+  },
+  "kogane_kiku": {
+   "name": "Kiku",
+   "talk": [
+    {
+     "lines": ["I sweep these stones every morning. The garden doesn't need it. I do.", "When the wind drops, you can hear the wheel all the way from here. That's my favourite part of the day."]
+    }
+   ]
+  },
   "windline_tetsu": {
    "name": "Tetsu",
    "talk": [

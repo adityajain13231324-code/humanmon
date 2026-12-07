@@ -42,9 +42,8 @@ not-FireRed touches.
 
 * **Frame catch-up (up to 6 movement steps per slow frame).** The test needs 24 FPS PCs to keep full speed;
   a lower cap would make the game walk slower on weak machines. It is the right trade.
-* **Running is a toggle (press Shift / B once), not hold-to-run.** Works well with a controller and the
-  tests rely on it. FireRed is hold-to-run; offer both as a setting if you want (see below).
-* **Sable cave entrance.** It is a real dark crack in the rock above the sand path. It is subtle, not broken.
+* **Running stays a toggle by default.** Works well with a controller and the tests rely on it. Hold-to-run is
+  now an option (see below).
 
 ## Suggestions — game feel (most valuable first)
 
@@ -66,3 +65,28 @@ not-FireRed touches.
 8. **Hold-to-run option** in Options next to the current toggle.
 9. **Goku's exit is very quick** (half a second of lift with a gust sound). Hold the camera, send a sweep of
    leaves across the screen and make the lift about 1.5 seconds. It's the moment players will remember.
+
+## Second pass: game feel done (2026-12-07)
+
+All nine suggestions above were worked through. What changed, in plain words:
+
+| # | What you'll notice | Notes |
+|---|---|---|
+| 1 | **Ledges.** Walk south into one of Route 1's brown ledges and you hop over it in an arc with a shadow and the hop sound. You can't climb back up. The lower ledge is the shortcut home. | 36 ledge tiles; same speed walking or running, like FireRed. |
+| 2 | **Pedestal clearing is open.** There is now a gap in the trees east of the clearing. Walk in, walk around all six pedestals, and read them ("Six stone pedestals... as if they were meant to light up in turn"). | Ready for the Stone puzzle later. |
+| 3 | **Real tall grass on Route 1.** The four leafy patches hide your legs with Route 1's own tufts, rustle when you walk in, and wild Humanmons wander in them (levels 4-7, your original-cast list). | Wilds never stand on the hidden Ether. |
+| 4 | **Trainers spot you.** Walk into the line Mara or Kenji is facing: "!", they walk up and ask for a friendly match. YES = battle. NOT YET = they walk back and let you pass this visit. | Never forced; beaten trainers don't stop you. |
+| 5 | **Kogane feels lived in.** Sora watches the koi by the lower bridge, Haru runs the stall (the shelves are thin because the ropeway is stopped), Kiku sweeps the river garden. A new river-and-waterwheel sound gets louder as you walk to the water: three turns of the wheel, then a wooden knock, just like Ren says. | |
+| 6 | **Art clean-up.** The fork still had a Gemini star: removed. Faint star outlines left on Kogane, Sable cave and Windline: redrawn. The pasted squares in the bottom-right corners of Kogane, the fork and Windline are hidden under a clump of trees from Kogane's own art. | Route 1 is now redrawn in code (row 11); the other maps follow. |
+| 7 | **A real cave mouth.** The crack above the fork's west sand path is now a dark, arched opening. You walk up into it like a door, and come back out in front of it. | |
+| 8 | **Hold-to-run option.** OPTIONS > Running: Toggle (tap Shift) or Hold (run while Shift is held). | |
+| 9 | **Goku's exit.** He crouches, a gust throws leaves across the whole screen, and he rises for 1.5 seconds, speeding up and fading above the trees, then a short still beat. Reduced motion skips it. | |
+| 10 | **Pokémon-style level-ups (you asked for this).** After a win the XP bar fills up. On a level-up a fanfare plays and a box shows how much each stat went up, then the new totals. Learning a move gets its own fanfare and line: "Iron Man learned Missiles!". DODGE / COUNTER and SPECIAL attacks are announced the same way. | Works in Story and the Test Arena, for every Humanmon in the team. |
+| 11 | **Route 1 redrawn (you asked for this).** The blurry Gemini picture is replaced by crisp pixel art drawn the same way as Hopewell Town: pine woods, the stone pedestal clearing, the cabin, proper ledges, a hill with the cave, a wooden footbridge, flowers and rocks. Every path, wall and grass patch is where it was. | The fork, Kogane, Sable cave and Windline get the same treatment next. |
+
+**Also found and fixed while doing this:** Kogane's walk grid let you walk on about 70 tiles that should be solid
+(two river tiles by the waterwheel, fences, house walls and windows, the welcome board, bushes, rocks, a lamp post,
+the bench and the garden shrubs). All fixed and covered by a test; every door, sign and person is still reachable.
+
+**New tests:** Route 1 ledges, grass and pedestal clearing (201 checks), trainer sight (14), more Kogane/fork checks
+in the destinations test (101), hold-to-run checks in movement (22), the new Options row (89).

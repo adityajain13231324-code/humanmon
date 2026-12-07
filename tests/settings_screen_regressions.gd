@@ -91,7 +91,7 @@ func _layout() -> void:
 	var font: Font = _opts.get("_font")
 	var previous := Rect2()
 	_check(font == SettingsScreen.OPENING.REGULAR, "uses the same pixel typeface as the opening")
-	_check(SettingsScreen.ROWS.size() == 15, "all fourteen settings and Back appear at once")
+	_check(SettingsScreen.ROWS.size() == 16, "all fifteen settings and Back appear at once")
 	for i in SettingsScreen.ROWS.size():
 		var row: Array = SettingsScreen.ROWS[i]
 		var rect: Rect2 = _opts.call("_row_rect", i)

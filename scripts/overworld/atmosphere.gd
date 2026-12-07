@@ -233,7 +233,13 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 			best = minf(best, Vector2(c - player_cell).length())
 		if best < WATER_HEAR:
 			sea_db = lerpf(-2.0, -26.0, best / WATER_HEAR)
-	main.call("ambience", "sea", "sea_waves" if sea_db > -79.0 and map.id in [Story.TOWN, Story.COMET_HOLLOW] else "", sea_db, instant)
+	var shore := ""
+	if sea_db > -79.0:
+		if map.id in [Story.TOWN, Story.COMET_HOLLOW]:
+			shore = "sea_waves"
+		elif map.id == "kogane_crossing" and ResourceLoader.exists("res://assets/ambience/kogane_river.wav"):
+			shore = "kogane_river"   # the river and the waterwheel's knock, louder as you walk to the water
+	main.call("ambience", "sea", shore, sea_db, instant)
 	main.call("music", music_track(), 0.0 if instant else 1.2)
 
 

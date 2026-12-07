@@ -16,7 +16,7 @@ var content: ContentDB
 ## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
 	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "fullscreen": false,
-	"battle_theme": "classic", "title_theme": "classic", "battle_speed": "1x"}
+	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle"}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -133,16 +133,9 @@ func _ready() -> void:
 	if not content.is_valid():
 		show_errors(content.errors)
 		return
-	var auto := StorySlots.inspect_slot(save_path, StorySlots.AUTO, content)
-	var loaded := SaveGame.load_file(save_path, content)
+	var loaded := SaveGame.load_file(save_path, content, StorySlots.valid_profile_payload.bind(content))
 	progress = loaded["progress"]
 	save_warning = str(loaded["warning"])
-	if auto["status"] in ["ready", "recovered"]:
-		progress["story"] = auto["story"]
-		if auto["status"] == "recovered" and save_warning.is_empty():
-			save_warning = "Autosave was recovered from its safety backup."
-	else:
-		progress.erase("story")
 	if typeof(progress.get("settings")) == TYPE_DICTIONARY:
 		for k in progress["settings"]:
 			if settings.has(k):
@@ -190,15 +183,24 @@ func _show_save_error() -> void:
 
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
 func award_xp(state: BattleState, party: Array) -> Array[String]:
+	var msgs: Array[String] = []
+	for e: Dictionary in award_xp_events(state, party):
+		if str(e.get("text", "")) != "":
+			msgs.append(str(e["text"]))
+	return msgs
+
+
+## The same award as events (Progression.give_xp_events), so the battle screen can stage level-ups and new moves.
+func award_xp_events(state: BattleState, party: Array) -> Array[Dictionary]:
 	if state.training or BattleEngine.is_route1_spar(state):
 		return []
 	var story_battle := battle_context == "story" and progress.has("story")
 	var target: Dictionary = progress["story"] if story_battle else progress
-	var msgs := Progression.give_xp(target, content, party, Progression.xp_for_win(state))
+	var events := Progression.give_xp_events(target, content, party, Progression.xp_for_win(state))
 	# Persist Story XP with the rest of the battle results on Continue.
 	if not story_battle:
 		save_now()
-	return msgs
+	return events
 
 
 ## Resets levels and XP to a fresh save (keeps settings).
@@ -424,7 +426,7 @@ func _adjust_ambience_gain(slot: String, p: AudioStreamPlayer, target: float) ->
 		tw.tween_property(p, "volume_db", target, 0.5)
 
 
-## A short tune from assets/music/ (item_jingle, partner_jingle, save_jingle, level_jingle) played once over the
+## A short tune from assets/music/ (item_jingle, partner_jingle, save_jingle, level_jingle, move_jingle) played once over the
 ## music, which dips while it plays. Returns false if the file doesn't exist (callers then play a sound effect).
 func jingle(track: String) -> bool:
 	sfx_log.append("jingle:" + track)
@@ -909,20 +911,50 @@ func finish_route1_spar_arrival(overworld: Control) -> void:
 		await _spar_fx(player, "heal_ring_96x96_8f", 8, Vector2(0, -12), 0.47)
 		await dialog.say(["Three ways out of here. Pick the one you actually want to see.", "And if the wind stops again... listen."], "Goku")
 	if is_instance_valid(actor):
-		sfx("route1_departure_gust")
 		if not bool(settings.get("reduced_motion", false)):
-			# Keep the takeoff in front of the trees, then fall back to normal map layering.
+			# The camera stays on you while he goes: a crouch, a gust of leaves across the screen, then a slow
+			# ~1.5 s rise that speeds up and fades high above the trees. Kept in front of the trees while it plays.
 			actor.z_index = 6
 			actor.face("up")
-			_spar_fx(actor, "air_ribbon_64x96_6f", 6, Vector2(0, -40), 0.36)
+			var base_y := actor.position.y
+			var crouch := actor.create_tween()
+			crouch.tween_property(actor, "position:y", base_y + 3.0, 0.16).set_trans(Tween.TRANS_SINE)
+			await crouch.finished
+			sfx("route1_departure_gust")
+			_leaf_sweep(overworld)
+			_spar_fx(actor, "air_ribbon_64x96_6f", 6, Vector2(0, -40), 0.42)
 			var lift := actor.create_tween().set_parallel(true)
-			lift.tween_property(actor, "position:y", actor.position.y - 220.0, 0.49).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			lift.tween_property(actor, "modulate:a", 0.0, 0.27).set_delay(0.22)
+			lift.tween_property(actor, "position:y", base_y - 260.0, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			lift.tween_property(actor, "modulate:a", 0.0, 0.45).set_delay(1.05)
 			await lift.finished
+			await get_tree().create_timer(0.35).timeout   # a beat of stillness before you can move again
+		else:
+			sfx("route1_departure_gust")
 		actor.hide()
 		npcs.erase(ROUTE1_SPAR_ACTOR)
 		actor.queue_free()
 	route1_spar_departing = false
+
+
+## Goku's take-off: a gust carries a handful of pixel leaves across the whole screen (right to left), then they're gone.
+func _leaf_sweep(overworld: Control) -> void:
+	var greens := [Color("4f9a34"), Color("74bd45"), Color("9ad35a"), Color("3d7f2c")]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1977
+	for i in 16:
+		var leaf := Polygon2D.new()
+		leaf.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(0, -2), Vector2(3, 0), Vector2(0, 2)])
+		leaf.color = greens[i % greens.size()]
+		leaf.z_index = 20
+		var y0 := rng.randf_range(30.0, 330.0)
+		leaf.position = Vector2(660.0 + rng.randf_range(0.0, 140.0), y0)
+		leaf.rotation = rng.randf_range(0.0, TAU)
+		overworld.add_child(leaf)
+		var time := rng.randf_range(0.9, 1.4)
+		var tw := leaf.create_tween().set_parallel(true)
+		tw.tween_property(leaf, "position", Vector2(-40.0, y0 + rng.randf_range(-70.0, 30.0)), time).set_delay(rng.randf_range(0.0, 0.45)).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(leaf, "rotation", leaf.rotation + rng.randf_range(4.0, 9.0), time + 0.45)
+		tw.chain().tween_callback(leaf.queue_free)
 
 
 func _spar_fx(at: Node2D, name: String, frames: int, offset: Vector2, duration: float) -> void:
@@ -1180,7 +1212,10 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 ## Story battles happen in the meadow: the sunrise meadow by day, the moonlit one at night.
 func story_background() -> String:
 	var story: Dictionary = progress.get("story", {})
-	return "meadow_night" if WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5 else "meadow"
+	var night := WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5
+	if str(story.get("map", "")) == "route1":
+		return "route1_dusk" if night else "route1_day"   # Route 1's own tall grass backdrop
+	return "meadow_night" if night else "meadow"
 
 
 ## Arena battle setup from the save: your team's levels (moves and GUARD styles unlock by level),
@@ -1194,7 +1229,7 @@ func battle_options(party: Array) -> Dictionary:
 
 const HELP_TEXT := """[b]Exploring Hopewell[/b]
 Arrows / WASD / D-pad / left stick     Move
-Shift / controller X                         Toggle run / walk
+Shift / controller X                         Run (tap or hold: see Options)
 Enter / Z / controller A                    Talk, inspect or advance dialogue
 Esc / Start                                     Open the field menu
 

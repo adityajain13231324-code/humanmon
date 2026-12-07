@@ -138,7 +138,7 @@ func exercise() -> void:
 	s["day"] = 3
 	s["clock"] = 650.0
 	old["story"] = s
-	old["settings"] = {"reduced_motion": true, "sound": false, "music": false, "battle_speed": "2x"}
+	old["settings"] = {"reduced_motion": true, "sound": false, "music": false, "battle_speed": "4x"}
 	old["humanmons"]["iron_man"]["level"] = 14
 	check(SaveGame.save_file(save, old).is_empty(), "Write legacy single-save fixture")
 	var orig := FileAccess.get_file_as_string(save)
@@ -231,7 +231,7 @@ func exercise() -> void:
 		return
 	check(w.story["name"] == "Jun" and w.player.cell == Vector2i(29, 5), "Manual loading restores player and position")
 	check(w.story["bag"]["small_potion"] == 9 and int(w.story["hp"]["iron_man"]) == 47 and not Story.has(w.story, "comet_hollow_linked"), "Manual loading restores inventory, HP and flags")
-	check(main.get("progress")["humanmons"]["iron_man"]["level"] == 14 and main.get("settings")["battle_speed"] == "2x", "Manual loading never overwrites Arena progress or global settings")
+	check(main.get("progress")["humanmons"]["iron_man"]["level"] == 14 and main.get("settings")["battle_speed"] == "4x", "Manual loading never overwrites Arena progress or global settings")
 	check(slot(0)["story"]["name"] == "Jun" and slot(StorySlots.PREVIOUS)["story"]["name"] == "Ren", "Loaded manual is now Continue; the abandoned story was kept")
 	check(slot(1)["story"] == old_slot and slot(2)["story"]["bag"]["small_potion"] == 4, "Loading does not touch either manual slot")
 	scr = await enter_pause(6)
@@ -240,16 +240,23 @@ func exercise() -> void:
 		await key(KEY_ESCAPE)
 		check(main.get("current") == w and w.menu != null, "Cancelling the load screen returns to the pause menu")
 
-	# Simulate a parseable-but-broken autosave; title must not treat it as a new game.
-	var broken := FileAccess.open(save, FileAccess.WRITE)
-	broken.store_string('{"story":{}}')
-	broken.close()
+	# Recover all parts of the shared profile from the same backup.
+	for damaged in ["{}", '{"unrelated":true}', '{"story":{}}', "{broken"]:
+		var broken := FileAccess.open(save, FileAccess.WRITE)
+		broken.store_string(damaged)
+		broken.close()
+		await boot()
+		check(str(main.get("save_warning")).contains("previous backup was loaded"), "Main explains recovery for " + damaged)
+		check(main.get("progress")["humanmons"]["iron_man"]["level"] == 14 and main.get("settings")["battle_speed"] == "4x", "Recovery restores the backup Arena progression and settings")
+		await press("Continue Story")
+		w = await field()
+		check(w != null and w.story["name"] == "Ren", "Continue uses the Story from the same backup")
+		check(slot(1)["story"] == old_slot, "Using the autosave backup cannot rewrite manual checkpoints")
+
+	check(main.call("save_now") == "", "Can write a fresh live profile after recovery")
 	await boot()
-	check(str(main.get("save_warning")).contains("safety backup"), "Main notices a malformed live Story without treating it as fresh")
-	await press("Continue Story")
-	w = await field()
-	check(w != null and w.story["name"] == "Ren", "Continue uses the usable backup when live JSON loses its story")
-	check(slot(1)["story"] == old_slot, "Using the autosave backup cannot rewrite manual checkpoints")
+	check(main.get("save_warning").is_empty() and main.get("progress")["story"]["name"] == "Ren", "Recovered Story saves and reopens without a warning")
+	check(main.get("progress")["humanmons"]["iron_man"]["level"] == 14 and main.get("settings")["battle_speed"] == "4x", "Recovered progression and settings survive the next restart")
 
 
 func _run() -> void:

@@ -74,31 +74,61 @@ static func level_of(progress: Dictionary, id: String) -> int:
 ## ("Iron Man grew to level 2!", "Iron Man learned Missiles!", "Spider-Man can now DODGE!").
 static func give_xp(progress: Dictionary, content: ContentDB, party: Array, xp: int) -> Array[String]:
 	var msgs: Array[String] = []
+	for e: Dictionary in give_xp_events(progress, content, party, xp):
+		if str(e.get("text", "")) != "":
+			msgs.append(str(e["text"]))
+	return msgs
+
+
+## The same as give_xp, as events the battle screen can stage the FireRed way (XP bar filling, level-up
+## fanfare and stat box, move fanfare). In order:
+##   {kind "xp", text, xp}                                  once, first
+##   {kind "gain", id, from_level, from_xp, to_level, to_xp} per Humanmon, no text (drives the XP bar)
+##   {kind "level", id, text, level, before, after}         before/after = {HP, ATK, DEF, SPD} at the old/new level
+##   {kind "move", id, text, move}                          a move (or SPECIAL attack) unlocked at that level
+##   {kind "guard", id, text, style}                        DODGE / COUNTER unlocked
+static func give_xp_events(progress: Dictionary, content: ContentDB, party: Array, xp: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	if xp <= 0:
-		return msgs
-	msgs.append("Your team got %d XP!" % xp)
+		return out
+	out.append({"kind": "xp", "text": "Your team got %d XP!" % xp, "xp": xp})
 	var h: Dictionary = progress.get_or_add("humanmons", {})
 	for id in party:
 		var d := content.get_character(str(id))
 		var rec: Dictionary = h.get_or_add(str(id), {"level": 1, "xp": 0})
 		var level := int(rec.get("level", 1))
+		var gain := {"kind": "gain", "id": str(id), "from_level": level, "from_xp": int(rec.get("xp", 0))}
+		out.append(gain)
 		var have := int(rec.get("xp", 0)) + xp
 		while level < MAX_LEVEL and have >= xp_to_next(level):
 			have -= xp_to_next(level)
 			level += 1
-			msgs.append("%s grew to level %d!" % [d.name, level])
+			out.append({"kind": "level", "id": str(id), "text": "%s grew to level %d!" % [d.name, level], "level": level,
+				"before": stats_at(d, level - 1), "after": stats_at(d, level)})
 			for i in d.moves.size():
 				if d.move_level(i) == level:
-					msgs.append("%s learned %s!" % [d.name, content.get_move(d.moves[i]).name])
+					var m := content.get_move(d.moves[i])
+					out.append({"kind": "move", "id": str(id), "text": "%s learned %s!" % [d.name, m.name], "move": m.id})
+			for i in d.special_moves.size():
+				if d.special_move_level(i) == level:
+					var sm := content.get_move(d.special_moves[i])
+					out.append({"kind": "move", "id": str(id), "text": "%s learned the SPECIAL attack %s!" % [d.name, sm.name], "move": sm.id})
 			if level == DODGE_LEVEL:
-				msgs.append("%s can now DODGE!" % d.name)
+				out.append({"kind": "guard", "id": str(id), "text": "%s can now DODGE!" % d.name, "style": "dodge"})
 			if level == COUNTER_LEVEL:
-				msgs.append("%s can now COUNTER!" % d.name)
+				out.append({"kind": "guard", "id": str(id), "text": "%s can now COUNTER!" % d.name, "style": "counter"})
 		if level >= MAX_LEVEL:
 			have = 0
 		rec["level"] = level
 		rec["xp"] = have
-	return msgs
+		gain["to_level"] = level
+		gain["to_xp"] = have
+	return out
+
+
+## A Humanmon's stats at a level, as the stat box shows them.
+static func stats_at(d: CharacterDef, level: int) -> Dictionary:
+	return {"HP": grow(d.hp, level), "ATK": grow(d.atk, level), "DEF": d.def, "SPD": grow(d.spd, level)}
 
 
 ## Battle options for a team from a save: {"levels": {id: level}, "specials": [...]}.

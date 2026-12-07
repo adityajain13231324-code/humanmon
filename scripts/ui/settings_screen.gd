@@ -9,7 +9,7 @@ signal closed
 
 const OPENING := preload("res://scripts/ui/opening_palette.gd")
 const PANEL := Rect2(110, 14, 420, 332)
-const ROW_H := 17.0
+const ROW_H := 16.0
 const ROWS_TOP := 44.0
 const INFO := Rect2(126, 314, 388, 23)
 const FONT_SIZE := 12
@@ -32,6 +32,7 @@ const ROWS := [
 	["battle_speed", "Combat speed", "choice", [["1x", "1x"], ["2x", "2x"], ["3x", "3x"], ["4x", "4x"]], "1x is slowest. Faster speeds do not change damage."],
 	["reduced_motion", "Reduced motion", "bool", [], "Fewer flashes, shakes and moving effects."],
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
+	["run_style", "Running", "choice", [["toggle", "Toggle"], ["hold", "Hold"]], "Toggle: tap Shift to switch. Hold: run while Shift is held."],
 	["", "Back", "back", [], "Close the options."],
 ]
 

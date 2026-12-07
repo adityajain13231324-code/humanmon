@@ -14,9 +14,9 @@
    "up"
   ],
   "from_sable": [
-   5,
+   4,
    6,
-   "right"
+   "down"
   ],
   "from_kogane": [
    41,
@@ -68,8 +68,8 @@
   },
   {
    "x": 4,
-   "y": 6,
-   "kind": "step",
+   "y": 5,
+   "kind": "door",
    "to": "sable_ink_cave",
    "spawn": "entrance",
    "quiet": true,
@@ -103,6 +103,8 @@
  "signs": [
   {
    "id": "route1_fork_west_marker",
+   "board": ["← CAVE"],
+   "board_offset": [-12, -4],
    "cells": [
     [
      22,
@@ -112,12 +114,24 @@
   },
   {
    "id": "route1_fork_east_marker",
+   "board": ["KOGANE →"],
+   "board_offset": [12, -4],
    "cells": [
     [
      25,
      9
     ]
    ]
+  },
+  {
+   "id": "route1_fork_south_marker",
+   "board": ["↑ FORK", "↓ TRAIL"],
+   "cells": [[22, 29]]
+  },
+  {
+   "id": "route1_fork_ridge_marker",
+   "board": ["↑ RIDGE"],
+   "cells": [[25, 5]]
   },
   {
    "id": "route1_stone_garden",

@@ -81,11 +81,19 @@ func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 	var mark := sounds.size()
 	var pressed := false
 	var stayed_in_line := true
+	var sync := false
 	var expected_ms := tex.attack_seconds() * 1000.0
 	while Time.get_ticks_msec() - waiting_time < budget:
 		await process_frame
-		if hit_at < 0 and int(battle.get("_disp_hp")[opposite_uid]) != before_contact:
-			hit_at = Time.get_ticks_msec() - waiting_time
+		if hit_at < 0:
+			var after := int(battle.get("_disp_hp")[opposite_uid])
+			var target: Fighter = (battle.get("state") as BattleState).get_by_uid(opposite_uid)
+			var bar: Dictionary = battle.get("_info")[1 - side]
+			var cue := sounds.slice(mark).any(func(s): return s in ["hit", "hit_weak", "hit_super"])
+			var popup := (battle.get("_popups") as Array).any(func(p): return float(p["t"]) < 0.05)
+			if cue or popup or after != before_contact:
+				hit_at = Time.get_ticks_msec() - waiting_time
+				sync = cue and popup and after != before_contact and (bar["num"] as Label).text == "%d / %d" % [after, target.max_hp] and is_equal_approx(bar["k"], float(after) / target.max_hp)
 		if int(battle.get("_attack_side")) != side:
 			release_at = Time.get_ticks_msec() - waiting_time
 			break
@@ -95,6 +103,7 @@ func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 	send_key(KEY_Z, false)
 	check(hit_at >= 600.0 / float(PRESETS[speed]) - 90.0, "rapid input did not advance damage ahead of contact")
 	check(hit_at <= 600.0 / float(PRESETS[speed]) + 100.0, "the visual damage still landed at contact")
+	check(sync, "the impact cue, number, HP text and bar change share one frame")
 	check(stayed_in_line and release_at >= expected_ms - 90.0 and release_at <= expected_ms + 150.0 and tex.anim == "idle", "rapid input held the line until the complete recovery and returned to idle")
 	var impacts := 0
 	for cue in sounds.slice(mark):
@@ -103,6 +112,41 @@ func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 	check(impacts == 1, "exactly one impact cue played")
 	print("COMBAT SPEED ", speed, " side=", side, " hit_ms=", hit_at, " recovery_ms=", release_at, " expected_ms=", expected_ms)
 	return {"hit_ms": hit_at, "release_ms": release_at, "before_hp": hp, "after_hp": battle.get("_disp_hp")[opposite_uid]}
+
+
+func test_confirmation_pacing(main: Control) -> void:
+	var settings: Dictionary = main.get("settings")
+	for speed in PRESETS:
+		settings["battle_speed"] = speed
+		main.call("start_battle", ["iron_man"], "blot_pair")
+		await process_frame
+		var battle: Control = main.get("current")
+		if not await resolve_to_menu(battle):
+			check(false, "pacing fixture reaches its first decision")
+			continue
+		battle.call("_do_action", {"kind": "move", "move": "punch"})
+		if speed == "1x":
+			await create_timer(2.8).timeout
+			check(battle.get("_waiting") and (battle.get("_msg") as Label).text.contains("used Punch"), "1x leaves routine text in manual mode")
+			continue
+		var until := Time.get_ticks_msec() + 3500
+		while battle.get("mode") != "main" and Time.get_ticks_msec() < until:
+			await process_frame
+		check(battle.get("mode") == "main" and not battle.get("_waiting"), "%s resolves both regular attacks without any confirmation" % speed)
+		var log: Array = battle.get("log_lines")
+		check(log.filter(func(line): return str(line).contains("damage")).size() == 2, "grouped hits still leave both damage lines in the log")
+		if speed != "2x":
+			continue
+		var state: BattleState = battle.get("state")
+		state.fighter(1).hp = 1
+		battle.call("_sync_display")
+		battle.call("_do_action", {"kind": "move", "move": "punch"})
+		battle.call("_toggle_overlay", "log")
+		await create_timer(1.8).timeout
+		check(battle.get("_waiting") and (battle.get("_msg") as Label).text.contains("used Punch"), "automatic advancement pauses while the battle log is open")
+		battle.call("_close_overlay")
+		await create_timer(0.85).timeout
+		check(battle.get("_waiting") and (battle.get("_msg") as Label).text.contains("knocked out"), "2x still waits on knock-outs")
 
 
 func capture() -> void:
@@ -127,7 +171,7 @@ func _run() -> void:
 	await process_frame
 	var content: ContentDB = main.get("content")
 	var settings: Dictionary = main.get("settings")
-	check(settings["battle_speed"] == "1x", "missing or invalid legacy speed falls back to 1x")
+	check(settings["battle_speed"] == "2x", "missing or invalid legacy speed falls back to 2x")
 	var tex := FighterSprite.new()
 	tex.set_sheet(load(content.get_character("iron_man").sheet))
 	for delta in [1.0 / 30, 1.0 / 60, 1.0 / 120]:
@@ -149,6 +193,8 @@ func _run() -> void:
 	for speed: String in PRESETS:
 		var kept := SaveGame.clean({"settings": {"battle_speed": speed}}, content)["settings"] as Dictionary
 		check(kept.get("battle_speed") == speed, "%s survives loading (including both legacy labels)" % speed)
+	await tap(KEY_LEFT)
+	check(settings["battle_speed"] == "1x", "the player can choose 1x from the default 2x")
 	for speed: String in ["2x", "3x", "4x"]:
 		await tap(KEY_RIGHT)
 		check(settings["battle_speed"] == speed and SaveGame.load_file(saved, content)["progress"]["settings"]["battle_speed"] == speed, "keyboard selects and persists %s" % speed)
@@ -158,6 +204,14 @@ func _run() -> void:
 	await tap(KEY_Z)
 	check(settings["battle_speed"] == "1x" and SaveGame.load_file(saved, content)["progress"]["settings"]["battle_speed"] == "1x", "confirm wraps and persists the slowest option")
 	await tap(KEY_ESCAPE)
+	main.queue_free()
+	await process_frame
+	main = Boot.instantiate()
+	main.set("save_path", saved)
+	root.add_child(main)
+	await process_frame
+	settings = main.get("settings")
+	check(settings["battle_speed"] == "1x", "explicit 1x survives a restart")
 
 	var expected_time_scale := Engine.time_scale
 	var old_pacing_damage := -1
@@ -202,6 +256,7 @@ func _run() -> void:
 			if battle.get("_attack_side") == 1:
 				await attack_window(battle, 1, speed)
 			check(is_equal_approx(Engine.time_scale, expected_time_scale), "combat speed never changes global engine time")
+	await test_confirmation_pacing(main)
 	main.queue_free()
 	await process_frame
 	for file in [saved, saved + ".bak"]:
