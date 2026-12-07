@@ -5,6 +5,7 @@
  "height": 36,
  "tile": 32,
  "ground": "res://assets/overworld/route1/route1_upper_day_ground.png",
+ "above": "res://assets/overworld/route1/route1_fork_above.png",
  "music": "route1_windbreak_trail",
  "ambience": "route1_stream_wind",
  "spawns": {

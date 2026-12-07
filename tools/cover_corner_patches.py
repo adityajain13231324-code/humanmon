@@ -1,4 +1,5 @@
-"""Hides the square "patches" in the bottom-right corners of three post-Route 1 maps.
+"""Hides the square "patches" in the bottom-right corners of two post-Route 1 maps
+(Kogane and Windline; the fork is now drawn from code by tools/make_fork_art.py).
 
 Where Gemini's sparkle used to sit, the maps had a square of trees pasted over from the left, leaving straight seams
 through the trees. This stamps a few whole round trees (cut from Kogane Crossing's own art) over the seams, so the
@@ -18,7 +19,6 @@ TREE_FROM = (os.path.join(DEST, 'kogane_crossing_ground.png'), (214, 798, 306, 9
 # map -> where the pasted square starts (its left and top seams); it runs to the right and bottom edges
 PATCHES = {
     os.path.join(DEST, 'kogane_crossing_ground.png'): (1209, 889),
-    os.path.join(ROOT, 'assets', 'overworld', 'route1', 'route1_upper_day_ground.png'): (1461, 1077),
     os.path.join(DEST, 'windline_ridge_ground.png'): (967, 711),
 }
 

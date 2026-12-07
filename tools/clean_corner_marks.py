@@ -1,7 +1,7 @@
-"""Finishes the Gemini sparkle clean-up on the four post-Route 1 maps.
+"""Finishes the Gemini sparkle clean-up on the post-Route 1 maps (Kogane, Windline, Sable Ink Cave).
 
-* The fork's ground (route1_upper_day_ground.png) still had its star: it is reversed here with the same exact
-  un-blend as tools/gemini_watermark.py, using the star measured on that picture.
+* (The fork used to be fixed here too; it is now drawn from code by tools/make_fork_art.py.)
+* If a star is still there it is reversed with the same exact un-blend as tools/gemini_watermark.py.
 * On every map, the first clean-up left a faint outline where the star's edge was (the reversal is least exact on
   pixels the star only partly covered). Those outline pixels are redrawn from their clean neighbours.
 
@@ -22,7 +22,6 @@ import gemini_watermark as gw  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STARS = {
-    'assets/overworld/route1/route1_upper_day_ground.png': (1375.77, 991.79, 29.71, 29.51),
     'assets/overworld/route1_destinations/kogane_crossing_ground.png': (1146.5, 826.58, 25.08, 24.96),
     'assets/overworld/route1_destinations/windline_ridge_ground.png': (917.5, 661.51, 18.98, 19.01),
     'assets/overworld/route1_destinations/sable_ink_cave_ground.png': (1031.98, 771.5, 23.1, 22.96),
