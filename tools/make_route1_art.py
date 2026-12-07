@@ -49,6 +49,12 @@ FLOWERS = [(5, 16), (6, 16), (13, 17), (12, 18), (13, 19), (21, 17), (21, 18), (
            (27, 4), (28, 4), (33, 5), (25, 30), (26, 31), (36, 14)]
 
 
+# worn dirt trails (drawn like the main path): to the cave, and from the main trail into the pedestal clearing
+TRAILS = [(39, 13), (40, 13), (40, 14), (40, 15), (40, 16), (40, 17), (40, 18)] + \
+         [(x, 10) for x in range(12, 20)] + [(x, 9) for x in range(9, 13)]
+TALL = set()
+
+
 def load():
     m = json.load(open(MAP, encoding='utf-8'))
     return m, [list(r) for r in m['blocked']], [list(r) for r in m['terrain']]
@@ -73,13 +79,18 @@ def build(m, blocked, terrain):
     for y in range(H):
         for x in range(W):
             c = terrain[y][x]
-            t.t[y][x] = {':': '=', ',': ',', '~': '~'}.get(c, '.')
+            t.t[y][x] = {':': '=', '~': '~'}.get(c, '.')     # tall grass is painted later (paint_tall_grass)
+            if c == ',' and blocked[y][x] == '.':
+                TALL.add((x, y))
     for x in range(BRIDGE['x0'], BRIDGE['x1'] + 1):          # the bridge is drawn on top: water under the span only
         for y in range(BRIDGE['y0'], BRIDGE['y1'] + 1):
             t.t[y][x] = '~' if 31 <= x <= 34 else '.'
     for (x, y) in FLOWERS:
-        if walk(x, y) and t.t[y][x] == '.':
+        if walk(x, y) and t.t[y][x] == '.' and (x, y) not in TALL:
             t.t[y][x] = '*'
+    for (x, y) in TRAILS:
+        if walk(x, y) and (x, y) not in TALL:
+            t.t[y][x] = '='
     # ---- what stands on each blocked cell
     kind = {}
     for y in range(H):
@@ -217,6 +228,110 @@ def render(t, o):
 
 # ================================================================== ground extras
 
+def paint_meadow(img, t):
+    """Breaks up the open grass the way Hopewell's meadow does: soft darker patches, tiny flower clusters, pebbles
+    and clover. Only plain grass pixels are touched, so paths, water and edges stay clean."""
+    arr = np.array(img)
+    base = np.all(arr[:, :, :3] == np.array(P['grass'][:3]), axis=2)
+    layer = new(img.width, img.height)
+    d = ImageDraw.Draw(layer)
+    patch = mix(P['grass'], P['grass_d'], 0.28)
+    for y in range(mt.H):
+        for x in range(mt.W):
+            if t.t[y][x] != '.' or (x, y) in TALL:
+                continue
+            r = rng('meadow', x, y)
+            x0, y0 = x * T, y * T
+            roll = r.random()
+            if roll < 0.22:                                       # a soft darker patch with a dithered rim
+                w, h = r.randint(12, 22), r.randint(8, 13)
+                px, py = x0 + r.randint(0, T - w), y0 + r.randint(0, T - h)
+                ellipse(d, px, py, w, h, patch)
+                for k in range(0, w, 2):
+                    d.point((px + k, py - 1 + (k // 2) % 2), fill=patch)
+                    d.point((px + k + 1, py + h + (k // 2) % 2), fill=patch)
+            elif roll < 0.34:                                     # a tiny flower cluster
+                col = [hexc('fff6e0'), hexc('f8e070'), hexc('f4a0b8'), hexc('b8c8f8')][r.randint(0, 3)]
+                fx, fy = x0 + r.randint(6, 22), y0 + r.randint(8, 22)
+                for ox, oy in ((0, 0), (3, 2), (-2, 3), (2, -2)):
+                    d.point((fx + ox, fy + oy + 1), fill=P['grass_d'])
+                    d.point((fx + ox, fy + oy), fill=col)
+            elif roll < 0.40:                                     # pebbles
+                px, py = x0 + r.randint(5, 22), y0 + r.randint(8, 24)
+                ellipse(d, px, py, 5, 4, hexc('8e9088'))
+                d.point((px + 1, py + 1), fill=hexc('c4c6bc'))
+                ellipse(d, px + 6, py + 2, 3, 3, hexc('a2a49c'))
+            elif roll < 0.50:                                     # clover
+                px, py = x0 + r.randint(6, 22), y0 + r.randint(6, 22)
+                for ox, oy in ((0, 0), (2, 0), (1, -1), (1, 1)):
+                    d.point((px + ox, py + oy), fill=P['grass_l'])
+                d.point((px + 1, py), fill=P['grass_hi'])
+    lay = np.array(layer)
+    m = base & (lay[:, :, 3] > 0)
+    arr[m] = lay[m]
+    img.paste(Image.fromarray(arr, 'RGBA'))
+
+
+def _clump(d, cx, base_y, r, cols):
+    """One clump of tall grass: 3-5 blades of different heights, darker at the back."""
+    dark, mid, light = cols
+    n = r.randint(3, 5)
+    for i in range(n):
+        bx = cx + (i - n // 2) * 3 + r.randint(-1, 1)
+        h = r.randint(9, 15)
+        lean = r.randint(-2, 2)
+        d.polygon([(bx - 2, base_y), (bx + lean, base_y - h), (bx + 2, base_y)], fill=mid if i % 2 else light)
+        d.line([(bx + lean, base_y - h), (bx + 2, base_y)], fill=dark)
+    hline(d, cx - 7, base_y, 14, dark)
+
+
+def tall_grass_cols():
+    return (hexc('357a34'), hexc('5aae4c'), hexc('8ad866'))
+
+
+def paint_tall_grass(img):
+    """Route 1's tall grass: rounded patches with a dark rim, filled with clumps of blades of mixed heights."""
+    if not TALL:
+        return
+    m = np.zeros((mt.H, mt.W), bool)
+    for (x, y) in TALL:
+        m[y, x] = True
+    mask = mt.to_px(m, 4)
+    rim = mask & ~mt.morph(mask, 2, False)
+    arr = np.array(img)
+    arr[mask] = hexc('4c9c44')
+    arr[rim] = hexc('2e6a30')
+    img.paste(Image.fromarray(arr, 'RGBA'))
+    layer = new(img.width, img.height)
+    d = ImageDraw.Draw(layer)
+    cols = tall_grass_cols()
+    for (x, y) in sorted(TALL, key=lambda c: (c[1], c[0])):
+        for row in range(3):
+            r = rng('tg', x, y, row)
+            for k in range(3):
+                cx = x * T + 5 + k * 11 + (row % 2) * 5 + r.randint(-1, 1)
+                _clump(d, cx, y * T + 11 + row * 10, r, cols)
+    lay = np.array(layer)
+    keep = mask & (lay[:, :, 3] > 0)
+    arr = np.array(img)
+    arr[keep] = lay[keep]
+    img.paste(Image.fromarray(arr, 'RGBA'))
+
+
+def grass_front_tile():
+    """The blades drawn over a person's legs while they stand in tall grass (the lower rows of the clumps)."""
+    img = new(T, T)
+    d = ImageDraw.Draw(img)
+    cols = tall_grass_cols()
+    for k in range(3):
+        _clump(d, 5 + k * 11, 31, rng('tgf', k), cols)
+    mask = new(T, T)
+    rect(ImageDraw.Draw(mask), 0, 17, T, T - 17, (255, 255, 255, 255))
+    out = new(T, T)
+    out.paste(img, (0, 0), mask)
+    return out
+
+
 def paint_forest_floor(img, kind):
     """Under the trees the grass is in shade, so the tree wall reads as one dense forest."""
     d = ImageDraw.Draw(img)
@@ -233,59 +348,66 @@ def paint_forest_floor(img, kind):
 
 
 def paint_clearing(img, blocked):
-    """The six-pedestal clearing: mossy flagstones."""
+    """The six-pedestal clearing: mossy flagstones in a rough oval, broken up at the edges, grass creeping in."""
     d = ImageDraw.Draw(img)
     base, dk, lt, moss = hexc('b4b4a0'), hexc('8c8c78'), hexc('d2d2bc'), hexc('7cae5a')
-    for y in range(4, 10):
+    cx, cy, rx, ry = 7.5 * T, 6.5 * T, 4.6 * T, 2.7 * T
+    for y in range(4, 9):
         for x in range(3, 12):
-            if y == 9 and x not in (6, 9, 10, 11):
-                continue
             for sy in (0, 16):
-                for sx in ((0, 16) if (sy // 16 + x + y) % 2 == 0 else (-8, 8, 24)):
-                    r = rng('flag', x, y, sx, sy)
+                offs = (0, 16) if (y + sy // 16) % 2 == 0 else (-8, 8, 24)
+                for sx in offs:
                     x0, y0 = x * T + max(0, sx), y * T + sy
-                    w = min(16, T - max(0, sx)) if sx >= 0 else 8
-                    if sx < 0:
-                        w = 8
+                    w = 8 if sx < 0 else min(16, (x + 1) * T - x0)
+                    mx, my = x0 + w / 2, y0 + 8
+                    k = ((mx - cx) / rx) ** 2 + ((my - cy) / ry) ** 2
+                    r = rng('flag', x, y, sx, sy)
+                    if k > 1.0 + r.random() * 0.25:            # outside the oval: grass
+                        continue
+                    if k > 0.8 and r.random() < 0.35:           # broken stones at the rim
+                        continue
                     rect(d, x0, y0, w, 16, shade(base, 0.93 + r.random() * 0.12))
                     hline(d, x0, y0, w - 1, lt)
                     hline(d, x0, y0 + 15, w, dk)
                     vline(d, x0 + w - 1, y0, 16, dk)
                     if r.random() < 0.3:
                         rect(d, x0 + r.randint(1, max(1, w - 5)), y0 + r.randint(2, 10), 4, 3, moss)
-    # a soft grass fringe along the clearing's open edges
-    for x in range(3, 12):
-        for k in range(0, T, 4):
-            d.point((x * T + k + 1, 4 * T), fill=P['grass_d'])
+                    if k > 0.7:                                 # grass tufts growing over the outer stones
+                        for _ in range(2):
+                            px, py = x0 + r.randint(0, max(0, w - 4)), y0 + r.randint(0, 12)
+                            for ox, oy in ((0, 2), (1, 1), (2, 2), (3, 0)):
+                                d.point((px + ox, py + oy), fill=P['grass_d'])
 
 
 def paint_ledges(img, m):
-    """FireRed ledges: the grass bulges into a rounded lip, then a short earth drop with a dark base and a shadow
-    on the grass below. You hop down over it, never up."""
+    """FireRed ledges: the grass bulges into a rounded lip, then an earth drop with a dark base and a shadow on the
+    grass below. You hop down over it, never up."""
     d = ImageDraw.Draw(img)
     face, face_d, face_l = hexc('a87a4c'), hexc('6e4a2c'), hexc('c89a64')
     lip, lip_d = hexc('6cbc4c'), hexc('3e8a3a')
     cells = ledge_cells(m) | {(30, 25)}
     for (x, y) in cells:
         x0, y0 = x * T, y * T
-        rect(d, x0, y0 + 8, T, 6, lip)                       # the grass lip
-        hline(d, x0, y0 + 8, T, P['grass_l'])
-        for k in range(0, T, 8):                             # scalloped edge
-            ellipse(d, x0 + k - 1, y0 + 10, 10, 7, lip)
-            d.point((x0 + k + 3, y0 + 16), fill=lip_d)
-        rect(d, x0, y0 + 15, T, 11, face)                   # the earth drop
-        hline(d, x0, y0 + 15, T, face_l)
-        for k in range(0, T, 6):
+        rect(d, x0, y0 + 4, T, 8, lip)                        # the grass lip
+        hline(d, x0, y0 + 4, T, P['grass_l'])
+        for k in range(0, T, 8):                              # scalloped edge
+            ellipse(d, x0 + k - 1, y0 + 7, 10, 8, lip)
+            d.point((x0 + k + 3, y0 + 14), fill=lip_d)
+        rect(d, x0, y0 + 13, T, 15, face)                    # the earth drop
+        hline(d, x0, y0 + 13, T, face_l)
+        hline(d, x0, y0 + 12, T, lip_d)
+        for k in range(0, T, 5):
             r = rng('ledge', x, y, k)
-            vline(d, x0 + k + r.randint(0, 4), y0 + 17 + r.randint(0, 2), r.randint(3, 6), face_d)
-        hline(d, x0, y0 + 14, T, lip_d)
-        rect(d, x0, y0 + 26, T, 2, face_d)
-        rect(d, x0, y0 + 28, T, 3, shade(P['grass'], 0.74))  # shadow on the grass below
-        for side in (-1, 1):                                  # rounded ends
+            vline(d, x0 + k + r.randint(0, 3), y0 + 15 + r.randint(0, 3), r.randint(4, 8), face_d)
+            if r.random() < 0.3:
+                rect(d, x0 + k + 1, y0 + 20 + r.randint(0, 4), 3, 2, face_l)
+        rect(d, x0, y0 + 28, T, 3, face_d)
+        rect(d, x0, y0 + 31, T, 5, shade(P['grass'], 0.74))  # shadow on the grass below
+        for side in (-1, 1):                                   # rounded ends
             if (x + side, y) not in cells:
-                ex = x0 - 2 if side < 0 else x0 + T - 6
-                ellipse(d, ex, y0 + 8, 8, 21, lip)
-                vline(d, ex + (1 if side < 0 else 6), y0 + 12, 14, lip_d)
+                ex = x0 - 3 if side < 0 else x0 + T - 7
+                ellipse(d, ex, y0 + 4, 10, 27, lip)
+                vline(d, ex + (2 if side < 0 else 7), y0 + 10, 18, lip_d)
 
 
 def paint_hill(img, kind):
@@ -308,9 +430,10 @@ def paint_hill(img, kind):
                 d.point((fx + ox, fy + oy), fill=hexc('fff6e0'))
     for (x, y) in cells:
         x0, y0 = x * T, y * T
-        if (x, y + 1) not in cells:                              # south face: a stone cliff
-            rect(d, x0, y0 + 4, T, 28, rock)
-            for row in range(3):
+        if (x, y + 1) not in cells:                              # south face: a stone cliff, a tile and a half tall
+            y0 -= 16
+            rect(d, x0, y0 + 4, T, 44, rock)
+            for row in range(5):
                 for k in range(-6, T, 12):
                     off = (row % 2) * 6
                     bx = x0 + k + off
@@ -320,19 +443,28 @@ def paint_hill(img, kind):
                     hline(d, max(x0, bx), y0 + 13 + row * 9, min(10, x0 + T - max(x0, bx)), rock_d)
             rect(d, x0, y0 + 2, T, 3, top_d)
             hline(d, x0, y0 + 1, T, top_l)
-        if (x - 1, y) not in cells:                              # west side: a rock edge going down
-            rect(d, x0, y0, 5, T, rock)
+            for k in range(0, T, 6):                             # grass hanging over the cliff top
+                rect(d, x0 + k, y0 + 4, 4, 2 + (k // 6) % 2, top)
+            y0 += 16
+        if (x - 1, y) not in cells:                              # west side: a rock face
+            rect(d, x0, y0, 9, T, rock)
+            for k in range(0, T, 8):
+                rect(d, x0 + 1, y0 + k + 1, 6, 5, rock_l)
+                hline(d, x0 + 1, y0 + k + 6, 6, rock_d)
             vline(d, x0, y0, T, rock_d)
-            vline(d, x0 + 5, y0, T, top_d)
+            vline(d, x0 + 9, y0, T, top_d)
         if (x, y - 1) not in cells:                              # north rim
             hline(d, x0, y0, T, top_d)
             hline(d, x0, y0 + 1, T, top_l)
     # the cave: a dark arch in the cliff
     cx = (CAVE[0][0] + CAVE[1][0] + 1) * T // 2
     yb = CAVE[0][1] * T + T
-    d.rounded_rectangle([cx - 19, yb - 27, cx + 19, yb + 2], radius=15, fill=rock_d)
-    d.rounded_rectangle([cx - 16, yb - 24, cx + 16, yb + 2], radius=13, fill=hexc('1c1a22'))
-    rect(d, cx - 16, yb - 6, 32, 8, hexc('2c2832'))
+    d.rounded_rectangle([cx - 20, yb - 36, cx + 20, yb + 2], radius=17, fill=rock_d)
+    d.rounded_rectangle([cx - 17, yb - 33, cx + 17, yb + 2], radius=15, fill=hexc('1c1a22'))
+    rect(d, cx - 17, yb - 8, 34, 10, hexc('2c2832'))
+    for k in (-21, 17):                                          # boulders flanking the mouth
+        ellipse(d, cx + k, yb - 10, 8, 10, rock_l)
+        ellipse(d, cx + k + 1, yb - 7, 6, 6, rock)
 
 
 def paint_bridge(img):
@@ -361,6 +493,8 @@ def paint_bridge(img):
 
 def compose(t, kind, m):
     ground = mt.draw_ground(t)
+    paint_meadow(ground, t)
+    paint_tall_grass(ground)
     paint_forest_floor(ground, kind)
     paint_clearing(ground, None)
     paint_hill(ground, kind)
@@ -408,7 +542,7 @@ def main():
     assert ground.size == (m['width'] * T, m['height'] * T)
     ground.save(os.path.join(OUT, 'legacy_route1_day_ground.png'), optimize=True)
     above.save(os.path.join(OUT, 'route1_lower_above.png'), optimize=True)
-    mt.tall_grass_tile(front_only=True).save(os.path.join(OUT, 'grass_front_route1.png'))
+    grass_front_tile().save(os.path.join(OUT, 'grass_front_route1.png'))
     os.makedirs(os.path.join(ROOT, 'tools', 'preview'), exist_ok=True)
     prev = ground.copy()
     prev.alpha_composite(above)
