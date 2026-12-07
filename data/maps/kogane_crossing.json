@@ -7,6 +7,7 @@
  "indoor": false,
  "music": "kogane_crossing",
  "ground": "res://assets/overworld/route1_destinations/kogane_crossing_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_crossing_above.png",
  "blocked": [
   "########################################",
   "########.###############################",
