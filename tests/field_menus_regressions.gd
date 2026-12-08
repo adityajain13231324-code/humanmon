@@ -70,8 +70,10 @@ func open_dex(w: OverworldScreen) -> Control:
 	return null
 
 
+## The encounter "!" animation runs on real time, so wait by the clock (up to 8 s), not a frame count.
 func wait_battle() -> BattleState:
-	for i in 200:
+	var until := Time.get_ticks_msec() + 8000
+	while Time.get_ticks_msec() < until:
 		var c: Control = main.get("current")
 		if c != null and c.get_script().resource_path == "res://scripts/ui/battle_screen.gd":
 			return c.get("state") as BattleState
