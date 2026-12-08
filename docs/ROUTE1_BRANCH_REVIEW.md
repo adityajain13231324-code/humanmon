@@ -82,7 +82,7 @@ All nine suggestions above were worked through. What changed, in plain words:
 | 8 | **Hold-to-run option.** OPTIONS > Running: Toggle (tap Shift) or Hold (run while Shift is held). | |
 | 9 | **Goku's exit.** He crouches, a gust throws leaves across the whole screen, and he rises for 1.5 seconds, speeding up and fading above the trees, then a short still beat. Reduced motion skips it. | |
 | 10 | **Pokémon-style level-ups (you asked for this).** After a win the XP bar fills up. On a level-up a fanfare plays and a box shows how much each stat went up, then the new totals. Learning a move gets its own fanfare and line: "Iron Man learned Missiles!". DODGE / COUNTER and SPECIAL attacks are announced the same way. | Works in Story and the Test Arena, for every Humanmon in the team. |
-| 11 | **Route 1 redrawn (you asked for this).** The blurry Gemini picture is replaced by crisp pixel art drawn the same way as Hopewell Town: pine woods, the stone pedestal clearing, the cabin, proper ledges, a hill with the cave, a wooden footbridge, flowers and rocks. Every path, wall and grass patch is where it was. | The fork, Kogane, Sable cave and Windline get the same treatment next. |
+| 11 | **Route 1 redrawn (you asked for this).** The blurry Gemini picture is replaced by crisp pixel art drawn the same way as Hopewell Town: pine woods, the stone pedestal clearing, the cabin, proper ledges, a hill with the cave, a wooden footbridge, flowers and rocks. Every path, wall and grass patch is where it was. | The fork, Kogane, Sable cave and Windline followed (third pass below). |
 
 **Also found and fixed while doing this:** Kogane's walk grid let you walk on about 70 tiles that should be solid
 (two river tiles by the waterwheel, fences, house walls and windows, the welcome board, bushes, rocks, a lamp post,
@@ -90,3 +90,20 @@ the bench and the garden shrubs). All fixed and covered by a test; every door, s
 
 **New tests:** Route 1 ledges, grass and pedestal clearing (201 checks), trainer sight (14), more Kogane/fork checks
 in the destinations test (101), hold-to-run checks in movement (22), the new Options row (89).
+
+## Third pass: every Route 1 map drawn in code (2026-12-08)
+
+| What you'll notice | Notes |
+|---|---|
+| **Route 1 tweaks.** Livelier meadow, fuller tall-grass clumps, thicker ledges, a taller cliff, tidier trails and clearing. | `tools/make_route1_art.py` |
+| **The Three-Way Fork redrawn.** The mountain and cave mouth in the northwest, stepped cliffs with stone stairs, the blue-roofed Kogane gatehouse, plank bridges, a waterfall and the stone garden. Roofs draw over you. | `tools/make_fork_art.py` |
+| **Kogane Crossing redrawn.** The river (traced from the old picture), a turning waterwheel, the inn, mill, houses, clinic and tea stall, a crop field, fences and a garden. | `tools/make_kogane_art.py` |
+| **Sable Ink Cave redrawn.** Layered rock walls, the dark ink pool, the ring-shaped Warden chamber, crystals and stalagmites, and a warm glow at the exit. | `tools/make_sable_art.py` |
+| **Windline Ridge redrawn.** Open sky with distant mountains and mist, the half-built ropeway station with a cable car overhead, guard rails and the campfire. | `tools/make_windline_art.py` |
+| **Result screen can't be skipped by accident.** Mashing Z through the XP lines used to press Continue the instant "YOU WON!" / "CAUGHT!" appeared. It now waits a quarter of a second. | |
+
+The clinic and tea-stall rooms stay as Gemini pictures, like Hopewell's rooms. The old patch-up tools for the
+Gemini maps are gone. Every walk grid is unchanged, so every path, door, sign and person is where it was.
+
+**Tests:** all 37 test files pass (183 UI smoke checks, 1,790 rules checks). Three older tests that had been
+failing (field menus, grass footsteps, Gojo's Transform) only waited too few frames; they now wait by the clock.

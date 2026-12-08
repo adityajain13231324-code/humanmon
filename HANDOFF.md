@@ -1,4 +1,22 @@
-# HANDOFF — where HUMANMON stands (2026-12-01, simple version)
+# HANDOFF — where HUMANMON stands
+
+## Current status (2026-12-08)
+- **Route 1 is done and on `main`.** Route 1, the Three-Way Fork, Kogane Crossing (with its clinic and tea stall),
+  Sable Ink Cave (Ink Warden) and Windline Ridge are all playable. Goku's clearing spar, ledges, tall grass with
+  wild Humanmons, trainers who spot you, and Pokémon-style level-ups are in. What changed, in plain words:
+  `docs/ROUTE1_BRANCH_REVIEW.md`. Walkthrough: `docs/route1_playtest.md`, `docs/route1_destinations.md`.
+- **All outdoor maps are drawn in code** (`tools/make_town.py`, `make_route1_art.py`, `make_fork_art.py`,
+  `make_kogane_art.py`, `make_sable_art.py`, `make_windline_art.py`). Rooms are still Gemini pictures.
+- **Also on `main`:** Comet Hollow, the west trail, save slots, the field journal, Training mode, the Shinobi and
+  extra Arena fighters, four combat speeds, controller support.
+- **Tests:** all 37 files in `tests/` pass. `ui_smoke.tscn` and `pose_repair_regressions.gd` need a window;
+  `full_training_render.gd` takes over 5 minutes.
+- **Open ideas for after Route 1:** the six-pedestal Stone puzzle in the Route 1 clearing, Spider-Man's trust
+  battle, opening the washed-out road north of Kogane, the Windline ropeway, and a shop in the Mart.
+
+The sections below are the older history (2026-12-01 onward).
+
+## Earlier notes (2026-12-01, simple version)
 
 ## Owner decisions (2026-12-01, after trying the first version)
 The first version was too complex, so it was rebuilt Pokémon-style:
@@ -207,7 +225,7 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - **GitHub:** https://github.com/adityajain13231324-code/humanmon (public). The pictures in `aj folder (storing stuff)/` stay local through `.gitignore`; `ideas.txt` is shared.
 - Outdated (2v2 era): `docs/IMPLEMENTATION_DECISIONS.md`, `docs/TEST_REPORT.md`, `docs/ART_HANDOFF.md`. Each has a banner.
 
-## Next steps (owner: "first town fully ready" before Route 1)
+## Old next steps (2026-12-02; the town, UI and Route 1 items are done)
 1. ~~House detail pass~~ done. Outside: trees keep a 14px gap from building sides (no canopies tucked behind roofs); the lamp that stood inside the cafe's umbrella table moved; the town hall tower sits lower so its dome stays off Main Street. New details: dormer windows, ridge caps, roof vents and AC units, window lintels, stone foundations, potted plants by front doors, more windows (Greens', Parks', library, Center, Mart, comics), a cafe chimney. Inside: a bookshelf, floor lamp and coat rack at home; lab benches, a water cooler, crates and a rug in the lab; magazine tables and a poster in the Center; a drinks fridge, baskets, another shelf, a rug and a poster in the Mart. The corner clock shows a moon and says "Clear" at night. Check sheets: `tools/preview/houses_0..2.png` and `interiors.png`.
 2. ~~Professional UI pass~~ done. Every screen is now drawn at the full 640×360 in one gold "gauntlet" style, using the shared kit `scripts/ui/gauntlet_ui.gd` (plates, gems, sockets, bars and the gauntlet hand).
    - **Esc menu** (`pause_menu.gd`): a big gauntlet showing the team's stones and a gliding menu cursor.
