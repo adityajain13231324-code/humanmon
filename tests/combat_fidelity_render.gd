@@ -88,9 +88,11 @@ func _preview_roster() -> void:
 			await _capture("preview-" + id, Rect2i(274, 44, 160, 131))
 
 
+## Battle animations run on real time, so give up by the clock (20 s), not after a fixed number of presses.
 func _advance_until_ready(battle: Control) -> void:
-	for i in 180:
-		if battle.get("mode") == "main":
+	var until := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < until:
+		if battle.get("mode") == "main" and not bool(battle.get("_busy")):
 			return
 		await _key(KEY_Z)
 

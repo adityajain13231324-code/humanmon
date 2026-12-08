@@ -72,9 +72,9 @@ func use_route(route: Dictionary, running: bool) -> void:
 		var movement_ticks: int = world.player.get("_walk_ticks")
 		expect(movement_ticks == (8 if running else 16), "route used the requested movement cadence")
 		send_key(move_key, false)
-		for frame in 24:
-			if not world.player.moving:
-				break
+		# Walking runs on real time (Actor.TICK), so wait by the clock: a headless run can show 24 frames before one tile ends.
+		var until := Time.get_ticks_msec() + 1000
+		while world.player.moving and Time.get_ticks_msec() < until:
 			await process_frame
 		expect(world.player.cell == start + delta * i, "completed the expected tile, including the surface switch")
 		expect(playing_step_count() <= 1, "the movement did not layer two footsteps")
