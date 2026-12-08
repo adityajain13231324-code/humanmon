@@ -103,6 +103,11 @@ func mode() -> String:
 	return str(screen().get("mode"))
 
 
+## True while the battle screen (the one with a message label) is showing.
+func _in_battle() -> bool:
+	return screen() != null and screen().get("_msg") != null
+
+
 func msg() -> String:
 	return (screen().get("_msg") as Label).text
 
@@ -812,18 +817,30 @@ func wild_catch(story: Dictionary) -> void:
 	var saw_shakes := 0
 	var saw_quote := false
 	m = 0
-	while mode() != "end" and m < 60:
-		if msg().begins_with("..."):
-			saw_shakes += 1
-		if msg().begins_with("Spider-Man:"):
-			saw_quote = true
-		if msg().contains("Gotcha"):
-			await shot("story_13e_caught")
-		await key(KEY_Z)
+	var last_msg := ""
+	while _in_battle() and mode() != "end" and m < 240:
+		var now := msg()
+		if now != last_msg:
+			last_msg = now
+			if now.begins_with("..."):
+				saw_shakes += 1
+			if now.begins_with("Spider-Man:"):
+				saw_quote = true
+			if now.contains("Gotcha"):
+				await shot("story_13e_caught")
+		# Wait out auto-advancing lines (like the first throw) so a key never skips past the end screen.
+		if float(screen().get("_auto_advance_left")) >= 0.0:
+			await frames(1)
+		else:
+			await key(KEY_Z)
 		m += 1
+	check(_in_battle(), "the battle stays open until its end screen")
+	if not _in_battle():
+		return
 	eq_check(st().result, "caught", "the Space Stone catches Spider-Man")
 	check(saw_shakes >= 1, "the Stone shakes before the catch")
 	check(saw_quote, "Spider-Man says something when caught")
+	await frames(20)                     # the end screen ignores presses for a moment
 	await key(KEY_Z)                     # Continue
 	await frames(30)
 	check(screen() is OverworldScreen, "back to town after the catch")

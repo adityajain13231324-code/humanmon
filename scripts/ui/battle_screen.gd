@@ -75,6 +75,9 @@ var _gem: CatchGem                     # the Infinity Stone while it's being thr
 var _sparks: Array = []                # {pos, vel, t, life, col, size}
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
+## Ticks (ms) until the end screen's buttons accept presses, so mashing through the XP lines can't skip "YOU WON!" / "CAUGHT!".
+var _end_lock_until := 0
+const END_LOCK_MS := 250
 
 var _item_return_focus := ""
 var _item_refill_id := ""
@@ -1681,17 +1684,23 @@ func _show_end() -> void:
 	var spar := BattleEngine.is_route1_spar(state)
 	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if spar or state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
 	_msg.add_theme_font_size_override("font_size", 22)
+	_end_lock_until = Time.get_ticks_msec() + END_LOCK_MS
 	if story:
-		var cont := _button("Continue", RIGHT.position + Vector2(0, 14), Vector2(RIGHT.size.x, 30), func(): _leave(false), true, "wide")
+		var cont := _button("Continue", RIGHT.position + Vector2(0, 14), Vector2(RIGHT.size.x, 30), func(): if _end_ready(): _leave(false), true, "wide")
 		_menu_area.add_child(cont)
 		cont.grab_focus()
 		return
-	var again := _button("Fight again", RIGHT.position + Vector2(0, 1), Vector2(RIGHT.size.x, 27), func(): main.call("start_battle", party_ids, encounter_id), true, "wide")
-	var back := _button("Back to Arena", RIGHT.position + Vector2(0, 31), Vector2(RIGHT.size.x, 27), func(): main.call("show_arena"), true, "wide")
+	var again := _button("Fight again", RIGHT.position + Vector2(0, 1), Vector2(RIGHT.size.x, 27), func(): if _end_ready(): main.call("start_battle", party_ids, encounter_id), true, "wide")
+	var back := _button("Back to Arena", RIGHT.position + Vector2(0, 31), Vector2(RIGHT.size.x, 27), func(): if _end_ready(): main.call("show_arena"), true, "wide")
 	_menu_area.add_child(again)
 	_menu_area.add_child(back)
 	_grid([again, back], 1)
 	again.grab_focus()
+
+
+## False for a moment after the end screen appears (see _end_lock_until).
+func _end_ready() -> bool:
+	return Time.get_ticks_msec() >= _end_lock_until
 
 
 func _music_stop() -> void:
