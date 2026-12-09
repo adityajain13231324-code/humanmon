@@ -105,7 +105,7 @@ func _run() -> void:
 	if dex == null:
 		quit(1)
 		return
-	check(dex.get("_catalog").size() == 9, "Journal uses the nine Story species, not Arena picks")
+	check(dex.get("_catalog").size() == 10, "Journal uses the Story species (wild, starters, trust heroes), not Arena picks")
 	check(dex.call("observed", "iron_man") == 2 and not story.has("caught"), "Legacy starter counts as linked without catch array")
 	check(dex.call("observed", "spider_man") == 0 and not dex.get("_catalog").has("gojo_satoru"), "Fresh species hidden and Arena-only fighters excluded")
 	var art := dex.get("_sprite") as Control

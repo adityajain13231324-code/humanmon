@@ -150,7 +150,7 @@ NPCS = [
     dict(id='kogane_worker', sprite='route1_worker', x=21, y=4, facing='up', move='still'),
     dict(id='kogane_kaito', sprite='student', x=47, y=45, facing='left', move='still',
          event='route_battle', encounter='kogane_kaito', level=12, victory_flag='kogane_kaito_won', prize=240),
-    dict(id='kogane_spider_man', sprite='spider_man', x=58, y=16, facing='down', move='still',
+    dict(id='kogane_spider_man', sprite='spider_man', x=62, y=16, facing='down', move='still',
          sprite_path='res://assets/overworld/people/spider_man.png', event='trust_battle', encounter='trust_spider_man',
          level=10, hero='spider_man', join_level=10, hide_if='spider_man_trusted', show_if='has_starter',
          victory_flag='spider_man_trusted', background='route1_shaded'),

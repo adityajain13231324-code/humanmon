@@ -181,6 +181,6 @@ func _panel(r: Rect2, title: String, side: String, list: Array, buttons: Array[B
 			continue
 		var d: CharacterDef = content.characters[id]
 		GauntletUI.gem(self, rr.position + Vector2(18, rr.size.y * 0.5), 8.0, Stones.color(d.stone), 1.0 if sel else 0.0, _t, a)
-		var col := GauntletUI.GOLD_INK if sel or held else GauntletUI.TEXT
+		var col := GauntletUI.GOLD_HI if sel or held else GauntletUI.TEXT
 		GauntletUI.text(self, rr.position + Vector2(34, 21), d.name, 13, col, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 		GauntletUI.text(self, rr.position + Vector2(0, 21), "Lv %d" % Progression.level_of(story, id), 12, col, HORIZONTAL_ALIGNMENT_RIGHT, rr.size.x - 10, a)

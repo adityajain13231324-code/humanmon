@@ -70,11 +70,14 @@ func _run() -> void:
 			if kogane.is_water(p) and not kogane.is_blocked(p):
 				river_safe = false
 	check(river_safe, "Kogane water stays blocked apart from bridge deck")
-	for deck: Vector2i in [Vector2i(20, 9), Vector2i(26, 19)]:
+	# The big town has three bridges over the river: north road, main street, and the south lane.
+	for deck: Vector2i in [Vector2i(47, 13), Vector2i(39, 34), Vector2i(37, 48)]:
 		check(not kogane.is_blocked(deck) and kogane.terrain_at(deck) == "+", "Distinct bridge deck stays traversable and sounds like wood")
-	# Review pass: river by the wheel, bushes, rocks, the lamp post, fences and house walls are solid.
-	for c: Vector2i in [Vector2i(24, 6), Vector2i(26, 6), Vector2i(24, 7), Vector2i(16, 5), Vector2i(4, 18), Vector2i(4, 19),
-			Vector2i(5, 11), Vector2i(10, 7), Vector2i(8, 16), Vector2i(3, 21), Vector2i(35, 15), Vector2i(36, 21), Vector2i(38, 13)]:
+	# River by the wheel, house and inn walls, the well, paddy fences, lamp posts, a shrine lantern, a market stall
+	# and a cherry tree are solid.
+	for c: Vector2i in [Vector2i(45, 8), Vector2i(47, 8), Vector2i(46, 9), Vector2i(5, 10), Vector2i(16, 9), Vector2i(29, 31),
+			Vector2i(17, 37), Vector2i(4, 37), Vector2i(11, 45), Vector2i(9, 31), Vector2i(44, 12), Vector2i(57, 22),
+			Vector2i(31, 38), Vector2i(54, 20)]:
 		check(kogane.is_blocked(c), "Kogane scenery at %s can't be walked through" % str(c))
 	var town_entry := _cell(kogane.spawn("entrance"))
 	var residents := 0
