@@ -152,7 +152,8 @@ NPCS = [
          event='route_battle', encounter='kogane_kaito', level=12, victory_flag='kogane_kaito_won', prize=240),
     dict(id='kogane_spider_man', sprite='spider_man', x=58, y=16, facing='down', move='still',
          sprite_path='res://assets/overworld/people/spider_man.png', event='trust_battle', encounter='trust_spider_man',
-         level=10, hero='spider_man', join_level=10, hide_if='spider_man_trusted', show_if='has_starter'),
+         level=10, hero='spider_man', join_level=10, hide_if='spider_man_trusted', show_if='has_starter',
+         victory_flag='spider_man_trusted', background='route1_shaded'),
 ]
 WARPS_EXTRA = [dict(x=0, y=34, kind='step', to='route1_fork', spawn='from_kogane', quiet=True),
                dict(x=0, y=35, kind='step', to='route1_fork', spawn='from_kogane', quiet=True)]

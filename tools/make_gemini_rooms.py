@@ -222,7 +222,7 @@ ROOMS = {
         counters=[(3, 3), (3, 4), (3, 5), (1, 4), (2, 4), (1, 5), (2, 5)],
         signs={'mart_shelf': cells((7, 2), (8, 2), (11, 2)) + rect(6, 3, 7, 5) + rect(9, 3, 10, 5),
                'mart_baskets': cells((10, 7), (11, 7))},
-        npcs=[dict(id='clerk', sprite='clerk', x=2, y=3, facing='down', move='still'),
+        npcs=[dict(id='clerk', sprite='clerk', x=2, y=3, facing='down', move='still', event='shop', shop='hopewell'),
               dict(id='shopper', sprite='shopper', x=8, y=4, facing='left', move='look')]),
     'bedroom': dict(
         pic='06_your_bedroom_upstairs', name='Your Room', building=None,

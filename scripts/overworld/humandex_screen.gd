@@ -31,6 +31,9 @@ func _ready() -> void:
 	var field: Variant = JSON.parse_string(FileAccess.get_file_as_string(FIELD_PATH))
 	for id in Story.STARTERS:
 		_add_entry(id, "Hale Lab (starter)")
+	# Heroes who join by trust rather than in the grass (docs/CHAPTER1_SIX_STONES.md)
+	_add_entry("spider_man", "Kogane Shrine (trust test)")
+	_add_entry("kratos", "Route 1 Pedestals")
 	if field is Dictionary:
 		for area in field.get("areas", {}).values():
 			for candidate in area.get("pool", []):

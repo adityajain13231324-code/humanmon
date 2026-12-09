@@ -1,5 +1,17 @@
 {
  "npcs": {
+  "route1_kratos": {
+   "name": "Kratos",
+   "talk": [
+    {
+     "if": ["kratos_joined"],
+     "lines": ["..."]
+    },
+    {
+     "lines": ["A Stone wakes, and the old ring answers. I felt it from the mountain.", "You carry six of them and understand none of them.", "Show me that your partner fights beside you, not for you. Then I will walk with you."]
+    }
+   ]
+  },
   "route1_mara": {
    "name": "Mara",
    "talk": [

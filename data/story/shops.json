@@ -1,0 +1,21 @@
+{
+ "_about": "Mart stock and prices (G). Selling pays half the price. Items must exist in data/items/items.json. The clerk NPC opens a shop with \"event\": \"shop\" and \"shop\": <id> in its map entry.",
+ "shops": {
+  "hopewell": {
+   "name": "HOPEWELL MART",
+   "stock": [
+    {"id": "small_potion", "price": 100},
+    {"id": "ether", "price": 300}
+   ]
+  },
+  "kogane": {
+   "name": "KOGANE MART",
+   "stock": [
+    {"id": "small_potion", "price": 100},
+    {"id": "big_potion", "price": 350},
+    {"id": "ether", "price": 300},
+    {"id": "revive_shard", "price": 600}
+   ]
+  }
+ }
+}

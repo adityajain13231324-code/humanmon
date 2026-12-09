@@ -216,6 +216,8 @@ func _build_world() -> void:
 func _build_comet_details() -> void:
 	if map.id == Story.COMET_HOLLOW:
 		_comet_prop("fused_grit.png", Vector2i(20, 14))
+	if map.id == "route1" and not Story.awake_stones(story).is_empty():
+		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 		_comet_prop("rim_pebbles.png", Vector2i(18, 15))
 		_comet_device = Sprite2D.new()
 		_comet_device.centered = false
@@ -1138,6 +1140,9 @@ func _read_sign(id: String) -> void:
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
 	if id == "route_sign":
 		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the dirt trail north around the cliffs.", "Three paths meet beyond the north stairs."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
+	if str(a.data.get("event", "")) == "shop":
+		await _open_overlay(ShopScreen.new(), {"shop_id": str(a.data.get("shop", "hopewell"))})
+		await dialog.say(["Please come again!"], text.npc_name(a.actor_id))
 	await dialog.say(StoryText.fill_all(lines, _vars()))
 	const LIFE := "res://scripts/overworld/route_life.gd"
 	if id == "windline_overlook" and ResourceLoader.exists(LIFE):
@@ -1151,6 +1156,12 @@ func _read_door(b: Dictionary) -> void:
 	await dialog.say(StoryText.fill_all(text.section("doors").get(str(b["id"]), ["It's locked."]), _vars()))
 	busy = false
 
+	if id == "route1_pedestals":
+		var awake := Story.awake_stones(story)
+		if not awake.is_empty():
+			var names := ", ".join(awake.map(func(st): return str(st).capitalize()))
+			lines = ["Six stone pedestals stand in a ring, each holding a coloured stone.",
+				"The %s gem%s glow%s. The grooves between the pedestals hum faintly. (%d/6 awakened)" % [names, "s" if awake.size() > 1 else "", "" if awake.size() > 1 else "s", awake.size()]]
 
 # ================================================================== route objects
 
@@ -1266,6 +1277,29 @@ func _choose_starter(hale: Actor) -> void:
 			return
 		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"), Vector2(-1, -1), true)
 		if yes == 0:
+	await _offer_pc_box(who)
+
+
+## After healing, the Center offers its PC box when there is anyone to move around.
+func _offer_pc_box(who: String) -> void:
+	if (story.get("party", []) as Array).size() <= 1 and (story.get("box", []) as Array).is_empty():
+		return
+	var pick: int = await dialog.choose(["PC BOX", "NO THANKS"], 1, "Would you like to use the PC box?", who)
+	if pick == 0:
+		await _open_overlay(PcBoxScreen.new(), {})
+
+
+## Opens a full-screen menu (shop, PC box) over the field and waits for it to close.
+func _open_overlay(screen: Control, props: Dictionary) -> void:
+	screen.set("main", main)
+	screen.set("story", story)
+	for k in props:
+		screen.set(k, props[k])
+	_sfx("menu_open")
+	add_child(screen)
+	move_child(screen, _flash.get_index())
+	await screen.finished
+	_save()
 			break
 	Story.give_starter(story, pick)
 	_save()

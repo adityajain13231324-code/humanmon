@@ -97,6 +97,24 @@
    "encounter": "route1_kenji",
    "level": 7,
    "victory_flag": "route1_kenji_won"
+  },
+  {
+   "id": "route1_kratos",
+   "x": 7,
+   "y": 6,
+   "sprite": "kratos",
+   "facing": "down",
+   "move": "still",
+   "sprite_path": "res://assets/overworld/people/kratos.png",
+   "event": "trust_battle",
+   "encounter": "pedestal_kratos",
+   "level": 30,
+   "hero": "kratos",
+   "join_level": 20,
+   "victory_flag": "kratos_joined",
+   "show_if": "stone_awake_any",
+   "hide_if": "kratos_joined",
+   "background": "route1_shaded"
   }
  ],
  "signs": [

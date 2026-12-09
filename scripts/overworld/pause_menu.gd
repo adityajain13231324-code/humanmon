@@ -592,13 +592,18 @@ func _draw_main() -> void:
 	var w := WorldTime.weather(story, st)
 	var dark := WorldTime.night_amount(minute) > 0.5
 	GauntletUI.text(self, info.position + Vector2(16, 28), str(story.get("name", "")), 19, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, info.position + Vector2(130, 28), Story.money_text(Story.money(story)), 15, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, 110)
 	GauntletUI.text(self, info.position + Vector2(16, 50), "Day %d   %s   %s" % [int(story.get("day", 1)), WorldTime.clock_text(minute), WorldTime.weather_name(w, dark)], 13, GauntletUI.TEXT_DIM)
 	OverworldHud.weather_icon(self, info.position + Vector2(info.size.x - 30, 32), w, _t, a, dark)
 	# the Gauntlet with your team in its sockets
 	var gc := _gauntlet_c() + Vector2(0, (1.0 - a) * 40.0)
 	GauntletUI.gauntlet(self, gc, _gauntlet_s(), _stone_colors(), -1, _t, a)
 	var n := _party().size()
-	GauntletUI.text(self, Vector2(gc.x - 150, 352), "%d / 6 stones filled" % n if n > 0 else "The Gauntlet's sockets are empty...", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 300, a)
+	var awake := Story.awake_stones(story).size()
+	var filled := "%d / 6 stones filled" % n if n > 0 else "The Gauntlet's sockets are empty..."
+	if awake > 0:
+		filled += "   •   %d / 6 awakened" % awake
+	GauntletUI.text(self, Vector2(gc.x - 150, 352), filled, 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 300, a)
 	# the menu list
 	var list := Rect2(LIST.position + Vector2((1.0 - a) * 240.0, 0), LIST.size)
 	GauntletUI.plate(self, list, a)
@@ -791,6 +796,10 @@ func _draw_bag() -> void:
 		GauntletUI.gem(self, c + Vector2(0, bob), 26.0, Stones.color(st), 0.8, _t, k)
 		nm = "%s Stone" % Stones.display_name(st)
 		desc = "An Infinity Stone. Raise it to pull a wild Humanmon into your gauntlet. Works best on %s Humanmons, and on tired ones." % Stones.display_name(st)
+		if Story.stone_awake(story, st):
+			for i in 4:
+				draw_circle(c + Vector2(0, bob), 46.0 - i * 6.0, Color(Stones.color(st), (0.05 + 0.04 * sin(_t * 3.0)) * k))
+			desc = "An awakened Infinity Stone. It glows with its own light now. Raise it to pull a wild Humanmon into your gauntlet. Works best on %s Humanmons." % Stones.display_name(st)
 		tip = "Once per battle - it recharges after"
 	else:
 		var it2: ItemDef = content.get_item(sel_id)

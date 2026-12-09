@@ -409,7 +409,9 @@
    "hero": "spider_man",
    "join_level": 10,
    "hide_if": "spider_man_trusted",
-   "show_if": "has_starter"
+   "show_if": "has_starter",
+   "victory_flag": "spider_man_trusted",
+   "background": "route1_shaded"
   }
  ],
  "buildings": [

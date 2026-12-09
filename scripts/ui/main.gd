@@ -1116,6 +1116,9 @@ func _motion_text() -> String:
 
 
 func show_help() -> void:
+			var woke := Story.awaken_for_flag(story, flag)
+			if woke != "":
+				pending.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
 	if _help != null and is_instance_valid(_help):
 		_help.queue_free()
 	var d := GoldDialog.new()

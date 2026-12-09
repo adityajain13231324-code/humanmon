@@ -116,7 +116,9 @@
    "x": 2,
    "y": 3,
    "facing": "down",
-   "move": "still"
+   "move": "still",
+   "event": "shop",
+   "shop": "hopewell"
   },
   {
    "id": "shopper",

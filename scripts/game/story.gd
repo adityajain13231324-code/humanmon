@@ -157,6 +157,34 @@ static func stones(story: Dictionary) -> Array:
 	return ALL_STONES.duplicate() if has(story, "stones") else []
 
 
+## Stones start dim. Beating a Warden awakens one (docs/CHAPTER1_SIX_STONES.md). Victory flag -> Stone.
+const WARDEN_STONES := {"sable_ink_warden_defeated": "reality"}
+
+
+static func stone_awake(story: Dictionary, stone: String) -> bool:
+	return has(story, "stone_awake_" + stone)
+
+
+## The awakened Stones, in gauntlet order.
+static func awake_stones(story: Dictionary) -> Array:
+	return ALL_STONES.filter(func(s): return stone_awake(story, s))
+
+
+## Wakes a Stone. Returns false if it was already awake (or is not a Stone).
+static func awaken_stone(story: Dictionary, stone: String) -> bool:
+	if not ALL_STONES.has(stone) or stone_awake(story, stone):
+		return false
+	set_flag(story, "stone_awake_" + stone)
+	set_flag(story, "stone_awake_any")
+	return true
+
+
+## After a victory flag is set: the Stone its Warden guards, if it just woke ("" otherwise).
+static func awaken_for_flag(story: Dictionary, flag: String) -> String:
+	var stone := str(WARDEN_STONES.get(flag, ""))
+	return stone if stone != "" and awaken_stone(story, stone) else ""
+
+
 ## A caught Humanmon joins the team at its level, with the HP it had left. Returns false if the team is full.
 static func add_caught(story: Dictionary, id: String, level: int, hp: int) -> bool:
 	var party: Array = story.get_or_add("party", [])
@@ -259,6 +287,10 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 		for id in d["field_seen"]:
 			if typeof(id) == TYPE_STRING and content.characters.has(id) and content.get_character(id).kind == "humanmon":
 				note_seen(out, id)
+	# Saves from before Stones could awaken: a Warden already beaten has woken its Stone.
+	for warden_flag in WARDEN_STONES:
+		if has(out, warden_flag):
+			awaken_stone(out, str(WARDEN_STONES[warden_flag]))
 	# Saves from before Infinity Stones: a player with a partner already has them.
 	if has(out, "has_starter"):
 		if (out["party"] as Array).is_empty():
