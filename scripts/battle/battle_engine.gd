@@ -8,10 +8,13 @@ extends RefCounted
 ##   2. A switch, item or Transform happens first, then Guard, then attacks: the faster fighter (higher SPD) hits first.
 ##      If SPD is equal, your Humanmon goes first. A knocked-out fighter does not get to attack.
 ##   3. If the enemy is knocked out, the next enemy comes out. If yours is, you pick who goes next.
-## Damage = power x ATK / DEF / 2, then x2 (super effective) or x0.5 (not very effective),
-## then x1.5 if the move's Stone matches the user's Stone, then x1.5 if the user has transformed,
-## then x0.5 if the target is guarding.
-## Rounded to the nearest whole number, at least 1. No luck: the same choices always give the same result.
+## Damage works like Pokemon (Gen 3+):
+##   base = ((2 x level / 5 + 2) x power x ATK / DEF) / 50 + 2      (each step rounded down)
+##   then x1.5 if the move's Stone matches the user's Stone (STAB), x2 super effective / x0.5 not very effective,
+##   x1.5 if the user has transformed, x0.5 if the target is guarding,
+##   x1.5 on a critical hit (1 in 24), and a random 85-100% roll.  At least 1.
+## The critical hit and the roll are the only luck in an attack. They come from the battle's seed, so the same
+## seed and choices replay exactly. Free mode (tests: no "levels" given) has no luck at all (roll 100%, no crits).
 ##
 ## Catching (wild Humanmon battles only): ITEMS -> an Infinity Stone. Each Stone works once per battle.
 ## The catch is the only roll of luck in a battle, and it uses the battle's seed, so it can be replayed.
@@ -23,6 +26,11 @@ extends RefCounted
 ##                +4% per level below it (between x0.5 and x1.3)
 
 const TURN_CAP := 100
+## Free mode (no "levels" in the options, used by tests) fights at this level so numbers are Pokemon-sized.
+const FREE_LEVEL := 50
+const CRIT_CHANCE := 24        # 1 in 24
+const ROLL_MIN := 85           # damage roll 85-100%
+const TRUST_HIT := 25          # trust tests: the most one enemy hit can take, in % of your max HP
 const TRAINING_ENCOUNTER := "training_dummy"
 const ROUTE1_SPAR := "route1_goku_spar"
 const ROUTE1_SPARRING_FIGHTER := "goku"
@@ -104,6 +112,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	var s := BattleState.new()
 	s.content = content
 	s.training = training
+	s.trust = bool(options.get("trust", false))
 	s.encounter_id = TRAINING_ENCOUNTER if training else encounter_id
 	s.specials = ["transform"] if training else (options.get("specials", []) as Array).duplicate()
 	for iid in bag:
@@ -113,20 +122,22 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	var levels: Dictionary = {} if training else options.get("levels", {})
 	for i in party_ids.size():
 		var pid := str(party_ids[i])
-		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, 1)), 1, Progression.MAX_LEVEL), free))
+		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, FREE_LEVEL if free else 1)), 1, Progression.MAX_LEVEL), free))
 	# "hp": HP carried over from an earlier battle (Story Mode). Always at least 1, never above max.
 	var hp_in: Dictionary = {} if training else options.get("hp", {})
 	for f in s.teams[0]:
 		if hp_in.has(f.def.id):
 			f.hp = clampi(int(hp_in[f.def.id]), 1, f.max_hp)
-	var elevel := clampi(int(options.get("enemy_level", 1)), 1, Progression.MAX_LEVEL)
+	var elevel := clampi(int(options.get("enemy_level", FREE_LEVEL if not options.has("levels") else 1)), 1, Progression.MAX_LEVEL)
+	s.luck = options.has("levels") and not training
+	(s.teams[0][s.active[0]] as Fighter).fought = true
 	s.seed = int(options.get("seed", 0))
 	for st in options.get("stones", []):
 		if not s.stones.has(str(st)):
 			s.stones.append(str(st))
 	var ev: Array = []
 	if training:
-		s.teams[1].append(Fighter.create(content.get_character(TRAINING_ENCOUNTER), content, 1, 0))
+		s.teams[1].append(Fighter.create(content.get_character(TRAINING_ENCOUNTER), content, 1, 0, s.fighter(0).level))
 		ev.append(_ev("send_out", "Training: every move is unlocked. The dummy will not fight back.", {"side": 1, "uid": s.fighter(1).uid}))
 	elif route_spar:
 		s.teams[1].append(Fighter.create(content.get_character(ROUTE1_SPARRING_FIGHTER), content, 1, 0, ROUTE1_SPAR_LEVEL, true))
@@ -144,9 +155,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		# Warden's identity, charge cycle, type chart and move power unchanged.
 		if encounter_id == "boss" and bool(options.get("sable_warden", false)) and s.fighter(1).def.id == "ink_warden":
 			var warden := s.fighter(1)
-			warden.max_hp = 210
+			warden.max_hp = warden.max_hp * 7 / 8
 			warden.hp = warden.max_hp
-			warden.atk = 7
+			warden.atk = warden.atk * 7 / 12
 		ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
 	return {"state": s, "errors": errors, "events": ev}
@@ -155,28 +166,43 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 # ------------------------------------------------------------------ damage
 
 ## Pure damage maths. Returns {"damage", "effect", "same_stone"}.
+## Pure damage maths (see the top of this file). Returns {"damage", "effect", "same_stone", "crit"}.
+## level = the attacker's level; roll = 85..100 (percent); crit = a critical hit.
 static func compute(power: int, atk: int, def: int, move_stone: String, user_stone: String,
-		target_stone: String, guarding: bool, transformed: bool = false) -> Dictionary:
+		target_stone: String, guarding: bool, transformed: bool = false, level: int = FREE_LEVEL,
+		roll: int = 100, crit: bool = false) -> Dictionary:
 	var eff := Stones.effect(move_stone, target_stone)
 	var m := Stones.multiplier(eff)
-	var top := power * atk * m.x
-	var bottom := def * 2 * m.y
+	var dmg := (2 * level / 5 + 2) * power * atk / maxi(1, def) / 50 + 2
+	if crit:
+		dmg = dmg * 3 / 2
+	dmg = dmg * clampi(roll, 1, 100) / 100
 	var same := move_stone != Stones.NEUTRAL and move_stone == user_stone
 	if same:
-		top *= 3
-		bottom *= 2
+		dmg = dmg * 3 / 2
+	dmg = dmg * m.x / m.y
 	if transformed:
-		top *= 3
-		bottom *= 2
+		dmg = dmg * 3 / 2
 	if guarding:
-		bottom *= 2
-	var dmg := (2 * top + bottom) / (2 * bottom)   # round half up
-	return {"damage": maxi(dmg, 1), "effect": eff, "same_stone": same}
+		dmg = dmg / 2
+	return {"damage": maxi(dmg, 1), "effect": eff, "same_stone": same, "crit": crit}
 
 
-static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter) -> Dictionary:
+## The expected damage (no crit, a full 100% roll): what the enemy AI and previews use.
+static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter, roll: int = 100, crit: bool = false) -> Dictionary:
 	var m := content.get_move(move_id)
-	return compute(m.power, attacker.atk, target.def_stat, m.stone, attacker.def.stone, target.def.stone, target.guarding, attacker.transformed)
+	return compute(m.power, attacker.atk, target.def_stat, m.stone, attacker.def.stone, target.def.stone, target.guarding,
+		attacker.transformed, attacker.level, roll, crit)
+
+
+## The luck for one attack, from the battle seed: {"roll": 85..100, "crit": bool}. Free mode: {100, false}.
+static func attack_luck(state: BattleState, actor: Fighter, salt: String) -> Dictionary:
+	if not state.luck:
+		return {"roll": 100, "crit": false}
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([state.seed, state.turn, actor.uid, salt, state.hits])
+	state.hits += 1
+	return {"roll": r.randi_range(ROLL_MIN, 100), "crit": r.randi_range(1, CRIT_CHANCE) == 1}
 
 
 # ------------------------------------------------------------------ choices
@@ -451,6 +477,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		var old := state.fighter(0)
 		state.active[0] = int(action["to"])
 		var nf := state.fighter(0)
+		nf.fought = true
 		ev.append(_ev("switch", "Come back, %s! Go, %s!" % [old.def.name, nf.def.name], {"side": 0, "uid": nf.uid, "out": old.uid}))
 	if kind == "item":
 		_use_item(state, action, ev)
@@ -653,16 +680,23 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.dodging:
 		ev.append(_ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
 		return
-	var r := damage_against(state.content, actor, mid, target)
+	var luck := attack_luck(state, actor, mid)
+	var r := damage_against(state.content, actor, mid, target, int(luck["roll"]), bool(luck["crit"]))
 	var dmg := int(r["damage"])
-	if is_route1_spar(state) and actor.side == 1 and state.turn == 1:
-		# The instructor pulls his opening strike. Even a Lv1 starter gets a
-		# turn to see his Kamehameha tell instead of going straight to a blackout.
-		dmg = mini(dmg, maxi(1, target.max_hp * 3 / 5))
+	if is_route1_spar(state) and actor.side == 1 and not charged:
+		# A level-20 instructor pulls his normal punches (at most 45% of your HP, 60% on the opener so
+		# the lesson starts with a real hit). Only the warned, charged Kamehameha lands at full power.
+		dmg = mini(dmg, maxi(1, target.max_hp * (60 if state.turn == 1 else 45) / 100))
+	if state.trust and actor.side == 1:
+		# A trust test: a far stronger hero holds back (at most TRUST_HIT % of your HP per hit).
+		dmg = mini(dmg, maxi(1, target.max_hp * TRUST_HIT / 100))
+	var crit_txt := "A critical hit! " if bool(r["crit"]) else ""
 	if str(r["effect"]) == Stones.SUPER:
-		ev.append(_ev("effect", "It's super effective!", {"effect": Stones.SUPER}))
+		ev.append(_ev("effect", crit_txt + "It's super effective!", {"effect": Stones.SUPER, "crit": bool(r["crit"])}))
 	elif str(r["effect"]) == Stones.WEAK:
-		ev.append(_ev("effect", "It's not very effective...", {"effect": Stones.WEAK}))
+		ev.append(_ev("effect", crit_txt + "It's not very effective...", {"effect": Stones.WEAK, "crit": bool(r["crit"])}))
+	elif bool(r["crit"]):
+		ev.append(_ev("effect", "A critical hit!", {"effect": "crit", "crit": true}))
 	if state.training and target.side == 1:
 		# Keep HP unchanged but give the real nominal hit number to dialogue and VFX.
 		ev.append(_ev("damage", "Training hit: %d damage." % dmg, {"side": 1, "uid": target.uid, "amount": dmg, "hp_lost": dmg, "hp_after": target.hp, "effect": r["effect"]}))
@@ -672,8 +706,13 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	var txt := "%s took %d damage." % [target.def.name, hp_lost]
 	if target.guarding:
 		txt = "%s guarded and took only %d damage." % [target.def.name, hp_lost]
-	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"]}))
-	if target.hp == 0:
+	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
+	if state.trust and target.side == 1 and target.hp > 0 and target.hp * 2 <= target.max_hp:
+		# You've proven yourself: they lower their weapons instead of being knocked out.
+		ev.append(_ev("yield", "%s lowers their guard. You've earned their trust!" % target.def.name, {"side": 1, "uid": target.uid}))
+		target.hp = 0
+		ev.append(_ev("ko", "%s steps back from the fight." % target.def.name, {"side": target.side, "uid": target.uid}))
+	elif target.hp == 0:
 		ev.append(_ev("ko", "%s was knocked out!" % target.def.name, {"side": target.side, "uid": target.uid}))
 	elif target.countering:
 		var back := maxi(1, (dmg + 1) / 2)   # half, rounded up
@@ -724,6 +763,7 @@ static func choose_replacement(state: BattleState, index: int) -> Array:
 		return ev
 	state.active[0] = index
 	state.phase = "choose"
+	state.fighter(0).fought = true
 	ev.append(_ev("send_out", "Go, %s!" % state.fighter(0).def.name, {"side": 0, "uid": state.fighter(0).uid}))
 	return ev
 

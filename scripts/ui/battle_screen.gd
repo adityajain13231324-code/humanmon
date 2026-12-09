@@ -155,7 +155,7 @@ func _ready() -> void:
 	var speed_label := str(set_d.get("battle_speed", default_speed)) if set_d is Dictionary else default_speed
 	_combat_speed = float(COMBAT_SPEED_SCALE.get(speed_label, COMBAT_SPEED_SCALE[default_speed]))
 	_neon = typeof(set_d) == TYPE_DICTIONARY and str((set_d as Dictionary).get("battle_theme", "classic")) == "neon"
-	_ground_y = 240.0 if _neon else 278.0
+	_ground_y = 250.0 if _neon else 278.0   # Neon: low enough that heads clear the HP cards
 	# the Neon Ring look always fights in the owner's Gemini neon arena
 	if _neon and ResourceLoader.exists(NEON_ARENA):
 		_bg = load(NEON_ARENA)
@@ -775,6 +775,8 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 			_sfx("hit_weak")
 		_:
 			_sfx("hit")
+	if bool(e.get("crit", false)):
+		big = true
 	# The authored hurt row itself starts with a white hit-flash.
 	if not _reduced():
 		_anim(side, "hurt")

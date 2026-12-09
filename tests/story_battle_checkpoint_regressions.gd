@@ -40,30 +40,30 @@ func _run() -> void:
 		Story.set_flag(story, "start_thought")
 		Story.give_starter(story, "iron_man")
 		var team: Array = story["party"]
-		story["hp"] = {"iron_man": 60}
+		story["hp"] = {"iron_man": 20}
 		progress["story"] = story
 		main.set("progress", progress)
 		main.set("battle_context", "story")
 		main.set("_story_blot", "fixture_encounter")
 		_check(main.call("save_now") == "", "fixture checkpoint saves")
 		var baseline := FileAccess.get_file_as_string(path)
-		var options := {"levels": {"iron_man": 5}, "bag": {"small_potion": 3}, "hp": {"iron_man": 60}}
+		var options := {"levels": {"iron_man": 5}, "enemy_level": 2, "bag": {"small_potion": 3}, "hp": {"iron_man": 20}}
 		if wild:
 			options["wild"] = "spider_man"
 		var state: BattleState = BattleEngine.create_battle(content, team, "first_fight", options)["state"]
 		# Isolate save timing by providing the outcome the battle hands to the UI.
 		state.result = "caught" if wild else "victory"
 		state.bag["small_potion"] = 2
-		state.fighter(0).hp = 33
+		state.fighter(0).hp = 13
 		var gained := Progression.xp_for_win(state)
 		var messages: Array = main.call("award_xp", state, team)
 		_check(not messages.is_empty() and _xp(story, "iron_man") == gained, "the result UI can present earned XP before Continue")
 		_check(FileAccess.get_file_as_string(path) == baseline, "victory/capture presentation leaves the on-disk checkpoint unchanged")
 		var before: Dictionary = _saved(path, content)["story"]
-		_check(_xp(before, "iron_man") == 0 and before["hp"]["iron_man"] == 60 and before["bag"]["small_potion"] == 3, "reopening without Continue restores the whole pre-battle checkpoint")
+		_check(_xp(before, "iron_man") == 0 and before["hp"]["iron_man"] == 20 and before["bag"]["small_potion"] == 3, "reopening without Continue restores the whole pre-battle checkpoint")
 		main.call("story_battle_done", state)
 		var after: Dictionary = _saved(path, content)["story"]
-		_check(_xp(after, "iron_man") == gained and after["hp"]["iron_man"] == 33 and after["bag"]["small_potion"] == 2, "Continue persists XP, carried HP, and item use together")
+		_check(_xp(after, "iron_man") == gained and after["hp"]["iron_man"] == 13 and after["bag"]["small_potion"] == 2, "Continue persists XP, carried HP, and item use together")
 		if wild:
 			_check(after["party"].has("spider_man") and after["caught"].has("spider_man") and Story.has(after, "first_catch"), "capture and first-catch flag survive reopening")
 		else:
@@ -73,10 +73,13 @@ func _run() -> void:
 	var in_story: Dictionary = main.get("progress")["story"]
 	var story_xp := _xp(in_story, "iron_man")
 	var arena: BattleState = BattleEngine.create_battle(content, ["iron_man"], "first_fight")["state"]
+	# What the arena team should look like afterwards (XP may roll over into a level).
+	var expect := (main.get("progress") as Dictionary).duplicate(true)
+	Progression.give_xp(expect, content, ["iron_man"], Progression.xp_for_win(arena))
 	main.set("battle_context", "arena")
 	main.call("award_xp", arena, ["iron_man"])
 	var after_arena := _saved(path, content)
-	_check(_xp(after_arena, "iron_man") == Progression.xp_for_win(arena), "Arena XP still saves immediately")
+	_check(_xp(after_arena, "iron_man") == _xp(expect, "iron_man") and Progression.level_of(after_arena, "iron_man") == Progression.level_of(expect, "iron_man"), "Arena XP still saves immediately")
 	_check(_xp(after_arena["story"], "iron_man") == story_xp, "Arena XP cannot change the Story checkpoint")
 
 	main.queue_free()

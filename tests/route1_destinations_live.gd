@@ -153,7 +153,8 @@ func cave_test() -> void:
 	check(w.atmo.music_track() == "sable_ink_cave" and w.blots.is_empty() and w.wilds.is_empty(), "Cave atmosphere loads without random battles")
 	var line := await interact(w, Vector2i(7, 8), "up", 1)
 	check(line.contains("Guard") and main.get("current") == w, "Warden warns about the ring; decline is safe")
-	story["humanmons"]["iron_man"]["level"] = 5
+	story["humanmons"]["iron_man"]["level"] = 8   # about where you arrive after Mara and Kenji
+	story.erase("hp")   # a full-health team, whatever the town test left behind
 	await interact(w, Vector2i(7, 8), "up", 0)
 	var b: Control = main.get("current")
 	if b == w:
@@ -161,12 +162,13 @@ func cave_test() -> void:
 		return
 	check(b.get("background") == "sable_ink_cave" and b.get("_warden_glyph") != null and b.get("_warden_ring") != null, "Real Warden fight loads cave stage and telegraph textures")
 	var state: BattleState = b.get("state")
-	check(state != null and state.fighter(1).level == 11, "Story encounter uses Warden level 11")
+	check(state != null and state.fighter(1).level == 9, "Story encounter uses Warden level 9")
 	if state == null:
 		return
-	check(state.fighter(1).max_hp == 210 and state.fighter(1).atk == 7, "Cave boss is tuned for a first-route party")
-	var arena: BattleState = BattleEngine.create_battle(main.get("content"), ["iron_man"], "boss", {"enemy_level": 11})["state"]
-	check(arena.fighter(1).max_hp == 480 and arena.fighter(1).atk == 24, "Story tuning leaves the regular Arena boss unchanged")
+	var arena: BattleState = BattleEngine.create_battle(main.get("content"), ["iron_man"], "boss", {"enemy_level": 9})["state"]
+	check(state.fighter(1).max_hp == arena.fighter(1).max_hp * 7 / 8 and state.fighter(1).atk == arena.fighter(1).atk * 7 / 12, "Cave boss is tuned for a first-route party (7/8 HP, 7/12 ATK)")
+	var plain := Fighter.create(main.get("content").get_character("ink_warden"), main.get("content"), 1, 0, 9, true)
+	check(arena.fighter(1).max_hp == plain.max_hp and arena.fighter(1).atk == plain.atk, "Story tuning leaves the regular Arena boss unchanged")
 	check(await battle_menu(b), "Warden intro finishes at the command menu")
 	for action: Dictionary in [{"kind": "move", "move": "laser"}, {"kind": "guard", "style": "block"}, {"kind": "move", "move": "laser"}]:
 		b.call("_do_action", action)
@@ -176,7 +178,7 @@ func cave_test() -> void:
 	check(bool(b.get("_warden_charge")) and "sable_charge_warning" in (main.get("sfx_log") as Array), "The real charge action keeps the ring up and plays the dedicated warning")
 	b.call("_do_action", {"kind": "guard", "style": "block"})
 	check(await battle_menu(b, true) and not bool(b.get("_warden_charge")), "The charge indicator clears through release, even if the Warden wins")
-	check(state.fighter(0).alive(), "A full Lv5 starter can survive the first attack cycle by guarding the warning")
+	check(state.fighter(0).alive(), "A full Lv8 starter can survive the first attack cycle by guarding the warning")
 	state.result = "defeat"
 	main.call("story_battle_done", state)
 	w = await ready_at("sable_ink_cave")

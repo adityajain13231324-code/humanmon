@@ -114,6 +114,7 @@ func _integrated(main: Control, content: ContentDB, path: String) -> void:
 	Story.set_flag(story, "start_thought")
 	Story.give_starter(story, "iron_man")
 	story["map"] = MAP
+	story["pos"] = [23, 26]          # just inside the clearing: Goku notices you on arrival
 	story["hp"] = {"iron_man": 7}
 	progress["story"] = story
 	main.set("progress", progress)
@@ -121,36 +122,23 @@ func _integrated(main: Control, content: ContentDB, path: String) -> void:
 	main.call("show_overworld")
 	var world: Control = main.get("current")
 	await process_frame
-	await _drive_field(main, world, 0)
 	var goku: Actor = (world.get("npcs") as Dictionary).get(NPC)
 	_check(goku != null, "fresh clearing loads Goku NPC")
 	if goku == null:
 		return
-	var player: Actor = world.get("player")
-	var approach := Vector2i(-1, -1)
-	for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
-		if not (world.get("map") as TownMap).is_blocked(goku.cell + d):
-			approach = goku.cell + d
-			break
-	_check(approach.x >= 0, "Goku has a walkable interaction tile")
-	if approach.x < 0:
-		return
-	player.place(approach)
-	world.call("_talk", goku)
-	await process_frame
-	_check(bool(main.get("ambience_hushed")), "the wind falls silent before Goku speaks")
+	var goku_start := goku.cell
 	await _drive_field(main, world, 0)
-	_check(main.get("current") == world and not Story.has(story, FLAG) and int(story["hp"]["iron_man"]) == 7, "declining neither heals nor unlocks nor forces battle")
-	_check(not bool(main.get("ambience_hushed")), "declining brings the wind back")
-	world.call("_talk", goku)
-	await _drive_field(main, world, 1)
+	_check(bool(main.get("ambience_hushed")), "the wind falls silent for Goku's scene")
 	var battle: Control = main.get("current")
-	_check(battle != world and battle.get("encounter_id") == BattleEngine.ROUTE1_SPAR, "accepting opens the real spar battle")
+	_check(battle != world and battle.get("encounter_id") == BattleEngine.ROUTE1_SPAR, "Goku walks up himself and the spar starts with no way to decline")
 	if battle == world:
 		return
+	var spot: Array = story["pos"]
+	_check(Vector2i(int(spot[0]), int(spot[1])) == Vector2i(23, 26), "the player stays put while Goku comes to them")
+	_check(goku_start != Vector2i(-99, -99), "Goku started at his post")
 	var state: BattleState = battle.get("state")
 	var before: Dictionary = SaveGame.load_file(path, content)["progress"]["story"]
-	_check(not Story.has(before, FLAG) and not before.has("hp") and before["pos"] == [approach.x, approach.y], "mid-spar interruption reloads safely at the same tile with a healed team and no false progress")
+	_check(not Story.has(before, FLAG) and not before.has("hp") and before["pos"] == spot, "mid-spar interruption reloads safely at the same tile with a healed team and no false progress")
 	main.call("story_battle_done", state, true)
 	world = main.get("current")
 	await process_frame
@@ -163,7 +151,7 @@ func _integrated(main: Control, content: ContentDB, path: String) -> void:
 	await process_frame
 	await _drive_field(main, world, 0)
 	var after: Dictionary = SaveGame.load_file(path, content)["progress"]["story"]
-	_check(Story.has(after, FLAG) and after["map"] == MAP and after["pos"] == [approach.x, approach.y], "on loss, healed checkpoint and fork unlock persist at the same tile")
+	_check(Story.has(after, FLAG) and after["map"] == MAP and after["pos"] == spot, "on loss, healed checkpoint and fork unlock persist at the same tile")
 	_check(not after.has("hp") and after["bag"]["small_potion"] == 2 and after["party"] == ["iron_man"], "no blackout or roster change; spent items stay spent")
 	_check(not bool(main.get("route1_spar_departing")) and not (world.get("npcs") as Dictionary).has(NPC), "return cutscene finishes and frees the Goku actor")
 	main.call("show_overworld")

@@ -77,7 +77,7 @@ func _engine(db: ContentDB) -> void:
 			_check(practice != null and BattleEngine.move_options(practice).size() == definition.moves.size() and BattleEngine.move_options(practice).all(func(move: Dictionary) -> bool: return bool(move["enabled"])), "%s can practice every completed move" % id)
 			if practice != null and not definition.special_moves.is_empty():
 				_check(BattleEngine.special_move_options(practice).all(func(move: Dictionary) -> bool: return bool(move["enabled"])), "%s can practice every Special move" % id)
-	var made := BattleEngine.create_battle(db, ["batman_arkham"], TARGET, {"training": true, "levels": {"batman_arkham": 50}, "hp": {"batman_arkham": 1}, "bag": {"ether": 1}})
+	var made := BattleEngine.create_battle(db, ["batman_arkham"], TARGET, {"training": true, "levels": {"batman_arkham": 7}, "hp": {"batman_arkham": 1}, "bag": {"ether": 1}})
 	var s := made["state"] as BattleState
 	_check(s != null and s.training, "Training is an explicit battle context")
 	if s == null:
@@ -85,7 +85,7 @@ func _engine(db: ContentDB) -> void:
 	var hero := s.fighter(0)
 	var dummy := s.fighter(1)
 	_check(s.clone().training and dummy.def.name == "Training Dummy" and s.teams[1].size() == 1, "target is separate from regular encounters; clones keep mode")
-	_check(s.bag.is_empty() and hero.hp == hero.max_hp and hero.level == 1 and hero.free, "training ignores caller save-like overrides")
+	_check(s.bag.is_empty() and hero.hp == hero.max_hp and hero.level == BattleEngine.FREE_LEVEL and hero.free, "training ignores caller save-like overrides")
 	_check(BattleEngine.move_options(s).size() == 4 and hero.special_moves.size() == 4 and hero.knows_guard("counter"), "all four regular, all four Arkham vehicle moves and guards are unlocked at level 1")
 	_check(db.encounter_order.find(TARGET) == -1 and not db.encounters.has(TARGET), "dummy never appears in standard encounter list")
 	_check(BattleEngine.create_battle(db, ["iron_man", "thor"], TARGET, {"training":true})["state"] == null, "training allows one chosen fighter")

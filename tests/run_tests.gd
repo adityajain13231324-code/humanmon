@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math",
+		"t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -150,22 +150,97 @@ func t_stone_chart() -> void:
 
 
 func t_damage_math() -> void:
-	# Laser (Mind 45) by Iron Man (ATK 14) on Smudge (Space, DEF 9): 45*14/9/2 = 35, x2 super, x1.5 same Stone = 105
-	eq(int(BattleEngine.compute(45, 14, 9, "mind", "mind", "space", false)["damage"]), 105, "Laser on Smudge")
-	# Punch (plain 35): 35*14/9/2 = 27.2 -> 27
-	eq(int(BattleEngine.compute(35, 14, 9, "neutral", "mind", "space", false)["damage"]), 27, "Punch on Smudge")
-	# Not very effective: Laser on Ink Warden (Soul, DEF 12): 45*14/12/2 = 26.25 x0.5 x1.5 = 19.69 -> 20
-	var r := BattleEngine.compute(45, 14, 12, "mind", "mind", "soul", false)
-	eq(int(r["damage"]), 20, "Laser on Ink Warden")
+	# Pokemon formula at level 50: Iron Man ATK stat 103, Smudge DEF stat 68, Ink Warden ATK/DEF 89, Iron Man DEF 75.
+	eq(Progression.stat_at(14, 50), 103, "ATK 14 at level 50 = 2*98*50/100+5 = 103")
+	eq(Progression.stat_at(9, 50), 68, "DEF 9 at level 50 = 68")
+	# Laser (Mind 45) on Smudge: (22*45*103/68)/50+2 = 31, x1.5 same Stone = 46, x2 super = 92
+	eq(int(BattleEngine.compute(45, 103, 68, "mind", "mind", "space", false, false, 50)["damage"]), 92, "Laser on Smudge")
+	# Punch (plain 35): (22*35*103/68)/50+2 = 25
+	eq(int(BattleEngine.compute(35, 103, 68, "neutral", "mind", "space", false, false, 50)["damage"]), 25, "Punch on Smudge")
+	# Not very effective: Laser on Ink Warden (Soul, DEF 89): 24 x1.5 = 36 x0.5 = 18
+	var r := BattleEngine.compute(45, 103, 89, "mind", "mind", "soul", false, false, 50)
+	eq(int(r["damage"]), 18, "Laser on Ink Warden")
 	eq(str(r["effect"]), Stones.WEAK, "Mind on Soul is not very effective")
-	# Ink Flood (Soul 90) by Warden (ATK 12) on Iron Man (Mind, DEF 10): 54 x2 x1.5 = 162; guarded = 81
-	eq(int(BattleEngine.compute(90, 12, 10, "soul", "soul", "mind", false)["damage"]), 162, "Ink Flood on Iron Man")
-	eq(int(BattleEngine.compute(90, 12, 10, "soul", "soul", "mind", true)["damage"]), 81, "Guard halves Ink Flood")
-	# Exactly .5 rounds up: 35*1/7/2 = 2.5 -> 3
-	eq(int(BattleEngine.compute(35, 1, 7, "neutral", "mind", "soul", false)["damage"]), 3, "2.5 rounds up to 3")
+	# Ink Flood (Soul 90) by Warden on Iron Man: 144; guarded = 72
+	eq(int(BattleEngine.compute(90, 89, 75, "soul", "soul", "mind", false, false, 50)["damage"]), 144, "Ink Flood on Iron Man")
+	eq(int(BattleEngine.compute(90, 89, 75, "soul", "soul", "mind", true, false, 50)["damage"]), 72, "Guard halves Ink Flood")
+	# Luck: a critical hit is x1.5, the roll is 85-100%
+	eq(int(BattleEngine.compute(35, 103, 68, "neutral", "mind", "space", false, false, 50, 100, true)["damage"]), 37, "critical Punch = 25 x1.5 -> 37")
+	eq(int(BattleEngine.compute(35, 103, 68, "neutral", "mind", "space", false, false, 50, 85)["damage"]), 21, "lowest roll: 25 x85% -> 21")
+	check(bool(BattleEngine.compute(35, 103, 68, "neutral", "mind", "space", false, false, 50, 100, true)["crit"]), "the result says it was a critical hit")
+	# Level matters: the same stats at level 5 do far less
+	check(int(BattleEngine.compute(35, 103, 68, "neutral", "mind", "space", false, false, 5)["damage"]) < 10, "low-level attacker hits softly")
 	# Always at least 1
-	eq(int(BattleEngine.compute(1, 1, 99, "neutral", "mind", "soul", true)["damage"]), 1, "minimum damage is 1")
-	check(not bool(BattleEngine.compute(35, 14, 9, "neutral", "neutral", "space", false)["same_stone"]), "plain moves never get the same-Stone bonus")
+	eq(int(BattleEngine.compute(1, 1, 99, "neutral", "mind", "soul", true, false, 1)["damage"]), 1, "minimum damage is 1")
+	check(not bool(BattleEngine.compute(35, 103, 68, "neutral", "neutral", "space", false)["same_stone"]), "plain moves never get the same-Stone bonus")
+
+func t_luck() -> void:
+	var db := content()
+	# Leveled battles roll 85-100% and can crit (1 in 24); the same seed replays exactly.
+	var amounts := []
+	var crits := 0
+	for seed in 40:
+		var r := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 30}, "enemy_level": 30, "seed": seed})
+		var st: BattleState = r["state"]
+		check(st.luck, "leveled battle has luck")
+		var full := int(BattleEngine.damage_against(db, st.fighter(0), "punch", st.fighter(1))["damage"])
+		var ev := BattleEngine.take_turn(st, {"kind": "move", "move": "punch"})
+		var hit: Dictionary = of_type(ev, "damage").filter(func(e): return int(e["side"]) == 1)[0]
+		var amt := int(hit["amount"])
+		if bool(hit.get("crit", false)):
+			crits += 1
+			check(amt >= full * 3 / 2 * 85 / 100 - 1 and amt <= full * 3 / 2, "crit is x1.5 with a roll (%d vs %d)" % [amt, full])
+		else:
+			check(amt >= full * 85 / 100 - 1 and amt <= full, "roll stays within 85-100%% (%d vs %d)" % [amt, full])
+		amounts.append(amt)
+	check(amounts.min() < amounts.max(), "damage varies from battle to battle")
+	check(crits < 20, "critical hits are rare (%d of 40)" % crits)
+	var a := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 30}, "enemy_level": 30, "seed": 7})["state"] as BattleState
+	var b := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 30}, "enemy_level": 30, "seed": 7})["state"] as BattleState
+	for i in 3:
+		BattleEngine.take_turn(a, {"kind": "move", "move": "punch"})
+		BattleEngine.take_turn(b, {"kind": "move", "move": "punch"})
+	eq(var_to_str(a.snapshot()), var_to_str(b.snapshot()), "the same seed and choices give the same battle")
+	# A level gap matters: level 5 vs a level 20 opponent barely scratches it.
+	var gap := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 5}, "enemy_level": 20})["state"] as BattleState
+	gap.luck = false
+	var low := int(BattleEngine.damage_against(db, gap.fighter(0), "laser", gap.fighter(1))["damage"])
+	var even := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 20}, "enemy_level": 20})["state"] as BattleState
+	var same := int(BattleEngine.damage_against(db, even.fighter(0), "laser", even.fighter(1))["damage"])
+	check(low * 2 < same, "a level-5 attacker does far less than a level-20 one (%d vs %d)" % [low, same])
+
+
+func t_xp_share() -> void:
+	var db := content()
+	var p := Progression.new_progress(db)
+	var ev := Progression.give_xp_events(p, db, ["iron_man", "thor"], 100, ["iron_man"])
+	var gains: Array = ev.filter(func(e): return e["kind"] == "gain")
+	eq(int(gains[0]["xp"]), 100, "the one who fought gets all the XP")
+	eq(int(gains[1]["xp"]), 50, "the bench gets half (XP Share)")
+	var s := battle_opt(db, ["iron_man", "thor"], "t_slow", {"levels": {"iron_man": 5, "thor": 5}})
+	eq(Progression.fought_ids(s), ["iron_man"], "only the lead has fought at the start")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(Progression.fought_ids(s), ["iron_man", "thor"], "switching in counts as fighting")
+
+
+func t_trust_test() -> void:
+	var db := ContentDB.load_default()
+	if not db.encounters.has("pedestal_kratos"):
+		return
+	# Kratos at Lv30 tests a Lv14 team: he holds back (30% of your HP per hit) and yields at half HP.
+	var s: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30, "trust": true, "seed": 3})["state"]
+	check(s.trust and s.fighter(1).level == 30, "trust test keeps the hero at full level")
+	var hits := of_type(BattleEngine.take_turn(s, {"kind": "move", "move": "slam"}), "damage").filter(func(e): return int(e["side"]) == 0)
+	for h in hits:
+		check(int(h["hp_lost"]) <= s.fighter(0).max_hp * BattleEngine.TRUST_HIT / 100, "a trust hit takes at most 30%% of your HP (%d)" % int(h["hp_lost"]))
+	s.fighter(0).hp = s.fighter(0).max_hp
+	s.fighter(1).hp = s.fighter(1).max_hp / 2 + 3
+	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": "hammer_throw"})
+	eq(of_type(ev, "yield").size(), 1, "dropping the hero to half HP makes them yield")
+	eq(s.result, "victory", "a yield counts as winning the trust test")
+	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30})["state"]
+	check(not plain.trust, "ordinary battles are not trust tests")
+
 
 
 func t_turn_order() -> void:
@@ -176,6 +251,7 @@ func t_turn_order() -> void:
 	eq(int(mv[0]["side"]), 0, "faster Humanmon attacks first")
 	# Iron Man (SPD 11) vs Scrawl (SPD 12): Scrawl first
 	s = battle(db, ["iron_man"], "blot_pair")
+	s.fighter(1).hp = 1
 	BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})   # KOs Smudge, Scrawl comes out
 	eq(s.fighter(1).def.id, "scrawl_blot", "Scrawl comes out next")
 	mv = of_type(BattleEngine.take_turn(s, {"kind": "move", "move": "punch"}), "move")
@@ -234,6 +310,7 @@ func t_uses_per_move() -> void:
 func t_knockouts_and_next_enemy() -> void:
 	var db := content()
 	var s := battle(db, ["iron_man"], "first_fight")
+	s.fighter(1).hp = 1          # Pokemon numbers: a same-level fight takes a few hits, so start Smudge on its last legs
 	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
 	eq(of_type(ev, "effect").size(), 1, "super effective message shown")
 	eq(str(of_type(ev, "effect")[0]["text"]), "It's super effective!", "message text")
@@ -242,6 +319,7 @@ func t_knockouts_and_next_enemy() -> void:
 	eq(s.result, "victory", "beating the only enemy wins")
 	check(BattleEngine.check_action(s, {"kind": "move", "move": "punch"}) != "", "no actions after the battle ends")
 	s = battle(db, ["iron_man"], "blot_pair")
+	s.fighter(1).hp = 1
 	ev = BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
 	eq(str(ev[ev.size() - 1]["type"]), "send_out", "next enemy comes out")
 	eq(s.active[1], 1, "Scrawl is now the enemy")
@@ -251,6 +329,7 @@ func t_knockouts_and_next_enemy() -> void:
 func t_replacement_and_defeat() -> void:
 	var db := content()
 	var s := battle(db, ["iron_man", "thor"], "t_crusher")
+	s.fighter(0).hp = 1
 	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
 	eq(of_type(ev, "ko").size(), 1, "Iron Man is knocked out")
 	eq(s.phase, "replace", "you must pick who goes next")
@@ -260,6 +339,7 @@ func t_replacement_and_defeat() -> void:
 	BattleEngine.choose_replacement(s, 1)
 	eq(s.fighter(0).def.id, "thor", "Thor comes out")
 	eq(s.phase, "choose", "back to choosing")
+	s.fighter(0).hp = 1
 	ev = BattleEngine.take_turn(s, {"kind": "move", "move": "slam"})
 	eq(s.result, "defeat", "losing everyone is a defeat")
 	eq(str(ev[ev.size() - 1]["type"]), "defeat", "defeat message")
@@ -281,8 +361,8 @@ func t_boss_charge() -> void:
 	var big := of_type(ev4, "move")
 	eq(str(big[0]["move"]), "ink_flood", "turn 4: boss unleashes Ink Flood")
 	check(str(big[0]["text"]).contains("unleashes"), "big attack has its own message")
-	# Ink Flood on Cap: 90*12/14/2 = 38.57 x1.5 = 57.9; guarded -> 28.9 -> 29
-	eq(hp_before - s.fighter(0).hp, 29, "Guard halves Ink Flood on Cap (58 -> 29)")
+	# Ink Flood on Cap (level 50: Warden ATK 89, Cap DEF 103): (22*90*89/103)/50+2 = 36 x1.5 = 54; guarded -> 27
+	eq(hp_before - s.fighter(0).hp, 27, "Guard halves Ink Flood on Cap (54 -> 27)")
 	check(not s.fighter(1).charging, "boss back to normal after the big attack")
 
 
@@ -374,6 +454,8 @@ const ALL_ON := {"specials": ["transform"], "bag": {"small_potion": 3, "big_poti
 func battle_opt(db: ContentDB, party: Array, enc: String, opts: Dictionary) -> BattleState:
 	var r := BattleEngine.create_battle(db, party, enc, opts)
 	check(r["state"] != null, "battle %s created (%s)" % [enc, str(r["errors"])])
+	if r["state"] != null:
+		(r["state"] as BattleState).luck = false   # exact numbers here; t_luck checks the rolls
 	return r["state"]
 
 
@@ -384,26 +466,27 @@ func t_transform() -> void:
 	eq(BattleEngine.check_action(locked, {"kind": "transform"}), "Transform isn't unlocked yet.", "Transform starts locked")
 	var s := battle_opt(db, ["iron_man", "spider_man"], "first_fight", ALL_ON)
 	var me := s.fighter(0)
-	eq(BattleEngine.transform_cost(me), 19, "Iron Man's Transform costs 20% of 95 = 19 HP")
+	eq(me.max_hp, 155, "Iron Man at level 50 has 95 + 50 + 10 = 155 HP")
+	eq(BattleEngine.transform_cost(me), 31, "Iron Man's Transform costs 20% of 155 = 31 HP")
 	eq(BattleEngine.check_action(s, {"kind": "transform"}), "", "Transform allowed when unlocked")
 	var ev := BattleEngine.take_turn(s, {"kind": "transform"})
 	eq(str(ev[0]["type"]), "transform", "Transform happens before the enemy attacks")
 	eq(str(ev[0]["form"]), "War Machine Armor", "Iron Man becomes War Machine Armor")
 	check(me.transformed, "Iron Man is transformed")
 	var smudge_hit := int(of_type(ev, "damage")[0]["amount"])
-	eq(me.hp, 95 - 19 - smudge_hit, "HP = 95 - 19 (cost) - Smudge's hit")
+	eq(me.hp, 155 - 31 - smudge_hit, "HP = 155 - 31 (cost) - Smudge's hit")
 	eq(BattleEngine.check_action(s, {"kind": "transform"}), "Iron Man has already transformed.", "only once per battle")
-	# Damage x1.5: Laser on Smudge was 105, now 45*14*2*1.5*1.5/(9*2) = 157.5 -> 158
-	eq(int(BattleEngine.compute(45, 14, 9, "mind", "mind", "space", false, true)["damage"]), 158, "transformed Laser does 158")
+	# Damage x1.5: Laser on Smudge was 92, transformed 92 x1.5 = 138
+	eq(int(BattleEngine.compute(45, 103, 68, "mind", "mind", "space", false, true, 50)["damage"]), 138, "transformed Laser does 138")
 	var ev2 := BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
-	eq(int(of_type(ev2, "damage")[0]["amount"]), 158, "transformed Laser hits Smudge for 158")
+	eq(int(of_type(ev2, "damage")[0]["amount"]), 138, "transformed Laser hits Smudge for 138")
 	eq(s.result, "victory", "and wins")
 	# Not enough HP: needs MORE than the cost.
 	var s2 := battle_opt(db, ["spider_man"], "first_fight", ALL_ON)
-	s2.fighter(0).hp = 20
-	eq(BattleEngine.check_action(s2, {"kind": "transform"}), "Not enough HP to transform (needs more than 20).", "can't transform at 20 HP or less")
-	s2.fighter(0).hp = 21
-	eq(BattleEngine.check_action(s2, {"kind": "transform"}), "", "can transform at 21 HP")
+	s2.fighter(0).hp = 32       # Spider-Man at level 50: 160 HP, cost 32
+	eq(BattleEngine.check_action(s2, {"kind": "transform"}), "Not enough HP to transform (needs more than 32).", "can't transform at 32 HP or less")
+	s2.fighter(0).hp = 33
+	eq(BattleEngine.check_action(s2, {"kind": "transform"}), "", "can transform at 33 HP")
 	# Stays transformed after switching out and back in.
 	var s3 := battle_opt(db, ["iron_man", "spider_man"], "t_slow", ALL_ON)
 	BattleEngine.take_turn(s3, {"kind": "transform"})
@@ -424,12 +507,12 @@ func t_items() -> void:
 	s.fighter(0).hp = 50
 	var ev := BattleEngine.take_turn(s, {"kind": "item", "item": "small_potion", "target": 0})
 	eq(str(ev[0]["type"]), "item", "item is used first")
-	eq(str(ev[1]["text"]), "Iron Man got back 30 HP.", "potion message")
+	eq(str(ev[1]["text"]), "Iron Man got back 20 HP.", "potion message")
 	eq(int(s.bag["small_potion"]), 2, "one potion used")
 	var hp_now := s.fighter(0).hp
-	s.fighter(0).hp = 90
+	s.fighter(0).hp = s.fighter(0).max_hp - 5
 	BattleEngine.take_turn(s, {"kind": "item", "item": "big_potion", "target": 0})
-	check(s.fighter(0).hp <= 95, "potion never goes above max HP (%d)" % s.fighter(0).hp)
+	check(s.fighter(0).hp <= s.fighter(0).max_hp, "potion never goes above max HP (%d)" % s.fighter(0).hp)
 	check(not s.bag.has("big_potion"), "last Big Potion is gone from the bag")
 	eq(BattleEngine.check_action(s, {"kind": "item", "item": "big_potion", "target": 0}), "You don't have any Big Potion left.", "can't use an item you don't have")
 	# Ether
@@ -442,14 +525,15 @@ func t_items() -> void:
 	eq(BattleEngine.check_action(s, {"kind": "item", "item": "ether", "target": 1, "move": "web_shot"}), "Can't use Ether on Spider-Man (not out now).", "Ether only on the one out now")
 	# Revive
 	var r := battle_opt(db, ["iron_man", "spider_man"], "t_crusher", ALL_ON)
+	r.fighter(0).hp = 1
 	BattleEngine.take_turn(r, {"kind": "move", "move": "punch"})
 	check(not r.teams[0][0].alive(), "Crusher knocks out Iron Man")
 	BattleEngine.choose_replacement(r, 1)
 	var targets := BattleEngine.item_targets(r, "revive_shard")
 	check(bool(targets[0]["enabled"]) and not bool(targets[1]["enabled"]), "Revive Shard only works on the knocked-out one")
 	var ev3 := BattleEngine.take_turn(r, {"kind": "item", "item": "revive_shard", "target": 0})
-	eq(r.teams[0][0].hp, 48, "revived with half of 95 = 47.5 -> 48 HP")
-	eq(str(ev3[1]["text"]), "Iron Man is back in the fight with 48 HP!", "revive message")
+	eq(r.teams[0][0].hp, 78, "revived with half of 155 = 77.5 -> 78 HP")
+	eq(str(ev3[1]["text"]), "Iron Man is back in the fight with 78 HP!", "revive message")
 	check(bool(BattleEngine.item_targets(r, "small_potion")[0]["enabled"]), "revived Humanmon can be healed")
 
 
@@ -469,11 +553,12 @@ func t_options_rejected() -> void:
 
 func t_progression_math() -> void:
 	var db := content()
-	eq(Progression.grow(95, 1), 95, "level 1 = the JSON number")
-	eq(Progression.grow(14, 10), 27, "ATK 14 at level 10 (26.6 -> 27)")
-	eq(Progression.grow(11, 50), 65, "SPD 11 at level 50 (64.9 -> 65)")
-	eq(Progression.xp_to_next(1), 20, "level 1 -> 2 needs 20 XP")
-	eq(Progression.xp_to_next(10), 200, "level 10 -> 11 needs 200 XP")
+	eq(Progression.hp_at(95, 1), 12, "HP 95 at level 1 = 1 + 1 + 10")
+	eq(Progression.hp_at(95, 10), 39, "HP 95 at level 10 = 19 + 10 + 10")
+	eq(Progression.stat_at(14, 10), 24, "ATK 14 at level 10 = 2*98*10/100+5 = 24")
+	eq(Progression.stat_at(11, 50), 82, "SPD 11 at level 50 = 82")
+	eq(Progression.xp_to_next(1), 7, "level 1 -> 2 needs 2^3 - 1^3 = 7 XP")
+	eq(Progression.xp_to_next(10), 331, "level 10 -> 11 needs 11^3 - 10^3 = 331 XP")
 	var im := db.get_character("iron_man")
 	eq(Progression.moves_at(im, 1), ["punch", "laser"] as Array[String], "Iron Man knows 2 moves at level 1")
 	eq(Progression.moves_at(im, 5), ["punch", "laser", "missiles"] as Array[String], "3rd move at level 5")
@@ -497,14 +582,14 @@ func t_progression_math() -> void:
 func t_give_xp() -> void:
 	var db := content()
 	var p := Progression.new_progress(db)
-	var msgs := Progression.give_xp(p, db, ["iron_man", "spider_man"], 20)
-	eq(msgs[0], "Your team got 20 XP!", "first message is the XP total")
+	var msgs := Progression.give_xp(p, db, ["iron_man", "spider_man"], 7)
+	eq(msgs[0], "Your team got 7 XP!", "first message is the XP total")
 	check(msgs.has("Iron Man grew to level 2!"), "Iron Man levels up")
 	check(msgs.has("Spider-Man grew to level 2!"), "the whole team gets the XP, not just the fighter")
 	eq(Progression.level_of(p, "thor"), 1, "Humanmons not in the team get nothing")
 	eq(int(p["humanmons"]["iron_man"]["xp"]), 0, "leftover XP is 0")
-	# 2 -> 5 needs 40 + 60 + 80 = 180, plus 7 left over
-	msgs = Progression.give_xp(p, db, ["iron_man"], 187)
+	# 2 -> 5 needs 19 + 37 + 61 = 117, plus 7 left over
+	msgs = Progression.give_xp(p, db, ["iron_man"], 124)
 	eq(Progression.level_of(p, "iron_man"), 5, "several levels at once")
 	eq(int(p["humanmons"]["iron_man"]["xp"]), 7, "leftover XP is kept")
 	check(msgs.has("Iron Man learned Missiles!"), "new move announced at level 5")
@@ -517,35 +602,36 @@ func t_give_xp() -> void:
 	eq(Progression.give_xp(p, db, ["thor"], 0).size(), 0, "0 XP = no messages")
 	# The FireRed staging data: the XP bar's start and end, stat gains per level, and each new move as its own event.
 	var p2 := Progression.new_progress(db)
-	var ev := Progression.give_xp_events(p2, db, ["iron_man"], 207)
+	var ev := Progression.give_xp_events(p2, db, ["iron_man"], 131)
 	var gain: Dictionary = ev.filter(func(e): return e["kind"] == "gain")[0]
 	check(gain["from_level"] == 1 and gain["from_xp"] == 0 and gain["to_level"] == 5 and gain["to_xp"] == 7, "the XP bar knows where it starts and ends (%s)" % str(gain))
 	var lv: Array = ev.filter(func(e): return e["kind"] == "level")
 	eq(lv.size(), 4, "one level-up event per level gained")
 	var iron := db.get_character("iron_man")
 	check(lv[0]["before"] == Progression.stats_at(iron, 1) and lv[0]["after"] == Progression.stats_at(iron, 2), "the stat box compares the old and new level")
-	check(int(lv[0]["after"]["HP"]) >= int(lv[0]["before"]["HP"]) and lv[0]["after"]["DEF"] == lv[0]["before"]["DEF"], "HP grows, DEF stays (the level rule)")
+	check(int(lv[0]["after"]["HP"]) >= int(lv[0]["before"]["HP"]) and int(lv[0]["after"]["DEF"]) >= int(lv[0]["before"]["DEF"]), "HP and DEF both grow (Pokemon rule)")
 	var mv: Array = ev.filter(func(e): return e["kind"] == "move")
 	check(mv.size() >= 1 and mv.any(func(e): return e["text"] == "Iron Man learned Missiles!"), "learning a move is its own event")
 	var texts: Array = ev.filter(func(e): return str(e.get("text", "")) != "").map(func(e): return e["text"])
 	var p3 := Progression.new_progress(db)
-	eq(texts, Array(Progression.give_xp(p3, db, ["iron_man"], 207)), "give_xp says exactly what the events say")
-	# XP for a win: 10 x enemy level, bosses x3
+	eq(texts, Array(Progression.give_xp(p3, db, ["iron_man"], 131)), "give_xp says exactly what the events say")
+	# XP for a win: 100 x enemy level / 7, x1.5 from a trainer, bosses x3
 	var s := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 1}, "enemy_level": 3})
-	eq(Progression.xp_for_win(s), 30, "one level-3 enemy gives 30 XP")
+	eq(Progression.xp_for_win(s), 63, "one level-3 trainer enemy gives 42 x1.5 = 63 XP")
 	var b := battle_opt(db, ["iron_man"], "boss", {"levels": {"iron_man": 1}, "enemy_level": 2})
 	var expect := 0
 	for f in b.teams[1]:
-		expect += 20 * (3 if (f as Fighter).def.kind == "boss" else 1)
+		expect += 28 * (3 if (f as Fighter).def.kind == "boss" else 1) * 150 / 100
 	check(expect > 0, "boss fight has enemies")
 	eq(Progression.xp_for_win(b), expect, "boss gives 3x XP")
 
 
 func t_levels_in_battle() -> void:
 	var db := content()
-	# Free mode (no levels given): level 1 numbers, every move and guard style.
+	# Free mode (no levels given): level 50 numbers, every move and guard style, no luck.
 	var free := battle(db, ["iron_man"], "t_slow")
-	eq(free.fighter(0).level, 1, "free mode is level 1")
+	eq(free.fighter(0).level, BattleEngine.FREE_LEVEL, "free mode is level 50")
+	check(not free.luck, "free mode has no damage rolls or critical hits")
 	eq(free.fighter(0).moves.size(), 4, "free mode knows all moves")
 	eq(BattleEngine.check_action(free, {"kind": "guard", "style": "counter"}), "", "free mode can Counter")
 	# Level 1 from a save: only 2 moves, Dodge and Counter locked.
@@ -559,14 +645,14 @@ func t_levels_in_battle() -> void:
 	# Level 10 stats
 	var t := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 10}, "enemy_level": 5})
 	var im := t.fighter(0)
-	eq(im.max_hp, Progression.grow(95, 10), "HP grows with level")
+	eq(im.max_hp, Progression.hp_at(95, 10), "HP grows with level")
 	eq(im.hp, im.max_hp, "starts at full HP")
-	eq(im.atk, Progression.grow(14, 10), "ATK grows with level")
-	eq(im.def_stat, 10, "DEF stays the same")
-	eq(im.spd, Progression.grow(11, 10), "SPD grows with level")
+	eq(im.atk, Progression.stat_at(14, 10), "ATK grows with level")
+	eq(im.def_stat, Progression.stat_at(10, 10), "DEF grows with level too")
+	eq(im.spd, Progression.stat_at(11, 10), "SPD grows with level")
 	var foe := t.fighter(1)
 	eq(foe.level, 5, "enemy level from options")
-	eq(foe.max_hp, Progression.grow(500, 5), "enemy HP grows too")
+	eq(foe.max_hp, Progression.hp_at(500, 5), "enemy HP grows too")
 	eq(foe.moves.size(), foe.def.moves.size(), "enemies know all their moves")
 	# Higher level hits harder
 	var hit1 := int(of_type(BattleEngine.take_turn(s, {"kind": "move", "move": "punch"}), "damage")[0]["amount"])
@@ -592,7 +678,7 @@ func t_guard_menu() -> void:
 
 func t_dodge() -> void:
 	var db := content()
-	var s := battle_opt(db, ["spider_man"], "t_slow", {"levels": {"spider_man": 8}})
+	var s := battle_opt(db, ["spider_man"], "t_slow", {"levels": {"spider_man": 8}, "enemy_level": 8})
 	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "", "level 8 + faster = can Dodge")
 	var ev := BattleEngine.take_turn(s, {"kind": "guard", "style": "dodge"})
 	eq(of_type(ev, "dodged").size(), 1, "the attack is dodged")
@@ -606,7 +692,7 @@ func t_dodge() -> void:
 	BattleEngine.take_turn(s, {"kind": "move", "move": "flip_kick"})
 	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "", "Dodge ready again after 3 turns")
 	# Too slow
-	var c := battle_opt(db, ["spider_man"], "t_crusher", {"levels": {"spider_man": 8}})
+	var c := battle_opt(db, ["spider_man"], "t_crusher", {"levels": {"spider_man": 8}, "enemy_level": 8})
 	check(BattleEngine.check_action(c, {"kind": "guard", "style": "dodge"}).begins_with("Too slow to dodge Crusher"), "can't dodge a faster enemy")
 	# Equal speed is not enough: Iron Man L1 (SPD 11) vs Tie Dummy (SPD 11), free mode
 	var t := battle(db, ["iron_man"], "t_tie")
@@ -711,7 +797,7 @@ func t_save_file() -> void:
 	eq(story["humanmons"]["thor"], {"level": 6, "xp": 0}, "story progression keeps a valid level")
 	eq(story["party"], ["iron_man", "thor"], "members with repaired stats stay on the team")
 	eq(story["bag"], {"ether": 99}, "bad counts are dropped, valid counts are bounded")
-	eq(story["hp"], {"thor": Progression.grow(db.get_character("thor").hp, 6)}, "bad HP falls back to full and excessive HP is capped")
+	eq(story["hp"], {"thor": Progression.hp_at(db.get_character("thor").hp, 6)}, "bad HP falls back to full and excessive HP is capped")
 	for name in dir.get_files():
 		dir.remove(name)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))

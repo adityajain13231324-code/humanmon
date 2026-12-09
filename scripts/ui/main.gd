@@ -196,7 +196,7 @@ func award_xp_events(state: BattleState, party: Array) -> Array[Dictionary]:
 		return []
 	var story_battle := battle_context == "story" and progress.has("story")
 	var target: Dictionary = progress["story"] if story_battle else progress
-	var events := Progression.give_xp_events(target, content, party, Progression.xp_for_win(state))
+	var events := Progression.give_xp_events(target, content, party, Progression.xp_for_win(state), Progression.fought_ids(state))
 	# Persist Story XP with the rest of the battle results on Continue.
 	if not story_battle:
 		save_now()
@@ -808,6 +808,8 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	o["enemy_level"] = enemy_level
 	if blot_id == "sable_ink_warden":
 		o["sable_warden"] = true
+	if str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
+		o["trust"] = true
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	battle_context = "story"
 	_story_blot = blot_id
@@ -822,24 +824,61 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 
 
 ## Goku's one-shot Route 1 lesson. The map holds input while the player talks.
-func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
+func offer_route1_spar(overworld: Control, _actor: Actor = null) -> bool:
+	return await route1_goku_cutscene(overworld)
+
+
+## Goku notices you in the Route 1 clearing and walks over himself. Cinema bars, a camera pan,
+## a short exchange, a heal, a power-up, then straight into the spar (no way to skip or decline).
+## Returns true once the battle has started.
+func route1_goku_cutscene(overworld: Control) -> bool:
 	var story: Dictionary = progress.get("story", {})
 	if current != overworld or str(story.get("map", "")) != ROUTE1_SPAR_MAP or Story.has(story, ROUTE1_SPAR_FLAG):
 		return false
 	var dialog: DialogueBox = overworld.get("dialog")
 	var player: Actor = overworld.get("player")
-	if dialog == null or player == null or (story.get("party", []) as Array).is_empty():
+	var npcs: Dictionary = overworld.get("npcs")
+	var goku: Actor = npcs.get(ROUTE1_SPAR_ACTOR)
+	var session: Dictionary = overworld.get("session")
+	if dialog == null or player == null or goku == null or (story.get("party", []) as Array).is_empty():
 		return false
+	if bool(session.get("goku_scene_running", false)):
+		return false
+	session["goku_scene_running"] = true
+	session["goku_met"] = true
+	overworld.set("busy", true)
+	overworld.call("_suspend_movement")
 	dialog.portrait_overrides["Goku"] = ROUTE1_SPAR_ACTOR
-	# Owner beat: the wind falls away first, then he speaks.
+	var who := str(story.get("name", "You"))
+	var quick := bool(settings.get("reduced_motion", false))
+	# 1. The wind falls away. Film bars slide in and the camera finds him.
 	ambience_hush()
-	await get_tree().create_timer(0.9).timeout
-	await dialog.say(["[curious] Funny. The wind just stopped. Your gauntlet didn't."], "Goku")
-	var picked := await dialog.choose(["Not yet", "Let's spar"], 0, "A quick spar? No stakes. I'll patch up your team first.", "Goku")
-	if picked != 1 or current != overworld:
-		ambience_hushed = false
-		return false
-	await dialog.say(["You made it through the meadow with them? Let me patch you up.", "[focused] Then show me how you move."], "Goku")
+	overworld.call("cinema_bars", true)
+	await get_tree().create_timer(0.3 if quick else 0.8).timeout
+	await overworld.call("pan_camera", goku.position + Vector2(0, -24), 1.1)
+	await get_tree().create_timer(0.2 if quick else 0.5).timeout
+	goku.face("left")
+	await get_tree().create_timer(0.25 if quick else 0.45).timeout
+	goku.face("right")
+	await get_tree().create_timer(0.25 if quick else 0.45).timeout
+	goku.face(TownMap.dir_name(_rough_dir(player.cell - goku.cell)))
+	goku.show_emote("!")
+	sfx("alert")
+	await get_tree().create_timer(0.7).timeout
+	await dialog.say(["[curious] ...Funny. The wind just stopped.", "[curious] Your gauntlet didn't."], "Goku")
+	# 2. He walks over; the camera rides along between you.
+	var mid: Vector2 = (goku.position + player.position) / 2.0 + Vector2(0, -16)
+	overworld.call("pan_camera", mid, 0.9)
+	await overworld.call("walk_up_to_player", goku)
+	await overworld.call("pan_camera", (goku.position + player.position) / 2.0 + Vector2(0, -16), 0.35)
+	# 3. The exchange.
+	await dialog.say([
+		"Goku: You came up through the meadow with them? Not bad at all.",
+		"Goku: [focused] Six Stones on your wrist, and every one of them is asleep. But your partner isn't.",
+		"%s: Who are you?" % who,
+		"Goku: [proud] Name's Goku. I just like a good fight, and I've got a feeling about you.",
+		"Goku: No stakes. I'll patch your team up first.",
+	])
 	story["pos"] = [player.cell.x, player.cell.y]
 	story["facing"] = player.facing
 	story.erase("hp")
@@ -847,13 +886,37 @@ func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
 	save_now()
 	sfx("route1_gentle_heal")
 	await _spar_fx(player, "heal_ring_96x96_8f", 8, Vector2(0, -12), 0.47)
-	if not is_instance_valid(overworld) or current != overworld or not is_instance_valid(actor):
+	await dialog.say([
+		"%s: ...All right. Let's do this." % who,
+		"Goku: [focused] Heh. That's the spirit. Don't hold back. I won't make it easy.",
+	])
+	if not is_instance_valid(overworld) or current != overworld or not is_instance_valid(goku):
 		ambience_hushed = false
+		session["goku_scene_running"] = false
+		if is_instance_valid(overworld):
+			overworld.call("release_camera", 0.0)
+			overworld.call("cinema_bars", false, 0.0)
 		return false
+	# 4. Power-up: a golden aura flares, gusts swirl, the ground shakes, a white flash.
+	sfx("charge")
+	var aura := _goku_aura(goku)
+	for i in (1 if quick else 3):
+		overworld.set("cam_shake", 3.0 + i * 2.0)
+		_spar_fx(goku, "air_ribbon_64x96_6f", 6, Vector2(-14 + 14 * i, -30), 0.42)
+		await get_tree().create_timer(0.45).timeout
+	overworld.call("screen_flash", 0.85, 0.5)
+	await dialog.say(["Goku: [focused] Here I come!"])
+	await overworld.call("boss_splash", "goku", "Goku", "Lv %d  ·  Wandering Martial Artist" % BattleEngine.ROUTE1_SPAR_LEVEL)
+	# 5. Into battle.
+	await overworld.call("_encounter_transition", goku, Color("f8e8b0"), 3, 0.7)
+	if is_instance_valid(aura):
+		aura.queue_free()
+	session["goku_scene_running"] = false
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["stones"] = Story.stones(story)
+	o["seed"] = int(Time.get_ticks_usec() % 1000000)
 	music("spar_goku_battle", 0.22)
 	ambience_stop()
 	battle_context = "story"
@@ -867,6 +930,47 @@ func offer_route1_spar(overworld: Control, actor: Actor) -> bool:
 	b.set("background", "route1_spar")
 	_set_screen(b, true)
 	return true
+
+
+## A soft golden glow behind Goku that swells and pulses while he powers up.
+func _goku_aura(goku: Actor) -> Sprite2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.95, 0.6, 0.95))
+	g.set_color(1, Color(1.0, 0.75, 0.2, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 96
+	tex.height = 128
+	var aura := Sprite2D.new()
+	aura.texture = tex
+	aura.position = Vector2(0, -26)
+	aura.show_behind_parent = true
+	aura.scale = Vector2(0.2, 0.2)
+	aura.modulate.a = 0.0
+	goku.add_child(aura)
+	if bool(settings.get("reduced_motion", false)):
+		aura.scale = Vector2.ONE
+		aura.modulate.a = 0.7
+		return aura
+	var tw := aura.create_tween()
+	tw.set_parallel()
+	tw.tween_property(aura, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(aura, "modulate:a", 0.85, 0.3)
+	tw.chain().tween_callback(func():
+		var pulse := aura.create_tween().set_loops()
+		pulse.tween_property(aura, "scale", Vector2(1.15, 1.08), 0.18)
+		pulse.tween_property(aura, "scale", Vector2(0.95, 1.0), 0.18))
+	return aura
+
+
+## The main direction of an offset (for turning to face someone).
+static func _rough_dir(d: Vector2i) -> Vector2i:
+	if absi(d.x) >= absi(d.y):
+		return Vector2i(signi(d.x), 0) if d.x != 0 else Vector2i.DOWN
+	return Vector2i(0, signi(d.y))
 
 
 func _finish_route1_spar(story: Dictionary, state: BattleState, fled: bool) -> void:
@@ -1055,6 +1159,9 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				Story.set_flag(story, flag)
 			if bool(trial.get("boss", false)):
 				pending.append("The ink ring sinks into the stone. The way back is quiet now.")
+			var woke := Story.awaken_for_flag(story, flag)
+			if woke != "":
+				pending.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
 			var prize := int(trial.get("prize", 0))
 			if prize > 0:
 				Story.add_money(story, prize)
@@ -1116,9 +1223,6 @@ func _motion_text() -> String:
 
 
 func show_help() -> void:
-			var woke := Story.awaken_for_flag(story, flag)
-			if woke != "":
-				pending.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
 	if _help != null and is_instance_valid(_help):
 		_help.queue_free()
 	var d := GoldDialog.new()

@@ -392,7 +392,7 @@ func _bag_first() -> int:
 
 func _hp_for(id: String) -> Vector2i:
 	var content: ContentDB = main.get("content")
-	var max_hp := Progression.grow(content.get_character(id).hp, Progression.level_of(story, id))
+	var max_hp := Progression.hp_at(content.get_character(id).hp, Progression.level_of(story, id))
 	return Vector2i(clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp), max_hp)
 
 
@@ -462,7 +462,7 @@ func _bag_apply() -> void:
 		return
 	var id := str(party[_sub])
 	var d: CharacterDef = content.characters[id]
-	var max_hp := Progression.grow(d.hp, Progression.level_of(story, id))
+	var max_hp := Progression.hp_at(d.hp, Progression.level_of(story, id))
 	var hps: Dictionary = story.get("hp", {})
 	var hp := clampi(int(hps.get(id, max_hp)), 0, max_hp)
 	if hp >= max_hp:
@@ -670,7 +670,7 @@ func _draw_team() -> void:
 	var id := str(party[_sub])
 	var d: CharacterDef = content.characters[id]
 	var lv := Progression.level_of(story, id)
-	var max_hp := Progression.grow(d.hp, lv)
+	var max_hp := Progression.hp_at(d.hp, lv)
 	var hp := clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp)
 	var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(id, {})
 	var sc := Stones.color(d.stone)
@@ -709,7 +709,7 @@ func _draw_team() -> void:
 		return
 	# stats
 	var sy := card.position.y + 184
-	var stats := [["ATK", Progression.grow(d.atk, lv)], ["DEF", Progression.grow(d.def, lv)], ["SPD", Progression.grow(d.spd, lv)]]
+	var stats := [["ATK", Progression.stat_at(d.atk, lv)], ["DEF", Progression.stat_at(d.def, lv)], ["SPD", Progression.stat_at(d.spd, lv)]]
 	for i in 3:
 		var sx := card.position.x + 18 + i * 96
 		GauntletUI.card(self, Rect2(sx, sy - 16, 88, 24), false, k)

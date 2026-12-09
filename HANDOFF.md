@@ -65,8 +65,8 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
   - The start screen has a **Sound: ON/OFF** button.
 - **Levels and saving (M3, done):**
   - Every Humanmon has a level from 1 to 50, shown as "Lv" in the arena and in the battle boxes.
-  - Win a battle and the **whole team** gets XP: 10 × each enemy's level (bosses ×3). Going from level L to L+1 needs 20 × L XP.
-  - Each level adds 10% of the level-1 HP, ATK and SPD (DEF stays the same). Level 1 = the numbers in the JSON.
+  - Win a battle and your team gets XP, Pokémon style (since 2026-12-09): 100 × each enemy's level ÷ 7, ×1.5 against a trainer, ×3 for a boss. Humanmons that fought get all of it; the rest of the team gets half. Going from level L to L+1 needs 3L² + 3L + 1 XP.
+  - Stats use Pokémon formulas (the JSON numbers are base stats): HP = base × L ÷ 50 + L + 10; ATK, DEF and SPD = 14 × base × L ÷ 100 + 5. Damage = ((2L÷5 + 2) × power × ATK ÷ DEF) ÷ 50 + 2, then crit ×1.5 (1 in 24), a random 85–100% roll, same-Stone ×1.5, type ×2 / ×0.5. See "Battle rules v2" in `docs/IMPLEMENTATION_DECISIONS.md`.
   - Moves unlock by level (`move_levels` in `humanmons.json`): 2 moves at level 1, the off-Stone move at 5, the big move at 12.
   - After a win the game says "Your team got 30 XP!", "Iron Man grew to level 2!", "Iron Man learned Missiles!", with a level-up jingle.
   - In the Test Arena, enemies are your team's average level.

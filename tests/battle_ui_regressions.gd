@@ -78,16 +78,19 @@ func _advance_to_commands(b: Control) -> void:
 func _run() -> void:
 	var content := ContentDB.load_default()
 	var normal: BattleState = BattleEngine.create_battle(content, ["iron_man"], "first_fight")["state"]
+	# Overkill: the blot has less HP left than the Laser deals, so the text must use the HP really lost.
+	normal.fighter(1).hp = 10
 	var foe_hp := normal.fighter(1).hp
+	var raw := int(BattleEngine.damage_against(content, normal.fighter(0), "laser", normal.fighter(1))["damage"])
 	var events := BattleEngine.take_turn(normal, {"kind": "move", "move": "laser"})
 	var found := false
 	for e: Dictionary in events:
 		if e.get("type") != "damage":
 			continue
 		found = true
-		_check(int(e["amount"]) == 105, "Laser's raw damage calculation remains 105")
-		_check(int(e["hp_lost"]) == foe_hp and foe_hp == 70, "Laser removes the 70 HP Smudge Blot had")
-		_check(str(e["text"]).contains("took 70 damage"), "Laser dialogue matches effective HP loss")
+		_check(int(e["amount"]) == raw and raw > foe_hp, "Laser's raw damage (%d) is more than the blot has left" % raw)
+		_check(int(e["hp_lost"]) == foe_hp, "Laser removes the 10 HP Smudge Blot had left")
+		_check(str(e["text"]).contains("took 10 damage"), "Laser dialogue matches effective HP loss")
 		break
 	_check(found, "Laser generated a damage event")
 	for fixture: Dictionary in [

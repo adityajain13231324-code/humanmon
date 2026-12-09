@@ -55,7 +55,7 @@ func _draw() -> void:
 	var id := str(party[0])
 	var d: CharacterDef = content.characters[id]
 	var lv := Progression.level_of(story, id)
-	var max_hp := Progression.grow(d.hp, lv)
+	var max_hp := Progression.hp_at(d.hp, lv)
 	var hp := clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp)
 	var k := float(hp) / float(maxi(1, max_hp))
 	var y := r.position.y + BOX.size.y

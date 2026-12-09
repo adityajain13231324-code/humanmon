@@ -2,34 +2,43 @@ class_name Progression
 extends RefCounted
 ## Levels, XP and unlocks (M3). Pure rules, no screens. Numbers in one place so they're easy to tune.
 ##
-## Stats at a level: HP, ATK and SPD grow by 10% of the level-1 value per level (rounded);
-## DEF stays the same. So when both fighters are the same level, a fight takes about as many hits
-## as at level 1, and a higher level means hitting harder, lasting longer and moving first.
-## Level 1 = exactly the numbers in data/characters/*.json.
+## Stats at a level work like Pokemon (Gen 3+ formulas, no IVs/EVs/natures):
+##   HP          = base_hp x level / 50 + level + 10
+##   ATK/DEF/SPD = 2 x (base x STAT_SCALE) x level / 100 + 5
+## Every stat grows with level, DEF included, so a level gap really matters: a level-20 trainer is
+## about three times as tough as a level-5 one and hits about three times as hard.
+## The data files keep their small numbers (ATK 11-14 etc.); STAT_SCALE turns them into Pokemon-sized bases
+## (ATK 14 -> 98), and data "hp" (90-122) is already a Pokemon-sized base.
 ##
 ## Moves unlock at the levels in each Humanmon's "move_levels" (default: all at level 1).
 ## GUARD: Block from the start, Dodge at level 8, Counter at level 15.
-## XP: each knocked-out enemy gives 10 x its level (bosses x3). Every Humanmon in the team gets all of it.
-## Going from level L to L+1 needs 20 x L XP.
+## XP (Pokemon style): a knocked-out enemy gives BASE_XP x its level / 7, x1.5 from a trainer, x3 for a boss.
+## Humanmons that fought get all of it; the rest of the team (the "XP Share") gets half.
+## Levels follow the "medium fast" curve: reaching level L takes L^3 XP in total.
 
 const MAX_LEVEL := 50
 const DODGE_LEVEL := 8
 const COUNTER_LEVEL := 15
-const XP_PER_ENEMY_LEVEL := 10
+const STAT_SCALE := 7
+const BASE_XP := 100
 const BOSS_XP_FACTOR := 3
-const XP_PER_LEVEL_STEP := 20
+const TRAINER_XP_PERCENT := 150
+const BENCH_XP_PERCENT := 50
 
 
-## A stat that grows with level: base x (level + 9) / 10, rounded to the nearest whole number.
-static func grow(base: int, level: int) -> int:
-	return (2 * base * (level + 9) + 10) / 20
+static func hp_at(base_hp: int, level: int) -> int:
+	return base_hp * level / 50 + level + 10
 
 
+static func stat_at(base: int, level: int) -> int:
+	return 2 * base * STAT_SCALE * level / 100 + 5
+
+
+## XP needed to go from `level` to the next one: (L+1)^3 - L^3.
 static func xp_to_next(level: int) -> int:
-	return XP_PER_LEVEL_STEP * level
+	return 3 * level * level + 3 * level + 1
 
 
-## Moves a Humanmon knows at this level, in data order.
 static func moves_at(d: CharacterDef, level: int) -> Array[String]:
 	var out: Array[String] = []
 	for i in d.moves.size():
@@ -47,13 +56,28 @@ static func guard_level(style: String) -> int:
 	return 1
 
 
-## XP for winning: 10 x level per enemy, x3 for a boss.
+## XP for winning, before the XP Share split: BASE_XP x level / 7 per enemy, x1.5 trainer, x3 boss.
 static func xp_for_win(state: BattleState) -> int:
 	var total := 0
 	for f in state.teams[1]:
 		var ff: Fighter = f
-		total += XP_PER_ENEMY_LEVEL * ff.level * (BOSS_XP_FACTOR if ff.def.kind == "boss" else 1)
-	return total
+		var xp := BASE_XP * ff.level / 7
+		if ff.def.kind == "boss":
+			xp *= BOSS_XP_FACTOR
+		if state.wild == "":
+			xp = xp * TRAINER_XP_PERCENT / 100
+		total += xp
+	return maxi(total, 1)
+
+
+## The ids of the Humanmons that went into battle (they get full XP; the others get half).
+static func fought_ids(state: BattleState) -> Array:
+	var out: Array = []
+	for f in state.teams[0]:
+		var ff: Fighter = f
+		if ff.fought:
+			out.append(ff.def.id)
+	return out
 
 
 ## A fresh save. Transform starts unlocked in the Test Arena until the story exists to unlock it.
@@ -72,9 +96,9 @@ static func level_of(progress: Dictionary, id: String) -> int:
 
 ## Gives `xp` to every id in `party`. Changes `progress` and returns plain messages in order
 ## ("Iron Man grew to level 2!", "Iron Man learned Missiles!", "Spider-Man can now DODGE!").
-static func give_xp(progress: Dictionary, content: ContentDB, party: Array, xp: int) -> Array[String]:
+static func give_xp(progress: Dictionary, content: ContentDB, party: Array, xp: int, fought: Variant = null) -> Array[String]:
 	var msgs: Array[String] = []
-	for e: Dictionary in give_xp_events(progress, content, party, xp):
+	for e: Dictionary in give_xp_events(progress, content, party, xp, fought):
 		if str(e.get("text", "")) != "":
 			msgs.append(str(e["text"]))
 	return msgs
@@ -87,11 +111,15 @@ static func give_xp(progress: Dictionary, content: ContentDB, party: Array, xp: 
 ##   {kind "level", id, text, level, before, after}         before/after = {HP, ATK, DEF, SPD} at the old/new level
 ##   {kind "move", id, text, move}                          a move (or SPECIAL attack) unlocked at that level
 ##   {kind "guard", id, text, style}                        DODGE / COUNTER unlocked
-static func give_xp_events(progress: Dictionary, content: ContentDB, party: Array, xp: int) -> Array[Dictionary]:
+## `fought`: ids that battled (full XP); others in `party` get BENCH_XP_PERCENT. null = everyone fought.
+static func give_xp_events(progress: Dictionary, content: ContentDB, party: Array, xp: int, fought: Variant = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if xp <= 0:
 		return out
-	out.append({"kind": "xp", "text": "Your team got %d XP!" % xp, "xp": xp})
+	var text := "Your team got %d XP!" % xp
+	if fought != null and party.any(func(id): return not (fought as Array).has(str(id))):
+		text = "Your team got %d XP! The ones who sat out got %d." % [xp, maxi(1, xp * BENCH_XP_PERCENT / 100)]
+	out.append({"kind": "xp", "text": text, "xp": xp})
 	var h: Dictionary = progress.get_or_add("humanmons", {})
 	for id in party:
 		var d := content.get_character(str(id))
@@ -99,7 +127,9 @@ static func give_xp_events(progress: Dictionary, content: ContentDB, party: Arra
 		var level := int(rec.get("level", 1))
 		var gain := {"kind": "gain", "id": str(id), "from_level": level, "from_xp": int(rec.get("xp", 0))}
 		out.append(gain)
-		var have := int(rec.get("xp", 0)) + xp
+		var share := xp if fought == null or (fought as Array).has(str(id)) else maxi(1, xp * BENCH_XP_PERCENT / 100)
+		gain["xp"] = share
+		var have := int(rec.get("xp", 0)) + share
 		while level < MAX_LEVEL and have >= xp_to_next(level):
 			have -= xp_to_next(level)
 			level += 1
@@ -128,7 +158,7 @@ static func give_xp_events(progress: Dictionary, content: ContentDB, party: Arra
 
 ## A Humanmon's stats at a level, as the stat box shows them.
 static func stats_at(d: CharacterDef, level: int) -> Dictionary:
-	return {"HP": grow(d.hp, level), "ATK": grow(d.atk, level), "DEF": d.def, "SPD": grow(d.spd, level)}
+	return {"HP": hp_at(d.hp, level), "ATK": stat_at(d.atk, level), "DEF": stat_at(d.def, level), "SPD": stat_at(d.spd, level)}
 
 
 ## Battle options for a team from a save: {"levels": {id: level}, "specials": [...]}.

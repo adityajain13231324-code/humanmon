@@ -268,7 +268,7 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 		var hp := {}
 		for id in d["hp"]:
 			if (out["party"] as Array).has(id):
-				var limit := Progression.grow(content.get_character(id).hp, Progression.level_of(out, id))
+				var limit := Progression.hp_at(content.get_character(id).hp, Progression.level_of(out, id))
 				var value := bounded_int(d["hp"][id], 0, 1, limit)
 				if value > 0:
 					hp[id] = value

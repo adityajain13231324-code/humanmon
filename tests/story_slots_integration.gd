@@ -133,7 +133,7 @@ func exercise() -> void:
 	Story.set_flag(s, "start_thought")
 	Story.give_starter(s, "iron_man")
 	s["pos"] = [29, 5]
-	s["hp"] = {"iron_man": 47}
+	s["hp"] = {"iron_man": 17}
 	s["bag"] = {"small_potion": 9}
 	s["day"] = 3
 	s["clock"] = 650.0
@@ -230,7 +230,7 @@ func exercise() -> void:
 		check(false, "Loading a manual checkpoint switches to the field")
 		return
 	check(w.story["name"] == "Jun" and w.player.cell == Vector2i(29, 5), "Manual loading restores player and position")
-	check(w.story["bag"]["small_potion"] == 9 and int(w.story["hp"]["iron_man"]) == 47 and not Story.has(w.story, "comet_hollow_linked"), "Manual loading restores inventory, HP and flags")
+	check(w.story["bag"]["small_potion"] == 9 and int(w.story["hp"]["iron_man"]) == 17 and not Story.has(w.story, "comet_hollow_linked"), "Manual loading restores inventory, HP and flags")
 	check(main.get("progress")["humanmons"]["iron_man"]["level"] == 14 and main.get("settings")["battle_speed"] == "4x", "Manual loading never overwrites Arena progress or global settings")
 	check(slot(0)["story"]["name"] == "Jun" and slot(StorySlots.PREVIOUS)["story"]["name"] == "Ren", "Loaded manual is now Continue; the abandoned story was kept")
 	check(slot(1)["story"] == old_slot and slot(2)["story"]["bag"]["small_potion"] == 4, "Loading does not touch either manual slot")

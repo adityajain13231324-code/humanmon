@@ -114,7 +114,7 @@
    "move": "still",
    "event": "route_battle",
    "encounter": "boss",
-   "level": 11,
+   "level": 9,
    "flag": "sable_ink_warden_defeated"
   }
  ],

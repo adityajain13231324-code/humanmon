@@ -21,6 +21,11 @@ var stones: Array = []
 var stones_used: Array = []
 ## Seed for the catch roll (the only luck in a battle). The same seed and choices always give the same result.
 var seed := 0
+## Leveled battles have Pokemon luck: damage rolls and critical hits (from the seed). Free mode has none.
+var luck := false
+## A trust test (a hero who joins if you win): they pull their hits and yield at half HP.
+var trust := false
+var hits := 0                 # attacks so far: keeps each attack's roll different within a turn
 
 
 func fighter(side: int) -> Fighter:
@@ -48,6 +53,7 @@ func clone() -> BattleState:
 	s.content = content
 	s.encounter_id = encounter_id
 	s.training = training
+	s.trust = trust
 	s.turn = turn
 	s.teams = [[], []]
 	for side in 2:
@@ -62,6 +68,8 @@ func clone() -> BattleState:
 	s.stones = stones.duplicate()
 	s.stones_used = stones_used.duplicate()
 	s.seed = seed
+	s.luck = luck
+	s.hits = hits
 	return s
 
 

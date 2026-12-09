@@ -68,6 +68,16 @@ var _blocked_direction := ""
 var _npc_timer: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var atmo: Atmosphere         # clock, light, weather, smoke, background sounds
+## Cutscene camera: follows the player unless a scene pans it (pan_camera / release_camera).
+var cam_follow := true
+var cam_center := Vector2.ZERO
+var cam_shake := 0.0
+var _cinema_bars: Array[ColorRect] = []
+const CINEMA_BAR := 30.0
+## Opponents who get the big close-up before their fight: actor -> [character, name, subtitle].
+const SPLASH := {
+	"route1_kratos": ["kratos", "Kratos", "Lv %d  ·  The Ghost of Sparta", Color("c8402e")],
+}
 var _step_alt := 0
 var hud: OverworldHud
 var menu: PauseMenu         # open while the Esc menu is on screen
@@ -210,14 +220,14 @@ func _build_world() -> void:
 		const LIFE := "res://scripts/overworld/route_life.gd"
 		if ResourceLoader.exists(LIFE):
 			load(LIFE).mount(_world, _actors, map, main, story)
+	if map.id == "route1" and not Story.awake_stones(story).is_empty():
+		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 
 
 
 func _build_comet_details() -> void:
 	if map.id == Story.COMET_HOLLOW:
 		_comet_prop("fused_grit.png", Vector2i(20, 14))
-	if map.id == "route1" and not Story.awake_stones(story).is_empty():
-		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 		_comet_prop("rim_pebbles.png", Vector2i(18, 15))
 		_comet_device = Sprite2D.new()
 		_comet_device.centered = false
@@ -574,6 +584,9 @@ func _on_enter() -> void:
 		await dialog.say(StoryText.fill_all(pending, _vars()))
 	if bool(main.get("route1_spar_departing")):
 		await main.call("finish_route1_spar_arrival", self)
+	if goku_should_approach():
+		main.call("route1_goku_cutscene", self)
+		return
 	busy = false
 
 
@@ -600,6 +613,7 @@ func _process(delta: float) -> void:
 	var t := Actor.take_ticks(_tick_acc)
 	_tick_acc = t.y
 	_advance_player(int(t.x))
+	cam_shake = maxf(0.0, cam_shake - delta * 14.0)
 	_update_camera()
 	if _west_trail != null:
 		_west_trail.show_hint = _near_west_sign() and not player.moving and _movement_allowed()
@@ -619,12 +633,14 @@ func _process(delta: float) -> void:
 
 
 func _update_camera() -> void:
-	var center := player.position + Vector2(0, -16)
+	var center := player.position + Vector2(0, -16) if cam_follow else cam_center
 	var off := VIEW / 2.0 - center
 	var msize := Vector2(map.width * T, map.height * T)
 	# small rooms sit in the middle of the screen; big maps follow the player and stop at the edges
 	off.x = (VIEW.x - msize.x) / 2.0 if msize.x <= VIEW.x else clampf(off.x, VIEW.x - msize.x, 0.0)
 	off.y = (VIEW.y - msize.y) / 2.0 if msize.y <= VIEW.y else clampf(off.y, VIEW.y - msize.y, 0.0)
+	if cam_shake > 0.0 and not _reduced_motion():
+		off += Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * cam_shake
 	_world.position = off.round()
 
 
@@ -888,6 +904,9 @@ func _advance_player(ticks: int) -> void:
 		if spotter != null:
 			_trainer_walk_up(spotter)
 			break
+		if goku_should_approach():
+			main.call("route1_goku_cutscene", self)
+			break
 		if _is_first_comet_rim(player.cell):
 			_first_comet_rim()
 			break
@@ -1075,7 +1094,7 @@ func _talk(a: Actor) -> void:
 	_queued_turn = ""
 	a.face(OPPOSITE[player.facing])
 	if a.actor_id == "route1_goku" and not Story.has(story, "route1_spar_complete"):
-		if await main.call("offer_route1_spar", self, a):
+		if await main.call("route1_goku_cutscene", self):
 			return
 		busy = false
 		return
@@ -1098,6 +1117,11 @@ func _talk(a: Actor) -> void:
 					busy = false
 					return
 				_suspend_movement()
+				if SPLASH.has(a.actor_id):
+					var sp: Array = SPLASH[a.actor_id]
+					await cinema_bars(true)
+					await boss_splash(str(sp[0]), str(sp[1]), str(sp[2]) % int(a.data.get("level", 6)), sp[3])
+					cinema_bars(false)
 				_sfx("route_trainer_notice")
 				await _encounter_transition(a, Color("78708e"), 0, 0.0)
 				main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, {
@@ -1125,6 +1149,9 @@ func _talk(a: Actor) -> void:
 				bag[str(k)] = mini(int(bag.get(str(k), 0)) + int(gift[k]), 99)
 			if not bool(main.call("jingle", "item_jingle")):
 				_sfx("item_get")
+	if str(a.data.get("event", "")) == "shop":
+		await _open_overlay(ShopScreen.new(), {"shop_id": str(a.data.get("shop", "hopewell"))})
+		await dialog.say(["Please come again!"], text.npc_name(a.actor_id))
 	if str(a.data.get("move", "still")) == "still":
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
@@ -1138,11 +1165,14 @@ func _read_sign(id: String) -> void:
 	var lines: Array = text.section("signs").get(id, ["..."])
 	if id == "west_trail" and not Story.has(story, "has_starter"):
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
+	if id == "route1_pedestals":
+		var awake := Story.awake_stones(story)
+		if not awake.is_empty():
+			var names := ", ".join(awake.map(func(st): return str(st).capitalize()))
+			lines = ["Six stone pedestals stand in a ring, each holding a coloured stone.",
+				"The %s gem%s glow%s. The grooves between the pedestals hum faintly. (%d/6 awakened)" % [names, "s" if awake.size() > 1 else "", "" if awake.size() > 1 else "s", awake.size()]]
 	if id == "route_sign":
 		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the dirt trail north around the cliffs.", "Three paths meet beyond the north stairs."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
-	if str(a.data.get("event", "")) == "shop":
-		await _open_overlay(ShopScreen.new(), {"shop_id": str(a.data.get("shop", "hopewell"))})
-		await dialog.say(["Please come again!"], text.npc_name(a.actor_id))
 	await dialog.say(StoryText.fill_all(lines, _vars()))
 	const LIFE := "res://scripts/overworld/route_life.gd"
 	if id == "windline_overlook" and ResourceLoader.exists(LIFE):
@@ -1156,12 +1186,6 @@ func _read_door(b: Dictionary) -> void:
 	await dialog.say(StoryText.fill_all(text.section("doors").get(str(b["id"]), ["It's locked."]), _vars()))
 	busy = false
 
-	if id == "route1_pedestals":
-		var awake := Story.awake_stones(story)
-		if not awake.is_empty():
-			var names := ", ".join(awake.map(func(st): return str(st).capitalize()))
-			lines = ["Six stone pedestals stand in a ring, each holding a coloured stone.",
-				"The %s gem%s glow%s. The grooves between the pedestals hum faintly. (%d/6 awakened)" % [names, "s" if awake.size() > 1 else "", "" if awake.size() > 1 else "s", awake.size()]]
 
 # ================================================================== route objects
 
@@ -1262,21 +1286,6 @@ func _nurse_heal(nurse: Actor) -> void:
 			await get_tree().create_timer(0.18).timeout
 	nurse.face("down")
 	await dialog.say(StoryText.fill_all(ev.get("done", []), _vars()), who)
-
-
-# ================================================================== the starter
-
-func _choose_starter(hale: Actor) -> void:
-	var ev: Dictionary = text.section("events").get("choose_starter", {})
-	var content: ContentDB = main.get("content")
-	var pick := ""
-	while true:
-		pick = await _starter_picker(StoryText.fill(str(ev.get("prompt", "Which hero?")), _vars()))
-		if pick == "":
-			await dialog.say(["Take your time. Talk to me when you're ready."], text.npc_name("hale"))
-			return
-		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"), Vector2(-1, -1), true)
-		if yes == 0:
 	await _offer_pc_box(who)
 
 
@@ -1300,6 +1309,21 @@ func _open_overlay(screen: Control, props: Dictionary) -> void:
 	move_child(screen, _flash.get_index())
 	await screen.finished
 	_save()
+
+
+# ================================================================== the starter
+
+func _choose_starter(hale: Actor) -> void:
+	var ev: Dictionary = text.section("events").get("choose_starter", {})
+	var content: ContentDB = main.get("content")
+	var pick := ""
+	while true:
+		pick = await _starter_picker(StoryText.fill(str(ev.get("prompt", "Which hero?")), _vars()))
+		if pick == "":
+			await dialog.say(["Take your time. Talk to me when you're ready."], text.npc_name("hale"))
+			return
+		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"), Vector2(-1, -1), true)
+		if yes == 0:
 			break
 	Story.give_starter(story, pick)
 	_save()
@@ -1538,6 +1562,187 @@ func _encounter_transition(actor: Actor, tint: Color, count: int, opacity: float
 	var fade := create_tween()
 	fade.tween_property(_flash, "color:a", 1.0, 0.3)
 	await fade.finished
+
+
+# ================================================================== cutscene camera
+
+## Goku walks up to you the first time you step into the Route 1 clearing (before the spar).
+func goku_should_approach() -> bool:
+	return map != null and map.id == "route1_fork" and player != null and npcs.has("route1_goku") 		and not Story.has(story, "route1_spar_complete") and not (story.get("party", []) as Array).is_empty() 		and player.cell.y <= 27 and not bool(session.get("goku_scene_running", false)) and not bool(session.get("goku_met", false))
+
+
+## Smoothly moves the camera to look at `world_pos` (a point on the map, in pixels).
+func pan_camera(world_pos: Vector2, seconds: float) -> void:
+	if cam_follow:
+		cam_center = player.position + Vector2(0, -16)
+	cam_follow = false
+	if _reduced_motion() or seconds <= 0.0:
+		cam_center = world_pos
+		return
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(self, "cam_center", world_pos, seconds)
+	await tw.finished
+
+
+## Pans back to the player and follows them again.
+func release_camera(seconds: float) -> void:
+	if not cam_follow:
+		await pan_camera(player.position + Vector2(0, -16), seconds)
+	cam_follow = true
+
+
+## Black film bars slide in from the top and bottom (or out again).
+func cinema_bars(on: bool, seconds := 0.45) -> void:
+	if _cinema_bars.is_empty():
+		for i in 2:
+			var bar := ColorRect.new()
+			bar.color = Color(0, 0, 0, 1)
+			bar.size = Vector2(VIEW.x, CINEMA_BAR)
+			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bar.position = Vector2(0, -CINEMA_BAR if i == 0 else VIEW.y)
+			add_child(bar)
+			_cinema_bars.append(bar)
+	for bar in _cinema_bars:
+		move_child(bar, -1)
+	if on and _banner != null:
+		create_tween().tween_property(_banner, "position:y", -50.0, 0.2)
+	if dialog != null:
+		move_child(dialog, -1)
+	var top := 0.0 if on else -CINEMA_BAR
+	var bottom := VIEW.y - CINEMA_BAR if on else VIEW.y
+	if _reduced_motion():
+		_cinema_bars[0].position.y = top
+		_cinema_bars[1].position.y = bottom
+		return
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cinema_bars[0], "position:y", top, seconds)
+	tw.tween_property(_cinema_bars[1], "position:y", bottom, seconds)
+	await tw.finished
+
+
+## A white flash over the whole field (the power-up and battle start).
+func screen_flash(alpha: float, seconds: float) -> void:
+	if _reduced_motion():
+		return
+	_flash.color = Color(1, 1, 1, alpha)
+	var tw := create_tween()
+	tw.tween_property(_flash, "color:a", 0.0, seconds)
+	await tw.finished
+	_flash.color = Color(0, 0, 0, 0)
+
+
+## A dramatic close-up before a big fight: the field darkens, a gold band sweeps across, the
+## opponent's full battle model slides in breathing (its idle animation), with a name card.
+## Used for Goku's spar and Kratos at the pedestal (see SPLASH).
+func boss_splash(char_id: String, title: String, subtitle: String, accent := GauntletUI.GOLD) -> void:
+	var def: CharacterDef = (main.get("content") as ContentDB).get_character(char_id)
+	if def == null or def.sheet == "" or not ResourceLoader.exists(def.sheet):
+		return
+	var quick := _reduced_motion()
+	var hud_was := hud != null and hud.visible
+	if hud != null:
+		hud.visible = false
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	move_child(layer, -1)
+	for bar in _cinema_bars:
+		move_child(bar, -1)
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.02, 0.06, 0.0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(shade)
+	# A slanted gold band behind the fighter.
+	var band := Polygon2D.new()
+	band.polygon = PackedVector2Array([Vector2(0, 150), Vector2(VIEW.x, 92), Vector2(VIEW.x, 262), Vector2(0, 320)])
+	band.color = Color(accent, 0.92)
+	var inner := Polygon2D.new()
+	inner.polygon = PackedVector2Array([Vector2(0, 160), Vector2(VIEW.x, 102), Vector2(VIEW.x, 252), Vector2(0, 310)])
+	inner.color = Color(0.12, 0.08, 0.16, 0.96)
+	band.add_child(inner)
+	band.position.x = -VIEW.x
+	layer.add_child(band)
+	# Speed lines streaming across the band.
+	var lines := Node2D.new()
+	inner.add_child(lines)
+	for i in 14:
+		var ln := ColorRect.new()
+		ln.color = Color(1, 0.9, 0.6, 0.18 + 0.05 * (i % 3))
+		ln.size = Vector2(60 + 13 * (i % 5), 2)
+		ln.position = Vector2(37 * i % int(VIEW.x), 130 + (i * 53) % 150)
+		lines.add_child(ln)
+	# The fighter, big. Sheets face right; the opponent faces the player (left).
+	var fighter := FighterSprite.new()
+	fighter.set_sheet(load(def.sheet))
+	fighter.flip_h = true
+	fighter.still_idle = quick
+	fighter.size = Vector2(256, 256)
+	fighter.position = Vector2(VIEW.x + 40, 46)
+	layer.add_child(fighter)
+	var name_l := Label.new()
+	name_l.text = title.to_upper()
+	name_l.add_theme_font_size_override("font_size", 40)
+	name_l.add_theme_color_override("font_color", accent.lightened(0.15))
+	name_l.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02))
+	name_l.add_theme_constant_override("outline_size", 8)
+	name_l.position = Vector2(-320, 176)
+	layer.add_child(name_l)
+	var sub_l := Label.new()
+	sub_l.text = subtitle
+	sub_l.add_theme_font_size_override("font_size", 16)
+	sub_l.add_theme_color_override("font_color", Color(0.96, 0.92, 0.84))
+	sub_l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.06))
+	sub_l.add_theme_constant_override("outline_size", 5)
+	sub_l.position = Vector2(-320, 228)
+	layer.add_child(sub_l)
+	_sfx("charge")
+	if quick:
+		shade.color.a = 0.72
+		band.position.x = 0
+		fighter.position.x = 356
+		name_l.position.x = 40
+		sub_l.position.x = 44
+		await get_tree().create_timer(1.6).timeout
+	else:
+		var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(shade, "color:a", 0.72, 0.3)
+		tw.tween_property(band, "position:x", 0.0, 0.32)
+		tw.tween_property(fighter, "position:x", 356.0, 0.42).set_delay(0.12).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(name_l, "position:x", 40.0, 0.36).set_delay(0.3)
+		tw.tween_property(sub_l, "position:x", 44.0, 0.36).set_delay(0.4)
+		await tw.finished
+		_sfx("crit_flash")
+		cam_shake = 6.0
+		screen_flash(0.5, 0.25)
+		# Hold while the speed lines stream and the model slowly pushes in.
+		var hold := create_tween().set_parallel()
+		hold.tween_property(lines, "position:x", -260.0, 1.9)
+		hold.tween_property(fighter, "scale", Vector2(1.06, 1.06), 1.9)
+		hold.tween_property(fighter, "position", Vector2(348, 38), 1.9)
+		await hold.finished
+		var out := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		out.tween_property(layer, "modulate:a", 0.0, 0.3)
+		await out.finished
+	layer.queue_free()
+	if hud != null:
+		hud.visible = hud_was
+
+
+## Walks `a` along a path to the cell next to the player, then both face each other.
+func walk_up_to_player(a: Actor) -> void:
+	var path := map.find_path(a.cell, player.cell)
+	if path.size() > 1:
+		path.resize(path.size() - 1)
+		for c in path:
+			if c == player.cell:
+				break
+			await a.step(TownMap.dir_name(c - a.cell), NPC_TICKS)
+	var d := player.cell - a.cell
+	if absi(d.x) + absi(d.y) == 1:
+		a.face(TownMap.dir_name(d))
+		player.face(OPPOSITE[TownMap.dir_name(d)])
 
 
 # ================================================================== the menu

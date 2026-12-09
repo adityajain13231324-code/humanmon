@@ -24,6 +24,7 @@ var dodging := false          # this turn: dodges the enemy's attack
 var countering := false       # this turn: hits back with half the damage it takes
 var charging := false       # boss: gathered power last turn, big move comes this turn
 var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the rest of the battle
+var fought := false         # player side: was sent into this battle (full XP; the bench gets half)
 
 
 static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int, level_: int = 1, free_: bool = true) -> Fighter:
@@ -34,10 +35,10 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	f.uid = "%s%d_%s" % ["P" if side_ == 0 else "E", index_ + 1, d.id]
 	f.level = clampi(level_, 1, Progression.MAX_LEVEL)
 	f.free = free_
-	f.max_hp = Progression.grow(d.hp, f.level)
-	f.atk = Progression.grow(d.atk, f.level)
-	f.def_stat = d.def
-	f.spd = Progression.grow(d.spd, f.level)
+	f.max_hp = Progression.hp_at(d.hp, f.level)
+	f.atk = Progression.stat_at(d.atk, f.level)
+	f.def_stat = Progression.stat_at(d.def, f.level)
+	f.spd = Progression.stat_at(d.spd, f.level)
 	f.moves = d.moves.duplicate() if free_ or d.kind != "humanmon" else Progression.moves_at(d, f.level)
 	f.hp = f.max_hp
 	for i in d.special_moves.size():
@@ -87,4 +88,5 @@ func clone() -> Fighter:
 	f.last_guard_turn = last_guard_turn
 	f.charging = charging
 	f.transformed = transformed
+	f.fought = fought
 	return f
