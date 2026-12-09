@@ -1055,6 +1055,9 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				Story.set_flag(story, flag)
 			if bool(trial.get("boss", false)):
 				pending.append("The ink ring sinks into the stone. The way back is quiet now.")
+			var woke := Story.awaken_for_flag(story, flag)
+			if woke != "":
+				pending.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
 			var prize := int(trial.get("prize", 0))
 			if prize > 0:
 				Story.add_money(story, prize)
@@ -1116,9 +1119,6 @@ func _motion_text() -> String:
 
 
 func show_help() -> void:
-			var woke := Story.awaken_for_flag(story, flag)
-			if woke != "":
-				pending.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
 	if _help != null and is_instance_valid(_help):
 		_help.queue_free()
 	var d := GoldDialog.new()

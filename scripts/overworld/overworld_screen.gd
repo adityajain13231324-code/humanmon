@@ -210,14 +210,14 @@ func _build_world() -> void:
 		const LIFE := "res://scripts/overworld/route_life.gd"
 		if ResourceLoader.exists(LIFE):
 			load(LIFE).mount(_world, _actors, map, main, story)
+	if map.id == "route1" and not Story.awake_stones(story).is_empty():
+		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 
 
 
 func _build_comet_details() -> void:
 	if map.id == Story.COMET_HOLLOW:
 		_comet_prop("fused_grit.png", Vector2i(20, 14))
-	if map.id == "route1" and not Story.awake_stones(story).is_empty():
-		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 		_comet_prop("rim_pebbles.png", Vector2i(18, 15))
 		_comet_device = Sprite2D.new()
 		_comet_device.centered = false
@@ -1125,6 +1125,9 @@ func _talk(a: Actor) -> void:
 				bag[str(k)] = mini(int(bag.get(str(k), 0)) + int(gift[k]), 99)
 			if not bool(main.call("jingle", "item_jingle")):
 				_sfx("item_get")
+	if str(a.data.get("event", "")) == "shop":
+		await _open_overlay(ShopScreen.new(), {"shop_id": str(a.data.get("shop", "hopewell"))})
+		await dialog.say(["Please come again!"], text.npc_name(a.actor_id))
 	if str(a.data.get("move", "still")) == "still":
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
@@ -1138,11 +1141,14 @@ func _read_sign(id: String) -> void:
 	var lines: Array = text.section("signs").get(id, ["..."])
 	if id == "west_trail" and not Story.has(story, "has_starter"):
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
+	if id == "route1_pedestals":
+		var awake := Story.awake_stones(story)
+		if not awake.is_empty():
+			var names := ", ".join(awake.map(func(st): return str(st).capitalize()))
+			lines = ["Six stone pedestals stand in a ring, each holding a coloured stone.",
+				"The %s gem%s glow%s. The grooves between the pedestals hum faintly. (%d/6 awakened)" % [names, "s" if awake.size() > 1 else "", "" if awake.size() > 1 else "s", awake.size()]]
 	if id == "route_sign":
 		lines = ["ROUTE 1: WINDBREAK TRAIL", "Follow the dirt trail north around the cliffs.", "Three paths meet beyond the north stairs."] if Story.has(story, "has_starter") else ["ROUTE 1: WINDBREAK TRAIL", "Meet Professor Hale for a partner first."]
-	if str(a.data.get("event", "")) == "shop":
-		await _open_overlay(ShopScreen.new(), {"shop_id": str(a.data.get("shop", "hopewell"))})
-		await dialog.say(["Please come again!"], text.npc_name(a.actor_id))
 	await dialog.say(StoryText.fill_all(lines, _vars()))
 	const LIFE := "res://scripts/overworld/route_life.gd"
 	if id == "windline_overlook" and ResourceLoader.exists(LIFE):
@@ -1156,12 +1162,6 @@ func _read_door(b: Dictionary) -> void:
 	await dialog.say(StoryText.fill_all(text.section("doors").get(str(b["id"]), ["It's locked."]), _vars()))
 	busy = false
 
-	if id == "route1_pedestals":
-		var awake := Story.awake_stones(story)
-		if not awake.is_empty():
-			var names := ", ".join(awake.map(func(st): return str(st).capitalize()))
-			lines = ["Six stone pedestals stand in a ring, each holding a coloured stone.",
-				"The %s gem%s glow%s. The grooves between the pedestals hum faintly. (%d/6 awakened)" % [names, "s" if awake.size() > 1 else "", "" if awake.size() > 1 else "s", awake.size()]]
 
 # ================================================================== route objects
 
@@ -1262,21 +1262,6 @@ func _nurse_heal(nurse: Actor) -> void:
 			await get_tree().create_timer(0.18).timeout
 	nurse.face("down")
 	await dialog.say(StoryText.fill_all(ev.get("done", []), _vars()), who)
-
-
-# ================================================================== the starter
-
-func _choose_starter(hale: Actor) -> void:
-	var ev: Dictionary = text.section("events").get("choose_starter", {})
-	var content: ContentDB = main.get("content")
-	var pick := ""
-	while true:
-		pick = await _starter_picker(StoryText.fill(str(ev.get("prompt", "Which hero?")), _vars()))
-		if pick == "":
-			await dialog.say(["Take your time. Talk to me when you're ready."], text.npc_name("hale"))
-			return
-		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"), Vector2(-1, -1), true)
-		if yes == 0:
 	await _offer_pc_box(who)
 
 
@@ -1300,6 +1285,21 @@ func _open_overlay(screen: Control, props: Dictionary) -> void:
 	move_child(screen, _flash.get_index())
 	await screen.finished
 	_save()
+
+
+# ================================================================== the starter
+
+func _choose_starter(hale: Actor) -> void:
+	var ev: Dictionary = text.section("events").get("choose_starter", {})
+	var content: ContentDB = main.get("content")
+	var pick := ""
+	while true:
+		pick = await _starter_picker(StoryText.fill(str(ev.get("prompt", "Which hero?")), _vars()))
+		if pick == "":
+			await dialog.say(["Take your time. Talk to me when you're ready."], text.npc_name("hale"))
+			return
+		var yes: int = await dialog.choose(["YES", "NO"], 1, StoryText.fill(str(ev.get("confirm", "")), _vars(pick)), text.npc_name("hale"), Vector2(-1, -1), true)
+		if yes == 0:
 			break
 	Story.give_starter(story, pick)
 	_save()
