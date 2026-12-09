@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -85,6 +85,26 @@ func of_type(ev: Array, t: String) -> Array:
 
 
 # ------------------------------------------------------------------ tests
+
+func t_enemy_scoring() -> void:
+	var db := ContentDB.load_default()
+	var s := battle(db, ["iron_man"], "boss")
+	var boss := s.fighter(1)
+	s.turn = boss.def.charge_every
+	eq(BattleEngine.enemy_action(s)["kind"], "charge", "boss charge schedule")
+	s.turn = 1
+	var strong := db.get_move("laser")
+	var neutral := db.get_move("punch")
+	strong.power = neutral.power
+	for stone in Stones.WHEEL:
+		if Stones.effect(stone,s.fighter(0).def.stone) == Stones.SUPER:
+			strong.stone = stone
+			break
+	boss.moves.assign(["punch","laser"])
+	eq(BattleEngine.enemy_action(s)["move"], "laser", "effective attack beats neutral at equal power")
+	var spar := battle(db,["iron_man"],BattleEngine.ROUTE1_SPAR)
+	eq(BattleEngine.enemy_action(spar)["move"], "instant_transmission_strike", "scripted Goku opener")
+
 
 func t_status_moves() -> void:
 	var db := ContentDB.load_default()

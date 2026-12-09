@@ -180,3 +180,5 @@ Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable 
 Goku uses the notice in his walk-up and the battle sting at transition.
 
 Burn and stun last within the battle and survive switches. Burn ticks on active fighters, with one HP minimum. Stun skips attacks before spending PP. Salted seed rolls keep previews and replays stable. Lightning, Thunderstorm, Bolt Jab, Widows Bite and Sting Shot can stun. Missiles, Mega Beam, Flame Jet and Chaos Spin can burn.
+
+Trainers and bosses compare damage times hit probability. A status attack within 15 percent of the best score can be preferred on a seeded 30 percent roll. Spar and charge scripts take priority.

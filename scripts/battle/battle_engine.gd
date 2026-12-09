@@ -457,12 +457,22 @@ static func enemy_action(state: BattleState) -> Dictionary:
 			return {"kind": "charge"}
 	var target := state.fighter(0)
 	var best := ""
-	var best_dmg := -1
+	var best_score := -1
+	var status_move := ""
+	var status_score := -1
+	var tactical := state.wild.is_empty() and (e.def.kind in ["humanmon","boss"] or state.encounter_id in ["route1_mara","route1_kenji"])
 	for mid in e.moves:
-		var d := int(damage_against(state.content, e, mid, target)["damage"])
-		if d > best_dmg:
-			best_dmg = d
+		var move := state.content.get_move(mid)
+		var damage := int(damage_against(state.content, e, mid, target)["damage"])
+		var score := damage * (move.accuracy if tactical and state.luck else 100)
+		if score > best_score:
+			best_score = score
 			best = mid
+		if not move.status.is_empty() and score > status_score:
+			status_score = score
+			status_move = mid
+	if tactical and target.status.is_empty() and status_score * 100 >= best_score * 85 and chance_roll(state, e, "ai_status", 30):
+		best = status_move
 	return {"kind": "move", "move": best}
 
 
