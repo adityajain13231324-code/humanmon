@@ -105,7 +105,7 @@ func town_test() -> void:
 		return
 	check(w.atmo.music_track() == "kogane_crossing", "Kogane selects its own town music")
 	story["hp"] = {"iron_man": 2}
-	w.player.place(Vector2i(9, 18))
+	w.player.place(Vector2i(13, 32))
 	w.call("_try_step", "up")
 	w = await ready_at("kogane_clinic")
 	if w == null:
@@ -118,9 +118,9 @@ func town_test() -> void:
 	w = await ready_at("kogane_crossing")
 	if w == null:
 		return
-	check(w.player.cell == Vector2i(9, 18), "Leaving the clinic places the player outside the blue door")
+	check(w.player.cell == Vector2i(13, 32), "Leaving the clinic places the player outside the blue door")
 
-	w.player.place(Vector2i(17, 26))
+	w.player.place(Vector2i(21, 46))
 	w.call("_try_step", "up")
 	w = await ready_at("kogane_tea_stall")
 	if w == null:

@@ -38,9 +38,10 @@ func _draw() -> void:
 		var c := Stones.color(str(stone))
 		var p: Vector2 = GEMS[stone]
 		var pulse := 0.5 + 0.5 * sin(_t * 2.4 + float(GEMS.keys().find(stone)))
-		for i in 5:
-			var r := 6.0 + i * 4.0 + pulse * 2.0
-			draw_circle(p, r, Color(c, 0.16 - i * 0.025))
-		draw_circle(p, 3.0, Color(1, 1, 1, 0.35 + 0.3 * pulse))
-		# a thin shaft of light rising from the gem
-		draw_rect(Rect2(p.x - 1, p.y - 30, 2, 26), Color(c, 0.12 + 0.12 * pulse))
+		for i in 6:
+			var r := 5.0 + i * 5.0 + pulse * 3.0
+			draw_circle(p, r, Color(c, 0.30 - i * 0.045))
+		draw_circle(p, 4.0, Color(1, 1, 1, 0.5 + 0.35 * pulse))
+		# a shaft of light rising from the gem
+		draw_rect(Rect2(p.x - 2, p.y - 46, 4, 40), Color(c, 0.18 + 0.16 * pulse))
+		draw_rect(Rect2(p.x - 1, p.y - 60, 2, 54), Color(1, 1, 1, 0.10 + 0.10 * pulse))

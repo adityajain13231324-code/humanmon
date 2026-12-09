@@ -11,8 +11,15 @@
   extra Arena fighters, four combat speeds, controller support.
 - **Tests:** all 37 files in `tests/` pass. `ui_smoke.tscn` and `pose_repair_regressions.gd` need a window;
   `full_training_render.gd` takes over 5 minutes.
-- **Open ideas for after Route 1:** the six-pedestal Stone puzzle in the Route 1 clearing, Spider-Man's trust
-  battle, opening the washed-out road north of Kogane, the Windline ropeway, and a shop in the Mart.
+- **Six Stones chapter (branch `claude/six-stones`, 2026-12-09):** Kogane Crossing is now a big Japanese town
+  (72x56). Money (G), Mart shops (buy, and sell at half price), a PC box offered by the nurse after healing,
+  Spider-Man's trust battle on the Kogane shrine court (joins at Lv 10), Stones that wake when a Warden falls
+  (the Ink Warden wakes Reality) and glow on the Route 1 pedestals, and Kratos at the pedestals (Lv 30, joins at
+  Lv 20) once any Stone is awake. Rules: `docs/IMPLEMENTATION_DECISIONS.md` ("Chapter 1: Six Stones").
+  Checks: `tests/six_stones_test.gd` (headless) and `tests/six_stones_live.gd` (real screens; windowed with
+  `HUMANMON_TEST_ARTIFACTS=<folder>` it saves screenshots).
+- **Still open:** the catch bonus for awake Stones (waits for the battle rework), Wardens for the other five
+  Stones, opening the washed-out road north of Kogane, and the Windline ropeway.
 
 The sections below are the older history (2026-12-01 onward).
 

@@ -76,9 +76,9 @@ func _ready() -> void:
 		var k := i
 		r.pressed.connect(func(): _deal(k))
 		r.focus_entered.connect(func(): _row_focused(k))
+		add_child(r)
 		r.focus_neighbor_left = r.get_path()
 		r.focus_neighbor_right = r.get_path()
-		add_child(r)
 		rows.append(r)
 	_set_mode("buy")
 	tabs[0].grab_focus()
@@ -279,7 +279,7 @@ func _draw() -> void:
 		# the quantity picker
 		var qr := Rect2(INFO.position + Vector2(30, 232), Vector2(INFO.size.x - 60, 26))
 		GauntletUI.card(self, qr, true, a, _t)
-		GauntletUI.text(self, qr.position + Vector2(0, 18), "<   x%d   >" % qty, 14, GauntletUI.GOLD_INK, HORIZONTAL_ALIGNMENT_CENTER, qr.size.x, a)
+		GauntletUI.text(self, qr.position + Vector2(0, 18), "<   x%d   >" % qty, 14, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, qr.size.x, a)
 		var total := int(g["price"]) * qty
 		var short := mode == "buy" and total > Story.money(story)
 		GauntletUI.text(self, INFO.position + Vector2(0, 278), "%s  %s" % ["Total" if mode == "buy" else "You get", Story.money_text(total)], 13, Color("e05050") if short else GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER, INFO.size.x, a)

@@ -28,14 +28,18 @@ func _map(id: String, terrain_fill: String = ".", reserved: String = "") -> Town
 	var m := TownMap.new()
 	var terrain: Array = []
 	var walk: Array = []
-	for y in range(36):
-		var row := terrain_fill.repeat(48)
-		if id == "kogane_crossing" and y == 12:
-			row = ".".repeat(20) + "~" + ".".repeat(27)
+	# Kogane is the big town (72x56); the other test maps stay 48x36.
+	var big := id == "kogane_crossing"
+	var w := 72 if big else 48
+	var h := 56 if big else 36
+	for y in range(h):
+		var row := terrain_fill.repeat(w)
+		if big and y == 42:
+			row = ".".repeat(58) + "~" + ".".repeat(13)
 		terrain.append(row)
-		walk.append(".".repeat(48) if reserved != "campfire" or y != 8 else ".".repeat(12) + "#" + ".".repeat(35))
+		walk.append(".".repeat(w) if reserved != "campfire" or y != 8 else ".".repeat(12) + "#" + ".".repeat(w - 13))
 	m._from({
-		"id": id, "width": 48, "height": 36, "tile": 32,
+		"id": id, "width": w, "height": h, "tile": 32,
 		"terrain": terrain, "blocked": walk,
 		"warps": [{"x": 28, "y": 12, "kind": "door", "to": "elsewhere"}] if reserved == "robin" else [],
 	})
@@ -101,13 +105,13 @@ func _run() -> void:
 	var town := _map("kogane_crossing")
 	Life.mount(_world, _actors, town, _host, story)
 	layer = _world.get_node("RouteLife")
-	_check(layer.get_node_or_null("koi_20_12") != null and layer.get_node_or_null("koi_25_16") == null, "Fish stay on water only")
-	var wheel: Sprite2D = layer.get_node("wheel_21_5")
-	_check(wheel.frame == 0 and wheel.position == Vector2(696, 167), "Reduced Motion keeps the baked wheel still and the overlay aligned")
-	var banner: Sprite2D = _actors.get_node("banner_24_7")
+	_check(layer.get_node_or_null("koi_58_42") != null and layer.get_node_or_null("koi_61_44") == null, "Fish stay on water only")
+	var wheel: Sprite2D = layer.get_node("wheel_46_8")
+	_check(wheel.frame == 0 and wheel.position == Vector2(1496, 263), "Reduced Motion keeps the baked wheel still and the overlay aligned")
+	var banner: Sprite2D = _actors.get_node("banner_12_40")
 	_check(banner.visible and banner.frame == 0, "Reduced Motion keeps static world details readable")
 	_host.settings["reduced_motion"] = false
-	layer._process(0.37)
+	layer._process(0.5)
 	_check(wheel.frame != 0, "Waterwheel moves when decoration animation is enabled")
 
 	_make_world()

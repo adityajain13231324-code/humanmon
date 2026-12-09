@@ -398,7 +398,7 @@
   {
    "id": "kogane_spider_man",
    "sprite": "spider_man",
-   "x": 58,
+   "x": 62,
    "y": 16,
    "facing": "down",
    "move": "still",
