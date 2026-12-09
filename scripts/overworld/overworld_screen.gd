@@ -1547,10 +1547,11 @@ func _reduced_motion() -> bool:
 
 
 ## The alert belongs to the bubble; the sting belongs to the actual transition.
-func _encounter_transition(actor: Actor, tint: Color, count: int, opacity: float) -> void:
-	actor.show_emote("!")
-	_sfx("alert")
-	await get_tree().create_timer(0.7).timeout
+func _encounter_transition(actor: Actor, tint: Color, count: int, opacity: float, show_notice := true) -> void:
+	if show_notice:
+		actor.show_emote("!")
+		_sfx("alert")
+		await get_tree().create_timer(0.7).timeout
 	_sfx("encounter")
 	if not _reduced_motion():
 		for i in count:
