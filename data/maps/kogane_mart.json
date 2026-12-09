@@ -1,0 +1,159 @@
+{
+ "id": "kogane_mart",
+ "name": "Kogane Mart",
+ "width": 14,
+ "height": 11,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_mart_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_mart_above.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "##############",
+  "##..........##",
+  "#####..##.####",
+  "##..#..##.####",
+  "##..........##",
+  "###.........##",
+  "###........###",
+  "##...#..#...##",
+  "######..######"
+ ],
+ "terrain": [
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  ".............."
+ ],
+ "warps": [
+  {
+   "x": 6,
+   "y": 10,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_mart"
+  },
+  {
+   "x": 7,
+   "y": 10,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_mart"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   6,
+   9,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_mart_shelf",
+   "cells": [
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "kogane_mart_tonics",
+   "cells": [
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "kogane_mart_basket",
+   "cells": [
+    [
+     11,
+     8
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_mart_clerk",
+   "sprite": "clerk",
+   "x": 3,
+   "y": 3,
+   "facing": "down",
+   "move": "still",
+   "event": "shop",
+   "shop": "kogane"
+  },
+  {
+   "id": "kogane_mart_shopper",
+   "sprite": "lady",
+   "x": 9,
+   "y": 7,
+   "facing": "up",
+   "move": "look"
+  }
+ ],
+ "counters": [
+  [
+   2,
+   4
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   4,
+   5
+  ]
+ ]
+}

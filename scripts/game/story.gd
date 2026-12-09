@@ -22,7 +22,7 @@ const COMET_HOLLOW := "comet_hollow"
 ## Every map Story Mode can be on (data/maps/<id>.json). A save naming anything else goes back to town.
 const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall", COMET_HOLLOW,
-		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall",
+		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall", "kogane_mart",
 		"sable_ink_cave", "windline_ridge"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge"]
 const FACINGS := ["down", "up", "left", "right"]
@@ -45,7 +45,80 @@ static func new_story(player_name: String) -> Dictionary:
 	return {
 		"version": 1, "name": clean_name(player_name), "map": "hopewell_town",
 		"pos": HOME.duplicate(), "facing": "down", "flags": {}, "party": [], "humanmons": {}, "bag": {},
+		"money": START_MONEY, "box": [],
 	}
+
+
+## Money (shown as G, "gold"): earned from trainer wins, spent and earned back at the Marts.
+const START_MONEY := 300
+const MAX_MONEY := 999999
+
+
+static func money(story: Dictionary) -> int:
+	return int(story.get("money", 0))
+
+
+static func money_text(amount: int) -> String:
+	return "G%d" % amount
+
+
+static func add_money(story: Dictionary, amount: int) -> void:
+	story["money"] = clampi(money(story) + amount, 0, MAX_MONEY)
+
+
+## Spends money if there is enough. Returns false (and changes nothing) otherwise.
+static func spend(story: Dictionary, amount: int) -> bool:
+	if amount < 0 or money(story) < amount:
+		return false
+	story["money"] = money(story) - amount
+	return true
+
+
+## A hero who joins after a battle (Spider-Man, Kratos): into the team, or the Center PC box when the team is full.
+## Returns "party", "box", or "" if they were already with you.
+static func recruit(story: Dictionary, id: String, level: int) -> String:
+	var party: Array = story.get_or_add("party", [])
+	var box: Array = story.get_or_add("box", [])
+	if party.has(id) or box.has(id):
+		return ""
+	(story.get_or_add("humanmons", {}) as Dictionary)[id] = {"level": clampi(level, 1, Progression.MAX_LEVEL), "xp": 0}
+	(story.get_or_add("hp", {}) as Dictionary).erase(id)
+	var caught: Array = story.get_or_add("caught", [])
+	if not caught.has(id):
+		caught.append(id)
+	note_seen(story, id)
+	if party.size() < MAX_PARTY:
+		party.append(id)
+		return "party"
+	box.append(id)
+	return "box"
+
+
+## Swaps a team member with a Humanmon in the PC box (or deposits/withdraws when one side is empty).
+static func box_swap(story: Dictionary, party_id: String, box_id: String) -> bool:
+	var party: Array = story.get_or_add("party", [])
+	var box: Array = story.get_or_add("box", [])
+	if party_id != "" and not party.has(party_id):
+		return false
+	if box_id != "" and not box.has(box_id):
+		return false
+	if party_id != "" and box_id == "" and party.size() <= 1:
+		return false          # always keep one partner
+	if party_id == "" and box_id != "" and party.size() >= MAX_PARTY:
+		return false
+	if party_id != "":
+		var i := party.find(party_id)
+		if box_id != "":
+			party[i] = box_id
+		else:
+			party.remove_at(i)
+		box.erase(box_id)
+		box.append(party_id)
+		(story.get_or_add("hp", {}) as Dictionary).erase(party_id)
+	else:
+		box.erase(box_id)
+		party.append(box_id)
+	return true
 
 
 static func has(story: Dictionary, flag: String) -> bool:
@@ -153,6 +226,11 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 		for id in d["party"]:
 			if typeof(id) == TYPE_STRING and out["humanmons"].has(id) and not (out["party"] as Array).has(id) and (out["party"] as Array).size() < MAX_PARTY:
 				out["party"].append(id)
+	out["money"] = bounded_int(d.get("money"), START_MONEY, 0, MAX_MONEY)
+	if typeof(d.get("box")) == TYPE_ARRAY:
+		for id in d["box"]:
+			if typeof(id) == TYPE_STRING and out["humanmons"].has(id) and not (out["party"] as Array).has(id) and not (out["box"] as Array).has(id):
+				out["box"].append(id)
 	if typeof(d.get("bag")) == TYPE_DICTIONARY:
 		for key in d["bag"]:
 			var count := bounded_int(d["bag"][key], 0, 0, 99)

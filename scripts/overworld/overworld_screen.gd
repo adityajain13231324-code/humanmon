@@ -1079,12 +1079,13 @@ func _talk(a: Actor) -> void:
 		return
 	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
-	if str(a.data.get("event", "")) in ["route_battle", "route_boss"]:
+	if str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle"]:
+		var trust := str(a.data.get("event", "")) == "trust_battle"
 		var flag := str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))
 		var party: Array = story.get("party", [])
 		if not party.is_empty() and not Story.has(story, flag):
 			var boss := str(a.data.get("encounter", "")) == "boss"
-			var offer := "Enter the ring?" if boss else "Try a friendly match?"
+			var offer := "Enter the ring?" if boss else ("Accept the test?" if trust else "Try a friendly match?")
 			var choice := await dialog.choose(["YES", "NOT YET"], 1, offer, text.npc_name(a.actor_id))
 			if choice == 0:
 				# Relaunching during a trial should resume at its approach,
@@ -1100,7 +1101,9 @@ func _talk(a: Actor) -> void:
 				main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, {
 					"flag": flag,
 					"boss": boss,
-					"background": "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
+					"recruit": {"id": str(a.data.get("hero", "")), "level": int(a.data.get("join_level", a.data.get("level", 6)))} if trust else {},
+					"prize": int(a.data.get("prize", 0 if trust else 12 * int(a.data.get("level", 6)) * (2 if boss else 1))),
+					"background": str(a.data["background"]) if a.data.has("background") else "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
 				})
 				return
 	for f in entry.get("set", []):

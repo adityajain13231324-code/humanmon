@@ -1055,6 +1055,19 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				Story.set_flag(story, flag)
 			if bool(trial.get("boss", false)):
 				pending.append("The ink ring sinks into the stone. The way back is quiet now.")
+			var prize := int(trial.get("prize", 0))
+			if prize > 0:
+				Story.add_money(story, prize)
+				pending.append("You got %s for winning!" % Story.money_text(prize))
+			var recruit: Dictionary = trial.get("recruit", {})
+			if str(recruit.get("id", "")) != "" and content.characters.has(str(recruit["id"])):
+				var rid := str(recruit["id"])
+				var rname: String = (content.characters[rid] as CharacterDef).name
+				var where := Story.recruit(story, rid, int(recruit.get("level", 1)))
+				if where == "party":
+					pending.append("%s joined your team at Lv %d!" % [rname, int(recruit.get("level", 1))])
+				elif where == "box":
+					pending.append("Your team is full, so %s went to the Center PC box." % rname)
 		elif state.result == "defeat":
 			# Retreat to the near side rather than punishing exploration with a long walk from home.
 			var map_id := str(story.get("map", "route1"))

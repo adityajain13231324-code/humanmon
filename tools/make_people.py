@@ -287,6 +287,43 @@ def head(p, dir_, by):
             g = hexc('404050')
             d.rectangle([ex - 1, y0 + 10, ex + 2, y0 + 14], outline=g)
             rect(d, ex + 3, y0 + 11, 5, 1, g)
+    # hero extras: a full mask with big white eye lenses, a beard, a face tattoo
+    if p.get('mask'):
+        web = shade(skin, 0.6)
+        lens = [((hx + 2, y0 + 9), (hx + 7, y0 + 11), (hx + 7, y0 + 14), (hx + 3, y0 + 13)),
+                ((hx + hw - 2, y0 + 9), (hx + hw - 7, y0 + 11), (hx + hw - 7, y0 + 14), (hx + hw - 3, y0 + 13))]
+        rect(d, hx + 2, y0 + 15, hw - 4, 4, skin)          # no mouth or cheeks on a mask
+        if dir_ == 'down':
+            for poly in lens:
+                d.polygon(poly, fill=hexc('f8f8ff'), outline=hexc('18141c'))
+            for k in range(3):
+                d.line([(hx + hw // 2, y0 + 2), (hx + 2 + k * (hw - 4) // 2, y0 + 18)], fill=web)
+        elif side:
+            rect(d, hx, y0 + 15, 6, 4, skin)
+            d.polygon([(hx, y0 + 9), (hx + 5, y0 + 11), (hx + 5, y0 + 14), (hx + 1, y0 + 13)],
+                      fill=hexc('f8f8ff'), outline=hexc('18141c'))
+            d.line([(hx + 8, y0 + 2), (hx + 8, y0 + 18)], fill=web)
+        else:
+            for k in range(3):
+                d.line([(hx + hw // 2, y0 + 2), (hx + 2 + k * (hw - 4) // 2, y0 + 18)], fill=web)
+    if p.get('beard'):
+        bc = p['beard']
+        if dir_ == 'down':
+            d.polygon([(hx + 2, y0 + 14), (hx + hw - 2, y0 + 14), (hx + hw - 4, y0 + 20), (hx + hw // 2, y0 + 22),
+                       (hx + 4, y0 + 20)], fill=bc)
+            rect(d, hx + hw // 2 - 2, y0 + 16, 4, 1, shade(skin, 0.6))
+        elif side:
+            d.polygon([(hx - 1, y0 + 14), (hx + 6, y0 + 14), (hx + 6, y0 + 19), (hx + 1, y0 + 21)], fill=bc)
+    if p.get('tattoo'):
+        tc = p['tattoo']
+        if dir_ == 'down':
+            rect(d, hx + 4, y0 + 1, 3, 9, tc)
+            rect(d, hx + 3, y0 + 9, 2, 6, tc)
+        elif dir_ == 'up':
+            rect(d, hx + 4, y0 + 1, 3, 16, tc)
+        else:
+            rect(d, hx + 4, y0 + 1, 3, 9, tc)
+            rect(d, hx + 3, y0 + 9, 2, 5, tc)
     # hats
     hat = p.get('hat')
     if hat:

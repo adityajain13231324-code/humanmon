@@ -11,12 +11,13 @@
     {"kind": "fireflies", "x": 34, "y": 24, "dx": -10, "dy": 11, "alpha": 0.54}
   ],
   "kogane_crossing": [
-    {"kind": "wheel", "x": 21, "y": 5, "dx": 8, "dy": -9},
-    {"kind": "koi", "x": 20, "y": 12, "dx": 8, "dy": -4, "alpha": 0.92},
-    {"kind": "koi", "x": 25, "y": 16, "dx": 1, "dy": -7, "flip": true, "alpha": 0.88},
-    {"kind": "banner", "x": 24, "y": 7, "dx": 11, "alpha": 0.92},
-    {"kind": "cat", "x": 15, "y": 8, "dx": -3, "dy": -18},
-    {"kind": "petals", "x": 34, "y": 21, "dx": 7, "dy": -4, "alpha": 0.66}
+    {"kind": "wheel", "x": 46, "y": 8, "dx": 8, "dy": -9},
+    {"kind": "koi", "x": 58, "y": 42, "dx": 8, "dy": -4, "alpha": 0.92},
+    {"kind": "koi", "x": 61, "y": 44, "dx": 1, "dy": -7, "flip": true, "alpha": 0.88},
+    {"kind": "banner", "x": 12, "y": 40, "dx": 6, "alpha": 0.92},
+    {"kind": "cat", "x": 56, "y": 47, "dx": 0, "dy": -8},
+    {"kind": "petals", "x": 56, "y": 26, "dx": 7, "dy": -4, "alpha": 0.66},
+    {"kind": "petals", "x": 60, "y": 21, "dx": 2, "dy": -6, "alpha": 0.6}
   ],
   "sable_ink_cave": [
     {"kind": "shrooms", "x": 6, "y": 10, "dx": 9, "alpha": 0.82},

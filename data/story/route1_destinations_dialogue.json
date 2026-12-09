@@ -80,7 +80,10 @@
    "name": "Sora",
    "talk": [
     {
-     "lines": ["Shh! There's a koi under the bridge as big as my arm.", "It's been there longer than the bridge, Grandma says. I think it just likes the shade."]
+     "lines": [
+      "Shh! There's a koi under the bridge as big as my arm.",
+      "It's been there longer than the bridge, Grandma says. I think it just likes the shade."
+     ]
     }
    ]
   },
@@ -88,7 +91,10 @@
    "name": "Haru",
    "talk": [
     {
-     "lines": ["The stall's open, but the shelves are thin this week.", "Everything comes up on the Windline ropeway, and they've stopped it until the wind behaves."]
+     "lines": [
+      "The stall's open, but the shelves are thin this week.",
+      "Everything comes up on the Windline ropeway, and they've stopped it until the wind behaves."
+     ]
     }
    ]
   },
@@ -96,7 +102,10 @@
    "name": "Kiku",
    "talk": [
     {
-     "lines": ["I sweep these stones every morning. The garden doesn't need it. I do.", "When the wind drops, you can hear the wheel all the way from here. That's my favourite part of the day."]
+     "lines": [
+      "I sweep these stones every morning. The garden doesn't need it. I do.",
+      "When the wind drops, you can hear the wheel all the way from here. That's my favourite part of the day."
+     ]
     }
    ]
   },
@@ -110,11 +119,172 @@
      ]
     }
    ]
+  },
+  "kogane_gate": {
+   "name": "Gatekeeper Daichi",
+   "talk": [
+    {
+     "lines": [
+      "Welcome to Kogane Crossing. Mind the carts on the main street.",
+      "The red bridge is the heart of town. Everything else grew out from it."
+     ]
+    }
+   ]
+  },
+  "kogane_monk": {
+   "name": "Monk Jōnen",
+   "talk": [
+    {
+     "lines": [
+      "The Stones on your gauntlet sleep, but they are not dead.",
+      "Each one has a Warden somewhere in this region. Prove yourself to a Warden, and its Stone remembers how to shine."
+     ]
+    }
+   ]
+  },
+  "kogane_fisher": {
+   "name": "Fisher Gen",
+   "talk": [
+    {
+     "lines": [
+      "Koi in the garden pond, trout in the river. Nobody fishes the pond. Kiku would never forgive them.",
+      "The river runs down from the mill. When the wheel knocks, the trout bite."
+     ]
+    }
+   ]
+  },
+  "kogane_elder": {
+   "name": "Elder Fumiko",
+   "talk": [
+    {
+     "lines": [
+      "Kogane was three houses and a bridge when I was a girl.",
+      "Now look at it. A Center, a Mart, a dojo... and still the shrine is the quietest place in town."
+     ]
+    }
+   ]
+  },
+  "kogane_student": {
+   "name": "Student Yui",
+   "talk": [
+    {
+     "lines": [
+      "I'm studying the old shrine carvings. Six circles around a hand!",
+      "Teacher says they're just decoration. I think somebody wore a gauntlet like yours, long ago."
+     ]
+    }
+   ]
+  },
+  "kogane_jogger": {
+   "name": "Runner Taro",
+   "talk": [
+    {
+     "lines": [
+      "Main street, east lane, shrine walk, south bridge, back again. One lap of Kogane!",
+      "My record is four minutes. The koi garden slows me down. I always stop to look."
+     ]
+    }
+   ]
+  },
+  "kogane_shopper": {
+   "name": "Shopper Emi",
+   "talk": [
+    {
+     "lines": [
+      "Haru's stall has the best pickled plums, but the Mart has the Stones and tonics.",
+      "I hear the Mart buys things back too. Half price, but still."
+     ]
+    }
+   ]
+  },
+  "kogane_girl": {
+   "name": "Hana",
+   "talk": [
+    {
+     "lines": [
+      "Shh! I'm watching the water wheel. Three turns, then a knock.",
+      "Ren says if you count a hundred knocks you get a wish."
+     ]
+    }
+   ]
+  },
+  "kogane_worker": {
+   "name": "Rail Worker Kenta",
+   "talk": [
+    {
+     "lines": [
+      "The north rail washed out in the spring flood. We're rebuilding it plank by plank.",
+      "Until then, the only road out is back west to Route 1."
+     ]
+    }
+   ]
+  },
+  "kogane_kaito": {
+   "name": "Dojo Student Kaito",
+   "talk": [
+    {
+     "if": [
+      "kogane_kaito_won"
+     ],
+     "lines": [
+      "You fight like someone who listens to their partner.",
+      "Come by the dojo any time. Sensei would like you."
+     ]
+    },
+    {
+     "lines": [
+      "You've got a gauntlet! Then you can't say no to a match.",
+      "I train at the dojo every morning. Show me what your partner can do!"
+     ]
+    }
+   ]
+  },
+  "kogane_spider_man": {
+   "name": "Spider-Man",
+   "talk": [
+    {
+     "if": [
+      "spider_man_trusted"
+     ],
+     "lines": [
+      "Thanks for the match. I'll be around, friend."
+     ]
+    },
+    {
+     "lines": [
+      "Whoa, careful! You can see me? Most people walk right past the shrine roof.",
+      "That gauntlet... six Stones, all asleep. Someone's been looking for a hand like yours.",
+      "I don't team up with just anybody, though. Show me how you and your partner fight, and if I trust you, I'm in."
+     ]
+    }
+   ]
+  },
+  "kogane_mart_clerk": {
+   "name": "Mart Clerk Sachi",
+   "talk": [
+    {
+     "lines": [
+      "Welcome to Kogane Mart! Stones, tonics and travel goods."
+     ]
+    }
+   ]
+  },
+  "kogane_mart_shopper": {
+   "name": "Shopper Noriko",
+   "talk": [
+    {
+     "lines": [
+      "These tonics taste like ginger and lightning. My partner loves them.",
+      "Buy a few spare Stones before you head out. Wild Humanmons don't wait while you go shopping."
+     ]
+    }
+   ]
   }
  },
  "signs": {
   "kogane_welcome": [
-   "Kogane Crossing. Clinic at the blue door. Tea below the south bridge."
+   "KOGANE CROSSING",
+   "Center: red roof on the square. Mart: blue curtain. Shrine: up the east lane."
   ],
   "kogane_mill": [
    "The mill's great wheel carries buckets up from the stream. One rim pin has been replaced with a paler bolt."
@@ -148,6 +318,94 @@
   ],
   "kogane_north_rail": [
    "The north river road is washed out. The two bridges through town are still open."
+  ],
+  "kogane_shrine_walk": [
+   "SHRINE WALK",
+   "Three gates, one hundred steps. Walk quietly."
+  ],
+  "kogane_market": [
+   "KOGANE MARKET LANE",
+   "Fresh plums, pickles and paper lanterns. Open every day the river runs."
+  ],
+  "kogane_dojo_sign": [
+   "KOGANE DOJO",
+   "Strong partners. Stronger trust. Challengers welcome."
+  ],
+  "kogane_notices": [
+   "NOTICE BOARD",
+   "Lost: one straw hat, near the mill. Found: one very happy goat.",
+   "Rail repairs continue. The north road is closed until further notice.",
+   "Rumor: a masked figure leaps between the shrine roofs at dusk."
+  ],
+  "kogane_paddies": [
+   "Rice paddies. Please don't walk in the fields!"
+  ],
+  "kogane_mart_shelf": [
+   "Rows of Stones, tonics, rope and paper charms, all neatly labelled."
+  ],
+  "kogane_mart_tonics": [
+   "A cool stone cabinet. The bottles inside fizz quietly."
+  ],
+  "kogane_mart_basket": [
+   "A basket of practice Stones. A tag says: NOT FOR SALE. FOR CHILDREN TO HOLD."
+  ]
+ },
+ "doors": {
+  "kogane_inn": [
+   "KOGANE INN",
+   "A note on the door: Rooms full until the rail reopens. Sorry!"
+  ],
+  "kogane_mill": [
+   "The mill door is shut. Inside, the millstones rumble with the wheel."
+  ],
+  "kogane_dojo": [
+   "Shouts and the thump of practice mats come through the door.",
+   "A sign: CLOSED FOR TRAINING. CHALLENGE OUR STUDENTS OUTSIDE."
+  ],
+  "kogane_bathhouse": [
+   "The bathhouse is warm and steamy. A sign says: CLEANING UNTIL EVENING."
+  ],
+  "kogane_shrine": [
+   "The shrine doors are closed. Six circles are carved above them, around an open hand."
+  ],
+  "kogane_pagoda": [
+   "The pagoda has no door at ground level. Its bells ring softly in the wind."
+  ],
+  "kogane_house_1": [
+   "It's locked. A cat watches you from the window."
+  ],
+  "kogane_house_2": [
+   "It's locked."
+  ],
+  "kogane_house_3": [
+   "It's locked. Someone is cooking inside. It smells like miso."
+  ],
+  "kogane_house_4": [
+   "It's locked. A cat watches you from the window."
+  ],
+  "kogane_house_5": [
+   "It's locked."
+  ],
+  "kogane_house_6": [
+   "It's locked. Someone is cooking inside. It smells like miso."
+  ],
+  "kogane_house_7": [
+   "It's locked. A cat watches you from the window."
+  ],
+  "kogane_house_8": [
+   "It's locked."
+  ],
+  "kogane_house_9": [
+   "It's locked. Someone is cooking inside. It smells like miso."
+  ],
+  "kogane_house_10": [
+   "It's locked. A cat watches you from the window."
+  ],
+  "kogane_house_11": [
+   "It's locked."
+  ],
+  "kogane_house_12": [
+   "It's locked. Someone is cooking inside. It smells like miso."
   ]
  }
 }

@@ -46,15 +46,46 @@
   {
    "id": "route1_mara",
    "name": "Mara’s Trail Lesson",
-   "enemies": ["captain_america"],
+   "enemies": [
+    "captain_america"
+   ],
    "description": "Mara's optional spar on Windbreak Trail.",
    "story_only": true
   },
   {
    "id": "route1_kenji",
    "name": "Kenji’s Bridge Run",
-   "enemies": ["flash"],
+   "enemies": [
+    "flash"
+   ],
    "description": "Kenji's optional spar at the bridge.",
+   "story_only": true
+  },
+  {
+   "id": "kogane_kaito",
+   "name": "Kaito’s Dojo Challenge",
+   "enemies": [
+    "batman"
+   ],
+   "description": "Kaito's optional match in Kogane Crossing.",
+   "story_only": true
+  },
+  {
+   "id": "trust_spider_man",
+   "name": "Spider-Man’s Trust Test",
+   "enemies": [
+    "spider_man"
+   ],
+   "description": "Spider-Man tests the player's bond with their partner on the shrine court. Win and he joins the party.",
+   "story_only": true
+  },
+  {
+   "id": "pedestal_kratos",
+   "name": "The Spartan at the Pedestals",
+   "enemies": [
+    "kratos"
+   ],
+   "description": "Kratos waits at the six Route 1 pedestals once a Stone awakens. Win and he joins the party.",
    "story_only": true
   }
  ]
