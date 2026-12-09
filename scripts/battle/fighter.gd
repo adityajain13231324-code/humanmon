@@ -15,6 +15,7 @@ var def_stat := 0
 var spd := 0
 var moves: Array[String] = []   # moves this fighter knows (unlocked by level)
 var special_moves: Array[String] = []  # currently unlocked, shown in SPECIAL only
+var status := ""
 var hp := 0
 var pp: Dictionary = {}     # move id -> uses left
 var guarding := false
@@ -54,6 +55,10 @@ func knows_guard(style: String) -> bool:
 	return free or level >= Progression.guard_level(style)
 
 
+func effective_speed() -> int:
+	return maxi(1, spd / 2) if status == "stun" else spd
+
+
 func alive() -> bool:
 	return hp > 0
 
@@ -89,4 +94,5 @@ func clone() -> Fighter:
 	f.charging = charging
 	f.transformed = transformed
 	f.fought = fought
+	f.status = status
 	return f

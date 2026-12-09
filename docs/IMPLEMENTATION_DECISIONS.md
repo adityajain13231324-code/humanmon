@@ -178,3 +178,5 @@ Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable 
 - **Cutscene camera.** `pan_camera` / `release_camera`, `cinema_bars`, `screen_flash`, `cam_shake` and `walk_up_to_player` are on the overworld so later scenes can reuse them.
 
 Goku uses the notice in his walk-up and the battle sting at transition.
+
+Burn and stun last within the battle and survive switches. Burn ticks on active fighters, with one HP minimum. Stun skips attacks before spending PP. Salted seed rolls keep previews and replays stable. Lightning, Thunderstorm, Bolt Jab, Widows Bite and Sting Shot can stun. Missiles, Mega Beam, Flame Jet and Chaos Spin can burn.

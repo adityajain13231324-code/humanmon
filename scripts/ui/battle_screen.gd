@@ -345,7 +345,7 @@ func _draw_side(side: int) -> void:
 		(_bar_tween[side] as Tween).kill()
 	var hp := int(_disp_hp.get(f.uid, f.hp))
 	var ui: Dictionary = _info[side]
-	(ui["name"] as Label).text = f.def.name
+	(ui["name"] as Label).text = f.def.name + str({"burn":" BRN", "stun":" STN"}.get(f.status, ""))
 	(ui["level"] as Label).text = "Lv%d" % f.level
 	ui["stone"] = f.def.stone
 	_set_bar(side, hp, f.max_hp)
@@ -458,6 +458,12 @@ func _play(events: Array) -> void:
 							result += "\n" + str(events[di - 1]["text"])
 					impact = _apply_damage.bind(events[di], early, di, result)
 				_pace_attack(side, attack_time, impact, studio_contact)
+			"status":
+				var side := int(e["side"])
+				var f := state.get_by_uid(str(e["uid"]))
+				(_info[side]["name"] as Label).text = f.def.name + (" BRN" if e["status"] == "burn" else " STN")
+			"burn":
+				_apply_damage(e, {}, -1)
 			"damage":
 				if early.has(i):
 					_apply_damage(e, early, i)   # does nothing if already shown
@@ -747,7 +753,7 @@ func _damage_for_move(events: Array, move_index: int) -> int:
 		var t := str(events[j]["type"])
 		if t == "damage":
 			return j
-		if t in ["move", "charge", "switch", "send_out", "guard", "dodged"]:
+		if t in ["move", "charge", "switch", "send_out", "guard", "dodged", "miss", "stunned"]:
 			return -1
 	return -1
 
