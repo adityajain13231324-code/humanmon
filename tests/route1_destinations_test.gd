@@ -43,7 +43,7 @@ func _run() -> void:
 			check(a != null and t != null and a.get_size() == t.get_size(), id + " foreground precisely matches ground")
 		var e := _cell(m.spawn("entrance"))
 		check(not m.is_blocked(e) and m.warp_at(e).is_empty(), id + " entry doesn't re-trigger its warp")
-		check(not id in wild_maps and m.blots.is_empty(), id + " does not add random encounter spawning")
+		check((id in wild_maps) == (id in ["sable_ink_cave", "windline_ridge"]) and m.blots.is_empty(), id + " follows its authored wild encounter policy")
 		var occupied := {}
 		for n: Dictionary in m.npcs:
 			var p := Vector2i(int(n["x"]), int(n["y"]))

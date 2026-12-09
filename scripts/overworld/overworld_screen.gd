@@ -314,14 +314,14 @@ func _setup_wild() -> void:
 			_wild_area = a
 	if _wild_area.is_empty():
 		return
-	var item_cells := {}
-	for item: Dictionary in map.pickups:
-		item_cells[Vector2i(int(item.get("x", -1)), int(item.get("y", -1)))] = true
+	var patches: Array[Rect2i] = []
+	for rect in _wild_area.get("patches", []):
+		patches.append(Rect2i(rect[0], rect[1], rect[2], rect[3]))
 	for y in map.height:
 		for x in map.width:
 			var c := Vector2i(x, y)
-			# never on a field item: a wild standing there would hide it
-			if map.is_tall_grass(c) and not map.is_blocked(c) and not item_cells.has(c):
+			var habitat := map.is_tall_grass(c) if patches.is_empty() else patches.any(func(r: Rect2i): return r.has_point(c))
+			if habitat and _wild_cell_safe(c):
 				_wild_cells.append(c)
 	if not session.has("wild_timer"):
 		session["wild_timer"] = float(_wild_area.get("first_delay", 3.0))
@@ -333,10 +333,30 @@ func _setup_wild() -> void:
 		if (story.get("party", []) as Array).has(str(w["id"])):
 			continue   # caught meanwhile
 		var c := Vector2i(int(w["cell"][0]), int(w["cell"][1]))
-		if _occupant(c) == null:
+		if _wild_cells.has(c) and _occupant(c) == null:
 			_make_wild(w, c)
 			keep.append(w)
 	session["wild"] = keep
+
+
+func _wild_cell_safe(c: Vector2i) -> bool:
+	if map.is_blocked(c) or not map.warp_at(c).is_empty() or not map.door_at(c).is_empty() or map.sign_at(c) != "" or map.ledge_dir(c) != "":
+		return false
+	for spawn in map.spawns.values():
+		if c == Vector2i(spawn[0], spawn[1]):
+			return false
+	for group in [map.npcs, map.blots, map.pickups]:
+		for spot in group:
+			if c == Vector2i(spot.get("x", -1), spot.get("y", -1)):
+				return false
+			var alt: Array = spot.get("spawn_fallback", [])
+			if alt.size() >= 2 and c == Vector2i(alt[0], alt[1]):
+				return false
+	if map.id == "sable_ink_cave" and c.y <= 13:
+		return false
+	if map.id == "route1_fork" and not Story.has(story, "route1_spar_complete") and not session.get("goku_met", false):
+		return false
+	return true
 
 
 func _wild_on() -> bool:
@@ -404,6 +424,8 @@ func _spawn_wild() -> void:
 
 ## Shows a wild Humanmon right away (used by the UI smoke test). Returns its Actor.
 func spawn_wild_at(id: String, c: Vector2i, level: int) -> Actor:
+	if not _wild_cell_safe(c) or _occupant(c) != null:
+		return null
 	session["wild_count"] = int(session.get("wild_count", 0)) + 1
 	var w := {"key": "wild_%d" % int(session["wild_count"]), "id": id, "map": map.id, "level": level, "cell": [c.x, c.y], "left": 999.0}
 	var a := _make_wild(w, c)
@@ -457,7 +479,7 @@ func _notice_wild(a: Actor) -> void:
 	_sfx("alert")
 	var nm := (main.get("content") as ContentDB).get_character(str(a.data["id"])).name
 	await dialog.say([
-		"(Something is moving in the tall grass...)",
+		"(Something is moving in the tall grass...)" if map.is_tall_grass(a.cell) else "(Something is moving nearby...)",
 		"(It's %s! A wild Humanmon!)" % nm,
 		"(Walk up to it to battle. Then use an Infinity Stone from ITEMS to catch it!)",
 	])
