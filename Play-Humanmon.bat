@@ -10,7 +10,7 @@ if defined HUMANMON_GODOT goto use_override
 rem Check the project's portable Godot locations before looking on PATH.
 for %%D in ("%PROJECT%\tools\godot" "%PROJECT%") do (
   for %%E in (Godot_v4.7.2-stable_win64.exe godot.exe godot4.exe) do (
-    if not defined ENGINE if exist "%%~D\%%E" if not exist "%%~D\%%E\" set "ENGINE=%%~D\%%E"
+    if not defined ENGINE if exist "%%~D\%%E" if not exist "%%~D\%%E\*" set "ENGINE=%%~D\%%E"
   )
 )
 if defined ENGINE goto launch
@@ -23,7 +23,7 @@ goto launch
 :use_override
 for %%E in ("%HUMANMON_GODOT%") do set "ENGINE=%%~fE"
 if not exist "%ENGINE%" goto bad_override
-if exist "%ENGINE%\" goto bad_override
+if exist "%ENGINE%\*" goto bad_override
 for %%E in ("%ENGINE%") do if /i not "%%~xE"==".exe" goto bad_override
 
 :launch
