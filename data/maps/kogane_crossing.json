@@ -393,7 +393,8 @@
    "encounter": "kogane_kaito",
    "level": 12,
    "victory_flag": "kogane_kaito_won",
-   "prize": 240
+   "prize": 240,
+   "background": "kogane_street"
   },
   {
    "id": "kogane_spider_man",
@@ -411,7 +412,7 @@
    "hide_if": "spider_man_trusted",
    "show_if": "has_starter",
    "victory_flag": "spider_man_trusted",
-   "background": "route1_shaded"
+   "background": "kogane_shrine"
   },
   {
    "id": "kogane_farmer",

@@ -29,7 +29,7 @@
    "talk": [
     {
      "if": ["route1_kenji_won"],
-     "lines": ["All those afternoons watching this stream, and I still missed your timing.", "The south bank is quieter. Go look while I've got my breath back."]
+     "lines": ["[laughing] All those afternoons watching this stream, and I still missed your timing.", "The south bank is quieter. Go look while I've got my breath back."]
     },
     {
      "lines": ["See the driftwood? It spins before it breaks out of the current.", "A good fight's the same. Find the pause and you get a turn."]

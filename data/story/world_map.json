@@ -6,8 +6,8 @@
    "name": "Hopewell Town",
    "kind": "town",
    "pos": [
-    196,
-    270
+    235,
+    262
    ],
    "links": [
     "route1",
@@ -26,8 +26,8 @@
    "name": "Comet Hollow",
    "kind": "site",
    "pos": [
-    84,
-    270
+    82,
+    262
    ],
    "links": [],
    "blurb": "A meteor scar west of town. Something brass waits there.",
@@ -40,8 +40,8 @@
    "name": "Route 1",
    "kind": "route",
    "pos": [
-    196,
-    204
+    192,
+    206
    ],
    "links": [
     "route1_fork"
@@ -57,8 +57,8 @@
    "name": "Three-Way Fork",
    "kind": "route",
    "pos": [
-    196,
-    140
+    205,
+    176
    ],
    "links": [
     "kogane_crossing",
@@ -73,8 +73,8 @@
    "name": "Kogane Crossing",
    "kind": "town",
    "pos": [
-    316,
-    140
+    305,
+    180
    ],
    "links": [],
    "blurb": "A big river town of rice paddies, lanterns and a mill.",
@@ -90,8 +90,8 @@
    "name": "Sable Ink Cave",
    "kind": "dungeon",
    "pos": [
-    84,
-    112
+    74,
+    170
    ],
    "links": [],
    "blurb": "A cave where the star's ink pooled deepest.",
@@ -104,8 +104,8 @@
    "name": "Windline Ridge",
    "kind": "route",
    "pos": [
-    196,
-    84
+    226,
+    94
    ],
    "links": [
     "skysteps"
@@ -120,8 +120,8 @@
    "name": "The Skysteps",
    "kind": "site",
    "pos": [
-    316,
-    72
+    344,
+    88
    ],
    "links": [],
    "locked": "skysteps_open",

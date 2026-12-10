@@ -1348,11 +1348,18 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 
 
 ## Story battles happen in the meadow: the sunrise meadow by day, the moonlit one at night.
+## Areas with their own battle backdrop (Gemini pack 2 / the cave's own); others use the meadow.
+const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street"}
+
+
 func story_background() -> String:
 	var story: Dictionary = progress.get("story", {})
 	var night := WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5
-	if str(story.get("map", "")) == "route1":
+	var map := str(story.get("map", ""))
+	if map == "route1":
 		return "route1_dusk" if night else "route1_day"   # Route 1's own tall grass backdrop
+	if STORY_BACKGROUNDS.has(map):
+		return str(STORY_BACKGROUNDS[map])
 	return "meadow_night" if night else "meadow"
 
 

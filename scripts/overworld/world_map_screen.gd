@@ -9,6 +9,9 @@ const INFO := Rect2(408, 48, 218, 284)
 const BACK := Rect2(541, 12, 85, 28)
 const ROAD := Color("c9a46a")
 const ROAD_EDGE := Color("4a3420")
+## Gemini's painted map (pack 3), drawn inside the frame. It already shows the roads, so the drawn roads are skipped.
+## The places' "pos" in world_map.json sit on the painted towns. Without the picture, a plain drawn board is used.
+const PAINTED := "res://assets/ui/town_map_board.png"
 var main: Node
 var story: Dictionary
 var focus := ""              # map id to select first ("" = where the player is)
@@ -19,12 +22,14 @@ var _visited: Array = []
 var _wild: Dictionary = {}   # map id -> [{"name", "levels"}]
 var _t := 0.0
 var _born := 0
+var _painted: Texture2D
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_born = Engine.get_process_frames()
+	_painted = load(PAINTED) as Texture2D if ResourceLoader.exists(PAINTED) else null
 	_here = Journal.region_of(str(story.get("map", "")))
 	_goal = str(Journal.next_step(story).get("where", ""))
 	_visited = Journal.visited(story)
@@ -134,6 +139,12 @@ func _draw() -> void:
 func _draw_board() -> void:
 	GauntletUI.plate(self, BOARD)
 	var land := BOARD.grow(-8)
+	if _painted != null:
+		draw_texture_rect(_painted, land, false)
+		draw_rect(land, GauntletUI.GOLD_LO, false, 1.0)
+		for p: Dictionary in Journal.places():
+			_draw_place(p)
+		return
 	draw_rect(land, Color("26402f"))
 	# soft land texture: a few darker hills and a river, all fixed (no randomness)
 	for i in 14:
@@ -197,6 +208,9 @@ func _draw_place(p: Dictionary) -> void:
 			draw_circle(c, 7.0, ROAD_EDGE)
 			draw_circle(c, 5.0, fill)
 	var label := "???" if locked else str(p.get("name", ""))
+	if _painted != null:   # a dark tag so the name reads on the busy painting
+		var tw := GauntletUI.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_rect(Rect2(c + Vector2(-tw / 2.0 - 4.0, 14.0), Vector2(tw + 8.0, 14.0)), Color("111524", 0.72))
 	GauntletUI.text(self, c + Vector2(-60, 25), label, 10, GauntletUI.GOLD_HI if sel else (GauntletUI.TEXT if seen else GauntletUI.TEXT_DIM), HORIZONTAL_ALIGNMENT_CENTER, 120)
 	var bob := 0.0 if _reduced() else sin(_t * 3.0) * 2.0
 	if id == _goal:

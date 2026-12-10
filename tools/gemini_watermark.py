@@ -132,7 +132,9 @@ VANISH_UNSURE = -0.05   # between this and VANISH_OK: printed as 'check by eye'
 #   'undo'    = find the star and reverse the blend (normal case),
 #   'rebuild' = find the star and redraw that spot from its surroundings (for pictures Gemini colour-reduced
 #               after adding the star, where the blend can no longer be reversed exactly).
-CONFIRMED = {'12_hopewell_mart': 'undo', '05_town_hall_lobby': 'rebuild', '10_professor_hales_lab': 'undo'}
+CONFIRMED = {'12_hopewell_mart': 'undo', '05_town_hall_lobby': 'rebuild', '10_professor_hales_lab': 'undo',
+             # pack 2 mood sheet: the star sits on Kenji's vest at (904, 904), the same spot as on sheet B
+             'portraits_sheet_D_moods': 'undo'}
 POWER = 0.8      # the star's outline: |x|^0.8 + |y|^0.8 <= 1 (measured on the neon arena picture)
 
 
@@ -171,7 +173,8 @@ def locate(rgb, start=None):
         pad = int(r * 1.5) + 3
         best = dict(cx=cx, cy=cy, r=r, strength=STRENGTH, vanish=0.0,
                     box=(int(cx - pad), int(cy - pad), int(cx + pad), int(cy + pad)))
-    for r in (np.arange(4.0, 16.01, 0.25) if start is None else []):
+    # radius up to 28: Gemini's late-2026 pictures (1344x756, 1152x864) carry a bigger star, radius about 22
+    for r in (np.arange(4.0, 28.01, 0.25) if start is None else []):
         for m in np.arange(5.0, 6.41, 0.1):
             for dx in (-2, 0, 2):
                 for dy in (-2, 0, 2):
