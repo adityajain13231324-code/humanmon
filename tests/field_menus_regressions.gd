@@ -82,6 +82,38 @@ func wait_battle() -> BattleState:
 	return null
 
 
+func check_hero_summary(story: Dictionary) -> void:
+	var party: Array = story["party"]
+	party.append("thor")
+	await tap(KEY_ESCAPE)
+	var w := main.get("current") as OverworldScreen
+	var menu := w.menu as PauseMenu
+	await tap(KEY_Z)
+	await tap(KEY_Z)
+	check(menu.page == "team_actions", "confirming a socket opens the team actions")
+	await tap(KEY_Z)
+	check(menu.page == "summary" and menu._sprite_for == "iron_man", "summary opens on the selected hero")
+	var d := (main.get("content") as ContentDB).get_character("iron_man")
+	check(menu._summary_access(d, 2, 5) == "Learns at Lv 12", "summary shows the locked move level")
+	await capture("batch5_hero_summary")
+	await tap(KEY_RIGHT)
+	check(menu._sub == 1 and menu._sprite_for == "thor", "Right shows the next hero")
+	await tap(KEY_LEFT)
+	check(menu._sub == 0 and menu._sprite_for == "iron_man", "Left shows the previous hero")
+	await tap(KEY_ESCAPE)
+	check(menu.page == "team", "Escape returns to the gauntlet")
+	await tap(KEY_Z)
+	await tap(KEY_DOWN)
+	await tap(KEY_Z)
+	check(menu.page == "team" and menu._swap_from == 0, "Switch Order picks up the original socket")
+	await tap(KEY_UP)
+	await tap(KEY_Z)
+	check(party == ["thor", "iron_man"], "second socket swaps the lead through Switch Order")
+	party.assign(["iron_man"])
+	await tap(KEY_ESCAPE)
+	await tap(KEY_ESCAPE)
+
+
 func check_field_tonics(w: OverworldScreen, story: Dictionary) -> void:
 	var old_bag: Dictionary = story.get("bag", {}).duplicate()
 	var old_hp: Dictionary = story.get("hp", {}).duplicate()
@@ -130,6 +162,7 @@ func _run() -> void:
 		quit(1)
 		return
 	await check_field_tonics(w, story)
+	await check_hero_summary(story)
 	var dex := await open_dex(w)
 	if dex == null:
 		quit(1)
