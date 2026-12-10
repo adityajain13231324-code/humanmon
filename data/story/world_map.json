@@ -1,0 +1,132 @@
+{
+ "_about": "The Town Map (BAG > KEY ITEMS, or M in the Journal). 'pos' is the spot on the 640x360 screen; 'links' draws the roads; 'places' lists what's there. A place with 'locked' shows as ??? until its flag is set (future chapters).",
+ "places": [
+  {
+   "id": "hopewell_town",
+   "name": "Hopewell Town",
+   "kind": "town",
+   "pos": [
+    196,
+    270
+   ],
+   "links": [
+    "route1",
+    "comet_hollow"
+   ],
+   "blurb": "Your home town. The star split right over it.",
+   "spots": [
+    "Humanmon Center",
+    "Mart",
+    "Hale's Lab",
+    "North Meadow"
+   ]
+  },
+  {
+   "id": "comet_hollow",
+   "name": "Comet Hollow",
+   "kind": "site",
+   "pos": [
+    84,
+    270
+   ],
+   "links": [],
+   "blurb": "A meteor scar west of town. Something brass waits there.",
+   "spots": [
+    "Old brass device"
+   ]
+  },
+  {
+   "id": "route1",
+   "name": "Route 1",
+   "kind": "route",
+   "pos": [
+    196,
+    204
+   ],
+   "links": [
+    "route1_fork"
+   ],
+   "blurb": "Windbreak Trail, a stream, and the six stone pedestals.",
+   "spots": [
+    "Windbreak Trail",
+    "Six Pedestals"
+   ]
+  },
+  {
+   "id": "route1_fork",
+   "name": "Three-Way Fork",
+   "kind": "route",
+   "pos": [
+    196,
+    140
+   ],
+   "links": [
+    "kogane_crossing",
+    "sable_ink_cave",
+    "windline_ridge"
+   ],
+   "blurb": "Paths split three ways: east, west and north.",
+   "spots": []
+  },
+  {
+   "id": "kogane_crossing",
+   "name": "Kogane Crossing",
+   "kind": "town",
+   "pos": [
+    316,
+    140
+   ],
+   "links": [],
+   "blurb": "A big river town of rice paddies, lanterns and a mill.",
+   "spots": [
+    "Humanmon Center",
+    "Mart",
+    "Dojo",
+    "Shrine"
+   ]
+  },
+  {
+   "id": "sable_ink_cave",
+   "name": "Sable Ink Cave",
+   "kind": "dungeon",
+   "pos": [
+    84,
+    112
+   ],
+   "links": [],
+   "blurb": "A cave where the star's ink pooled deepest.",
+   "spots": [
+    "The Ink Warden's pool"
+   ]
+  },
+  {
+   "id": "windline_ridge",
+   "name": "Windline Ridge",
+   "kind": "route",
+   "pos": [
+    196,
+    84
+   ],
+   "links": [
+    "skysteps"
+   ],
+   "blurb": "A windy ridge. The ropeway up is under repair.",
+   "spots": [
+    "Ropeway station"
+   ]
+  },
+  {
+   "id": "skysteps",
+   "name": "The Skysteps",
+   "kind": "site",
+   "pos": [
+    316,
+    72
+   ],
+   "links": [],
+   "locked": "skysteps_open",
+   "blurb": "Islands broken off by the Inkfall, floating above the clouds.",
+   "spots": []
+  }
+ ]
+}

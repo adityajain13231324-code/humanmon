@@ -132,6 +132,15 @@ static func note_seen(story: Dictionary, id: String) -> void:
 		seen.append(id)
 
 
+## Remembers that the player has been on this map (the Town Map and Journal use it).
+static func note_visit(story: Dictionary, map_id: String) -> void:
+	if not MAPS.has(map_id):
+		return
+	var seen: Array = story.get_or_add("visited", [])
+	if not seen.has(map_id):
+		seen.append(map_id)
+
+
 static func set_flag(story: Dictionary, flag: String, on := true) -> void:
 	var f: Dictionary = story.get_or_add("flags", {})
 	if on:
@@ -283,6 +292,10 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			if typeof(id) == TYPE_STRING and content.characters.has(id) and not caught.has(id):
 				caught.append(id)
 		out["caught"] = caught
+	if typeof(d.get("visited")) == TYPE_ARRAY:
+		for map_visited in d["visited"]:
+			if typeof(map_visited) == TYPE_STRING:
+				note_visit(out, map_visited)
 	if typeof(d.get("field_seen")) == TYPE_ARRAY:
 		for id in d["field_seen"]:
 			if typeof(id) == TYPE_STRING and content.characters.has(id) and content.get_character(id).kind == "humanmon":

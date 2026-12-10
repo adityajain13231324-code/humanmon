@@ -89,7 +89,8 @@ func field_qa() -> void:
 	check(w.menu != null and w.menu.page == "main", "Start opens pause on the tile boundary")
 	if w.menu == null:
 		return
-	button(JOY_BUTTON_DPAD_DOWN)
+	for _i in PauseMenu.ITEMS.find("BAG"):
+		button(JOY_BUTTON_DPAD_DOWN)
 	button(JOY_BUTTON_A)
 	await frame()
 	check(w.menu != null and w.menu.page == "bag", "D-pad and A open the Bag")

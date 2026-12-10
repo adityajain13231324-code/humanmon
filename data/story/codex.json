@@ -1,0 +1,20 @@
+{
+ "_about": "Hero Codex: Professor Hale's field notes, shown in the Humandex once a Humanmon is linked, and Hale's research rewards. A reward is sent the next time the Humandex opens after the linked count reaches 'linked' ('all' = every Humanmon in the Humandex). 'flag' records that it was sent.",
+ "entries": {
+  "iron_man": "Came through the crack still mid-sentence, as if the story had been interrupted. Talks to the gauntlet like it's a machine he could improve. Keeps asking where the Ring's brass was forged.",
+  "captain_america": "The steadiest of the three that answered your wish. Stands between you and danger without being asked. Mom trusts him on sight, which says a lot.",
+  "thor": "Arrived in a clap of thunder that rattled every window in Hopewell. Slow to start, impossible to stop. Insists the six pedestals remind him of a hall he once knew.",
+  "spider_man": "Found swinging over Kogane's rooftops, cracking jokes at the Blots. He tested you with a battle before trusting you, then thanked you for the match. Fast, light and kinder than he lets on.",
+  "kratos": "One of the rare ones who came through too strong for a Stone to hold. He waited in the ring of pedestals for someone worth following. Speaks little. Every word counts.",
+  "black_widow": "Spotted in tall grass that hadn't moved a second before. Strikes first and never wastes a motion. Seems to know more about the Inkfall than she says.",
+  "flash": "A streak of light across the meadow at dawn. The fastest Humanmon on record: he usually acts before anyone else can blink. Hale's notes are mostly blurry photos.",
+  "edward_elric": "Short-tempered, sharp-minded and tougher than he looks. Fascinated by the brass instruments of the Ring. Claims everything has a price, even a wish.",
+  "batman": "Watches the trails from the shadows and plans three moves ahead. Tough, patient and suspicious of the gauntlet. He was the first to ask who built the Ring, and why.",
+  "deadpool": "Loud, chaotic and very hard to keep down. Seems to know he's in a story, and keeps waving at someone who isn't there. Hale has stopped writing down what he says."
+ },
+ "rewards": [
+  {"linked": 3, "flag": "codex_reward_3", "items": {"big_potion": 2}, "note": "Three already! Here are two Big Potions for the road."},
+  {"linked": 6, "flag": "codex_reward_6", "items": {"ether": 2, "revive_shard": 1}, "note": "Six Humanmons linked. Take these Ethers and a Revive Shard."},
+  {"linked": "all", "flag": "codex_reward_all", "items": {"revive_shard": 2, "big_potion": 3}, "note": "Every Humanmon we know of! My best supplies are yours."}
+ ]
+}

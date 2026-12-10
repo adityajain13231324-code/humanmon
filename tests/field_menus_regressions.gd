@@ -60,8 +60,8 @@ func open_dex(w: OverworldScreen) -> Control:
 	if w.menu == null:
 		check(false, "Escape opened pause")
 		return null
-	await tap(KEY_DOWN)
-	await tap(KEY_DOWN)
+	for _i in PauseMenu.ITEMS.find("DEX"):
+		await tap(KEY_DOWN)
 	await tap(KEY_Z)
 	for kid in w.menu.get_children():
 		if kid.get_script() == DEX:
@@ -111,6 +111,8 @@ func _run() -> void:
 	var art := dex.get("_sprite") as Control
 	check(art.get_rect().end.y < 185.0, "Portrait clears the location line")
 	await capture("humandex-linked")
+	await tap(KEY_Z)
+	check(bool(dex.get("_notes_page")) and not bool(dex.get("_form")), "Z first shows Prof. Hale's field notes")
 	await tap(KEY_Z)
 	check(bool(dex.get("_form")) and dex.get("_sprite") != null, "Alt form preview toggles from keyboard")
 	await tap(KEY_RIGHT)

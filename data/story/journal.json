@@ -1,0 +1,219 @@
+{
+ "_about": "The Journal (Esc menu > JOURNAL). Each step is done when every condition in 'done' is true. A condition is a story flag, '!flag' for not set, 'a|b' for either, 'visited:<map id>', or 'awake:<n>' (at least n Stones awake). A step or quest only shows once its 'show' conditions are true. 'where' is the map id the Town Map marks for the current step. Steps with 'end': true are never done (the edge of the current story).",
+ "chapters": [
+  {
+   "id": "chapter1",
+   "title": "Chapter 1: The Six Stones",
+   "summary": "A star split over Hopewell and left six dim Infinity Stones in your gauntlet. Wardens born from the star's ink hold their light.",
+   "steps": [
+    {
+     "id": "wake",
+     "goal": "Go downstairs and say good morning to Mom.",
+     "log": "Woke up with a gold gauntlet on your hand.",
+     "where": "hopewell_town",
+     "done": [
+      "met_mom|has_starter"
+     ]
+    },
+    {
+     "id": "lab",
+     "goal": "Visit Professor Hale's lab at the east end of Hopewell.",
+     "log": "Professor Hale gave you your first partner, {hero}.",
+     "where": "hopewell_town",
+     "done": [
+      "has_starter"
+     ]
+    },
+    {
+     "id": "first_win",
+     "goal": "Win your first battle against an ink Blot in the North Meadow.",
+     "log": "Beat your first ink Blot in the North Meadow.",
+     "where": "hopewell_town",
+     "done": [
+      "first_win"
+     ]
+    },
+    {
+     "id": "goku",
+     "goal": "Follow Route 1 north. Someone strong is waiting at the fork.",
+     "log": "Sparred with Goku, who opened the way at the fork.",
+     "where": "route1_fork",
+     "done": [
+      "route1_spar_complete"
+     ]
+    },
+    {
+     "id": "kogane",
+     "goal": "Take the east path from the fork into Kogane Crossing.",
+     "log": "Reached Kogane Crossing, the river town.",
+     "where": "kogane_crossing",
+     "done": [
+      "visited:kogane_crossing"
+     ]
+    },
+    {
+     "id": "spider",
+     "goal": "A hero is swinging over Kogane's rooftops. Look for them at the shrine.",
+     "log": "Won Spider-Man's trust at the Kogane shrine.",
+     "where": "kogane_crossing",
+     "done": [
+      "spider_man_trusted"
+     ]
+    },
+    {
+     "id": "warden",
+     "goal": "Enter Sable Ink Cave, west of the fork, and face the Ink Warden.",
+     "log": "Beat the Ink Warden. The Reality Stone woke up.",
+     "where": "sable_ink_cave",
+     "done": [
+      "sable_ink_warden_defeated"
+     ]
+    },
+    {
+     "id": "kratos",
+     "goal": "Go back to the six pedestals on Route 1. Someone waits in the ring.",
+     "log": "Kratos tested you at the pedestals and joined your gauntlet.",
+     "where": "route1",
+     "show": [
+      "sable_ink_warden_defeated"
+     ],
+     "done": [
+      "kratos_joined"
+     ]
+    },
+    {
+     "id": "windline",
+     "goal": "Windline Ridge lies north of the fork, but the ropeway to the sky is still being repaired.",
+     "log": "",
+     "where": "windline_ridge",
+     "show": [
+      "sable_ink_warden_defeated"
+     ],
+     "end": true
+    }
+   ]
+  }
+ ],
+ "side_quests": [
+  {
+   "id": "mart_gift",
+   "title": "A Welcome Gift",
+   "show": [
+    "has_starter"
+   ],
+   "steps": [
+    {
+     "goal": "The Hopewell Mart clerk wants to say hello.",
+     "where": "hopewell_town",
+     "done": [
+      "got_gift"
+     ]
+    }
+   ],
+   "reward": "A free gift from the Mart."
+  },
+  {
+   "id": "comet",
+   "title": "The Cold Light West of Town",
+   "show": [
+    "has_starter"
+   ],
+   "steps": [
+    {
+     "goal": "Something fell west of Hopewell. Find it.",
+     "where": "comet_hollow",
+     "done": [
+      "comet_hollow_seen|visited:comet_hollow"
+     ]
+    },
+    {
+     "goal": "Hold your gauntlet near the brass device.",
+     "where": "comet_hollow",
+     "done": [
+      "comet_hollow_linked"
+     ]
+    },
+    {
+     "goal": "Ask Ayame in Kogane about the six marks.",
+     "where": "kogane_crossing",
+     "done": [
+      "kogane_rubbing_read"
+     ]
+    }
+   ],
+   "reward": "A clue about the Ring."
+  },
+  {
+   "id": "route1_trainers",
+   "title": "Trainers of Route 1",
+   "show": [
+    "has_starter"
+   ],
+   "steps": [
+    {
+     "goal": "Beat Mara, who trains by the trail.",
+     "where": "route1",
+     "done": [
+      "route1_mara_won"
+     ]
+    },
+    {
+     "goal": "Beat Kenji, who waits by the stream.",
+     "where": "route1",
+     "done": [
+      "route1_kenji_won"
+     ]
+    }
+   ],
+   "reward": "Money and experience."
+  },
+  {
+   "id": "dojo",
+   "title": "The Kogane Dojo",
+   "show": [
+    "visited:kogane_crossing"
+   ],
+   "steps": [
+    {
+     "goal": "Beat Kaito at the dojo. Bring a team!",
+     "where": "kogane_crossing",
+     "done": [
+      "kogane_kaito_won"
+     ]
+    }
+   ],
+   "reward": "Kaito's respect."
+  },
+  {
+   "id": "codex",
+   "title": "Professor Hale's Research",
+   "show": [
+    "has_starter"
+   ],
+   "steps": [
+    {
+     "goal": "Link 3 different Humanmons.",
+     "where": "",
+     "done": [
+      "codex_reward_3"
+     ]
+    },
+    {
+     "goal": "Link 6 different Humanmons.",
+     "where": "",
+     "done": [
+      "codex_reward_6"
+     ]
+    },
+    {
+     "goal": "Link every Humanmon in the Humandex.",
+     "where": "",
+     "done": [
+      "codex_reward_all"
+     ]
+    }
+   ],
+   "reward": "Supplies from Hale at each mark."
+  }
+ ]
+}

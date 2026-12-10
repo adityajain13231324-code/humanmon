@@ -128,6 +128,7 @@ func _ready() -> void:
 		_show_problem("\n".join(problems))
 		main.call("music", "town")
 		return
+	Story.note_visit(story, map.id)
 	_build_world()
 	Input.joy_connection_changed.connect(_joy_connection_changed)
 	_build_hud()
@@ -956,6 +957,7 @@ func _warp(w: Dictionary) -> void:
 	tw.tween_property(_flash, "color:a", 1.0, 0.22)
 	await tw.finished
 	story["map"] = target.id
+	Story.note_visit(story, target.id)
 	story["pos"] = [int(sp[0]), int(sp[1])]
 	story["facing"] = str(sp[2])
 	main.call("save_now")

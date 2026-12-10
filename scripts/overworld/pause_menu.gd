@@ -9,13 +9,15 @@ extends Control
 
 signal finished(result: String)
 
-const ITEMS := ["TEAM", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "LOAD", "CLOSE"]
-const LABELS := ["GAUNTLET", "BAG", "HUMANDEX", "SAVE GAME", "OPTIONS", "TITLE", "LOAD GAME", "CLOSE"]
-const SUBS := ["Your six stones", "Items you carry", "Story field notes", "Create a manual checkpoint", "Sound, text, display", "Back to the start", "Resume a checkpoint", "Back to the field"]
-const ICONS := [Color("f0c040"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("559eae"), Color("58607a")]
+const ITEMS := ["TEAM", "JOURNAL", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "LOAD", "CLOSE"]
+const LABELS := ["GAUNTLET", "JOURNAL", "BAG", "HUMANDEX", "SAVE GAME", "OPTIONS", "TITLE", "LOAD GAME", "CLOSE"]
+const SUBS := ["Your six stones", "What to do next", "Items you carry", "Story field notes", "Create a manual checkpoint", "Sound, text, display", "Back to the start", "Resume a checkpoint", "Back to the field"]
+const ICONS := [Color("f0c040"), Color("e8d8a0"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("559eae"), Color("58607a")]
 const LIST := Rect2(416, 18, 210, 308)
-const ROW_H := 33.0
+const ROW_H := 29.0
 const JOURNAL := preload("res://scripts/overworld/humandex_screen.gd")
+const STORY_JOURNAL := preload("res://scripts/overworld/journal_screen.gd")
+const WORLD_MAP := preload("res://scripts/overworld/world_map_screen.gd")
 const POCKETS := ["SUPPLIES", "STONES", "KEY ITEMS"]
 const BAG_ROWS := 6
 const BAG_ACTION := Rect2(356, 286, 270, 44)
@@ -205,6 +207,8 @@ func _accept() -> void:
 				"BAG":
 					main.call("sfx", "bag_open")
 					_open_page("bag")
+				"JOURNAL":
+					_open_story_journal()
 				"DEX":
 					_open_journal()
 				"SAVE":
@@ -274,6 +278,28 @@ func _open_journal() -> void:
 	journal.story = story
 	add_child(journal)
 	await journal.closed
+	_journal_open = false
+	_opened_frame = Engine.get_process_frames()
+
+
+func _open_story_journal() -> void:
+	_journal_open = true
+	var screen: Control = STORY_JOURNAL.new()
+	screen.main = main
+	screen.story = story
+	add_child(screen)
+	await screen.closed
+	_journal_open = false
+	_opened_frame = Engine.get_process_frames()
+
+
+func _open_world_map() -> void:
+	_journal_open = true
+	var screen: Control = WORLD_MAP.new()
+	screen.main = main
+	screen.story = story
+	add_child(screen)
+	await screen.closed
 	_journal_open = false
 	_opened_frame = Engine.get_process_frames()
 
@@ -383,6 +409,8 @@ func _pocket_items() -> Array:
 			out.append("stone_" + str(st))
 	else:
 		out.append("gauntlet")
+		if Story.has(story, "has_starter"):
+			out.append("town_map")
 	return out
 
 
@@ -407,6 +435,8 @@ func _first_injured() -> int:
 
 func _bag_can_use() -> bool:
 	var ids := _pocket_items()
+	if _pocket == 2 and _sub >= 0 and _sub < ids.size() and str(ids[_sub]) == "town_map":
+		return true
 	if _pocket != 0 or _sub < 0 or _sub >= ids.size():
 		return false
 	var content: ContentDB = main.get("content")
@@ -419,6 +449,10 @@ func _bag_use() -> void:
 		main.call("sfx", "error")
 		return
 	var id := str(ids[_sub])
+	if id == "town_map":
+		main.call("sfx", "menu_select")
+		_open_world_map()
+		return
 	if id == "gauntlet":
 		main.call("sfx", "error")
 		_show_toast("It hums softly. Six empty-looking sockets... waiting.")
@@ -763,6 +797,11 @@ func _draw_bag() -> void:
 				GauntletUI.gem(self, row.position + Vector2(20, 17), 9.0, GauntletUI.GOLD, 0.5, _t, k)
 			GauntletUI.text(self, row.position + Vector2(40, 22), "The Gauntlet", 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 			continue
+		if id == "town_map":
+			if GauntletUI.icon_texture("item_town_map") != null:
+				GauntletUI.item_icon(self, row.position + Vector2(20, 17), "item_town_map", 0.85, k)
+			GauntletUI.text(self, row.position + Vector2(40, 22), "Town Map", 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+			continue
 		if id.begins_with("stone_"):
 			var st := id.trim_prefix("stone_")
 			if GauntletUI.icon_texture("stone_" + st) != null:
@@ -789,6 +828,10 @@ func _draw_bag() -> void:
 	var tip := "Key item"
 	if sel_id == "gauntlet":
 		GauntletUI.gauntlet(self, c + Vector2(0, 6 + bob), 0.42, _stone_colors(), -1, _t, k)
+	elif sel_id == "town_map":
+		GauntletUI.item_icon(self, c + Vector2(0, bob), "item_town_map", 2.2, k)
+		nm = "Town Map"
+		desc = "A folding map of the region. Shows where you are and where the Journal's next step leads."
 	elif sel_id.begins_with("stone_"):
 		var st := sel_id.trim_prefix("stone_")
 		for i in 3:
@@ -811,7 +854,7 @@ func _draw_bag() -> void:
 	draw_multiline_string(GauntletUI.font(), box.position + Vector2(18, 156), desc, HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 36, 12, -1, Color(GauntletUI.TEXT, k))
 	GauntletUI.text(self, box.position + Vector2(0, box.size.y - 12), tip, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, k)
 	var usable := _bag_can_use()
-	var action := "Z / Enter: choose a target" if usable else ("Battle only" if _pocket == 1 else ("Key item • inspect only" if _pocket == 2 else "No target to treat here"))
+	var action := ("Z / Enter: open the map" if sel_id == "town_map" else "Z / Enter: choose a target") if usable else ("Battle only" if _pocket == 1 else ("Key item • inspect only" if _pocket == 2 else "No target to treat here"))
 	if _pocket == 0 and content.get_item(sel_id).kind != "heal":
 		action = "Battle only"
 	GauntletUI.card(self, BAG_ACTION, usable, k, _t)

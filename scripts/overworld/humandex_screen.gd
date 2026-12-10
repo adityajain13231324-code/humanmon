@@ -19,8 +19,12 @@ var _filter := 0
 var _selected := 0
 var _scroll := 0
 var _form := false
+var _notes_page := false     # Z shows Prof. Hale's field notes for a linked Humanmon
 var _sprite: FighterSprite
 var _born := 0
+var _hale_notes: Array[String] = []
+var _note_t := 0.0
+var _overlay: Control         # Hale's parcel note, drawn above the fighter sprite
 
 
 func _ready() -> void:
@@ -28,17 +32,28 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_born = Engine.get_process_frames()
 	_db = main.get("content")
-	var field: Variant = JSON.parse_string(FileAccess.get_file_as_string(FIELD_PATH))
-	for id in Story.STARTERS:
-		_add_entry(id, "Hale Lab (starter)")
-	# Heroes who join by trust rather than in the grass (docs/CHAPTER1_SIX_STONES.md)
-	_add_entry("spider_man", "Kogane Shrine (trust test)")
-	_add_entry("kratos", "Route 1 Pedestals")
-	if field is Dictionary:
-		for area in field.get("areas", {}).values():
-			for candidate in area.get("pool", []):
-				_add_entry(str(candidate.get("id", "")), str(area.get("name", "Wild")))
+	var cat := HeroCodex.catalog(_db)
+	for id: String in cat["ids"]:
+		for spot in cat["where"][id]:
+			_add_entry(id, str(spot))
+	# Prof. Hale's research rewards arrive when the Humandex opens.
+	_hale_notes = HeroCodex.claim_rewards(story, _db)
+	if not _hale_notes.is_empty():
+		_note_t = 4.0 + 2.0 * _hale_notes.size()
+		main.call("sfx", "item_get")
+	_overlay = Control.new()
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.draw.connect(_draw_parcel)
+	add_child(_overlay)
 	_refresh()
+
+
+func _process(delta: float) -> void:
+	if _note_t > 0.0:
+		_note_t = maxf(0.0, _note_t - delta)
+		if is_instance_valid(_overlay):
+			_overlay.queue_redraw()
 
 
 func _add_entry(id: String, where: String) -> void:
@@ -53,10 +68,7 @@ func _add_entry(id: String, where: String) -> void:
 
 
 func observed(id: String) -> int:
-	# Read legacy Story ownership as evidence. New sightings are stored per species.
-	if (story.get("party", []) as Array).has(id) or (story.get("caught", []) as Array).has(id) or (story.get("humanmons", {}) as Dictionary).has(id):
-		return 2
-	return 1 if (story.get("field_seen", []) as Array).has(id) else 0
+	return HeroCodex.observed(story, id)
 
 
 func _refresh() -> void:
@@ -80,6 +92,7 @@ func _select(i: int) -> void:
 	_selected = i
 	_scroll = clampi(_scroll, maxi(0, i - ROWS + 1), i)
 	_form = false
+	_notes_page = false
 	main.call("sfx", "menu_move")
 	_sync_sprite()
 	queue_redraw()
@@ -92,6 +105,7 @@ func _set_filter(i: int) -> void:
 	_selected = 0
 	_scroll = 0
 	_form = false
+	_notes_page = false
 	main.call("sfx", "pocket_switch")
 	_refresh()
 
@@ -104,13 +118,30 @@ func _has_form() -> bool:
 	return d.sheet_transform != "" and d.transform_name != ""
 
 
+## Z cycles a linked Humanmon's pages: stats > field notes > alternate form (if any) > stats.
 func _toggle_form() -> void:
-	if not _has_form():
+	var id := _current()
+	if id == "" or observed(id) != 2:
 		return
-	_form = not _form
+	if not _notes_page and not _form:
+		_notes_page = true
+	elif _notes_page and _has_form():
+		_notes_page = false
+		_form = true
+	else:
+		_notes_page = false
+		_form = false
 	main.call("sfx", "menu_select")
 	_sync_sprite()
 	queue_redraw()
+
+
+func _page_hint() -> String:
+	if not _notes_page and not _form:
+		return "Z: Field notes"
+	if _notes_page and _has_form():
+		return "Z: Alt form"
+	return "Z: Stats"
 
 
 func _sync_sprite() -> void:
@@ -133,6 +164,8 @@ func _sync_sprite() -> void:
 	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sprite)
 	_sprite.play("idle")
+	if is_instance_valid(_overlay):
+		move_child(_overlay, -1)
 
 
 func _filter_at(i: int) -> Rect2:
@@ -184,6 +217,8 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey and not event is InputEventJoypadButton:
 		return
 	get_viewport().set_input_as_handled()
+	if event.is_pressed() and _note_t > 1.0:
+		_note_t = 1.0   # any key fades Hale's note out
 	if event.is_action_pressed("ui_cancel"):
 		_exit()
 	elif event.is_action_pressed("ui_left", true):
@@ -233,8 +268,21 @@ func _draw() -> void:
 	if _visible.is_empty():
 		_caption(Vector2(45, 174), "No reports in this filter yet.", 12, GauntletUI.TEXT_DIM)
 	_caption(Vector2(25, 318), "Left/Right: filter   Up/Down: entry", 9, GauntletUI.TEXT_DIM)
-	_caption(Vector2(19, 349), "Story records only. Arena fighters do not change your field progress.", 10, GauntletUI.TEXT_DIM)
+	var reward := HeroCodex.next_reward(story, _db)
+	var footer := "Prof. Hale's next reward: link %d Humanmons (%d so far)." % [int(reward["goal"]), linked] if not reward.is_empty() else "Prof. Hale has sent every reward. Thank you!"
+	_caption(Vector2(19, 349), footer + "  Story records only.", 10, GauntletUI.TEXT_DIM)
 	_draw_entry()
+
+
+func _draw_parcel() -> void:
+	if _note_t <= 0.0 or _hale_notes.is_empty():
+		return
+	var a := clampf(_note_t, 0.0, 1.0)
+	var box := Rect2(60, 140, 520, 34 + 30 * _hale_notes.size())
+	GauntletUI.plate(_overlay, box, a, 0.5)
+	GauntletUI.text(_overlay, box.position + Vector2(0, 22), "A PARCEL FROM PROF. HALE", 13, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, a)
+	for i in _hale_notes.size():
+		_overlay.draw_multiline_string(GauntletUI.font(), box.position + Vector2(18, 44 + i * 30), _hale_notes[i], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 36, 11, 2, Color(GauntletUI.TEXT, a))
 
 
 func _draw_entry() -> void:
@@ -250,9 +298,9 @@ func _draw_entry() -> void:
 	var state := observed(id)
 	draw_circle(Vector2(335, 126), 48.0, Color(Stones.color(spec.stone), 0.19))
 	draw_circle(Vector2(335, 126), 38.0, Color(Stones.color(spec.stone), 0.12))
-	if _has_form():
-		GauntletUI.card(self, FORM, _form, 1.0, 0.0)
-		_caption(FORM.position + Vector2(8, 14), "Z: Base form" if _form else "Z: Alt form", 10)
+	if state == 2:
+		GauntletUI.card(self, FORM, _form or _notes_page, 1.0, 0.0)
+		_caption(FORM.position + Vector2(8, 14), _page_hint(), 10)
 	_caption(Vector2(402, 113), spec.name, 17, GauntletUI.GOLD_HI)
 	_caption(Vector2(405, 135), "%s Stone • %s" % [Stones.display_name(spec.stone), "Linked" if state == 2 else "Seen"], 11, Stones.color(spec.stone).lightened(0.32))
 	if _form:
@@ -264,6 +312,11 @@ func _draw_entry() -> void:
 	if state == 1:
 		draw_multiline_string(GauntletUI.font(), Vector2(281, 228), spec.description, HORIZONTAL_ALIGNMENT_LEFT, 321, 13, 3, GauntletUI.TEXT)
 		_caption(Vector2(281, 310), "Link this Humanmon to see its moves and forms.", 11, GauntletUI.GOLD_HI)
+		return
+	if _notes_page:
+		_caption(Vector2(281, 222), "FIELD NOTES  •  Prof. Hale", 11, GauntletUI.GOLD)
+		var notes := HeroCodex.entry(id)
+		draw_multiline_string(GauntletUI.font(), Vector2(281, 244), notes if notes != "" else spec.description, HORIZONTAL_ALIGNMENT_LEFT, 321, 13, 5, GauntletUI.TEXT)
 		return
 	_caption(Vector2(281, 215), "Base stats   HP %d   ATK %d   DEF %d   SPD %d" % [spec.hp, spec.atk, spec.def, spec.spd], 11)
 	var level := Progression.level_of(story, id)

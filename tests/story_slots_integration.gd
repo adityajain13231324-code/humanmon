@@ -160,7 +160,7 @@ func exercise() -> void:
 		check(false, "Continue starts the existing story")
 		return
 	check(w.player.cell == Vector2i(29, 5) and w.story["name"] == "Jun", "Continue resumes the old tile and name")
-	scr = await enter_pause(3)
+	scr = await enter_pause(PauseMenu.ITEMS.find("SAVE"))
 	if scr == null:
 		return
 	check(scr.mode == "save" and root.gui_get_focus_owner().name == "Slot_1", "Save opens on the first empty manual slot")
@@ -177,7 +177,7 @@ func exercise() -> void:
 	Story.set_flag(w.story, "comet_hollow_linked")
 	check(str(w.call("_save")).is_empty(), "Move forward and autosave")
 	check(slot(1)["story"] == old_slot and slot(0)["story"]["pos"] == [29, 6], "Autosave advances without changing Manual 01")
-	scr = await enter_pause(3)
+	scr = await enter_pause(PauseMenu.ITEMS.find("SAVE"))
 	if scr == null:
 		return
 	check(root.gui_get_focus_owner().name == "Slot_2", "Next manual save prefers a different empty slot")
@@ -234,7 +234,7 @@ func exercise() -> void:
 	check(main.get("progress")["humanmons"]["iron_man"]["level"] == 14 and main.get("settings")["battle_speed"] == "4x", "Manual loading never overwrites Arena progress or global settings")
 	check(slot(0)["story"]["name"] == "Jun" and slot(StorySlots.PREVIOUS)["story"]["name"] == "Ren", "Loaded manual is now Continue; the abandoned story was kept")
 	check(slot(1)["story"] == old_slot and slot(2)["story"]["bag"]["small_potion"] == 4, "Loading does not touch either manual slot")
-	scr = await enter_pause(6)
+	scr = await enter_pause(PauseMenu.ITEMS.find("LOAD"))
 	if scr != null:
 		check(scr.mode == "load", "Load Game also opens from the field")
 		await key(KEY_ESCAPE)
