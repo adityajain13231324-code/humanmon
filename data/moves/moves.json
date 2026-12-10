@@ -25,7 +25,7 @@
    "description": "A Mind blast from the suit's hands."
   },
   {
-   "id": "mega_beam",
+   "id": "mega_beam", "accuracy": 90, "effect": {"status":"burn","chance":20},
    "name": "Mega Beam",
    "stone": "mind",
    "power": 80,
@@ -33,7 +33,7 @@
    "description": "A huge Mind beam from the chest. Few uses."
   },
   {
-   "id": "missiles",
+   "id": "missiles", "accuracy": 95, "effect": {"status":"burn","chance":10},
    "name": "Missiles",
    "stone": "reality",
    "power": 50,
@@ -81,7 +81,7 @@
    "description": "A plain hit. Lots of uses."
   },
   {
-   "id": "lightning",
+   "id": "lightning", "accuracy": 95, "effect": {"status":"stun","chance":15},
    "name": "Lightning",
    "stone": "power",
    "power": 45,
@@ -89,7 +89,7 @@
    "description": "A Power bolt of lightning."
   },
   {
-   "id": "thunderstorm",
+   "id": "thunderstorm", "accuracy": 90, "effect": {"status":"stun","chance":25},
    "name": "Thunderstorm",
    "stone": "power",
    "power": 80,
@@ -193,7 +193,7 @@
    "description": "A huge Time dash. Few uses."
   },
   {
-   "id": "bolt_jab",
+   "id": "bolt_jab", "accuracy": 100, "effect": {"status":"stun","chance":15},
    "name": "Bolt Jab",
    "stone": "power",
    "power": 50,
@@ -273,7 +273,7 @@
    "description": "Swings in on a grapple line for a flying kick."
   },
   {
-   "id": "widows_bite",
+   "id": "widows_bite", "accuracy": 95, "effect": {"status":"stun","chance":20},
    "name": "Widow's Bite",
    "stone": "time",
    "power": 45,
@@ -289,7 +289,7 @@
    "description": "A lightning-fast string of strikes."
   },
   {
-   "id": "sting_shot",
+   "id": "sting_shot", "accuracy": 100, "effect": {"status":"stun","chance":10},
    "name": "Sting Shot",
    "stone": "space",
    "power": 50,
@@ -323,7 +323,7 @@
   {"id":"leviathan_cleave","name":"Frost Cleave","stone":"power","power":44,"pp":15,"description":"A heavy axe chop."},
   {"id":"frost_throw","name":"Axe Recall","stone":"time","power":49,"pp":10,"description":"Throws and recalls the Leviathan Axe."},
   {"id":"spartan_shield_bash","name":"Shield Rush","stone":"neutral","power":34,"pp":25,"description":"A close-range charge with the Guardian Shield."},
-  {"id":"blades_of_chaos_cyclone","name":"Chaos Spin","stone":"power","power":77,"pp":5,"description":"Scorching chains sweep the battlefield."},
+  {"id":"blades_of_chaos_cyclone", "accuracy": 90, "effect": {"status":"burn","chance":20},"name":"Chaos Spin","stone":"power","power":77,"pp":5,"description":"Scorching chains sweep the battlefield."},
   {"id":"tempest_orb","name":"Tempest Orb","stone":"soul","power":45,"pp":16,"description":"A pulse of Lifestream energy."},
   {"id":"arcane_ward","name":"Ward Beam","stone":"reality","power":49,"pp":10,"description":"An arcane ward fires a focused light."},
   {"id":"healing_wind","name":"Floral Gust","stone":"neutral","power":33,"pp":25,"description":"A gust of bright petals strikes the foe."},
@@ -337,7 +337,7 @@
   {"id":"arcane_scepter_blast","name":"Scepter Beam","stone":"space","power":51,"pp":9,"description":"Focuses a burst through the scepter."},
   {"id":"jotun_mischief_storm","name":"Rune Storm","stone":"reality","power":76,"pp":5,"description":"A tempest of illusory shapes and runes."},
   {"id":"ee3_burst","name":"Carbine Shot","stone":"neutral","power":35,"pp":25,"description":"A short carbine burst."},
-  {"id":"wrist_flamethrower","name":"Flame Jet","stone":"power","power":48,"pp":11,"description":"A close-range wrist flame attack."},
+  {"id":"wrist_flamethrower", "accuracy": 95, "effect": {"status":"burn","chance":25},"name":"Flame Jet","stone":"power","power":48,"pp":11,"description":"A close-range wrist flame attack."},
   {"id":"jetpack_missile","name":"Jet Rocket","stone":"space","power":44,"pp":16,"description":"A jetpack rocket arcs toward the foe."},
   {"id":"seismic_charge","name":"Seismic Drop","stone":"space","power":75,"pp":5,"description":"A seismic charge releases a wide shockwave."},
   {"id":"saber_throw","name":"Saber Throw","stone":"neutral","power":35,"pp":24,"description":"Throws and recalls a spinning lightsaber."},

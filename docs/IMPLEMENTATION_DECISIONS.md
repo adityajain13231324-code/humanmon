@@ -184,3 +184,13 @@ Boba, Aerith, Kratos and Vader exist only as test fixtures, not in the playable 
 - **Team hints.** Kaito and Kratos now say before their fights that one Humanmon alone won't be enough, because the balance runs showed a lone Thor can't beat Kaito and a lone Captain America or Thor can't pass Kratos's test. Neither line names a Stone or a matchup (FIGHT-menu rule).
 - **More people in Kogane.** Six residents on open lawns (by the paddies, the pond, the stalls, the field, east of the river, the west lawn), chosen so every neighbouring cell stays walkable and none is within 3 tiles of a door, sign, warp or another person. Their lines hint at the Blots, money, the shrine's six lantern faces and the washed-out road.
 - **Cave detail.** `tools/make_sable_art.py`: purple ink veins down the walls, rock that turns cooler near the ink pool, more stalagmites and crystals, a soft violet glow round the crystals, two shafts of light from ceiling cracks and a few flat puddles. The walk grid is unchanged.
+
+## ChatGPT batch 1: accuracy, burn and stun, trainer AI, wild areas (2026-12-10)
+
+Goku uses the notice in his walk-up and the battle sting at transition.
+
+Burn and stun last within the battle and survive switches. Burn ticks on active fighters, with one HP minimum. Stun skips attacks before spending PP. Salted seed rolls keep previews and replays stable. Lightning, Thunderstorm, Bolt Jab, Widows Bite and Sting Shot can stun. Missiles, Mega Beam, Flame Jet and Chaos Spin can burn.
+
+Trainers and bosses compare damage times hit probability. A status attack within 15 percent of the best score can be preferred on a seeded 30 percent roll. Spar and charge scripts take priority.
+
+Task 5: Authored small side pockets on the three upper maps. Reserved travel, actor and item tiles, the cave boss chamber and the pre-spar fork are excluded. The lower maps retain grass encounters.

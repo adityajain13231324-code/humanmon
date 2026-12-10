@@ -137,6 +137,7 @@ func _integrated(main: Control, content: ContentDB, path: String) -> void:
 	_check(Vector2i(int(spot[0]), int(spot[1])) == Vector2i(23, 26), "the player stays put while Goku comes to them")
 	_check(goku_start != Vector2i(-99, -99), "Goku started at his post")
 	var state: BattleState = battle.get("state")
+	_check((main.get("sfx_log") as Array).count("alert") == 1, "Goku alerts once before the spar")
 	var before: Dictionary = SaveGame.load_file(path, content)["progress"]["story"]
 	_check(not Story.has(before, FLAG) and not before.has("hp") and before["pos"] == spot, "mid-spar interruption reloads safely at the same tile with a healed team and no false progress")
 	main.call("story_battle_done", state, true)

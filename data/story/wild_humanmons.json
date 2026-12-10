@@ -5,34 +5,51 @@
    "map": "hopewell_town",
    "name": "North Meadow",
    "max_out": 2,
-   "first_delay": 3.0,
-   "respawn": [10.0, 22.0],
-   "stay": [70.0, 120.0],
-   "level": [3, 6],
+   "first_delay": 3,
+   "respawn": [
+    10,
+    22
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    3,
+    6
+   ],
    "min_distance": 5,
    "pool": [
-    {"id": "black_widow", "weight": 22},
-    {"id": "flash", "weight": 18},
-    {"id": "edward_elric", "weight": 18},
-    {"id": "batman", "weight": 14},
-    {"id": "deadpool", "weight": 14},
-    {"id": "iron_man", "weight": 5},
-    {"id": "captain_america", "weight": 5},
-    {"id": "thor", "weight": 5}
+    {
+     "id": "batman",
+     "weight": 35
+    },
+    {
+     "id": "flash",
+     "weight": 30
+    },
+    {
+     "id": "black_widow",
+     "weight": 25
+    },
+    {
+     "id": "captain_america",
+     "weight": 3
+    }
    ]
   },
   "windbreak_trail": {
    "map": "route1",
    "name": "Windbreak Trail",
    "max_out": 2,
-   "first_delay": 4.0,
+   "first_delay": 4,
    "respawn": [
-    12.0,
-    24.0
+    12,
+    24
    ],
    "stay": [
-    70.0,
-    120.0
+    70,
+    120
    ],
    "level": [
     4,
@@ -41,36 +58,173 @@
    "min_distance": 5,
    "pool": [
     {
-     "id": "black_widow",
-     "weight": 22
-    },
-    {
-     "id": "flash",
-     "weight": 18
-    },
-    {
      "id": "edward_elric",
-     "weight": 18
-    },
-    {
-     "id": "batman",
-     "weight": 14
+     "weight": 36
     },
     {
      "id": "deadpool",
+     "weight": 30
+    },
+    {
+     "id": "black_widow",
+     "weight": 24
+    },
+    {
+     "id": "iron_man",
+     "weight": 3
+    }
+   ]
+  },
+  "route1_fork": {
+   "map": "route1_fork",
+   "name": "Three-Way Fork",
+   "max_out": 1,
+   "first_delay": 4,
+   "respawn": [
+    12,
+    24
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    6,
+    9
+   ],
+   "min_distance": 5,
+   "patches": [
+    [
+     14,
+     20,
+     5,
+     3
+    ],
+    [
+     36,
+     10,
+     4,
+     3
+    ]
+   ],
+   "pool": [
+    {
+     "id": "deadpool",
+     "weight": 37
+    },
+    {
+     "id": "flash",
+     "weight": 32
+    },
+    {
+     "id": "batman",
+     "weight": 24
+    },
+    {
+     "id": "captain_america",
+     "weight": 3
+    }
+   ]
+  },
+  "sable_ink_cave": {
+   "map": "sable_ink_cave",
+   "name": "Sable Ink Cave",
+   "max_out": 1,
+   "first_delay": 4,
+   "respawn": [
+    12,
+    24
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    8,
+    11
+   ],
+   "min_distance": 5,
+   "patches": [
+    [
+     4,
+     21,
+     4,
+     3
+    ],
+    [
+     12,
+     17,
+     3,
+     2
+    ]
+   ],
+   "pool": [
+    {
+     "id": "batman",
+     "weight": 53
+    },
+    {
+     "id": "edward_elric",
+     "weight": 32
+    },
+    {
+     "id": "black_widow",
      "weight": 14
     },
     {
      "id": "iron_man",
-     "weight": 5
+     "weight": 1
+    }
+   ]
+  },
+  "windline_ridge": {
+   "map": "windline_ridge",
+   "name": "Windline Ridge",
+   "max_out": 1,
+   "first_delay": 4,
+   "respawn": [
+    12,
+    24
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    10,
+    13
+   ],
+   "min_distance": 5,
+   "patches": [
+    [
+     13,
+     6,
+     4,
+     3
+    ],
+    [
+     6,
+     4,
+     2,
+     3
+    ]
+   ],
+   "pool": [
+    {
+     "id": "flash",
+     "weight": 43
     },
     {
-     "id": "captain_america",
-     "weight": 5
+     "id": "edward_elric",
+     "weight": 32
+    },
+    {
+     "id": "deadpool",
+     "weight": 22
     },
     {
      "id": "thor",
-     "weight": 5
+     "weight": 3
     }
    ]
   }

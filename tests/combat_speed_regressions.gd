@@ -69,7 +69,8 @@ func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 	# Repeated Z may be queued, but the pane and source sprite stay until the clip's end.
 	var motions: Array = battle.get("_sprite")
 	var tex: FighterSprite = motions[side]["tex"]
-	var waiting_time := Time.get_ticks_msec()
+	# Input dispatch can start the attack before this observer regains control.
+	var waiting_time := int(battle.get("_attack_started_usec")) / 1000
 	var budget := int(1000.0 * tex.attack_seconds()) + 1500
 	var opposite_uid: String = battle.get("_disp_uid")[1 - side]
 	var hp: int = battle.get("_disp_hp")[opposite_uid]

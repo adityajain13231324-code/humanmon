@@ -924,7 +924,7 @@ func route1_goku_cutscene(overworld: Control) -> bool:
 	await dialog.say(["Goku: [focused] Here I come!"])
 	await overworld.call("boss_splash", "goku", "Goku", "Lv %d  ·  Wandering Martial Artist" % BattleEngine.ROUTE1_SPAR_LEVEL)
 	# 5. Into battle.
-	await overworld.call("_encounter_transition", goku, Color("f8e8b0"), 3, 0.7)
+	await overworld.call("_encounter_transition", goku, Color("f8e8b0"), 3, 0.7, false)
 	if is_instance_valid(aura):
 		aura.queue_free()
 	session["goku_scene_running"] = false

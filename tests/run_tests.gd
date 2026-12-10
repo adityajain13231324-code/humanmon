@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -85,6 +85,69 @@ func of_type(ev: Array, t: String) -> Array:
 
 
 # ------------------------------------------------------------------ tests
+
+func t_enemy_scoring() -> void:
+	var db := ContentDB.load_default()
+	var s := battle(db, ["iron_man"], "boss")
+	var boss := s.fighter(1)
+	s.turn = boss.def.charge_every
+	eq(BattleEngine.enemy_action(s)["kind"], "charge", "boss charge schedule")
+	s.turn = 1
+	var strong := db.get_move("laser")
+	var neutral := db.get_move("punch")
+	strong.power = neutral.power
+	for stone in Stones.WHEEL:
+		if Stones.effect(stone,s.fighter(0).def.stone) == Stones.SUPER:
+			strong.stone = stone
+			break
+	boss.moves.assign(["punch","laser"])
+	eq(BattleEngine.enemy_action(s)["move"], "laser", "effective attack beats neutral at equal power")
+	var spar := battle(db,["iron_man"],BattleEngine.ROUTE1_SPAR)
+	eq(BattleEngine.enemy_action(spar)["move"], "instant_transmission_strike", "scripted Goku opener")
+
+
+func t_status_moves() -> void:
+	var db := ContentDB.load_default()
+	var state := battle(db, ["thor"], "boss")
+	var actor := state.fighter(0)
+	var target := state.fighter(1)
+	var move := db.get_move("lightning")
+	move.accuracy = 1
+	move.chance = 100
+	var events := []
+	BattleEngine._use_move(state, actor, move.id, target, false, events)
+	check(of_type(events,"miss").is_empty() and target.status == "stun", "free mode hits and guaranteed stun applies")
+	eq(target.effective_speed(), maxi(1,target.spd / 2), "stun halves speed")
+	state.luck = true
+	var saw_skip := false
+	var saw_miss := false
+	for i in range(64):
+		state.seed = i
+		events.clear()
+		BattleEngine._use_move(state, target, target.moves[0], actor, false, events)
+		saw_skip = saw_skip or not of_type(events,"stunned").is_empty()
+		events.clear()
+		BattleEngine._use_move(state, actor, move.id, target, false, events)
+		saw_miss = saw_miss or not of_type(events,"miss").is_empty()
+		if saw_miss and saw_skip:
+			break
+	check(saw_miss and saw_skip, "leveled seed rolls produce misses and stun skips")
+	state.luck = false
+	actor.status = "burn"
+	actor.hp = actor.max_hp
+	var expected := BattleEngine.compute(move.power,maxi(1,actor.atk/2),target.def_stat,move.stone,actor.def.stone,target.def.stone,false,false,actor.level)
+	eq(BattleEngine.damage_against(db,actor,move.id,target)["damage"], expected["damage"], "burn halves attack")
+	target.charging = false
+	state.turn = target.def.charge_every
+	events = BattleEngine.take_turn(state, {"kind":"move","move":"lightning"})
+	check(not of_type(events,"burn").is_empty() and of_type(events,"burn")[0]["hp_lost"] == maxi(1,actor.max_hp/16), "burn ticks at turn end")
+	for invalid in [{"accuracy":0},{"accuracy":101},{"effect":{"status":"freeze","chance":20}},{"effect":{"status":"burn","chance":1.5}}]:
+		var data := {"id":"sample","name":"Sample","description":"sample","power":20,"pp":5,"stone":"neutral"}
+		data.merge(invalid,true)
+		var errors: Array[String] = []
+		MoveDef.from_dict(data,errors,"test")
+		check(not errors.is_empty(),"reject invalid move metadata")
+
 
 func t_content_valid() -> void:
 	var db := ContentDB.load_default()
@@ -240,6 +303,15 @@ func t_trust_test() -> void:
 	eq(s.result, "victory", "a yield counts as winning the trust test")
 	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30})["state"]
 	check(not plain.trust, "ordinary battles are not trust tests")
+	var burned: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"trust": true})["state"]
+	var kratos := burned.fighter(1)
+	kratos.hp = kratos.max_hp / 2 + 1
+	kratos.status = "burn"
+	var ticks := BattleEngine.take_turn(burned, {"kind": "guard", "style": "block"})
+	eq(of_type(ticks, "burn").size(), 1, "burn reaches the trust threshold on a guarded turn")
+	eq(of_type(ticks, "yield").size(), 1, "burn triggers one surrender")
+	eq(of_type(ticks, "ko").size(), 1, "surrender resolves the opponent once")
+	eq(burned.result, "victory", "burn surrender wins the trust test")
 
 
 

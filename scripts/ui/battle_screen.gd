@@ -39,7 +39,11 @@ var _typing := false
 const COMBAT_SPEED_SCALE := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
 var _combat_speed: float = COMBAT_SPEED_SCALE[SaveGame.DEFAULT_BATTLE_SPEED]
 var _attack_side := -1
-var _attack_clock_done := false
+var _attack_started_usec := 0
+var _attack_elapsed := 0.0
+var _attack_contact_time := 0.0
+var _attack_finish_time := 0.0
+var _attack_impact := Callable()
 var _advance_after_attack := false
 signal advance
 
@@ -345,7 +349,7 @@ func _draw_side(side: int) -> void:
 		(_bar_tween[side] as Tween).kill()
 	var hp := int(_disp_hp.get(f.uid, f.hp))
 	var ui: Dictionary = _info[side]
-	(ui["name"] as Label).text = f.def.name
+	(ui["name"] as Label).text = f.def.name + str({"burn":" BRN", "stun":" STN"}.get(f.status, ""))
 	(ui["level"] as Label).text = "Lv%d" % f.level
 	ui["stone"] = f.def.stone
 	_set_bar(side, hp, f.max_hp)
@@ -458,6 +462,12 @@ func _play(events: Array) -> void:
 							result += "\n" + str(events[di - 1]["text"])
 					impact = _apply_damage.bind(events[di], early, di, result)
 				_pace_attack(side, attack_time, impact, studio_contact)
+			"status":
+				var side := int(e["side"])
+				var f := state.get_by_uid(str(e["uid"]))
+				(_info[side]["name"] as Label).text = f.def.name + (" BRN" if e["status"] == "burn" else " STN")
+			"burn":
+				_apply_damage(e, {}, -1)
 			"damage":
 				if early.has(i):
 					_apply_damage(e, early, i)   # does nothing if already shown
@@ -747,7 +757,7 @@ func _damage_for_move(events: Array, move_index: int) -> int:
 		var t := str(events[j]["type"])
 		if t == "damage":
 			return j
-		if t in ["move", "charge", "switch", "send_out", "guard", "dodged"]:
+		if t in ["move", "charge", "switch", "send_out", "guard", "dodged", "miss", "stunned"]:
 			return -1
 	return -1
 
@@ -843,22 +853,29 @@ func _pace_attack(side: int, seconds: float, impact: Callable = Callable(), stud
 	if finish <= 0.0 and not impact.is_valid():
 		return
 	_attack_side = side
-	_attack_clock_done = false
 	_advance_after_attack = false
-	var clock := create_tween()
-	if impact.is_valid():
-		if contact > 0.0:
-			clock.tween_interval(contact)
-		clock.tween_callback(impact)
-	if finish > contact:
-		clock.tween_interval(finish - contact)
-	clock.tween_callback(func(): _attack_clock_done = true)
+	_attack_started_usec = Time.get_ticks_usec()
+	_attack_elapsed = 0.0
+	_attack_contact_time = contact
+	_attack_finish_time = finish
+	_attack_impact = impact
 
 
-func _finish_attack_if_ready() -> void:
-	if _attack_side < 0 or not _attack_clock_done:
+func _finish_attack_if_ready(delta: float) -> void:
+	if _attack_side < 0:
 		return
 	var tex: FighterSprite = _sprite[_attack_side]["tex"]
+	_attack_elapsed += delta
+	if _attack_impact.is_valid():
+		if _attack_elapsed < _attack_contact_time:
+			return
+		if _attack_contact_time > 0.0 and tex.visible and tex.has_sheet() and not tex.reached_attack_contact():
+			return
+		var impact := _attack_impact
+		_attack_impact = Callable()
+		impact.call()
+	if _attack_elapsed < _attack_finish_time:
+		return
 	if tex.visible and tex.has_sheet() and tex.anim == "attack":
 		# Tween time and sprite time can differ by a frame; let the sprite finish.
 		return
@@ -1139,8 +1156,10 @@ func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: boo
 		if _busy or _waiting:
 			return
 		cb.call())
-	b.mouse_entered.connect(func():
-		if not b.disabled and b.focus_mode != Control.FOCUS_NONE:
+	# Rebuilding the plate can put a new button under a stationary cursor.
+	# Let deliberate pointer movement take focus from the keyboard.
+	b.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseMotion and event.relative != Vector2.ZERO and not b.disabled:
 			b.grab_focus())
 	b.focus_entered.connect(func(): _last_focus = b)
 	return b
@@ -1858,7 +1877,7 @@ func _close_overlay() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_finish_attack_if_ready()
+	_finish_attack_if_ready(delta)
 	if _auto_advance_left >= 0.0 and _overlay == null:
 		_auto_advance_left = maxf(0.0, _auto_advance_left - delta)
 		if _auto_advance_left == 0.0 and not _typing and _attack_side < 0:

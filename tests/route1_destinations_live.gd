@@ -150,6 +150,8 @@ func cave_test() -> void:
 	var w := await setup("sable_ink_cave")
 	if w == null:
 		return
+	check(w._wild_cells.size() >= 4 and w._wild_cells.all(func(c: Vector2i): return c.y > 13 and not w.map.is_blocked(c) and w.map.warp_at(c).is_empty()), "Cave habitat has usable cells outside the boss chamber")
+	check(w.spawn_wild_at("batman", Vector2i(7, 8), 9) == null, "Direct spawns respect the boss chamber")
 	check(w.atmo.music_track() == "sable_ink_cave" and w.blots.is_empty() and w.wilds.is_empty(), "Cave atmosphere loads without random battles")
 	var line := await interact(w, Vector2i(7, 8), "up", 1)
 	check(line.contains("Guard") and main.get("current") == w, "Warden warns about the ring; decline is safe")
@@ -205,6 +207,9 @@ func ridge_test() -> void:
 	var w := await setup("windline_ridge")
 	if w == null:
 		return
+	check(w._wild_cells.size() >= 4, "Ridge has usable encounter cells")
+	w._spawn_wild()
+	check(w.wilds.size() == 1 and w._wild_cells.has((w.wilds.values()[0] as Actor).cell), "Ridge spawns a real roster actor inside a habitat")
 	check(w.atmo.music_track() == "windline_ridge", "Ridge uses its distinct local score")
 	var line := await interact(w, Vector2i(17, 9), "right")
 	check(line.contains("Closed during construction") and not w.busy, "Ropeway closure has working interaction text")

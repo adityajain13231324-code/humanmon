@@ -191,11 +191,21 @@ static func compute(power: int, atk: int, def: int, move_stone: String, user_sto
 ## The expected damage (no crit, a full 100% roll): what the enemy AI and previews use.
 static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter, roll: int = 100, crit: bool = false) -> Dictionary:
 	var m := content.get_move(move_id)
-	return compute(m.power, attacker.atk, target.def_stat, m.stone, attacker.def.stone, target.def.stone, target.guarding,
+	return compute(m.power, maxi(1, attacker.atk / 2) if attacker.status == "burn" else attacker.atk, target.def_stat, m.stone, attacker.def.stone, target.def.stone, target.guarding,
 		attacker.transformed, attacker.level, roll, crit)
 
 
 ## The luck for one attack, from the battle seed: {"roll": 85..100, "crit": bool}. Free mode: {100, false}.
+static func chance_roll(state: BattleState, actor: Fighter, salt: String, percent: int) -> bool:
+	if percent >= 100:
+		return true
+	if not state.luck or percent <= 0:
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([state.seed, state.turn, actor.uid, salt, state.hits])
+	return rng.randi_range(1, 100) <= percent
+
+
 static func attack_luck(state: BattleState, actor: Fighter, salt: String) -> Dictionary:
 	if not state.luck:
 		return {"roll": 100, "crit": false}
@@ -376,8 +386,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				if state.turn - f.last_dodge_turn <= DODGE_REST:
 					return "Dodge needs a rest (%d more turn%s)." % [DODGE_REST - (state.turn - f.last_dodge_turn) + 1, "" if DODGE_REST - (state.turn - f.last_dodge_turn) + 1 == 1 else "s"]
 				var foe := state.fighter(1)
-				if f.spd <= foe.spd:
-					return "Too slow to dodge %s (needs more SPD than %d)." % [foe.def.name, foe.spd]
+				if f.effective_speed() <= foe.effective_speed():
+					return "Too slow to dodge %s (needs more SPD than %d)." % [foe.def.name, foe.effective_speed()]
 				return ""
 			return "" if can_guard(state) else "Can't %s two turns in a row." % style.capitalize()
 		"transform":
@@ -447,12 +457,22 @@ static func enemy_action(state: BattleState) -> Dictionary:
 			return {"kind": "charge"}
 	var target := state.fighter(0)
 	var best := ""
-	var best_dmg := -1
+	var best_score := -1
+	var status_move := ""
+	var status_score := -1
+	var tactical := state.wild.is_empty() and (e.def.kind in ["humanmon","boss"] or state.encounter_id in ["route1_mara","route1_kenji"])
 	for mid in e.moves:
-		var d := int(damage_against(state.content, e, mid, target)["damage"])
-		if d > best_dmg:
-			best_dmg = d
+		var move := state.content.get_move(mid)
+		var damage := int(damage_against(state.content, e, mid, target)["damage"])
+		var score := damage * (move.accuracy if tactical and state.luck else 100)
+		if score > best_score:
+			best_score = score
 			best = mid
+		if not move.status.is_empty() and score > status_score:
+			status_score = score
+			status_move = mid
+	if tactical and target.status.is_empty() and status_score * 100 >= best_score * 85 and chance_roll(state, e, "ai_status", 30):
+		best = status_move
 	return {"kind": "move", "move": best}
 
 
@@ -532,7 +552,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
 		var e: Fighter = order[1]["fighter"]
-		if e.spd > p.spd:
+		if e.effective_speed() > p.effective_speed():
 			order.reverse()
 	for entry in order:
 		var actor: Fighter = entry["fighter"]
@@ -550,7 +570,21 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev)
 	# 4. Knock-outs, next fighters, end of battle.
 	if not state.training:
+		for side in 2:
+			var f := state.fighter(side)
+			if f.alive() and f.status == "burn":
+				var lost := mini(f.hp, maxi(1, f.max_hp / 16))
+				f.hp -= lost
+				ev.append(_ev("burn", "%s lost %d HP to burn." % [f.def.name, lost], {"uid":f.uid, "side":side, "hp_after":f.hp, "hp_lost":lost}))
+				if _trust_surrender(state, f, ev):
+					continue
+				if not f.alive():
+					ev.append(_ev("ko", "%s was knocked out!" % f.def.name, {"side":side, "uid":f.uid}))
 		_after_attacks(state, ev)
+		for team: Array in state.teams:
+			for f: Fighter in team:
+				if not f.alive() or state.result != "":
+					f.status = ""
 	state.turn += 1
 	return ev
 
@@ -639,6 +673,9 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 		ev.append(_ev("catch_shake", ["...", "... ...", "... ... ..."][i], {"stone": stone, "n": i + 1}))
 	if caught:
 		state.result = "caught"
+		for team: Array in state.teams:
+			for fighter: Fighter in team:
+				fighter.status = ""
 		state.phase = "over"
 		ev.append(_ev("caught", "Gotcha! %s was caught in the %s Stone!" % [t.def.name, sname], {"stone": stone, "uid": t.uid, "id": t.def.id}))
 		return true
@@ -670,6 +707,9 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 
 static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array) -> void:
 	var m := state.content.get_move(mid)
+	if actor.status == "stun" and chance_roll(state, actor, "stun_skip", 25):
+		ev.append(_ev("stunned", "%s is stunned and can't move!" % actor.def.name, {}))
+		return
 	if not state.training and actor.side == 0 and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	if charged:
@@ -679,6 +719,9 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		ev.append(_ev("move", "%s used %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
 	if target.dodging:
 		ev.append(_ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
+		return
+	if state.luck and not chance_roll(state, actor, mid + ":accuracy", m.accuracy):
+		ev.append(_ev("miss", "%s's attack missed!" % actor.def.name, {}))
 		return
 	var luck := attack_luck(state, actor, mid)
 	var r := damage_against(state.content, actor, mid, target, int(luck["roll"]), bool(luck["crit"]))
@@ -707,12 +750,12 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.guarding:
 		txt = "%s guarded and took only %d damage." % [target.def.name, hp_lost]
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
-	if state.trust and target.side == 1 and target.hp > 0 and target.hp * 2 <= target.max_hp:
-		# You've proven yourself: they lower their weapons instead of being knocked out.
-		ev.append(_ev("yield", "%s lowers their guard. You've earned their trust!" % target.def.name, {"side": 1, "uid": target.uid}))
-		target.hp = 0
-		ev.append(_ev("ko", "%s steps back from the fight." % target.def.name, {"side": target.side, "uid": target.uid}))
-	elif target.hp == 0:
+	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
+		target.status = m.status
+		ev.append(_ev("status", "%s is %s!" % [target.def.name, "burned" if m.status == "burn" else "stunned"], {"uid":target.uid, "side":target.side, "status":m.status}))
+	if _trust_surrender(state, target, ev):
+		return
+	if target.hp == 0:
 		ev.append(_ev("ko", "%s was knocked out!" % target.def.name, {"side": target.side, "uid": target.uid}))
 	elif target.countering:
 		var back := maxi(1, (dmg + 1) / 2)   # half, rounded up
@@ -722,6 +765,15 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
 		if actor.hp == 0:
 			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
+
+
+static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> bool:
+	if not state.trust or target.side != 1 or target.hp * 2 > target.max_hp:
+		return false
+	ev.append(_ev("yield", "%s lowers their guard. You've earned their trust!" % target.def.name, {"side": 1, "uid": target.uid}))
+	target.hp = 0
+	ev.append(_ev("ko", "%s steps back from the fight." % target.def.name, {"side": 1, "uid": target.uid}))
+	return true
 
 
 static func _after_attacks(state: BattleState, ev: Array) -> void:
