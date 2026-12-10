@@ -14,6 +14,9 @@ var power := 0
 var accuracy := 100
 var status := ""
 var chance := 0
+var stat := ""
+var stages := 0
+var effect_target := ""
 var pp := 0
 var description := ""
 
@@ -38,7 +41,22 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> M
 	m.accuracy = _percent(d.get("accuracy", 100), where + " accuracy", errors)
 	if d.has("effect"):
 		var effect: Variant = d["effect"]
-		if effect is Dictionary and effect.get("status") in ["burn", "stun"]:
+		if not effect is Dictionary:
+			errors.append(where + " effect must be an object")
+		elif effect.has("stat"):
+			if effect.has("status") or effect.get("stat") not in ["atk", "def", "spd"]:
+				errors.append(where + " needs exactly one effect with stat atk, def or spd")
+			var n: Variant = effect.get("stages")
+			if typeof(n) not in [TYPE_INT, TYPE_FLOAT] or n != int(n) or int(n) not in [-2, -1, 1, 2]:
+				errors.append(where + " stat stages must be -2, -1, 1 or 2")
+			else:
+				m.stages = int(n)
+			if effect.get("target") not in ["self", "foe"]:
+				errors.append(where + " stat effect target must be self or foe")
+			m.stat = str(effect.get("stat"))
+			m.effect_target = str(effect.get("target"))
+			m.chance = _percent(effect.get("chance"), where + " effect chance", errors)
+		elif effect.get("status") in ["burn", "stun"]:
 			m.status = effect["status"]
 			m.chance = _percent(effect.get("chance"), where + " effect chance", errors)
 		else:

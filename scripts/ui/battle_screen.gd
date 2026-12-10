@@ -60,6 +60,7 @@ var _side_info: RichTextLabel
 var _overlay: Control
 var _overlay_kind := ""
 var _scan: Dictionary = {}
+var _shown_stages: Dictionary = {}
 var _log_rich: RichTextLabel
 var _last_focus: Control
 var _bar_tween: Array = [null, null]
@@ -455,6 +456,8 @@ func _play(events: Array) -> void:
 		var transform_tween: Tween
 		match t:
 			"send_out", "switch":
+				if t == "switch":
+					_shown_stages.erase(str(e["out"]))
 				var side := int(e["side"])
 				_disp_uid[side] = str(e["uid"])
 				_draw_side(side)
@@ -495,6 +498,9 @@ func _play(events: Array) -> void:
 				_set_status(side, str(e["status"]))
 				if str(e["status"]) == "stun":
 					_sfx("stun")
+			"stat":
+				var stats: Dictionary = _shown_stages.get_or_add(str(e["uid"]), {})
+				stats[str(e["stat"])] = int(e["stage"])
 			"burn":
 				e["_sound"] = "hit_weak"
 				_apply_damage(e, {}, -1)
@@ -534,6 +540,7 @@ func _play(events: Array) -> void:
 				else:
 					_sfx("charge")
 			"ko":
+				_shown_stages.erase(str(e["uid"]))
 				if int(e.get("side", -1)) == 1:
 					_warden_charge = false
 				await _ko_hit_stop(int(e["side"]))
@@ -559,10 +566,12 @@ func _play(events: Array) -> void:
 			"escaped":
 				_catch_break(e)
 			"victory":
+				_shown_stages.clear()
 				_popups.clear()
 				_music_stop()
 				_sfx("victory")
 			"defeat":
+				_shown_stages.clear()
 				_music_stop()
 				_sfx("defeat")
 		var txt := str(e.get("text", ""))
@@ -2197,6 +2206,17 @@ func _draw_card(ci: CanvasItem, side: int) -> void:
 		_neon_bar(ci, bar, float(ui["k"]), float(ui["ghost"]))
 	else:
 		GauntletUI.bar(ci, bar, float(ui["k"]), float(ui["ghost"]))
+	var stats: Dictionary = _shown_stages.get(str(_disp_uid[side]), {})
+	var badge_x := r.position.x + 84.0
+	for stat in ["atk", "def", "spd"]:
+		var stage := int(stats.get(stat, 0))
+		if stage == 0:
+			continue
+		var tag := Rect2(badge_x, bar.end.y + 3.0, 22, 11)
+		var color := GauntletUI.GOLD_HI if stage > 0 else Color("a0b9d4")
+		_inset(ci, tag)
+		GauntletUI.text(ci, tag.position + Vector2(0, 8), "%s%s" % [stat.to_upper(), "↑" if stage > 0 else "↓"], 7, color, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x)
+		badge_x += 24.0
 	# the team: one small gem per Humanmon (dark when knocked out)
 	var team: Array = state.teams[side]
 	var gy: float = r.position.y + (r.size.y - 9.0 if side == 1 else 41.0)

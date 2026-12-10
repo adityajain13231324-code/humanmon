@@ -191,7 +191,9 @@ static func compute(power: int, atk: int, def: int, move_stone: String, user_sto
 ## The expected damage (no crit, a full 100% roll): what the enemy AI and previews use.
 static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter, roll: int = 100, crit: bool = false) -> Dictionary:
 	var m := content.get_move(move_id)
-	return compute(m.power, maxi(1, attacker.atk / 2) if attacker.status == "burn" else attacker.atk, target.def_stat, m.stone, attacker.def.stone, target.def.stone, target.guarding,
+	var atk := Fighter.staged(attacker.atk, attacker.stage_of("atk"))
+	var defense := Fighter.staged(target.def_stat, target.stage_of("def"))
+	return compute(m.power, maxi(1, atk / 2) if attacker.status == "burn" else atk, defense, m.stone, attacker.def.stone, target.def.stone, target.guarding,
 		attacker.transformed, attacker.level, roll, crit)
 
 
@@ -499,8 +501,16 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	var tactical := state.wild.is_empty() and (e.def.kind in ["humanmon","boss"] or state.encounter_id in ["route1_mara","route1_kenji"])
 	for mid in e.moves:
 		var move := state.content.get_move(mid)
+		var recipient := e if move.effect_target == "self" else target
+		var stage := recipient.stage_of(move.stat)
+		if move.stages > 0 and move.effect_target == "self" and stage == 6:
+			continue
 		var damage := int(damage_against(state.content, e, mid, target)["damage"])
 		var score := damage * (move.accuracy if tactical and state.luck else 100)
+		if tactical and move.stat != "" and stage != 6 * signi(move.stages):
+			var early_raise := move.stages > 0 and state.turn <= 4 and e.hp * 2 > e.max_hp
+			if state.luck or move.chance >= 100:
+				score += damage * move.chance / (3 if early_raise else 6)
 		if score > best_score:
 			best_score = score
 			best = mid
@@ -509,7 +519,7 @@ static func enemy_action(state: BattleState) -> Dictionary:
 			status_move = mid
 	if tactical and target.status.is_empty() and status_score * 100 >= best_score * 85 and chance_roll(state, e, "ai_status", 30):
 		best = status_move
-	return {"kind": "move", "move": best}
+	return {"kind": "move", "move": best if best != "" else MoveDef.WILD_SWING}
 
 
 # ------------------------------------------------------------------ the turn
@@ -531,6 +541,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	# 1. Switch first.
 	if kind == "switch":
 		var old := state.fighter(0)
+		old.stages.clear()
 		state.active[0] = int(action["to"])
 		var nf := state.fighter(0)
 		nf.fought = true
@@ -621,6 +632,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			for f: Fighter in team:
 				if not f.alive() or state.result != "":
 					f.status = ""
+					f.stages.clear()
 	state.turn += 1
 	return ev
 
@@ -712,6 +724,7 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 		for team: Array in state.teams:
 			for fighter: Fighter in team:
 				fighter.status = ""
+				fighter.stages.clear()
 		state.phase = "over"
 		ev.append(_ev("caught", "Gotcha! %s was caught in the %s Stone!" % [t.def.name, sname], {"stone": stone, "uid": t.uid, "id": t.def.id}))
 		return true
@@ -794,6 +807,10 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
 		target.status = m.status
 		ev.append(_ev("status", "%s is %s!" % [target.def.name, "burned" if m.status == "burn" else "stunned"], {"uid":target.uid, "side":target.side, "status":m.status}))
+	if m.stat != "" and chance_roll(state, actor, mid + ":stat", m.chance):
+		var recipient := actor if m.effect_target == "self" else target
+		if recipient.alive():
+			_change_stage(recipient, m, ev)
 	if _trust_surrender(state, target, ev):
 		return
 	if target.hp == 0:
@@ -806,6 +823,21 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
 		if actor.hp == 0:
 			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
+
+
+static func _change_stage(f: Fighter, m: MoveDef, ev: Array) -> void:
+	var old := f.stage_of(m.stat)
+	var stage := clampi(old + m.stages, -6, 6)
+	var delta := stage - old
+	f.stages[m.stat] = stage
+	var stat: String = {"atk": "Attack", "def": "Defense", "spd": "Speed"}[m.stat]
+	var message := "rose" if delta > 0 else "fell"
+	if absi(delta) == 2:
+		message = "sharply rose" if delta > 0 else "harshly fell"
+	elif delta == 0:
+		message = "won't go any higher" if m.stages > 0 else "won't go any lower"
+	ev.append(_ev("stat", "%s's %s %s!" % [f.def.name, stat, message],
+		{"side": f.side, "uid": f.uid, "stat": m.stat, "change": delta, "stage": stage}))
 
 
 static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> bool:
@@ -883,7 +915,7 @@ static func auto_action(state: BattleState) -> Dictionary:
 		if d > best_dmg:
 			best_dmg = d
 			best = mid
-	return {"kind": "move", "move": best}
+	return {"kind": "move", "move": best if best != "" else MoveDef.WILD_SWING}
 
 
 static func auto_replacement(state: BattleState) -> int:

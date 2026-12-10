@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -85,6 +85,38 @@ func of_type(ev: Array, t: String) -> Array:
 
 
 # ------------------------------------------------------------------ tests
+
+func t_stat_stages() -> void:
+	for n in range(-6, 7):
+		eq(Fighter.staged(840, n), 840 * (2 + n) / 2 if n >= 0 else 1680 / (2 - n), "stage multiplier %d" % n)
+	var db := ContentDB.load_default()
+	var s := battle(db, ["captain_america", "iron_man"], "first_fight")
+	var f := s.fighter(0)
+	var bash := db.get_move("shield_bash")
+	f.stages["def"] = 6
+	bash.chance = 100
+	var events := BattleEngine.take_turn(s, {"kind": "move", "move": bash.id})
+	check(of_type(events, "stat")[0]["text"].contains("won't go any higher"), "stat cap has its own message")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(f.stage_of("def"), 0, "switch clears stat stages")
+	var foe := s.fighter(1)
+	foe.stages["atk"] = 3
+	foe.hp = 1
+	BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	eq(foe.stage_of("atk"), 0, "KO clears stages")
+	for invalid in [
+		{"stat": "unknown", "stages": 1, "target": "self", "chance": 100},
+		{"stat": "atk", "stages": 0, "target": "self", "chance": 100},
+		{"stat": "atk", "stages": 3, "target": "self", "chance": 100},
+		{"stat": "atk", "stages": -1, "target": "party", "chance": 100},
+	]:
+		var errors: Array[String] = []
+		MoveDef.from_dict({"id": "bad_stat", "name": "Bad Stat", "power": 20, "pp": 5, "stone": "neutral", "description": "Test", "effect": invalid}, errors, "test")
+		check(not errors.is_empty(), "invalid stat effect rejected")
+	var coach := battle(db, ["iron_man"], "route1_mara")
+	coach.fighter(1).stages["def"] = 6
+	check(BattleEngine.enemy_action(coach)["move"] != "shield_bash", "trainer avoids a maxed defense raise")
+
 
 func t_scan() -> void:
 	var db := ContentDB.load_default()

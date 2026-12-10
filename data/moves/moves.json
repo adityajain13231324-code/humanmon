@@ -49,7 +49,7 @@
    "description": "A plain hit. Lots of uses."
   },
   {
-   "id": "shield_bash",
+   "id": "shield_bash", "effect":{"stat":"def","stages":1,"target":"self","chance":20},
    "name": "Shield Bash",
    "stone": "soul",
    "power": 45,
@@ -161,7 +161,7 @@
    "description": "A huge Reality stone fist. Few uses."
   },
   {
-   "id": "clever_trap",
+   "id": "clever_trap", "effect":{"stat":"spd","stages":-1,"target":"foe","chance":30},
    "name": "Clever Trap",
    "stone": "mind",
    "power": 50,
@@ -325,7 +325,7 @@
   {"id":"spartan_shield_bash","name":"Shield Rush","stone":"neutral","power":34,"pp":25,"description":"A close-range charge with the Guardian Shield."},
   {"id":"blades_of_chaos_cyclone", "accuracy": 90, "effect": {"status":"burn","chance":20},"name":"Chaos Spin","stone":"power","power":77,"pp":5,"description":"Scorching chains sweep the battlefield."},
   {"id":"tempest_orb","name":"Tempest Orb","stone":"soul","power":45,"pp":16,"description":"A pulse of Lifestream energy."},
-  {"id":"arcane_ward","name":"Ward Beam","stone":"reality","power":49,"pp":10,"description":"An arcane ward fires a focused light."},
+  {"id":"arcane_ward", "effect":{"stat":"def","stages":1,"target":"self","chance":30},"name":"Ward Beam","stone":"reality","power":49,"pp":10,"description":"An arcane ward fires a focused light."},
   {"id":"healing_wind","name":"Floral Gust","stone":"neutral","power":33,"pp":25,"description":"A gust of bright petals strikes the foe."},
   {"id":"great_gospel","name":"Great Gospel","stone":"soul","power":77,"pp":5,"description":"A rare surge of sacred light."},
   {"id":"meteor_rush","name":"Meteor Rush","stone":"neutral","power":35,"pp":25,"description":"A rapid approach and close-range strike."},
@@ -333,7 +333,7 @@
   {"id":"instant_transmission_strike","name":"Warp Strike","stone":"space","power":49,"pp":10,"description":"Vanishes and attacks from a new angle."},
   {"id":"kamehameha","name":"Kamehameha","stone":"power","power":76,"pp":5,"description":"Gathers ki into a powerful beam."},
   {"id":"illusion_daggers","name":"Twin Daggers","stone":"neutral","power":34,"pp":26,"description":"Twin illusion daggers cut across the arena."},
-  {"id":"mirror_ambush","name":"Mirror Feint","stone":"reality","power":43,"pp":16,"description":"A convincing duplicate strikes from cover."},
+  {"id":"mirror_ambush", "effect":{"stat":"def","stages":-1,"target":"foe","chance":20},"name":"Mirror Feint","stone":"reality","power":43,"pp":16,"description":"A convincing duplicate strikes from cover."},
   {"id":"arcane_scepter_blast","name":"Scepter Beam","stone":"space","power":51,"pp":9,"description":"Focuses a burst through the scepter."},
   {"id":"jotun_mischief_storm","name":"Rune Storm","stone":"reality","power":76,"pp":5,"description":"A tempest of illusory shapes and runes."},
   {"id":"ee3_burst","name":"Carbine Shot","stone":"neutral","power":35,"pp":25,"description":"A short carbine burst."},
@@ -348,11 +348,11 @@
   {"id":"space_ripper","name":"Space Ripper","stone":"space","power":49,"pp":10,"description":"A narrow, long-reaching energy strike."},
   {"id":"muda_barrage","name":"MUDA Rush","stone":"time","power":44,"pp":15,"description":"A rapid barrage delivered as one battle action."},
   {"id":"za_warudo_road_roller","name":"Time Stop","stone":"time","power":76,"pp":5,"description":"A cinematic time-stop strike."},
-  {"id":"thunderclap","name":"Thunderclap","stone":"power","power":42,"pp":16,"description":"A broad shockwave from a clap."},
+  {"id":"thunderclap", "effect":{"stat":"atk","stages":-1,"target":"foe","chance":20},"name":"Thunderclap","stone":"power","power":42,"pp":16,"description":"A broad shockwave from a clap."},
   {"id":"boulder_hurl","name":"Boulder Toss","stone":"neutral","power":34,"pp":24,"description":"Hurls a chunk of broken ground."},
   {"id":"gamma_charge","name":"Gamma Rush","stone":"reality","power":50,"pp":9,"description":"Charges through the arena in a gamma lariat."},
   {"id":"worldbreaker_smash","name":"Gamma Quake","stone":"power","power":76,"pp":5,"description":"The ground erupts beneath a heavy gamma blow."},
-  {"id":"lapse_blue","name":"Lapse Blue","stone":"space","power":44,"pp":15,"description":"Condenses Space around a blue orb."},
+  {"id":"lapse_blue", "effect":{"stat":"spd","stages":-1,"target":"foe","chance":20},"name":"Lapse Blue","stone":"space","power":44,"pp":15,"description":"Condenses Space around a blue orb."},
   {"id":"reversal_red","name":"Reversal Red","stone":"neutral","power":35,"pp":25,"description":"A red counterforce bursts forward."},
   {"id":"hollow_purple","name":"Purple Blast","stone":"space","power":77,"pp":5,"description":"Blue and Red converge into a rare purple blast."},
   {"id":"unlimited_void","name":"Void Domain","stone":"time","power":49,"pp":10,"description":"A brief Time strike within a domain."}
