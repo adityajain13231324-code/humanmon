@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -165,6 +165,33 @@ func t_sleep() -> void:
 	foe.status = "burn"
 	BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
 	eq(foe.status, "burn", "sleep does not replace another status")
+
+
+func t_trainer_support() -> void:
+	var db := ContentDB.load_default()
+	var enc := db.get_encounter("route1_mara")
+	enc.bag["small_potion"] = 2
+	enc.enemy_ids.assign(["captain_america", "flash"])
+	var s: BattleState = BattleEngine.create_battle(db, ["thor"], enc.id)["state"]
+	var foe := s.fighter(1)
+	foe.hp = 1
+	eq(BattleEngine.enemy_action(s)["kind"], "item", "trainer heals below 30 percent")
+	var p := s.fighter(0)
+	p.hp = 1
+	check(BattleEngine.enemy_action(s)["kind"] != "item", "trainer attacks a nearly defeated player")
+	p.hp = p.max_hp
+	var item_events := BattleEngine.take_turn(s, {"kind": "guard", "style": "block"})
+	check(not of_type(item_events, "heal").is_empty() and foe.hp > 1, "trainer healing uses battle events")
+	foe.hp = 1
+	check(BattleEngine.enemy_action(s)["kind"] != "item", "trainer heals each hero once")
+	var swap: BattleState = BattleEngine.create_battle(db, ["thor"], enc.id)["state"]
+	swap.active[1] = 1
+	swap.fighter(0).def = db.get_character("captain_america")
+	eq(BattleEngine.enemy_action(swap)["kind"], "switch", "disadvantaged trainer switches to a healthy teammate")
+	BattleEngine.take_turn(swap, {"kind": "guard", "style": "block"})
+	check(swap.trainer_switched and swap.active[1] == 0 and BattleEngine.enemy_action(swap)["kind"] != "switch", "trainer makes only one switch")
+	var ordinary := battle(db, ["thor"], "boss")
+	check(ordinary.trainer_name.is_empty(), "Warden is exempt from trainer actions")
 
 
 func t_scan() -> void:

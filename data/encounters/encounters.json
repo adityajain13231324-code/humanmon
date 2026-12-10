@@ -49,6 +49,7 @@
    "enemies": [
     "captain_america"
    ],
+   "bag": {"small_potion": 1},
    "description": "Mara's optional spar on Windbreak Trail.",
    "story_only": true
   },
@@ -58,6 +59,7 @@
    "enemies": [
     "flash"
    ],
+   "bag": {"small_potion": 1},
    "description": "Kenji's optional spar at the bridge.",
    "story_only": true
   },
@@ -67,6 +69,7 @@
    "enemies": [
     "batman"
    ],
+   "bag": {"small_potion": 1},
    "description": "Kaito's optional match in Kogane Crossing.",
    "story_only": true
   },

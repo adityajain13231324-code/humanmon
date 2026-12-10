@@ -238,3 +238,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Stat stages range from minus six to plus six, affect Attack, Defense and Speed, and clear on switch, KO or battle end. Shield Bash and Ward Beam raise Defense. Clever Trap and Lapse Blue lower Speed. Thunderclap lowers Attack and Mirror Feint lowers Defense. Trainer scoring gives eligible effects a small bonus, with extra weight for early raises while healthy.
 
 - Floral Gust and Void Domain can cause sleep. It lasts one to three attempted fighter actions in leveled play and two in free mode. Switching and using a bag item remain available. Wake Bell costs G150 at Kogane. Clear Charm also cures sleep. Wake Bell has a code-drawn placeholder until Gemini pack 4.
+
+- Mara, Kenji and Kaito carry one Small Potion. Trainers heal once per fighter below 30% HP unless the opposing fighter is at 20% HP or less. A trainer can switch once per battle from a Stone disadvantage to a live teammate at half HP or above who lacks that weakness. Wilds, Wardens, sparring and trust encounters are exempt.

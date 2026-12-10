@@ -151,6 +151,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
 			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
+		if enc.story_only and not s.trust and enc.id not in ["pedestal_kratos", "trust_spider_man"] and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
+			s.enemy_bag = enc.bag.duplicate()
+			s.trainer_name = enc.name.replace("’", "'").get_slice("'s", 0)
 		# Sable is an early optional lesson. Keep the arena version and the
 		# Warden's identity, charge cycle, type chart and move power unchanged.
 		if encounter_id == "boss" and bool(options.get("sable_warden", false)) and s.fighter(1).def.id == "ink_warden":
@@ -494,6 +497,10 @@ static func enemy_action(state: BattleState) -> Dictionary:
 		if state.turn % e.def.charge_every == 0:
 			return {"kind": "charge"}
 	var target := state.fighter(0)
+	if state.trainer_name != "":
+		var response := _trainer_support(state, e, target)
+		if not response.is_empty():
+			return response
 	var best := ""
 	var best_score := -1
 	var status_move := ""
@@ -524,6 +531,20 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	return {"kind": "move", "move": best if best != "" else MoveDef.WILD_SWING}
 
 
+static func _trainer_support(state: BattleState, actor: Fighter, target: Fighter) -> Dictionary:
+	if not actor.alive():
+		return {}
+	if actor.hp * 10 < actor.max_hp * 3 and target.hp * 5 > target.max_hp and not state.trainer_healed.has(actor.uid):
+		for id in state.enemy_bag:
+			if int(state.enemy_bag[id]) > 0 and state.content.get_item(id).kind == "heal":
+				return {"kind": "item", "item": id, "target": actor.index, "side": 1}
+	if not state.trainer_switched and Stones.effect(target.def.stone, actor.def.stone) == Stones.SUPER:
+		for teammate: Fighter in state.teams[1]:
+			if teammate != actor and teammate.alive() and teammate.hp * 2 >= teammate.max_hp and Stones.effect(target.def.stone, teammate.def.stone) != Stones.SUPER:
+				return {"kind": "switch", "to": teammate.index}
+	return {}
+
+
 # ------------------------------------------------------------------ the turn
 
 ## Plays one whole turn. Returns the list of messages/events in order.
@@ -548,8 +569,18 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		var nf := state.fighter(0)
 		nf.fought = true
 		ev.append(_ev("switch", "Come back, %s! Go, %s!" % [old.def.name, nf.def.name], {"side": 0, "uid": nf.uid, "out": old.uid}))
+	if str(enemy_plan.get("kind", "")) == "switch":
+		var old := state.fighter(1)
+		old.stages.clear()
+		state.active[1] = int(enemy_plan["to"])
+		state.trainer_switched = true
+		var next := state.fighter(1)
+		ev.append(_ev("switch", "%s sent out %s!" % [state.trainer_name, next.def.name], {"side": 1, "uid": next.uid, "out": old.uid}))
 	if kind == "item":
 		_use_item(state, action, ev)
+	if str(enemy_plan.get("kind", "")) == "item":
+		state.trainer_healed.append(state.fighter(1).uid)
+		_use_item(state, enemy_plan, ev)
 	if kind == "catch":
 		if _try_catch(state, str(action["stone"]), ev):
 			state.turn += 1
@@ -596,7 +627,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	var order: Array = []
 	if kind in ["move", "special_move"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
-	if not state.training:
+	if not state.training and str(enemy_plan.get("kind")) in ["move", "charge"]:
 		order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
@@ -741,16 +772,19 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 
 static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void:
 	var it := state.content.get_item(str(action["item"]))
-	var tf: Fighter = state.teams[0][int(action["target"])]
-	state.bag[it.id] = int(state.bag[it.id]) - 1
-	if int(state.bag[it.id]) <= 0:
-		state.bag.erase(it.id)
-	ev.append(_ev("item", "You used a %s on %s!" % [it.name, tf.def.name], {"item": it.id, "side": 0, "uid": tf.uid}))
+	var side := int(action.get("side", 0))
+	var tf: Fighter = state.teams[side][int(action["target"])]
+	var bag := state.bag if side == 0 else state.enemy_bag
+	bag[it.id] = int(bag[it.id]) - 1
+	if int(bag[it.id]) <= 0:
+		bag.erase(it.id)
+	var user := "You" if side == 0 else state.trainer_name
+	ev.append(_ev("item", "%s used a %s on %s!" % [user, it.name, tf.def.name], {"item": it.id, "side": side, "uid": tf.uid}))
 	match it.kind:
 		"heal":
 			var before := tf.hp
 			tf.hp = mini(tf.max_hp, tf.hp + it.amount)
-			ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": 0, "uid": tf.uid, "hp_after": tf.hp}))
+			ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": side, "uid": tf.uid, "hp_after": tf.hp}))
 		"revive":
 			tf.hp = maxi(1, (2 * tf.max_hp * it.amount + 100) / 200)
 			ev.append(_ev("heal", "%s is back in the fight with %d HP!" % [tf.def.name, tf.hp], {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "revived": true}))

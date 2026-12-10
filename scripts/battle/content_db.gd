@@ -126,6 +126,9 @@ func _cross_check() -> void:
 			errors.append("test_bag: '%s' count must be 1 or more" % iid)
 	for eid in encounters:
 		var e: EncounterDef = encounters[eid]
+		for id in e.bag:
+			if not items.has(id):
+				errors.append("encounter '%s' bag uses unknown item '%s'" % [eid, id])
 		for x in e.enemy_ids:
 			if not characters.has(x):
 				errors.append("encounter '%s' uses unknown enemy '%s'" % [eid, x])
