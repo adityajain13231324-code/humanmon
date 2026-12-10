@@ -127,7 +127,11 @@ func run() -> void:
 	check(world.player.cell == Vector2i(30, 7) and front.visible, "walking through the grass keeps the legs hidden")
 	var wild_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
 	var area: Dictionary = wild_data["areas"].get("windbreak_trail", {})
-	check(area.get("map") == "route1" and area.get("pool") == wild_data["areas"]["north_meadow"]["pool"], "Route 1 wilds use the owner's original-cast allowlist")
+	var allowed := ["black_widow", "flash", "edward_elric", "batman", "deadpool", "iron_man", "captain_america", "thor"]
+	var pool_ok: bool = not (area.get("pool", []) as Array).is_empty()
+	for entry: Dictionary in area.get("pool", []):
+		pool_ok = pool_ok and allowed.has(str(entry.get("id", "")))
+	check(area.get("map") == "route1" and pool_ok, "Route 1 wilds use the owner's original-cast allowlist")
 	var cells: Array = world.get("_wild_cells")
 	check(cells.size() == grass - 1 and not cells.has(Vector2i(37, 29)), "wild Humanmons never stand on the Ether in the grass")
 	main.set("wild_spawns", true)
