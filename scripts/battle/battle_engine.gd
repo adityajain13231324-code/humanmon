@@ -39,7 +39,7 @@ const ROUTE1_SPAR_MOVES := ["instant_transmission_strike", "ki_blast_volley", "k
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
-const SPECIALS := ["transform"]
+const SPECIALS := ["transform", "scan"]
 ## Catching (see the top of this file).
 const CATCH_BASE := 0.2
 const CATCH_MIN := 0.05
@@ -258,6 +258,31 @@ static func transform_cost(f: Fighter) -> int:
 
 
 ## The SPECIAL menu: [{"id", "name", "enabled", "reason", "info"}].
+static func scan_problem(state: BattleState, side: int) -> String:
+	if state.training or not state.specials.has("scan"):
+		return "SCAN is unavailable here."
+	if state.phase != "choose" or state.result != "":
+		return "Wait until you can choose an action."
+	return "SCAN has already been used." if state.scan_used[side] else ""
+
+
+static func scan(state: BattleState, side := 0) -> Array:
+	var reason := scan_problem(state, side)
+	if reason != "":
+		return [_ev("error", reason, {})]
+	state.scan_used[side] = true
+	var foe := state.fighter(1 - side)
+	var weak_to: Array[String] = []
+	var strong_against: Array[String] = []
+	for stone in Stones.WHEEL:
+		if Stones.effect(stone, foe.def.stone) == Stones.SUPER:
+			weak_to.append(Stones.display_name(stone))
+		if Stones.effect(foe.def.stone, stone) == Stones.SUPER:
+			strong_against.append(Stones.display_name(stone))
+	return [_ev("scan", "", {"side": foe.side, "index": foe.index, "uid": foe.uid,
+		"weak_to": weak_to, "strong_against": strong_against})]
+
+
 static func special_options(state: BattleState) -> Array:
 	var out: Array = []
 	var f := state.fighter(0)
@@ -276,6 +301,10 @@ static func special_options(state: BattleState) -> Array:
 			out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
 		else:
 			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": "Use a signature technique. It has its own PP."})
+	if state.specials.has("scan") and not state.training:
+		var reason := scan_problem(state, 0)
+		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
+			"info": "Inspect the opponent once per battle. Does not spend your turn."})
 	return out
 
 

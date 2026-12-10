@@ -230,3 +230,7 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 ## Gemini extras pack (2026-12-10)
 
 - **Training Mode gets the training-ground backdrop** (forest clearing with three wooden posts) instead of borrowing Hopewell's. The rest of the extras pack is kept in `aj folder (storing stuff)/extras_pack/`: the Final Valley backdrop waits for a ninja boss fight; ramen / soldier pill items wait for the owner to decide what they do; the map props wait for a Kogane map rebuild; the level-up ring needs new code. The Stone badges, dialogue frame, chakra/seal/poof/spark effects, 3 sounds and the Godot script duplicate things the game already has.
+
+## ChatGPT batch 3
+
+- SCAN is free and available in Story from the first fight. Arena fixtures can opt in, while Training keeps its existing picker. The scan records the active opponent with Story.note_seen, the source used by the Codex.

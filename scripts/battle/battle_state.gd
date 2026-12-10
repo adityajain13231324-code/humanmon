@@ -12,6 +12,7 @@ var phase := "choose"         # choose (pick an action) | replace (pick who goes
 var result := ""              # "" | victory | defeat | draw | caught
 ## Specials the player has unlocked for this battle (e.g. ["transform"]). Locked at the start of the game.
 var specials: Array = []
+var scan_used: Array[bool] = [false, false]
 ## The player's bag for this battle: item id -> how many are left.
 var bag: Dictionary = {}
 ## A wild Humanmon battle: the id of the wild Humanmon (it can be caught with an Infinity Stone). "" otherwise.
@@ -63,6 +64,7 @@ func clone() -> BattleState:
 	s.phase = phase
 	s.result = result
 	s.specials = specials.duplicate()
+	s.scan_used = scan_used.duplicate()
 	s.bag = bag.duplicate()
 	s.wild = wild
 	s.stones = stones.duplicate()

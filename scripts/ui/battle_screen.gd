@@ -59,6 +59,7 @@ var _menu_area: Control
 var _side_info: RichTextLabel
 var _overlay: Control
 var _overlay_kind := ""
+var _scan: Dictionary = {}
 var _log_rich: RichTextLabel
 var _last_focus: Control
 var _bar_tween: Array = [null, null]
@@ -1504,6 +1505,7 @@ func _show_special(focus_id: String = "") -> void:
 	_side_info.visible = true
 	var buttons: Array = []
 	var opts := BattleEngine.special_options(state)
+	var columns := 2 if opts.size() > 2 else 1
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var id := str(o["id"])
@@ -1512,14 +1514,16 @@ func _show_special(focus_id: String = "") -> void:
 			cb = _show_batmobile
 		elif id == "jutsu":
 			cb = _show_jutsu
-		var r := _slot(i * 2)
+		elif id == "scan":
+			cb = _show_scan
+		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
 		b.focus_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
-	_grid(buttons, 1)
-	var back := _add_menu_back(buttons)
+	_grid(buttons, columns)
+	var back := _add_menu_back(buttons, columns)
 	if not opts.is_empty():
 		_show_special_info(opts[0])
 	for b: Button in buttons:
@@ -1528,6 +1532,20 @@ func _show_special(focus_id: String = "") -> void:
 			return
 	if _focus_first(buttons) == null:
 		back.grab_focus()
+
+
+func _show_scan() -> void:
+	var e: Dictionary = BattleEngine.scan(state)[0]
+	if e["type"] != "scan":
+		return
+	_scan = e
+	if story:
+		Story.note_seen(main.get("progress")["story"], state.get_by_uid(e["uid"]).def.id)
+	_show_main()
+	_toggle_overlay("scan")
+	var close := _button("Close", Vector2(495, 283), Vector2(100, 28), _close_overlay)
+	_overlay.add_child(close)
+	close.grab_focus()
 
 
 func _show_batmobile() -> void:
@@ -1935,10 +1953,15 @@ func _toggle_overlay(kind: String) -> void:
 
 
 func _close_overlay() -> void:
+	var scanned := _overlay_kind == "scan"
 	if _overlay != null:
 		_overlay.queue_free()
 	_overlay = null
 	_overlay_kind = ""
+	if scanned:
+		_scan.clear()
+		_show_main()
+		return
 	if _last_focus != null and is_instance_valid(_last_focus) and _last_focus.is_inside_tree():
 		_last_focus.call_deferred("grab_focus")
 
@@ -2398,6 +2421,31 @@ func _draw_cursor(ci: CanvasItem, fill: float) -> void:
 	ci.draw_rect(r.grow(2), Color(GauntletUI.GOLD_HI, 0.25 * pulse), false, 1.0)
 
 
+func _draw_scan(ci: Control) -> void:
+	var foe := state.get_by_uid(str(_scan.get("uid", "")))
+	if foe == null:
+		return
+	GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "SCAN", 14)
+	var path := foe.def.sheet_transform if foe.transformed and foe.def.sheet_transform != "" else foe.def.sheet
+	if path != "" and ResourceLoader.exists(path):
+		var sheet := load(path) as Texture2D
+		ci.draw_texture_rect_region(sheet, Rect2(58, 86, 128, 128),
+			Rect2(Vector2.ZERO, sheet.get_size() / Vector2(6, 4)))
+	GauntletUI.text(ci, Vector2(210, 82), "%s   Lv%d" % [foe.def.name, foe.level], 16, GauntletUI.TEXT)
+	GauntletUI.gem(ci, Vector2(216, 102), 6, Stones.color(foe.def.stone))
+	GauntletUI.text(ci, Vector2(231, 106), Stones.display_name(foe.def.stone), 13, GauntletUI.GOLD_HI)
+	var moves := foe.moves + foe.special_moves
+	for i in moves.size():
+		var move := content.get_move(moves[i])
+		var pos := Vector2(217 + (i / 4) * 186, 134 + (i % 4) * 24)
+		GauntletUI.gem(ci, pos - Vector2(0, 4), 4, Stones.color(move.stone))
+		GauntletUI.text(ci, pos + Vector2(12, 0), move.name, 13, GauntletUI.TEXT)
+	GauntletUI.text(ci, Vector2(62, 249), "Weak to: " + ", ".join(_scan["weak_to"]), 13, GauntletUI.TEXT)
+	GauntletUI.text(ci, Vector2(62, 273), "Strong against: " + ", ".join(_scan["strong_against"]), 13, GauntletUI.TEXT)
+	GauntletUI.plate(ci, Rect2(495, 283, 100, 28))
+	GauntletUI.text(ci, Vector2(495, 302), "Close [Esc]", 12, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 100)
+
+
 func _draw_overlay(ci: Control) -> void:
 	GauntletUI.backdrop(ci, _t)
 	var r := Rect2(30, 22, 580, 312)
@@ -2405,6 +2453,9 @@ func _draw_overlay(ci: Control) -> void:
 	if _overlay_kind == "log":
 		GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "BATTLE MESSAGES", 14)
 		GauntletUI.text(ci, Vector2(30, 326), "Up/Down: scroll    Esc or L: close", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
+		return
+	if _overlay_kind == "scan":
+		_draw_scan(ci)
 		return
 	GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "STONE CHART", 14)
 	GauntletUI.text(ci, Vector2(30, 70), "attacking Stone (left)  vs  defender (top)", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)

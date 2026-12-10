@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -85,6 +85,19 @@ func of_type(ev: Array, t: String) -> Array:
 
 
 # ------------------------------------------------------------------ tests
+
+func t_scan() -> void:
+	var db := ContentDB.load_default()
+	var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["scan"]})["state"]
+	var before := s.snapshot()
+	var event: Dictionary = BattleEngine.scan(s)[0]
+	eq(event["type"], "scan", "scan is the only event")
+	eq(event["index"], s.active[1], "scan identifies the active foe")
+	eq(s.snapshot(), before, "scan takes no turn and changes no ordinary combat state")
+	eq(BattleEngine.scan(s.clone())[0]["type"], "error", "cloning preserves the spent scan")
+	eq(BattleEngine.scan(s)[0]["type"], "error", "cannot scan twice")
+	check(BattleEngine.enemy_action(s)["kind"] != "scan", "enemy never scans")
+
 
 func t_enemy_scoring() -> void:
 	var db := ContentDB.load_default()

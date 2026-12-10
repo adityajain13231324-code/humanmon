@@ -112,6 +112,14 @@ func _run() -> void:
 	quit(0 if _fail == 0 else 1)
 
 
+func _capture(name: String) -> void:
+	var captures := OS.get_environment("HUMANMON_TEST_ARTIFACTS")
+	if captures == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	_check(root.get_texture().get_image().save_png(captures.path_join(name + ".png")) == OK, "screenshot saved")
+
+
 func _exercise_theme(theme: String) -> void:
 	var proxy := FixtureMain.new()
 	proxy.settings["battle_theme"] = theme
@@ -119,7 +127,7 @@ func _exercise_theme(theme: String) -> void:
 	var b: Control = BATTLE.instantiate()
 	b.set("main", proxy)
 	b.set("party_ids", ["iron_man", "thor"])
-	b.set("options", {"wild": "spider_man", "stones": ["soul", "mind"], "bag": {"small_potion": 2}})
+	b.set("options", {"wild": "spider_man", "specials": ["scan"], "stones": ["soul", "mind"], "bag": {"small_potion": 2}})
 	b.set("story", true)
 	proxy.add_child(b)
 	await _frames(4)
@@ -154,6 +162,18 @@ func _exercise_theme(theme: String) -> void:
 	await _key(KEY_X)
 	await _click(b, "FIGHT")
 	_check(b.get("mode") == "fight", "%s: mouse opens Fight" % theme)
+	var fight_cards := (b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text)
+	await _click(b, "Back (Esc)")
+	await _click(b, "SPECIAL")
+	await _click(b, "SCAN")
+	var intel: Dictionary = b.get("_scan")
+	_check(b.get("_overlay_kind") == "scan" and not intel.get("weak_to", []).is_empty(), "%s: SCAN opens with matchups" % theme)
+	_check(intel.get("uid", "") == (b.get("state") as BattleState).fighter(1).uid, "%s: SCAN identifies Spider-Man" % theme)
+	if theme == "classic":
+		await _capture("batch3_scan")
+	await _key(KEY_ESCAPE)
+	await _click(b, "FIGHT")
+	_check((b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text) == fight_cards, "%s: Fight cards are identical after SCAN" % theme)
 	var fighter := (b.get("state") as BattleState).fighter(0)
 	var former_pp := fighter.pp.duplicate()
 	fighter.pp["laser"] = 0
