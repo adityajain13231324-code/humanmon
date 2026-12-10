@@ -7,6 +7,7 @@ var name := ""
 var description := ""
 var story_only := false
 var trainer := ""
+var trust := false
 var phases: Array[Dictionary] = []
 var bag: Dictionary = {}
 var enemy_ids: Array[String] = []
@@ -26,6 +27,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 	e.name = str(d["name"])
 	e.description = str(d.get("description", ""))
 	e.story_only = bool(d.get("story_only", false))
+	if d.has("trust") and not d["trust"] is bool:
+		errors.append("%s trust must be a boolean" % where)
+	else:
+		e.trust = d.get("trust", false)
 	if d.has("trainer"):
 		if not d["trainer"] is String or d["trainer"].strip_edges().is_empty():
 			errors.append("%s trainer must be a non-empty display name" % where)

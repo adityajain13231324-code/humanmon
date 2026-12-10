@@ -111,6 +111,7 @@
   },
   {
    "id": "trust_spider_man",
+   "trust": true,
    "name": "Spider-Man’s Trust Test",
    "enemies": [
     "spider_man"
@@ -120,6 +121,7 @@
   },
   {
    "id": "pedestal_kratos",
+   "trust": true,
    "name": "The Spartan at the Pedestals",
    "enemies": [
     "kratos"

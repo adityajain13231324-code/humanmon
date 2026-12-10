@@ -277,3 +277,7 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Ultimate charges by ten points for a landed direct hit or counter, on both the fighter dealing damage and the fighter taking it. Five full exchanges fill it. It stays on the bench and clears at battle end. A signature spends 100 points on execution, ignores accuracy, adds 50% move power and spends no PP. Ordinary Dodge and Stone rules apply. An Ultimate does not charge itself. Iron Man, Captain America, Thor and Spider-Man use their existing strongest moves. Story enables the mechanic, Arena can opt in explicitly, and Training and the AI never use it.
 
 - Ink Warden gains one Defense stage after the first turn that crosses half HP while it survives. The engine emits the phase line before the stat event. The phase works in deterministic battles too and never fires after a knockout. Reduced Motion keeps the text and badge and omits the pulse. The existing charge schedule is shared by Cave and Arena as before.
+
+## ChatGPT batch 5
+
+- Trust encounters identify themselves with a boolean. The existing explicit battle option also activates the trust rules.

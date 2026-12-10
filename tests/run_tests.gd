@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -332,6 +332,20 @@ func t_boss_phase() -> void:
 		check(not errors.is_empty(), "malformed phase rejected")
 
 
+func t_trust_data() -> void:
+	var db := ContentDB.load_default()
+	for id in ["pedestal_kratos", "trust_spider_man"]:
+		var enc := db.get_encounter(id)
+		enc.bag["small_potion"] = 1
+		var made := BattleEngine.create_battle(db, ["iron_man"], id)
+		var s: BattleState = made["state"]
+		check(s.trust and s.enemy_bag.is_empty(), "trust data excludes trainer items")
+		check(str(made["events"][0]["text"]).ends_with("wants to test you!"), "trust intro from encounter data")
+	var errors: Array[String] = []
+	EncounterDef.from_dict({"id": "bad_trust", "name": "Test", "enemies": ["flash"], "trust": "yes"}, errors, "test")
+	check("\n".join(errors).contains("trust must be a boolean"), "trust rejects a string value")
+
+
 func t_scan() -> void:
 	var db := ContentDB.load_default()
 	var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["scan"]})["state"]
@@ -560,8 +574,10 @@ func t_trust_test() -> void:
 	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": "hammer_throw"})
 	eq(of_type(ev, "yield").size(), 1, "dropping the hero to half HP makes them yield")
 	eq(s.result, "victory", "a yield counts as winning the trust test")
-	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30})["state"]
+	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "route1_mara", {"levels": {"thor": 14}, "enemy_level": 6})["state"]
 	check(not plain.trust, "ordinary battles are not trust tests")
+	var explicit: BattleState = BattleEngine.create_battle(db, ["thor"], "route1_mara", {"trust": true})["state"]
+	check(explicit.trust and explicit.enemy_bag.is_empty(), "an explicit trust option still works on unflagged data")
 	var burned: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"trust": true})["state"]
 	var kratos := burned.fighter(1)
 	kratos.hp = kratos.max_hp / 2 + 1

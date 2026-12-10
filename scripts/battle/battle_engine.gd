@@ -153,7 +153,8 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
 			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
-		if not s.trust and enc.id not in ["pedestal_kratos", "trust_spider_man"] and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
+		s.trust = s.trust or enc.trust
+		if not s.trust and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
 			s.enemy_bag = enc.bag.duplicate()
 			s.trainer_name = enc.trainer
 		# Sable is an early optional lesson. Keep the arena version and the
@@ -1011,7 +1012,7 @@ static func _opponent_arrival(state: BattleState) -> String:
 	var foe := state.fighter(1)
 	if foe.def.kind == "boss":
 		return "The %s rises to fight!" % foe.def.name
-	if state.trust or state.encounter_id in ["pedestal_kratos", "trust_spider_man"]:
+	if state.trust:
 		return "%s wants to test you!" % foe.def.name
 	if state.trainer_name != "":
 		return "%s sends out %s!" % [state.trainer_name, foe.def.name]
