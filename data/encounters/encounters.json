@@ -45,6 +45,7 @@
   },
   {
    "id": "route1_mara",
+   "trainer": "Mara",
    "name": "Mara’s Trail Lesson",
    "enemies": [
     "captain_america"
@@ -54,6 +55,7 @@
   },
   {
    "id": "route1_kenji",
+   "trainer": "Kenji",
    "name": "Kenji’s Bridge Run",
    "enemies": [
     "flash"
@@ -64,6 +66,7 @@
   },
   {
    "id": "kogane_kaito",
+   "trainer": "Kaito",
    "name": "Kaito’s Dojo Challenge",
    "enemies": [
     "batman"

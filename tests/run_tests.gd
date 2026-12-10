@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -188,10 +188,26 @@ func t_trainer_support() -> void:
 	swap.active[1] = 1
 	swap.fighter(0).def = db.get_character("captain_america")
 	eq(BattleEngine.enemy_action(swap)["kind"], "switch", "disadvantaged trainer switches to a healthy teammate")
-	BattleEngine.take_turn(swap, {"kind": "guard", "style": "block"})
+	var switched := BattleEngine.take_turn(swap, {"kind": "guard", "style": "block"})
+	eq(of_type(switched, "switch")[0]["text"], "Mara sends out Captain America!", "trainer switch uses the same arrival line")
 	check(swap.trainer_switched and swap.active[1] == 0 and BattleEngine.enemy_action(swap)["kind"] != "switch", "trainer makes only one switch")
 	var ordinary := battle(db, ["thor"], "boss")
 	check(ordinary.trainer_name.is_empty(), "Warden is exempt from trainer actions")
+
+
+func t_trainer_intro() -> void:
+	var db := ContentDB.load_default()
+	var enc := db.get_encounter("route1_mara")
+	enc.enemy_ids.assign(["captain_america", "flash"])
+	var made := BattleEngine.create_battle(db, ["iron_man"], enc.id)
+	var s: BattleState = made["state"]
+	eq(made["events"][0]["text"], "Mara sends out Captain America!", "trainer intro comes before player send-out")
+	s.fighter(1).hp = 1
+	var result := BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	eq(of_type(result, "send_out")[0]["text"], "Mara sends out The Flash!", "same trainer format after a KO")
+	var errors: Array[String] = []
+	EncounterDef.from_dict({"id": "bad_trainer", "name": "Test", "enemies": ["flash"], "trainer": " "}, errors, "test")
+	check(not errors.is_empty(), "blank trainer is invalid")
 
 
 func t_scan() -> void:

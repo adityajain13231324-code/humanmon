@@ -246,3 +246,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 ## ChatGPT batch 4
 
 - Mara carries no potion by owner decision. Kenji and Kaito retain theirs. The balance check prints six Kaito matchups for information, with no win-rate band. Mara retains the 60% floor.
+
+- Encounter trainer labels are explicit for Mara, Kenji and Kaito. The same line introduces their lead, a voluntary switch and a replacement. Boss and trust lines come from encounter type. The Rival data stays on the story branch.

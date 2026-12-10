@@ -6,6 +6,7 @@ var id := ""
 var name := ""
 var description := ""
 var story_only := false
+var trainer := ""
 var bag: Dictionary = {}
 var enemy_ids: Array[String] = []
 
@@ -24,6 +25,11 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 	e.name = str(d["name"])
 	e.description = str(d.get("description", ""))
 	e.story_only = bool(d.get("story_only", false))
+	if d.has("trainer"):
+		if not d["trainer"] is String or d["trainer"].strip_edges().is_empty():
+			errors.append("%s trainer must be a non-empty display name" % where)
+		else:
+			e.trainer = d["trainer"].strip_edges()
 	var raw_bag: Variant = d.get("bag", {})
 	if not raw_bag is Dictionary:
 		errors.append("%s bag must be an item-to-count object" % where)

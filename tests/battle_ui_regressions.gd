@@ -97,7 +97,11 @@ func _run() -> void:
 		{"id": "first_fight", "options": {}, "text": "Smudge Blot appears!"},
 		{"id": "first_fight", "options": {"wild": "spider_man"}, "text": "A wild Spider-Man appears!"},
 		{"id": BattleEngine.TRAINING_ENCOUNTER, "options": {"training": true}, "text": "Training: every move is unlocked."},
-		{"id": BattleEngine.ROUTE1_SPAR, "options": {}, "text": "Goku: Ready? Watch my feet."},
+		{"id": BattleEngine.ROUTE1_SPAR, "options": {}, "text": "Goku wants to test you!"},
+		{"id": "route1_mara", "options": {}, "text": "Mara sends out Captain America!"},
+		{"id": "boss", "options": {}, "text": "The Ink Warden rises to fight!"},
+		{"id": "pedestal_kratos", "options": {"trust": true}, "text": "Kratos wants to test you!"},
+		{"id": "trust_spider_man", "options": {"trust": true}, "text": "Spider-Man wants to test you!"},
 	]:
 		var started := BattleEngine.create_battle(content, ["iron_man"], fixture["id"], fixture["options"])
 		var intro: Array = started["events"]

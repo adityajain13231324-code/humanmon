@@ -141,7 +141,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		ev.append(_ev("send_out", "Training: every move is unlocked. The dummy will not fight back.", {"side": 1, "uid": s.fighter(1).uid}))
 	elif route_spar:
 		s.teams[1].append(Fighter.create(content.get_character(ROUTE1_SPARRING_FIGHTER), content, 1, 0, ROUTE1_SPAR_LEVEL, true))
-		ev.append(_ev("send_out", "Goku: Ready? Watch my feet.", {"side": 1, "uid": s.fighter(1).uid}))
+		ev.append(_ev("send_out", "Goku wants to test you!", {"side": 1, "uid": s.fighter(1).uid}))
 	elif wild != "":
 		s.wild = wild
 		s.encounter_id = "wild"
@@ -151,9 +151,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
 			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
-		if enc.story_only and not s.trust and enc.id not in ["pedestal_kratos", "trust_spider_man"] and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
+		if not s.trust and enc.id not in ["pedestal_kratos", "trust_spider_man"] and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
 			s.enemy_bag = enc.bag.duplicate()
-			s.trainer_name = enc.name.replace("’", "'").get_slice("'s", 0)
+			s.trainer_name = enc.trainer
 		# Sable is an early optional lesson. Keep the arena version and the
 		# Warden's identity, charge cycle, type chart and move power unchanged.
 		if encounter_id == "boss" and bool(options.get("sable_warden", false)) and s.fighter(1).def.id == "ink_warden":
@@ -161,7 +161,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			warden.max_hp = warden.max_hp * 7 / 8
 			warden.hp = warden.max_hp
 			warden.atk = warden.atk * 7 / 12
-		ev.append(_ev("send_out", "%s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid}))
+		ev.append(_ev("send_out", _opponent_arrival(s), {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
 	return {"state": s, "errors": errors, "events": ev}
 
@@ -575,7 +575,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		state.active[1] = int(enemy_plan["to"])
 		state.trainer_switched = true
 		var next := state.fighter(1)
-		ev.append(_ev("switch", "%s sent out %s!" % [state.trainer_name, next.def.name], {"side": 1, "uid": next.uid, "out": old.uid}))
+		ev.append(_ev("switch", _opponent_arrival(state), {"side": 1, "uid": next.uid, "out": old.uid}))
 	if kind == "item":
 		_use_item(state, action, ev)
 	if str(enemy_plan.get("kind", "")) == "item":
@@ -910,6 +910,17 @@ static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> 
 	return true
 
 
+static func _opponent_arrival(state: BattleState) -> String:
+	var foe := state.fighter(1)
+	if foe.def.kind == "boss":
+		return "The %s rises to fight!" % foe.def.name
+	if state.trust or state.encounter_id in ["pedestal_kratos", "trust_spider_man"]:
+		return "%s wants to test you!" % foe.def.name
+	if state.trainer_name != "":
+		return "%s sends out %s!" % [state.trainer_name, foe.def.name]
+	return "%s appears!" % foe.def.name
+
+
 static func _after_attacks(state: BattleState, ev: Array) -> void:
 	if not state.fighter(0).alive() and state.alive_count(0) == 0:
 		state.result = "defeat"
@@ -927,7 +938,7 @@ static func _after_attacks(state: BattleState, ev: Array) -> void:
 			if (f as Fighter).alive():
 				state.active[1] = (f as Fighter).index
 				break
-		ev.append(_ev("send_out", "%s appears!" % state.fighter(1).def.name, {"side": 1, "uid": state.fighter(1).uid}))
+		ev.append(_ev("send_out", _opponent_arrival(state), {"side": 1, "uid": state.fighter(1).uid}))
 	if not state.fighter(0).alive():
 		state.phase = "replace"
 		ev.append(_ev("need_replacement", "Who will you send out next?", {}))
