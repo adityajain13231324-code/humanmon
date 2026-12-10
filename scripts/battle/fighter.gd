@@ -18,6 +18,7 @@ var special_moves: Array[String] = []  # currently unlocked, shown in SPECIAL on
 var status := ""
 var sleep_turns := 0
 var heal_moves_used := 0
+var ultimate_meter := 0
 var stages: Dictionary = {}
 var hp := 0
 var pp: Dictionary = {}     # move id -> uses left
@@ -109,5 +110,6 @@ func clone() -> Fighter:
 	f.status = status
 	f.sleep_turns = sleep_turns
 	f.heal_moves_used = heal_moves_used
+	f.ultimate_meter = ultimate_meter
 	f.stages = stages.duplicate()
 	return f

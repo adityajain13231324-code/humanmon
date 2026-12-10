@@ -39,7 +39,9 @@ const ROUTE1_SPAR_MOVES := ["instant_transmission_strike", "ki_blast_volley", "k
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
-const SPECIALS := ["transform", "scan"]
+const SPECIALS := ["transform", "scan", "ultimate"]
+const ULTIMATE_MAX := 100
+const ULTIMATE_PER_HIT := 10
 ## Catching (see the top of this file).
 const CATCH_BASE := 0.2
 const CATCH_MIN := 0.05
@@ -192,13 +194,14 @@ static func compute(power: int, atk: int, def: int, move_stone: String, user_sto
 
 
 ## The expected damage (no crit, a full 100% roll): what the enemy AI and previews use.
-static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter, roll: int = 100, crit: bool = false) -> Dictionary:
+static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter, roll: int = 100, crit: bool = false, ultimate := false) -> Dictionary:
 	var m := content.get_move(move_id)
 	if m.heal > 0:
 		return {"damage": 0, "effect": Stones.NORMAL, "same_stone": false, "crit": false}
 	var atk := Fighter.staged(attacker.atk, attacker.stage_of("atk"))
 	var defense := Fighter.staged(target.def_stat, target.stage_of("def"))
-	return compute(m.power, maxi(1, atk / 2) if attacker.status == "burn" else atk, defense, m.stone, attacker.def.stone, target.def.stone, target.guarding,
+	var power := m.power * 3 / 2 if ultimate else m.power
+	return compute(power, maxi(1, atk / 2) if attacker.status == "burn" else atk, defense, m.stone, attacker.def.stone, target.def.stone, target.guarding,
 		attacker.transformed, attacker.level, roll, crit)
 
 
@@ -290,6 +293,10 @@ static func scan(state: BattleState, side := 0) -> Array:
 		"weak_to": weak_to, "strong_against": strong_against})]
 
 
+static func ultimate_enabled(state: BattleState, fighter: Fighter) -> bool:
+	return not state.training and state.specials.has("ultimate") and fighter.side == 0 and fighter.def.ultimate != ""
+
+
 static func special_options(state: BattleState) -> Array:
 	var out: Array = []
 	var f := state.fighter(0)
@@ -312,6 +319,10 @@ static func special_options(state: BattleState) -> Array:
 		var reason := scan_problem(state, 0)
 		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
 			"info": "Inspect the opponent once per battle. Does not spend your turn."})
+	if check_action(state, {"kind": "ultimate"}) == "":
+		var move := state.content.get_move(f.def.ultimate)
+		out.append({"id": "ultimate", "name": "ULTIMATE", "enabled": true, "reason": "",
+			"info": "%s at 1.5× power. Uses your full meter and no PP." % move.full_name})
 	return out
 
 
@@ -433,6 +444,10 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 					return "Too slow to dodge %s (needs more SPD than %d)." % [foe.def.name, foe.effective_speed()]
 				return ""
 			return "" if can_guard(state) else "Can't %s two turns in a row." % style.capitalize()
+		"ultimate":
+			if not ultimate_enabled(state, f):
+				return "ULTIMATE is unavailable here."
+			return "" if f.ultimate_meter == ULTIMATE_MAX else "The ULTIMATE meter is still charging."
 		"transform":
 			if not state.specials.has("transform"):
 				return "Transform isn't unlocked yet."
@@ -583,6 +598,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			(f as Fighter).dodging = false
 			(f as Fighter).countering = false
 	var kind := str(action["kind"])
+	if kind == "ultimate":
+		action = {"kind": "ultimate", "move": state.fighter(0).def.ultimate}
 	# 1. Switch first.
 	if kind == "switch":
 		var old := state.fighter(0)
@@ -647,7 +664,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 
 	# 3. Attacks, faster first.
 	var order: Array = []
-	if kind in ["move", "special_move"]:
+	if kind in ["move", "special_move", "ultimate"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
 	if not state.training and str(enemy_plan.get("kind")) in ["move", "charge"]:
 		order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
@@ -675,7 +692,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		var target := state.fighter(1 - actor.side)
 		if not target.alive():
 			continue
-		_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev)
+		_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev, plan["kind"] == "ultimate")
 	# 4. Knock-outs, next fighters, end of battle.
 	if not state.training:
 		for side in 2:
@@ -695,6 +712,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 					f.status = ""
 					f.sleep_turns = 0
 					f.stages.clear()
+				if state.result != "":
+					f.ultimate_meter = 0
 	state.turn += 1
 	return ev
 
@@ -788,6 +807,7 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 				fighter.status = ""
 				fighter.sleep_turns = 0
 				fighter.stages.clear()
+				fighter.ultimate_meter = 0
 		state.phase = "over"
 		ev.append(_ev("caught", "Gotcha! %s was caught in the %s Stone!" % [t.def.name, sname], {"stone": stone, "uid": t.uid, "id": t.def.id}))
 		return true
@@ -839,12 +859,15 @@ static func _can_act_through_sleep(f: Fighter, ev: Array) -> bool:
 	return true
 
 
-static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array) -> void:
+static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array, ultimate := false) -> void:
 	var m := state.content.get_move(mid)
 	if actor.status == "stun" and chance_roll(state, actor, "stun_skip", 25):
 		ev.append(_ev("stunned", "%s is stunned and can't move!" % actor.def.name, {}))
 		return
-	if not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
+	if ultimate:
+		actor.ultimate_meter = 0
+		_ultimate_meter_event(actor, ev)
+	elif not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	if m.heal > 0:
 		actor.heal_moves_used += 1
@@ -855,7 +878,10 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		ev.append(_ev("heal", "%s recovered health!" % actor.def.name,
 			{"side": actor.side, "uid": actor.uid, "hp_after": actor.hp}))
 		return
-	if charged:
+	if ultimate:
+		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.full_name],
+			{"side": actor.side, "uid": actor.uid, "move": mid, "ultimate": true}))
+	elif charged:
 		actor.charging = false
 		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
 	else:
@@ -863,11 +889,11 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.dodging:
 		ev.append(_ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
 		return
-	if state.luck and not chance_roll(state, actor, mid + ":accuracy", m.accuracy):
+	if state.luck and not ultimate and not chance_roll(state, actor, mid + ":accuracy", m.accuracy):
 		ev.append(_ev("miss", "%s's attack missed!" % actor.def.name, {}))
 		return
 	var luck := attack_luck(state, actor, mid)
-	var r := damage_against(state.content, actor, mid, target, int(luck["roll"]), bool(luck["crit"]))
+	var r := damage_against(state.content, actor, mid, target, int(luck["roll"]), bool(luck["crit"]), ultimate)
 	var dmg := int(r["damage"])
 	if is_route1_spar(state) and actor.side == 1 and not charged:
 		# A level-20 instructor pulls his normal punches (at most 45% of your HP, 60% on the opener so
@@ -893,6 +919,7 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.guarding:
 		txt = "%s guarded and took only %d damage." % [target.def.name, hp_lost]
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
+	_charge_ultimate(state, actor, target, hp_lost, ev, ultimate)
 	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
 		target.status = m.status
 		if m.status == "sleep":
@@ -917,8 +944,25 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		actor.hp -= counter_loss
 		ev.append(_ev("counter", "%s hits back for %d damage!" % [target.def.name, counter_loss],
 			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
+		_charge_ultimate(state, target, actor, counter_loss, ev)
 		if actor.hp == 0:
 			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
+
+
+static func _charge_ultimate(state: BattleState, source: Fighter, target: Fighter, lost: int, ev: Array, ultimate := false) -> void:
+	if lost <= 0 or state.training or not state.specials.has("ultimate"):
+		return
+	for f: Fighter in [source, target]:
+		if f == source and ultimate:
+			continue
+		var charged := mini(ULTIMATE_MAX, f.ultimate_meter + ULTIMATE_PER_HIT)
+		if charged != f.ultimate_meter:
+			f.ultimate_meter = charged
+			_ultimate_meter_event(f, ev)
+
+
+static func _ultimate_meter_event(f: Fighter, ev: Array) -> void:
+	ev.append(_ev("ultimate_meter", "", {"side": f.side, "uid": f.uid, "value": f.ultimate_meter}))
 
 
 static func _change_stage(f: Fighter, m: MoveDef, ev: Array) -> void:

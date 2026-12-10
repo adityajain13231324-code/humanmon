@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -254,6 +254,44 @@ func t_priority_and_heal() -> void:
 	check(BattleEngine.enemy_action(trainer)["move"] != "qa_recover", "trainer cannot use a third heal move")
 	trainer.fighter(0).hp = 1
 	eq(BattleEngine.enemy_action(trainer)["move"], "quick_hit", "trainer finishes with a lethal priority move")
+
+
+func t_ultimate() -> void:
+	var db := ContentDB.load_default()
+	var s: BattleState = BattleEngine.create_battle(db, ["iron_man", "thor"], "first_fight", {"specials": ["ultimate"]})["state"]
+	var actor := s.fighter(0)
+	var foe := s.fighter(1)
+	var ultimate := {"kind": "ultimate"}
+	check(BattleEngine.check_action(s, ultimate) != "", "Ultimate starts empty")
+	foe.max_hp = 999
+	foe.hp = 999
+	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
+	eq(actor.ultimate_meter, 20, "one exchange charges on damage dealt and received")
+	actor.ultimate_meter = 95
+	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
+	eq(actor.ultimate_meter, 100, "meter caps at 100")
+	eq(s.clone().fighter(0).ultimate_meter, 100, "clone keeps the meter")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(actor.ultimate_meter, 100, "bench keeps its meter")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 0})
+	check(BattleEngine.special_options(s).any(func(entry): return entry.id == "ultimate"), "full meter reveals Ultimate")
+	check(BattleEngine.enemy_action(s)["kind"] != "ultimate", "enemy never uses Ultimate")
+	var m := db.get_move(actor.def.ultimate)
+	m.accuracy = 1
+	var old_pp := int(actor.pp[m.id])
+	s.luck = true
+	var projected := BattleEngine.attack_luck(s.clone(), actor, m.id)
+	var expected := BattleEngine.damage_against(db, actor, m.id, foe, int(projected["roll"]), bool(projected["crit"]), true)
+	var normal := BattleEngine.damage_against(db, actor, m.id, foe, int(projected["roll"]), bool(projected["crit"]))
+	actor.spd = 999
+	var ev := BattleEngine.take_turn(s, ultimate)
+	var landed := of_type(ev, "damage").filter(func(hit): return hit.side == 1)
+	check(landed.size() == 1 and int(landed[0]["amount"]) == int(expected["damage"]) and int(expected["damage"]) > int(normal["damage"]), "Ultimate skips accuracy and uses boosted Stone damage")
+	eq(actor.pp[m.id], old_pp, "Ultimate costs no PP")
+	check(of_type(ev, "ultimate_meter")[0]["value"] == 0 and actor.ultimate_meter < 100, "Ultimate spends the meter")
+	foe.hp = 1
+	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
+	check(s.result == "victory" and actor.ultimate_meter == 0 and foe.ultimate_meter == 0, "battle end clears both meters")
 
 
 func t_scan() -> void:

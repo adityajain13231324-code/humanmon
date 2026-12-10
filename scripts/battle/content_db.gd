@@ -117,6 +117,8 @@ func _cross_check() -> void:
 				errors.append("character '%s' uses unknown move '%s'" % [cid, mid])
 			elif mid == MoveDef.WILD_SWING:
 				errors.append("character '%s' cannot list '%s' as a normal move" % [cid, mid])
+		if c.ultimate != "" and moves.has(c.ultimate) and (moves[c.ultimate] as MoveDef).heal > 0:
+			errors.append("character '%s' ultimate needs to deal damage" % cid)
 		if c.charge_move != "" and not moves.has(c.charge_move):
 			errors.append("boss '%s' has unknown charge_move '%s'" % [cid, c.charge_move])
 	for iid in test_bag:
