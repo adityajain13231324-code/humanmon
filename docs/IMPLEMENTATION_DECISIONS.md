@@ -242,3 +242,7 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Mara, Kenji and Kaito carry one Small Potion. Trainers heal once per fighter below 30% HP unless the opposing fighter is at 20% HP or less. A trainer can switch once per battle from a Stone disadvantage to a live teammate at half HP or above who lacks that weakness. Wilds, Wardens, sparring and trust encounters are exempt.
 
 - Both Mart tabs scroll through six visible rows. Keyboard and wheel move the selection, gold arrows indicate additional rows, and each purchase uses the selected row in the full list.
+
+## ChatGPT batch 4
+
+- Mara carries no potion by owner decision. Kenji and Kaito retain theirs. The balance check prints six Kaito matchups for information, with no win-rate band. Mara retains the 60% floor.

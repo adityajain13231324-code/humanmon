@@ -49,7 +49,6 @@
    "enemies": [
     "captain_america"
    ],
-   "bag": {"small_potion": 1},
    "description": "Mara's optional spar on Windbreak Trail.",
    "story_only": true
   },
