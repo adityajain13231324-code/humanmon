@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_teamup", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -344,6 +344,46 @@ func t_trust_data() -> void:
 	var errors: Array[String] = []
 	EncounterDef.from_dict({"id": "bad_trust", "name": "Test", "enemies": ["flash"], "trust": "yes"}, errors, "test")
 	check("\n".join(errors).contains("trust must be a boolean"), "trust rejects a string value")
+
+
+func t_teamup() -> void:
+	var db := ContentDB.load_default()
+	var action := {"kind": "teamup", "to": 1}
+	for party in [["iron_man", "captain_america"], ["captain_america", "iron_man"], ["iron_man", "thor"]]:
+		var made := BattleEngine.create_battle(db, party, "first_fight", {"specials": ["teamup"]})
+		var s: BattleState = made["state"]
+		var p := s.fighter(0)
+		var partner: Fighter = s.teams[0][1]
+		var foe := s.fighter(1)
+		foe.hp = 999
+		var replay := s.clone()
+		var old_pp := [p.pp.duplicate(), partner.pp.duplicate()]
+		var events := BattleEngine.take_turn(s, action)
+		eq(events, BattleEngine.take_turn(replay, action), "free team-up replays exactly")
+		var named: bool = not party.has("thor")
+		eq(of_type(events, "teamup")[0]["name"], "Shield Ricochet Beam" if named else "", "named combo works in either order")
+		var hits := of_type(events, "damage").filter(func(hit): return hit["side"] == 1)
+		eq(hits.size(), 2, "both heroes have a recorded hit")
+		for i in hits.size():
+			var source: Fighter = s.teams[0][i]
+			var strongest: String = {"iron_man": "mega_beam", "captain_america": "hero_charge", "thor": "thunderstorm"}[source.def.id]
+			var base := int(BattleEngine.damage_against(db, source, strongest, foe)["damage"])
+			eq(int(hits[i]["amount"]), base * 6 / 5 if named else base, "each hit uses its own stats and the named multiplier")
+		check([p.pp, partner.pp] == old_pp and s.fighter(0) == p and not partner.fought, "team-up spends no PP and leaves the lead and XP eligibility")
+		check(BattleEngine.check_action(s.clone(), action) != "", "used team-up stays spent, including in clone")
+	var ko: BattleState = BattleEngine.create_battle(db, ["iron_man", "thor"], "first_fight", {"specials": ["teamup"]})["state"]
+	var benched: Fighter = ko.teams[0][1]
+	benched.hp = 0
+	check(BattleEngine.check_action(ko, action) != "", "knocked-out bench is refused")
+	benched.hp = 1
+	ko.fighter(1).hp = 1
+	check(of_type(BattleEngine.take_turn(ko, action), "teamup_partner").is_empty(), "the partner stays out of playback after a first-hit KO")
+	check(BattleEngine.check_action(battle(db, ["iron_man", "thor"], "first_fight"), action) != "", "free fights must explicitly opt in")
+	var solo: BattleState = BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["teamup"]})["state"]
+	check(BattleEngine.check_action(solo, action) != "", "empty bench is refused")
+	db.load_files([], [{"team_ups": [{"pair": ["captain_america", "iron_man"], "name": "Duplicate"}, {"pair": ["iron_man", "missing_hero"], "name": "Unknown"}]}])
+	check("\n".join(db.errors).contains("duplicate team-up pair"), "reverse duplicates are rejected")
+	check("\n".join(db.errors).contains("unknown Humanmon"), "unknown pair members are rejected")
 
 
 func t_scan() -> void:

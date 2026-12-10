@@ -13,6 +13,7 @@ var result := ""              # "" | victory | defeat | draw | caught
 ## Specials the player has unlocked for this battle (e.g. ["transform"]). Locked at the start of the game.
 var specials: Array = []
 var scan_used: Array[bool] = [false, false]
+var teamup_used := false
 ## The player's bag for this battle: item id -> how many are left.
 var bag: Dictionary = {}
 var enemy_bag: Dictionary = {}
@@ -69,6 +70,7 @@ func clone() -> BattleState:
 	s.result = result
 	s.specials = specials.duplicate()
 	s.scan_used = scan_used.duplicate()
+	s.teamup_used = teamup_used
 	s.bag = bag.duplicate()
 	s.enemy_bag = enemy_bag.duplicate()
 	s.trainer_name = trainer_name

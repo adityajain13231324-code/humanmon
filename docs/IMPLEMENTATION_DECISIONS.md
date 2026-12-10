@@ -281,3 +281,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 ## ChatGPT batch 5
 
 - Trust encounters identify themselves with a boolean. The existing explicit battle option also activates the trust rules.
+
+- Team-up takes the active fighter's normal priority-zero slot, uses no PP and does not mark the partner as participating for XP. Each compatible named pair boosts both hits by 20%. Either hit obeys the usual accuracy, status, critical and Stone rules. The second hit is skipped if the first resolves the opponent.

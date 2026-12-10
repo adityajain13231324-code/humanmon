@@ -5,6 +5,7 @@ extends RefCounted
 
 const DEFAULT_FILES := [
 	"res://data/moves/moves.json",
+	"res://data/moves/team_ups.json",
 	"res://data/moves/batmobile_arena_moves.json",
 	"res://data/moves/shinobi_jutsu.json",
 	"res://data/characters/humanmons.json",
@@ -27,6 +28,7 @@ const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_el
 
 var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef
+var team_ups: Dictionary = {}
 var encounters: Dictionary = {}   # id -> EncounterDef
 var encounter_order: Array[String] = []
 var items: Dictionary = {}        # id -> ItemDef
@@ -68,7 +70,32 @@ func _load_file(path: String) -> void:
 	_ingest(json.data, path)
 
 
+static func teamup_key(a: String, b: String) -> String:
+	return "%s|%s" % ([a, b] if a < b else [b, a])
+
+
+func _read_team_ups(entries: Variant, source: String) -> void:
+	if not entries is Array:
+		errors.append("%s: team_ups must be an array" % source)
+		return
+	for entry in entries:
+		if not entry is Dictionary or not entry.get("pair") is Array or entry["pair"].size() != 2 or not entry.get("name") is String or entry["name"].strip_edges().is_empty():
+			errors.append("%s: each team-up needs two hero IDs and a name" % source)
+			continue
+		var pair: Array = entry["pair"]
+		if not pair[0] is String or not pair[1] is String or pair[0].is_empty() or pair[1].is_empty() or pair[0] == pair[1]:
+			errors.append("%s: a team-up needs two different hero IDs" % source)
+			continue
+		var key := teamup_key(pair[0], pair[1])
+		if team_ups.has(key):
+			errors.append("%s: duplicate team-up pair %s" % [source, key])
+		else:
+			team_ups[key] = entry["name"].strip_edges()
+
+
 func _ingest(blob: Dictionary, source: String) -> void:
+	if blob.has("team_ups"):
+		_read_team_ups(blob["team_ups"], source)
 	for d in blob.get("moves", []):
 		var m := MoveDef.from_dict(d, errors, source)
 		if m == null:
@@ -126,6 +153,10 @@ func _cross_check() -> void:
 			errors.append("test_bag uses unknown item '%s'" % iid)
 		elif int(test_bag[iid]) < 1:
 			errors.append("test_bag: '%s' count must be 1 or more" % iid)
+	for pair: String in team_ups:
+		for id in pair.split("|"):
+			if not characters.has(id) or (characters[id] as CharacterDef).kind != "humanmon":
+				errors.append("team-up pair '%s' uses unknown Humanmon '%s'" % [pair, id])
 	for eid in encounters:
 		var e: EncounterDef = encounters[eid]
 		if not e.phases.is_empty() and not e.enemy_ids.all(func(id: String): return characters.has(id) and (characters[id] as CharacterDef).kind == "boss"):
