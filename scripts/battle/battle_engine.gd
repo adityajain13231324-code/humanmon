@@ -591,6 +591,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	if err != "":
 		ev.append(_ev("error", err, {}))
 		return ev
+	var opposing := state.fighter(1)
+	var hp_before := opposing.hp
 	var enemy_plan := {} if state.training else enemy_action(state)
 	for side in 2:
 		for f in state.teams[side]:
@@ -705,6 +707,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 					continue
 				if not f.alive():
 					ev.append(_ev("ko", "%s was knocked out!" % f.def.name, {"side":side, "uid":f.uid}))
+		_check_phases(state, opposing, hp_before, ev)
 		_after_attacks(state, ev)
 		for team: Array in state.teams:
 			for f: Fighter in team:
@@ -933,7 +936,7 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if m.stat != "" and chance_roll(state, actor, mid + ":stat", m.chance):
 		var recipient := actor if m.effect_target == "self" else target
 		if recipient.alive():
-			_change_stage(recipient, m, ev)
+			_change_stage(recipient, m.stat, m.stages, ev)
 	if _trust_surrender(state, target, ev):
 		return
 	if target.hp == 0:
@@ -965,19 +968,34 @@ static func _ultimate_meter_event(f: Fighter, ev: Array) -> void:
 	ev.append(_ev("ultimate_meter", "", {"side": f.side, "uid": f.uid, "value": f.ultimate_meter}))
 
 
-static func _change_stage(f: Fighter, m: MoveDef, ev: Array) -> void:
-	var old := f.stage_of(m.stat)
-	var stage := clampi(old + m.stages, -6, 6)
+static func _check_phases(state: BattleState, foe: Fighter, hp_before: int, ev: Array) -> void:
+	if foe.def.kind != "boss" or not foe.alive() or state.alive_count(0) == 0:
+		return
+	var encounter: EncounterDef = state.content.encounters.get(state.encounter_id)
+	if encounter == null:
+		return
+	for phase: Dictionary in encounter.phases:
+		var threshold := int(phase["at_hp"])
+		if foe.phases_used.has(threshold) or hp_before * 100 <= threshold * foe.max_hp or foe.hp * 100 > threshold * foe.max_hp:
+			continue
+		foe.phases_used.append(threshold)
+		ev.append(_ev("phase", str(phase["text"]), {"side": foe.side, "uid": foe.uid, "at_hp": threshold}))
+		_change_stage(foe, str(phase["stat"]), int(phase["stages"]), ev)
+
+
+static func _change_stage(f: Fighter, stat_id: String, steps: int, ev: Array) -> void:
+	var old := f.stage_of(stat_id)
+	var stage := clampi(old + steps, -6, 6)
 	var delta := stage - old
-	f.stages[m.stat] = stage
-	var stat: String = {"atk": "Attack", "def": "Defense", "spd": "Speed"}[m.stat]
+	f.stages[stat_id] = stage
+	var stat: String = {"atk": "Attack", "def": "Defense", "spd": "Speed"}[stat_id]
 	var message := "rose" if delta > 0 else "fell"
 	if absi(delta) == 2:
 		message = "sharply rose" if delta > 0 else "harshly fell"
 	elif delta == 0:
-		message = "won't go any higher" if m.stages > 0 else "won't go any lower"
+		message = "won't go any higher" if steps > 0 else "won't go any lower"
 	ev.append(_ev("stat", "%s's %s %s!" % [f.def.name, stat, message],
-		{"side": f.side, "uid": f.uid, "stat": m.stat, "change": delta, "stage": stage}))
+		{"side": f.side, "uid": f.uid, "stat": stat_id, "change": delta, "stage": stage}))
 
 
 static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> bool:

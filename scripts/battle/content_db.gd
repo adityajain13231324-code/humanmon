@@ -128,6 +128,8 @@ func _cross_check() -> void:
 			errors.append("test_bag: '%s' count must be 1 or more" % iid)
 	for eid in encounters:
 		var e: EncounterDef = encounters[eid]
+		if not e.phases.is_empty() and not e.enemy_ids.all(func(id: String): return characters.has(id) and (characters[id] as CharacterDef).kind == "boss"):
+			errors.append("encounter '%s' phases require boss fighters" % eid)
 		for id in e.bag:
 			if not items.has(id):
 				errors.append("encounter '%s' bag uses unknown item '%s'" % [eid, id])

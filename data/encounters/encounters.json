@@ -37,6 +37,7 @@
   },
   {
    "id": "boss",
+   "phases": [{"at_hp": 50, "text": "The ink thickens and the pale ring tightens!", "effect": {"stat": "def", "stages": 1, "target": "self"}}],
    "name": "BOSS: Ink Warden",
    "enemies": [
     "ink_warden"

@@ -7,6 +7,7 @@ var name := ""
 var description := ""
 var story_only := false
 var trainer := ""
+var phases: Array[Dictionary] = []
 var bag: Dictionary = {}
 var enemy_ids: Array[String] = []
 
@@ -44,4 +45,40 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 		e.enemy_ids.append(str(x))
 	if e.enemy_ids.is_empty() or e.enemy_ids.size() > 6:
 		errors.append("%s must have 1-6 enemies" % where)
+	var raw_phases: Variant = d.get("phases", [])
+	if not raw_phases is Array:
+		errors.append("%s phases must be an array" % where)
+	else:
+		var seen := {}
+		for entry in raw_phases:
+			var phase := _read_phase(entry, where, errors)
+			if not phase.is_empty():
+				if seen.has(phase["at_hp"]):
+					errors.append("%s repeats phase threshold %d" % [where, phase["at_hp"]])
+				else:
+					seen[phase["at_hp"]] = true
+					e.phases.append(phase)
 	return e
+
+
+static func _read_phase(entry: Variant, where: String, errors: Array[String]) -> Dictionary:
+	if not entry is Dictionary:
+		errors.append("%s each phase must be an object" % where)
+		return {}
+	var hp: Variant = entry.get("at_hp")
+	var line: Variant = entry.get("text")
+	var effect: Variant = entry.get("effect")
+	if typeof(hp) not in [TYPE_INT, TYPE_FLOAT] or hp != int(hp) or hp < 1 or hp >= 100:
+		errors.append("%s phase at_hp must be a whole percent from 1 to 99" % where)
+		return {}
+	if not line is String or line.strip_edges().is_empty():
+		errors.append("%s phase needs text" % where)
+		return {}
+	if not effect is Dictionary or effect.has("status") or effect.get("stat") not in ["atk", "def", "spd"] or effect.get("target") != "self":
+		errors.append("%s phase effect must change its own atk, def or spd" % where)
+		return {}
+	var stages: Variant = effect.get("stages")
+	if typeof(stages) not in [TYPE_INT, TYPE_FLOAT] or stages != int(stages) or int(stages) not in [-2, -1, 1, 2]:
+		errors.append("%s phase stages must be -2, -1, 1 or 2" % where)
+		return {}
+	return {"at_hp": int(hp), "text": line, "stat": effect["stat"], "stages": int(stages)}

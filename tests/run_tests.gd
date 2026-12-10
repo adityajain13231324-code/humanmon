@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -292,6 +292,44 @@ func t_ultimate() -> void:
 	foe.hp = 1
 	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
 	check(s.result == "victory" and actor.ultimate_meter == 0 and foe.ultimate_meter == 0, "battle end clears both meters")
+
+
+func t_boss_phase() -> void:
+	var db := ContentDB.load_default()
+	for leveled in [false, true]:
+		var o := {"levels": {"iron_man": 8}, "enemy_level": 9, "seed": 15} if leveled else {}
+		var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "boss", o)["state"]
+		var foe := s.fighter(1)
+		foe.atk = 1
+		foe.def_stat = 20
+		foe.max_hp = 300
+		foe.hp = 151
+		var p := s.fighter(0)
+		p.atk = 40
+		var attack := {"kind": "move", "move": "punch"}
+		var events := BattleEngine.take_turn(s, attack)
+		var phase_events := of_type(events, "phase")
+		var stat_events := of_type(events, "stat")
+		check(phase_events.size() == 1 and stat_events.size() == 1 and events.find(phase_events[0]) + 1 == events.find(stat_events[0]), "phase text comes before its Defense raise")
+		eq(foe.stage_of("def"), 1, "crossing half HP raises Defense")
+		eq(s.clone().fighter(1).phases_used, [50], "clone preserves the triggered phase")
+		foe.hp = 151
+		check(of_type(BattleEngine.take_turn(s, attack), "phase").is_empty(), "phase cannot repeat")
+		var ko: BattleState = BattleEngine.create_battle(db, ["iron_man"], "boss", o)["state"]
+		ko.fighter(1).max_hp = 2
+		ko.fighter(1).hp = 2
+		ko.fighter(0).atk = 999
+		check(of_type(BattleEngine.take_turn(ko, attack), "phase").is_empty() and ko.result == "victory", "crossing through a knockout does not trigger a phase")
+	var errors: Array[String] = []
+	for bad in [
+		{"at_hp": 100, "text": "Test", "effect": {"stat": "def", "stages": 1, "target": "self"}},
+		{"at_hp": 50, "text": "Test", "effect": {"status": "burn"}},
+		{"at_hp": 50, "text": "", "effect": {"stat": "def", "stages": 1, "target": "self"}},
+		{"at_hp": 50, "text": "Test", "effect": {"stat": "def", "stages": 3, "target": "self"}},
+	]:
+		errors.clear()
+		EncounterDef.from_dict({"id": "bad_phase", "name": "Test", "enemies": ["ink_warden"], "phases": [bad]}, errors, "test")
+		check(not errors.is_empty(), "malformed phase rejected")
 
 
 func t_scan() -> void:

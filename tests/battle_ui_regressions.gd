@@ -111,6 +111,7 @@ func _run() -> void:
 
 	for theme in ["classic", "neon"]:
 		await _exercise_theme(theme)
+	await _story_battle_presentation()
 
 	print("BATTLE UI REGRESSIONS: %d checks, %d failures" % [_count, _fail])
 	quit(0 if _fail == 0 else 1)
@@ -122,6 +123,117 @@ func _capture(name: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	_check(root.get_texture().get_image().save_png(captures.path_join(name + ".png")) == OK, "screenshot saved")
+
+
+func _story_battle_presentation() -> void:
+	var proxy := FixtureMain.new()
+	proxy.settings["reduced_motion"] = false
+	root.add_child(proxy)
+	var b: Control = await _story_fixture(proxy, "route1_mara")
+	await _await_line(b, "Mara sends out Captain America!", false)
+	await _capture("batch4_mara_intro")
+	await _await_commands(b)
+	var s: BattleState = b.get("state")
+	var actor := s.fighter(0)
+	var foe := s.fighter(1)
+	foe.max_hp = 400
+	foe.hp = 400
+	var damage_fixture := b.get("_disp_hp") as Dictionary
+	damage_fixture[foe.uid] = 400
+	b.call("_draw_side", 1)
+	b.call("_show_fight")
+	var cards := (b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text)
+	b.call("_show_special")
+	_check(_button(b, "ULTIMATE") == null, "Ultimate is hidden below full charge")
+	actor.ultimate_meter = 100
+	b.get("_shown_ultimate")[actor.uid] = 100
+	b.call("_show_special")
+	var ultimate := _button(b, "ULTIMATE")
+	_check(ultimate != null, "full meter shows Ultimate in Special")
+	if ultimate != null:
+		ultimate.grab_focus()
+	await _capture("batch4_ultimate_ready")
+	await _click(b, "ULTIMATE")
+	await _await_line(b, "Iron Man unleashes Mega Beam!", false)
+	var until := Time.get_ticks_msec() + 2500
+	while (b.get("_popups") as Array).is_empty() and Time.get_ticks_msec() < until:
+		await process_frame
+	_check(not (b.get("_popups") as Array).is_empty() and int(damage_fixture[foe.uid]) < 400, "Ultimate plays damage and impact")
+	await _capture("batch4_ultimate_attack")
+	await _await_commands(b)
+	b.call("_show_fight")
+	_check((b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text) == cards, "Fight labels stay identical after Ultimate")
+	var errors: Array[String] = []
+	proxy.content.moves["qa_recover"] = MoveDef.from_dict({"id":"qa_recover", "name":"Recover", "stone":"neutral", "power":0,
+		"pp":5, "heal":40, "description":"Recover health."}, errors, "visual fixture")
+	actor.moves[0] = "qa_recover"
+	actor.pp["qa_recover"] = 5
+	actor.hp = actor.max_hp / 2
+	actor.spd = 999
+	damage_fixture[actor.uid] = actor.hp
+	b.call("_draw_side", 0)
+	b.call("_show_fight")
+	await _click(b, "Recover")
+	await _await_line(b, "Iron Man recovered health!", false)
+	await create_timer(0.20).timeout
+	_check(int(damage_fixture[actor.uid]) > actor.max_hp / 2, "heal event raises the displayed HP")
+	await _capture("batch4_heal_fixture")
+	b.queue_free()
+	await process_frame
+	b = await _story_fixture(proxy, "boss")
+	await _await_commands(b)
+	s = b.get("state")
+	foe = s.fighter(1)
+	foe.atk = 1
+	foe.def_stat = 20
+	foe.max_hp = 300
+	foe.hp = 151
+	s.fighter(0).atk = 40
+	b.get("_disp_hp")[foe.uid] = foe.hp
+	b.call("_draw_side", 1)
+	b.call("_do_action", {"kind":"move", "move":"punch"})
+	await _await_line(b, "The ink thickens", true)
+	await _capture("batch4_warden_phase")
+	await _await_line(b, "Ink Warden's Defense rose!", true)
+	_check(int(b.get("_shown_stages")[foe.uid]["def"]) == 1, "Warden phase draws its Defense badge")
+	await _capture("batch4_warden_defense")
+	proxy.queue_free()
+	await process_frame
+
+
+func _story_fixture(proxy: FixtureMain, encounter: String) -> Control:
+	var b := BATTLE.instantiate() as Control
+	b.set("main", proxy)
+	b.set("party_ids", ["iron_man"])
+	b.set("encounter_id", encounter)
+	b.set("options", {"specials": ["scan", "ultimate"]})
+	b.set("story", true)
+	if encounter == "boss":
+		b.set("background", "sable_ink_cave")
+	proxy.add_child(b)
+	await process_frame
+	var deadline := Time.get_ticks_msec() + 1500
+	while float(b.get("_intro")) < 1.0 and Time.get_ticks_msec() < deadline:
+		await process_frame
+	return b
+
+
+func _await_line(b: Control, text: String, advance: bool) -> void:
+	var label: Label = b.get("_msg")
+	var deadline := Time.get_ticks_msec() + 6000
+	while not label.text.contains(text) and Time.get_ticks_msec() < deadline:
+		if advance:
+			b.call("_do_advance")
+		await process_frame
+	_check(label.text.contains(text), "playback shows " + text)
+
+
+func _await_commands(b: Control) -> void:
+	var deadline := Time.get_ticks_msec() + 7500
+	while (b.get("_busy") or b.get("mode") != "main") and Time.get_ticks_msec() < deadline:
+		b.call("_do_advance")
+		await process_frame
+	_check(not b.get("_busy") and b.get("mode") == "main", "battle reaches commands")
 
 
 func _exercise_theme(theme: String) -> void:

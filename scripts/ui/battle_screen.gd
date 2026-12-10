@@ -509,6 +509,13 @@ func _play(events: Array) -> void:
 				_set_status(int(e["side"]), "")
 			"ultimate_meter":
 				_shown_ultimate[str(e["uid"])] = int(e["value"])
+			"phase":
+				if not _reduced():
+					var fighter_sprite: FighterSprite = _sprite[int(e["side"])]["tex"]
+					var base := fighter_sprite.modulate
+					fighter_sprite.modulate = base * Color("665477")
+					var pulse := _battle_tween()
+					pulse.tween_property(fighter_sprite, "modulate", base, 0.28)
 			"stat":
 				var stats: Dictionary = _shown_stages.get_or_add(str(e["uid"]), {})
 				stats[str(e["stat"])] = int(e["stage"])
