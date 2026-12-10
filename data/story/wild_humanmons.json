@@ -21,7 +21,7 @@
    "min_distance": 5,
    "pool": [
     {
-     "id": "aerith_gainsborough",
+     "id": "batman",
      "weight": 35
     },
     {
@@ -215,7 +215,7 @@
      "weight": 43
     },
     {
-     "id": "aerith_gainsborough",
+     "id": "edward_elric",
      "weight": 32
     },
     {
@@ -230,12 +230,6 @@
   }
  },
  "lines": {
-  "aerith_gainsborough": {
-   "appear": ["Aerith: Even out here, the flowers find a way. Want to walk together?"],
-   "escape": ["Aerith: Give me a moment. I'm still deciding."],
-   "caught": ["Aerith: All right. Let's see where this path goes."],
-   "flee": ["Aerith slipped quietly away."]
-  },
   "spider_man": {
    "appear": ["Spider-Man: Whoa, hey! Didn't see you there. Nice glove, by the way!", "Spider-Man: You want to team up? Prove you can keep up with me first!"],
    "escape": ["Spider-Man: Ha! Close one! But I'm a little too sticky for that.", "Spider-Man: Nope! Spider-sense saw that coming a mile away."],

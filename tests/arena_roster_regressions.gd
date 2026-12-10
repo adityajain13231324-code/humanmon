@@ -293,6 +293,7 @@ func _verify_batmobile_menu(main: Control) -> void:
 	while sprite.anim != "idle" and Time.get_ticks_msec() < idle_deadline:
 		await process_frame
 	_check(sprite.anim == "idle" and sprite.texture is AtlasTexture and (sprite.texture as AtlasTexture).atlas.resource_path == actor.def.sheet, "Arkham uses the Batman sprite after vehicle and foe animations finish")
+	state.bag["ether"] = 1
 	screen.call("_show_item_target", "ether")
 	_check(screen.get("mode") == "item_move_type", "Ether keeps the two groups separate in the actual UI")
 	await _key(KEY_Z)
@@ -300,6 +301,10 @@ func _verify_batmobile_menu(main: Control) -> void:
 	for b: Button in menu.get_children():
 		if b.get_meta("label", "") != "":
 			_check(Rect2(10, 287, 360, 65).encloses(Rect2(b.position, b.size)), "Batmobile refill layout stays on the plate: %s (%s, %s)" % [b.get_meta("label"), b.position, b.size])
+
+	await _key(KEY_Z)
+	await _finish_dialogue(screen)
+	_check(actor.pp[id] == before and state.bag.get("ether", 0) == 0, "keyboard Ether restores spent Pursuit Ram PP and consumes one item")
 
 
 func _verify_guest_fighters(content: ContentDB) -> void:

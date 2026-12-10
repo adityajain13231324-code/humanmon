@@ -576,6 +576,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 				var lost := mini(f.hp, maxi(1, f.max_hp / 16))
 				f.hp -= lost
 				ev.append(_ev("burn", "%s lost %d HP to burn." % [f.def.name, lost], {"uid":f.uid, "side":side, "hp_after":f.hp, "hp_lost":lost}))
+				if _trust_surrender(state, f, ev):
+					continue
 				if not f.alive():
 					ev.append(_ev("ko", "%s was knocked out!" % f.def.name, {"side":side, "uid":f.uid}))
 		_after_attacks(state, ev)
@@ -751,12 +753,9 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
 		target.status = m.status
 		ev.append(_ev("status", "%s is %s!" % [target.def.name, "burned" if m.status == "burn" else "stunned"], {"uid":target.uid, "side":target.side, "status":m.status}))
-	if state.trust and target.side == 1 and target.hp > 0 and target.hp * 2 <= target.max_hp:
-		# You've proven yourself: they lower their weapons instead of being knocked out.
-		ev.append(_ev("yield", "%s lowers their guard. You've earned their trust!" % target.def.name, {"side": 1, "uid": target.uid}))
-		target.hp = 0
-		ev.append(_ev("ko", "%s steps back from the fight." % target.def.name, {"side": target.side, "uid": target.uid}))
-	elif target.hp == 0:
+	if _trust_surrender(state, target, ev):
+		return
+	if target.hp == 0:
 		ev.append(_ev("ko", "%s was knocked out!" % target.def.name, {"side": target.side, "uid": target.uid}))
 	elif target.countering:
 		var back := maxi(1, (dmg + 1) / 2)   # half, rounded up
@@ -766,6 +765,15 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
 		if actor.hp == 0:
 			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
+
+
+static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> bool:
+	if not state.trust or target.side != 1 or target.hp * 2 > target.max_hp:
+		return false
+	ev.append(_ev("yield", "%s lowers their guard. You've earned their trust!" % target.def.name, {"side": 1, "uid": target.uid}))
+	target.hp = 0
+	ev.append(_ev("ko", "%s steps back from the fight." % target.def.name, {"side": 1, "uid": target.uid}))
+	return true
 
 
 static func _after_attacks(state: BattleState, ev: Array) -> void:

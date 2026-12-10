@@ -206,6 +206,11 @@ func set_studio_offset(next: Vector2) -> void:
 	_studio_offset = next
 
 
+func reached_attack_contact() -> bool:
+	# A slow frame can advance past contact or finish the animation in one update.
+	return anim != "attack" or frame >= (_move_contact_frame if _move_count > 0 else COLS / 2)
+
+
 func authored_studio_contact_seconds() -> float:
 	return -1.0 if _studio_starts.is_empty() else _studio_starts[_move_contact_frame]
 

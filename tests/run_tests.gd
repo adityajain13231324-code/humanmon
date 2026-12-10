@@ -303,6 +303,15 @@ func t_trust_test() -> void:
 	eq(s.result, "victory", "a yield counts as winning the trust test")
 	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30})["state"]
 	check(not plain.trust, "ordinary battles are not trust tests")
+	var burned: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"trust": true})["state"]
+	var kratos := burned.fighter(1)
+	kratos.hp = kratos.max_hp / 2 + 1
+	kratos.status = "burn"
+	var ticks := BattleEngine.take_turn(burned, {"kind": "guard", "style": "block"})
+	eq(of_type(ticks, "burn").size(), 1, "burn reaches the trust threshold on a guarded turn")
+	eq(of_type(ticks, "yield").size(), 1, "burn triggers one surrender")
+	eq(of_type(ticks, "ko").size(), 1, "surrender resolves the opponent once")
+	eq(burned.result, "victory", "burn surrender wins the trust test")
 
 
 
