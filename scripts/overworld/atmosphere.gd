@@ -217,13 +217,15 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 			bed_db = -3.0
 	if map.id == "windline_ridge" and weather not in ["rain", "storm"]:
 		bed = "wind"
-		bed_db = -8.0
+		bed_db = -4.0
 	if map.id == "sable_ink_cave":
-		bed = ""  # Separate from a building with thin walls: no rain leak underground.
+		# Underground: no rain leak, just dripping water and a low rumble (tools/make_cave_ambience.py).
+		bed = "cave_drips" if ResourceLoader.exists("res://assets/ambience/cave_drips.wav") else ""
+		bed_db = 0.0
 	if map.ambience != "" and weather not in ["rain", "storm"] and ResourceLoader.exists("res://assets/ambience/%s.wav" % map.ambience):
 		bed = map.ambience
 		bed_db = -9.0 if map.id == "route1_fork" else -5.0
-	if not outdoors and bed != "":
+	if not outdoors and bed != "" and map.id != "sable_ink_cave":
 		bed_db = -14.0          # rain on the roof, heard from inside
 	main.call("ambience", "bed", bed, bed_db, instant)
 	var sea_db := -80.0

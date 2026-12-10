@@ -75,7 +75,8 @@ func _run() -> void:
 	_check(not _mix.cues.has("clock_chime") and not _mix.cues.has("lights_on"), "A remote trail has no town clock/lamps")
 
 	_map("sable_ink_cave", 12 * 60, "storm")
-	_check(_mix.track == "sable_ink_cave" and _mix.loops["bed"]["track"] == "", "Sable Cave has its own theme without rooftop rain underground")
+	_check(_mix.track == "sable_ink_cave" and _mix.loops["bed"]["track"] == "cave_drips", "Sable Cave has its own theme and dripping water, no rooftop rain underground")
+	_check(float(_mix.loops["bed"]["db"]) > -6.0, "The cave drips are not turned down like rain heard through a roof")
 	_check(not _atmo.outdoors and _atmo.rain == 0.0, "No weather streaks underground")
 
 	_map("kogane_clinic", 12 * 60, "storm")

@@ -121,7 +121,7 @@
  "npcs": [
   {
    "id": "kogane_mart_clerk",
-   "sprite": "clerk",
+   "sprite": "kogane_mart_clerk",
    "x": 3,
    "y": 3,
    "facing": "down",
@@ -131,7 +131,7 @@
   },
   {
    "id": "kogane_mart_shopper",
-   "sprite": "lady",
+   "sprite": "kogane_mart_shopper",
    "x": 9,
    "y": 7,
    "facing": "up",

@@ -65,6 +65,12 @@ const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.
 	"step_path_2": -10.0, "step_wood_1": -10.0, "step_wood_2": -10.0, "step_sand_1": -10.0, "step_sand_2": -10.0,
 	"comet_device_answer": -7.0, "menu_move": -12.0, "menu_select": -7.0, "menu_back": -8.0, "xp_tick": -8.0, "slider_tick": -6.0}
 const MUSIC_DB := -7.0
+## Per-sound volume changes from tools/level_sfx.py (data/audio/sfx_levels.json). They replace SFX_DB
+## for the sounds they list, so every effect sits at the same loudness for its kind.
+const SFX_LEVELS_PATH := "res://data/audio/sfx_levels.json"
+var sfx_levels: Dictionary = {}
+## Background loops recorded quietly get a lift so they can be heard under the music (dB).
+const AMBIENCE_GAIN := {"birds_day": 10.0, "crickets_night": 9.0, "wind": 6.0, "rain_light": 4.0, "cave_drips": 0.0}
 ## Background sound loops from assets/ambience/ (rain, birds, crickets, sea...). Each "slot" plays one loop.
 var _amb: Dictionary = {}       # slot -> AudioStreamPlayer
 var _amb_now: Dictionary = {}   # slot -> track name
@@ -213,6 +219,10 @@ func reset_progress() -> void:
 
 
 func _setup_sfx() -> void:
+	if FileAccess.file_exists(SFX_LEVELS_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SFX_LEVELS_PATH))
+		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
+			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
 		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"]
 	for k in SFX_PACK:
@@ -330,7 +340,7 @@ func apply_settings() -> void:
 	var sound := bool(settings.get("sound", true))
 	for n in _sfx:
 		var p: AudioStreamPlayer = _sfx[n]
-		p.volume_db = float(SFX_DB.get(n, 0.0)) + _vol_db("sfx_vol")
+		p.volume_db = sfx_db(n) + _vol_db("sfx_vol")
 		if not sound:
 			p.stop()
 	if not sound:
@@ -384,6 +394,7 @@ func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
 			tw.tween_property(p, "volume_db", -50.0, 1.0)
 			tw.tween_callback(p.stop)
 		return
+	db += float(AMBIENCE_GAIN.get(track, 0.0))
 	var target := db + _vol_db("ambience_vol")
 	p.set_meta("base_db", db)
 	if previous == track and p.playing:
@@ -512,6 +523,11 @@ func voice(id: String) -> bool:
 
 
 ## Plays a sound effect by name (see SFX_NAMES). Does nothing when sound is turned off.
+## The volume change for one sound effect: the levelled value if there is one, else the old SFX_DB table.
+func sfx_db(sound_name: String) -> float:
+	return float(sfx_levels.get(sound_name, SFX_DB.get(sound_name, 0.0)))
+
+
 func sfx(sound_name: String) -> void:
 	sfx_log.append(sound_name)
 	if not bool(settings.get("sound", true)) or not _sfx.has(sound_name):

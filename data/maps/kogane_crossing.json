@@ -288,7 +288,7 @@
   },
   {
    "id": "kogane_haru",
-   "sprite": "clerk",
+   "sprite": "kogane_haru",
    "x": 29,
    "y": 38,
    "facing": "right",
@@ -296,7 +296,7 @@
   },
   {
    "id": "kogane_sora",
-   "sprite": "kid",
+   "sprite": "kogane_sora",
    "x": 55,
    "y": 43,
    "facing": "right",
@@ -304,7 +304,7 @@
   },
   {
    "id": "kogane_kiku",
-   "sprite": "lady",
+   "sprite": "kogane_kiku",
    "x": 62,
    "y": 48,
    "facing": "down",
@@ -312,7 +312,7 @@
   },
   {
    "id": "kogane_gate",
-   "sprite": "ranger",
+   "sprite": "kogane_gate",
    "x": 5,
    "y": 33,
    "facing": "right",
@@ -320,7 +320,7 @@
   },
   {
    "id": "kogane_monk",
-   "sprite": "grandpa",
+   "sprite": "kogane_monk",
    "x": 55,
    "y": 16,
    "facing": "down",
@@ -328,7 +328,7 @@
   },
   {
    "id": "kogane_fisher",
-   "sprite": "fisher",
+   "sprite": "kogane_fisher",
    "x": 37,
    "y": 30,
    "facing": "right",
@@ -336,7 +336,7 @@
   },
   {
    "id": "kogane_elder",
-   "sprite": "mayor",
+   "sprite": "kogane_elder",
    "x": 17,
    "y": 33,
    "facing": "down",
@@ -344,7 +344,7 @@
   },
   {
    "id": "kogane_student",
-   "sprite": "student",
+   "sprite": "kogane_student",
    "x": 26,
    "y": 33,
    "facing": "left",
@@ -352,7 +352,7 @@
   },
   {
    "id": "kogane_jogger",
-   "sprite": "jogger",
+   "sprite": "kogane_jogger",
    "x": 45,
    "y": 36,
    "facing": "left",
@@ -360,7 +360,7 @@
   },
   {
    "id": "kogane_shopper",
-   "sprite": "shopper",
+   "sprite": "kogane_shopper",
    "x": 29,
    "y": 44,
    "facing": "up",
@@ -368,7 +368,7 @@
   },
   {
    "id": "kogane_girl",
-   "sprite": "girl",
+   "sprite": "kogane_girl",
    "x": 8,
    "y": 12,
    "facing": "down",
@@ -384,7 +384,7 @@
   },
   {
    "id": "kogane_kaito",
-   "sprite": "student",
+   "sprite": "kogane_kaito",
    "x": 47,
    "y": 45,
    "facing": "left",
@@ -412,6 +412,54 @@
    "show_if": "has_starter",
    "victory_flag": "spider_man_trusted",
    "background": "route1_shaded"
+  },
+  {
+   "id": "kogane_farmer",
+   "sprite": "kogane_farmer",
+   "x": 13,
+   "y": 39,
+   "facing": "left",
+   "move": "look"
+  },
+  {
+   "id": "kogane_painter",
+   "sprite": "kogane_painter",
+   "x": 53,
+   "y": 41,
+   "facing": "right",
+   "move": "still"
+  },
+  {
+   "id": "kogane_vendor",
+   "sprite": "kogane_vendor",
+   "x": 26,
+   "y": 40,
+   "facing": "down",
+   "move": "look"
+  },
+  {
+   "id": "kogane_lantern",
+   "sprite": "kogane_lantern",
+   "x": 50,
+   "y": 21,
+   "facing": "left",
+   "move": "look"
+  },
+  {
+   "id": "kogane_kid2",
+   "sprite": "kogane_kid2",
+   "x": 37,
+   "y": 22,
+   "facing": "up",
+   "move": "look"
+  },
+  {
+   "id": "kogane_traveller",
+   "sprite": "kogane_traveller",
+   "x": 6,
+   "y": 25,
+   "facing": "right",
+   "move": "still"
   }
  ],
  "buildings": [

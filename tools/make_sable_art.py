@@ -32,12 +32,15 @@ ROCK, ROCK_D, ROCK_L = hexc('56525f'), hexc('3c3946'), hexc('716d7c')
 FACE, FACE_D, FACE_L = hexc('4a4655'), hexc('302d3a'), hexc('686476')
 INK, INK_D, INK_L = hexc('2a2650'), hexc('1c1a3a'), hexc('474088')
 CRYSTAL, CRYSTAL_L = hexc('8a5ad8'), hexc('c8a8f8')
+VEIN, VEIN_L = hexc('7a4ab8'), hexc('c09af0')
+PUDDLE, PUDDLE_L = hexc('5c6a86'), hexc('a8b8d4')
 
 INK_BOX = (range(9, 21), range(18, 26))       # the big ink pool in the lower chamber
 ARENA = (7.5, 8.5, 3.1)                         # the Ink Warden's chamber: a ring stained into the floor
 EXIT = (35, 23)
 CAIRN = (25, 22)
 ETCHING = (17, 6)
+SHAFTS = ((26, 12), (14, 16))                  # floor cells lit from a crack above
 
 
 def load():
@@ -66,7 +69,8 @@ def paint(img, W, H, floor, dist):
     for (x, y) in rock:
         x0, y0 = x * T, y * T
         k = 1
-        base = ROCK
+        near = min(abs(x - 14.5) / 9.0 + abs(y - 22.0) / 6.0, 1.0)  # 0 at the ink pool, 1 far away
+        base = mix(mix(ROCK, INK, 0.28 * (1 - near)), ROCK_L if rng('stone', x, y).random() < 0.5 else ROCK_D, 0.08)
         rect(d, x0, y0, T, T, base)
         r = rng('srock', x, y)
         for _ in range(3):
@@ -129,6 +133,14 @@ def paint(img, W, H, floor, dist):
                 vline(d, x0 + k + off + 3, top + 6 + rr.randint(0, 5), y0 + T - top - 12, FACE_D)
                 if rr.random() < 0.5:
                     hline(d, x0 + k, top + 12 + rr.randint(0, 14), 6, FACE_D)
+            rv = rng('svein', x, y)
+            if rv.random() < 0.30:                                # a purple ink vein seeping down the rock
+                vx, vy = x0 + rv.randint(4, 24), top + rv.randint(4, 10)
+                for _ in range(rv.randint(4, 7)):
+                    nx, ny = vx + rv.randint(-3, 3), vy + rv.randint(3, 6)
+                    d.line([(vx, vy), (nx, ny)], fill=VEIN, width=2)
+                    d.point((vx, vy), fill=VEIN_L)
+                    vx, vy = nx, min(ny, y0 + T - 6)
             hline(d, x0, top, T, ROCK_L)
             hline(d, x0, top + 1, T, FACE_L)
             rect(d, x0, y0 + T - 4, T, 4, FACE_D)
@@ -173,18 +185,20 @@ def paint_decor(img, W, H, floor, rock, dist):
             if (px // T, py // T) in floor:
                 rect(d, px, py, 3, 2, INK_D if rr == R else mix(INK, FLOOR, 0.4))
     # stalagmites and crystals on rock beside the floor (never on the wall faces, never at the exit)
+    crystals = []
     for (x, y) in sorted(rock):
         if dist[(x, y)] != 1 or (x, y + 1) in floor or abs(x - EXIT[0]) + abs(y - EXIT[1]) < 3:
             continue
         r = rng('sdeco', x, y)
         x0, y0 = x * T, y * T
         roll = r.random()
-        if roll < 0.18:
+        if roll < 0.24:
             for (ox, h, w) in ((8, 20, 9), (17, 13, 7)):
                 d.polygon([(x0 + ox - w // 2, y0 + 28), (x0 + ox, y0 + 28 - h), (x0 + ox + w // 2, y0 + 28)], fill=FACE)
                 d.line([(x0 + ox, y0 + 28 - h), (x0 + ox - w // 2, y0 + 28)], fill=ROCK_L)
             hline(d, x0 + 2, y0 + 28, 24, FACE_D)
-        elif roll < 0.28:
+        elif roll < 0.38:
+            crystals.append((x0 + 16, y0 + 18))
             for (ox, h) in ((10, 14), (16, 18), (21, 11)):
                 d.polygon([(x0 + ox - 3, y0 + 26), (x0 + ox, y0 + 26 - h), (x0 + ox + 3, y0 + 26)], fill=CRYSTAL)
                 vline(d, x0 + ox - 1, y0 + 26 - h + 4, h - 6, CRYSTAL_L)
@@ -201,6 +215,33 @@ def paint_decor(img, W, H, floor, rock, dist):
     d.ellipse([ex - 11, ey - 11, ex + 11, ey + 11], outline=hexc('7fb8c8'), width=2)
     d.ellipse([ex - 6, ey - 6, ex + 6, ey + 6], outline=hexc('5a8a9a'), width=1)
     d.line([(ex - 11, ey), (ex + 11, ey)], fill=hexc('5a8a9a'))
+    # still water: a few flat puddles on open floor (walkable, just shiny)
+    for (x, y) in sorted(floor):
+        r = rng('spuddle', x, y)
+        if r.random() < 0.05 and abs(x - EXIT[0]) + abs(y - EXIT[1]) > 3 and (x, y) != CAIRN:
+            px, py = x * T + r.randint(4, 12), y * T + r.randint(8, 16)
+            w, h = r.randint(14, 20), r.randint(6, 9)
+            ellipse(d, px, py + 1, w, h, FLOOR_D)
+            ellipse(d, px, py, w, h - 1, PUDDLE)
+            hline(d, px + 3, py + 2, w // 3, PUDDLE_L)
+            d.point((px + w - 5, py + h - 4), fill=PUDDLE_L)
+    glow = new(W * T, H * T)
+    gd = ImageDraw.Draw(glow)
+    # crystals give off a soft violet light
+    for (gx, gy) in crystals:
+        for k in range(6, 0, -1):
+            rad = k * 7
+            gd.ellipse([gx - rad, gy - rad * 0.7, gx + rad, gy + rad * 0.7], fill=(170, 120, 255, 11))
+    # two shafts of pale light from cracks in the ceiling
+    for (sx, sy) in SHAFTS:
+        if (sx, sy) not in floor:
+            continue
+        bx, by = sx * T + T // 2, sy * T + T // 2
+        gd.polygon([(bx - 30, by - 150), (bx - 6, by - 150), (bx + 26, by + 6), (bx - 18, by + 6)], fill=(220, 230, 255, 26))
+        gd.polygon([(bx - 24, by - 150), (bx - 12, by - 150), (bx + 14, by + 4), (bx - 8, by + 4)], fill=(235, 240, 255, 22))
+        gd.ellipse([bx - 24, by - 6, bx + 26, by + 12], fill=(225, 232, 255, 40))
+    img.alpha_composite(glow)
+    d = ImageDraw.Draw(img)
     # daylight spilling in from the exit to the fork
     glow = new(W * T, H * T)
     gd = ImageDraw.Draw(glow)

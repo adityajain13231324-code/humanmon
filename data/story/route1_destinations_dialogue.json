@@ -234,7 +234,8 @@
     {
      "lines": [
       "You've got a gauntlet! Then you can't say no to a match.",
-      "I train at the dojo every morning. Show me what your partner can do!"
+      "I train at the dojo every morning. Show me what your partner can do!",
+      "Fair warning: no one has beaten me with just one Humanmon. Bring friends if you have them!"
      ]
     }
    ]
@@ -276,6 +277,72 @@
      "lines": [
       "These tonics taste like ginger and lightning. My partner loves them.",
       "Buy a few spare Stones before you head out. Wild Humanmons don't wait while you go shopping."
+     ]
+    }
+   ]
+  },
+  "kogane_farmer": {
+   "name": "Farmer Goro",
+   "talk": [
+    {
+     "lines": [
+      "The paddies flooded the night that star fell. Not a drop of rain, mind you.",
+      "The rice doesn't seem to mind. Grew a hand taller by morning."
+     ]
+    }
+   ]
+  },
+  "kogane_painter": {
+   "name": "Painter Emi",
+   "talk": [
+    {
+     "lines": [
+      "I've painted these koi every day for ten years. This week my ink keeps crawling off the page.",
+      "Little black smudges with eyes. They slide away toward the west cave when I'm not looking."
+     ]
+    }
+   ]
+  },
+  "kogane_vendor": {
+   "name": "Stall Keeper Jiro",
+   "talk": [
+    {
+     "lines": [
+      "Trainers on the road pay up when they lose. Twelve gil a level, that's the custom!",
+      "Spend it before you go into that cave. Potions don't help anyone sitting in a purse."
+     ]
+    }
+   ]
+  },
+  "kogane_lantern": {
+   "name": "Lantern Maker Suzu",
+   "talk": [
+    {
+     "lines": [
+      "The shrine lanterns get six paper faces each. Red, blue, green, gold, purple, orange.",
+      "My grandmother's grandmother did it that way. Nobody remembers why. I'm starting to."
+     ]
+    }
+   ]
+  },
+  "kogane_kid2": {
+   "name": "Kenta",
+   "talk": [
+    {
+     "lines": [
+      "I'm guarding the vegetables from ink blobs! Mom says that's not a real job.",
+      "If you see a giant bald man with a red stripe, run. He walked past here like the wind owed him money."
+     ]
+    }
+   ]
+  },
+  "kogane_traveller": {
+   "name": "Traveller Nao",
+   "talk": [
+    {
+     "lines": [
+      "The road north washed out, and the ropeway on the ridge isn't running yet.",
+      "So I'm stuck here. Tea, cherry trees and a river. There are worse places to be stuck."
      ]
     }
    ]

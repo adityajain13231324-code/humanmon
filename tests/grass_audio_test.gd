@@ -122,7 +122,7 @@ func _run() -> void:
 	expect(grass_a.stream.resource_path.ends_with("/step_grass_1.wav") and grass_b.stream.resource_path.ends_with("/step_grass_2.wav"), "grass plays the new separate clips, not the GBA alias")
 	expect(grass_a.stream.resource_path != stone.stream.resource_path, "grass and stone load different source audio")
 	expect(grass_a.stream.get_length() > .088 and grass_a.stream.get_length() < .098 and grass_b.stream.get_length() < .098, "grass clip length is about 92ms, below the fastest running step interval")
-	expect(is_equal_approx(grass_a.volume_db, -10.0 + linear_to_db(.8)), "grass still honors the normal SFX volume setting")
+	expect(is_equal_approx(grass_a.volume_db, float(main.call("sfx_db", "step_grass_1")) + linear_to_db(.8)), "grass still honors the normal SFX volume setting")
 	var route := find_route()
 	expect(not route.is_empty(), "Hopewell has an unoccupied grass-to-stone test route")
 	if route.is_empty():
@@ -164,7 +164,7 @@ func _run() -> void:
 	expect(playing_step_count() == 0, "muted sound setting suppresses the grass step")
 	settings["sfx_vol"] = 20
 	main.call("apply_settings")
-	expect(is_equal_approx(grass_a.volume_db, -10.0 + linear_to_db(.2)), "grass volume responds to SFX volume changes")
+	expect(is_equal_approx(grass_a.volume_db, float(main.call("sfx_db", "step_grass_1")) + linear_to_db(.2)), "grass volume responds to SFX volume changes")
 	print("GRASS AUDIO: %d checks, %d failures" % [checks, failures])
 	main.queue_free()
 	await process_frame
