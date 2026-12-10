@@ -240,3 +240,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Floral Gust and Void Domain can cause sleep. It lasts one to three attempted fighter actions in leveled play and two in free mode. Switching and using a bag item remain available. Wake Bell costs G150 at Kogane. Clear Charm also cures sleep. Wake Bell has a code-drawn placeholder until Gemini pack 4.
 
 - Mara, Kenji and Kaito carry one Small Potion. Trainers heal once per fighter below 30% HP unless the opposing fighter is at 20% HP or less. A trainer can switch once per battle from a Stone disadvantage to a live teammate at half HP or above who lacks that weakness. Wilds, Wardens, sparring and trust encounters are exempt.
+
+- Both Mart tabs scroll through six visible rows. Keyboard and wheel move the selection, gold arrows indicate additional rows, and each purchase uses the selected row in the full list.

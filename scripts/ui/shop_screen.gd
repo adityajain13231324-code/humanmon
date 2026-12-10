@@ -29,6 +29,7 @@ var _toast_t := 0.0
 var _t := 0.0
 var _in := 0.0
 var _sel := 0
+var _first_row := 0
 
 
 static func load_shops() -> Dictionary:
@@ -74,8 +75,8 @@ func _ready() -> void:
 		r.position = Vector2(LIST.position.x + 12, ROW_Y + i * ROW_H)
 		r.size = Vector2(LIST.size.x - 24, ROW_H - 2)
 		var k := i
-		r.pressed.connect(func(): _deal(k))
-		r.focus_entered.connect(func(): _row_focused(k))
+		r.pressed.connect(func(): _deal(_first_row + k))
+		r.focus_entered.connect(func(): _row_focused(_first_row + k))
 		add_child(r)
 		r.focus_neighbor_left = r.get_path()
 		r.focus_neighbor_right = r.get_path()
@@ -92,6 +93,26 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var step := 0
+	if _sel >= 0:
+		if event.is_action_pressed("ui_down", true):
+			step = 1
+		elif event.is_action_pressed("ui_up", true):
+			step = -1
+	if event is InputEventMouseButton and event.pressed and LIST.has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			step = 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+			if not _goods.is_empty():
+				get_viewport().set_input_as_handled()
+				_select_good(clampi(maxi(0, _sel) + step, 0, _goods.size() - 1))
+			return
+	if step != 0:
+		get_viewport().set_input_as_handled()
+		if _sel == 0 and step < 0:
+			tabs[0 if mode == "buy" else 1].grab_focus()
+		else:
+			_select_good(clampi(_sel + step, 0, _goods.size() - 1))
+		return
 	if event.is_echo() and not (event.is_action("ui_left") or event.is_action("ui_right")):
 		return
 	if event.is_action_pressed("ui_cancel"):
@@ -103,9 +124,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if _sel >= 0 and (event.is_action_pressed("ui_left", true) or event.is_action_pressed("ui_right", true)):
 		get_viewport().set_input_as_handled()
-		var step := -1 if event.is_action_pressed("ui_left", true) else 1
+		var amount_step := -1 if event.is_action_pressed("ui_left", true) else 1
 		var top := _max_qty(_sel)
-		qty = clampi(qty + step, 1, maxi(1, top))
+		qty = clampi(qty + amount_step, 1, maxi(1, top))
 		_sfx("menu_move")
 
 
@@ -137,18 +158,26 @@ func _set_mode(m: String) -> void:
 		for id in bag:
 			if int(bag[id]) > 0 and int(_prices.get(str(id), 0)) > 0 and _item(str(id)) != null:
 				_goods.append({"id": str(id), "price": int(_prices[str(id)]) / 2})
-	# The list has MAX_ROWS slots and no scrolling yet: never index past them.
-	if _goods.size() > MAX_ROWS:
-		_goods.resize(MAX_ROWS)
-	for i in MAX_ROWS:
-		rows[i].visible = i < _goods.size()
-		rows[i].disabled = i >= _goods.size()
-	# keyboard order: tabs -> rows, and back up from the first row
+	_first_row = 0
+	_refresh_rows()
 	for i in 3:
 		tabs[i].focus_neighbor_bottom = rows[0].get_path() if not _goods.is_empty() else NodePath()
-	if not _goods.is_empty():
-		rows[0].focus_neighbor_top = tabs[0 if mode == "buy" else 1].get_path()
-		rows[_goods.size() - 1].focus_neighbor_bottom = rows[_goods.size() - 1].get_path()
+
+
+func _refresh_rows() -> void:
+	for i in MAX_ROWS:
+		rows[i].visible = _first_row + i < _goods.size()
+		rows[i].disabled = not rows[i].visible
+
+
+func _select_good(index: int) -> void:
+	if index < _first_row:
+		_first_row = index
+	elif index >= _first_row + MAX_ROWS:
+		_first_row = index - MAX_ROWS + 1
+	_refresh_rows()
+	_row_focused(index)
+	rows[index - _first_row].grab_focus()
 
 
 func _row_focused(i: int) -> void:
@@ -203,7 +232,7 @@ func _deal(i: int) -> void:
 		if _goods.is_empty():
 			tabs[1].grab_focus()
 		else:
-			rows[mini(i, _goods.size() - 1)].grab_focus()
+			_select_good(mini(i, _goods.size() - 1))
 	qty = clampi(qty, 1, maxi(1, _max_qty(_sel)))
 
 
@@ -250,8 +279,8 @@ func _draw() -> void:
 	if _goods.is_empty():
 		var msg := "Nothing here you can sell." if mode == "sell" else "Sold out!"
 		GauntletUI.text(self, Vector2(LIST.position.x, ROW_Y + 40), msg, 13, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
-	for i in _goods.size():
-		var g: Dictionary = _goods[i]
+	for i in mini(MAX_ROWS, _goods.size() - _first_row):
+		var g: Dictionary = _goods[_first_row + i]
 		var it := _item(str(g["id"]))
 		var r := Rect2(rows[i].position, rows[i].size)
 		var sel := rows[i].has_focus()
@@ -265,6 +294,10 @@ func _draw() -> void:
 		if mode == "sell":
 			price = "x%d   %s" % [int(bag.get(g["id"], 0)), price]
 		GauntletUI.text(self, r.position + Vector2(0, 20), price, 13, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 10, a)
+	if _first_row > 0:
+		GauntletUI.text(self, Vector2(LIST.end.x - 11, ROW_Y + 8), "▲", 9, GauntletUI.GOLD_HI)
+	if _first_row + MAX_ROWS < _goods.size():
+		GauntletUI.text(self, Vector2(LIST.end.x - 11, ROW_Y + MAX_ROWS * ROW_H - 5), "▼", 9, GauntletUI.GOLD_HI)
 	GauntletUI.text(self, Vector2(LIST.position.x, LIST.end.y - 10), "Arrows: choose   Left/Right: how many   Z: %s   Esc: back" % ("buy" if mode == "buy" else "sell"), 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
 	# the money and the chosen item
 	GauntletUI.plate(self, INFO, a)
