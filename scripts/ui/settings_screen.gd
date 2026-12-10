@@ -23,7 +23,7 @@ const ROWS := [
 	["sound", "Sound", "bool", [], "Sound effects and background sounds on or off."],
 	["sfx_vol", "Sound volume", "vol", [], "How loud menu, battle and footstep sounds are."],
 	["ambience_vol", "World sounds", "vol", [], "Birds, rain, crickets and the sea in Story Mode."],
-	["text_speed", "Text speed", "choice", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"], ["instant", "Instant"]], "How fast letters appear in conversations."],
+	["text_speed", "Text speed", "choice", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"], ["instant", "Instant"]], "How fast letters appear in conversations. Hold Z to speed through."],
 	["clock", "Clock", "choice", [["game", "Game time"], ["pc", "PC clock"], ["day", "Always day"]], "Game time: 24 min/day. PC clock: your local time."],
 	["weather", "Weather", "bool", [], "Rain, clouds and storms in Story Mode."],
 	["hud", "Clock on screen", "bool", [], "The small clock, weather and partner HP while walking."],

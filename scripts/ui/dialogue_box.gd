@@ -18,6 +18,12 @@ const TEXT_COLOR := Color("343444")
 const SHADOW_COLOR := Color("d4d4dc")
 const CHARS_PER_SEC := 55.0
 const SPEEDS := {"slow": 30.0, "normal": 55.0, "fast": 110.0, "instant": 100000.0}
+## Holding Z / Enter / Space or the left mouse button speeds through talk: after HOLD_AFTER seconds the
+## letters type HOLD_SPEED times faster, and a finished line moves on by itself after HOLD_PAUSE seconds.
+## A quick tap works exactly as before, and a choice (YES/NO, a list) always waits for a fresh press.
+const HOLD_AFTER := 0.3
+const HOLD_SPEED := 4.0
+const HOLD_PAUSE := 0.25
 
 var active := false
 var main: Node
@@ -38,6 +44,8 @@ var _choosing := false
 var _blink := 0.0
 var _wait_frame := 0
 var _aborted := false
+var _hold_t := 0.0            # how long the advance key has been held down (0 when released)
+var _line_hold_t := 0.0       # how long a finished line has been on screen while the key is held
 var _face: TextureRect
 var _face_frame: Panel
 var _faces := {}              # speaker name -> portrait id (built on first use)
@@ -178,6 +186,7 @@ func say(lines: Array, speaker := "") -> void:
 		last_speaker = who
 		_typing = true
 		_arrow.visible = false
+		_line_hold_t = 0.0
 		_wait_frame = Engine.get_process_frames()
 		await _next
 		if _aborted:
@@ -265,9 +274,10 @@ func _draw_choice() -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
+	_hold_t = _hold_t + delta if _advance_held() else 0.0
+	var holding := _hold_t >= HOLD_AFTER
 	if _typing:
-		var held := Input.is_action_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-		var speed := _speed() * (3.0 if held and Engine.get_process_frames() - _wait_frame > 8 else 1.0)
+		var speed := _speed() * (HOLD_SPEED if holding else 1.0)
 		_shown += delta * speed
 		_label.visible_characters = int(_shown)
 		if _label.visible_characters >= _label.get_total_character_count():
@@ -276,6 +286,16 @@ func _process(delta: float) -> void:
 	elif _panel.visible and not _choosing:
 		_blink += delta
 		_arrow.visible = fmod(_blink, 0.8) < 0.5
+		_line_hold_t = _line_hold_t + delta if holding else 0.0
+		if _line_hold_t >= HOLD_PAUSE:
+			_line_hold_t = 0.0
+			_next.emit()
+
+
+## Z / Enter / Space or the left mouse button is being held down.
+func _advance_held() -> bool:
+	return Input.is_action_pressed("ui_accept") or Input.is_key_pressed(KEY_SPACE) \
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 
 func _speed() -> float:
