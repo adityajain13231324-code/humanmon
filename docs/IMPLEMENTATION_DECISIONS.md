@@ -248,3 +248,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Mara carries no potion by owner decision. Kenji and Kaito retain theirs. The balance check prints six Kaito matchups for information, with no win-rate band. Mara retains the 60% floor.
 
 - Encounter trainer labels are explicit for Mara, Kenji and Kaito. The same line introduces their lead, a voluntary switch and a replacement. Boss and trust lines come from encounter type. The Rival data stays on the story branch.
+
+- Quick Hit and Flip Kick have priority plus one. Higher priority acts first, then effective Speed, then the player on a tie. A trainer prefers a priority move with enough damage to finish the foe at the lowest roll. A self-heal restores up to its stated percentage, spends PP even at full HP and is capped at two uses per trainer fighter. Every existing move had positive power, so healing is verified with a test fixture and the live attack data keeps its original power, accuracy and PP.

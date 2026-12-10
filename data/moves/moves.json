@@ -106,6 +106,7 @@
   },
   {
    "id": "flip_kick",
+   "priority": 1,
    "name": "Flip Kick",
    "stone": "neutral",
    "power": 35,
@@ -170,6 +171,7 @@
   },
   {
    "id": "quick_hit",
+   "priority": 1,
    "name": "Quick Hit",
    "stone": "neutral",
    "power": 35,

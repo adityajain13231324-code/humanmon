@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -208,6 +208,52 @@ func t_trainer_intro() -> void:
 	var errors: Array[String] = []
 	EncounterDef.from_dict({"id": "bad_trainer", "name": "Test", "enemies": ["flash"], "trainer": " "}, errors, "test")
 	check(not errors.is_empty(), "blank trainer is invalid")
+
+
+func t_priority_and_heal() -> void:
+	var db := ContentDB.load_default()
+	var s := battle(db, ["flash"], "first_fight")
+	var fast := s.fighter(0)
+	fast.spd = 1
+	s.fighter(1).spd = 99
+	s.fighter(1).hp = 100
+	var events := BattleEngine.take_turn(s, {"kind": "move", "move": "quick_hit"})
+	eq(of_type(events, "move")[0]["uid"], fast.uid, "priority beats Speed in free mode")
+	db.get_move(s.fighter(1).moves[0]).priority = 1
+	s.fighter(1).hp = 100
+	fast.hp = 100
+	events = BattleEngine.take_turn(s, {"kind": "move", "move": "quick_hit"})
+	eq(of_type(events, "move")[0]["side"], 1, "equal priority falls back to Speed")
+	var errors: Array[String] = []
+	var data := {"id": "qa_recover", "name": "Recover", "stone": "neutral", "power": 0, "pp": 5, "heal": 40, "description": "Recover health."}
+	db.moves["qa_recover"] = MoveDef.from_dict(data, errors, "test")
+	check(errors.is_empty(), "zero-power self-heal validates")
+	for invalid in [{"power": 1}, {"heal": 0}, {"heal": 51}, {"priority": 0.5}, {"priority": -2}, {"priority": 3}]:
+		errors.clear()
+		var bad := data.duplicate()
+		bad.merge(invalid, true)
+		MoveDef.from_dict(bad, errors, "test")
+		check(not errors.is_empty(), "rejects invalid healing or priority data")
+	fast.moves.append("qa_recover")
+	fast.pp["qa_recover"] = 5
+	fast.hp = fast.max_hp - 1
+	events.clear()
+	BattleEngine._use_move(s, fast, "qa_recover", s.fighter(1), false, events)
+	check(fast.hp == fast.max_hp and fast.pp["qa_recover"] == 4 and of_type(events, "heal").size() == 1, "heals only up to max HP")
+	events.clear()
+	BattleEngine._use_move(s, fast, "qa_recover", s.fighter(1), false, events)
+	check(fast.pp["qa_recover"] == 3 and of_type(events, "heal_full")[0]["text"].contains("HP is full"), "full-HP heal still costs PP and gives its message")
+	var trainer := battle(db, ["iron_man"], "route1_kenji")
+	trainer.enemy_bag.clear()
+	var foe := trainer.fighter(1)
+	foe.moves.append("qa_recover")
+	foe.pp["qa_recover"] = 5
+	foe.hp = 1
+	eq(BattleEngine.enemy_action(trainer)["move"], "qa_recover", "trainer heals below 30 percent")
+	foe.heal_moves_used = 2
+	check(BattleEngine.enemy_action(trainer)["move"] != "qa_recover", "trainer cannot use a third heal move")
+	trainer.fighter(0).hp = 1
+	eq(BattleEngine.enemy_action(trainer)["move"], "quick_hit", "trainer finishes with a lethal priority move")
 
 
 func t_scan() -> void:

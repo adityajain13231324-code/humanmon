@@ -1467,7 +1467,7 @@ func _show_move_info(m: MoveDef, pp: int) -> void:
 	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
 	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
 	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n")
-	t += "Power %d" % m.power
+	t += "Restores %d%% max HP" % m.heal if m.heal > 0 else "Power %d" % m.power
 	if m.turn_trait == "brace":
 		t += "\nHalves incoming damage"
 	elif m.turn_trait == "counter":

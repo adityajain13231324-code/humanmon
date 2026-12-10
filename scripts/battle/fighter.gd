@@ -17,6 +17,7 @@ var moves: Array[String] = []   # moves this fighter knows (unlocked by level)
 var special_moves: Array[String] = []  # currently unlocked, shown in SPECIAL only
 var status := ""
 var sleep_turns := 0
+var heal_moves_used := 0
 var stages: Dictionary = {}
 var hp := 0
 var pp: Dictionary = {}     # move id -> uses left
@@ -107,5 +108,6 @@ func clone() -> Fighter:
 	f.fought = fought
 	f.status = status
 	f.sleep_turns = sleep_turns
+	f.heal_moves_used = heal_moves_used
 	f.stages = stages.duplicate()
 	return f

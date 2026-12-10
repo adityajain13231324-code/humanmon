@@ -11,6 +11,8 @@ var full_name := ""
 var turn_trait := ""
 var stone := ""
 var power := 0
+var priority := 0
+var heal := 0
 var accuracy := 100
 var status := ""
 var chance := 0
@@ -62,11 +64,18 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> M
 		else:
 			errors.append(where + " has an unknown status effect")
 	m.power = int(d["power"])
+	m.priority = _integer(d.get("priority", 0), -1, 2, where + " priority", errors)
+	if d.has("heal"):
+		m.heal = _integer(d["heal"], 1, 50, where + " heal", errors)
+		if d["power"] != 0:
+			errors.append(where + " must have power 0 when it heals")
+		if d.has("effect"):
+			errors.append(where + " cannot combine healing with an attack effect")
 	m.pp = int(d["pp"])
 	m.description = str(d["description"])
 	if not Stones.is_move_stone(m.stone):
 		errors.append("%s has unknown stone '%s'" % [where, m.stone])
-	if m.power < 1 or m.power > 200:
+	if m.heal == 0 and (m.power < 1 or m.power > 200):
 		errors.append("%s power must be 1-200 (got %d)" % [where, m.power])
 	if m.id == WILD_SWING:
 		if m.pp != 0:
@@ -76,6 +85,13 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> M
 	if m.name.length() > 12:
 		errors.append("%s name '%s' is longer than 12 letters (keep names short)" % [where, m.name])
 	return m
+
+
+static func _integer(value: Variant, minimum: int, maximum: int, label: String, errors: Array[String]) -> int:
+	if typeof(value) in [TYPE_INT, TYPE_FLOAT] and value >= minimum and value <= maximum and value == int(value):
+		return int(value)
+	errors.append("%s must be an integer from %d to %d" % [label, minimum, maximum])
+	return 0
 
 
 static func _percent(value: Variant, label: String, errors: Array[String]) -> int:

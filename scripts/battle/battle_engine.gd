@@ -194,6 +194,8 @@ static func compute(power: int, atk: int, def: int, move_stone: String, user_sto
 ## The expected damage (no crit, a full 100% roll): what the enemy AI and previews use.
 static func damage_against(content: ContentDB, attacker: Fighter, move_id: String, target: Fighter, roll: int = 100, crit: bool = false) -> Dictionary:
 	var m := content.get_move(move_id)
+	if m.heal > 0:
+		return {"damage": 0, "effect": Stones.NORMAL, "same_stone": false, "crit": false}
 	var atk := Fighter.staged(attacker.atk, attacker.stage_of("atk"))
 	var defense := Fighter.staged(target.def_stat, target.stage_of("def"))
 	return compute(m.power, maxi(1, atk / 2) if attacker.status == "burn" else atk, defense, m.stone, attacker.def.stone, target.def.stone, target.guarding,
@@ -498,6 +500,9 @@ static func enemy_action(state: BattleState) -> Dictionary:
 			return {"kind": "charge"}
 	var target := state.fighter(0)
 	if state.trainer_name != "":
+		var finish := _priority_finisher(state, e, target)
+		if finish != "":
+			return {"kind": "move", "move": finish}
 		var response := _trainer_support(state, e, target)
 		if not response.is_empty():
 			return response
@@ -508,6 +513,8 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	var tactical := state.wild.is_empty() and (e.def.kind in ["humanmon","boss"] or state.encounter_id in ["route1_mara","route1_kenji"])
 	for mid in e.moves:
 		var move := state.content.get_move(mid)
+		if move.heal > 0:
+			continue
 		if tactical and move.status == "sleep" and target.status != "":
 			continue
 		var recipient := e if move.effect_target == "self" else target
@@ -531,6 +538,17 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	return {"kind": "move", "move": best if best != "" else MoveDef.WILD_SWING}
 
 
+static func _priority_finisher(state: BattleState, actor: Fighter, target: Fighter) -> String:
+	var best := ""
+	var priority := 0
+	for mid in actor.moves:
+		var move := state.content.get_move(mid)
+		if move.priority > priority and int(damage_against(state.content, actor, mid, target, ROLL_MIN if state.luck else 100)["damage"]) >= target.hp:
+			best = mid
+			priority = move.priority
+	return best
+
+
 static func _trainer_support(state: BattleState, actor: Fighter, target: Fighter) -> Dictionary:
 	if not actor.alive():
 		return {}
@@ -538,6 +556,10 @@ static func _trainer_support(state: BattleState, actor: Fighter, target: Fighter
 		for id in state.enemy_bag:
 			if int(state.enemy_bag[id]) > 0 and state.content.get_item(id).kind == "heal":
 				return {"kind": "item", "item": id, "target": actor.index, "side": 1}
+	if actor.hp * 10 < actor.max_hp * 3 and target.hp * 5 > target.max_hp and actor.heal_moves_used < 2:
+		for mid in actor.moves:
+			if state.content.get_move(mid).heal > 0 and int(actor.pp.get(mid, 0)) > 0:
+				return {"kind": "move", "move": mid}
 	if not state.trainer_switched and Stones.effect(target.def.stone, actor.def.stone) == Stones.SUPER:
 		for teammate: Fighter in state.teams[1]:
 			if teammate != actor and teammate.alive() and teammate.hp * 2 >= teammate.max_hp and Stones.effect(target.def.stone, teammate.def.stone) != Stones.SUPER:
@@ -632,7 +654,11 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
 		var e: Fighter = order[1]["fighter"]
-		if e.effective_speed() > p.effective_speed():
+		var player_priority := state.content.get_move(str(action["move"])).priority
+		var enemy_priority := 0
+		if enemy_plan["kind"] == "move":
+			enemy_priority = state.content.get_move(str(enemy_plan["move"])).priority
+		if enemy_priority > player_priority or (enemy_priority == player_priority and e.effective_speed() > p.effective_speed()):
 			order.reverse()
 	for entry in order:
 		var actor: Fighter = entry["fighter"]
@@ -818,8 +844,17 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if actor.status == "stun" and chance_roll(state, actor, "stun_skip", 25):
 		ev.append(_ev("stunned", "%s is stunned and can't move!" % actor.def.name, {}))
 		return
-	if not state.training and actor.side == 0 and mid != MoveDef.WILD_SWING:
+	if not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
+	if m.heal > 0:
+		actor.heal_moves_used += 1
+		if actor.hp == actor.max_hp:
+			ev.append(_ev("heal_full", "%s's HP is full!" % actor.def.name, {}))
+			return
+		actor.hp = mini(actor.max_hp, actor.hp + maxi(1, actor.max_hp * m.heal / 100))
+		ev.append(_ev("heal", "%s recovered health!" % actor.def.name,
+			{"side": actor.side, "uid": actor.uid, "hp_after": actor.hp}))
+		return
 	if charged:
 		actor.charging = false
 		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
