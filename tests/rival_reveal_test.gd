@@ -67,6 +67,9 @@ func _data(content: ContentDB) -> void:
 		var mine := content.get_character(starter)
 		_check(lead != null and mine != null and Stones.effect(lead.stone, mine.stone) == Stones.SUPER,
 			"Jun's lead hero's Stone beats %s's Stone" % starter)
+		var opening: Array = BattleEngine.create_battle(content, [starter], enc)["events"]
+		_check(not opening.is_empty() and str(opening[0]["text"]) == "Jun sends out %s!" % lead.name,
+			"Jun's battle against %s opens with \"Jun sends out\"" % starter)
 	for mood in ["", "_smug", "_angry", "_laughing", "_surprised", "_worried", "_determined", "_sad", "_pain"]:
 		_check(ResourceLoader.exists("res://assets/portraits/rival_jun%s.png" % mood), "Jun face rival_jun%s" % mood)
 	_check(ResourceLoader.exists("res://assets/overworld/people/rival_jun.png"), "Jun walker")

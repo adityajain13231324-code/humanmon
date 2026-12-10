@@ -78,6 +78,7 @@
   },
   {
    "id": "rival_jun_1_vs_iron_man",
+   "trainer": "Jun",
    "name": "Rival Jun",
    "enemies": [
     "flash",
@@ -88,6 +89,7 @@
   },
   {
    "id": "rival_jun_1_vs_captain_america",
+   "trainer": "Jun",
    "name": "Rival Jun",
    "enemies": [
     "edward_elric",
@@ -98,6 +100,7 @@
   },
   {
    "id": "rival_jun_1_vs_thor",
+   "trainer": "Jun",
    "name": "Rival Jun",
    "enemies": [
     "batman",
