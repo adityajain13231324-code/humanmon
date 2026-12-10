@@ -1711,7 +1711,12 @@ func _show_items(focus_label: String = "") -> void:
 		var r := _item_slot(i + first, n)
 		var b := _button("%s x%d" % [it.name, int(o["count"])], r.position, r.size, _show_item_target.bind(it.id), true, "card",
 			GauntletUI.GOLD, "x%d" % int(o["count"]))
-		b.set_meta("icon", "heal" if it.kind == "heal" and it.amount < 50 else ("big_heal" if it.kind == "heal" else ("item_" + it.id if it.kind == "cure" else it.kind)))
+		var icon := it.kind
+		if it.restore_all or it.kind in ["cure", "tonic"]:
+			icon = "item_" + it.id
+		elif it.kind == "heal":
+			icon = "heal" if it.amount < 50 else "big_heal"
+		b.set_meta("icon", icon)
 		b.set_meta("label", it.name)
 		b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [it.name, it.description])
 		_menu_area.add_child(b)

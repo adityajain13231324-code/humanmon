@@ -17,7 +17,10 @@
     {"id": "wake_bell", "price": 150},
     {"id": "jolt_tonic", "price": 150},
     {"id": "ether", "price": 300},
-    {"id": "revive_shard", "price": 600}
+    {"id": "revive_shard", "price": 600},
+    {"id": "power_tonic", "price": 250},
+    {"id": "guard_tonic", "price": 250},
+    {"id": "swift_tonic", "price": 250}
    ]
   }
  }

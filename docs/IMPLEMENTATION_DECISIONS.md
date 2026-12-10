@@ -283,3 +283,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Trust encounters identify themselves with a boolean. The existing explicit battle option also activates the trust rules.
 
 - Team-up takes the active fighter's normal priority-zero slot, uses no PP and does not mark the partner as participating for XP. Each compatible named pair boosts both hits by 20%. Either hit obeys the usual accuracy, status, critical and Stone rules. The second hit is skipped if the first resolves the opponent.
+
+- Each G250 Kogane tonic affects the active fighter and is refused at plus six without consuming an item. Star Salve is a full HP and any-status heal in combat. Its field treatment uses the existing heal path because statuses end after combat. Its intended sale price is G1200 when it has a vendor. It is a find-only reward for now.

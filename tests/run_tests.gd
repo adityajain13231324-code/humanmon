@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_teamup", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_tonics", "t_teamup", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -384,6 +384,37 @@ func t_teamup() -> void:
 	db.load_files([], [{"team_ups": [{"pair": ["captain_america", "iron_man"], "name": "Duplicate"}, {"pair": ["iron_man", "missing_hero"], "name": "Unknown"}]}])
 	check("\n".join(db.errors).contains("duplicate team-up pair"), "reverse duplicates are rejected")
 	check("\n".join(db.errors).contains("unknown Humanmon"), "unknown pair members are rejected")
+
+
+func t_tonics() -> void:
+	var db := ContentDB.load_default()
+	var bag := {"power_tonic": 1, "guard_tonic": 1, "swift_tonic": 1, "star_salve": 1}
+	var s: BattleState = BattleEngine.create_battle(db, ["iron_man", "thor"], "first_fight", {"bag": bag})["state"]
+	var fighter := s.fighter(0)
+	for pair in [["power_tonic", "atk"], ["guard_tonic", "def"], ["swift_tonic", "spd"]]:
+		var item: String = pair[0]
+		var stat: String = pair[1]
+		var use := {"kind": "item", "target": 0, "item": item}
+		fighter.stages[stat] = 6
+		var turn := s.turn
+		var refused := BattleEngine.take_turn(s, use)
+		check(s.turn == turn and s.bag[item] == 1 and not of_type(refused, "error").is_empty(), "a capped tonic is refused for free")
+		fighter.stages[stat] = 0
+		var events: Array = []
+		BattleEngine._use_item(s, use, events)
+		eq(fighter.stage_of(stat), 1, "tonic raises the correct stat by one")
+		check(not of_type(events, "stat").is_empty() and not s.bag.has(item), "tonic emits a badge event and consumes the item")
+		check(ShopScreen.price_of(item) == 250, "tonic is sold for G250")
+	fighter.status = "sleep"
+	fighter.sleep_turns = 3
+	fighter.hp = 1
+	var effects: Array = []
+	BattleEngine._use_item(s, {"kind": "item", "target": 0, "item": "star_salve"}, effects)
+	check(fighter.hp == fighter.max_hp and fighter.status == "" and fighter.sleep_turns == 0, "salve completely heals and cures")
+	check(of_type(effects, "heal").size() == 1 and of_type(effects, "cure").size() == 1, "salve reuses ordinary heal and cure playback")
+	eq(ShopScreen.price_of("star_salve"), 0, "Star Salve is a find, not Mart stock")
+	for c: CharacterDef in db.characters.values():
+		check(db.get_item("star_salve").amount >= Progression.hp_at(c.hp, Progression.MAX_LEVEL), "field salve covers the whole authored roster")
 
 
 func t_scan() -> void:

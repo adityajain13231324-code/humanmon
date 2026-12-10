@@ -385,11 +385,16 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 		"heal":
 			if not f.alive():
 				return "knocked out"
-			if f.hp >= f.max_hp:
+			if f.hp >= f.max_hp and (not it.restore_all or f.status == ""):
 				return "HP is full"
 		"revive":
 			if f.alive():
 				return "not knocked out"
+		"tonic":
+			if f.index != state.active[0] or not f.alive():
+				return "only the fighter out now"
+			if f.stage_of(it.stat) >= 6:
+				return "%s won't go any higher!" % it.stat.to_upper()
 		"cure":
 			if not f.alive():
 				return "knocked out"
@@ -862,8 +867,13 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 	match it.kind:
 		"heal":
 			var before := tf.hp
-			tf.hp = mini(tf.max_hp, tf.hp + it.amount)
-			ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": side, "uid": tf.uid, "hp_after": tf.hp}))
+			tf.hp = tf.max_hp if it.restore_all else mini(tf.max_hp, tf.hp + it.amount)
+			if tf.hp > before:
+				ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": side, "uid": tf.uid, "hp_after": tf.hp}))
+			if it.restore_all and tf.status != "":
+				_cure(tf, ev)
+		"tonic":
+			_change_stage(tf, it.stat, 1, ev)
 		"revive":
 			tf.hp = maxi(1, (2 * tf.max_hp * it.amount + 100) / 200)
 			ev.append(_ev("heal", "%s is back in the fight with %d HP!" % [tf.def.name, tf.hp], {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "revived": true}))
@@ -872,12 +882,15 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 			tf.pp[m.id] = m.pp
 			ev.append(_ev("restore", "%s's uses are back to %d/%d." % [m.name, m.pp, m.pp], {"side": 0, "uid": tf.uid, "move": m.id}))
 		"cure":
-			var was := tf.status
-			tf.status = ""
-			tf.sleep_turns = 0
-			var line: String = {"burn": "%s's burn is healed!", "stun": "%s can move freely again!", "sleep": "%s woke up!"}[was]
-			ev.append(_ev("cure", line % tf.def.name,
-				{"side": 0, "uid": tf.uid, "status": was}))
+			_cure(tf, ev)
+
+
+static func _cure(f: Fighter, events: Array) -> void:
+	var was := f.status
+	f.status = ""
+	f.sleep_turns = 0
+	var line: String = {"burn": "%s's burn is healed!", "stun": "%s can move freely again!", "sleep": "%s woke up!"}[was]
+	events.append(_ev("cure", line % f.def.name, {"side": f.side, "uid": f.uid, "status": was}))
 
 
 static func _can_act_through_sleep(f: Fighter, ev: Array) -> bool:
