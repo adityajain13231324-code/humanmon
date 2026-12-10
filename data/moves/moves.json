@@ -326,7 +326,7 @@
   {"id":"blades_of_chaos_cyclone", "accuracy": 90, "effect": {"status":"burn","chance":20},"name":"Chaos Spin","stone":"power","power":77,"pp":5,"description":"Scorching chains sweep the battlefield."},
   {"id":"tempest_orb","name":"Tempest Orb","stone":"soul","power":45,"pp":16,"description":"A pulse of Lifestream energy."},
   {"id":"arcane_ward", "effect":{"stat":"def","stages":1,"target":"self","chance":30},"name":"Ward Beam","stone":"reality","power":49,"pp":10,"description":"An arcane ward fires a focused light."},
-  {"id":"healing_wind","name":"Floral Gust","stone":"neutral","power":33,"pp":25,"description":"A gust of bright petals strikes the foe."},
+  {"id":"healing_wind","effect":{"status":"sleep","chance":15},"name":"Floral Gust","stone":"neutral","power":33,"pp":25,"description":"A gust of bright petals strikes the foe."},
   {"id":"great_gospel","name":"Great Gospel","stone":"soul","power":77,"pp":5,"description":"A rare surge of sacred light."},
   {"id":"meteor_rush","name":"Meteor Rush","stone":"neutral","power":35,"pp":25,"description":"A rapid approach and close-range strike."},
   {"id":"ki_blast_volley","name":"Ki Volley","stone":"power","power":44,"pp":16,"description":"A volley of bright ki blasts."},
@@ -355,6 +355,6 @@
   {"id":"lapse_blue", "effect":{"stat":"spd","stages":-1,"target":"foe","chance":20},"name":"Lapse Blue","stone":"space","power":44,"pp":15,"description":"Condenses Space around a blue orb."},
   {"id":"reversal_red","name":"Reversal Red","stone":"neutral","power":35,"pp":25,"description":"A red counterforce bursts forward."},
   {"id":"hollow_purple","name":"Purple Blast","stone":"space","power":77,"pp":5,"description":"Blue and Red converge into a rare purple blast."},
-  {"id":"unlimited_void","name":"Void Domain","stone":"time","power":49,"pp":10,"description":"A brief Time strike within a domain."}
+  {"id":"unlimited_void","effect":{"status":"sleep","chance":20},"name":"Void Domain","stone":"time","power":49,"pp":10,"description":"A brief Time strike within a domain."}
  ]
 }

@@ -14,6 +14,7 @@
     {"id": "small_potion", "price": 100},
     {"id": "big_potion", "price": 350},
     {"id": "burn_balm", "price": 150},
+    {"id": "wake_bell", "price": 150},
     {"id": "jolt_tonic", "price": 150},
     {"id": "ether", "price": 300},
     {"id": "revive_shard", "price": 600}

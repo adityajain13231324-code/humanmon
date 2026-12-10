@@ -236,3 +236,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - SCAN is free and available in Story from the first fight. Arena fixtures can opt in, while Training keeps its existing picker. The scan records the active opponent with Story.note_seen, the source used by the Codex.
 
 - Stat stages range from minus six to plus six, affect Attack, Defense and Speed, and clear on switch, KO or battle end. Shield Bash and Ward Beam raise Defense. Clever Trap and Lapse Blue lower Speed. Thunderclap lowers Attack and Mirror Feint lowers Defense. Trainer scoring gives eligible effects a small bonus, with extra weight for early raises while healthy.
+
+- Floral Gust and Void Domain can cause sleep. It lasts one to three attempted fighter actions in leveled play and two in free mode. Switching and using a bag item remain available. Wake Bell costs G150 at Kogane. Clear Charm also cures sleep. Wake Bell has a code-drawn placeholder until Gemini pack 4.

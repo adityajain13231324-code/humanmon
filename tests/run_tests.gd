@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -116,6 +116,55 @@ func t_stat_stages() -> void:
 	var coach := battle(db, ["iron_man"], "route1_mara")
 	coach.fighter(1).stages["def"] = 6
 	check(BattleEngine.enemy_action(coach)["move"] != "shield_bash", "trainer avoids a maxed defense raise")
+
+
+func t_sleep() -> void:
+	var db := ContentDB.load_default()
+	var s: BattleState = BattleEngine.create_battle(db, ["aerith_gainsborough", "iron_man"], "first_fight", {"bag": {"wake_bell": 1, "clear_charm": 1}})["state"]
+	var actor := s.fighter(0)
+	var foe := s.fighter(1)
+	db.get_move("healing_wind").chance = 100
+	BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+	eq(foe.sleep_turns, 2, "free sleep lasts two attempts")
+	var ev: Array = []
+	check(not BattleEngine._can_act_through_sleep(foe, ev) and not BattleEngine._can_act_through_sleep(foe, ev), "both sleep turns are skipped")
+	check(BattleEngine._can_act_through_sleep(foe, ev) and foe.status == "", "wakes and acts next turn")
+	var wake := {"kind":"item", "item":"wake_bell", "target":0}
+	check(BattleEngine.check_action(s, wake) != "", "Wake Bell refuses an awake fighter")
+	actor.status = "sleep"
+	actor.sleep_turns = 3
+	BattleEngine._use_item(s, wake, ev)
+	check(actor.status == "" and actor.sleep_turns == 0, "Wake Bell clears sleep and its counter")
+	actor.status = "sleep"
+	BattleEngine._use_item(s, {"kind":"item", "item":"clear_charm", "target":0}, ev)
+	check(actor.status == "", "Clear Charm cures sleep")
+	check(ShopScreen.price_of("wake_bell") == 150, "Kogane sells Wake Bell at the single-cure price")
+	actor.status = "sleep"
+	actor.sleep_turns = 2
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(actor.sleep_turns, 2, "switching preserves sleep on the bench")
+	foe.hp = 1
+	BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	check(actor.status == "" and actor.sleep_turns == 0, "battle end clears status and sleep counters")
+	s.luck = true
+	var lengths: Dictionary = {}
+	for seed_id in range(1, 21):
+		s.seed = seed_id
+		s.hits = 0
+		foe.hp = 999
+		foe.status = ""
+		BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+		lengths[foe.sleep_turns] = true
+		s.hits = 0
+		foe.hp = 999
+		foe.status = ""
+		var prior := foe.sleep_turns
+		BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+		eq(foe.sleep_turns, prior, "seed replays sleep length")
+	check(lengths.has(1) and lengths.has(2) and lengths.has(3) and lengths.size() == 3, "leveled sleep ranges from one to three")
+	foe.status = "burn"
+	BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+	eq(foe.status, "burn", "sleep does not replace another status")
 
 
 func t_scan() -> void:
@@ -703,10 +752,10 @@ func t_cure_items() -> void:
 	# Validation
 	var bad := ContentDB.new()
 	bad.load_files(ContentDB.DEFAULT_FILES, [{"items": [
-		{"id": "odd_cure", "name": "Odd Cure", "kind": "cure", "status": "sleep", "description": "x"},
+		{"id": "odd_cure", "name": "Odd Cure", "kind": "cure", "status": "unknown", "description": "x"},
 		{"id": "odd_potion", "name": "Odd Potion", "kind": "heal", "amount": 5, "status": "burn", "description": "x"}]}])
 	var errs := "\n".join(bad.errors)
-	check(errs.contains("cures, so it needs a 'status' of burn, stun, any"), "a cure with a bad status is reported")
+	check(errs.contains("cures, so it needs a 'status' of burn, stun, sleep, any"), "a cure with a bad status is reported")
 	check(errs.contains("only cure items use one"), "a status on a non-cure item is reported")
 
 

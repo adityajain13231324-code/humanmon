@@ -98,10 +98,26 @@ def clear_charm():
     return im
 
 
+def wake_bell():
+    im, px = canvas()
+    for y, span in enumerate([1, 2, 3, 4, 4, 5, 5, 5, 5, 6, 7, 7, 6], 4):
+        for x in range(12 - span, 12 + span):
+            px[x, y] = (253, 210, 106, 255) if x < 12 else (210, 137, 45, 255)
+            if y == 16:
+                px[x, y] = (157, 86, 41, 255)
+    for x, y in [(11, 17), (12, 17), (10, 18), (11, 18), (12, 18), (13, 18)]:
+        px[x, y] = (251, 192, 86, 255)
+    for x, y in [(10, 7), (9, 8), (8, 9), (8, 10)]:
+        px[x, y] = (255, 244, 180, 255)
+    outline(px)
+    return im
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     icons = {"item_burn_balm": burn_balm(), "item_jolt_tonic": jolt_tonic(), "item_clear_charm": clear_charm()}
-    sheet = Image.new("RGBA", (3 * 24 * 8 + 32, 24 * 8), (40, 44, 70, 255))
+    icons["item_wake_bell"] = wake_bell()
+    sheet = Image.new("RGBA", (len(icons) * 208 - 16, 192), (40, 44, 70, 255))
     for i, (name, im) in enumerate(icons.items()):
         im.save(OUT / (name + ".png"))
         sheet.alpha_composite(im.resize((192, 192), Image.NEAREST), (i * (192 + 16), 0))

@@ -361,7 +361,7 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 			if f.status == "":
 				return "nothing to cure"
 			if it.status != "any" and f.status != it.status:
-				return "not burned" if it.status == "burn" else "not stunned"
+				return {"burn": "not burned", "stun": "not stunned", "sleep": "not asleep"}.get(it.status, "nothing to cure")
 		"restore_uses":
 			if f.index != state.active[0]:
 				return "not out now"
@@ -501,6 +501,8 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	var tactical := state.wild.is_empty() and (e.def.kind in ["humanmon","boss"] or state.encounter_id in ["route1_mara","route1_kenji"])
 	for mid in e.moves:
 		var move := state.content.get_move(mid)
+		if tactical and move.status == "sleep" and target.status != "":
+			continue
 		var recipient := e if move.effect_target == "self" else target
 		var stage := recipient.stage_of(move.stat)
 		if move.stages > 0 and move.effect_target == "self" and stage == 6:
@@ -552,7 +554,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		if _try_catch(state, str(action["stone"]), ev):
 			state.turn += 1
 			return ev   # caught: the battle ends before anyone attacks
-	if kind == "transform":
+	if kind == "transform" and _can_act_through_sleep(state.fighter(0), ev):
 		var tf := state.fighter(0)
 		var cost := 0 if state.training else transform_cost(tf)
 		tf.hp -= cost
@@ -563,7 +565,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		if not state.training:
 			ev.append(_ev("transform_info", "It cost %d HP. %s's attack is way up for the rest of the battle!" % [cost, tf.def.name], {}))
 	# 2. Guard next.
-	if kind == "guard":
+	if kind == "guard" and _can_act_through_sleep(state.fighter(0), ev):
 		var g := state.fighter(0)
 		match str(action.get("style", "block")):
 			"dodge":
@@ -583,10 +585,10 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		var actor := state.fighter(0)
 		# Defensive jutsu prime the existing one-turn stance before the speed
 		# comparison, so slower protectors can use them against fast opponents.
-		if tech.turn_trait == "brace":
+		if (actor.status != "sleep" or actor.sleep_turns == 0) and tech.turn_trait == "brace":
 			actor.guarding = true
 			actor.last_guard_turn = state.turn
-		elif tech.turn_trait == "counter":
+		elif (actor.status != "sleep" or actor.sleep_turns == 0) and tech.turn_trait == "counter":
 			actor.countering = true
 			actor.last_guard_turn = state.turn
 
@@ -606,6 +608,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		if not actor.alive() or state.result != "":
 			continue
 		var plan: Dictionary = entry["plan"]
+		if not _can_act_through_sleep(actor, ev):
+			continue
 		if str(plan["kind"]) == "charge":
 			actor.charging = true
 			ev.append(_ev("charge", "%s is gathering power!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
@@ -632,6 +636,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			for f: Fighter in team:
 				if not f.alive() or state.result != "":
 					f.status = ""
+					f.sleep_turns = 0
 					f.stages.clear()
 	state.turn += 1
 	return ev
@@ -724,6 +729,7 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 		for team: Array in state.teams:
 			for fighter: Fighter in team:
 				fighter.status = ""
+				fighter.sleep_turns = 0
 				fighter.stages.clear()
 		state.phase = "over"
 		ev.append(_ev("caught", "Gotcha! %s was caught in the %s Stone!" % [t.def.name, sname], {"stone": stone, "uid": t.uid, "id": t.def.id}))
@@ -755,8 +761,22 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 		"cure":
 			var was := tf.status
 			tf.status = ""
-			ev.append(_ev("cure", ("%s's burn is healed!" if was == "burn" else "%s can move freely again!") % tf.def.name,
+			tf.sleep_turns = 0
+			var line: String = {"burn": "%s's burn is healed!", "stun": "%s can move freely again!", "sleep": "%s woke up!"}[was]
+			ev.append(_ev("cure", line % tf.def.name,
 				{"side": 0, "uid": tf.uid, "status": was}))
+
+
+static func _can_act_through_sleep(f: Fighter, ev: Array) -> bool:
+	if f.status != "sleep":
+		return true
+	if f.sleep_turns > 0:
+		f.sleep_turns -= 1
+		ev.append(_ev("asleep", "%s is fast asleep." % f.def.name, {"side": f.side, "uid": f.uid}))
+		return false
+	f.status = ""
+	ev.append(_ev("wake", "%s woke up!" % f.def.name, {"side": f.side, "uid": f.uid}))
+	return true
 
 
 static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array) -> void:
@@ -806,7 +826,14 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
 	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
 		target.status = m.status
-		ev.append(_ev("status", "%s is %s!" % [target.def.name, "burned" if m.status == "burn" else "stunned"], {"uid":target.uid, "side":target.side, "status":m.status}))
+		if m.status == "sleep":
+			target.sleep_turns = 2
+			if state.luck:
+				var duration := RandomNumberGenerator.new()
+				duration.seed = hash([state.seed, state.turn, actor.uid, mid + ":sleep", state.hits])
+				target.sleep_turns = duration.randi_range(1, 3)
+		var line: String = {"burn": "%s is burned!", "stun": "%s is stunned!", "sleep": "%s fell asleep!"}[m.status]
+		ev.append(_ev("status", line % target.def.name, {"uid":target.uid, "side":target.side, "status":m.status}))
 	if m.stat != "" and chance_roll(state, actor, mid + ":stat", m.chance):
 		var recipient := actor if m.effect_target == "self" else target
 		if recipient.alive():

@@ -56,7 +56,7 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> M
 			m.stat = str(effect.get("stat"))
 			m.effect_target = str(effect.get("target"))
 			m.chance = _percent(effect.get("chance"), where + " effect chance", errors)
-		elif effect.get("status") in ["burn", "stun"]:
+		elif effect.get("status") in ["burn", "stun", "sleep"]:
 			m.status = effect["status"]
 			m.chance = _percent(effect.get("chance"), where + " effect chance", errors)
 		else:

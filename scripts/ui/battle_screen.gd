@@ -329,7 +329,7 @@ func _make_info(r: Rect2, player: bool) -> Dictionary:
 
 
 ## Status badges on the HP card (replacing the old " BRN" / " STN" after the name).
-const STATUS_BADGE := {"burn": ["BRN", Color("ff8a3d")], "stun": ["STN", Color("ffd84a")]}
+const STATUS_BADGE := {"burn": ["BRN", Color("ff8a3d")], "stun": ["STN", Color("ffd84a")], "sleep": ["SLP", Color("a0b9d4")]}
 const BADGE_W := 30.0
 
 
@@ -498,6 +498,10 @@ func _play(events: Array) -> void:
 				_set_status(side, str(e["status"]))
 				if str(e["status"]) == "stun":
 					_sfx("stun")
+				elif str(e["status"]) == "sleep":
+					_sfx("stun")
+			"wake":
+				_set_status(int(e["side"]), "")
 			"stat":
 				var stats: Dictionary = _shown_stages.get_or_add(str(e["uid"]), {})
 				stats[str(e["stat"])] = int(e["stage"])

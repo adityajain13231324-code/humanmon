@@ -175,6 +175,20 @@ func _exercise_theme(theme: String) -> void:
 	await _click(b, "FIGHT")
 	_check((b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text) == fight_cards, "%s: Fight cards are identical after SCAN" % theme)
 	var fighter := (b.get("state") as BattleState).fighter(0)
+	if theme == "classic":
+		var playback: Array = [
+			{"type": "status", "side": 0, "uid": fighter.uid, "status": "sleep", "text": ""},
+			{"type": "stat", "side": 0, "uid": fighter.uid, "stat": "def", "stage": 1, "text": "Iron Man's Defense rose!"},
+		]
+		b.call("_play", playback)
+		await process_frame
+		_check(b.get("_info")[0]["status"] == "sleep" and b.get("_shown_stages")[fighter.uid]["def"] == 1, "sleep and Defense indicators follow their playback events")
+		await _capture("batch3_sleep_and_stat")
+		b.call("_do_advance")
+		await process_frame
+		b.call("_set_status", 0, "")
+		b.get("_shown_stages").clear()
+		b.call("_show_fight")
 	var former_pp := fighter.pp.duplicate()
 	fighter.pp["laser"] = 0
 	fighter.pp["mega_beam"] = 0
