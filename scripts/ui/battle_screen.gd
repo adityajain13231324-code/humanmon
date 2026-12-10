@@ -515,6 +515,10 @@ func _play(events: Array) -> void:
 				_show_heal(e)
 			"restore":
 				_sfx("heal")
+			"cure":
+				_sfx("heal")
+				if str(e["uid"]) == str(_disp_uid[int(e["side"])]):
+					_set_status(int(e["side"]), "")
 			"dodged":
 				_sfx("dodge")
 				_hop(int(e["side"]))
@@ -1613,7 +1617,7 @@ func _show_items(focus_label: String = "") -> void:
 		var r := _item_slot(i + first, n)
 		var b := _button("%s x%d" % [it.name, int(o["count"])], r.position, r.size, _show_item_target.bind(it.id), true, "card",
 			GauntletUI.GOLD, "x%d" % int(o["count"]))
-		b.set_meta("icon", "heal" if it.kind == "heal" and it.amount < 50 else ("big_heal" if it.kind == "heal" else it.kind))
+		b.set_meta("icon", "heal" if it.kind == "heal" and it.amount < 50 else ("big_heal" if it.kind == "heal" else ("item_" + it.id if it.kind == "cure" else it.kind)))
 		b.set_meta("label", it.name)
 		b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [it.name, it.description])
 		_menu_area.add_child(b)
@@ -1634,6 +1638,9 @@ func _show_item_target(item_id: String) -> void:
 	if it.kind == "heal" and not opts.any(func(o: Dictionary) -> bool: return bool(o["enabled"])):
 		var all_full := opts.all(func(o: Dictionary) -> bool: return str(o["reason"]) == "HP is full")
 		_side_info.text = "[color=#ffcf88]%s[/color]" % ("Everyone is already at full HP." if all_full else "No ally can use this Potion.")
+		return
+	if it.kind == "cure" and not opts.any(func(o: Dictionary) -> bool: return bool(o["enabled"])):
+		_side_info.text = "[color=#ffcf88]No one on your team needs the %s.[/color]" % it.name
 		return
 	if it.kind == "restore_uses":
 		var me := state.fighter(0)

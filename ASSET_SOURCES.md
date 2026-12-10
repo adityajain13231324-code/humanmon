@@ -105,6 +105,7 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/ambience/cave_drips.wav` | Made by `tools/make_cave_ambience.py` (seeded noise and synthesised drops) | Project (code) | Original, made for this project | Sable Ink Cave background loop |
 | `data/audio/sfx_levels.json` | Made by `tools/level_sfx.py` from the sound files already listed here | Project (code) | Data, not a sound | Per-sound volume levels |
 | `assets/ui/icons/item_town_map.png` | Drawn by `tools/make_town_map_icon.py` (24×24 folded map, navy outline from docs/ART_STYLE.md) | This project | Original, no outside material | Re-run the script to change it |
+| `assets/ui/icons/item_burn_balm.png`, `item_jolt_tonic.png`, `item_clear_charm.png` | Drawn by `tools/make_cure_icons.py` (24×24 stand-ins until Gemini pack 2 job 06) | This project | Original, no outside material | Re-run the script to change them |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
 

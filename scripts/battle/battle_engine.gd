@@ -324,6 +324,13 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 		"revive":
 			if f.alive():
 				return "not knocked out"
+		"cure":
+			if not f.alive():
+				return "knocked out"
+			if f.status == "":
+				return "nothing to cure"
+			if it.status != "any" and f.status != it.status:
+				return "not burned" if it.status == "burn" else "not stunned"
 		"restore_uses":
 			if f.index != state.active[0]:
 				return "not out now"
@@ -703,6 +710,11 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 			var m := state.content.get_move(str(action["move"]))
 			tf.pp[m.id] = m.pp
 			ev.append(_ev("restore", "%s's uses are back to %d/%d." % [m.name, m.pp, m.pp], {"side": 0, "uid": tf.uid, "move": m.id}))
+		"cure":
+			var was := tf.status
+			tf.status = ""
+			ev.append(_ev("cure", ("%s's burn is healed!" if was == "burn" else "%s can move freely again!") % tf.def.name,
+				{"side": 0, "uid": tf.uid, "status": was}))
 
 
 static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array) -> void:

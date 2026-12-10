@@ -18,7 +18,7 @@ func _init() -> void:
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
-		"t_transform", "t_items", "t_options_rejected",
+		"t_transform", "t_items", "t_cure_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
 		"t_catching", "t_wild_data",
@@ -607,6 +607,62 @@ func t_items() -> void:
 	eq(r.teams[0][0].hp, 78, "revived with half of 155 = 77.5 -> 78 HP")
 	eq(str(ev3[1]["text"]), "Iron Man is back in the fight with 78 HP!", "revive message")
 	check(bool(BattleEngine.item_targets(r, "small_potion")[0]["enabled"]), "revived Humanmon can be healed")
+
+
+func t_cure_items() -> void:
+	var db := content()
+	check(db.items.has("burn_balm") and db.get_item("burn_balm").kind == "cure" and db.get_item("clear_charm").status == "any", "the three cure items load")
+	var s := battle_opt(db, ["iron_man", "spider_man"], "t_slow", {"bag": {"burn_balm": 1, "jolt_tonic": 1, "clear_charm": 1}})
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "burn_balm", "target": 0}), "Can't use Burn Balm on Iron Man (nothing to cure).", "no cure without a status")
+	eq(int(s.bag["burn_balm"]), 1, "a refused cure costs nothing")
+	s.fighter(0).status = "stun"
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "burn_balm", "target": 0}), "Can't use Burn Balm on Iron Man (not burned).", "Burn Balm doesn't cure stun")
+	var ev := BattleEngine.take_turn(s, {"kind": "item", "item": "jolt_tonic", "target": 0})
+	var cures := of_type(ev, "cure")
+	check(cures.size() == 1 and str(cures[0]["text"]) == "Iron Man can move freely again!" and str(cures[0]["status"]) == "stun", "Jolt Tonic cures stun with a message")
+	check(s.fighter(0).status == "" and not s.bag.has("jolt_tonic"), "status cleared and the tonic used up")
+	s.fighter(0).status = "burn"
+	BattleEngine.take_turn(s, {"kind": "item", "item": "clear_charm", "target": 0})
+	check(s.fighter(0).status == "" and not s.bag.has("clear_charm"), "Clear Charm cures a burn")
+	s.teams[0][1].status = "burn"
+	eq(BattleEngine.check_action(s, {"kind": "item", "item": "burn_balm", "target": 1}), "", "a cure works on a benched teammate too")
+	# Kogane Mart sells the two single cures, next to the potions
+	var shops: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/shops.json"))["shops"]
+	var kogane_ids: Array = (shops["kogane"]["stock"] as Array).map(func(x: Dictionary) -> String: return str(x["id"]))
+	check(kogane_ids.has("burn_balm") and kogane_ids.has("jolt_tonic") and not kogane_ids.has("clear_charm"), "Kogane Mart stocks Burn Balm and Jolt Tonic (Clear Charm is a find)")
+	# Clear Charm: a hidden pickup on the fork, on a free, reachable cell
+	var fork: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/route1_fork.json"))
+	var charm: Array = (fork["pickups"] as Array).filter(func(x: Dictionary) -> bool: return x["item"] == "clear_charm")
+	check(charm.size() == 1 and str(charm[0]["texture"]) == "", "one hidden Clear Charm on the fork")
+	if charm.size() == 1:
+		var cell := Vector2i(int(charm[0]["x"]), int(charm[0]["y"]))
+		var grid: Array = fork["blocked"]
+		check(str(grid[cell.y])[cell.x] == ".", "the Clear Charm cell is walkable")
+		var taken := false
+		for group in ["npcs", "signs", "warps"]:
+			for o: Dictionary in fork.get(group, []):
+				if int(o.get("x", -1)) == cell.x and int(o.get("y", -1)) == cell.y:
+					taken = true
+		check(not taken, "nothing else stands on the Clear Charm cell")
+		var start: Array = fork["spawns"]["entrance"]
+		var seen := {Vector2i(int(start[0]), int(start[1])): true}
+		var todo: Array[Vector2i] = [Vector2i(int(start[0]), int(start[1]))]
+		while not todo.is_empty():
+			var c: Vector2i = todo.pop_back()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = c + d
+				if n.y >= 0 and n.y < grid.size() and n.x >= 0 and n.x < str(grid[n.y]).length() and str(grid[n.y])[n.x] == "." and not seen.has(n):
+					seen[n] = true
+					todo.append(n)
+		check(seen.has(cell), "the Clear Charm can be reached from the fork's entrance")
+	# Validation
+	var bad := ContentDB.new()
+	bad.load_files(ContentDB.DEFAULT_FILES, [{"items": [
+		{"id": "odd_cure", "name": "Odd Cure", "kind": "cure", "status": "sleep", "description": "x"},
+		{"id": "odd_potion", "name": "Odd Potion", "kind": "heal", "amount": 5, "status": "burn", "description": "x"}]}])
+	var errs := "\n".join(bad.errors)
+	check(errs.contains("cures, so it needs a 'status' of burn, stun, any"), "a cure with a bad status is reported")
+	check(errs.contains("only cure items use one"), "a status on a non-cure item is reported")
 
 
 func t_options_rejected() -> void:

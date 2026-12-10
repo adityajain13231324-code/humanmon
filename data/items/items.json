@@ -3,7 +3,10 @@
   {"id": "small_potion", "name": "Small Potion", "kind": "heal", "amount": 20, "description": "Gives back 20 HP."},
   {"id": "big_potion", "name": "Big Potion", "kind": "heal", "amount": 60, "description": "Gives back 60 HP."},
   {"id": "ether", "name": "Ether", "kind": "restore_uses", "description": "Refills one move of the Humanmon out now."},
-  {"id": "revive_shard", "name": "Revive Shard", "kind": "revive", "amount": 50, "description": "Brings back a knocked-out Humanmon with half its HP."}
+  {"id": "revive_shard", "name": "Revive Shard", "kind": "revive", "amount": 50, "description": "Brings back a knocked-out Humanmon with half its HP."},
+  {"id": "burn_balm", "name": "Burn Balm", "kind": "cure", "status": "burn", "description": "A cooling salve. Heals a burn in battle."},
+  {"id": "jolt_tonic", "name": "Jolt Tonic", "kind": "cure", "status": "stun", "description": "A fizzy shock to the system. Cures stun in battle."},
+  {"id": "clear_charm", "name": "Clear Charm", "kind": "cure", "status": "any", "description": "An old paper charm. Clears a burn or a stun in battle."}
  ],
  "test_bag": {"small_potion": 3, "big_potion": 1, "ether": 2, "revive_shard": 1}
 }

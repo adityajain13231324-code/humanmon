@@ -137,6 +137,9 @@ func _set_mode(m: String) -> void:
 		for id in bag:
 			if int(bag[id]) > 0 and int(_prices.get(str(id), 0)) > 0 and _item(str(id)) != null:
 				_goods.append({"id": str(id), "price": int(_prices[str(id)]) / 2})
+	# The list has MAX_ROWS slots and no scrolling yet: never index past them.
+	if _goods.size() > MAX_ROWS:
+		_goods.resize(MAX_ROWS)
 	for i in MAX_ROWS:
 		rows[i].visible = i < _goods.size()
 		rows[i].disabled = i >= _goods.size()
@@ -224,6 +227,8 @@ func _sfx(n: String) -> void:
 func _icon_kind(it: ItemDef) -> String:
 	if it.kind == "heal":
 		return "heal" if it.amount < 50 else "big_heal"
+	if it.kind == "cure":
+		return "item_" + it.id
 	return it.kind
 
 

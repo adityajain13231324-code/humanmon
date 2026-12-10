@@ -154,6 +154,16 @@
    "lines": [
     "A Revive Shard glinted in the moss beside the stones."
    ]
+  },
+  {
+   "id": "route1_fork_clear_charm",
+   "x": 29,
+   "y": 1,
+   "item": "clear_charm",
+   "texture": "",
+   "lines": [
+    "It was tucked behind an old post, out of the wind."
+   ]
   }
  ],
  "blots": [],

@@ -864,4 +864,6 @@ func _draw_bag() -> void:
 func _icon_kind(it: ItemDef) -> String:
 	if it.kind == "heal":
 		return "heal" if it.amount < 50 else "big_heal"
+	if it.kind == "cure":
+		return "item_" + it.id
 	return it.kind
