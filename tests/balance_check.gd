@@ -24,6 +24,9 @@ const BANDS := {
 	"kenji": [20, 100],              # Flash vs Iron Man is a known hard matchup (batch 1: 70%); just not hopeless
 	"goku_spar": [0, 100],           # information only: the spar is a lesson, losing is allowed
 	"kratos_pair": [20, 100],        # Kratos resists Captain America and Thor; a team should still pass sometimes
+	# Jun's first battle at the fork: two heroes, the lead beats your starter's Stone. Losing is allowed
+	# (the story goes on either way), but a lone starter should still win it some of the time.
+	"rival_jun_1": [15, 100],
 }
 
 var _db: ContentDB
@@ -46,6 +49,8 @@ func _initialize() -> void:
 		_fight("kenji", "%s Lv7 vs Kenji (Flash Lv7)" % st, {st: 7}, "route1_kenji", 7)
 	for st: String in STARTERS:
 		_fight("goku_spar", "%s Lv7 vs Goku's spar (Lv%d)" % [st, BattleEngine.ROUTE1_SPAR_LEVEL], {st: 7}, BattleEngine.ROUTE1_SPAR, BattleEngine.ROUTE1_SPAR_LEVEL)
+	for st: String in STARTERS:
+		_fight("rival_jun_1", "%s Lv7 alone vs Rival Jun (2 heroes Lv%d)" % [st, RivalScenes.LEVEL], {st: 7}, RivalScenes.encounter_for({"starter": st}), RivalScenes.LEVEL)
 	for st: String in STARTERS:
 		_fight("kratos_pair", "%s Lv12 + Spider-Man Lv10 vs Kratos Lv30 (trust)" % st, {st: 12, "spider_man": 10}, "pedestal_kratos", 30, {"trust": true})
 	print("")

@@ -1028,6 +1028,7 @@ func finish_route1_spar_arrival(overworld: Control) -> void:
 			lesson = "[proud] You read me clean. I'll remember that."
 		elif result == "draw":
 			lesson = "[proud] You held your ground. Let's call it even."
+		await overworld.call("cinema_bars", true)
 		await dialog.say([lesson, "Hold still. Let's get your team back on its feet."], "Goku")
 		sfx("route1_gentle_heal")
 		await _spar_fx(player, "heal_ring_96x96_8f", 8, Vector2(0, -12), 0.47)
@@ -1053,7 +1054,9 @@ func finish_route1_spar_arrival(overworld: Control) -> void:
 		else:
 			sfx("route1_departure_gust")
 		actor.hide()
+		overworld.call("cinema_bars", false)
 		npcs.erase(ROUTE1_SPAR_ACTOR)
+		story_session.erase("actor_spot")
 		actor.queue_free()
 	route1_spar_departing = false
 
@@ -1170,29 +1173,51 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 	var trial := _story_route_trial
 	_story_route_trial = {}
 	var pending: Array = story_session["pending"]
+	var rival := str(trial.get("rival", ""))
 	if state != null and not fled:
+		if rival != "":
+			# A rival battle happens once: win or lose, the story moves on (see RivalScenes).
+			Story.set_flag(story, rival + "_done")
+			story_session["rival_departing"] = state.result
 		if state.result == "victory":
 			var flag := str(trial.get("flag", ""))
 			if flag != "":
 				Story.set_flag(story, flag)
+			# A boss with an after-battle scene (the Ink Warden) says these lines inside the scene instead.
+			var scene := str(trial.get("after_scene", ""))
+			var said: Array = []
 			if bool(trial.get("boss", false)):
-				pending.append("The ink ring sinks into the stone. The way back is quiet now.")
+				said.append("The ink ring sinks into the stone. The way back is quiet now.")
 			var woke := Story.awaken_for_flag(story, flag)
 			if woke != "":
-				pending.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
+				said.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
+				if woke == FieldPowers.REVEAL_STONE:
+					said.append_array(FieldPowers.REVEAL_LEARNED)
+			if scene != "":
+				story_session["after_scene"] = {"kind": scene, "lines": said, "stone": woke}
+			else:
+				pending.append_array(said)
 			var prize := int(trial.get("prize", 0))
 			if prize > 0:
 				Story.add_money(story, prize)
 				pending.append("You got %s for winning!" % Story.money_text(prize))
 			var recruit: Dictionary = trial.get("recruit", {})
+			var joined: Array = []
 			if str(recruit.get("id", "")) != "" and content.characters.has(str(recruit["id"])):
 				var rid := str(recruit["id"])
 				var rname: String = (content.characters[rid] as CharacterDef).name
 				var where := Story.recruit(story, rid, int(recruit.get("level", 1)))
 				if where == "party":
-					pending.append("%s joined your team at Lv %d!" % [rname, int(recruit.get("level", 1))])
+					joined.append("%s joined your team at Lv %d!" % [rname, int(recruit.get("level", 1))])
 				elif where == "box":
-					pending.append("Your team is full, so %s went to the Center PC box." % rname)
+					joined.append("Your team is full, so %s went to the Center PC box." % rname)
+			# The person you beat says their piece where they stand (and a partner hero joins you there).
+			if rival == "" and scene == "" and _story_blot != "":
+				story_session["after_battle"] = {"id": _story_blot, "joined": joined, "hero": str(recruit.get("id", ""))}
+			else:
+				pending.append_array(joined)
+		elif state.result == "defeat" and rival != "":
+			story.erase("hp")   # no walk home after a rival battle; your team gets back up
 		elif state.result == "defeat":
 			# Retreat to the near side rather than punishing exploration with a long walk from home.
 			var map_id := str(story.get("map", "route1"))

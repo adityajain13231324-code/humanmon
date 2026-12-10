@@ -2,6 +2,7 @@
  "npcs": {
   "route1_kratos": {
    "name": "Kratos",
+   "after_battle": ["You fought as one. Few do.", "Then I walk with you. Do not make me regret it."],
    "talk": [
     {
      "if": ["kratos_joined"],
@@ -34,6 +35,12 @@
     {
      "lines": ["See the driftwood? It spins before it breaks out of the current.", "A good fight's the same. Find the pause and you get a turn."]
     }
+   ]
+  },
+  "rival_jun": {
+   "name": "Jun",
+   "talk": [
+    {"lines": ["Jun is leaning on the stair rail, turning a colourless crystal over in his fingers."]}
    ]
   },
   "route1_goku": {

@@ -18,6 +18,15 @@
   Lv 20) once any Stone is awake. Rules: `docs/IMPLEMENTATION_DECISIONS.md` ("Chapter 1: Six Stones").
   Checks: `tests/six_stones_test.gd` (headless) and `tests/six_stones_live.gd` (real screens; windowed with
   `HUMANMON_TEST_ARTIFACTS=<folder>` it saves screenshots).
+- **Rival and REVEAL (branch `claude/rival-reveal`, 2026-12-10):** Jun, the rival, battles you at the fork after
+  Goku's spar (`scripts/story/rival_scenes.gd`; win or lose the story goes on). The Reality Stone's REVEAL melts
+  five ink-fake walls with items behind them (`scripts/overworld/field_powers.gd`, maps' `"reveal_walls"`).
+  Rules: `docs/IMPLEMENTATION_DECISIONS.md` ("Rival Jun and the REVEAL field power"). Check: `tests/rival_reveal_test.gd`.
+  Same branch: people stay where a battle started, the Ink Warden's meeting and victory cutscenes
+  (`scripts/story/warden_scenes.gd`), partner heroes joining on the map, Gemini emote bubbles, the Chapter 1 card,
+  and building shadows (`scripts/overworld/building_depth.gd`). Check: `tests/cutscenes_test.gd`. Decisions:
+  "Cutscene fixes, the Ink Warden scenes and town depth". Next prompts: `CHATGPT_PROMPT_4.txt`,
+  `GEMINI_ASSET_PROMPTS_5.txt` (owner's copies in the project folder, not committed).
 - **Still open:** the catch bonus for awake Stones (waits for the battle rework), Wardens for the other five
   Stones, opening the washed-out road north of Kogane, and the Windline ropeway.
 

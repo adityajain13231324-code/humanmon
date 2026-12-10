@@ -1373,5 +1373,20 @@
    744,
    5
   ]
+ ],
+ "pickups": [
+  {
+   "id": "hopewell_pond_nook",
+   "x": 54,
+   "y": 13,
+   "item": "big_potion",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "Behind the fake wall, a Big Potion was tucked between the tree roots."
+   ]
+  }
+ ],
+ "reveal_walls": [
+  {"id": "hopewell_pond_wall", "x": 57, "y": 19}
  ]
 }

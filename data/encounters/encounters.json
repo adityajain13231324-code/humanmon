@@ -71,6 +71,36 @@
    "story_only": true
   },
   {
+   "id": "rival_jun_1_vs_iron_man",
+   "name": "Rival Jun",
+   "enemies": [
+    "flash",
+    "edward_elric"
+   ],
+   "description": "Jun's first battle at the Route 1 fork (his lead beats your starter's Stone).",
+   "story_only": true
+  },
+  {
+   "id": "rival_jun_1_vs_captain_america",
+   "name": "Rival Jun",
+   "enemies": [
+    "edward_elric",
+    "batman"
+   ],
+   "description": "Jun's first battle at the Route 1 fork (his lead beats your starter's Stone).",
+   "story_only": true
+  },
+  {
+   "id": "rival_jun_1_vs_thor",
+   "name": "Rival Jun",
+   "enemies": [
+    "batman",
+    "flash"
+   ],
+   "description": "Jun's first battle at the Route 1 fork (his lead beats your starter's Stone).",
+   "story_only": true
+  },
+  {
    "id": "trust_spider_man",
    "name": "Spider-Man’s Trust Test",
    "enemies": [

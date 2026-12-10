@@ -703,5 +703,20 @@
    ]
   }
  ],
- "counters": []
+ "counters": [],
+ "pickups": [
+  {
+   "id": "kogane_grove_nook",
+   "x": 46,
+   "y": 6,
+   "item": "big_potion",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Big Potion was waiting in the quiet grove behind the fake wall."
+   ]
+  }
+ ],
+ "reveal_walls": [
+  {"id": "kogane_grove_wall", "x": 38, "y": 4}
+ ]
 }

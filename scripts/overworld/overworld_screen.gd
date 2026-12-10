@@ -23,6 +23,8 @@ var _west_trail: WestTrail
 var _route_gate_patch: Sprite2D
 var _route_pickup_nodes: Dictionary = {}
 var _route_pickup_index: Dictionary = {}
+var _depth: BuildingDepth
+var _reveal_walls: Dictionary = {}     # Vector2i -> {"id": wall id, "sprite": Sprite2D} (FieldPowers.REVEAL)
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -77,6 +79,7 @@ const CINEMA_BAR := 30.0
 ## Opponents who get the big close-up before their fight: actor -> [character, name, subtitle].
 const SPLASH := {
 	"route1_kratos": ["kratos", "Kratos", "Lv %d  ·  The Ghost of Sparta", Color("c8402e")],
+	"sable_ink_warden": ["ink_warden", "Ink Warden", "Lv %d  ·  Keeper of the Reality Stone", Color("7a5cc8")],
 }
 var _step_alt := 0
 var hud: OverworldHud
@@ -135,6 +138,8 @@ func _ready() -> void:
 	atmo = Atmosphere.new()
 	add_child(atmo)
 	atmo.setup(main, map, story, _world, self, _banner)
+	if _depth != null:
+		_depth.atmo = atmo
 	_update_camera()
 	call_deferred("_on_enter")
 
@@ -180,6 +185,7 @@ func _build_world() -> void:
 		_route_gate_patch.centered = false
 		_route_gate_patch.position = Vector2(29 * T, 37)
 		_world.add_child(_route_gate_patch)
+	_depth = BuildingDepth.mount(_world, map)   # sun shadows and wall shading for the town's buildings
 	_build_comet_details()
 	_build_route_pickups()
 	_anim = AnimLayer.new()
@@ -190,6 +196,7 @@ func _build_world() -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	_world.add_child(_actors)
+	_build_reveal_walls()
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
 		var above_tex := load(map.above_path) as Texture2D
 		if map.id == Story.TOWN:
@@ -528,7 +535,20 @@ func _make_actor(id: String, kind: String, tex: Texture2D, c: Vector2i, f: Strin
 
 ## Reconcile people with the current flags: for example, Mom heads home and Kim steps aside.
 ## A conditional NPC can also specify a fallback tile if the player's save is on their usual spot.
+## Someone who walked up to you for a battle is still standing there when the map comes back
+## (instead of popping back to their post). Kept until you leave the map.
+func _remember_spot(a: Actor) -> void:
+	if a == null or a.kind != "person" or not npcs.has(a.actor_id):
+		return
+	(main.get("story_session") as Dictionary)["actor_spot"] = {"map": map.id, "id": a.actor_id, "cell": [a.cell.x, a.cell.y], "facing": a.facing}
+
+
 func _place_npcs_for_flags() -> void:
+	var story_session: Dictionary = main.get("story_session")
+	var spot: Dictionary = story_session.get("actor_spot", {})
+	if not spot.is_empty() and str(spot.get("map", "")) != map.id:
+		story_session.erase("actor_spot")
+		spot = {}
 	if is_instance_valid(_route_gate_patch):
 		_route_gate_patch.visible = Story.has(story, "has_starter")
 	for n: Dictionary in map.npcs:
@@ -538,8 +558,15 @@ func _place_npcs_for_flags() -> void:
 		visible_here = visible_here and (not n.has("hide_if") or not Story.has(story, str(n["hide_if"])))
 		if id == "route1_goku" and bool(main.get("route1_spar_departing")):
 			visible_here = true
+		if id == RivalScenes.ACTOR and RivalScenes.departing(main):
+			visible_here = true
+		if str((story_session.get("after_battle", {}) as Dictionary).get("id", "")) == id:
+			visible_here = true   # a partner hero stays for their joining scene
 		var a: Actor = npcs.get(id)
 		if not visible_here:
+			if str(spot.get("id", "")) == id:   # they've left: forget where they stood
+				story_session.erase("actor_spot")
+				spot = {}
 			if a != null:
 				a.queue_free()
 				npcs.erase(id)
@@ -554,6 +581,12 @@ func _place_npcs_for_flags() -> void:
 			var sprite := load(sprite_path) as Texture2D
 			a = _make_actor(id, str(n.get("actor_kind", "person")), sprite, spawn, str(n["facing"]))
 			a.data = n
+			if str(spot.get("id", "")) == id:
+				var at: Array = spot["cell"]
+				var c := Vector2i(int(at[0]), int(at[1]))
+				if c != player.cell and not map.is_blocked(c):
+					a.place(c)
+					a.face(str(spot.get("facing", a.facing)))
 			npcs[id] = a
 			_npc_timer[id] = _rng.randf_range(1.0, 3.0)
 		if n.has("after_flag") and Story.has(story, str(n["after_flag"])):
@@ -562,6 +595,7 @@ func _place_npcs_for_flags() -> void:
 				a.place(c)
 				a.home = c
 				a.face(str(n.get("after_facing", n["facing"])))
+	WardenScenes.dress(main, self)
 
 
 func _build_hud() -> void:
@@ -601,6 +635,13 @@ func _on_enter() -> void:
 		Story.set_flag(story, "start_thought")
 		await dialog.say(StoryText.fill_all(text.lines("start_thought"), _vars()))
 		_save()
+	# After-battle scenes come before the prize / level lines, so the story beat lands first.
+	if WardenScenes.waiting(main):
+		await WardenScenes.after(main, self)
+	if RivalScenes.departing(main):
+		await RivalScenes.depart(main, self)
+	if session.has("after_battle"):
+		await _after_battle_scene()
 	var pending: Array = session.get("pending", [])
 	if not pending.is_empty():
 		session["pending"] = []
@@ -609,6 +650,12 @@ func _on_enter() -> void:
 		await main.call("finish_route1_spar_arrival", self)
 	if goku_should_approach():
 		main.call("route1_goku_cutscene", self)
+		return
+	if RivalScenes.should_approach(main, self):
+		RivalScenes.approach(main, self)
+		return
+	if WardenScenes.should_meet(main, self):
+		WardenScenes.meet(main, self)
 		return
 	busy = false
 
@@ -923,12 +970,18 @@ func _advance_player(ticks: int) -> void:
 		if _route_pickup_index.has(player.cell):
 			_take_route_pickup(player.cell)
 			break
+		if WardenScenes.should_meet(main, self):
+			WardenScenes.meet(main, self)
+			break
 		var spotter := _trainer_sees_player()
 		if spotter != null:
 			_trainer_walk_up(spotter)
 			break
 		if goku_should_approach():
 			main.call("route1_goku_cutscene", self)
+			break
+		if RivalScenes.should_approach(main, self):
+			RivalScenes.approach(main, self)
 			break
 		if _is_first_comet_rim(player.cell):
 			_first_comet_rim()
@@ -1035,6 +1088,8 @@ func _interact() -> void:
 			who = _occupant(front + d * 2)   # a deep counter (the Mart's is two tiles)
 	if who == null and _route_pickup_index.has(front):
 		await _take_route_pickup(front)
+	elif who == null and _reveal_walls.has(front):
+		await _try_reveal(front)
 	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == "up":
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
@@ -1122,6 +1177,12 @@ func _talk(a: Actor) -> void:
 			return
 		busy = false
 		return
+	if a.actor_id == RivalScenes.ACTOR and not Story.has(story, RivalScenes.DONE_FLAG):
+		if await RivalScenes.approach(main, self):
+			return
+	if a.actor_id == WardenScenes.ACTOR and not Story.has(story, WardenScenes.FLAG) and not bool(session.get("warden_met", false)):
+		await WardenScenes.meet(main, self, true)
+		return
 	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
 	if str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle"]:
@@ -1140,21 +1201,7 @@ func _talk(a: Actor) -> void:
 					a.face(str(a.data.get("facing", "down")))
 					busy = false
 					return
-				_suspend_movement()
-				if SPLASH.has(a.actor_id):
-					var sp: Array = SPLASH[a.actor_id]
-					await cinema_bars(true)
-					await boss_splash(str(sp[0]), str(sp[1]), str(sp[2]) % int(a.data.get("level", 6)), sp[3])
-					cinema_bars(false)
-				_sfx("route_trainer_notice")
-				await _encounter_transition(a, Color("78708e"), 0, 0.0)
-				main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, {
-					"flag": flag,
-					"boss": boss,
-					"recruit": {"id": str(a.data.get("hero", "")), "level": int(a.data.get("join_level", a.data.get("level", 6)))} if trust else {},
-					"prize": int(a.data.get("prize", 0 if trust else 12 * int(a.data.get("level", 6)) * (2 if boss else 1))),
-					"background": str(a.data["background"]) if a.data.has("background") else "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
-				})
+				await begin_route_trial(a)
 				return
 	for f in entry.get("set", []):
 		Story.set_flag(story, str(f))
@@ -1180,6 +1227,89 @@ func _talk(a: Actor) -> void:
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
 	busy = false
+
+
+## After you beat someone on the map: they turn to you and say their piece (their "after_battle" lines,
+## or their usual line for after you've won). A partner hero (trust test) then turns into a light in their
+## Stone's colour and flies into your gauntlet, and "X joined your team" is said.
+func _after_battle_scene() -> void:
+	var info: Dictionary = session.get("after_battle", {})
+	session.erase("after_battle")
+	var a: Actor = npcs.get(str(info.get("id", "")))
+	var joined: Array = info.get("joined", [])
+	var hero := str(info.get("hero", ""))
+	if a == null or a.kind != "person":
+		if not joined.is_empty():
+			await dialog.say(joined)
+		return
+	busy = true
+	var d := a.cell - player.cell
+	if absi(d.x) + absi(d.y) == 1:
+		a.face(TownMap.dir_name(-d))
+		player.face(TownMap.dir_name(d))
+	var entry: Dictionary = text.section("npcs").get(a.actor_id, {})
+	var lines: Array = entry.get("after_battle", [])
+	if lines.is_empty():
+		lines = text.pick_talk(a.actor_id, story.get("flags", {})).get("lines", [])
+	if hero != "":
+		await cinema_bars(true)
+		await pan_camera((a.position + player.position) / 2.0 + Vector2(0, -16), 0.5)
+		a.show_emote("star", 0.8)
+		await get_tree().create_timer(0.5).timeout
+	if not lines.is_empty():
+		await dialog.say(StoryText.fill_all(lines, _vars()), text.npc_name(a.actor_id))
+	if hero != "":
+		var def: CharacterDef = (main.get("content") as ContentDB).get_character(hero)
+		var tint: Color = Stones.COLORS.get(def.stone if def != null else "", GauntletUI.GOLD)
+		_sfx("charge")
+		if not _reduced_motion():
+			var fade := a.create_tween().set_parallel()
+			fade.tween_property(a, "modulate", Color(tint.r * 2.0, tint.g * 2.0, tint.b * 2.0, 0.0), 0.6)
+			fade.tween_property(a, "scale", Vector2(0.6, 1.3), 0.6).set_trans(Tween.TRANS_SINE)
+			await fade.finished
+		a.hide()
+		await WardenScenes.stone_light(main, self, a.position + Vector2(0, -20), player, _reduced_motion(), tint)
+		screen_flash(0.5, 0.4)
+		if not bool(main.call("jingle", "partner_jingle")):
+			_sfx("item_get")
+	if not joined.is_empty():
+		await dialog.say(joined)
+	if hero != "":
+		_place_npcs_for_flags()
+		await cinema_bars(false)
+		await release_camera(0.4)
+	_save()
+
+
+## Starts a map person's battle (trainer, boss or trust test) after they've said YES: the boss card for
+## the big ones, the flash, then the battle. The caller has already saved.
+func begin_route_trial(a: Actor) -> void:
+	_suspend_movement()
+	var trust := str(a.data.get("event", "")) == "trust_battle"
+	var flag := str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))
+	var boss := str(a.data.get("encounter", "")) == "boss"
+	if SPLASH.has(a.actor_id):
+		var sp: Array = SPLASH[a.actor_id]
+		var bars_were := _cinema_bars_on()
+		if not bars_were:
+			await cinema_bars(true)
+		await boss_splash(str(sp[0]), str(sp[1]), str(sp[2]) % int(a.data.get("level", 6)), sp[3])
+		if not bars_were:
+			cinema_bars(false)
+	_sfx("route_trainer_notice")
+	await _encounter_transition(a, Color("78708e"), 0, 0.0, false)   # they've already noticed you
+	main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, {
+		"flag": flag,
+		"boss": boss,
+		"after_scene": str(a.data.get("after_scene", "")),
+		"recruit": {"id": str(a.data.get("hero", "")), "level": int(a.data.get("join_level", a.data.get("level", 6)))} if trust else {},
+		"prize": int(a.data.get("prize", 0 if trust else 12 * int(a.data.get("level", 6)) * (2 if boss else 1))),
+		"background": str(a.data["background"]) if a.data.has("background") else "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
+	})
+
+
+func _cinema_bars_on() -> bool:
+	return not _cinema_bars.is_empty() and (_cinema_bars[0] as ColorRect).position.y > -CINEMA_BAR + 1
 
 
 func _read_sign(id: String) -> void:
@@ -1222,6 +1352,65 @@ func _route_gate_line(w: Dictionary) -> void:
 	busy = true
 	_suspend_movement()
 	await dialog.say([str(w.get("blocked_line", "Not this way yet."))])
+	busy = false
+
+
+## Ink-fake walls (REVEAL): block their cell and stand a mossy wall on it until they're melted.
+func _build_reveal_walls() -> void:
+	var walls := FieldPowers.standing(map, story)
+	if walls.is_empty():
+		return
+	var tex := load(FieldPowers.WALL_TEXTURE) as Texture2D
+	for c: Vector2i in walls:
+		map.set_blocked(c, true)
+		var wall := Sprite2D.new()
+		wall.texture = tex
+		wall.offset = Vector2(0, -22)
+		wall.position = Actor.feet(c)
+		_actors.add_child(wall)
+		if not _reduced_motion():   # a slow violet breath so it reads as "not quite real"
+			var tw := wall.create_tween().set_loops()
+			tw.tween_property(wall, "modulate", Color(1.12, 1.0, 1.25), 1.4).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(wall, "modulate", Color.WHITE, 1.4).set_trans(Tween.TRANS_SINE)
+		_reveal_walls[c] = {"id": walls[c], "sprite": wall}
+
+
+## Facing a fake wall: a hint until the Reality Stone is awake, then a YES/NO to melt it.
+func _try_reveal(cell: Vector2i) -> void:
+	busy = true
+	_suspend_movement()
+	var wall: Dictionary = _reveal_walls[cell]
+	if not FieldPowers.can_reveal(story):
+		await dialog.say(["A mossy stone wall. Faint violet light flickers along its cracks...", "It doesn't look quite real."])
+		busy = false
+		return
+	await dialog.say(["The wall's edges shimmer violet. The Reality Stone on your gauntlet pulses."])
+	var choice := await dialog.choose(["YES", "NO"], 1, "Use REVEAL?")
+	if choice != 0:
+		busy = false
+		return
+	Story.set_flag(story, FieldPowers.flag(str(wall["id"])))
+	if _save() != "":
+		Story.set_flag(story, FieldPowers.flag(str(wall["id"])), false)
+		await dialog.say(["Could not save. The wall is still here."])
+		busy = false
+		return
+	_sfx("charge")
+	screen_flash(0.35, 0.3)
+	var sprite: Sprite2D = wall["sprite"]
+	FieldPowers.melt_flakes(_world, Actor.feet(cell), _reduced_motion())
+	if is_instance_valid(sprite):
+		if _reduced_motion():
+			sprite.queue_free()
+		else:
+			var tw := sprite.create_tween().set_parallel()
+			tw.tween_property(sprite, "modulate", Color(0.6, 0.45, 1.0, 0.0), 0.6)
+			tw.tween_property(sprite, "scale", Vector2(1.1, 0.6), 0.6).set_trans(Tween.TRANS_SINE)
+			await tw.finished
+			sprite.queue_free()
+	map.set_blocked(cell, false)
+	_reveal_walls.erase(cell)
+	await dialog.say(["The ink-fake wall melted away! A hidden path lies beyond it."])
 	busy = false
 
 
@@ -1572,6 +1761,7 @@ func _reduced_motion() -> bool:
 
 ## The alert belongs to the bubble; the sting belongs to the actual transition.
 func _encounter_transition(actor: Actor, tint: Color, count: int, opacity: float, show_notice := true) -> void:
+	_remember_spot(actor)
 	if show_notice:
 		actor.show_emote("!")
 		_sfx("alert")

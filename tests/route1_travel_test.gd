@@ -79,6 +79,7 @@ func _run() -> void:
 		await refused(w, Vector2i(41, 9), "up")
 		await refused(w, Vector2i(23, 1), "up")
 		Story.set_flag(s, "route1_spar_complete")
+		Story.set_flag(s, RivalScenes.DONE_FLAG)   # travel only: Jun's battle is tested in rival_reveal_test.gd
 		w = await move_to_warp(w, Vector2i(41, 9), "up", "kogane_crossing")
 		w = await move_to_warp(w, Vector2i(1, 34), "left", "route1_fork")
 		w = await move_to_warp(w, Vector2i(4, 6), "up", "sable_ink_cave")

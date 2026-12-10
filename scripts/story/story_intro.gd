@@ -504,7 +504,9 @@ func _run() -> void:
 		return
 	if await _say(intro("end")):
 		return
-	await _fade_to(1.0, 0.6)
+	if await _fade_to(1.0, 0.6):
+		return
+	await _chapter_card("CHAPTER 1", "The Six Stones")
 
 
 ## Builds a bedroom: the sky behind the window, the room picture, and the boy.
@@ -591,6 +593,53 @@ func _card(line: String) -> bool:
 		l.modulate.a = t
 		await get_tree().process_frame
 	l.queue_free()
+	return _over
+
+
+## The chapter's painted title card (owner's Gemini art) with its name, faded in over black and out again.
+func _chapter_card(number: String, title: String) -> bool:
+	const CARD := "res://assets/ui/chapter_card_1.png"
+	if not ResourceLoader.exists(CARD):
+		return _over
+	var card := Control.new()
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.texture = load(CARD)
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.add_child(pic)
+	var band := ColorRect.new()   # a dark strip so the words read over the sky
+	band.color = Color(0.03, 0.04, 0.1, 0.62)
+	band.position = Vector2(0, 26)
+	band.size = Vector2(640, 74)
+	card.add_child(band)
+	for i in 2:
+		var l := Label.new()
+		l.text = number if i == 0 else title
+		l.add_theme_font_size_override("font_size", 14 if i == 0 else 30)
+		l.add_theme_color_override("font_color", Color("f2c94c") if i == 0 else Color.WHITE)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("outline_size", 4)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.position = Vector2(0, 32 if i == 0 else 52)
+		l.size = Vector2(640, 40)
+		card.add_child(l)
+	card.modulate.a = 0.0
+	add_child(card)
+	move_child(card, _flash.get_index() + 1)
+	main.call("sfx", "stone_socket")
+	var t := 0.0
+	while t < 1.0 and not _over:
+		t = minf(1.0, t + get_process_delta_time() / 0.8)
+		card.modulate.a = t
+		await get_tree().process_frame
+	var skipped := await _wait(2.4)
+	t = 1.0
+	while t > 0.0 and not skipped and not _over:
+		t = maxf(0.0, t - get_process_delta_time() / 0.7)
+		card.modulate.a = t
+		await get_tree().process_frame
+	card.queue_free()
 	return _over
 
 

@@ -242,6 +242,7 @@
   },
   "kogane_spider_man": {
    "name": "Spider-Man",
+   "after_battle": ["Okay, okay. You two are the real deal.", "Count me in. So how does this gauntlet thing work... whoa, whoa, WHOA!"],
    "talk": [
     {
      "if": [

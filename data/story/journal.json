@@ -214,6 +214,27 @@
     }
    ],
    "reward": "Supplies from Hale at each mark."
+  },
+  {
+   "id": "ink_fake_walls",
+   "title": "Walls That Aren't There",
+   "show": [
+    "stone_awake_reality"
+   ],
+   "steps": [
+    {
+     "goal": "Some mossy walls shimmer violet. Face one and use REVEAL. (Hopewell, Route 1, the fork, Kogane, Sable Ink Cave)",
+     "where": "route1_fork",
+     "done": [
+      "revealed_hopewell_pond_wall",
+      "revealed_route1_hedge_wall",
+      "revealed_fork_cliff_wall",
+      "revealed_kogane_grove_wall",
+      "revealed_cave_pocket_wall"
+     ]
+    }
+   ],
+   "reward": "Hidden items behind each wall."
   }
  ]
 }

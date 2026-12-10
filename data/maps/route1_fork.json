@@ -99,6 +99,17 @@
    "move": "still",
    "sprite_path": "res://assets/route1/goku/npc_goku_exact_96x192.png",
    "hide_if": "route1_spar_complete"
+  },
+  {
+   "id": "rival_jun",
+   "x": 23,
+   "y": 7,
+   "spawn_fallback": [24, 7],
+   "sprite": "rival_jun",
+   "facing": "down",
+   "move": "still",
+   "show_if": "route1_spar_complete",
+   "hide_if": "rival_jun_1_done"
   }
  ],
  "signs": [
@@ -145,6 +156,16 @@
   }
  ],
  "pickups": [
+  {
+   "id": "fork_cliff_nook",
+   "x": 34,
+   "y": 1,
+   "item": "ether",
+   "texture": "res://assets/overworld/route1/pickup_ether_32x32.png",
+   "lines": [
+    "Someone hid an Ether up here, behind a wall that was never there."
+   ]
+  },
   {
    "id": "route1_garden_shard",
    "x": 8,
@@ -242,5 +263,8 @@
   ".......................::..........~~~~~~.......",
   ".......................::..........~~~~~........",
   ".......................::.........~~~~~........."
+ ],
+ "reveal_walls": [
+  {"id": "fork_cliff_wall", "x": 30, "y": 3}
  ]
 }

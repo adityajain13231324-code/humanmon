@@ -23,6 +23,7 @@ var flowers: Array = []
 var sparkles: Array = []
 var warps: Array = []        # {x, y, kind: "door" (walk up into it) or "step" (walk onto it), to: map id, spawn}
 var pickups: Array = []     # optional one-time world items; flags live in Story
+var reveal_walls: Array = []   # ink-fake walls for the REVEAL field power (see FieldPowers)
 var music := ""
 var ambience := ""
 var grass_front := ""          # optional per-map "grass in front of your legs" picture (default: assets/overworld/grass_front.png)
@@ -69,6 +70,7 @@ func _from(d: Dictionary) -> void:
 	sparkles = d.get("sparkles", [])
 	warps = d.get("warps", [])
 	pickups = d.get("pickups", [])
+	reveal_walls = d.get("reveal_walls", [])
 	music = str(d.get("music", ""))
 	ambience = str(d.get("ambience", ""))
 	grass_front = str(d.get("grass_front", ""))
@@ -122,6 +124,12 @@ func in_bounds(c: Vector2i) -> bool:
 ## Static obstacles only (buildings, trees, water, fences, props). People and Blots are checked by the screen.
 func is_blocked(c: Vector2i) -> bool:
 	return not in_bounds(c) or blocked[c.y * width + c.x] == 1
+
+
+## Blocks or frees one cell while the map is on screen (a field-power wall). The map file is unchanged.
+func set_blocked(c: Vector2i, on: bool) -> void:
+	if in_bounds(c):
+		blocked[c.y * width + c.x] = 1 if on else 0
 
 
 func terrain_at(c: Vector2i) -> String:

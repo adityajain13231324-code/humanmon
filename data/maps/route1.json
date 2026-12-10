@@ -158,6 +158,16 @@
  ],
  "pickups": [
   {
+   "id": "route1_hedge_nook",
+   "x": 34,
+   "y": 12,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_revive_shard_32x32.png",
+   "lines": [
+    "A Revive Shard lay hidden behind the ink-fake wall."
+   ]
+  },
+  {
    "id": "route1_briar_potion",
    "x": 12,
    "y": 29,
@@ -254,5 +264,8 @@
   "......................:::.......................",
   "......................:::.......................",
   "......................:::......................."
+ ],
+ "reveal_walls": [
+  {"id": "route1_hedge_wall", "x": 30, "y": 12}
  ]
 }

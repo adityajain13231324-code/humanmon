@@ -115,8 +115,24 @@
    "event": "route_battle",
    "encounter": "boss",
    "level": 9,
-   "flag": "sable_ink_warden_defeated"
+   "flag": "sable_ink_warden_defeated",
+   "after_scene": "warden"
   }
  ],
- "counters": []
+ "counters": [],
+ "pickups": [
+  {
+   "id": "cave_pocket_nook",
+   "x": 27,
+   "y": 5,
+   "item": "ether",
+   "texture": "res://assets/overworld/route1/pickup_ether_32x32.png",
+   "lines": [
+    "An Ether sat in the little hollow the ink wall was hiding."
+   ]
+  }
+ ],
+ "reveal_walls": [
+  {"id": "cave_pocket_wall", "x": 29, "y": 6}
+ ]
 }

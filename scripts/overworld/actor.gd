@@ -25,7 +25,7 @@ var sprite: Sprite2D
 var _grass: Sprite2D
 var _step_toggle := false
 var _wobble := 0.0
-var _emote: Control
+var _emote: CanvasItem
 
 
 func setup(tex: Texture2D, kind_: String, c: Vector2i, f: String, map_: TownMap) -> void:
@@ -250,10 +250,30 @@ func _draw() -> void:
 		draw_circle(Vector2(x, -8.0 - k * 50.0), 1.5, Color(glow.lightened(0.4), 0.8 * (1.0 - k)))
 
 
-## A little "!" bubble above the head (FireRed's surprise mark).
-func show_emote(txt := "!", seconds := 0.7) -> void:
+## Speech-bubble emotes (owner's Gemini art in assets/ui/emotes/). "!" "?" "..." or a file name such as "heart".
+const EMOTE_FILES := {"!": "exclaim", "?": "question", "...": "dots", "…": "dots"}
+
+
+## A little bubble above the head (FireRed's surprise mark). Falls back to a drawn "!" box with no picture.
+func show_emote(txt := "!", seconds := 0.7, lift := 0.0) -> void:
 	if _emote != null and is_instance_valid(_emote):
 		_emote.queue_free()
+	var path := "res://assets/ui/emotes/%s.png" % str(EMOTE_FILES.get(txt, txt))
+	if ResourceLoader.exists(path):
+		var bubble := Sprite2D.new()
+		bubble.texture = load(path)
+		bubble.offset = Vector2(0, -12)   # the tail sits on the anchor point
+		bubble.position = Vector2(2, (-44 if kind == "blot" else -62) - lift)
+		add_child(bubble)
+		_emote = bubble
+		var pop := create_tween()
+		bubble.scale = Vector2(0.3, 0.3)
+		pop.tween_property(bubble, "scale", Vector2(1.15, 1.15), 0.1)
+		pop.tween_property(bubble, "scale", Vector2.ONE, 0.08)
+		await get_tree().create_timer(seconds).timeout
+		if is_instance_valid(bubble):
+			bubble.queue_free()
+		return
 	var p := PanelContainer.new()
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color("f8f8f8")
