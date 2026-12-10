@@ -500,6 +500,7 @@ func _play(events: Array) -> void:
 			"ko":
 				if int(e.get("side", -1)) == 1:
 					_warden_charge = false
+				await _ko_hit_stop(int(e["side"]))
 				_sfx("faint")
 				_faint(int(e["side"]))
 			"catch_throw":
@@ -785,7 +786,8 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 			_sfx("hit_weak")
 		_:
 			_sfx("hit")
-	if bool(e.get("crit", false)):
+	var crit := bool(e.get("crit", false))
+	if crit:
 		big = true
 	# The authored hurt row itself starts with a white hit-flash.
 	if not _reduced():
@@ -802,6 +804,17 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 		var sp: Dictionary = _sprite[side]
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
 		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big})
+		if crit:
+			_flash = maxf(_flash, 0.5)   # a crit always flashes, even over a clip's own effects
+	if crit:
+		_crit_popup(side)
+
+
+## A small "CRITICAL!" next to the damage number. With Reduced Motion it stays still.
+func _crit_popup(side: int) -> void:
+	var sp: Dictionary = _sprite[side]
+	var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2 - 24.0)
+	_popups.append({"text": "CRITICAL!", "pos": p, "t": 0.0, "big": false, "crit": true, "still": _reduced()})
 
 
 func _sfx(sound_name: String) -> void:
@@ -1048,6 +1061,23 @@ func _hit(side: int, to: int) -> void:
 	for i in 3:
 		blink.tween_property(root, "modulate:a", 0.2, 0.06)
 		blink.tween_property(root, "modulate:a", 1.0, 0.06)
+
+
+## Seconds the action freezes when a knock-out lands (0.12 s at 2x = speed 1.0, scaled by battle speed like other waits).
+const KO_HIT_STOP := 0.12
+
+
+## A knock-out lands harder: everything freezes for a beat, then a strong shake.
+## Reduced Motion keeps the beat but skips the shake and flash.
+func _ko_hit_stop(side: int) -> void:
+	var tex: FighterSprite = _sprite[side]["tex"]
+	tex.set_process(false)
+	await get_tree().create_timer(KO_HIT_STOP / maxf(_combat_speed, 0.25), true, false, true).timeout
+	if is_instance_valid(tex):
+		tex.set_process(true)
+	if not _reduced():
+		_shake = 11.0
+		_flash = maxf(_flash, 0.3)
 
 
 func _faint(side: int) -> void:
@@ -2049,10 +2079,15 @@ func _draw_hud(ci: Control) -> void:
 	for p in _popups:
 		var k := float(p["t"])
 		var a := clampf(1.6 - k * 1.6, 0.0, 1.0)
-		var pos: Vector2 = (p["pos"] as Vector2) + Vector2(0, -34.0 * k - 10.0 * sin(minf(k * 6.0, PI)))
+		var pos: Vector2 = p["pos"] as Vector2
+		if not bool(p.get("still", false)):
+			pos += Vector2(0, -34.0 * k - 10.0 * sin(minf(k * 6.0, PI)))
 		var big := bool(p["big"])
 		var col := Color("7fe08f") if bool(p.get("heal", false)) else (Color("ffd23a") if big else Color.WHITE)
 		var sz := 26 if big else 20
+		if bool(p.get("crit", false)):
+			col = Color("ff7a3d")
+			sz = 14
 		for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 			ci.draw_string(GauntletUI.font(), pos + o + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(0.1, 0.05, 0.1, a))
 		ci.draw_string(GauntletUI.font(), pos + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(col, a))

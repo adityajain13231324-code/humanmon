@@ -257,6 +257,12 @@ func _run() -> void:
 			if battle.get("_attack_side") == 1:
 				await attack_window(battle, 1, speed)
 			check(is_equal_approx(Engine.time_scale, expected_time_scale), "combat speed never changes global engine time")
+			var stop_start := Time.get_ticks_msec()
+			await battle.call("_ko_hit_stop", 1)
+			var stop_ms := Time.get_ticks_msec() - stop_start
+			check(stop_ms <= int(1000.0 * 0.12 / multiplier) + 60, "%s knock-out hit-stop scales with battle speed (%d ms)" % [speed, stop_ms])
+			if speed == "4x":
+				check(stop_ms <= 200, "4x knock-out adds no more than 0.2 s (%d ms)" % stop_ms)
 	await test_confirmation_pacing(main)
 	main.queue_free()
 	await process_frame
