@@ -132,6 +132,20 @@ func _exercise_theme(theme: String) -> void:
 	await _mouse(b, MOUSE_BUTTON_LEFT, Vector2(310, 160))
 	_check(msg.text != opened, "%s: left-click advances dialogue" % theme)
 	await _advance_to_commands(b)
+	var badge_state: BattleState = b.get("state")
+	var badge_cards: Array = b.get("_info")
+	for bs in 2:
+		badge_state.fighter(bs).status = "burn" if bs == 0 else "stun"
+		b.call("_draw_side", bs)
+		var nm: Label = badge_cards[bs]["name"]
+		var badge: Rect2 = b.call("_badge_rect", bs)
+		_check(str(badge_cards[bs]["status"]) == ("burn" if bs == 0 else "stun") and not nm.text.contains("BRN") and not nm.text.contains("STN"), "%s: side %d shows a status badge instead of text after the name" % [theme, bs])
+		_check(nm.position.x + nm.size.x <= badge.position.x and badge.end.x <= (badge_cards[bs]["level"] as Label).position.x + 46.0 - 30.0 and badge.end.x <= (badge_cards[bs]["rect"] as Rect2).size.x, "%s: side %d name stays clear of the badge, badge stays on the card" % [theme, bs])
+		nm.text = "Captain America Surge"
+		_check(nm.clip_text and nm.position.x + nm.size.x <= badge.position.x, "%s: side %d a long name is clipped before the badge" % [theme, bs])
+		badge_state.fighter(bs).status = ""
+		b.call("_draw_side", bs)
+		_check(str(badge_cards[bs]["status"]) == "" and is_equal_approx(nm.size.x, (badge_cards[bs]["rect"] as Rect2).size.x - 84.0), "%s: side %d badge hides and the name gets its room back" % [theme, bs])
 
 	await _key(KEY_L)
 	_check(b.get("_overlay_kind") == "log", "%s: battle log opens" % theme)

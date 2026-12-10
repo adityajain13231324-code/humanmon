@@ -31,7 +31,7 @@ KINDS = {
     UI: ["menu_select", "menu_back", "menu_open", "menu_close", "bag_open", "toggle_on", "toggle_off",
          "confirm_box", "error", "pocket_switch", "stone_swap", "stone_socket", "gauntlet_open", "door",
          "door_close", "coin", "bump", "ledge", "lights_on", "clock_chime", "hp_drain", "exp_fill", "low_hp",
-         "splash"],
+         "splash", "stun"],
     BIG: ["victory", "defeat", "level_up", "item_get", "save", "heal", "alert", "encounter", "faint",
           "transform", "title_start", "route_trainer_notice", "sable_charge_warning", "route_pickup", "xp_full"],
 }

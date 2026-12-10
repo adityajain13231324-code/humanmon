@@ -323,7 +323,33 @@ func _make_info(r: Rect2, player: bool) -> Dictionary:
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	num.visible = player
 	node.add_child(num)
-	return {"node": node, "rect": r, "player": player, "name": nm, "level": lv, "num": num, "k": 1.0, "ghost": 1.0, "ghost_wait": 0.0, "stone": ""}
+	return {"node": node, "rect": r, "player": player, "name": nm, "level": lv, "num": num, "k": 1.0, "ghost": 1.0, "ghost_wait": 0.0, "stone": "", "status": ""}
+
+
+## Status badges on the HP card (replacing the old " BRN" / " STN" after the name).
+const STATUS_BADGE := {"burn": ["BRN", Color("ff8a3d")], "stun": ["STN", Color("ffd84a")]}
+const BADGE_W := 30.0
+
+
+## Shows (or hides) the status badge; the name gets narrower so a long name never runs under it.
+func _set_status(side: int, status: String) -> void:
+	var ui: Dictionary = _info[side]
+	ui["status"] = status if STATUS_BADGE.has(status) else ""
+	var w: float = (ui["rect"] as Rect2).size.x - 84.0
+	var nm: Label = ui["name"]
+	nm.size.x = w - (BADGE_W + 4.0 if ui["status"] != "" else 0.0)
+	# Long names get a smaller font rather than being cut off (down to 10 px; past that they clip).
+	var font := nm.get_theme_font("font")
+	var px := 14
+	while px > 10 and font != null and font.get_string_size(nm.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > nm.size.x:
+		px -= 1
+	nm.add_theme_font_size_override("font_size", px)
+
+
+## Where the badge sits on a card: just left of the level.
+func _badge_rect(side: int) -> Rect2:
+	var r: Rect2 = _info[side]["rect"]
+	return Rect2(r.size.x - 58.0 - BADGE_W + 8.0, 5.0, BADGE_W, 14.0)
 
 
 # ================================================================== state -> display
@@ -349,7 +375,8 @@ func _draw_side(side: int) -> void:
 		(_bar_tween[side] as Tween).kill()
 	var hp := int(_disp_hp.get(f.uid, f.hp))
 	var ui: Dictionary = _info[side]
-	(ui["name"] as Label).text = f.def.name + str({"burn":" BRN", "stun":" STN"}.get(f.status, ""))
+	(ui["name"] as Label).text = f.def.name
+	_set_status(side, f.status)
 	(ui["level"] as Label).text = "Lv%d" % f.level
 	ui["stone"] = f.def.stone
 	_set_bar(side, hp, f.max_hp)
@@ -464,10 +491,14 @@ func _play(events: Array) -> void:
 				_pace_attack(side, attack_time, impact, studio_contact)
 			"status":
 				var side := int(e["side"])
-				var f := state.get_by_uid(str(e["uid"]))
-				(_info[side]["name"] as Label).text = f.def.name + (" BRN" if e["status"] == "burn" else " STN")
+				_set_status(side, str(e["status"]))
+				if str(e["status"]) == "stun":
+					_sfx("stun")
 			"burn":
+				e["_sound"] = "hit_weak"
 				_apply_damage(e, {}, -1)
+			"miss":
+				_sfx("miss")
 			"damage":
 				if early.has(i):
 					_apply_damage(e, early, i)   # does nothing if already shown
@@ -778,7 +809,9 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 	var from := int(_disp_hp.get(uid, 0))
 	_disp_hp[uid] = int(e["hp_after"])
 	var big := false
-	match str(e.get("effect", "")):
+	match str(e.get("effect", "")) if not e.has("_sound") else "_sound":
+		"_sound":
+			_sfx(str(e["_sound"]))
 		Stones.SUPER:
 			_sfx("hit_super")
 			big = true
@@ -2120,6 +2153,14 @@ func _draw_card(ci: CanvasItem, side: int) -> void:
 	else:
 		GauntletUI.plate(ci, r)
 	GauntletUI.gem(ci, r.position + Vector2(15, 13), 7.0, scol, 0.3, _t)
+	if str(ui.get("status", "")) != "":
+		var info: Array = STATUS_BADGE[ui["status"]]
+		var br := _badge_rect(side)
+		br.position += r.position
+		ci.draw_rect(br, Color(0.08, 0.05, 0.12, 0.95))
+		ci.draw_rect(br.grow(-1.0), Color(info[1], 0.9))
+		ci.draw_rect(br, Color(0.1, 0.06, 0.14), false, 1.0)
+		GauntletUI.text(ci, br.position + Vector2(0, 11), str(info[0]), 9, Color("1c1f3a"), HORIZONTAL_ALIGNMENT_CENTER, br.size.x)
 	var bar := Rect2(r.position + Vector2(28, 24), Vector2(r.size.x - 40, 7))
 	GauntletUI.text(ci, r.position + Vector2(10, 31), "HP", 9, NEON_CYAN if _neon else GauntletUI.GOLD)
 	if _neon:

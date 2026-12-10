@@ -37,7 +37,9 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	# Astra round 3 (tools/make_sfx3.py)
 	"stone_socket", "stone_swap", "gauntlet_open", "pocket_switch", "title_star", "title_start", "confirm_box",
 	"xp_full", "crit_flash", "comet_device_answer",
-	"route1_gentle_heal", "route1_departure_gust", "route1_stone_deflect"]
+	"route1_gentle_heal", "route1_departure_gust", "route1_stone_deflect",
+	# battle status feedback (owner pack)
+	"miss", "stun"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -56,7 +58,7 @@ const SFX_PACK := {
 	"victory": "battle/btl_victory", "defeat": "battle/btl_defeat", "run_away": "battle/btl_flee",
 	"charge": "battle/btl_stat_up",
 	"hit_weak": "combat/cmb_hit_light", "hit": "combat/cmb_hit_heavy", "hit_super": "combat/cmb_hit_crit",
-	"dodge": "combat/cmb_miss", "guard": "combat/cmb_block", "faint": "combat/cmb_ko",
+	"dodge": "combat/cmb_miss", "miss": "combat/cmb_miss", "stun": "overworld/ow_alert_exclaim", "guard": "combat/cmb_block", "faint": "combat/cmb_ko",
 	"laser": "combat/hero_repulsor_blast", "beam_charge": "combat/hero_repulsor_charge",
 	"web_shot": "combat/hero_web_shot", "widows_bite": "combat/hero_widow_bite",
 }
