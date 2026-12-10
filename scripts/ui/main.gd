@@ -1325,7 +1325,7 @@ func start_training(fighter_id: String) -> void:
 	b.set("party_ids", [fighter_id])
 	b.set("encounter_id", BattleEngine.TRAINING_ENCOUNTER)
 	b.set("options", {"training": true})
-	b.set("background", "hopewell")
+	b.set("background", "training_ground")
 	_set_screen(b, true)
 
 
