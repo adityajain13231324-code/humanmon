@@ -253,3 +253,27 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - **Chapter 1 card.** The opening ends on the painted Chapter 1 card with "CHAPTER 1 / The Six Stones" (the journal's chapter title) before you wake up. Z skips it like the rest of the opening.
 - **Town depth.** `scripts/overworld/building_depth.gd` draws, from each map's `"buildings"` list, a cast shadow to the right of and below every building (the sun is top-left), a shadow under the roof's overhang, shading on the right end of the wall and a contact shadow at its foot. It's drawn in the game, not baked into the town pictures, because re-running `tools/make_town.py` would also rewrite `hopewell_town.json` (REVEAL walls and pickups live there now). The shadows fade to 30% at night. Painted buildings with real roofs and side walls are Gemini pack 5's first two jobs (`GEMINI_ASSET_PROMPTS_5.txt`).
 - **Gemini pack 3, second roll.** The owner re-rolled all of pack 3 (Drive `pack3_part1-6.zip`, kept in `aj folder/gemini_pack_3_v2`). Used: Jun's faces and walker (the new set matches each other: navy coat with teal lining), a real Kratos walker (replacing the code-drawn one), the emote sheet, the Kogane shrine and Comet Hollow battle backdrops (both fighters' spots now on one level, like the game's face-to-face battles), and the Chapter 1 card. The rest waits for the parts of the game it belongs to.
+
+## ChatGPT batch 3
+
+- SCAN is free and available in Story from the first fight. Arena fixtures can opt in, while Training keeps its existing picker. The scan records the active opponent with Story.note_seen, the source used by the Codex.
+
+- Stat stages range from minus six to plus six, affect Attack, Defense and Speed, and clear on switch, KO or battle end. Shield Bash and Ward Beam raise Defense. Clever Trap and Lapse Blue lower Speed. Thunderclap lowers Attack and Mirror Feint lowers Defense. Trainer scoring gives eligible effects a small bonus, with extra weight for early raises while healthy.
+
+- Floral Gust and Void Domain can cause sleep. It lasts one to three attempted fighter actions in leveled play and two in free mode. Switching and using a bag item remain available. Wake Bell costs G150 at Kogane. Clear Charm also cures sleep. Wake Bell has a code-drawn placeholder until Gemini pack 4.
+
+- Mara, Kenji and Kaito carry one Small Potion. Trainers heal once per fighter below 30% HP unless the opposing fighter is at 20% HP or less. A trainer can switch once per battle from a Stone disadvantage to a live teammate at half HP or above who lacks that weakness. Wilds, Wardens, sparring and trust encounters are exempt.
+
+- Both Mart tabs scroll through six visible rows. Keyboard and wheel move the selection, gold arrows indicate additional rows, and each purchase uses the selected row in the full list.
+
+## ChatGPT batch 4
+
+- Mara carries no potion by owner decision. Kenji and Kaito retain theirs. The balance check prints six Kaito matchups for information, with no win-rate band. Mara retains the 60% floor.
+
+- Encounter trainer labels are explicit for Mara, Kenji and Kaito. The same line introduces their lead, a voluntary switch and a replacement. Boss and trust lines come from encounter type. The Rival data stays on the story branch.
+
+- Quick Hit and Flip Kick have priority plus one. Higher priority acts first, then effective Speed, then the player on a tie. A trainer prefers a priority move with enough damage to finish the foe at the lowest roll. A self-heal restores up to its stated percentage, spends PP even at full HP and is capped at two uses per trainer fighter. Every existing move had positive power, so healing is verified with a test fixture and the live attack data keeps its original power, accuracy and PP.
+
+- Ultimate charges by ten points for a landed direct hit or counter, on both the fighter dealing damage and the fighter taking it. Five full exchanges fill it. It stays on the bench and clears at battle end. A signature spends 100 points on execution, ignores accuracy, adds 50% move power and spends no PP. Ordinary Dodge and Stone rules apply. An Ultimate does not charge itself. Iron Man, Captain America, Thor and Spider-Man use their existing strongest moves. Story enables the mechanic, Arena can opt in explicitly, and Training and the AI never use it.
+
+- Ink Warden gains one Defense stage after the first turn that crosses half HP while it survives. The engine emits the phase line before the stat event. The phase works in deterministic battles too and never fires after a knockout. Reduced Motion keeps the text and badge and omits the pulse. The existing charge schedule is shared by Cave and Arena as before.

@@ -59,6 +59,9 @@ var _menu_area: Control
 var _side_info: RichTextLabel
 var _overlay: Control
 var _overlay_kind := ""
+var _scan: Dictionary = {}
+var _shown_stages: Dictionary = {}
+var _shown_ultimate: Dictionary = {}
 var _log_rich: RichTextLabel
 var _last_focus: Control
 var _bar_tween: Array = [null, null]
@@ -327,7 +330,7 @@ func _make_info(r: Rect2, player: bool) -> Dictionary:
 
 
 ## Status badges on the HP card (replacing the old " BRN" / " STN" after the name).
-const STATUS_BADGE := {"burn": ["BRN", Color("ff8a3d")], "stun": ["STN", Color("ffd84a")]}
+const STATUS_BADGE := {"burn": ["BRN", Color("ff8a3d")], "stun": ["STN", Color("ffd84a")], "sleep": ["SLP", Color("a0b9d4")]}
 const BADGE_W := 30.0
 
 
@@ -454,6 +457,8 @@ func _play(events: Array) -> void:
 		var transform_tween: Tween
 		match t:
 			"send_out", "switch":
+				if t == "switch":
+					_shown_stages.erase(str(e["out"]))
 				var side := int(e["side"])
 				_disp_uid[side] = str(e["uid"])
 				_draw_side(side)
@@ -471,7 +476,11 @@ func _play(events: Array) -> void:
 				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
 				var styled_attack: FighterSprite = _sprite[side]["tex"]
 				var studio_contact := styled_attack.authored_studio_contact_seconds()
-				if studio_contact < 0.0:
+				if bool(e.get("ultimate", false)):
+					_sfx("charge")
+					if not _reduced():
+						_flash = 0.42
+				elif studio_contact < 0.0:
 					_sfx(str(MOVE_SFX.get(mid, "attack")))
 				var impact := Callable()
 				# Like FireRed: the target gets hit while "X used Y!" is on screen.
@@ -494,6 +503,22 @@ func _play(events: Array) -> void:
 				_set_status(side, str(e["status"]))
 				if str(e["status"]) == "stun":
 					_sfx("stun")
+				elif str(e["status"]) == "sleep":
+					_sfx("stun")
+			"wake":
+				_set_status(int(e["side"]), "")
+			"ultimate_meter":
+				_shown_ultimate[str(e["uid"])] = int(e["value"])
+			"phase":
+				if not _reduced():
+					var fighter_sprite: FighterSprite = _sprite[int(e["side"])]["tex"]
+					var base := fighter_sprite.modulate
+					fighter_sprite.modulate = base * Color("665477")
+					var pulse := _battle_tween()
+					pulse.tween_property(fighter_sprite, "modulate", base, 0.28)
+			"stat":
+				var stats: Dictionary = _shown_stages.get_or_add(str(e["uid"]), {})
+				stats[str(e["stat"])] = int(e["stage"])
 			"burn":
 				e["_sound"] = "hit_weak"
 				_apply_damage(e, {}, -1)
@@ -533,6 +558,7 @@ func _play(events: Array) -> void:
 				else:
 					_sfx("charge")
 			"ko":
+				_shown_stages.erase(str(e["uid"]))
 				if int(e.get("side", -1)) == 1:
 					_warden_charge = false
 				await _ko_hit_stop(int(e["side"]))
@@ -558,10 +584,14 @@ func _play(events: Array) -> void:
 			"escaped":
 				_catch_break(e)
 			"victory":
+				_shown_stages.clear()
+				_shown_ultimate.clear()
 				_popups.clear()
 				_music_stop()
 				_sfx("victory")
 			"defeat":
+				_shown_stages.clear()
+				_shown_ultimate.clear()
 				_music_stop()
 				_sfx("defeat")
 		var txt := str(e.get("text", ""))
@@ -1453,7 +1483,7 @@ func _show_move_info(m: MoveDef, pp: int) -> void:
 	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
 	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
 	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n")
-	t += "Power %d" % m.power
+	t += "Restores %d%% max HP" % m.heal if m.heal > 0 else "Power %d" % m.power
 	if m.turn_trait == "brace":
 		t += "\nHalves incoming damage"
 	elif m.turn_trait == "counter":
@@ -1504,6 +1534,7 @@ func _show_special(focus_id: String = "") -> void:
 	_side_info.visible = true
 	var buttons: Array = []
 	var opts := BattleEngine.special_options(state)
+	var columns := 2 if opts.size() > 2 else 1
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var id := str(o["id"])
@@ -1512,14 +1543,16 @@ func _show_special(focus_id: String = "") -> void:
 			cb = _show_batmobile
 		elif id == "jutsu":
 			cb = _show_jutsu
-		var r := _slot(i * 2)
+		elif id == "scan":
+			cb = _show_scan
+		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
 		b.focus_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
-	_grid(buttons, 1)
-	var back := _add_menu_back(buttons)
+	_grid(buttons, columns)
+	var back := _add_menu_back(buttons, columns)
 	if not opts.is_empty():
 		_show_special_info(opts[0])
 	for b: Button in buttons:
@@ -1528,6 +1561,20 @@ func _show_special(focus_id: String = "") -> void:
 			return
 	if _focus_first(buttons) == null:
 		back.grab_focus()
+
+
+func _show_scan() -> void:
+	var e: Dictionary = BattleEngine.scan(state)[0]
+	if e["type"] != "scan":
+		return
+	_scan = e
+	if story:
+		Story.note_seen(main.get("progress")["story"], state.get_by_uid(e["uid"]).def.id)
+	_show_main()
+	_toggle_overlay("scan")
+	var close := _button("Close", Vector2(495, 283), Vector2(100, 28), _close_overlay)
+	_overlay.add_child(close)
+	close.grab_focus()
 
 
 func _show_batmobile() -> void:
@@ -1935,10 +1982,15 @@ func _toggle_overlay(kind: String) -> void:
 
 
 func _close_overlay() -> void:
+	var scanned := _overlay_kind == "scan"
 	if _overlay != null:
 		_overlay.queue_free()
 	_overlay = null
 	_overlay_kind = ""
+	if scanned:
+		_scan.clear()
+		_show_main()
+		return
 	if _last_focus != null and is_instance_valid(_last_focus) and _last_focus.is_inside_tree():
 		_last_focus.call_deferred("grab_focus")
 
@@ -2174,6 +2226,17 @@ func _draw_card(ci: CanvasItem, side: int) -> void:
 		_neon_bar(ci, bar, float(ui["k"]), float(ui["ghost"]))
 	else:
 		GauntletUI.bar(ci, bar, float(ui["k"]), float(ui["ghost"]))
+	var stats: Dictionary = _shown_stages.get(str(_disp_uid[side]), {})
+	var badge_x := r.position.x + 84.0
+	for stat in ["atk", "def", "spd"]:
+		var stage := int(stats.get(stat, 0))
+		if stage == 0:
+			continue
+		var tag := Rect2(badge_x, bar.end.y + 3.0, 22, 11)
+		var color := GauntletUI.GOLD_HI if stage > 0 else Color("a0b9d4")
+		_inset(ci, tag)
+		GauntletUI.text(ci, tag.position + Vector2(0, 8), "%s%s" % [stat.to_upper(), "↑" if stage > 0 else "↓"], 7, color, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x)
+		badge_x += 24.0
 	# the team: one small gem per Humanmon (dark when knocked out)
 	var team: Array = state.teams[side]
 	var gy: float = r.position.y + (r.size.y - 9.0 if side == 1 else 41.0)
@@ -2187,6 +2250,13 @@ func _draw_card(ci: CanvasItem, side: int) -> void:
 	if side == 1 and state.training:
 		GauntletUI.text(ci, Vector2(r.position.x, r.end.y - 4), "INFINITE HP", 9, NEON_CYAN if _neon else GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 12)
 	if side == 0 and not state.training:
+		var active := state.get_by_uid(str(_disp_uid[0]))
+		if active != null and BattleEngine.ultimate_enabled(state, active):
+			var meter := Rect2(bar.position.x, bar.end.y + 1, bar.size.x, 2)
+			var filled := float(_shown_ultimate.get(active.uid, 0)) / BattleEngine.ULTIMATE_MAX
+			ci.draw_rect(meter, GauntletUI.GOLD_INK)
+			if filled > 0.0:
+				ci.draw_rect(Rect2(meter.position, Vector2(meter.size.x * filled, meter.size.y)), GauntletUI.GOLD_HI)
 		# XP bar along the bottom of your card
 		var f := state.get_by_uid(str(_disp_uid[0]))
 		if f != null:
@@ -2398,6 +2468,31 @@ func _draw_cursor(ci: CanvasItem, fill: float) -> void:
 	ci.draw_rect(r.grow(2), Color(GauntletUI.GOLD_HI, 0.25 * pulse), false, 1.0)
 
 
+func _draw_scan(ci: Control) -> void:
+	var foe := state.get_by_uid(str(_scan.get("uid", "")))
+	if foe == null:
+		return
+	GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "SCAN", 14)
+	var path := foe.def.sheet_transform if foe.transformed and foe.def.sheet_transform != "" else foe.def.sheet
+	if path != "" and ResourceLoader.exists(path):
+		var sheet := load(path) as Texture2D
+		ci.draw_texture_rect_region(sheet, Rect2(58, 86, 128, 128),
+			Rect2(Vector2.ZERO, sheet.get_size() / Vector2(6, 4)))
+	GauntletUI.text(ci, Vector2(210, 82), "%s   Lv%d" % [foe.def.name, foe.level], 16, GauntletUI.TEXT)
+	GauntletUI.gem(ci, Vector2(216, 102), 6, Stones.color(foe.def.stone))
+	GauntletUI.text(ci, Vector2(231, 106), Stones.display_name(foe.def.stone), 13, GauntletUI.GOLD_HI)
+	var moves := foe.moves + foe.special_moves
+	for i in moves.size():
+		var move := content.get_move(moves[i])
+		var pos := Vector2(217 + (i / 4) * 186, 134 + (i % 4) * 24)
+		GauntletUI.gem(ci, pos - Vector2(0, 4), 4, Stones.color(move.stone))
+		GauntletUI.text(ci, pos + Vector2(12, 0), move.name, 13, GauntletUI.TEXT)
+	GauntletUI.text(ci, Vector2(62, 249), "Weak to: " + ", ".join(_scan["weak_to"]), 13, GauntletUI.TEXT)
+	GauntletUI.text(ci, Vector2(62, 273), "Strong against: " + ", ".join(_scan["strong_against"]), 13, GauntletUI.TEXT)
+	GauntletUI.plate(ci, Rect2(495, 283, 100, 28))
+	GauntletUI.text(ci, Vector2(495, 302), "Close [Esc]", 12, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 100)
+
+
 func _draw_overlay(ci: Control) -> void:
 	GauntletUI.backdrop(ci, _t)
 	var r := Rect2(30, 22, 580, 312)
@@ -2405,6 +2500,9 @@ func _draw_overlay(ci: Control) -> void:
 	if _overlay_kind == "log":
 		GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "BATTLE MESSAGES", 14)
 		GauntletUI.text(ci, Vector2(30, 326), "Up/Down: scroll    Esc or L: close", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)
+		return
+	if _overlay_kind == "scan":
+		_draw_scan(ci)
 		return
 	GauntletUI.ribbon(ci, Rect2(200, 28, 240, 24), "STONE CHART", 14)
 	GauntletUI.text(ci, Vector2(30, 70), "attacking Stone (left)  vs  defender (top)", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 580)

@@ -14,6 +14,7 @@ var atk := 0
 var def := 0
 var spd := 0
 var moves: Array[String] = []
+var ultimate := ""
 ## Humanmons: the level each move unlocks at (same order as `moves`). Empty = all at level 1.
 var move_levels: Array[int] = []
 ## Extra attacks listed under SPECIAL, never FIGHT. Progressive Humanmons use the parallel level list.
@@ -64,6 +65,11 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.spd = int(d["spd"])
 	for m in d["moves"]:
 		c.moves.append(str(m))
+	if d.has("ultimate"):
+		if not d["ultimate"] is String or not c.moves.has(d["ultimate"]):
+			errors.append("%s ultimate must name a regular move in its kit" % where)
+		else:
+			c.ultimate = d["ultimate"]
 	for lv in d.get("move_levels", []):
 		c.move_levels.append(int(lv))
 	for mid in d.get("special_moves", []):

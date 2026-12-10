@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -85,6 +85,265 @@ func of_type(ev: Array, t: String) -> Array:
 
 
 # ------------------------------------------------------------------ tests
+
+func t_stat_stages() -> void:
+	for n in range(-6, 7):
+		eq(Fighter.staged(840, n), 840 * (2 + n) / 2 if n >= 0 else 1680 / (2 - n), "stage multiplier %d" % n)
+	var db := ContentDB.load_default()
+	var s := battle(db, ["captain_america", "iron_man"], "first_fight")
+	var f := s.fighter(0)
+	var bash := db.get_move("shield_bash")
+	f.stages["def"] = 6
+	bash.chance = 100
+	var events := BattleEngine.take_turn(s, {"kind": "move", "move": bash.id})
+	check(of_type(events, "stat")[0]["text"].contains("won't go any higher"), "stat cap has its own message")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(f.stage_of("def"), 0, "switch clears stat stages")
+	var foe := s.fighter(1)
+	foe.stages["atk"] = 3
+	foe.hp = 1
+	BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	eq(foe.stage_of("atk"), 0, "KO clears stages")
+	for invalid in [
+		{"stat": "unknown", "stages": 1, "target": "self", "chance": 100},
+		{"stat": "atk", "stages": 0, "target": "self", "chance": 100},
+		{"stat": "atk", "stages": 3, "target": "self", "chance": 100},
+		{"stat": "atk", "stages": -1, "target": "party", "chance": 100},
+	]:
+		var errors: Array[String] = []
+		MoveDef.from_dict({"id": "bad_stat", "name": "Bad Stat", "power": 20, "pp": 5, "stone": "neutral", "description": "Test", "effect": invalid}, errors, "test")
+		check(not errors.is_empty(), "invalid stat effect rejected")
+	var coach := battle(db, ["iron_man"], "route1_mara")
+	coach.fighter(1).stages["def"] = 6
+	check(BattleEngine.enemy_action(coach)["move"] != "shield_bash", "trainer avoids a maxed defense raise")
+
+
+func t_sleep() -> void:
+	var db := ContentDB.load_default()
+	var s: BattleState = BattleEngine.create_battle(db, ["aerith_gainsborough", "iron_man"], "first_fight", {"bag": {"wake_bell": 1, "clear_charm": 1}})["state"]
+	var actor := s.fighter(0)
+	var foe := s.fighter(1)
+	db.get_move("healing_wind").chance = 100
+	BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+	eq(foe.sleep_turns, 2, "free sleep lasts two attempts")
+	var ev: Array = []
+	check(not BattleEngine._can_act_through_sleep(foe, ev) and not BattleEngine._can_act_through_sleep(foe, ev), "both sleep turns are skipped")
+	check(BattleEngine._can_act_through_sleep(foe, ev) and foe.status == "", "wakes and acts next turn")
+	var wake := {"kind":"item", "item":"wake_bell", "target":0}
+	check(BattleEngine.check_action(s, wake) != "", "Wake Bell refuses an awake fighter")
+	actor.status = "sleep"
+	actor.sleep_turns = 3
+	BattleEngine._use_item(s, wake, ev)
+	check(actor.status == "" and actor.sleep_turns == 0, "Wake Bell clears sleep and its counter")
+	actor.status = "sleep"
+	BattleEngine._use_item(s, {"kind":"item", "item":"clear_charm", "target":0}, ev)
+	check(actor.status == "", "Clear Charm cures sleep")
+	check(ShopScreen.price_of("wake_bell") == 150, "Kogane sells Wake Bell at the single-cure price")
+	actor.status = "sleep"
+	actor.sleep_turns = 2
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(actor.sleep_turns, 2, "switching preserves sleep on the bench")
+	foe.hp = 1
+	BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	check(actor.status == "" and actor.sleep_turns == 0, "battle end clears status and sleep counters")
+	s.luck = true
+	var lengths: Dictionary = {}
+	for seed_id in range(1, 21):
+		s.seed = seed_id
+		s.hits = 0
+		foe.hp = 999
+		foe.status = ""
+		BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+		lengths[foe.sleep_turns] = true
+		s.hits = 0
+		foe.hp = 999
+		foe.status = ""
+		var prior := foe.sleep_turns
+		BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+		eq(foe.sleep_turns, prior, "seed replays sleep length")
+	check(lengths.has(1) and lengths.has(2) and lengths.has(3) and lengths.size() == 3, "leveled sleep ranges from one to three")
+	foe.status = "burn"
+	BattleEngine._use_move(s, actor, "healing_wind", foe, false, [])
+	eq(foe.status, "burn", "sleep does not replace another status")
+
+
+func t_trainer_support() -> void:
+	var db := ContentDB.load_default()
+	var enc := db.get_encounter("route1_mara")
+	enc.bag["small_potion"] = 2
+	enc.enemy_ids.assign(["captain_america", "flash"])
+	var s: BattleState = BattleEngine.create_battle(db, ["thor"], enc.id)["state"]
+	var foe := s.fighter(1)
+	foe.hp = 1
+	eq(BattleEngine.enemy_action(s)["kind"], "item", "trainer heals below 30 percent")
+	var p := s.fighter(0)
+	p.hp = 1
+	check(BattleEngine.enemy_action(s)["kind"] != "item", "trainer attacks a nearly defeated player")
+	p.hp = p.max_hp
+	var item_events := BattleEngine.take_turn(s, {"kind": "guard", "style": "block"})
+	check(not of_type(item_events, "heal").is_empty() and foe.hp > 1, "trainer healing uses battle events")
+	foe.hp = 1
+	check(BattleEngine.enemy_action(s)["kind"] != "item", "trainer heals each hero once")
+	var swap: BattleState = BattleEngine.create_battle(db, ["thor"], enc.id)["state"]
+	swap.active[1] = 1
+	swap.fighter(0).def = db.get_character("captain_america")
+	eq(BattleEngine.enemy_action(swap)["kind"], "switch", "disadvantaged trainer switches to a healthy teammate")
+	var switched := BattleEngine.take_turn(swap, {"kind": "guard", "style": "block"})
+	eq(of_type(switched, "switch")[0]["text"], "Mara sends out Captain America!", "trainer switch uses the same arrival line")
+	check(swap.trainer_switched and swap.active[1] == 0 and BattleEngine.enemy_action(swap)["kind"] != "switch", "trainer makes only one switch")
+	var ordinary := battle(db, ["thor"], "boss")
+	check(ordinary.trainer_name.is_empty(), "Warden is exempt from trainer actions")
+
+
+func t_trainer_intro() -> void:
+	var db := ContentDB.load_default()
+	var enc := db.get_encounter("route1_mara")
+	enc.enemy_ids.assign(["captain_america", "flash"])
+	var made := BattleEngine.create_battle(db, ["iron_man"], enc.id)
+	var s: BattleState = made["state"]
+	eq(made["events"][0]["text"], "Mara sends out Captain America!", "trainer intro comes before player send-out")
+	s.fighter(1).hp = 1
+	var result := BattleEngine.take_turn(s, {"kind": "move", "move": "laser"})
+	eq(of_type(result, "send_out")[0]["text"], "Mara sends out The Flash!", "same trainer format after a KO")
+	var errors: Array[String] = []
+	EncounterDef.from_dict({"id": "bad_trainer", "name": "Test", "enemies": ["flash"], "trainer": " "}, errors, "test")
+	check(not errors.is_empty(), "blank trainer is invalid")
+
+
+func t_priority_and_heal() -> void:
+	var db := ContentDB.load_default()
+	var s := battle(db, ["flash"], "first_fight")
+	var fast := s.fighter(0)
+	fast.spd = 1
+	s.fighter(1).spd = 99
+	s.fighter(1).hp = 100
+	var events := BattleEngine.take_turn(s, {"kind": "move", "move": "quick_hit"})
+	eq(of_type(events, "move")[0]["uid"], fast.uid, "priority beats Speed in free mode")
+	db.get_move(s.fighter(1).moves[0]).priority = 1
+	s.fighter(1).hp = 100
+	fast.hp = 100
+	events = BattleEngine.take_turn(s, {"kind": "move", "move": "quick_hit"})
+	eq(of_type(events, "move")[0]["side"], 1, "equal priority falls back to Speed")
+	var errors: Array[String] = []
+	var data := {"id": "qa_recover", "name": "Recover", "stone": "neutral", "power": 0, "pp": 5, "heal": 40, "description": "Recover health."}
+	db.moves["qa_recover"] = MoveDef.from_dict(data, errors, "test")
+	check(errors.is_empty(), "zero-power self-heal validates")
+	for invalid in [{"power": 1}, {"heal": 0}, {"heal": 51}, {"priority": 0.5}, {"priority": -2}, {"priority": 3}]:
+		errors.clear()
+		var bad := data.duplicate()
+		bad.merge(invalid, true)
+		MoveDef.from_dict(bad, errors, "test")
+		check(not errors.is_empty(), "rejects invalid healing or priority data")
+	fast.moves.append("qa_recover")
+	fast.pp["qa_recover"] = 5
+	fast.hp = fast.max_hp - 1
+	events.clear()
+	BattleEngine._use_move(s, fast, "qa_recover", s.fighter(1), false, events)
+	check(fast.hp == fast.max_hp and fast.pp["qa_recover"] == 4 and of_type(events, "heal").size() == 1, "heals only up to max HP")
+	events.clear()
+	BattleEngine._use_move(s, fast, "qa_recover", s.fighter(1), false, events)
+	check(fast.pp["qa_recover"] == 3 and of_type(events, "heal_full")[0]["text"].contains("HP is full"), "full-HP heal still costs PP and gives its message")
+	var trainer := battle(db, ["iron_man"], "route1_kenji")
+	trainer.enemy_bag.clear()
+	var foe := trainer.fighter(1)
+	foe.moves.append("qa_recover")
+	foe.pp["qa_recover"] = 5
+	foe.hp = 1
+	eq(BattleEngine.enemy_action(trainer)["move"], "qa_recover", "trainer heals below 30 percent")
+	foe.heal_moves_used = 2
+	check(BattleEngine.enemy_action(trainer)["move"] != "qa_recover", "trainer cannot use a third heal move")
+	trainer.fighter(0).hp = 1
+	eq(BattleEngine.enemy_action(trainer)["move"], "quick_hit", "trainer finishes with a lethal priority move")
+
+
+func t_ultimate() -> void:
+	var db := ContentDB.load_default()
+	var s: BattleState = BattleEngine.create_battle(db, ["iron_man", "thor"], "first_fight", {"specials": ["ultimate"]})["state"]
+	var actor := s.fighter(0)
+	var foe := s.fighter(1)
+	var ultimate := {"kind": "ultimate"}
+	check(BattleEngine.check_action(s, ultimate) != "", "Ultimate starts empty")
+	foe.max_hp = 999
+	foe.hp = 999
+	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
+	eq(actor.ultimate_meter, 20, "one exchange charges on damage dealt and received")
+	actor.ultimate_meter = 95
+	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
+	eq(actor.ultimate_meter, 100, "meter caps at 100")
+	eq(s.clone().fighter(0).ultimate_meter, 100, "clone keeps the meter")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 1})
+	eq(actor.ultimate_meter, 100, "bench keeps its meter")
+	BattleEngine.take_turn(s, {"kind": "switch", "to": 0})
+	check(BattleEngine.special_options(s).any(func(entry): return entry.id == "ultimate"), "full meter reveals Ultimate")
+	check(BattleEngine.enemy_action(s)["kind"] != "ultimate", "enemy never uses Ultimate")
+	var m := db.get_move(actor.def.ultimate)
+	m.accuracy = 1
+	var old_pp := int(actor.pp[m.id])
+	s.luck = true
+	var projected := BattleEngine.attack_luck(s.clone(), actor, m.id)
+	var expected := BattleEngine.damage_against(db, actor, m.id, foe, int(projected["roll"]), bool(projected["crit"]), true)
+	var normal := BattleEngine.damage_against(db, actor, m.id, foe, int(projected["roll"]), bool(projected["crit"]))
+	actor.spd = 999
+	var ev := BattleEngine.take_turn(s, ultimate)
+	var landed := of_type(ev, "damage").filter(func(hit): return hit.side == 1)
+	check(landed.size() == 1 and int(landed[0]["amount"]) == int(expected["damage"]) and int(expected["damage"]) > int(normal["damage"]), "Ultimate skips accuracy and uses boosted Stone damage")
+	eq(actor.pp[m.id], old_pp, "Ultimate costs no PP")
+	check(of_type(ev, "ultimate_meter")[0]["value"] == 0 and actor.ultimate_meter < 100, "Ultimate spends the meter")
+	foe.hp = 1
+	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
+	check(s.result == "victory" and actor.ultimate_meter == 0 and foe.ultimate_meter == 0, "battle end clears both meters")
+
+
+func t_boss_phase() -> void:
+	var db := ContentDB.load_default()
+	for leveled in [false, true]:
+		var o := {"levels": {"iron_man": 8}, "enemy_level": 9, "seed": 15} if leveled else {}
+		var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "boss", o)["state"]
+		var foe := s.fighter(1)
+		foe.atk = 1
+		foe.def_stat = 20
+		foe.max_hp = 300
+		foe.hp = 151
+		var p := s.fighter(0)
+		p.atk = 40
+		var attack := {"kind": "move", "move": "punch"}
+		var events := BattleEngine.take_turn(s, attack)
+		var phase_events := of_type(events, "phase")
+		var stat_events := of_type(events, "stat")
+		check(phase_events.size() == 1 and stat_events.size() == 1 and events.find(phase_events[0]) + 1 == events.find(stat_events[0]), "phase text comes before its Defense raise")
+		eq(foe.stage_of("def"), 1, "crossing half HP raises Defense")
+		eq(s.clone().fighter(1).phases_used, [50], "clone preserves the triggered phase")
+		foe.hp = 151
+		check(of_type(BattleEngine.take_turn(s, attack), "phase").is_empty(), "phase cannot repeat")
+		var ko: BattleState = BattleEngine.create_battle(db, ["iron_man"], "boss", o)["state"]
+		ko.fighter(1).max_hp = 2
+		ko.fighter(1).hp = 2
+		ko.fighter(0).atk = 999
+		check(of_type(BattleEngine.take_turn(ko, attack), "phase").is_empty() and ko.result == "victory", "crossing through a knockout does not trigger a phase")
+	var errors: Array[String] = []
+	for bad in [
+		{"at_hp": 100, "text": "Test", "effect": {"stat": "def", "stages": 1, "target": "self"}},
+		{"at_hp": 50, "text": "Test", "effect": {"status": "burn"}},
+		{"at_hp": 50, "text": "", "effect": {"stat": "def", "stages": 1, "target": "self"}},
+		{"at_hp": 50, "text": "Test", "effect": {"stat": "def", "stages": 3, "target": "self"}},
+	]:
+		errors.clear()
+		EncounterDef.from_dict({"id": "bad_phase", "name": "Test", "enemies": ["ink_warden"], "phases": [bad]}, errors, "test")
+		check(not errors.is_empty(), "malformed phase rejected")
+
+
+func t_scan() -> void:
+	var db := ContentDB.load_default()
+	var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["scan"]})["state"]
+	var before := s.snapshot()
+	var event: Dictionary = BattleEngine.scan(s)[0]
+	eq(event["type"], "scan", "scan is the only event")
+	eq(event["index"], s.active[1], "scan identifies the active foe")
+	eq(s.snapshot(), before, "scan takes no turn and changes no ordinary combat state")
+	eq(BattleEngine.scan(s.clone())[0]["type"], "error", "cloning preserves the spent scan")
+	eq(BattleEngine.scan(s)[0]["type"], "error", "cannot scan twice")
+	check(BattleEngine.enemy_action(s)["kind"] != "scan", "enemy never scans")
+
 
 func t_enemy_scoring() -> void:
 	var db := ContentDB.load_default()
@@ -658,10 +917,10 @@ func t_cure_items() -> void:
 	# Validation
 	var bad := ContentDB.new()
 	bad.load_files(ContentDB.DEFAULT_FILES, [{"items": [
-		{"id": "odd_cure", "name": "Odd Cure", "kind": "cure", "status": "sleep", "description": "x"},
+		{"id": "odd_cure", "name": "Odd Cure", "kind": "cure", "status": "unknown", "description": "x"},
 		{"id": "odd_potion", "name": "Odd Potion", "kind": "heal", "amount": 5, "status": "burn", "description": "x"}]}])
 	var errs := "\n".join(bad.errors)
-	check(errs.contains("cures, so it needs a 'status' of burn, stun, any"), "a cure with a bad status is reported")
+	check(errs.contains("cures, so it needs a 'status' of burn, stun, sleep, any"), "a cure with a bad status is reported")
 	check(errs.contains("only cure items use one"), "a status on a non-cure item is reported")
 
 

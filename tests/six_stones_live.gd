@@ -83,6 +83,47 @@ func talk(w: OverworldScreen, choices: Array, on_screen := Callable()) -> String
 	return "\n".join(heard)
 
 
+func shop_scroll_fixture() -> void:
+	var mock := ShopScreen.new()
+	mock.main = main
+	mock.story = Story.new_story("Mart scroll")
+	Story.add_money(mock.story, 2000)
+	var starting_cash := Story.money(mock.story)
+	mock.shop_id = "kogane"
+	root.add_child(mock)
+	await process_frame
+	mock._select_good(mock._goods.size() - 1)
+	await shot("batch3_kogane_mart")
+	var stock: Array = []
+	for i in 9:
+		stock.append({"id": "small_potion", "price": 12})
+	stock.append({"id": "wake_bell", "price": 150})
+	mock._shop = {"stock": stock}
+	mock._set_mode("buy")
+	mock.rows[0].grab_focus()
+	for i in 9:
+		var e := InputEventAction.new()
+		e.action = "ui_down"
+		e.pressed = true
+		mock._input(e)
+	check(mock._sel == 9 and mock._first_row == 4 and mock.rows[5].has_focus(), "Tenth Mart item remains visible on keyboard navigation")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = mock.get_global_transform_with_canvas() * Vector2(150, 220)
+	mock._input(wheel)
+	check(mock._sel == 8 and mock.rows[4].has_focus(), "Wheel moves to the preceding visible item")
+	mock._select_good(9)
+	mock.rows[5].pressed.emit()
+	check(mock.story["bag"].get("wake_bell", 0) == 1 and Story.money(mock.story) == starting_cash - 150, "Buy row ten charges the right price")
+	mock._tab_pressed(1)
+	check(mock._goods.size() == 1 and mock._first_row == 0, "Sell rebuilds the viewport with owned stock")
+	mock.rows[0].pressed.emit()
+	check(not mock.story["bag"].has("wake_bell") and Story.money(mock.story) == starting_cash - 75, "Sell trades the item at half price")
+	mock.queue_free()
+	await process_frame
+
+
 func run() -> void:
 	shots = OS.get_environment("HUMANMON_TEST_ARTIFACTS")
 	AudioServer.set_bus_mute(0, true)
@@ -107,6 +148,8 @@ func run() -> void:
 	Story.add_caught(story, "batman", 9, 30)
 	(main.get("progress") as Dictionary)["story"] = story
 	main.set("wild_spawns", false)
+
+	await shop_scroll_fixture()
 
 	# --- Kogane: arrive from the west gate, then the shrine court
 	var w := await setup("kogane_crossing", Vector2i(1, 34), "right")

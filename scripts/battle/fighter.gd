@@ -16,6 +16,11 @@ var spd := 0
 var moves: Array[String] = []   # moves this fighter knows (unlocked by level)
 var special_moves: Array[String] = []  # currently unlocked, shown in SPECIAL only
 var status := ""
+var sleep_turns := 0
+var heal_moves_used := 0
+var ultimate_meter := 0
+var phases_used: Array[int] = []
+var stages: Dictionary = {}
 var hp := 0
 var pp: Dictionary = {}     # move id -> uses left
 var guarding := false
@@ -55,8 +60,17 @@ func knows_guard(style: String) -> bool:
 	return free or level >= Progression.guard_level(style)
 
 
+static func staged(base: int, stage: int) -> int:
+	return maxi(1, base * (2 + stage) / 2 if stage >= 0 else base * 2 / (2 - stage))
+
+
 func effective_speed() -> int:
-	return maxi(1, spd / 2) if status == "stun" else spd
+	var speed := staged(spd, stage_of("spd"))
+	return maxi(1, speed / 2) if status == "stun" else speed
+
+
+func stage_of(stat: String) -> int:
+	return int(stages.get(stat, 0))
 
 
 func alive() -> bool:
@@ -95,4 +109,9 @@ func clone() -> Fighter:
 	f.transformed = transformed
 	f.fought = fought
 	f.status = status
+	f.sleep_turns = sleep_turns
+	f.heal_moves_used = heal_moves_used
+	f.ultimate_meter = ultimate_meter
+	f.phases_used = phases_used.duplicate()
+	f.stages = stages.duplicate()
 	return f

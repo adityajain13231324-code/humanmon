@@ -4,10 +4,10 @@ extends RefCounted
 ##   heal          - give back `amount` HP to a Humanmon that can still fight (not above max HP)
 ##   revive        - bring back a knocked-out Humanmon with `amount` percent of its max HP
 ##   restore_uses  - refill one move of the Humanmon that is out now, to its full uses
-##   cure          - clear a status: `status` is "burn", "stun" or "any" (battle only; statuses end with the battle)
+##   cure          - clear a status: `status` is "burn", "stun", "sleep" or "any" (battle only; statuses end with the battle)
 
 const KINDS := ["heal", "revive", "restore_uses", "cure"]
-const CURES := ["burn", "stun", "any"]
+const CURES := ["burn", "stun", "sleep", "any"]
 
 var id := ""
 var name := ""

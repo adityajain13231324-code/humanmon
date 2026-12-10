@@ -37,6 +37,7 @@
   },
   {
    "id": "boss",
+   "phases": [{"at_hp": 50, "text": "The ink thickens and the pale ring tightens!", "effect": {"stat": "def", "stages": 1, "target": "self"}}],
    "name": "BOSS: Ink Warden",
    "enemies": [
     "ink_warden"
@@ -45,6 +46,7 @@
   },
   {
    "id": "route1_mara",
+   "trainer": "Mara",
    "name": "Mara’s Trail Lesson",
    "enemies": [
     "captain_america"
@@ -54,19 +56,23 @@
   },
   {
    "id": "route1_kenji",
+   "trainer": "Kenji",
    "name": "Kenji’s Bridge Run",
    "enemies": [
     "flash"
    ],
+   "bag": {"small_potion": 1},
    "description": "Kenji's optional spar at the bridge.",
    "story_only": true
   },
   {
    "id": "kogane_kaito",
+   "trainer": "Kaito",
    "name": "Kaito’s Dojo Challenge",
    "enemies": [
     "batman"
    ],
+   "bag": {"small_potion": 1},
    "description": "Kaito's optional match in Kogane Crossing.",
    "story_only": true
   },

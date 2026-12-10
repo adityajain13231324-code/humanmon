@@ -2,6 +2,7 @@
  "characters": [
   {
    "id": "iron_man",
+   "ultimate": "mega_beam",
    "name": "Iron Man",
    "kind": "humanmon",
    "stone": "mind",
@@ -28,6 +29,7 @@
   },
   {
    "id": "captain_america",
+   "ultimate": "hero_charge",
    "name": "Captain America",
    "kind": "humanmon",
    "stone": "soul",
@@ -54,6 +56,7 @@
   },
   {
    "id": "thor",
+   "ultimate": "thunderstorm",
    "name": "Thor",
    "kind": "humanmon",
    "stone": "power",
@@ -80,6 +83,7 @@
   },
   {
    "id": "spider_man",
+   "ultimate": "web_storm",
    "name": "Spider-Man",
    "kind": "humanmon",
    "stone": "space",

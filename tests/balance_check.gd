@@ -53,15 +53,19 @@ func _initialize() -> void:
 		_fight("rival_jun_1", "%s Lv7 alone vs Rival Jun (2 heroes Lv%d)" % [st, RivalScenes.LEVEL], {st: 7}, RivalScenes.encounter_for({"starter": st}), RivalScenes.LEVEL)
 	for st: String in STARTERS:
 		_fight("kratos_pair", "%s Lv12 + Spider-Man Lv10 vs Kratos Lv30 (trust)" % st, {st: 12, "spider_man": 10}, "pedestal_kratos", 30, {"trust": true})
+	for st: String in STARTERS:
+		_fight("", "%s Lv12 alone vs Kaito (Batman Lv12)" % st, {st: 12}, "kogane_kaito", 12)
+		_fight("", "%s Lv12 + Spider-Man Lv10 vs Kaito (Lv12)" % st, {st: 12, "spider_man": 10}, "kogane_kaito", 12)
 	print("")
 	print("BALANCE CHECK (%d seeds each, autopilot + %d Small Potions)" % [SEEDS, POTIONS])
 	print("%-58s %6s  %-9s %s" % ["fight", "wins", "band", "avg turns"])
 	for r: Dictionary in _rows:
-		var band: Array = BANDS[r["band"]]
-		print("%-58s %5d%%  %3d-%-3d%%  %5.1f%s" % [r["name"], r["rate"], band[0], band[1], r["turns"], "" if r["ok"] else "   <-- OUT OF BAND"])
+		var band: Array = BANDS.get(r["band"], [])
+		var label := "info only" if band.is_empty() else "%d-%d%%" % [band[0], band[1]]
+		print("%-58s %5d%%  %-9s  %5.1f%s" % [r["name"], r["rate"], label, r["turns"], "" if r["ok"] else "   <-- OUT OF BAND"])
 	print("")
 	if _fails.is_empty():
-		print("BALANCE: all %d fights inside their bands" % _rows.size())
+		print("BALANCE: all %d fights inside their bands" % (BANDS.size() * STARTERS.size()))
 	else:
 		print("BALANCE: %d fight(s) outside their bands:" % _fails.size())
 		for f in _fails:
@@ -91,8 +95,8 @@ func _fight(band: String, name: String, levels: Dictionary, encounter: String, e
 		if s.result == "victory":
 			wins += 1
 	var rate := roundi(100.0 * wins / SEEDS)
-	var b: Array = BANDS[band]
-	var ok: bool = rate >= int(b[0]) and rate <= int(b[1])
+	var b: Array = BANDS.get(band, [])
+	var ok: bool = b.is_empty() or (rate >= int(b[0]) and rate <= int(b[1]))
 	_rows.append({"band": band, "name": name, "rate": rate, "turns": float(turns) / SEEDS, "ok": ok})
 	if not ok:
 		_fails.append("%s: %d%% wins, band %d-%d%%" % [name, rate, b[0], b[1]])
