@@ -9,16 +9,12 @@
  "lights": "res://assets/overworld/hopewell_lights.png",
  "smoke": [
   [
-   321,
-   464
+   221,
+   433
   ],
   [
-   289,
-   784
-  ],
-  [
-   321,
-   1040
+   229,
+   1024
   ]
  ],
  "blocked": [
@@ -54,11 +50,11 @@
   "..........................................................##",
   "..........................................................##",
   "##...#................................................#...##",
-  "###........#.########.#...########.....########......#....##",
-  "##....#####.#########....##########....#######..#####.....##",
-  "##....######.########.#...########.....#######..#####.....##",
-  "##....#####.##########...##########....#######.#######....##",
-  "###...#####..########.#...########.....########.#####.....##",
+  "###........#..#######.#....######......########......#....##",
+  "##....#####.#.#######....#.######.#....#######..#####.....##",
+  "##....######..#######.#....######......#######..#####.....##",
+  "##....#####.#.########...#.######.#....#######.#######....##",
+  "###...#####...#######.#....######......########.#####.....##",
   "##........................................................##",
   "............................................................",
   "...........................#................................",
@@ -173,7 +169,7 @@
    "h": 4,
    "doors": [
     [
-     6,
+     7,
      28
     ]
    ]
@@ -201,7 +197,7 @@
    "h": 4,
    "doors": [
     [
-     40,
+     42,
      28
     ]
    ]
@@ -215,7 +211,7 @@
    "h": 4,
    "doors": [
     [
-     49,
+     47,
      28
     ]
    ]
@@ -279,7 +275,7 @@
    "h": 5,
    "doors": [
     [
-     42,
+     44,
      36
     ]
    ]
@@ -293,14 +289,22 @@
    "h": 4,
    "doors": [
     [
-     51,
+     50,
      36
     ]
    ]
   }
  ],
  "signs": [
-  {"id": "west_trail", "cells": [[2, 28]]},
+  {
+   "id": "west_trail",
+   "cells": [
+    [
+     2,
+     28
+    ]
+   ]
+  },
   {
    "id": "route_sign",
    "cells": [
@@ -495,8 +499,16 @@
   }
  ],
  "spawns": {
-  "from_route1": [29, 2, "down"],
-  "from_comet_hollow": [2, 29, "right"],
+  "from_route1": [
+   29,
+   2,
+   "down"
+  ],
+  "from_comet_hollow": [
+   2,
+   29,
+   "right"
+  ],
   "home": [
    8,
    19,
@@ -523,12 +535,12 @@
    "down"
   ],
   "from_mart": [
-   40,
+   42,
    29,
    "down"
   ],
   "from_comics": [
-   49,
+   47,
    29,
    "down"
   ],
@@ -548,16 +560,48 @@
    "down"
   ],
   "from_library": [
-   42,
+   44,
    37,
    "down"
   ]
  },
  "warps": [
-  {"x": 29, "y": 1, "kind": "step", "to": "route1", "spawn": "entrance", "quiet": true, "require_flag": "has_starter", "blocked_line": "Ranger Kim: Meet Professor Hale and choose a partner first."},
-  {"x": 30, "y": 1, "kind": "step", "to": "route1", "spawn": "entrance", "quiet": true, "require_flag": "has_starter", "blocked_line": "Ranger Kim: Meet Professor Hale and choose a partner first."},
-  {"x": 0, "y": 29, "kind": "step", "to": "comet_hollow", "spawn": "entrance", "quiet": true},
-  {"x": 0, "y": 30, "kind": "step", "to": "comet_hollow", "spawn": "entrance", "quiet": true},
+  {
+   "x": 29,
+   "y": 1,
+   "kind": "step",
+   "to": "route1",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "has_starter",
+   "blocked_line": "Ranger Kim: Meet Professor Hale and choose a partner first."
+  },
+  {
+   "x": 30,
+   "y": 1,
+   "kind": "step",
+   "to": "route1",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "has_starter",
+   "blocked_line": "Ranger Kim: Meet Professor Hale and choose a partner first."
+  },
+  {
+   "x": 0,
+   "y": 29,
+   "kind": "step",
+   "to": "comet_hollow",
+   "spawn": "entrance",
+   "quiet": true
+  },
+  {
+   "x": 0,
+   "y": 30,
+   "kind": "step",
+   "to": "comet_hollow",
+   "spawn": "entrance",
+   "quiet": true
+  },
   {
    "x": 8,
    "y": 18,
@@ -594,14 +638,14 @@
    "spawn": "entrance"
   },
   {
-   "x": 40,
+   "x": 42,
    "y": 28,
    "kind": "door",
    "to": "mart",
    "spawn": "entrance"
   },
   {
-   "x": 49,
+   "x": 47,
    "y": 28,
    "kind": "door",
    "to": "comics",
@@ -643,7 +687,7 @@
    "spawn": "entrance"
   },
   {
-   "x": 42,
+   "x": 44,
    "y": 36,
    "kind": "door",
    "to": "library",
@@ -690,11 +734,6 @@
    4,
    13,
    1
-  ],
-  [
-   5,
-   13,
-   0
   ],
   [
    12,
@@ -828,26 +867,6 @@
   ],
   [
    26,
-   31,
-   1
-  ],
-  [
-   27,
-   31,
-   0
-  ],
-  [
-   28,
-   31,
-   1
-  ],
-  [
-   31,
-   31,
-   0
-  ],
-  [
-   32,
    31,
    1
   ],
@@ -1387,6 +1406,11 @@
   }
  ],
  "reveal_walls": [
-  {"id": "hopewell_pond_wall", "x": 57, "y": 19}
- ]
+  {
+   "id": "hopewell_pond_wall",
+   "x": 57,
+   "y": 19
+  }
+ ],
+ "baked_depth": true
 }

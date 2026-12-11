@@ -73,9 +73,9 @@ func _run() -> void:
 	# The big town has three bridges over the river: north road, main street, and the south lane.
 	for deck: Vector2i in [Vector2i(47, 13), Vector2i(39, 34), Vector2i(37, 48)]:
 		check(not kogane.is_blocked(deck) and kogane.terrain_at(deck) == "+", "Distinct bridge deck stays traversable and sounds like wood")
-	# River by the wheel, house and inn walls, the well, paddy fences, lamp posts, a shrine lantern, a market stall
+	# River by the wheel, house and inn walls (the Gemini inn starts at column 30; 29 is open grass), the well, paddy fences, lamp posts, a shrine lantern, a market stall
 	# and a cherry tree are solid.
-	for c: Vector2i in [Vector2i(45, 8), Vector2i(47, 8), Vector2i(46, 9), Vector2i(5, 10), Vector2i(16, 9), Vector2i(29, 31),
+	for c: Vector2i in [Vector2i(45, 8), Vector2i(47, 8), Vector2i(46, 9), Vector2i(5, 10), Vector2i(16, 9), Vector2i(30, 31),
 			Vector2i(17, 37), Vector2i(4, 37), Vector2i(11, 45), Vector2i(9, 31), Vector2i(44, 12), Vector2i(57, 22),
 			Vector2i(31, 38), Vector2i(54, 20)]:
 		check(kogane.is_blocked(c), "Kogane scenery at %s can't be walked through" % str(c))

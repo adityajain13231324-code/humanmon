@@ -41,6 +41,10 @@
     `tests/wild_moods_test.gd`), and more of them are out at once.
   - Details: IMPLEMENTATION_DECISIONS "Chapter 1 polish". Prompts sent: `CHATGPT_PROMPT_6.txt`,
     `GEMINI_ASSET_PROMPTS_7.txt`.
+- **Town rebuild (2026-12-11, branch `claude/town-rebuild`):** every Hopewell and Kogane building is now a Gemini
+  pack 5 picture, with name signs, doors moved to the drawn doors, night window lights and chimney smoke. Re-cut the
+  pictures with `python tools/use_gemini_pack_5.py <pack folder>`, then re-run `tools/make_town.py` and
+  `tools/make_kogane_art.py`. Details: IMPLEMENTATION_DECISIONS "Town rebuild".
 - **Still open:** the catch bonus for awake Stones (waits for the battle rework), Wardens for the other five
   Stones, opening the washed-out road north of Kogane, and the Windline ropeway.
 

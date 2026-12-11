@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from pixelart import (hexc, shade, mix, new, outline, paste, rect, hline, vline, ellipse, rng,
                       draw_text, text_width, INK)
+import gemini_buildings as gb
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = os.path.join(ROOT, 'assets', 'overworld')
@@ -162,6 +163,22 @@ B = {
                       door_c=hexc('6a4028'), windows=[1, 6], window_style='arch', columns=True, tower=True,
                       sign='TOWN HALL', sign_c=hexc('4a4a5a'), over=32, dormers=[1, 6]),
 }
+
+
+# Every building is a Gemini pack 5 picture (tools/gemini_buildings.py), shrunk onto the plot above. Fitting it
+# moves the door to where Gemini drew it and sets how far the roof rises above the plot (over).
+GEMINI = {'player_house': 'hw_red_house', 'neighbor_house': 'hw_blue_house', 'house_a': 'hw_brick_house',
+          'house_b': 'hw_porch_house', 'lab': 'hw_lab', 'center': 'hw_center', 'mart': 'hw_mart',
+          'comics': 'hw_comics', 'cafe': 'hw_cafe', 'school': 'hw_school', 'town_hall': 'hw_town_hall',
+          'library': 'hw_library'}
+FITTED = {}
+for _bid, _pic in GEMINI.items():
+    _b = B[_bid]
+    FITTED[_bid] = gb.fit(_pic, _b['w'], _b['h'], sign=_b.get('sign'), sign_c=_b.get('sign_c'))
+    _b['doors'] = FITTED[_bid].doors
+    _b['over'] = FITTED[_bid].over
+    _b['chimney'] = FITTED[_bid].smoke is not None
+    _b['gemini'] = _bid
 
 
 def layout():
@@ -1279,6 +1296,8 @@ def render_obj(t, o):
     k = o['kind']
     seed = (o['x'], o['y'])
     if k == 'building':
+        if o['spec'].get('gemini'):
+            return FITTED[o['spec']['gemini']].img
         return draw_building(o['spec'])
     if k == 'tree':
         return obj_tree(o.get('variant', 'round'), seed)
@@ -1324,6 +1343,9 @@ def compose(t):
         x, y = o['x'] * T, o['y'] * T
         if o['kind'] == 'tree':
             gd.ellipse([x + 4, y + 40, x + 62, y + 66], fill=(20, 60, 30, 70))
+        elif o['kind'] == 'building' and o['spec'].get('gemini'):
+            f = FITTED[o['spec']['gemini']]
+            shadows.alpha_composite(f.shadow, (x + (o['w'] * T - f.img.width) // 2, y + o['h'] * T - f.img.height))
         elif o['kind'] == 'building':
             gd.rectangle([x + 6, y + o['h'] * T, x + o['w'] * T - 2, y + o['h'] * T + 5], fill=(20, 50, 30, 60))
     ground.alpha_composite(shadows)
@@ -1334,7 +1356,14 @@ def compose(t):
         fw, fh = o['w'] * T, o['h'] * T
         ix = fx + (fw - img.width) // 2
         iy = fy + fh - img.height
-        if o['kind'] == 'building':
+        if o['kind'] == 'building' and o['spec'].get('gemini'):
+            f = FITTED[o['spec']['gemini']]
+            t.lights.append(('glass', f.glass, ix, iy, o['spec']['gemini']))
+            for lx, ly in f.lamps:
+                t.lights.append(('porch', ix + int(lx), iy + int(ly)))
+            if f.smoke:
+                t.smoke.append([ix + int(f.smoke[0]), iy + int(f.smoke[1])])
+        elif o['kind'] == 'building':
             for L in _LIGHTS:
                 t.lights.append((L[0], ix + L[1], iy + L[2]) + tuple(L[3:]))
             if o['spec'].get('chimney'):
@@ -1369,6 +1398,24 @@ def draw_lights(t):
                 continue
             g.rectangle([x, y, x + w - 1, y + h - 1], fill=LIGHT_WARM + (230,))
             hd.rectangle([x - 4, y - 4, x + w + 3, y + h + 10], fill=LIGHT_WARM + (90,))
+        elif L[0] == 'glass':
+            # every pane of a Gemini building's glass, one window at a time (a few rooms stay dark)
+            from scipy import ndimage
+            _, mask, x, y, bid = L
+            lab, n = ndimage.label(mask)
+            rw = rng('glass', bid)
+            keep = np.zeros_like(mask)
+            for i in range(1, n + 1):
+                if rw.random() >= 0.18:
+                    keep |= lab == i
+            if keep.any():
+                lit = Image.new('RGBA', (mask.shape[1], mask.shape[0]), LIGHT_WARM + (0,))
+                lit.putalpha(Image.fromarray((keep * 225).astype('uint8')))
+                glow.alpha_composite(lit, (x, y))
+                soft = Image.fromarray((ndimage.binary_dilation(keep, iterations=4) * 85).astype('uint8'))
+                hl = Image.new('RGBA', lit.size, LIGHT_WARM + (0,))
+                hl.putalpha(soft)
+                halo.alpha_composite(hl, (x, y))
         elif L[0] == 'porch':
             _, x, y = L
             g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 240, 190, 255))
@@ -1444,6 +1491,10 @@ def main():
     os.makedirs(os.path.dirname(MAP_PATH), exist_ok=True)
     os.makedirs(PREV_DIR, exist_ok=True)
     t = layout()
+    for b in t.buildings:          # plot columns the Gemini picture leaves empty stay walkable
+        for c in FITTED[b['id']].empty_cols if b['id'] in FITTED else []:
+            for yy in range(b['y'], b['y'] + b['h']):
+                t.occ[yy][b['x'] + c] = None
     ground, above = compose(t)
     ground.save(os.path.join(IMG_DIR, 'hopewell_ground.png'), optimize=True)
     above.save(os.path.join(IMG_DIR, 'hopewell_above.png'), optimize=True)
@@ -1475,7 +1526,28 @@ def main():
         'warps': warps,
         'flowers': flowers,
         'sparkles': sparkles,
+        'baked_depth': True,     # the buildings are shaded pictures with baked shadows: no BuildingDepth overlay
     }
+    if os.path.exists(MAP_PATH):
+        # The map file also holds things added later by hand or by other work (the west trail, the Route 1 exit,
+        # field pickups, cutscene walls). Keep all of that and update only the building parts: doors, door warps,
+        # the spots you appear at when leaving a building, chimney smoke, and flowers a building now covers.
+        old = json.load(open(MAP_PATH, encoding='utf-8'))
+        doors_to = {w['to'] for w in warps}
+        old['warps'] = [w for w in old.get('warps', []) if not (w.get('kind') == 'door' and w.get('to') in doors_to)] + warps
+        old.setdefault('spawns', {}).update({k: v for k, v in spawns.items() if k.startswith('from_')})
+        old['buildings'] = t.buildings
+        old['smoke'] = t.smoke
+        old['baked_depth'] = True
+        grid = [list(r) for r in old['blocked']]
+        for b in t.buildings:
+            for yy in range(b['y'], b['y'] + b['h']):
+                for xx in range(b['x'], b['x'] + b['w']):
+                    grid[yy][xx] = data['blocked'][yy][xx]
+        old['blocked'] = [''.join(r) for r in grid]
+        free = {tuple(f) for f in flowers}
+        old['flowers'] = [f for f in old.get('flowers', []) if tuple(f) in free]
+        data = old
     with open(MAP_PATH, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=1)
     # previews
