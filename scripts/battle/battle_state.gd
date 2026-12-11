@@ -25,6 +25,7 @@ var wild := ""
 ## Infinity Stones the player carries (stone ids) and the ones already used in this battle (each recharges after the battle).
 var stones: Array = []
 var stones_used: Array = []
+var awake_stones: Array = []
 ## Seed for the catch roll (the only luck in a battle). The same seed and choices always give the same result.
 var seed := 0
 ## Leveled battles have Pokemon luck: damage rolls and critical hits (from the seed). Free mode has none.
@@ -79,6 +80,7 @@ func clone() -> BattleState:
 	s.wild = wild
 	s.stones = stones.duplicate()
 	s.stones_used = stones_used.duplicate()
+	s.awake_stones = awake_stones.duplicate()
 	s.seed = seed
 	s.luck = luck
 	s.hits = hits

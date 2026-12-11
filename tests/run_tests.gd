@@ -21,7 +21,7 @@ func _init() -> void:
 		"t_transform", "t_items", "t_cure_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
-		"t_catching", "t_wild_data", "t_story_shinobi",
+		"t_catching", "t_wild_data", "t_story_shinobi", "t_awake_catch",
 	]
 	for t in tests:
 		_current = t
@@ -1681,3 +1681,23 @@ func t_story_shinobi() -> void:
 		BattleEngine.take_turn(player, {"kind": "switch", "to": 1})
 		events = BattleEngine.take_turn(player, {"kind": "teamup", "to": 0})
 		check(of_type(events, "teamup_partner").size() == 1, id + " participates from the bench in TEAM-UP")
+
+
+func t_awake_catch() -> void:
+	var db := content()
+	var options := {"levels": {"iron_man": 10}, "enemy_level": 10, "wild": "naruto", "stones": ["soul", "mind"], "awake_stones": ["soul"]}
+	var awake: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
+	var dim: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options.merged({"awake_stones": []}, true))["state"]
+	check(is_equal_approx(BattleEngine.catch_chance(awake, "soul"), 0.50), "awake matching Stone moves 40% to 50%")
+	eq(BattleEngine.catch_chance(awake, "mind"), BattleEngine.catch_chance(dim, "mind"), "dim Stone keeps ordinary odds")
+	eq(awake.clone().awake_stones, ["soul"], "cloning preserves awake Stones")
+	var events := BattleEngine.take_turn(awake, {"kind": "catch", "stone": "soul"})
+	check(str(of_type(events, "catch_throw")[0]["text"]).contains("awake Soul Stone"), "awake throw has its own cue")
+	events = BattleEngine.take_turn(dim, {"kind": "catch", "stone": "soul"})
+	check(not str(of_type(events, "catch_throw")[0]["text"]).contains("awake"), "dim throw keeps its original cue")
+	options.erase("levels")
+	var free: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
+	options.erase("awake_stones")
+	var bare: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
+	eq(BattleEngine.catch_chance(free, "soul"), BattleEngine.catch_chance(bare, "soul"), "free-mode catch rates stay unchanged")
+	eq(BattleEngine.take_turn(free, {"kind": "catch", "stone": "soul"}), BattleEngine.take_turn(bare, {"kind": "catch", "stone": "soul"}), "free-mode throw plays identically")

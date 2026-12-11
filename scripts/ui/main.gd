@@ -1120,6 +1120,7 @@ func start_wild_battle(wild_id: String, level: int, key: String) -> void:
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	o["wild"] = wild_id
 	o["stones"] = Story.stones(story)
+	o["awake_stones"] = Story.awake_stones(story)
 	o["seed"] = wild_seed if wild_seed != 0 else randi()
 	battle_context = "story"
 	_story_blot = key

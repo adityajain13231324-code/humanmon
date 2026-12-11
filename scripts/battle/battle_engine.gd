@@ -90,6 +90,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		for mid in ROUTE1_SPAR_MOVES:
 			if not content.moves.has(mid):
 				errors.append("The clearing spar is missing '%s'." % mid)
+	for st in options.get("awake_stones", []):
+		if not Stones.is_stone(str(st)):
+			errors.append("Unknown awake Infinity Stone '%s'." % st)
 	if wild != "":
 		if not content.characters.has(wild) or (content.characters[wild] as CharacterDef).kind != "humanmon":
 			errors.append("Wild '%s' is not a Humanmon." % wild)
@@ -150,6 +153,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	elif wild != "":
 		s.wild = wild
 		s.encounter_id = "wild"
+		if s.luck:
+			var awake: Array = options.get("awake_stones", [])
+			s.awake_stones = s.stones.filter(func(st: String) -> bool: return awake.has(st))
 		s.teams[1].append(Fighter.create(content.get_character(wild), content, 1, 0, elevel, false))
 		ev.append(_ev("send_out", "A wild %s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid, "wild": true}))
 	else:
@@ -814,7 +820,8 @@ static func catch_chance(state: BattleState, stone: String) -> float:
 	var hp_factor := float(3 * t.max_hp - 2 * t.hp) / float(maxi(1, t.max_hp))
 	var diff := t.level - me.level
 	var level_factor := clampf(1.0 - 0.06 * diff if diff > 0 else 1.0 - 0.04 * diff, 0.5, 1.3)
-	return clampf(CATCH_BASE * hp_factor * stone_factor(stone, t.def.stone) * level_factor, CATCH_MIN, CATCH_MAX)
+	var awake_factor := 1.25 if state.awake_stones.has(stone) else 1.0
+	return clampf(CATCH_BASE * hp_factor * stone_factor(stone, t.def.stone) * level_factor * awake_factor, CATCH_MIN, CATCH_MAX)
 
 
 ## The roll for this turn and Stone, from the battle's seed (0.0 to 1.0).
@@ -840,7 +847,8 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 	# near misses wobble longer, like a ball in FireRed: 0-2 shakes on a miss, 3 on a catch
 	var shakes := 3 if caught else clampi(int(3.0 * chance / maxf(roll, 0.001)), 0, 2)
 	var info := {"side": 0, "stone": stone, "uid": t.uid, "chance": chance, "match": stone_match(stone, t.def.stone)}
-	ev.append(_ev("catch_throw", "You raise the gauntlet... The %s Stone blazes!" % sname, info))
+	var throw_line := "The awake %s Stone blazes with light!" if state.awake_stones.has(stone) else "You raise the gauntlet... The %s Stone blazes!"
+	ev.append(_ev("catch_throw", throw_line % sname, info))
 	ev.append(_ev("catch_pull", "%s is pulled into the %s Stone!" % [t.def.name, sname], info))
 	for i in shakes:
 		ev.append(_ev("catch_shake", ["...", "... ...", "... ... ..."][i], {"stone": stone, "n": i + 1}))

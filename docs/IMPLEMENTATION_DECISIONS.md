@@ -291,3 +291,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 ## ChatGPT batch 6
 
 - The eight Shinobi learn their first two regular moves at Lv 1, the third at Lv 5 and the fourth at Lv 12 in Story. Their strongest existing signature jutsu doubles as their meter-powered Ultimate and keeps its separate PP when used from JUTSU. Training and Arena retain full Shinobi move access. The JUTSU card explains that they have no alternate form.
+
+- An awake Stone multiplies its normal catch odds by 1.25 in leveled wild battles, before the existing 5–95% limits. A 20% throw becomes 25% and a 40% throw becomes 50%. The Stones menu marks awake Stones with a small star and the throw calls out their glow. Dim Stones, free mode and the clearing spar use their previous odds.

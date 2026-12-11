@@ -1370,6 +1370,16 @@ func _show_stones() -> void:
 		var b := _button(Stones.display_name(st).to_upper(), r.position, r.size, _do_action.bind({"kind": "catch", "stone": st}),
 			has and not state.stones_used.has(st), "stone", Stones.color(st), "used" if state.stones_used.has(st) else "")
 		b.set_meta("stone", st)
+		if state.awake_stones.has(st):
+			var mark := Label.new()
+			mark.text = "✦"
+			mark.position = Vector2(r.size.x - 15, 0)
+			mark.add_theme_font_size_override("font_size", 10)
+			mark.add_theme_color_override("font_color", Stones.color(st).lightened(0.45))
+			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.accessibility_name = "%s Stone, awake" % Stones.display_name(st)
+			b.tooltip_text = "Awake Stone"
+			b.add_child(mark)
 		b.focus_entered.connect(_show_stone_info.bind(st))
 		_menu_area.add_child(b)
 		buttons.append(b)
