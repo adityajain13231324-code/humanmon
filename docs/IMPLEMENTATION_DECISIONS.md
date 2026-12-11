@@ -295,3 +295,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - An awake Stone multiplies its normal catch odds by 1.25 in leveled wild battles, before the existing 5–95% limits. A 20% throw becomes 25% and a 40% throw becomes 50%. The Stones menu marks awake Stones with a small star and the throw calls out their glow. Dim Stones, free mode and the clearing spar use their previous odds.
 
 - Wild moods apply only in leveled wild battles. A proud hero enters at +1 Attack. A sleepy hero misses one to three attempts using the ordinary seeded sleep rule, giving the player time to throw Stones. From the end of turn 2, a live, awake shy hero has a 20% seeded chance to run. Its result is wild_fled, with no XP or recruit, and its map entry is removed. The mood line follows the ordinary wild arrival.
+
+- SPECIAL uses the four existing 24×24 icons at native size in both looks. A disabled card dims its icon with the card. The button positions, keyboard order and when Ultimate appears stay the same.

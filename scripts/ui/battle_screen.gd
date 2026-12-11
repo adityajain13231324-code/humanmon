@@ -1602,6 +1602,8 @@ func _show_special(focus_id: String = "") -> void:
 		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
+		if id in BattleEngine.SPECIALS:
+			b.set_meta("special_icon", GauntletUI.icon_texture("special_" + id))
 		b.focus_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
@@ -2356,6 +2358,15 @@ func _xp_k(f: Fighter) -> float:
 	return clampf(float(int(rec.get("xp", 0))) / float(maxi(1, Progression.xp_to_next(lv))), 0.0, 1.0)
 
 
+func _draw_special_icon(ci: CanvasItem, b: Button, r: Rect2, dim: float) -> bool:
+	var tex: Texture2D = b.get_meta("special_icon", null) if b.has_meta("special_icon") else null
+	if tex == null:
+		return false
+	var pos := r.position + Vector2(8, (r.size.y - tex.get_height()) * 0.5)
+	ci.draw_texture(tex, pos.round(), Color(1, 1, 1, dim))
+	return true
+
+
 func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 	if _neon:
 		_draw_button_neon(ci, b, focused)
@@ -2380,7 +2391,9 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 				_draw_cursor(ci, 0.12)
 			var label := str(b.get_meta("label", b.text))
 			var x := r.position.x + 12
-			if b.has_meta("icon"):
+			if _draw_special_icon(ci, b, r, dim):
+				x += 24
+			elif b.has_meta("icon"):
 				GauntletUI.item_icon(ci, r.position + Vector2(20, r.size.y * 0.5 + 2), str(b.get_meta("icon")), 0.75, dim)
 				x += 22
 			else:
@@ -2502,7 +2515,9 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 		"card", "gem":
 			var label := str(b.get_meta("label", b.text))
 			var x := r.position.x + 10
-			if b.has_meta("icon"):
+			if _draw_special_icon(ci, b, r, dim):
+				x += 26
+			elif b.has_meta("icon"):
 				GauntletUI.item_icon(ci, r.position + Vector2(18, r.size.y * 0.5 + 1), str(b.get_meta("icon")), 0.7, dim)
 				x += 20
 			else:
