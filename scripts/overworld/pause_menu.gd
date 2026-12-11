@@ -25,6 +25,7 @@ const BAG_ACTION := Rect2(356, 286, 270, 44)
 var main: Node
 var ow: Node                 # the OverworldScreen (for its save)
 var story: Dictionary
+var summary_override: Array = []
 var page := "main"           # main, team, bag, bag_target, confirm_title
 var index := 0
 var _sub := 0                # cursor on the team / bag / yes-no page
@@ -262,7 +263,13 @@ func _back() -> void:
 	match page:
 		"main":
 			_close("")
-		"team_actions", "summary":
+		"summary":
+			if not summary_override.is_empty():
+				_close("")
+				return
+			_clear_sprites()
+			page = "team"
+		"team_actions":
 			_clear_sprites()
 			page = "team"
 		"team":
@@ -595,7 +602,7 @@ func _tab_hit(p: Vector2) -> int:
 # ================================================================== data
 
 func _party() -> Array:
-	return story.get("party", [])
+	return summary_override if page == "summary" and not summary_override.is_empty() else story.get("party", [])
 
 
 func _stone_colors() -> Array:

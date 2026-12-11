@@ -197,6 +197,7 @@ func run() -> void:
 	said = await talk(w, [0, 0], func(s: PcBoxScreen):
 		await shot("09_pc_box")
 		s.call("_pick", "team", 1)
+		s._action_buttons[0].pressed.emit()
 		s.call("_pick", "box", 0)
 		await shot("10_pc_box_moved")
 		s.close())

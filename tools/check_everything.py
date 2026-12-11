@@ -34,6 +34,7 @@ TESTS = [
     ("cutscenes_test.gd", "Goku, Jun, Mara, the Ink Warden and partner cutscenes", 10),
     ("six_stones_test.gd", "money, trust heroes, PC box, Stones", 5),
     ("six_stones_live.gd", "Kogane shrine and Spider-Man on the real screens", 8),
+    ("pc_box_test.gd", "storage UI, old saves, moves, names, sorting and hero icons", 5),
     ("journal_codex_test.gd", "Journal, Town Map, Hero Codex", 6),
     ("mom_progression_test.gd", "Mom's lines and healing as the story moves", 6),
     ("route1_destinations_test.gd", "Route 1 places and their rules", 6),

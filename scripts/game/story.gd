@@ -29,6 +29,9 @@ const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]
 const MAX_PARTY := 6
+const BOX_COUNT := 8
+const BOX_SIZE := 30
+const BOX_NAME_LIMIT := 10
 
 
 static func clean_name(n: String) -> String:
@@ -90,35 +93,142 @@ static func recruit(story: Dictionary, id: String, level: int) -> String:
 	if party.size() < MAX_PARTY:
 		party.append(id)
 		return "party"
-	box.append(id)
+	var pages := box_layout(story)
+	var empty := box_address(pages, "")
+	pages[empty.x][empty.y] = id
+	sync_box(story, pages)
 	return "box"
 
 
-## Swaps a team member with a Humanmon in the PC box (or deposits/withdraws when one side is empty).
-static func box_swap(story: Dictionary, party_id: String, box_id: String) -> bool:
+## A legacy or inconsistent layout is rebuilt from the authoritative flat list.
+static func box_layout(story: Dictionary) -> Array:
+	var flat: Array = story.get("box", [])
+	var pages: Variant = story.get("box_slots")
+	if pages is Array and pages.size() == BOX_COUNT:
+		var ids := []
+		var valid := true
+		for page in pages:
+			if not page is Array or page.size() != BOX_SIZE:
+				valid = false
+				break
+			for id in page:
+				if not id is String:
+					valid = false
+					break
+				if id != "":
+					ids.append(id)
+		if valid and ids == flat:
+			return pages
+	var rebuilt := []
+	for b in BOX_COUNT:
+		var page := []
+		page.resize(BOX_SIZE)
+		page.fill("")
+		for i in BOX_SIZE:
+			var index := b * BOX_SIZE + i
+			if index < flat.size():
+				page[i] = flat[index]
+		rebuilt.append(page)
+	return rebuilt
+
+
+static func sync_box(story: Dictionary, pages: Array) -> void:
+	var flat := []
+	for page: Array in pages:
+		for id: String in page:
+			if id != "":
+				flat.append(id)
+	story["box_slots"] = pages
+	story["box"] = flat
+
+
+static func box_address(pages: Array, id: String) -> Vector2i:
+	for b in pages.size():
+		var index: int = pages[b].find(id)
+		if index >= 0:
+			return Vector2i(b, index)
+	return Vector2i(-1, -1)
+
+
+static func box_name(raw: Variant, index: int) -> String:
+	var out := ""
+	if raw is String:
+		for ch: String in raw.strip_edges():
+			var code := ch.unicode_at(0)
+			if code >= 32 and code != 127 and code != 0x2028 and code != 0x2029:
+				out += ch
+			if out.length() == BOX_NAME_LIMIT:
+				break
+	return out if not out.is_empty() else "BOX %d" % (index + 1)
+
+
+static func box_names(story: Dictionary) -> Array:
+	var raw: Variant = story.get("box_names")
+	var names := []
+	for i in BOX_COUNT:
+		names.append(box_name(raw[i] if raw is Array and i < raw.size() else "", i))
+	return names
+
+
+## An address of (-1, slot) is on the team. Other addresses are (box, slot).
+static func box_move(story: Dictionary, source: Vector2i, dest: Vector2i) -> bool:
+	if source == dest or not _box_position_valid(source) or not _box_position_valid(dest):
+		return false
 	var party: Array = story.get_or_add("party", [])
-	var box: Array = story.get_or_add("box", [])
-	if party_id != "" and not party.has(party_id):
+	var pages := box_layout(story)
+	var from_team := source.x == -1
+	var to_team := dest.x == -1
+	var moving: String = str(party[source.y]) if from_team and source.y < party.size() else ("" if from_team else pages[source.x][source.y])
+	var displaced: String = str(party[dest.y]) if to_team and dest.y < party.size() else ("" if to_team else pages[dest.x][dest.y])
+	if moving.is_empty() or (from_team and not to_team and displaced.is_empty() and party.size() == 1):
 		return false
-	if box_id != "" and not box.has(box_id):
-		return false
-	if party_id != "" and box_id == "" and party.size() <= 1:
-		return false          # always keep one partner
-	if party_id == "" and box_id != "" and party.size() >= MAX_PARTY:
-		return false
-	if party_id != "":
-		var i := party.find(party_id)
-		if box_id != "":
-			party[i] = box_id
+	if from_team and to_team:
+		if displaced.is_empty():
+			return false
+		party[source.y] = displaced
+		party[dest.y] = moving
+	elif from_team:
+		if displaced.is_empty():
+			party.remove_at(source.y)
 		else:
-			party.remove_at(i)
-		box.erase(box_id)
-		box.append(party_id)
-		(story.get_or_add("hp", {}) as Dictionary).erase(party_id)
+			party[source.y] = displaced
+		pages[dest.x][dest.y] = moving
+	elif to_team:
+		if displaced.is_empty():
+			party.append(moving)
+		else:
+			party[dest.y] = moving
+		pages[source.x][source.y] = displaced
 	else:
-		box.erase(box_id)
-		party.append(box_id)
+		pages[source.x][source.y] = displaced
+		pages[dest.x][dest.y] = moving
+	sync_box(story, pages)
 	return true
+
+
+static func _box_position_valid(p: Vector2i) -> bool:
+	return p.y >= 0 and p.x >= -1 and p.x < BOX_COUNT and p.y < (MAX_PARTY if p.x == -1 else BOX_SIZE)
+
+
+## Existing callers can still swap by id. Deposits pick the first empty slot.
+static func box_swap(story: Dictionary, party_id: String, box_id: String) -> bool:
+	if party_id == "" and box_id == "":
+		return false
+	var party: Array = story.get_or_add("party", [])
+	var team_slot := party.size() if party_id.is_empty() else party.find(party_id)
+	var slot := box_address(box_layout(story), box_id)
+	if slot.x < 0:
+		return false
+	var team := Vector2i(-1, team_slot)
+	return box_move(story, slot, team) if party_id.is_empty() else box_move(story, team, slot)
+
+
+static func clear_party_hp(story: Dictionary) -> void:
+	var hp: Dictionary = story.get("hp", {})
+	for id: String in story.get("party", []):
+		hp.erase(id)
+	if hp.is_empty():
+		story.erase("hp")
 
 
 static func has(story: Dictionary, flag: String) -> bool:
@@ -268,6 +378,9 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 		for id in d["box"]:
 			if typeof(id) == TYPE_STRING and out["humanmons"].has(id) and not (out["party"] as Array).has(id) and not (out["box"] as Array).has(id):
 				out["box"].append(id)
+	out["box_slots"] = d.get("box_slots")
+	sync_box(out, box_layout(out).duplicate(true))
+	out["box_names"] = box_names(d)
 	if typeof(d.get("bag")) == TYPE_DICTIONARY:
 		for key in d["bag"]:
 			var count := bounded_int(d["bag"][key], 0, 0, 99)
@@ -276,7 +389,7 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 	if typeof(d.get("hp")) == TYPE_DICTIONARY:
 		var hp := {}
 		for id in d["hp"]:
-			if (out["party"] as Array).has(id):
+			if (out["party"] as Array).has(id) or (out["box"] as Array).has(id):
 				var limit := Progression.hp_at(content.get_character(id).hp, Progression.level_of(out, id))
 				var value := bounded_int(d["hp"][id], 0, 1, limit)
 				if value > 0:

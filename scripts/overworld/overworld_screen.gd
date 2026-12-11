@@ -1560,7 +1560,7 @@ func _take_route_pickup(cell: Vector2i) -> void:
 
 ## Your team is back to full HP (HP is otherwise carried from battle to battle).
 func _heal_team() -> void:
-	story.erase("hp")
+	Story.clear_party_hp(story)
 	_sfx("heal")
 
 

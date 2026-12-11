@@ -907,7 +907,7 @@ func route1_goku_cutscene(overworld: Control) -> bool:
 	])
 	story["pos"] = [player.cell.x, player.cell.y]
 	story["facing"] = player.facing
-	story.erase("hp")
+	Story.clear_party_hp(story)
 	Story.note_seen(story, BattleEngine.ROUTE1_SPARRING_FIGHTER)
 	save_now()
 	sfx("route1_gentle_heal")
@@ -1004,7 +1004,7 @@ func _finish_route1_spar(story: Dictionary, state: BattleState, fled: bool) -> v
 	ambience_hushed = false
 	# Do not use the common defeat/catch path: it moves the player home or edits the roster.
 	# Preserve anything used from the bag; both battle-time PP and persistent HP are restored.
-	story.erase("hp")
+	Story.clear_party_hp(story)
 	if fled or state.result not in ["victory", "defeat", "draw"]:
 		(story_session["pending"] as Array).append("Goku: Take a breather. I'll be right here when you're ready.")
 	else:
@@ -1149,7 +1149,7 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 				bag[k] = int(state.bag[k])
 		story["bag"] = bag
 		# HP carries over to the next battle (until the Center or Mom heals the team)
-		var hp := {}
+		var hp: Dictionary = story.get("hp", {})
 		for f in state.teams[0]:
 			hp[(f as Fighter).def.id] = maxi(1, (f as Fighter).hp)
 		story["hp"] = hp
@@ -1171,7 +1171,7 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 			story["map"] = Story.TOWN
 			story["pos"] = Story.HOME.duplicate()
 			story["facing"] = "down"
-			story.erase("hp")   # Mom lets your team rest
+			Story.clear_party_hp(story)   # Mom lets your team rest
 			(story_session["pending"] as Array).append_array(events.get("defeat", []))
 	_story_blot = ""
 	save_now()
@@ -1227,7 +1227,7 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 			else:
 				pending.append_array(joined)
 		elif state.result == "defeat" and rival != "":
-			story.erase("hp")   # no walk home after a rival battle; your team gets back up
+			Story.clear_party_hp(story)   # no walk home after a rival battle; your team gets back up
 		elif state.result == "defeat":
 			# Retreat to the near side rather than punishing exploration with a long walk from home.
 			var map_id := str(story.get("map", "route1"))
@@ -1236,7 +1236,7 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				var sp := dest.spawn("entrance")
 				story["pos"] = [int(sp[0]), int(sp[1])]
 				story["facing"] = str(sp[2])
-			story.erase("hp")
+			Story.clear_party_hp(story)
 			pending.append("You catch your breath by the entrance. Everyone can go again.")
 	_story_blot = ""
 	save_now()
@@ -1259,7 +1259,7 @@ func _wild_done(story: Dictionary, state: BattleState, fled: bool) -> void:
 		story["map"] = Story.TOWN
 		story["pos"] = Story.HOME.duplicate()
 		story["facing"] = "down"
-		story.erase("hp")
+		Story.clear_party_hp(story)
 		(story_session["pending"] as Array).append_array(StoryText.load_file().section("events").get("defeat", []))
 
 

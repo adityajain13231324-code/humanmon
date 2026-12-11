@@ -127,6 +127,8 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/battle/ultimate/{reality,space,time,mind,soul,power}.png` | Gemini pack 6 `ultimate_backdrops` (owner), split and scaled to 640×360 by `tools/use_gemini_pack_6.py` | Project owner (Gemini) | Original, made for this project | The scene behind an ULTIMATE, in the move's Stone colour |
 
 | `assets/ui/hero_icons/*.png` (31 sheets, 80×40) | `tools/make_hero_icons.py` from the owner's original battle atlases | This project | Existing project character artwork | 40 px hero poses and one-pixel bounce frames for the PC Box |
+| `docs/ui_after/pc_box.png` | Windowed `tests/pc_box_test.gd` | This project | Screenshot of existing project art and interface | Batch 7 PC Box review |
+| docs/ui_after/{pause,shop,team_popup}.png | Windowed menu_look_test.gd | This project | Screenshots of existing project art and interface | Batch 7 focus and layout review |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
 
