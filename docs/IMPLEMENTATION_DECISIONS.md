@@ -369,3 +369,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 
 - Hero icons use the first existing idle pose: alpha-aware area reduction, a hard alpha edge and a one-pixel navy outline. The second frame lifts the same pose by one pixel. All 31 roster entries have icons, including Arena models.
 - The PC keeps eight 30-slot pages and a matching flat box list. Missing or inconsistent layouts rebuild in flat-list order. Team members keep HP, level and XP when moved. Team healing clears active members’ carried damage only. Sort cycles through descending level, name and Stone, with name breaking ties. Box names use native text input and can be ten characters. The PC opens the Gauntlet’s existing Summary page for either a boxed or active hero.
+
+- The three existing Gauntlet cutouts had opaque blue-gray specks next to transparency. The shared hand loader darkens those pixels once at load time, preserves the silhouette and gold, and draws on whole-pixel bounds. The windowed test samples the rim at all three sizes and captures each on dark and light backgrounds.

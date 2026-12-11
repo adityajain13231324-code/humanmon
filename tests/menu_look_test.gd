@@ -63,6 +63,51 @@ func _overlay(view: Control) -> void:
 	main.add_child(view)
 
 
+func _gauntlet_rim() -> void:
+	var sheet := Control.new()
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	main.add_child(sheet)
+	var current := [1.3]
+	var stones := [Stones.color("mind"), Stones.color("time"), Color.TRANSPARENT,
+		Color.TRANSPARENT, Color.TRANSPARENT, Color.TRANSPARENT]
+	sheet.draw.connect(func():
+		sheet.draw_rect(Rect2(0, 0, 320, 360), Color("121525"))
+		sheet.draw_rect(Rect2(320, 0, 320, 360), Color("d4cfbd"))
+		for x in [160, 480]:
+			GauntletUI.gauntlet(sheet, Vector2(x, 170), current[0], stones))
+	for size in [263, 294, 85]:
+		current[0] = {263: 1.3, 294: 1.45, 85: 0.42}[size]
+		var src: Texture2D = load("res://assets/ui/gauntlet/hand_%d.png" % size)
+		var raw := src.get_image()
+		var clean := GauntletUI._hand_tex(current[0]).get_image()
+		var dims := raw.get_size()
+		var bounds := Rect2i(Vector2i.ZERO, dims)
+		var changed := 0
+		var rim_noise := 0
+		var art_changes := 0
+		for y in dims.y:
+			for x in dims.x:
+				var p := Vector2i(x, y)
+				var before := raw.get_pixelv(p)
+				var after := clean.get_pixelv(p)
+				var edge := before.a > 0.0 and GauntletUI.HAND_NEIGHBORS.any(
+					func(d: Vector2i) -> bool: return not bounds.has_point(p + d) or raw.get_pixelv(p + d).a == 0.0)
+				if before != after:
+					changed += 1
+					if not edge or before.a != after.a or before.r > before.b:
+						art_changes += 1
+				if edge and minf(after.r, after.g) >= 0.09 and after.b >= after.r and after.r <= after.g + 0.035:
+					rim_noise += 1
+		check(changed > 0 and art_changes == 0 and rim_noise == 0, "Gauntlet %d px removes rim noise without changing the silhouette or gold" % size)
+		sheet.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var folder := OS.get_environment("HUMANMON_MENU_ARTIFACTS")
+		if folder != "":
+			check(root.get_texture().get_image().save_png(folder.path_join("gauntlet_outline_%d.png" % size)) == OK,
+				"captured gauntlet on light and dark at %d px" % size)
+	sheet.queue_free()
+
+
 func run() -> void:
 	if DisplayServer.get_name() == "headless":
 		printerr("FAIL MENU LOOK: this test needs a window")
@@ -176,6 +221,7 @@ func run() -> void:
 	check(is_equal_approx(options.modulate.a, 1.0), "Reduced Motion opens at full opacity")
 	options.close()
 	check(not options.visible, "Reduced Motion closes immediately")
+	await _gauntlet_rim()
 	main.queue_free()
 	await process_frame
 	print("MENU LOOK: %d checks, %d failures" % [checks, failures])

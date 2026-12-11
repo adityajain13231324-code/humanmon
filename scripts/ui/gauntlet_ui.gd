@@ -277,6 +277,9 @@ static func gauntlet_sockets(c: Vector2, s := 1.0) -> Array:
 ## Hole centres in that picture: 0 = big centre stone, 1..4 = knuckles left to right, 5 = the thumb.
 const HAND_SOCKETS := [Vector2(138, 175), Vector2(95, 129), Vector2(127, 123), Vector2(160, 127), Vector2(190, 136), Vector2(52, 177)]
 const HAND_HEIGHTS := [294, 263, 85]
+const HAND_RIM := Color("07082a")
+const HAND_NEIGHBORS := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0),
+	Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]
 static var _hands: Dictionary = {}
 
 
@@ -294,8 +297,32 @@ static func _hand_tex(s: float) -> Texture2D:
 			best = h
 	if not _hands.has(best):
 		var path := "res://assets/ui/gauntlet/hand_%d.png" % best
-		_hands[best] = load(path) if ResourceLoader.exists(path) else null
+		var art := load(path) as Texture2D if ResourceLoader.exists(path) else null
+		_hands[best] = _clean_hand_rim(art) if art != null else null
 	return _hands[best]
+
+
+## A few opaque blue-gray pixels from the cutout interrupt the dark outer rim.
+## Paint only those that touch transparency, preserving the gold and the socket art.
+static func _clean_hand_rim(art: Texture2D) -> Texture2D:
+	var image := art.get_image()
+	if image == null or image.is_empty():
+		return art
+	if image.is_compressed() and image.decompress() != OK:
+		return art
+	var bounds := Rect2i(Vector2i.ZERO, image.get_size())
+	for y in bounds.size.y:
+		for x in bounds.size.x:
+			var color := image.get_pixel(x, y)
+			if color.a == 0.0 or minf(color.r, color.g) < 0.09 or color.b < color.r or color.r > color.g + 0.035:
+				continue
+			var p := Vector2i(x, y)
+			for step: Vector2i in HAND_NEIGHBORS:
+				var near := p + step
+				if not bounds.has_point(near) or image.get_pixelv(near).a == 0.0:
+					image.set_pixelv(p, Color(HAND_RIM, color.a))
+					break
+	return ImageTexture.create_from_image(image)
 
 
 ## The Gauntlet with six sockets. `stones`: six colours (Color.TRANSPARENT = an empty socket). `sel`: the socket to highlight.
@@ -308,7 +335,7 @@ static func gauntlet(ci: CanvasItem, c: Vector2, s: float, stones: Array, sel :=
 	for i in 4:
 		ci.draw_circle(c + Vector2(0, -10) * s, (110 - i * 18) * s, Color(GOLD_HI, 0.035 * a))
 	var tl := c + Vector2(0, 18) * s - HAND_SOCKETS[0] * k
-	ci.draw_texture_rect(tex, Rect2(tl.round(), Vector2(240, 320) * k), false, Color(1, 1, 1, a))
+	ci.draw_texture_rect(tex, Rect2(tl.round(), (Vector2(240, 320) * k).round()), false, Color(1, 1, 1, a))
 	var pos := gauntlet_sockets(c, s)
 	for i in 6:
 		var rad := (17.0 if i == 0 else 8.0) * k
