@@ -6,6 +6,8 @@ extends Node2D
 ## Drawn over the ground picture and under people. Shadows fade at night (no sun).
 ## Building boxes come from the map's "buildings" list (tiles). In Hopewell the wall is the bottom 2 tiles;
 ## in Kogane the bottom half of the building (the two-storey machiya fronts).
+## Maps with "baked_depth" (Hopewell and Kogane, rebuilt with Gemini buildings) skip it: the pictures are
+## already shaded and their shadows are baked into the ground by the town makers.
 
 const T := 32
 const SUN := Color(0.06, 0.1, 0.12)    # shadow colour: a cool dark green-blue, never black
@@ -18,7 +20,7 @@ var atmo: Node                         # Atmosphere, for its `night` value (0 da
 
 
 static func mount(world: Node2D, town: TownMap, p_atmo: Node = null) -> BuildingDepth:
-	if town.indoor or town.buildings.is_empty():
+	if town.indoor or town.buildings.is_empty() or town.baked_depth:   # Gemini towns bring their own shading
 		return null
 	var d := BuildingDepth.new()
 	d.atmo = p_atmo

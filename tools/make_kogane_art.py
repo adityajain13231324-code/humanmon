@@ -26,6 +26,7 @@ import make_town as mt
 import make_route1_art as r1
 import make_fork_art as fk
 import kogane_objects as ko
+import gemini_buildings as gb
 from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
 
 ROOT = r1.ROOT
@@ -105,6 +106,23 @@ BUILDINGS = [
     ('kogane_shrine', 54, 6, 9, 8, 'shrine', dict(doors=[4], over=40), None),
     ('kogane_pagoda', 64, 5, 4, 9, 'pagoda', dict(doors=[], over=60), None),
 ]
+
+# Every building is a Gemini pack 5 picture (tools/gemini_buildings.py), shrunk onto its plot. Fitting moves each
+# door to where Gemini drew it. Houses pick a picture by roof colour, and every other one is mirrored for variety.
+GEMINI = {'kogane_clinic': ('kg_lantern_machiya', False, 'red_roof'), 'kogane_mart': ('kg_market', False, None),
+          'kogane_inn': ('kg_dark_machiya', False, None), 'kogane_mill': ('kg_small_house', True, None),
+          'kogane_tea_stall': ('kg_tea_stall', False, None), 'kogane_dojo': ('kg_dojo', False, None),
+          'kogane_bathhouse': ('kg_bathhouse', False, None), 'kogane_shrine': ('kg_shrine', False, None),
+          'kogane_pagoda': ('kg_pagoda', False, None)}
+HOUSE_BY_ROOF = {BLUE_ROOF: 'kg_noren_machiya', BROWN_ROOF: 'kg_lantern_machiya', GREEN_ROOF: 'kg_green_machiya'}
+FITTED = {}
+for _i, (_bid, _x, _y, _w, _h, _rend, _spec, _warp) in enumerate(BUILDINGS):
+    _pic, _flip, _recolor = GEMINI.get(_bid) or (HOUSE_BY_ROOF.get(_spec.get('roof_c'), 'kg_dark_machiya'), _i % 2 == 1, None)
+    _extra = 30 if _bid == 'kogane_bathhouse' else _spec.get('over', 0) + 56   # its chimney stays clear of house 11
+    FITTED[_bid] = gb.fit(_pic, _w, _h, extra=_extra, flip=_flip, sign=_spec.get('sign'),
+                          sign_c=_spec.get('sign_c'), recolor=_recolor)
+    if _spec.get('doors'):
+        _spec['doors'] = FITTED[_bid].doors[:1]
 
 # 2x2 cherry trees around the shrine walk and the koi garden
 SAKURA = [(54, 20), (54, 23), (54, 27), (54, 30), (61, 20), (61, 23), (3, 24),
@@ -236,6 +254,8 @@ def build_plan():
 
     for bid, bx, by, bw, bh, rend, spec, warp in BUILDINGS:
         for x in range(bx, bx + bw):
+            if bid in FITTED and x - bx in FITTED[bid].empty_cols:
+                continue           # the Gemini picture leaves this column empty: keep it walkable
             for y in range(by, by + bh):
                 solid((x, y), 'building')
         objs.append(dict(kind=rend, x=bx, y=by, w=bw, h=bh, spec=dict(spec, w=bw, h=bh), bid=bid, warp=warp))
@@ -320,10 +340,27 @@ def write_map(walk, ter, objs):
         warps=warps, spawns=spawns,
         signs=[dict(id=sid, cells=[list(c) for c in cells]) for sid, cells, _ in SIGNS],
         npcs=[dict(n) for n in NPCS], buildings=buildings, counters=[],
+        baked_depth=True,     # the buildings are shaded pictures with baked shadows: no BuildingDepth overlay
     )
     for k in ('ambience',):
         if k in old:
             m[k] = old[k]
+    if old:
+        # The map file also holds later hand edits (people's sprites, battle backgrounds, ...). Keep all of that and
+        # update only the building parts: the buildings, their door warps and the spots you appear at when leaving.
+        doors_to = {w['to'] for w in warps if w.get('kind') == 'door'}
+        old['warps'] = [w for w in old.get('warps', []) if not (w.get('kind') == 'door' and w.get('to') in doors_to)] + \
+            [w for w in warps if w.get('kind') == 'door']
+        old.setdefault('spawns', {}).update({k: v for k, v in spawns.items() if k.startswith('from_')})
+        old['buildings'] = buildings
+        old['baked_depth'] = True
+        grid = [list(r) for r in old['blocked']]
+        for bid, bx, by, bw, bh, rend, spec, warp in BUILDINGS:
+            for y in range(by, by + bh):
+                for x in range(bx, bx + bw):
+                    grid[y][x] = m['blocked'][y][x]
+        old['blocked'] = [''.join(r) for r in grid]
+        m = old
     with open(MAP, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(m, f, indent=1, ensure_ascii=False)
         f.write('\n')
@@ -409,6 +446,8 @@ def place_forest(t, kind, objs):
 def render(t, o):
     k = o['kind']
     seed = (o['x'], o['y'])
+    if o.get('bid') in FITTED:
+        return FITTED[o['bid']].img
     if k == 'machiya':
         return ko.machiya(o['spec'])
     if k == 'shrine':
@@ -452,6 +491,9 @@ def draw_objects(ground, t):
         x, y = o['x'] * T, o['y'] * T
         if o['kind'] in ('tree', 'sakura'):
             gd.ellipse([x + 4, y + 40, x + 62, y + 66], fill=(20, 60, 30, 70))
+        elif o.get('bid') in FITTED:
+            f = FITTED[o['bid']]
+            shadows.alpha_composite(f.shadow, (x + (o['w'] * T - f.img.width) // 2, y + o['h'] * T - f.img.height))
         elif o['kind'] in ('machiya', 'shrine', 'pagoda'):
             gd.rectangle([x + 6, y + o['h'] * T, x + o['w'] * T - 2, y + o['h'] * T + 6], fill=(20, 50, 30, 60))
         elif o['kind'] not in ('fence', 'torii'):
@@ -659,7 +701,24 @@ def lights_layer(t, objs):
     warm = (255, 206, 120)
     for o in objs:
         x, y = o['x'] * T, o['y'] * T
-        if o['kind'] == 'machiya':
+        if o.get('bid') in FITTED:
+            f, spec = FITTED[o['bid']], o['spec']
+            ix = x + (o['w'] * T - f.img.width) // 2
+            iy = y + o['h'] * T - f.img.height
+            for dc in spec.get('doors', [])[:1]:
+                cx, gy = x + dc * T + T // 2, y + o['h'] * T - 40
+                hd.ellipse([cx - 30, gy - 24, cx + 30, gy + 30], fill=warm + (80,))
+            for lx, ly in f.lamps:
+                g.ellipse([ix + lx - 4, iy + ly - 6, ix + lx + 4, iy + ly + 6], fill=(255, 220, 160, 255))
+                hd.ellipse([ix + lx - 20, iy + ly - 20, ix + lx + 20, iy + ly + 20], fill=warm + (110,))
+            for n, (x0, y0, x1, y1) in enumerate(f.windows):
+                if rng('win', o['x'], o['y'], n).random() < 0.8:
+                    g.rectangle([ix + x0, iy + y0, ix + x1, iy + y1], fill=warm + (125,))
+                    hd.rectangle([ix + x0 - 4, iy + y0 - 4, ix + x1 + 4, iy + y1 + 6], fill=warm + (70,))
+            if o['kind'] == 'shrine':
+                cx = x + o['w'] * T // 2
+                hd.ellipse([cx - 90, y + o['h'] * T - 70, cx + 90, y + o['h'] * T + 20], fill=warm + (70,))
+        elif o['kind'] == 'machiya':
             spec = o['spec']
             bw, bh = o['w'] * T, o['h'] * T
             for dc in spec.get('doors', [])[:1]:

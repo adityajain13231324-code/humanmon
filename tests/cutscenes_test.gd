@@ -191,7 +191,7 @@ func _warden(main: Control, content: ContentDB) -> void:
 func _trust(main: Control, content: ContentDB) -> void:
 	var world: Control = await _open(main, content, "kogane_crossing", Vector2i(62, 17), ["route1_spar_complete"])
 	var depth: BuildingDepth = world.get("_depth")
-	_check(depth != null and depth.boxes.size() == (world.get("map") as TownMap).buildings.size(), "Kogane's buildings get sun shadows and wall shading")
+	_check(depth == null and (world.get("map") as TownMap).baked_depth, "Kogane's Gemini buildings bring their own shading (no extra shadow overlay)")
 	var player: Actor = world.get("player")
 	player.face("up")
 	world.call("_interact")

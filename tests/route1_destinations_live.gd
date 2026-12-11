@@ -105,12 +105,12 @@ func town_test() -> void:
 		return
 	check(w.atmo.music_track() == "kogane_crossing", "Kogane selects its own town music")
 	story["hp"] = {"iron_man": 2}
-	w.player.place(Vector2i(13, 32))
+	w.player.place(Vector2i(12, 32))
 	w.call("_try_step", "up")
 	w = await ready_at("kogane_clinic")
 	if w == null:
 		return
-	check(w.player.cell == Vector2i(8, 10), "Blue clinic door goes to the walkable front mat")
+	check(w.player.cell == Vector2i(8, 10), "Clinic door goes to the walkable front mat")
 	await interact(w, Vector2i(8, 7), "up", 0)
 	check(not story.has("hp"), "Interacting across the real double counter restores the party")
 	w.player.place(Vector2i(8, 10))
@@ -118,9 +118,9 @@ func town_test() -> void:
 	w = await ready_at("kogane_crossing")
 	if w == null:
 		return
-	check(w.player.cell == Vector2i(13, 32), "Leaving the clinic places the player outside the blue door")
+	check(w.player.cell == Vector2i(12, 32), "Leaving the clinic places the player outside its red-roofed door")
 
-	w.player.place(Vector2i(21, 46))
+	w.player.place(Vector2i(20, 46))
 	w.call("_try_step", "up")
 	w = await ready_at("kogane_tea_stall")
 	if w == null:

@@ -28,6 +28,7 @@ var music := ""
 var ambience := ""
 var grass_front := ""          # optional per-map "grass in front of your legs" picture (default: assets/overworld/grass_front.png)
 var indoor := false
+var baked_depth := false        # true: the buildings' shading and shadows are already in the ground picture (Gemini towns)
 var lights_path := ""          # night light map (added on top at night), made by tools/make_town.py
 var smoke: Array = []         # [x, y] pixel spots of chimney tops
 var errors: Array[String] = []
@@ -73,6 +74,7 @@ func _from(d: Dictionary) -> void:
 	reveal_walls = d.get("reveal_walls", [])
 	music = str(d.get("music", ""))
 	ambience = str(d.get("ambience", ""))
+	baked_depth = bool(d.get("baked_depth", false))
 	grass_front = str(d.get("grass_front", ""))
 	indoor = bool(d.get("indoor", false))
 	lights_path = str(d.get("lights", ""))

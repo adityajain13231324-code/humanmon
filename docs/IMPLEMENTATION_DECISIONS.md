@@ -319,5 +319,43 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
     map passes the mood to `main.start_wild_battle` once that function takes a 4th argument.
 - **More out at once.** North Meadow and Route 1 allow 3, the Fork 2, and the cave stays at 1. Hopewell's pool stays
   original-cast only (owner note in ideas.txt). Edward Elric naps there at night (Spider-Man is a trust hero and never wild), and Flash runs Route 1 in the rain.
-- **Not done: the town rebuild with the pack 5/6 buildings.** The owner said only if it is clearly better. It needs a
-  side-by-side mockup first, so it is left for a separate pass.
+- **Town rebuild.** Done in its own pass after the owner saw a side-by-side mockup (see "Town rebuild" below).
+
+## Town rebuild with the Gemini pack 5 buildings (2026-12-11)
+
+- **What changed.** Every building in Hopewell and Kogane Crossing is now one of the owner's Gemini pack 5 pictures,
+  shrunk onto the same plot (`tools/gemini_buildings.py`). Walls, streets, trees, people and signs stay where they were.
+  The owner approved it from a side-by-side mockup.
+- **Doors follow the picture.** Gemini drew each door in its own place, so the door tile moves to the column under the
+  drawn door, and the picture is nudged sideways (at most half a tile) so the two line up exactly. Doors that moved:
+  - Hopewell: Mart 40→42, Comics 49→47, Library 42→44, the Greens' house 6→7, the Parks' house 51→50.
+  - Kogane: Clinic 13→12, Mart 24→25, Tea stall 21→20, Bathhouse 47→46, houses 2, 3, 5 and 11.
+  Leaving a building puts you on the street below its new door.
+- **Name signs.** Gemini left the shop boards blank, so a small painted plate (the old sign colours) carries the name:
+  HUMANMON CENTER, HALE LAB, MART, COMICS, CAFE, SCHOOL, TOWN HALL, LIBRARY, and CENTER, MART, INN, TEA, DOJO, BATH.
+- **Kogane Center keeps its red roof.** There is no red-roofed machiya in the pack, so the brown one's roof tiles are
+  turned brick red in code. It stays the one red building in town, like before.
+- **Hopewell Center** is now the Gemini design: a red roof with the golden gauntlet over the door (it was teal).
+- **Houses in Kogane** pick a picture by roof colour (blue, brown, green, otherwise dark), and every other one is
+  mirrored so the same house doesn't repeat side by side. The bathhouse is drawn a little smaller so its chimney stays
+  clear of the house behind it.
+- **Night lights.** Hopewell finds each building's window glass by colour and lights every pane (a few rooms stay
+  dark); the porch lamps are marked by hand. Kogane's paper windows can't be told apart from its plaster by colour, so
+  their boxes are listed by hand in `gemini_buildings.LOOK`. Chimney smoke now rises from the Gemini chimneys
+  (your house and the cafe).
+- **The map files keep later hand edits.** Both town makers now update only the building parts of an existing map
+  file (buildings, door warps, the "from_" spots, smoke) and keep everything else (the west trail, the Route 1 exit,
+  pickups, people's sprites, battle backgrounds). Before, re-running them would have erased those.
+- **Placement and visual fixes (owner: "check placing and all, fix visual errors", "fix every white pixel leak").**
+  - Shadows follow each building's own outline (a soft copy of the picture, down and to the right). The old flat bar
+    was as wide as the whole plot, so it floated under Kogane houses and streaked along the Hopewell curb.
+  - The old shadow overlay drawn in the game (`BuildingDepth`) is off for these two towns: the Gemini pictures are
+    already shaded. The map files say `"baked_depth": true`, and other maps keep the overlay.
+  - No invisible walls: a plot column that the narrower picture leaves completely empty is walkable now (26 tiles,
+    such as beside the School, the Town Hall, the Kogane Inn and the bathhouse).
+  - The cafe's hanging side sign is erased because it poked into the umbrella tables.
+  - White sheet that the cut-out couldn't reach is cleared: under the cafe chairs, the Kogane bike, the tea stall bench
+    and the library bench (`LEAKS` in `tools/use_gemini_pack_5.py`), plus pale halo pixels on every outline
+    (`trim_halo`). A scan of both finished towns finds no white background touching grass. The white things left
+    are drawn on purpose: flowers, tabletops, letters and the blue house's walls.
+
