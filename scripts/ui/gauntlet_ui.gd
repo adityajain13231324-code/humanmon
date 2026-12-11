@@ -29,6 +29,43 @@ const CMD_COLORS := {
 }
 
 
+## Fades leave the actual controls in place, so their buttons work during opening.
+static func menu_enter(menu: Control, main: Node) -> void:
+	if bool((main.get("settings") as Dictionary).get("reduced_motion", false)):
+		return
+	menu.modulate.a = 0.0
+	var opening := menu.create_tween()
+	menu.set_meta("menu_open_tween", opening)
+	opening.tween_property(menu, "modulate:a", 1.0, MENU_FADE)
+
+
+## Let the next screen take input immediately while the old menu fades away.
+static func menu_exit(menu: Control, main: Node) -> void:
+	if bool((main.get("settings") as Dictionary).get("reduced_motion", false)):
+		menu.hide()
+		menu.get_parent().remove_child(menu)
+		menu.queue_free()
+		return
+	if menu.has_meta("menu_open_tween"):
+		var opening: Tween = menu.get_meta("menu_open_tween")
+		if opening.is_valid():
+			opening.kill()
+	menu.process_mode = Node.PROCESS_MODE_DISABLED
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child: Control in menu.find_children("*", "Control", true, false):
+		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A closing overlay no longer belongs to the old screen (or its input stack).
+	var afterimage := Control.new()
+	afterimage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	afterimage.z_index = 50
+	main.add_child(afterimage)
+	afterimage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu.reparent(afterimage)
+	var fade := afterimage.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade.tween_property(menu, "modulate:a", 0.0, MENU_FADE)
+	fade.tween_callback(afterimage.queue_free)
+
+
 static func font() -> Font:
 	return ThemeDB.fallback_font
 

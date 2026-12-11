@@ -27,6 +27,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_born = Engine.get_process_frames()
 	_content = main.get("content")
+	GauntletUI.menu_enter(self, main)
 	refresh()
 
 
@@ -84,9 +85,8 @@ func open_map() -> Control:
 
 func _exit() -> void:
 	main.call("sfx", "menu_back")
-	hide()
+	GauntletUI.menu_exit(self, main)
 	closed.emit()
-	queue_free()
 
 
 func _quest_rect(i: int) -> Rect2:

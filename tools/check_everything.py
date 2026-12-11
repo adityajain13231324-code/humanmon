@@ -51,6 +51,7 @@ TESTS = [
     ("story_slot_storage.gd", "save slots on disk", 5),
     ("story_slots_integration.gd", "SAVE / LOAD screens", 6),
     ("field_menus_regressions.gd", "the Esc menu pages", 5),
+    ("menu_look_test.gd", "rendered menu contrast and transitions (opens a window)", 5),
     ("dialogue_hold_test.gd", "holding Z through dialogue", 3),
     ("overworld_movement_test.gd", "walking and running", 5),
     ("grass_audio_test.gd", "grass and footstep sounds", 5),
@@ -79,7 +80,7 @@ SCENES = [
 ]
 SLOW = {"shinobi_studio_regressions.gd", "move_strips.gd", "shinobi_studio_live.gd"}
 # These look at real drawn pixels, so they always open a small game window for a moment.
-NEEDS_WINDOW = {"pose_repair_regressions.gd", "ui_smoke.tscn"}
+NEEDS_WINDOW = {"pose_repair_regressions.gd", "ui_smoke.tscn", "menu_look_test.gd"}
 
 # Lines the engine prints that are not bugs (shutdown bookkeeping in test runs).
 HARMLESS = [

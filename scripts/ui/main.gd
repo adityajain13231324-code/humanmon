@@ -254,7 +254,10 @@ func _setup_sfx() -> void:
 				return)
 	get_tree().node_added.connect(func(n: Node):
 		if n is BaseButton:
-			(n as BaseButton).pressed.connect(sfx.bind("menu_select")))
+			var button := n as BaseButton
+			var select_sound := sfx.bind("menu_select")
+			if not button.pressed.is_connected(select_sound):
+				button.pressed.connect(select_sound))
 
 
 ## Starts a music loop ("title", "town", "battle"), or stops the music with "". Keeps playing if it's already on.
@@ -543,8 +546,11 @@ func sfx(sound_name: String) -> void:
 
 
 func _set_screen(c: Control, native := false) -> void:
-	if current != null and is_instance_valid(current):
-		current.queue_free()
+	if is_instance_valid(current):
+		if current.has_meta("menu_open_tween"):
+			GauntletUI.menu_exit(current, self)
+		else:
+			current.queue_free()
 	current = c
 	if native:
 		add_child(c)
@@ -628,6 +634,7 @@ func show_launch() -> void:
 	b_quit.text = "Quit"
 	b_quit.pressed.connect(func(): get_tree().quit())
 	_set_screen(root, true)
+	GauntletUI.menu_enter(root, self)
 	for btn in story_buttons + [b_arena, b_help, b_opts, b_quit]:
 		root.add_choice(btn)
 	(story_buttons[0] as Button).grab_focus()
@@ -1329,6 +1336,7 @@ func show_arena() -> void:
 	var a: Control = ARENA_SCENE.instantiate()
 	a.set("main", self)
 	_set_screen(a, true)
+	GauntletUI.menu_enter(a, self)
 
 
 func show_training_picker(arena_draft: Dictionary = {}) -> void:
@@ -1341,6 +1349,7 @@ func show_training_picker(arena_draft: Dictionary = {}) -> void:
 	a.set("main", self)
 	a.set("training_picker", true)
 	_set_screen(a, true)
+	GauntletUI.menu_enter(a, self)
 
 
 func start_training(fighter_id: String) -> void:

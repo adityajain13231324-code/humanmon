@@ -32,6 +32,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_born = Engine.get_process_frames()
 	_db = main.get("content")
+	GauntletUI.menu_enter(self, main)
 	var cat := HeroCodex.catalog(_db)
 	for id: String in cat["ids"]:
 		for spot in cat["where"][id]:
@@ -178,9 +179,8 @@ func _row(i: int) -> Rect2:
 
 func _exit() -> void:
 	main.call("sfx", "menu_back")
-	hide()
+	GauntletUI.menu_exit(self, main)
 	closed.emit()
-	queue_free()
 
 
 func _input(event: InputEvent) -> void:

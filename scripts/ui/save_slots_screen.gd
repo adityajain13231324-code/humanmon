@@ -32,9 +32,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_born = Engine.get_process_frames()
 	_rebuild()
-	if not bool((main.get("settings") as Dictionary).get("reduced_motion", false)):
-		modulate.a = 0.0
-		create_tween().tween_property(self, "modulate:a", 1.0, 0.14)
+	GauntletUI.menu_enter(self, main)
 
 
 func _rebuild(keep_id := -1) -> void:
@@ -247,9 +245,8 @@ func _close() -> void:
 	if _closing:
 		return
 	_closing = true
-	hide()
+	GauntletUI.menu_exit(self, main)
 	closed.emit()
-	queue_free()
 
 
 func _label(value: String, rect: Rect2, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, heavy := false) -> void:

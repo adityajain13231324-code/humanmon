@@ -27,7 +27,6 @@ var _prices: Dictionary = {}      # every known price (for selling)
 var _toast := ""
 var _toast_t := 0.0
 var _t := 0.0
-var _in := 0.0
 var _sel := 0
 var _first_row := 0
 
@@ -54,6 +53,7 @@ static func sell_price(id: String) -> int:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	GauntletUI.menu_enter(self, main)
 	var shops := load_shops()
 	_shop = shops.get(shop_id, shops.get("hopewell", {}))
 	for s in shops.values():
@@ -87,7 +87,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_in = minf(1.0, _in + delta * 6.0)
 	_toast_t = maxf(0.0, _toast_t - delta)
 	queue_redraw()
 
@@ -132,8 +131,8 @@ func _input(event: InputEvent) -> void:
 
 func close() -> void:
 	_sfx("menu_back")
+	GauntletUI.menu_exit(self, main)
 	finished.emit()
-	queue_free()
 
 
 func _tab_pressed(i: int) -> void:
@@ -264,7 +263,7 @@ func _icon_kind(it: ItemDef) -> String:
 
 
 func _draw() -> void:
-	var a := _in
+	var a := 1.0
 	draw_rect(Rect2(0, 0, 640, 360), Color(0.03, 0.03, 0.08, 0.6 * a))
 	# the goods list
 	GauntletUI.plate(self, LIST, a, 0.25 + 0.15 * sin(_t * 2.0))

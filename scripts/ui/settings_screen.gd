@@ -51,6 +51,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_opened_frame = Engine.get_process_frames()
 	main.call("sfx", "menu_open")
+	GauntletUI.menu_enter(self, main)
 
 
 func _process(delta: float) -> void:
@@ -217,8 +218,8 @@ func close() -> void:
 		return
 	_closing = true
 	main.call("sfx", "menu_close")
+	GauntletUI.menu_exit(self, main)
 	closed.emit()
-	queue_free()
 
 
 # ================================================================== drawing

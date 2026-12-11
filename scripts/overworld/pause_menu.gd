@@ -53,8 +53,8 @@ func _ready() -> void:
 	_opened_frame = Engine.get_process_frames()
 	main.call("sfx", "gauntlet_open")
 	_hl = _item_rect(0).position
-	var tw := create_tween()
-	tw.tween_property(self, "_slide", 1.0, 0.0 if _reduced() else 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slide = 1.0
+	GauntletUI.menu_enter(self, main)
 
 
 func _reduced() -> bool:
@@ -282,9 +282,8 @@ func _back() -> void:
 
 func _close(result: String) -> void:
 	main.call("sfx", "menu_close")
-	_clear_sprites()
+	GauntletUI.menu_exit(self, main)
 	finished.emit(result)
-	queue_free()
 
 
 func _open_journal() -> void:

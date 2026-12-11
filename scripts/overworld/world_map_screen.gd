@@ -42,6 +42,7 @@ func _ready() -> void:
 	if Journal.place(selected).is_empty():
 		selected = str((Journal.places()[0] as Dictionary).get("id", "")) if not Journal.places().is_empty() else ""
 	main.call("sfx", "menu_open")
+	GauntletUI.menu_enter(self, main)
 
 
 func _process(delta: float) -> void:
@@ -88,9 +89,8 @@ func step(dir: Vector2) -> void:
 
 func _exit() -> void:
 	main.call("sfx", "menu_back")
-	hide()
+	GauntletUI.menu_exit(self, main)
 	closed.emit()
-	queue_free()
 
 
 func _input(event: InputEvent) -> void:
