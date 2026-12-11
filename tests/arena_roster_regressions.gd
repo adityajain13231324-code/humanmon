@@ -248,9 +248,19 @@ func _verify_awakened(main: Control) -> void:
 func _finish_dialogue(screen: Control) -> void:
 	var deadline := Time.get_ticks_msec() + 10000
 	while Time.get_ticks_msec() < deadline:
-		if screen.get("mode") == "main":
+		var mode := str(screen.get("mode"))
+		if mode == "main":
 			return
-		await _key(KEY_Z)
+		if mode != "message":
+			_check(false, "dialogue advanced into an unexpected command menu: %s" % mode)
+			return
+		# Let routine messages advance on their own. A queued confirm at the
+		# end of one can reach FIGHT after the command plate is back.
+		if screen.get("_waiting") and float(screen.get("_auto_advance_left")) < 0.0:
+			await _key(KEY_Z)
+		else:
+			await process_frame
+	_check(false, "battle dialogue did not return to the command plate")
 
 
 func _verify_batmobile_menu(main: Control) -> void:
@@ -282,13 +292,16 @@ func _verify_batmobile_menu(main: Control) -> void:
 	_check(screen.get("mode") == "batmobile", "keyboard opens the deploy menu")
 	var first := root.gui_get_focus_owner() as Button
 	var id: String = first.get_meta("move_id", "")
-	var before := int(actor.pp.get(id,0))
+	_check(id == "batmobile_pursuit_ram", "keyboard starts on Pursuit Ram")
+	var before := int(actor.pp.get(id, 0))
+	var before_pp := actor.pp.duplicate()
 	state.fighter(1).hp = 600
 	state.fighter(1).max_hp = 600
 	await _key(KEY_Z)
 	await _finish_dialogue(screen)
 	var sprite := (screen.get("_sprite") as Array)[0]["tex"] as FighterSprite
-	_check(int(actor.pp.get(id,0)) == before - 1 and screen.get("mode") == "main", "keyboard attack consumes PP and returns to commands")
+	_check(int(actor.pp.get(id, 0)) == before - 1 and screen.get("mode") == "main", "keyboard attack consumes PP and returns to commands")
+	_check(actor.moves.all(func(mid: String) -> bool: return actor.pp[mid] == before_pp[mid]), "dialogue confirm never spends a regular move")
 	var idle_deadline := Time.get_ticks_msec() + 2500
 	while sprite.anim != "idle" and Time.get_ticks_msec() < idle_deadline:
 		await process_frame
@@ -296,6 +309,8 @@ func _verify_batmobile_menu(main: Control) -> void:
 	state.bag["ether"] = 1
 	screen.call("_show_item_target", "ether")
 	_check(screen.get("mode") == "item_move_type", "Ether keeps the two groups separate in the actual UI")
+	focus = root.gui_get_focus_owner() as Button
+	_check(focus != null and focus.get_meta("refill_type", "") == "BATMOBILE", "Ether focuses the only group with missing PP")
 	await _key(KEY_Z)
 	_check(menu.get_children().any(func(b: Button) -> bool: return b.get_meta("label", "") == "Pursuit Ram" and not b.disabled), "actual Ether UI shows the spent Special move")
 	for b: Button in menu.get_children():
@@ -304,7 +319,7 @@ func _verify_batmobile_menu(main: Control) -> void:
 
 	await _key(KEY_Z)
 	await _finish_dialogue(screen)
-	_check(actor.pp[id] == before and state.bag.get("ether", 0) == 0, "keyboard Ether restores spent Pursuit Ram PP and consumes one item")
+	_check(actor.pp == before_pp and state.bag.get("ether", 0) == 0, "keyboard Ether restores spent Pursuit Ram PP and consumes one item")
 
 
 func _verify_guest_fighters(content: ContentDB) -> void:
