@@ -14,6 +14,9 @@ const GOLD_INK := Color("3a2410")
 const TEXT := Color("f4ecd8")
 const TEXT_DIM := Color("a8a6b8")
 const TEXT_DARK := Color("252234")
+const SELECT_FILL := Color("34304e")
+const SELECT_TEXT := Color("fff0bf")
+const MENU_FADE := 0.15
 const GOOD := Color("58d070")
 const WARN := Color("f0c040")
 const BAD := Color("f05a4a")
@@ -57,16 +60,27 @@ static func plate(ci: CanvasItem, r: Rect2, a := 1.0, glow := 0.0, rivets := tru
 			ci.draw_circle(p + Vector2(-0.6, -0.6), 0.9, Color(GOLD_HI, a))
 
 
-## A light parchment card (used for lists and details inside a plate).
-static func card(ci: CanvasItem, r: Rect2, sel := false, a := 1.0, t := 0.0) -> void:
+## Shared focus frame. The small moving chevron stays in the top-left gutter.
+static func selection(ci: CanvasItem, r: Rect2, a := 1.0, t := 0.0, arrow := true) -> void:
+	var k := 0.5 + 0.5 * sin(t * 5.0)
+	ci.draw_rect(r, Color(GOLD.lerp(GOLD_HI, k), a), false, 2.0)
+	if arrow:
+		var p := (r.position + Vector2(3 + roundf(k), 3)).round()
+		ci.draw_colored_polygon(PackedVector2Array([p, p + Vector2(4, 2), p + Vector2(0, 4)]), Color(SELECT_TEXT, a))
+
+
+static func choice_text(selected: bool) -> Color:
+	return SELECT_TEXT if selected else TEXT
+
+
+## A dark card for lists and details inside a plate.
+static func card(ci: CanvasItem, r: Rect2, sel := false, a := 1.0, t := 0.0, arrow := true) -> void:
 	ci.draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.25 * a))
-	var bg := Color("2a2f4a") if not sel else Color("3a3560")
+	var bg := SELECT_FILL if sel else Color("2a2f4a")
 	ci.draw_rect(r, Color(bg, a))
 	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1, 1, 1, 0.12 * a))
 	if sel:
-		var k := 0.5 + 0.5 * sin(t * 5.0)
-		ci.draw_rect(r, Color(GOLD.lerp(GOLD_HI, k), a), false, 2.0)
-		ci.draw_rect(r.grow(2), Color(GOLD_HI, 0.25 * k * a), false, 1.0)
+		selection(ci, r, a, t, arrow)
 	else:
 		ci.draw_rect(r, Color(Color("4a5070"), a), false, 1.0)
 

@@ -274,11 +274,10 @@ func _draw() -> void:
 		var entry := slots[i]
 		var r := _row(i)
 		var selected := _selected == i
-		draw_rect(r, Color("294452") if selected else Color("142638"))
-		draw_rect(r, P.GOLD if selected else Color("385367"), false, 1.0)
+		GauntletUI.card(self, r, selected)
 		var accent := MOSS if entry["status"] == "ready" else (P.GOLD if entry["status"] == "recovered" else MUTED)
 		draw_circle(r.position + Vector2(10, 15), 2.5, accent if entry["status"] != "empty" else Color("60758a"))
-		_label(_title(entry), Rect2(r.position + Vector2(20, 7), Vector2(121, 18)), 12, P.GOLD if selected else P.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_label(_title(entry), Rect2(r.position + Vector2(20, 7), Vector2(121, 18)), 12, GauntletUI.choice_text(selected), HORIZONTAL_ALIGNMENT_LEFT, true)
 		_label(_summary(entry), Rect2(r.position + Vector2(143, 7), Vector2(183, 18)), 11, accent)
 	_draw_detail()
 	var low := _banner if not _banner.is_empty() else ("Manual slots never change as you play." if mode == "save" else "Autosave follows the active story.")

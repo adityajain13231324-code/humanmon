@@ -440,8 +440,7 @@ func _draw() -> void:
 			GauntletUI.gem(self, c, 10.0, Color.WHITE, 0.0, 0.0, 1.0, true)
 		GauntletUI.text(self, c + Vector2(-10, 4), str(s + 1), 9, GauntletUI.GOLD_INK if s < party.size() else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 20)
 	if _hl.size != Vector2.ZERO:
-		draw_rect(_hl.grow(1), Color(GauntletUI.GOLD, 0.16))
-		draw_rect(_hl.grow(1), GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, 0.5 + 0.5 * sin(_t * 5.0)), false, 1.5)
+		GauntletUI.card(self, Rect2(_hl.position.round(), _hl.size), true, 1.0, _t)
 	for r in _rows:
 		var b: Button = r["main"]
 		if not b.visible:

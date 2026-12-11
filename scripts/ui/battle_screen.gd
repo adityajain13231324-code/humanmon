@@ -2589,10 +2589,9 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 
 func _draw_cursor(ci: CanvasItem, fill: float) -> void:
 	var r := _cursor
-	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
-	ci.draw_rect(r, Color(GauntletUI.GOLD, fill))
-	ci.draw_rect(r, GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, pulse), false, 2.0)
-	ci.draw_rect(r.grow(2), Color(GauntletUI.GOLD_HI, 0.25 * pulse), false, 1.0)
+	if r.has_area():
+		ci.draw_rect(r, Color(GauntletUI.SELECT_FILL, minf(1.0, 0.64 + fill)))
+		GauntletUI.selection(ci, r, 1.0, 0.0 if _reduced() else _t)
 
 
 func _draw_scan(ci: Control) -> void:

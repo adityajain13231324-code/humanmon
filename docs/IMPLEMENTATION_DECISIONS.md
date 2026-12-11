@@ -359,3 +359,8 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
     (`trim_halo`). A scan of both finished towns finds no white background touching grass. The white things left
     are drawn on purpose: flowers, tabletops, letters and the blue house's walls.
 
+
+
+## ChatGPT batch 7
+
+- Focused cards use a shared dark fill, gold frame, pale label and small chevron. The selected label targets WCAG-style contrast of at least 4.5:1 against its fill at full opacity. Gold ribbon headings retain their dark lettering. Pause-menu names and hints have independent baselines.

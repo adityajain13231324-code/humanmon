@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_tonics", "t_teamup", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_menu_contrast", "t_scan", "t_tonics", "t_teamup", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -1638,3 +1638,18 @@ func t_wild_data() -> void:
 		var l: Dictionary = lines.get(id, {})
 		for k in ["appear", "escape", "caught"]:
 			check(not (l.get(k, []) as Array).is_empty(), "%s has '%s' lines" % [id, k])
+
+
+func _contrast(a: Color, b: Color) -> float:
+	var x := a.srgb_to_linear().get_luminance()
+	var y := b.srgb_to_linear().get_luminance()
+	return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
+
+
+func t_menu_contrast() -> void:
+	for tint: Color in [GauntletUI.choice_text(true), GauntletUI.TEXT, GauntletUI.TEXT_DIM]:
+		check(_contrast(tint, GauntletUI.SELECT_FILL) >= 4.5, "selected menu labels and hints meet 4.5:1 contrast")
+	var button := GoldDialog.gold_button("YES", Rect2(0, 0, 100, 26))
+	var fill := (button.get_theme_stylebox("focus") as StyleBoxFlat).bg_color
+	check(_contrast(button.get_theme_color("font_focus_color"), fill) >= 4.5, "focused native buttons use the same readable palette")
+	button.free()

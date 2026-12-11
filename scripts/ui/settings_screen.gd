@@ -237,11 +237,8 @@ func _draw() -> void:
 		var r := _row_rect(i)
 		var sel := i == index
 		if sel:
-			var pulse := 0.0 if bool(s.get("reduced_motion", false)) else 0.5 + 0.5 * sin(_t * 5.0)
-			draw_rect(r, OPENING.SELECTION)
-			draw_rect(r, GOLD.lerp(Color("f0c040"), pulse), false, 1.0)
-			draw_string(_font, Vector2(r.position.x + 7, _baseline(r)), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color("f8cf67"))
-		draw_string(_font, Vector2(r.position.x + 23, _baseline(r)), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, INK)
+			GauntletUI.card(self, r, true, 1.0, 0.0 if bool(s.get("reduced_motion", false)) else _t)
+		draw_string(_font, Vector2(r.position.x + 23, _baseline(r)), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GauntletUI.choice_text(sel))
 		var v := _value_rect(i)
 		match str(row[2]):
 			"bool":

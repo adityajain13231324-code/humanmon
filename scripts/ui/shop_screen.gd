@@ -276,7 +276,7 @@ func _draw() -> void:
 		GauntletUI.card(self, r, b.has_focus(), a, _t)
 		if on:
 			draw_rect(Rect2(r.position + Vector2(6, r.size.y - 4), Vector2(r.size.x - 12, 2)), Color(GauntletUI.GOLD_HI, a))
-		GauntletUI.text(self, r.position + Vector2(0, 18), ["BUY", "SELL", "LEAVE"][i], 13, GauntletUI.GOLD_INK if b.has_focus() else (GauntletUI.GOLD_HI if on else GauntletUI.TEXT), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, a)
+		GauntletUI.text(self, r.position + Vector2(0, 18), ["BUY", "SELL", "LEAVE"][i], 13, GauntletUI.choice_text(b.has_focus() or on), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, a)
 	var bag: Dictionary = story.get("bag", {})
 	if _goods.is_empty():
 		var msg := "Nothing here you can sell." if mode == "sell" else "Sold out!"

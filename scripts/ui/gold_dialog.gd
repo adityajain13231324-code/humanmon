@@ -52,7 +52,7 @@ static func gold_button(text: String, r: Rect2) -> Button:
 	normal.set_border_width_all(2)
 	normal.set_corner_radius_all(4)
 	var focus := normal.duplicate() as StyleBoxFlat
-	focus.bg_color = GauntletUI.GOLD
+	focus.bg_color = GauntletUI.SELECT_FILL
 	focus.border_color = GauntletUI.GOLD_HI
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.border_color = GauntletUI.GOLD
@@ -68,9 +68,9 @@ static func gold_button(text: String, r: Rect2) -> Button:
 	b.add_theme_color_override("font_disabled_color", GauntletUI.TEXT_DIM * Color(1, 1, 1, 0.6))
 	b.add_theme_color_override("font_color", GauntletUI.TEXT)
 	b.add_theme_color_override("font_hover_color", GauntletUI.GOLD_HI)
-	b.add_theme_color_override("font_focus_color", GauntletUI.GOLD_INK)
-	b.add_theme_color_override("font_pressed_color", GauntletUI.GOLD_INK)
-	b.add_theme_color_override("font_hover_pressed_color", GauntletUI.GOLD_INK)
+	b.add_theme_color_override("font_focus_color", GauntletUI.SELECT_TEXT)
+	b.add_theme_color_override("font_pressed_color", GauntletUI.SELECT_TEXT)
+	b.add_theme_color_override("font_hover_pressed_color", GauntletUI.SELECT_TEXT)
 	# only a real mouse move takes the cursor (a pointer resting on the screen doesn't)
 	b.gui_input.connect(func(e: InputEvent): if e is InputEventMouseMotion and not b.has_focus(): b.grab_focus())
 	return b

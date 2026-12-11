@@ -614,7 +614,7 @@ func _stone_colors() -> Array:
 
 func _item_rect(i: int) -> Rect2:
 	var off := (1.0 - _slide) * 240.0
-	return Rect2(LIST.position.x + 12 + off, LIST.position.y + 38 + i * ROW_H, LIST.size.x - 24, ROW_H - 6)
+	return Rect2(LIST.position.x + 12 + off, LIST.position.y + 38 + i * ROW_H, LIST.size.x - 24, ROW_H - 1)
 
 
 func _bag_row(i: int) -> Rect2:
@@ -651,7 +651,7 @@ func _draw() -> void:
 				for i in TEAM_ACTIONS.size():
 					var r := _team_action_rect(i)
 					GauntletUI.card(self, r, i == _team_action, 1.0, _t)
-					GauntletUI.text(self, r.position + Vector2(0, 20), TEAM_ACTIONS[i], 13, GauntletUI.GOLD_INK if i == _team_action else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+					GauntletUI.text(self, r.position + Vector2(0, 20), TEAM_ACTIONS[i], 13, GauntletUI.choice_text(i == _team_action), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		"bag":
 			_draw_bag()
 		_:
@@ -767,15 +767,13 @@ func _draw_main() -> void:
 	# the smooth highlight that glides between rows
 	if page == "main":
 		var hr := Rect2(_hl, _item_rect(0).size)
-		draw_rect(hr, Color(GauntletUI.GOLD, 0.16 * a))
-		draw_rect(hr, Color(GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, 0.5 + 0.5 * sin(_t * 5.0)), a), false, 2.0)
-		draw_rect(Rect2(hr.position, Vector2(4, hr.size.y)), Color(GauntletUI.GOLD_HI, a))
+		GauntletUI.card(self, hr, true, a, _t)
 	for i in ITEMS.size():
 		var r := _item_rect(i)
 		var sel := i == index and page == "main"
 		var dx := 5.0 if sel else 0.0
 		GauntletUI.gem(self, r.position + Vector2(22 + dx, r.size.y * 0.5), 8.0, ICONS[i], 1.0 if sel else 0.0, _t, a)
-		GauntletUI.text(self, r.position + Vector2(42 + dx, 12), LABELS[i], 14, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+		GauntletUI.text(self, r.position + Vector2(42 + dx, 12), LABELS[i], 13, GauntletUI.choice_text(sel), HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 		GauntletUI.text(self, r.position + Vector2(42 + dx, 23), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   Z: open   Esc: close", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
 

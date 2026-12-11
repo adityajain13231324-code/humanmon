@@ -142,9 +142,7 @@ func _draw_classic() -> void:
 	GauntletUI.plate(self, plate, 0.94)
 	if _hl.size != Vector2.ZERO:
 		var rect := Rect2(_hl.position.round(), _hl.size)
-		var pulse := 0.5 + 0.5 * sin(_t * 5.0)
-		draw_rect(rect, Color(GauntletUI.GOLD, 0.18))
-		draw_rect(rect, GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, pulse), false, 2.0)
+		GauntletUI.card(self, rect, true, 1.0, _t)
 		GauntletUI.gem(self, Vector2(rect.position.x + 12, rect.get_center().y), 6.0, Color("e8483c"), 1.0, _t)
 		GauntletUI.gem(self, Vector2(rect.end.x - 12, rect.get_center().y), 6.0, Color("3c88e8"), 1.0, _t + 0.5)
 	for btn in buttons:
@@ -174,12 +172,10 @@ func _draw_coastal() -> void:
 	OPENING.draw_plate(self, plate)
 	if _hl.size != Vector2.ZERO:
 		var rect := Rect2(_hl.position.round(), _hl.size)
-		draw_rect(rect, OPENING.SELECTION)
-		draw_rect(rect, OPENING.GOLD, false, 1.0)
-		draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2(3, rect.size.y - 2)), OPENING.ICE)
+		GauntletUI.card(self, rect, true, 1.0, _t)
 	for btn in buttons:
 		var selected := btn == _last_focus
-		OPENING.pixel_label(self, btn.position + Vector2(11, 17), btn.text, 12, OPENING.GOLD if selected else OPENING.TEXT, selected)
+		OPENING.pixel_label(self, btn.position + Vector2(11, 17), btn.text, 12, GauntletUI.choice_text(selected), selected)
 		if selected:
 			OPENING.pixel_label(self, btn.position + Vector2(218, 17), ">", 12, OPENING.ICE)
 	OPENING.pixel_label(self, Vector2(32, 346), "UP / DOWN  CHOOSE     ENTER  SELECT", 12, OPENING.ICE, false)

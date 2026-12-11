@@ -208,9 +208,13 @@ func _draw_place(p: Dictionary) -> void:
 			draw_circle(c, 7.0, ROAD_EDGE)
 			draw_circle(c, 5.0, fill)
 	var label := "???" if locked else str(p.get("name", ""))
-	if _painted != null:   # a dark tag so the name reads on the busy painting
+	if _painted != null or sel:
 		var tw := GauntletUI.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_rect(Rect2(c + Vector2(-tw / 2.0 - 4.0, 14.0), Vector2(tw + 8.0, 14.0)), Color("111524", 0.72))
+		var tag := Rect2((c + Vector2(-tw / 2.0 - 6.0, 14.0)).round(), Vector2(ceilf(tw) + 12.0, 14.0))
+		if sel:
+			GauntletUI.card(self, tag, true, 1.0, 0.0 if _reduced() else _t, false)
+		else:
+			draw_rect(tag, Color("111524", 0.72))
 	GauntletUI.text(self, c + Vector2(-60, 25), label, 10, GauntletUI.GOLD_HI if sel else (GauntletUI.TEXT if seen else GauntletUI.TEXT_DIM), HORIZONTAL_ALIGNMENT_CENTER, 120)
 	var bob := 0.0 if _reduced() else sin(_t * 3.0) * 2.0
 	if id == _goal:
