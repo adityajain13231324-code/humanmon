@@ -128,6 +128,15 @@ func live() -> void:
 	await wait(0.6)
 	check(shy.cell != spot and (shy.cell - w.player.cell).length() > 2.0, "the shy hero slips away when you walk straight at it")
 	await clear(w)
+	# ...even while you're mid-step (holding the arrow key)
+	var shy2 := w.spawn_wild_at("black_widow", spot, 5, "shy")
+	shy2.sprite.modulate.a = 1.0
+	w.player.moving = true
+	w._wild_moods()
+	w.player.moving = false
+	await wait(0.6)
+	check(shy2.cell != spot, "the shy hero also notices you while you're walking")
+	await clear(w)
 	# sleepy: it naps and stays put
 	var sleepy := w.spawn_wild_at("edward_elric", spot, 5, "sleepy")
 	sleepy.sprite.modulate.a = 1.0

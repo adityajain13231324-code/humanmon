@@ -464,6 +464,8 @@ func _update_wild(delta: float) -> void:
 		if wilds.size() < int(_wild_area.get("max_out", 2)):
 			_spawn_wild()
 	_wild_moods()
+	if busy:
+		return   # a proud hero is marching over; the first-time tip can wait
 	# the first time one is close by, the player notices it
 	if not Story.has(story, "seen_wild"):
 		for a in wilds.values():
@@ -490,7 +492,7 @@ func _notice_wild(a: Actor) -> void:
 
 ## Shy heroes slip away when you walk straight at them; proud ones that see you come over to fight.
 func _wild_moods() -> void:
-	if busy or dialog.active or player.moving:
+	if busy or dialog.active:
 		return
 	for a: Actor in wilds.values():
 		if a.moving or a.sprite.modulate.a < 0.9:
@@ -501,7 +503,7 @@ func _wild_moods() -> void:
 			if float(a.data.get("shy_cd", 0.0)) <= _t_now():
 				a.data["shy_cd"] = _t_now() + 1.2
 				_wild_flee(a)
-		elif mood == "proud" and absi(gap.x) + absi(gap.y) <= 4 and not bool(a.data.get("challenged", false)):
+		elif mood == "proud" and not player.moving and absi(gap.x) + absi(gap.y) <= 4 and not bool(a.data.get("challenged", false)):
 			a.data["challenged"] = true
 			_wild_challenge(a)
 			return
