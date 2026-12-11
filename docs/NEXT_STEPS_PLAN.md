@@ -1,5 +1,7 @@
 # HUMANMON: what to do next (written 2026-12-11)
 
+> **2026-12-12:** the order of work now lives in `docs/MASTER_PLAN.md` (UI overhaul, then Chapter 1 polish, art, Chapter 2). This file keeps the details for wild heroes and Chapter 2.
+
 Who does what stays the same: **Claude** builds maps, story, cutscenes and puts art in; **ChatGPT** builds battle rules and menus (one batch at a time, from `CHATGPT_PROMPT_<n>.txt`); **Gemini** draws (from `GEMINI_ASSET_PROMPTS_<n>.txt`). Nothing is merged into `main` until `Check-Everything.bat` says ALL GOOD.
 
 ## 0. The safety net (done today)

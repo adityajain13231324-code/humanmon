@@ -1,0 +1,399 @@
+HOW TO USE THIS FILE (for the owner)
+- Copy everything below "=== PROMPT START ===" into ChatGPT (Codex, the one
+  that can work on your PC). Also attach docs/MASTER_PLAN.md.
+- ChatGPT does ONE batch, hands back a report, and stops.
+  Then you say "continue with batch 8", later "continue with batch 9".
+- Keep every report. When Claude is back, say "review the ChatGPT batches"
+  and give Claude the reports. Claude checks, fixes and merges.
+- Nothing ChatGPT does goes into main or onto GitHub by itself.
+
+=== PROMPT START ===
+
+You are joining an ongoing game project called HUMANMON as a careful senior
+Godot developer. Another AI (Claude) normally leads the work and will review
+and fix everything you do before it is merged. Claude is away for a while,
+so you get a longer run: three batches (7, 8, 9), done ONE AT A TIME. After
+each batch, stop and hand back a report. Only start the next batch when the
+owner says "continue with batch N".
+
+Batch 7 = shared UI fixes + small hero pictures + a brand-new PC box.
+Batch 8 = Bag, Shop, Pause menu, Options and polish.
+Batch 9 = your partner follows you on the map, more wild heroes, Codex text.
+
+------------------------------------------------------------------------
+1. ABOUT THE OWNER (read first)
+------------------------------------------------------------------------
+- The owner does NOT code. Explain everything in plain English: what you
+  changed, why, and what they will see when playing. No jargon dumps.
+- Private, PC-only hobby game, no deadline. Quality and safety over speed.
+- Never push or merge. Work on your own branch and stop there.
+
+------------------------------------------------------------------------
+2. THE GAME
+------------------------------------------------------------------------
+HUMANMON is a FireRed-style monster-collecting RPG where the "monsters" are
+heroes. Pixel-art overworld, wild heroes in tall grass, caught with six
+Infinity Stones, 1v1 turn-based battles, a team of up to six plus a PC box.
+Chapter 1: Hopewell Town -> Route 1 -> Goku's clearing -> the fork ->
+Kogane Crossing / Sable Ink Cave (Ink Warden) / Windline Ridge.
+The screen is 640x360, pixel art, 32x32 tiles, integer scaling.
+
+------------------------------------------------------------------------
+3. TECH SETUP
+------------------------------------------------------------------------
+- Godot 4.7.2 stable, GL Compatibility, GDScript only. No addons.
+- Project on the owner's PC:
+    C:\Users\Yashwant Kumar Jain\OneDrive\Desktop\Humanmon
+  Godot ($G below, use the normal exe, not _console):
+    C:\Users\Yashwant Kumar Jain\Documents\Codex\2026-10-20\here-is-a-drafted-idea-im-2\work\tools\godot\Godot_v4.7.2-stable_win64.exe
+- READ FIRST, in this order: CLAUDE.md (rules and layout), HANDOFF.md,
+  docs/MASTER_PLAN.md (the plan you are executing, phases 1 and 2),
+  docs/IMPLEMENTATION_DECISIONS.md (newest sections at the bottom),
+  docs/ART_STYLE.md (colours, pixel rules).
+- PICTURES OF THE MENUS AS THEY ARE TODAY: docs/ui_before/*.png
+  (pc_box, shop, bag, bag_use_potion, team, team_popup, pause_menu,
+  options, journal). Look at them before you start.
+- If docs/MASTER_PLAN.md or docs/ui_before/ is missing in your worktree,
+  read it from the owner's main folder (READ ONLY there, never edit).
+
+How the menus are built (important):
+- All menus are drawn by hand in _draw() at 640x360 with the shared gold
+  drawing kit scripts/ui/gauntlet_ui.gd (static functions). Real Buttons
+  made invisible with GoldDialog.ghost() (scripts/ui/gold_dialog.gd) take
+  keys, mouse and the tests; _draw() paints them. Keep that pattern: the
+  tests press the real buttons.
+- scripts/ui/ui_kit.gd: colours and small helpers.
+- Screens you will touch: scripts/ui/pc_box_screen.gd,
+  scripts/ui/shop_screen.gd, scripts/overworld/pause_menu.gd (Esc menu:
+  TEAM, JOURNAL, BAG, DEX, SAVE, OPTIONS, TITLE, LOAD, CLOSE; the Bag and
+  the team/gauntlet live here), scripts/ui/settings_screen.gd (OPTIONS),
+  scripts/overworld/overworld_hud.gd (corner clock).
+- Save data: scripts/game/story.gd (the "story" part of the save: party,
+  box, hp, humanmons {id: {level, xp}}, bag, money, flags) and
+  scripts/game/save_game.gd (load/repair). OLD SAVES MUST KEEP LOADING.
+  If you add a field, it is optional, has a default, and is repaired
+  on load (look at how "box" is checked in story.gd around line 267).
+- Hero data: data/characters/humanmons.json and shinobi_fighters.json
+  (names, stats, affinity Stone, "sheet" = battle sprite sheet in
+  assets/battle/sheets/, 384x256 frames, idle row first; see
+  scripts/ui/fighter_sprite.gd for how frames are cut).
+- Wild heroes: data/story/wild_humanmons.json, spawning in
+  scripts/overworld/overworld_screen.gd (_update_wild, spawn_wild_at).
+
+Commands (Git Bash, from YOUR worktree folder):
+  "$G" --headless --path . --import          (parse/import check; do it
+                                               after adding any picture)
+  "$G" --headless --path . -s res://tests/run_tests.gd   (ALL TESTS PASSED)
+  "$G" --headless --max-fps 60 --path . -s res://tests/<name>.gd
+  "$G" --path . res://tests/ui_smoke.tscn    (windowed: writes
+                                               docs/screenshots/)
+  python tools/check_everything.py --quick   (most tests, ~20 min)
+  python tools/check_everything.py           (every test, ~30 min; must
+                                               say RESULT: ALL GOOD)
+
+------------------------------------------------------------------------
+4. HARD RULES (breaking any of these is a failed job)
+------------------------------------------------------------------------
+1. Work in a separate git worktree. NEVER edit, stage, revert or check out
+   files in the owner's main folder (it holds the owner's own unsaved
+   edits). Batch 7 starts like this, from the project folder:
+     git worktree add ../Humanmon-chatgpt-7 -b chatgpt/batch-7 main
+     cd ../Humanmon-chatgpt-7
+     git merge chatgpt/batch-6
+   Batch 6 (yours, not merged yet) has ONE conflict, in
+   docs/IMPLEMENTATION_DECISIONS.md. Resolve it by keeping BOTH sides
+   (Claude's sections and your "ChatGPT batch 6" section). Run the rules
+   tests after the merge.
+   Batch 8: git worktree add ../Humanmon-chatgpt-8 -b chatgpt/batch-8 chatgpt/batch-7
+   Batch 9: git worktree add ../Humanmon-chatgpt-9 -b chatgpt/batch-9 chatgpt/batch-8
+2. Never commit anything in models/ or "aj folder (storing stuff)/".
+   After any --import in your worktree run: git checkout -- models
+3. Never touch the owner's save (user://humanmon_save.json). Tests use their
+   own save_path. Keep it that way.
+4. The FIGHT menu must NOT reveal move effectiveness before a move is
+   picked. No new screen may show effectiveness either (SCAN is the only
+   place).
+5. No third-party assets, fonts or icons, and no purchases. Draw in code
+   or make pictures from the game's own sprites with a Python script in
+   tools/ (Pillow/numpy are installed). Record every new picture in
+   ASSET_SOURCES.md.
+6. Every judgement call: a short entry in docs/IMPLEMENTATION_DECISIONS.md
+   (one section per batch, "ChatGPT batch 7" etc., at the bottom) and a
+   focused test.
+7. Never "tune" numbers or weaken a test to make it pass. Fix the cause or
+   write it in the report.
+8. Battles: the UI never calculates damage, order or chances. Free mode
+   (no "levels" option) stays fully deterministic.
+9. Tests: clock-based waits, not frame counts. Don't commit Godot's
+   .import / *.uid churn, but DO commit the .gd.uid of every new script
+   and the .import of every new picture.
+10. Small, readable changes. Don't reformat files you aren't changing.
+    Don't rename functions other code uses.
+11. Commit each task separately with a clear message.
+12. After a windowed ui_smoke run: git checkout -- docs/screenshots
+    (unless a task asks you to update a screenshot on purpose).
+13. Pixel art: no blurry scaling. Use nearest-neighbour (filter off) and
+    whole-pixel positions. Text never smaller than the current smallest
+    size used in menus. Every chosen item must be clearly readable.
+14. Keyboard first: arrows, Z/Enter = OK, X/Esc = back, and the mouse
+    must keep working wherever it works today.
+
+STAY OUT OF THESE (Claude does them later; a mistake here is costly):
+- data/maps/*, assets/overworld/*, tools/make_town.py,
+  tools/make_kogane_art.py, tools/gemini_buildings.py, tools/art/*,
+  tools/use_gemini_*.py, tools/gemini_watermark.py (town art and Gemini
+  pictures).
+- scripts/story/*, data/story/cutscene.json, tests/cutscenes_test.gd
+  (cutscenes), and the battle OPENING in battle_screen.gd (trainer
+  slide-in, gauntlet summon).
+If a task seems to need any of these, stop and write it in the report.
+
+------------------------------------------------------------------------
+5. BATCH 7: shared UI fixes, small hero pictures, the new PC box
+------------------------------------------------------------------------
+Do these in order, one commit each, then STOP and report.
+
+TASK 7.1: One readable look for every chosen item
+Bugs to fix (see docs/ui_before/):
+- shop.png: the chosen tab "BUY" is dark text on dark purple. Unreadable.
+- team_popup.png: the chosen option "SUMMARY" has the same problem.
+- pause_menu.png: the chosen row's name "BAG" overlaps its grey hint
+  "Items you carry".
+Find the shared cause in gauntlet_ui.gd / the button drawing and fix it in
+ONE place, so every menu gets it: chosen = gold frame + bright (light)
+text + a small arrow or bounce. Then check EVERY menu: title, launch,
+arena, battle menus, pause menu, bag, team, summary, journal, dex, town
+map, shop, PC box, options, save slots, YES/NO box. Add a test that
+renders each menu's chosen state and checks the text colour has enough
+contrast against the fill behind it (a simple luminance difference
+check is fine; document the threshold).
+
+TASK 7.2: Menus open and close smoothly
+Add a short open/close motion to the full-screen menus (a 0.12-0.18 s
+slide or fade, whole pixels, no blur), and respect the existing
+"Reduced motion" option (no motion when it's on). Opening sound and
+closing sound stay as they are. Make sure tests that open menus still
+pass, and that pressing keys during the motion never loses input.
+
+TASK 7.3: Small hero pictures ("box icons")
+Write tools/make_hero_icons.py: for every hero in humanmons.json and
+shinobi_fighters.json (Story heroes AND Arena-only ones), take the first
+idle frame of its battle sheet, crop to the body, and make a 40x40
+picture with a 1 px dark outline (the GBA box-icon look), plus a second
+frame shifted 1 px up (for a bounce). Save to
+assets/ui/hero_icons/<id>.png (80x40: two frames side by side).
+- Shrink with care: pick the colour that most of each block has (or a
+  premultiplied box filter + hard alpha), never a blurry resize. Look at
+  the results zoomed in, check that every hero is recognisable, and make
+  a preview sheet in tools/preview/hero_icons.png (tools/preview/ is
+  gitignored, so it isn't committed: describe it in the report).
+- Heroes with a "sheet_transform" do not need a second icon.
+- Add a small helper (for example scripts/ui/hero_icon.gd, static) that
+  returns the icon texture for an id, with a plain coloured silhouette
+  fallback if the file is missing (never crash).
+- Record in ASSET_SOURCES.md (made by your script from the owner's own
+  sprite sheets).
+- Test: every Story hero id has an icon file, 80x40.
+
+TASK 7.4: The new PC box (the owner's main wish)
+Rebuild scripts/ui/pc_box_screen.gd into a FireRed-style storage screen.
+Layout at 640x360 (adjust a few pixels if needed, keep it tidy):
+- LEFT column "YOUR TEAM": 6 slots, each with the hero icon (bouncing
+  gently when it's the one you're on), name, Lv and a thin HP bar.
+- MIDDLE "BOX": a 6 x 5 grid (30 slots) of hero icons. Above it: the box
+  name with arrows, e.g.  < BOX 1 >. Left/Right at the top edge (and Q/E
+  anywhere) changes boxes. 8 boxes. Each box has a background drawn in
+  code (meadow, river, night sky, cherry blossom, sand, stone, ink, gold;
+  soft, low contrast, so icons stand out).
+- RIGHT "DETAILS": the hero under the cursor shown big (its idle frame,
+  pixel-perfect), name, Lv, Stone tag, HP bar with numbers, ATK / DEF /
+  SPD, and its moves (only moves it has unlocked at its level; locked
+  ones as "Opens at Lv N", like the TEAM screen already does).
+  NEVER show move effectiveness.
+- CURSOR: a small hand drawn in code that floats above the slot. Z picks
+  the hero up (the hand closes, the icon lifts 4 px and follows the
+  hand); Z on another slot puts it down or swaps; X/Esc while holding
+  puts it back where it came from.
+- Z on a hero (not holding) opens a small menu: MOVE, SUMMARY, CANCEL.
+  SUMMARY opens the existing hero summary page (the pause menu's TEAM ->
+  SUMMARY uses it; reuse that code, don't copy it).
+- SORT: a button above the grid (or the S key) sorts the current box by
+  Level, then Name, then Stone (each press cycles).
+- RENAME BOX: on the box name, Z opens a short text entry (reuse the name
+  entry from the story intro if it can be reused cleanly; otherwise a
+  simple on-screen letter grid; max 10 characters).
+- Rules that stay: the team can never be empty (the last hero can't be
+  moved out), the team has at most 6. Moving a hero changes nothing
+  about its level, XP or HP.
+- SAVE DATA: keep story["box"] as the flat list so every other system
+  keeps working, and add optional story["box_slots"] (a list of 8 lists
+  of 30 entries: hero id or "") plus story["box_names"] (8 strings).
+  On load, if box_slots is missing or doesn't match "box" exactly,
+  rebuild it: heroes already in "box" fill BOX 1 then BOX 2 in their
+  current order. Keep "box" and "box_slots" in sync whenever you change
+  either (write one helper in story.gd and use it everywhere, including
+  where Story.recruit() sends a hero to the box).
+- Mouse: clicking a slot = moving the hand there + Z.
+- Sounds: reuse existing ones (menu_move, menu_open, confirm, cancel).
+Tests (new file tests/pc_box_test.gd, and add it to
+tools/check_everything.py's list the way the other tests are listed):
+- an old save with only "box" opens fine and shows those heroes in BOX 1
+- move team -> box, box -> team, swap, move between boxes, sort, rename
+- can't empty the team, can't exceed 6
+- box_slots stays in sync with box after every action and after
+  save + reload
+- the details panel never contains effectiveness words
+- every_scene_test.gd still opens and closes the PC box
+Take a windowed screenshot of the new PC box (with a full team and ~12
+heroes in boxes) and save it as docs/ui_after/pc_box.png. Describe it in
+the report.
+
+BATCH 7 HAND-BACK: branch chatgpt/batch-7, commits, plain-English report,
+python tools/check_everything.py result (RESULT: ALL GOOD) and
+check_report.txt, the docs/ui_after/ screenshots, problems you didn't fix.
+Then STOP.
+
+------------------------------------------------------------------------
+6. BATCH 8: Bag, Shop, Pause menu, Options, polish
+------------------------------------------------------------------------
+Only when the owner says "continue with batch 8". New worktree from
+chatgpt/batch-7 (see rule 1). One commit per task. For each screen, save
+a windowed after-screenshot in docs/ui_after/<screen>.png.
+
+TASK 8.1: Bag
+- Pocket tabs (SUPPLIES, STONES, KEY ITEMS) get small icons drawn in code.
+- The list: icon, name, "x3" for each item; a thin scroll bar when the
+  list is longer than the box; no huge empty area (shrink the list box or
+  show a soft "pocket is empty"/pattern below the items).
+- One clear details panel for the chosen item (big icon, name, what it
+  does, how many). Don't repeat the same text twice.
+- Using an item on a hero: show the team as 6 rows with hero icon, name,
+  Lv and HP bar (with the "20 HP -> 28 HP" preview that exists today).
+Tests: existing field menu tests pass; add checks for scrolling and empty
+pockets.
+
+TASK 8.2: Shop
+- Top line: the shopkeeper's greeting in a small speech box (text from the
+  shop's data if it exists, otherwise a short default per shop).
+- The list: icon, name, price, and "In bag: N" on the right of each row.
+- A details panel for the chosen item: big icon, what it does.
+- Buying: a quantity box (Left/Right = 1, Up/Down = 10) showing
+  "x4 = G400" and your money after buying; a confirm sound; the money
+  number counts down quickly instead of jumping.
+- Selling: the same, with the sell price (half, as today).
+- Fill the screen sensibly; no empty half.
+- Keep every current rule (prices, limits, the money cap, key items can't
+  be sold).
+Tests: buy/sell amounts, can't buy without money, can't sell key items,
+counting animation always ends on the exact number.
+
+TASK 8.3: Pause menu
+- Each row: an icon drawn in code, the name, and the hint underneath,
+  never overlapping (the fix from 7.1 must hold here too).
+- A side card: player name, money, play time, "Stones 0/6 awake" and the
+  team as 6 hero icons (from 7.3).
+Tests: every row opens what it opened before; the card shows the right
+numbers.
+
+TASK 8.4: Options
+- Group the settings into tabs: SOUND, TEXT, DISPLAY, BATTLE, CONTROLS
+  (Left/Right on the tab row or Q/E switch tabs). Keep every setting and
+  its saved key exactly as now; only the screen changes.
+- Bigger text, more space between rows, a description line at the bottom
+  for the chosen setting (most already exist).
+- A dark backdrop over the whole screen so the pause menu doesn't show
+  through around the edges.
+Tests: tests/settings_screen_regressions.gd still passes (update only the
+parts that test the layout itself, and explain each change); every
+setting still saves.
+
+TASK 8.5: Polish
+- Toasts: a small message that slides in at the top for ~1.5 s
+  ("Game saved", "Got 3 Small Potions", "Spider-Man moved to BOX 2").
+  One shared helper. Use it for save, item pickups and PC box moves.
+  Don't replace story dialogue with toasts.
+- Money and XP numbers count up/down quickly instead of jumping (in the
+  menus you touched; battle XP is already animated, leave it).
+- The corner clock (overworld_hud.gd) fades to about 35% while the
+  player walks and comes back after ~1 s standing still. Keep the
+  existing "Clock on screen" option working.
+Tests for each.
+
+BATCH 8 HAND-BACK: same as batch 7. Then STOP.
+
+------------------------------------------------------------------------
+7. BATCH 9: partner follows you, more wild heroes, Codex text
+------------------------------------------------------------------------
+Only when the owner says "continue with batch 9". New worktree from
+chatgpt/batch-8.
+
+TASK 9.1: Your partner follows you
+- Your lead hero (team slot 1) walks one tile behind you on outdoor maps,
+  using its hero icon (from 7.3) at 2x size with the 2-frame bounce, a
+  soft shadow under it, facing the way it moves (flip for left/right).
+  Look at how wild heroes are drawn on the map in overworld_screen.gd
+  and match their look and depth sorting (behind roofs, in front of
+  ground, legs hidden in tall grass like the player).
+- It follows your exact path (the tile you just left). It never blocks
+  you, doors, NPCs or warps; when you go through a door it disappears
+  and reappears behind you on the new map. Running and ledge hops work.
+- Hidden: indoors, during cutscenes and scripted scenes, when the story
+  says so, and when the setting "Partner follows" (new, in OPTIONS ->
+  DISPLAY, default ON) is off.
+- Face it and press Z: a short line in the dialogue box. Write a few
+  lines per Chapter 1 Story hero, some depending on the map (Kogane,
+  the cave, night time). Lines go in a new data file
+  data/story/partner_lines.json (validated: unknown hero ids or empty
+  lines are errors).
+- Changing the team order (TEAM screen, PC box) changes the partner.
+Tests: follows the path, never blocks a door or warp, hides indoors and
+in cutscenes, the setting works, lines load, every_scene_test.gd still
+passes (it walks to every person and exit).
+NOTE: scripts/overworld/overworld_screen.gd is large and Claude edits it
+often. Put the follower in its own script (for example
+scripts/overworld/partner_follower.gd) and add only small hooks to
+overworld_screen.gd. List every hook in the report.
+
+TASK 9.2: More wild heroes (data + spawner rules)
+Follow docs/NEXT_STEPS_PLAN.md section 2 ("The plan" points 1, 2 and 5,
+and the table rows marked "(now)"). Point 3 (moods) is already done.
+- Route 1, the Fork and Windline Ridge: 2-3 heroes out at a time; small
+  patches stay at 1. Heroes keep to grass and never stand on a path,
+  door or warp.
+- Pool entries get optional "when": "night" | "rain" using
+  scripts/game/world_time.gd. Each existing area gets the shape
+  common / uncommon / rare as in the table.
+- Do NOT add the Bamboo Grove map (it needs art; Claude does it).
+- Story/trust heroes (Spider-Man, Kratos, starters, Goku) never appear
+  wild. Hopewell's grass stays original cast only (see
+  docs/IMPLEMENTATION_DECISIONS.md and "aj folder (storing stuff)/ideas.txt"
+  2026-12-04 note: Spider-Man, Black Widow, The Flash, Edward Elric,
+  Batman, Deadpool, and the rare Iron Man, Captain America, Thor).
+Tests: every hero in every pool can appear (in its time/weather), can be
+caught, night/rain rules work, no hero spawns on a blocked or path tile.
+
+TASK 9.3: Hero Codex text
+- data/story/codex.json: a short field note by Professor Hale (2-3
+  sentences, friendly, in the game's voice, no copied text from films,
+  comics or games) for every hero catchable in Chapter 1, and "Found:
+  <area>" lines generated from wild_humanmons.json (not typed by hand).
+- Journal: for heroes you've seen but not caught, show "Seen near
+  <area>".
+Tests: tests/journal_codex_test.gd extended: every catchable hero has a
+note and at least one area.
+
+BATCH 9 HAND-BACK: same as batch 7. Then STOP and wait for Claude.
+
+------------------------------------------------------------------------
+8. EVERY HAND-BACK CONTAINS
+------------------------------------------------------------------------
+- Branch name and the commits (one per task).
+- A plain-English report for the owner, per task: what changed and what
+  they will see when playing.
+- python tools/check_everything.py: RESULT line and check_report.txt.
+- The docs/ui_after/ screenshots you made, each described in one line.
+- Problems you found but didn't fix, with file and line.
+- Anything you were unsure about, as a question for Claude.
+- Do NOT push or merge. Leave the worktree in place.
+
+=== PROMPT END ===
