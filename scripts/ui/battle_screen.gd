@@ -231,6 +231,7 @@ func _build() -> void:
 	_side_info.scroll_active = false
 	_side_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_side_info.add_theme_font_size_override("normal_font_size", 12)
+	_side_info.add_theme_font_override("bold_font", GauntletUI.font())
 	_side_info.add_theme_font_size_override("bold_font_size", 13)
 	_side_info.add_theme_constant_override("line_separation", -1)
 	_side_info.add_theme_color_override("default_color", NEON_TEXT if _neon else GauntletUI.TEXT)
@@ -2537,11 +2538,13 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 	var txt := Color.WHITE if focused else NEON_TEXT
 	if style == "ring":
 		var rr := r.grow(2.0 + pulse) if focused else r
+		var baseline := rr.position + Vector2(0, rr.size.y * 0.5 + 4)
 		if focused:
 			_neon_box(ci, rr, col.lightened(0.3), int(rr.size.y * 0.5), 0.55, col, 2)
+			ci.draw_string(GauntletUI.font(), baseline, b.text, HORIZONTAL_ALIGNMENT_CENTER, rr.size.x, 11, Color("050610"))
 		else:
 			_neon_box(ci, rr, Color(col, 0.7), int(rr.size.y * 0.5), 0.0, NEON_BG, 1)
-		GauntletUI.text(ci, rr.position + Vector2(0, rr.size.y * 0.5 + 4), b.text, 11, Color("140c20") if focused else col.lightened(0.35), HORIZONTAL_ALIGNMENT_CENTER, rr.size.x)
+			GauntletUI.text(ci, baseline, b.text, 11, col.lightened(0.35), HORIZONTAL_ALIGNMENT_CENTER, rr.size.x)
 		return
 	var radius := int(minf(10.0, r.size.y * 0.5))
 	if focused:
