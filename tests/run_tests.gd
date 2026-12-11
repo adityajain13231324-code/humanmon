@@ -21,7 +21,7 @@ func _init() -> void:
 		"t_transform", "t_items", "t_cure_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
-		"t_catching", "t_wild_data",
+		"t_catching", "t_wild_data", "t_story_shinobi",
 	]
 	for t in tests:
 		_current = t
@@ -1638,3 +1638,46 @@ func t_wild_data() -> void:
 		var l: Dictionary = lines.get(id, {})
 		for k in ["appear", "escape", "caught"]:
 			check(not (l.get(k, []) as Array).is_empty(), "%s has '%s' lines" % [id, k])
+
+
+func t_story_shinobi() -> void:
+	var db := content()
+	for id: String in ["naruto", "sasuke", "kakashi", "itachi", "madara", "minato", "rock_lee", "gaara"]:
+		var d := db.get_character(id)
+		eq(d.move_levels, [1, 1, 5, 12], id + " has a four-move Story learnset")
+		eq(d.ultimate, d.special_moves[0], id + " uses the existing signature for Ultimate")
+		eq(Progression.moves_at(d, 1), d.moves.slice(0, 2), id + " starts with two moves")
+		eq(Progression.moves_at(d, 11), d.moves.slice(0, 3), id + " knows three moves at Lv 11")
+		var made := BattleEngine.create_battle(db, ["iron_man"], "wild", {
+			"wild": id, "levels": {"iron_man": 10}, "enemy_level": 11, "stones": [d.stone], "specials": ["scan"],
+		})
+		var s: BattleState = made["state"]
+		eq(s.fighter(1).moves, d.moves.slice(0, 3), id + " follows the Story learnset in the wild")
+		eq(of_type(BattleEngine.scan(s), "scan").size(), 1, id + " supports SCAN")
+		s.fighter(1).hp = 1
+		for seed in range(100):
+			s.seed = seed
+			if BattleEngine.catch_roll(s, d.stone) < BattleEngine.catch_chance(s, d.stone):
+				break
+		BattleEngine.take_turn(s, {"kind": "catch", "stone": d.stone})
+		eq(s.result, "caught", id + " is catchable")
+		var story := {"party": ["iron_man"]}
+		check(Story.add_caught(story, id, s.fighter(1).level, s.fighter(1).hp), id + " joins the Story team")
+		eq(Progression.level_of(story, id), 11, id + " keeps its catch level")
+		var gains := Progression.give_xp_events(story, db, [id], Progression.xp_to_next(11))
+		check(gains.any(func(e: Dictionary) -> bool: return e["kind"] == "move" and e["move"] == d.moves[3]), id + " learns its fourth move at Lv 12")
+		var player: BattleState = BattleEngine.create_battle(db, [id, "iron_man"], "t_slow", {
+			"story": true, "levels": {id: 12, "iron_man": 10}, "specials": ["transform", "ultimate", "teamup"]
+		})["state"]
+		player.fighter(1).max_hp = 1000
+		player.fighter(1).hp = 1000
+		var shinobi := player.fighter(0)
+		shinobi.ultimate_meter = 100
+		var pp: int = shinobi.pp[d.ultimate]
+		var events := BattleEngine.take_turn(player, {"kind": "ultimate"})
+		check(of_type(events, "move").any(func(e: Dictionary) -> bool: return e["move"] == d.ultimate and e.get("ultimate", false)), id + " executes the signature as Ultimate")
+		eq(shinobi.pp[d.ultimate], pp, id + " Ultimate spends no signature PP")
+		check(BattleEngine.check_action(player, {"kind": "transform"}).contains("No alternate form"), id + " explains unavailable Transform")
+		BattleEngine.take_turn(player, {"kind": "switch", "to": 1})
+		events = BattleEngine.take_turn(player, {"kind": "teamup", "to": 0})
+		check(of_type(events, "teamup_partner").size() == 1, id + " participates from the bench in TEAM-UP")

@@ -33,7 +33,7 @@ var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the res
 var fought := false         # player side: was sent into this battle (full XP; the bench gets half)
 
 
-static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int, level_: int = 1, free_: bool = true) -> Fighter:
+static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int, level_: int = 1, free_: bool = true, all_moves := false) -> Fighter:
 	var f := Fighter.new()
 	f.def = d
 	f.side = side_
@@ -45,10 +45,10 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	f.atk = Progression.stat_at(d.atk, f.level)
 	f.def_stat = Progression.stat_at(d.def, f.level)
 	f.spd = Progression.stat_at(d.spd, f.level)
-	f.moves = d.moves.duplicate() if free_ or d.kind != "humanmon" else Progression.moves_at(d, f.level)
+	f.moves = d.moves.duplicate() if free_ or all_moves or d.kind != "humanmon" else Progression.moves_at(d, f.level)
 	f.hp = f.max_hp
 	for i in d.special_moves.size():
-		if free_ or f.level >= d.special_move_level(i):
+		if free_ or all_moves or f.level >= d.special_move_level(i):
 			f.special_moves.append(d.special_moves[i])
 	for mid in f.moves + f.special_moves:
 		f.pp[mid] = content.get_move(mid).pp

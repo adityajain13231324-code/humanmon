@@ -56,6 +56,9 @@ func _initialize() -> void:
 	for st: String in STARTERS:
 		_fight("", "%s Lv12 alone vs Kaito (Batman Lv12)" % st, {st: 12}, "kogane_kaito", 12)
 		_fight("", "%s Lv12 + Spider-Man Lv10 vs Kaito (Lv12)" % st, {st: 12, "spider_man": 10}, "kogane_kaito", 12)
+	for hero: String in ["naruto", "sasuke", "kakashi", "itachi", "madara", "minato", "rock_lee", "gaara"]:
+		for st: String in STARTERS:
+			_fight("", "%s Lv10 vs wild %s Lv11" % [st, hero], {st: 10}, "wild", 11, {"wild": hero})
 	print("")
 	print("BALANCE CHECK (%d seeds each, autopilot + %d Small Potions)" % [SEEDS, POTIONS])
 	print("%-58s %6s  %-9s %s" % ["fight", "wins", "band", "avg turns"])

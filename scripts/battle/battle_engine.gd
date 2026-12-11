@@ -122,9 +122,12 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			s.bag[str(iid)] = int(bag[iid])
 	var free := training or not options.has("levels")
 	var levels: Dictionary = {} if training else options.get("levels", {})
+	var story := bool(options.get("story", false)) or wild != "" or route_spar
 	for i in party_ids.size():
 		var pid := str(party_ids[i])
-		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, FREE_LEVEL if free else 1)), 1, Progression.MAX_LEVEL), free))
+		var hero := content.get_character(pid)
+		var level := int(levels.get(pid, FREE_LEVEL if free else 1))
+		s.teams[0].append(Fighter.create(hero, content, 0, i, level, free, not story and hero.special_group == "jutsu"))
 	# "hp": HP carried over from an earlier battle (Story Mode). Always at least 1, never above max.
 	var hp_in: Dictionary = {} if training else options.get("hp", {})
 	for f in s.teams[0]:
@@ -329,7 +332,10 @@ static func special_options(state: BattleState) -> Array:
 		if f.def.special_group == "batmobile":
 			out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
 		else:
-			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": "Use a signature technique. It has its own PP."})
+			var info := "Use a signature technique. It has its own PP."
+			if f.def.transform_name == "" or f.def.sheet_transform == "":
+				info += " %s has no alternate form." % f.def.name
+			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": info})
 	if state.specials.has("scan") and not state.training:
 		var reason := scan_problem(state, 0)
 		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
@@ -481,10 +487,10 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "ULTIMATE is unavailable here."
 			return "" if f.ultimate_meter == ULTIMATE_MAX else "The ULTIMATE meter is still charging."
 		"transform":
+			if f.def.transform_name == "" or f.def.sheet_transform == "":
+				return "%s can't transform. No alternate form is available." % f.def.name
 			if not state.specials.has("transform"):
 				return "Transform isn't unlocked yet."
-			if f.def.transform_name == "":
-				return "%s can't transform." % f.def.name
 			if state.training:
 				return ""
 			if f.transformed:

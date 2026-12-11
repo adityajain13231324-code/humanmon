@@ -822,6 +822,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
+	o["story"] = true
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = enemy_level
@@ -933,6 +934,7 @@ func route1_goku_cutscene(overworld: Control) -> bool:
 	session["goku_scene_running"] = false
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
+	o["story"] = true
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["stones"] = Story.stones(story)
@@ -1111,6 +1113,7 @@ func start_wild_battle(wild_id: String, level: int, key: String) -> void:
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
+	o["story"] = true
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = level

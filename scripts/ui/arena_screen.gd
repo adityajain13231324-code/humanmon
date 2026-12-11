@@ -295,7 +295,7 @@ func _show_char(id: String) -> void:
 	var names: Array = []
 	for i in d.moves.size():
 		var nm := content.get_move(d.moves[i]).name
-		names.append(nm if training_picker or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
+		names.append(nm if training_picker or d.special_group == "jutsu" or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
 	_char_desc.text = d.description if d.preview_only else "%s\nMoves: %s" % [d.description, ", ".join(names)]
 	if d.special_group == "jutsu" and not d.special_moves.is_empty():
 		_char_desc.text += "\nJutsu: %s" % content.get_move(d.special_moves[0]).name

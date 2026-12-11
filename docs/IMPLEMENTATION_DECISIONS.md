@@ -287,3 +287,7 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Each G250 Kogane tonic affects the active fighter and is refused at plus six without consuming an item. Star Salve is a full HP and any-status heal in combat. Its field treatment uses the existing heal path because statuses end after combat. Its intended sale price is G1200 when it has a vendor. It is a find-only reward for now.
 
 - The Gauntlet opens Summary, Switch Order and Cancel from a selected socket. Summary reads the same Progression stats, move unlocks and XP as the rest of Story. Switch Order keeps the existing second-socket swap.
+
+## ChatGPT batch 6
+
+- The eight Shinobi learn their first two regular moves at Lv 1, the third at Lv 5 and the fourth at Lv 12 in Story. Their strongest existing signature jutsu doubles as their meter-powered Ultimate and keeps its separate PP when used from JUTSU. Training and Arena retain full Shinobi move access. The JUTSU card explains that they have no alternate form.

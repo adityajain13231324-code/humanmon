@@ -65,11 +65,6 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.spd = int(d["spd"])
 	for m in d["moves"]:
 		c.moves.append(str(m))
-	if d.has("ultimate"):
-		if not d["ultimate"] is String or not c.moves.has(d["ultimate"]):
-			errors.append("%s ultimate must name a regular move in its kit" % where)
-		else:
-			c.ultimate = d["ultimate"]
 	for lv in d.get("move_levels", []):
 		c.move_levels.append(int(lv))
 	for mid in d.get("special_moves", []):
@@ -77,6 +72,12 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.special_group = str(d.get("special_group", "batmobile" if c.id == "batman_arkham" else ""))
 	if c.special_group not in ["", "batmobile", "jutsu"]:
 		errors.append("%s has an unknown special_group" % where)
+	if d.has("ultimate"):
+		var signature: Variant = d["ultimate"]
+		if not signature is String or not (c.moves.has(signature) or (c.special_group == "jutsu" and c.special_moves.has(signature))):
+			errors.append("%s ultimate must name a regular move or a signature jutsu in its kit" % where)
+		else:
+			c.ultimate = signature
 	for lv in d.get("special_move_levels", []):
 		c.special_move_levels.append(int(lv))
 	if not c.special_moves.is_empty():
