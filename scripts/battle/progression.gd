@@ -126,12 +126,14 @@ static func give_xp_events(progress: Dictionary, content: ContentDB, party: Arra
 	for id in party:
 		var d := content.get_character(str(id))
 		var rec: Dictionary = h.get_or_add(str(id), {"level": 1, "xp": 0})
-		var level := int(rec.get("level", 1))
-		var gain := {"kind": "gain", "id": str(id), "from_level": level, "from_xp": int(rec.get("xp", 0))}
+		var saved_level := int(rec.get("level", 1))
+		var level := battle_level_of(progress, str(id))
+		var saved_xp := int(rec.get("xp", 0)) if level == saved_level else 0
+		var gain := {"kind": "gain", "id": str(id), "from_level": level, "from_xp": saved_xp}
 		out.append(gain)
 		var share := xp if fought == null or (fought as Array).has(str(id)) else maxi(1, xp * BENCH_XP_PERCENT / 100)
 		gain["xp"] = share
-		var have := int(rec.get("xp", 0)) + share
+		var have := saved_xp + share
 		while level < MAX_LEVEL and have >= xp_to_next(level):
 			have -= xp_to_next(level)
 			level += 1
@@ -163,11 +165,16 @@ static func stats_at(d: CharacterDef, level: int) -> Dictionary:
 	return {"HP": hp_at(d.hp, level), "ATK": stat_at(d.atk, level), "DEF": stat_at(d.def, level), "SPD": stat_at(d.spd, level)}
 
 
+## Arena can raise the starting level without discarding levels the player already earned.
+static func battle_level_of(progress: Dictionary, id: String) -> int:
+	return maxi(level_of(progress, id), int(progress.get("arena_start_level", 1)))
+
+
 ## Battle options for a team from a save: {"levels": {id: level}, "specials": [...]}.
 static func battle_options(progress: Dictionary, party: Array) -> Dictionary:
 	var levels := {}
 	for id in party:
-		levels[str(id)] = level_of(progress, str(id))
+		levels[str(id)] = battle_level_of(progress, str(id))
 	var flags: Dictionary = progress.get("flags", {})
 	return {
 		"levels": levels,
@@ -176,10 +183,11 @@ static func battle_options(progress: Dictionary, party: Array) -> Dictionary:
 
 
 ## Enemies in the Test Arena match your team: the average level, rounded.
-static func arena_enemy_level(progress: Dictionary, party: Array) -> int:
+static func arena_enemy_level(progress: Dictionary, party: Array, start_level := 0) -> int:
+	var floor_level := int(progress.get("arena_start_level", 1)) if start_level == 0 else start_level
 	if party.is_empty():
-		return 1
+		return floor_level
 	var total := 0
 	for id in party:
-		total += level_of(progress, str(id))
+		total += maxi(level_of(progress, str(id)), floor_level)
 	return maxi(1, (2 * total + party.size()) / (2 * party.size()))

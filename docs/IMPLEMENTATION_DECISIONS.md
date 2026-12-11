@@ -297,3 +297,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Wild moods apply only in leveled wild battles. A proud hero enters at +1 Attack. A sleepy hero misses one to three attempts using the ordinary seeded sleep rule, giving the player time to throw Stones. From the end of turn 2, a live, awake shy hero has a 20% seeded chance to run. Its result is wild_fled, with no XP or recruit, and its map entry is removed. The mood line follows the ordinary wild arrival.
 
 - SPECIAL uses the four existing 24×24 icons at native size in both looks. A disabled card dims its icon with the card. The button positions, keyboard order and when Ultimate appears stay the same.
+
+- The Arena selector offers Lv 1, 5, 10, 20 and 30, with a fresh default of Lv 10. Left and Right cycle the choices. This is a starting floor; previously earned higher levels stay useful and opponents still match the team's average. Battle XP starts at the effective level. The setting lives in a small Arena-only config next to its profile. Confirming Reset levels clears Arena XP and restores Lv 1. Story and Training retain their own level rules.
