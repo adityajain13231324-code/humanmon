@@ -58,6 +58,8 @@ static func guard_level(style: String) -> int:
 
 ## XP for winning, before the XP Share split: BASE_XP x level / 7 per enemy, x1.5 trainer, x3 boss.
 static func xp_for_win(state: BattleState) -> int:
+	if state.result == "wild_fled":
+		return 0
 	var total := 0
 	for f in state.teams[1]:
 		var ff: Fighter = f

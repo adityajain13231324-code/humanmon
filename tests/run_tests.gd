@@ -21,7 +21,7 @@ func _init() -> void:
 		"t_transform", "t_items", "t_cure_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
-		"t_catching", "t_wild_data", "t_story_shinobi", "t_awake_catch",
+		"t_catching", "t_wild_data", "t_story_shinobi", "t_awake_catch", "t_wild_moods",
 	]
 	for t in tests:
 		_current = t
@@ -1701,3 +1701,59 @@ func t_awake_catch() -> void:
 	var bare: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
 	eq(BattleEngine.catch_chance(free, "soul"), BattleEngine.catch_chance(bare, "soul"), "free-mode catch rates stay unchanged")
 	eq(BattleEngine.take_turn(free, {"kind": "catch", "stone": "soul"}), BattleEngine.take_turn(bare, {"kind": "catch", "stone": "soul"}), "free-mode throw plays identically")
+
+
+func t_wild_moods() -> void:
+	var db := content()
+	var party := ["iron_man"]
+	var o := {"levels": {"iron_man": 10}, "enemy_level": 10, "wild": "naruto", "wild_mood": "proud"}
+	var proud := BattleEngine.create_battle(db, party, "wild", o)
+	var s: BattleState = proud["state"]
+	eq(s.fighter(1).stage_of("atk"), 1, "proud starts at +1 Attack")
+	eq(proud["events"][1]["text"], "Naruto is fired up!", "proud line follows the wild arrival")
+	eq(proud["events"][0]["type"], "send_out", "normal arrival plays first")
+	o["wild_mood"] = "sleepy"
+	var sleepy := BattleEngine.create_battle(db, party, "wild", o)
+	s = sleepy["state"]
+	eq(s.fighter(1).status, "sleep", "sleepy starts asleep")
+	check(s.fighter(1).sleep_turns in [1, 2, 3], "sleepy uses standard sleep duration")
+	eq(sleepy["events"][1]["text"], "Naruto is fast asleep...", "sleepy line follows the wild arrival")
+	eq(of_type(BattleEngine.take_turn(s, {"kind": "guard", "style": "block"}), "asleep").size(), 1, "sleepy misses its first action")
+	o["wild_mood"] = "shy"
+	s = BattleEngine.create_battle(db, party, "wild", o)["state"]
+	s.fighter(0).max_hp = 1000
+	s.fighter(0).hp = 1000
+	var first := BattleEngine.take_turn(s, {"kind": "guard", "style": "block"})
+	eq(of_type(first, "wild_fled").size(), 0, "shy cannot run on turn 1")
+	var action := {"kind": "move", "move": s.fighter(0).moves[0]}
+	s.fighter(1).max_hp = 1000
+	s.fighter(1).hp = 1000
+	var escaped := false
+	for seed in range(100):
+		s.seed = seed
+		var trial := s.clone()
+		var events := BattleEngine.take_turn(trial, action)
+		if trial.result == "wild_fled":
+			escaped = true
+			eq(trial.phase, "over", "shy escape ends the battle")
+			eq(of_type(events, "wild_fled")[0]["text"], "Naruto ran away!", "shy escape announces the hero")
+			eq(BattleEngine.take_turn(s.clone(), action), events, "same seed produces the same escape")
+			eq(Progression.xp_for_win(trial), 0, "fleeing awards no XP")
+			break
+	check(escaped, "a seeded shy hero can flee on turn 2")
+	o["wild_mood"] = ""
+	var plain := BattleEngine.create_battle(db, party, "wild", o)
+	o.erase("wild_mood")
+	var default_mood := BattleEngine.create_battle(db, party, "wild", o)
+	eq(plain["events"], default_mood["events"], "empty mood keeps normal opening")
+	eq(BattleEngine.take_turn(plain["state"], action), BattleEngine.take_turn(default_mood["state"], action), "empty mood keeps normal seeded combat")
+	o.erase("levels")
+	var free := BattleEngine.create_battle(db, party, "wild", o)
+	for mood: String in ["shy", "proud", "sleepy"]:
+		o["wild_mood"] = mood
+		var same := BattleEngine.create_battle(db, party, "wild", o)
+		eq(same["state"].wild_mood, "", "free mode ignores " + mood)
+		eq(same["events"], free["events"], "free mode keeps the opening for " + mood)
+	o["training"] = true
+	var training := BattleEngine.create_battle(db, party, "training_dummy", o)
+	eq(training["state"].wild_mood, "", "training ignores wild mood options")

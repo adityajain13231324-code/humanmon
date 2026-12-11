@@ -83,6 +83,7 @@ var _gem: CatchGem                     # the Infinity Stone while it's being thr
 var _sparks: Array = []                # {pos, vel, t, life, col, size}
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
+var _opponent_fled := false
 ## Ticks (ms) until the end screen's buttons accept presses, so mashing through the XP lines can't skip "YOU WON!" / "CAUGHT!".
 var _end_lock_until := 0
 const END_LOCK_MS := 250
@@ -588,6 +589,8 @@ func _play(events: Array) -> void:
 				_catch_done(e)
 			"escaped":
 				_catch_break(e)
+			"wild_fled":
+				_show_wild_departure()
 			"victory":
 				_shown_stages.clear()
 				_shown_ultimate.clear()
@@ -1266,7 +1269,7 @@ func _clear_menu() -> void:
 	_cursor = Rect2()
 	_side_info.size = RIGHT.size - Vector2(20, 5)
 	for side in _info.size():
-		(_info[side]["node"] as Control).visible = side == 0 or not _opponent_caught
+		(_info[side]["node"] as Control).visible = side == 0 or not (_opponent_caught or _opponent_fled)
 
 
 ## An invisible button: it handles focus, the keyboard and the mouse; the HUD draws it from its metadata.
@@ -1878,7 +1881,7 @@ func _show_end() -> void:
 	_clear_menu()
 	_popups.clear()
 	_msg.visible_ratio = 1.0
-	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!"}.get(state.result, state.result)
+	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!", "wild_fled": "The wild Humanmon fled."}.get(state.result, state.result)
 	if BattleEngine.is_route1_spar(state):
 		_msg.text = "You won the spar!" if state.result == "victory" else "Spar complete."
 	var spar := BattleEngine.is_route1_spar(state)
@@ -1896,6 +1899,15 @@ func _show_end() -> void:
 	_menu_area.add_child(back)
 	_grid([again, back], 1)
 	again.grab_focus()
+
+
+func _show_wild_departure() -> void:
+	_opponent_fled = true
+	(_sprite[1]["root"] as Control).hide()
+	(_info[1]["node"] as Control).hide()
+	_popups.clear()
+	_music_stop()
+	_sfx("run_away")
 
 
 ## False for a moment after the end screen appears (see _end_lock_until).
@@ -2079,7 +2091,7 @@ func _process(delta: float) -> void:
 		var r: Rect2 = ui["rect"]
 		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
-		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not _opponent_caught)
+		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not (_opponent_caught or _opponent_fled))
 	for p in _popups:
 		p["t"] = float(p["t"]) + fx_delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)

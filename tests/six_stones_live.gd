@@ -124,6 +124,53 @@ func shop_scroll_fixture() -> void:
 	await process_frame
 
 
+func _advance_battle(battle: Control, mode: String) -> bool:
+	var deadline := Time.get_ticks_msec() + 10000
+	while str(battle.get("mode")) != mode and Time.get_ticks_msec() < deadline:
+		battle.call("_do_advance")
+		await process_frame
+	return str(battle.get("mode")) == mode
+
+
+func _shy_wild_battle() -> void:
+	var session: Dictionary = main.get("story_session")
+	session["wild"] = [{"key": "shy_naruto", "id": "naruto", "level": 5, "map": "unused"}]
+	var xp_before: Dictionary = story["humanmons"].duplicate(true)
+	main.call("start_wild_battle", "naruto", 5, "shy_naruto", "shy")
+	var battle: Control = main.get("current")
+	check(await _advance_battle(battle, "main"), "Wild battle intro reaches the commands")
+	var state: BattleState = battle.get("state")
+	check(state.wild_mood == "shy" and state.awake_stones == ["reality"], "Story passes the mood and awake Reality Stone")
+	battle.call("_show_stones")
+	var stones: Array = (battle.get("_menu_area") as Control).get_children().filter(func(b: Button): return b.has_meta("stone"))
+	check(stones.size() == 6 and stones.filter(func(b: Button): return b.get_child_count() == 1).size() == 1, "Only the awake Stone is marked")
+	await shot("batch6_awake_stones")
+	battle.call("_show_main")
+	state.fighter(0).max_hp = 1000
+	state.fighter(0).hp = 1000
+	var attack := {"kind": "move", "move": state.fighter(0).moves[0]}
+	battle.call("_do_action", attack)
+	check(await _advance_battle(battle, "main"), "The shy hero stays through the first turn")
+	for seed in 100:
+		state.seed = seed
+		var copy := state.clone()
+		BattleEngine.take_turn(copy, attack)
+		if copy.result == "wild_fled":
+			break
+	battle.call("_do_action", attack)
+	check(await _advance_battle(battle, "end"), "Shy escape reaches the real Continue screen")
+	if battle.get("mode") != "end":
+		return
+	await process_frame
+	var info: Array = battle.get("_info")
+	check(not (info[1]["node"] as Control).visible and state.result == "wild_fled", "The fleeing opponent and its HUD stay hidden")
+	check((battle.get("log_lines") as Array).has("Naruto ran away!"), "The real battle shows the escape line")
+	battle.call("_leave", false)
+	await process_frame
+	check((session["wild"] as Array).is_empty(), "The escaped hero is removed when returning to the map")
+	check(story["humanmons"] == xp_before and not Story.has(story, "first_catch"), "The player gets neither XP nor a recruit")
+
+
 func run() -> void:
 	shots = OS.get_environment("HUMANMON_TEST_ARTIFACTS")
 	AudioServer.set_bus_mute(0, true)
@@ -219,6 +266,7 @@ func run() -> void:
 	var menu = w.get("menu")
 	if menu != null:
 		menu.call("_close", "")
+	await _shy_wild_battle()
 
 	main.queue_free()
 	await process_frame
