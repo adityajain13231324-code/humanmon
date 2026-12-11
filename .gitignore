@@ -12,3 +12,6 @@ export_credentials.cfg
 
 # Art previews made by tools/*.py (for checking by eye)
 tools/preview/
+
+# Report written by tools/check_everything.py
+check_report.txt

@@ -27,6 +27,11 @@
   and building shadows (`scripts/overworld/building_depth.gd`). Check: `tests/cutscenes_test.gd`. Decisions:
   "Cutscene fixes, the Ink Warden scenes and town depth". Next prompts: `CHATGPT_PROMPT_4.txt`,
   `GEMINI_ASSET_PROMPTS_5.txt` (owner's copies in the project folder, not committed).
+- **Check everything (2026-12-11):** double-click `Check-Everything.bat` (or `python tools/check_everything.py`,
+  `--quick`, `--only <test>`) to run every test and write `check_report.txt`; a test also fails if the engine
+  printed an error under it. `tests/every_scene_test.gd` plays the whole game: every map early and late in the
+  story, every person, sign and exit, every Story, wild and Arena battle on the real screen, every menu and shop.
+  Run it (and the full check) before every merge. Next steps: `docs/NEXT_STEPS_PLAN.md`.
 - **Still open:** the catch bonus for awake Stones (waits for the battle rework), Wardens for the other five
   Stones, opening the washed-out road north of Kogane, and the Windline ropeway.
 
