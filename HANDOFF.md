@@ -32,6 +32,15 @@
   printed an error under it. `tests/every_scene_test.gd` plays the whole game: every map early and late in the
   story, every person, sign and exit, every Story, wild and Arena battle on the real screen, every menu and shop.
   Run it (and the full check) before every merge. Next steps: `docs/NEXT_STEPS_PLAN.md`.
+- **Chapter 1 polish (2026-12-11, branch `claude/ch1-polish`):**
+  - Story battles now open FireRed-style (`scripts/ui/battle_intro.gd`): the trainer stands on the field, then the
+    player raises the gauntlet and the hero steps out of its Stone's light.
+  - ULTIMATE moves show a Stone-coloured burst behind the fighters.
+  - The SUMMARY page uses the Gemini frame.
+  - Wild heroes can be shy, proud or sleepy, or only appear at night or in the rain (`scripts/game/wild_rules.gd`,
+    `tests/wild_moods_test.gd`), and more of them are out at once.
+  - Details: IMPLEMENTATION_DECISIONS "Chapter 1 polish". Prompts sent: `CHATGPT_PROMPT_6.txt`,
+    `GEMINI_ASSET_PROMPTS_7.txt`.
 - **Still open:** the catch bonus for awake Stones (waits for the battle rework), Wardens for the other five
   Stones, opening the washed-out road north of Kogane, and the Windline ropeway.
 

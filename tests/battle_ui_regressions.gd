@@ -131,7 +131,11 @@ func _story_battle_presentation() -> void:
 	proxy.settings["reduced_motion"] = false
 	root.add_child(proxy)
 	var b: Control = await _story_fixture(proxy, "route1_mara")
-	await _await_line(b, "Mara sends out Captain America!", false)
+	await _await_line(b, "Mara would like to battle!", false)
+	var intro: Control = b.get("_intro_fx")
+	_check(intro != null and intro.get("trainer_tex") != null, "Mara stands on the field before her hero comes out")
+	_check((b.get("_sprite")[0]["root"] as Control).modulate.a < 0.01, "your hero waits in its Stone until Go!")
+	await _await_line(b, "Mara sends out Captain America!", true)
 	await _capture("batch4_mara_intro")
 	await _await_commands(b)
 	var s: BattleState = b.get("state")

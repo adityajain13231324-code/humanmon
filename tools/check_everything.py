@@ -43,6 +43,7 @@ TESTS = [
     ("route1_spar_regressions.gd", "Goku's spar", 6),
     ("route1_checkpoint_test.gd", "a trainer fight interrupted mid-way", 5),
     ("route_trainer_sight_test.gd", "trainers spotting you", 5),
+    ("wild_moods_test.gd", "wild heroes: night/rain, shy, proud, sleepy", 5),
     ("route_life_regressions.gd", "people and life on the routes", 5),
     ("comet_hollow_test.gd", "Comet Hollow", 6),
     ("story_battle_checkpoint_regressions.gd", "saving around Story battles", 5),

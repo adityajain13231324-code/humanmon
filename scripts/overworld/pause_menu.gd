@@ -408,8 +408,8 @@ func _sync_sprite() -> void:
 	if d.sheet != "" and ResourceLoader.exists(d.sheet):
 		var fs := FighterSprite.new()
 		fs.set_sheet(load(d.sheet))
-		fs.size = Vector2(128, 128)
-		fs.position = Vector2(65, 57) if page == "summary" else Vector2(336, 40)
+		fs.size = Vector2(160, 160) if page == "summary" else Vector2(128, 128)
+		fs.position = Vector2(80, 132) if page == "summary" else Vector2(336, 40)
 		fs.still_idle = _reduced()
 		add_child(fs)
 		fs.play("idle")
@@ -670,6 +670,10 @@ func _summary_access(d: CharacterDef, move_index: int, level: int) -> String:
 	return "Learns at Lv %d" % unlock if level < unlock else ""
 
 
+const SUMMARY_FRAME := "res://assets/ui/summary_frame.png"   # Gemini pack 6 (a stage on the left, three panels)
+var _summary_tex: Texture2D
+
+
 func _draw_summary() -> void:
 	var party := _party()
 	if _sub >= party.size():
@@ -683,36 +687,55 @@ func _draw_summary() -> void:
 	var record: Dictionary = story.get("humanmons", {}).get(id, {})
 	var xp := int(record.get("xp", 0))
 	var target := Progression.xp_to_next(level)
-	GauntletUI.plate(self, Rect2(16, 20, 225, 308))
-	GauntletUI.plate(self, Rect2(253, 20, 371, 308))
-	GauntletUI.text(self, Vector2(16, 47), d.name, 17, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 225)
-	draw_circle(Vector2(129, 128), 60, Color(Stones.color(d.stone), 0.11))
-	GauntletUI.text(self, Vector2(36, 200), "Lv %d" % level, 14, GauntletUI.TEXT)
-	GauntletUI.stone_badge(self, Vector2(108, 195), d.stone)
-	GauntletUI.text(self, Vector2(36, 221), "HP  %d / %d" % [hp.x, hp.y], 13, GauntletUI.TEXT)
-	GauntletUI.bar(self, Rect2(36, 228, 185, 7), float(hp.x) / maxi(hp.y, 1))
-	GauntletUI.text(self, Vector2(36, 255), "ATK %d     DEF %d     SPD %d" % [stats["ATK"], stats["DEF"], stats["SPD"]], 13, GauntletUI.TEXT)
+	if _summary_tex == null and ResourceLoader.exists(SUMMARY_FRAME):
+		_summary_tex = load(SUMMARY_FRAME)
+	if _summary_tex != null:
+		draw_texture_rect(_summary_tex, Rect2(0, 0, 640, 360), false)
+	else:
+		GauntletUI.plate(self, Rect2(34, 20, 252, 322))
+		for r in [Rect2(321, 17, 286, 66), Rect2(321, 96, 286, 99), Rect2(321, 208, 286, 133)]:
+			GauntletUI.plate(self, r)
+	# the stage: name on top, the hero stands on the pedestal (the sprite is a child, see _show_sprite)
+	GauntletUI.text(self, Vector2(44, 58), d.name, 18, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 232)
+	GauntletUI.text(self, Vector2(96, 84), "Lv %d" % level, 14, GauntletUI.TEXT)
+	GauntletUI.stone_badge(self, Vector2(146, 79), d.stone)
+	# panel 1: HP and XP
 	var max_level := level >= Progression.MAX_LEVEL
-	GauntletUI.text(self, Vector2(36, 281), "XP  %d / %d" % [xp, target] if not max_level else "XP  MAX LEVEL", 13, GauntletUI.TEXT)
-	GauntletUI.bar(self, Rect2(36, 289, 185, 7), 1.0 if max_level else float(xp) / maxi(target, 1), -1.0, GauntletUI.XP)
-	if not max_level:
-		GauntletUI.text(self, Vector2(36, 314), "%d XP to next level" % maxi(0, target - xp), 11, GauntletUI.TEXT_DIM)
-	GauntletUI.text(self, Vector2(271, 45), "MOVES", 15, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, Vector2(337, 42), "HP", 13, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, Vector2(337, 42), "%d / %d" % [hp.x, hp.y], 13, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 118)
+	GauntletUI.bar(self, Rect2(466, 35, 124, 7), float(hp.x) / maxi(hp.y, 1))
+	GauntletUI.text(self, Vector2(337, 68), "XP", 13, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, Vector2(337, 68), "%d / %d" % [xp, target] if not max_level else "MAX", 13, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 118)
+	GauntletUI.bar(self, Rect2(466, 61, 124, 7), 1.0 if max_level else float(xp) / maxi(target, 1), -1.0, GauntletUI.XP)
+	# panel 2: stats and the big moves
+	var cols := ["ATK", "DEF", "SPD"]
+	for i in 3:
+		GauntletUI.text(self, Vector2(337 + i * 90, 122), cols[i], 12, GauntletUI.GOLD_HI)
+		GauntletUI.text(self, Vector2(372 + i * 90, 122), str(stats[cols[i]]), 14, GauntletUI.TEXT)
+	var y := 148
+	if d.transform_name != "":
+		GauntletUI.text(self, Vector2(337, y), "TRANSFORM", 11, GauntletUI.GOLD_HI)
+		GauntletUI.text(self, Vector2(420, y), d.transform_name, 12, GauntletUI.TEXT)
+		y += 24
+	if d.ultimate != "":
+		GauntletUI.text(self, Vector2(337, y), "ULTIMATE", 11, GauntletUI.GOLD_HI)
+		GauntletUI.text(self, Vector2(420, y), content.get_move(d.ultimate).full_name, 12, GauntletUI.TEXT)
+		y += 24
+	if y == 148 and not max_level:
+		GauntletUI.text(self, Vector2(337, y), "%d XP to next level" % maxi(0, target - xp), 12, GauntletUI.TEXT_DIM)
+	# panel 3: the four moves, two by two
 	for i in d.moves.size():
 		var move := content.get_move(d.moves[i])
-		var row := Rect2(269, 55 + 48 * i, 339, 43)
-		GauntletUI.card(self, row, false)
-		GauntletUI.gem(self, row.position + Vector2(14, 13), 5, Stones.color(move.stone))
-		GauntletUI.text(self, row.position + Vector2(26, 17), move.name, 14, GauntletUI.TEXT)
+		var cell := Rect2(330 + (i % 2) * 140, 216 + (i / 2) * 61, 134, 56)
+		GauntletUI.card(self, cell, false)
+		GauntletUI.gem(self, cell.position + Vector2(12, 14), 4, Stones.color(move.stone))
+		GauntletUI.text(self, cell.position + Vector2(22, 18), move.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 26)
+		var power := "Heal %d%%" % move.heal if move.heal > 0 else "Pow %d" % move.power
+		GauntletUI.text(self, cell.position + Vector2(10, 34), "%s  •  %s  •  %d%%" % [Stones.display_name(move.stone), power, move.accuracy], 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 14)
 		var access := _summary_access(d, i, level)
-		GauntletUI.text(self, row.position + Vector2(0, 17), access, 10, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 12)
-		var power := "Heal %d%%" % move.heal if move.heal > 0 else "Power %d" % move.power
-		GauntletUI.text(self, row.position + Vector2(26, 34), "%s   •   %s   •   Accuracy %d%%" % [Stones.display_name(move.stone), power, move.accuracy], 11, GauntletUI.TEXT_DIM)
-	if d.transform_name != "":
-		GauntletUI.text(self, Vector2(271, 273), "TRANSFORM  " + d.transform_name, 12, GauntletUI.TEXT)
-	if d.ultimate != "":
-		GauntletUI.text(self, Vector2(271, 297), "ULTIMATE  " + content.get_move(d.ultimate).full_name, 12, GauntletUI.TEXT)
-	GauntletUI.text(self, Vector2(16, 347), "← / →  Team     %d / %d     Esc / X  Back" % [_sub + 1, party.size()], 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 608)
+		if access != "":
+			GauntletUI.text(self, cell.position + Vector2(10, 49), access, 9, GauntletUI.GOLD_HI)
+	GauntletUI.text(self, Vector2(0, 356), "Left / Right: Team   %d / %d       Esc / X: Back" % [_sub + 1, party.size()], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 640)
 
 
 func _draw_main() -> void:

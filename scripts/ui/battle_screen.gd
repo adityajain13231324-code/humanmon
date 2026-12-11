@@ -72,10 +72,13 @@ var _type_tween: Tween
 # look
 var _t := 0.0
 var _intro := 0.0
+var _intro_fx: BattleIntro     # Story opening: the trainer, the player's gauntlet, heroes coming out of their Stone
 var _cursor := Rect2()                 # the gold highlight glides to the focused button
 var _team_prompt := ""
 var _popups: Array = []                # floating damage numbers: {text, pos, t, col}
 var _flash := 0.0
+var _ult_bg: Texture2D        # an ULTIMATE swaps the scene for a burst in the move's Stone colour
+var _ult_a := 0.0
 var _shake := 0.0
 var _bg: Texture2D
 var _gem_tw: Tween
@@ -180,8 +183,11 @@ func _ready() -> void:
 		return
 	state = r["state"]
 	_sync_display()
+	var opening: Array = r["events"]
+	if _setup_intro():
+		opening.push_front({"type": "trainer_intro", "text": "%s would like to battle!" % state.trainer_name})
 	_play_intro()
-	await _play(r["events"])
+	await _play(opening)
 	_after_events()
 
 
@@ -461,9 +467,14 @@ func _play(events: Array) -> void:
 				if t == "switch":
 					_shown_stages.erase(str(e["out"]))
 				var side := int(e["side"])
+				if _intro_fx != null:
+					await _intro_fx.before_send_out(side)
 				_disp_uid[side] = str(e["uid"])
 				_draw_side(side)
-				_pop_in(side)
+				if _intro_fx != null and side == 0:
+					_emerge(side)
+				else:
+					_pop_in(side)
 				var who := state.get_by_uid(str(e["uid"]))
 				if side == 1 and who != null and who.def.kind != "humanmon":
 					_sfx("blot_appear")
@@ -483,6 +494,7 @@ func _play(events: Array) -> void:
 				var studio_contact := styled_attack.authored_studio_contact_seconds()
 				if bool(e.get("ultimate", false)):
 					_sfx("charge")
+					_ultimate_backdrop(mid)
 					if not _reduced():
 						_flash = 0.42
 				elif studio_contact < 0.0:
@@ -1231,8 +1243,65 @@ func _pop_in(side: int) -> void:
 	tw.tween_property(root, "modulate:a", 1.0, 0.2)
 
 
+## ULTIMATE: the scene fades into a burst of the move's Stone colour (assets/battle/ultimate/<stone>.png,
+## Gemini pack 6) while the move plays, then fades back.
+func _ultimate_backdrop(move_id: String) -> void:
+	var move := content.get_move(move_id) if content.moves.has(move_id) else null
+	var path := "res://assets/battle/ultimate/%s.png" % (move.stone if move != null else "")
+	if move == null or not ResourceLoader.exists(path):
+		return
+	_ult_bg = load(path)
+	if _reduced():
+		return   # no flashing scene change with reduced motion
+	var tw := _battle_tween()
+	tw.tween_property(self, "_ult_a", 1.0, 0.25)
+	tw.tween_interval(1.5)
+	tw.tween_property(self, "_ult_a", 0.0, 0.45)
+
+
+## Story battles open like FireRed: a trainer stands where their hero will appear, and the player (seen from
+## behind) raises the gauntlet; every hero you send out steps out of a column of its Stone's light.
+## Returns true when a trainer is shown (the caller adds "<Trainer> would like to battle!").
+func _setup_intro() -> bool:
+	if not story or state.training or _reduced():
+		return false
+	_intro_fx = BattleIntro.new()
+	_intro_fx.setup(state.trainer_name, Vector2(_enemy_home.x + ENEMY_SIZE * 0.5, _ground_y),
+		Vector2(18, PLATE.position.y - BattleIntro.FRAME + 12), _combat_speed)
+	add_child(_intro_fx)
+	move_child(_intro_fx, 0)                          # behind the fighters: the trainer and the light
+	add_child(_intro_fx.front)
+	move_child(_intro_fx.front, _hud.get_index())     # in front of the fighters: the player
+	for layer: Control in [_intro_fx, _intro_fx.front]:
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	(_sprite[0]["root"] as Control).modulate.a = 0.0   # your hero waits inside its Stone
+	if _intro_fx.trainer_tex != null:
+		(_sprite[1]["root"] as Control).modulate.a = 0.0   # the trainer stands where their hero will be
+		return true
+	return false
+
+
+## Your hero steps out of a column of light in its Stone's colour.
+func _emerge(side: int) -> void:
+	_stop_fade(side)
+	var root: Control = _sprite[side]["root"]
+	var home: Vector2 = _sprite[side]["home"]
+	var sz := float(_sprite[side]["size"])
+	root.position = home
+	_intro_fx.light(Vector2(home.x + sz * 0.5, _ground_y), Stones.color(str(_info[side]["stone"])))
+	_intro_fx.player_leave()
+	root.modulate = Color(1, 1, 1, 0)
+	root.scale = Vector2(0.35, 0.35)
+	var tw := _battle_tween()
+	tw.tween_interval(0.22)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(root, "modulate:a", 1.0, 0.16)
+
+
 ## The battle opens: the cards and bottom plate slide in.
 func _play_intro() -> void:
+	if _intro_fx != null:
+		_intro_fx.slide_in(0.55)
 	if _reduced():
 		_intro = 1.0
 		return
@@ -2123,6 +2192,9 @@ func _draw() -> void:
 		draw_texture_rect(_bg, Rect2(off + Vector2(-4, -4), Vector2(648, 368)), false)
 	else:
 		draw_rect(Rect2(off, Vector2(640, 360)), Color("6a9ad0"))
+	if _ult_a > 0.0 and _ult_bg != null:
+		draw_texture_rect(_ult_bg, Rect2(off, Vector2(640, 360)), false, Color(1, 1, 1, _ult_a))
+		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.03, 0.02, 0.08, 0.22 * _ult_a))   # keeps the fighters readable
 	if _neon:
 		# night glass: the scene darkened, a navy glow from the bottom
 		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.02, 0.02, 0.09, 0.45))
