@@ -254,6 +254,8 @@ func _sfx(n: String) -> void:
 
 
 func _icon_kind(it: ItemDef) -> String:
+	if it.restore_all or it.kind == "tonic":
+		return "item_" + it.id
 	if it.kind == "heal":
 		return "heal" if it.amount < 50 else "big_heal"
 	if it.kind == "cure":

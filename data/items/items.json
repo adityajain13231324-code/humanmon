@@ -1,5 +1,9 @@
 {
  "items": [
+  {"id": "power_tonic", "name": "Power Tonic", "kind": "tonic", "stat": "atk", "description": "Raises the active hero's Attack by one stage."},
+  {"id": "guard_tonic", "name": "Guard Tonic", "kind": "tonic", "stat": "def", "description": "Raises the active hero's Defense by one stage."},
+  {"id": "swift_tonic", "name": "Swift Tonic", "kind": "tonic", "stat": "spd", "description": "Raises the active hero's Speed by one stage."},
+  {"id": "star_salve", "name": "Star Salve", "kind": "heal", "amount": 1000, "restore_all": true, "description": "Restores all HP and cures any status."},
   {"id": "small_potion", "name": "Small Potion", "kind": "heal", "amount": 20, "description": "Gives back 20 HP."},
   {"id": "big_potion", "name": "Big Potion", "kind": "heal", "amount": 60, "description": "Gives back 60 HP."},
   {"id": "ether", "name": "Ether", "kind": "restore_uses", "description": "Refills one move of the Humanmon out now."},

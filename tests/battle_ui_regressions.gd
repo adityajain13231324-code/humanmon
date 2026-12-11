@@ -112,6 +112,7 @@ func _run() -> void:
 	for theme in ["classic", "neon"]:
 		await _exercise_theme(theme)
 	await _story_battle_presentation()
+	await _teamup_presentation()
 
 	print("BATTLE UI REGRESSIONS: %d checks, %d failures" % [_count, _fail])
 	quit(0 if _fail == 0 else 1)
@@ -199,6 +200,49 @@ func _story_battle_presentation() -> void:
 	await _capture("batch4_warden_defense")
 	proxy.queue_free()
 	await process_frame
+
+
+func _teamup_presentation() -> void:
+	for partner in ["captain_america", "thor"]:
+		var proxy := FixtureMain.new()
+		root.add_child(proxy)
+		var b := BATTLE.instantiate() as Control
+		b.set("main", proxy)
+		b.set("party_ids", ["iron_man", partner])
+		b.set("encounter_id", "first_fight")
+		b.set("options", {"specials": ["scan", "ultimate", "teamup"], "bag": {"power_tonic": 1}})
+		b.set("story", true)
+		proxy.add_child(b)
+		await _await_commands(b)
+		var s: BattleState = b.get("state")
+		var foe := s.fighter(1)
+		foe.max_hp = 999
+		foe.hp = 999
+		b.get("_disp_hp")[foe.uid] = foe.hp
+		b.call("_draw_side", 1)
+		b.call("_show_fight")
+		var cards := (b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text)
+		b.call("_show_special")
+		await _click(b, "TEAM-UP")
+		_check(b.get("mode") == "teamup", "Team-Up opens the actual partner picker")
+		var buttons := (b.get("_menu_area") as Control).get_children().filter(func(btn: Button): return btn.has_meta("fighter"))
+		_check(buttons.size() == 1 and not buttons[0].text.contains("effective"), "partner picker reveals no effectiveness")
+		buttons[0].pressed.emit()
+		await _await_line(b, "Shield Ricochet Beam!" if partner == "captain_america" else "Iron Man and Thor team up!", true)
+		await _capture("batch5_named_teamup" if partner == "captain_america" else "batch5_unnamed_teamup")
+		await _await_line(b, "Captain America used Hero Charge!" if partner == "captain_america" else "Thor used Thunderstorm!", true)
+		_check(not (b.get("_assist") as Dictionary).is_empty(), "partner is on screen for the second attack")
+		await _capture("batch5_teamup_partner_" + str(partner))
+		await _await_commands(b)
+		_check((b.get("_assist") as Dictionary).is_empty(), "partner departs and the turn completes")
+		b.call("_show_fight")
+		_check((b.get("_menu_area") as Control).get_children().map(func(btn: Button): return btn.text) == cards, "ordinary Fight cards are identical after Team-Up")
+		if partner == "captain_america":
+			b.call("_do_action", {"kind": "item", "item": "power_tonic", "target": 0})
+			await _await_line(b, "Iron Man's Attack rose!", true)
+			await _capture("batch5_power_tonic")
+		proxy.queue_free()
+		await process_frame
 
 
 func _story_fixture(proxy: FixtureMain, encounter: String) -> Control:

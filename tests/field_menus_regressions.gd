@@ -82,6 +82,66 @@ func wait_battle() -> BattleState:
 	return null
 
 
+func check_hero_summary(story: Dictionary) -> void:
+	var party: Array = story["party"]
+	party.append("thor")
+	await tap(KEY_ESCAPE)
+	var w := main.get("current") as OverworldScreen
+	var menu := w.menu as PauseMenu
+	await tap(KEY_Z)
+	await tap(KEY_Z)
+	check(menu.page == "team_actions", "confirming a socket opens the team actions")
+	await tap(KEY_Z)
+	check(menu.page == "summary" and menu._sprite_for == "iron_man", "summary opens on the selected hero")
+	var d := (main.get("content") as ContentDB).get_character("iron_man")
+	check(menu._summary_access(d, 2, 5) == "Learns at Lv 12", "summary shows the locked move level")
+	await capture("batch5_hero_summary")
+	await tap(KEY_RIGHT)
+	check(menu._sub == 1 and menu._sprite_for == "thor", "Right shows the next hero")
+	await tap(KEY_LEFT)
+	check(menu._sub == 0 and menu._sprite_for == "iron_man", "Left shows the previous hero")
+	await tap(KEY_ESCAPE)
+	check(menu.page == "team", "Escape returns to the gauntlet")
+	await tap(KEY_Z)
+	await tap(KEY_DOWN)
+	await tap(KEY_Z)
+	check(menu.page == "team" and menu._swap_from == 0, "Switch Order picks up the original socket")
+	await tap(KEY_UP)
+	await tap(KEY_Z)
+	check(party == ["thor", "iron_man"], "second socket swaps the lead through Switch Order")
+	party.assign(["iron_man"])
+	await tap(KEY_ESCAPE)
+	await tap(KEY_ESCAPE)
+
+
+func check_field_tonics(w: OverworldScreen, story: Dictionary) -> void:
+	var old_bag: Dictionary = story.get("bag", {}).duplicate()
+	var old_hp: Dictionary = story.get("hp", {}).duplicate()
+	story["bag"] = {"power_tonic": 1, "star_salve": 1}
+	story["hp"] = {"iron_man": 1}
+	await tap(KEY_ESCAPE)
+	var menu := w.menu as PauseMenu
+	menu._open_page("bag")
+	menu._sub = menu._pocket_items().find("power_tonic")
+	check(not menu._bag_can_use(), "field bag marks power tonic battle-only")
+	menu._bag_use()
+	check(int(story["bag"]["power_tonic"]) == 1 and menu._toast.contains("for a battle"), "field refuses the tonic with a message")
+	menu._sub = menu._pocket_items().find("star_salve")
+	check(menu._bag_can_use(), "field bag offers Star Salve for an injured hero")
+	menu._bag_use()
+	var maximum := menu._hp_for("iron_man").y
+	menu._bag_apply()
+	check(story["hp"]["iron_man"] == maximum and not story["bag"].has("star_salve"), "field salve tops off HP and consumes one salve")
+	var save_path := "user://batch5_item_fixture_%d.json" % OS.get_process_id()
+	SaveGame.save_file(save_path, {"story": story})
+	var loaded := SaveGame.load_file(save_path, main.get("content"))
+	check(loaded["progress"]["story"]["bag"] == {"power_tonic": 1}, "battle-only item survives save and reload")
+	story["bag"] = old_bag
+	story["hp"] = old_hp
+	menu._close("")
+	await process_frame
+
+
 func _run() -> void:
 	if DisplayServer.get_name() != "headless":
 		root.unfocusable = true
@@ -101,6 +161,8 @@ func _run() -> void:
 	if w == null:
 		quit(1)
 		return
+	await check_field_tonics(w, story)
+	await check_hero_summary(story)
 	var dex := await open_dex(w)
 	if dex == null:
 		quit(1)

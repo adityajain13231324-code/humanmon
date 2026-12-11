@@ -1,0 +1,7 @@
+{
+ "team_ups": [
+  {"pair": ["iron_man", "captain_america"], "name": "Shield Ricochet Beam"},
+  {"pair": ["iron_man", "spider_man"], "name": "Web Missile"},
+  {"pair": ["thor", "captain_america"], "name": "Mjolnir Throw"}
+ ]
+}

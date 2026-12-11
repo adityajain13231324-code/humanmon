@@ -6,13 +6,16 @@ extends RefCounted
 ##   restore_uses  - refill one move of the Humanmon that is out now, to its full uses
 ##   cure          - clear a status: `status` is "burn", "stun", "sleep" or "any" (battle only; statuses end with the battle)
 
-const KINDS := ["heal", "revive", "restore_uses", "cure"]
+const KINDS := ["heal", "revive", "restore_uses", "cure", "tonic"]
 const CURES := ["burn", "stun", "sleep", "any"]
 
 var id := ""
 var name := ""
 var kind := ""
 var amount := 0
+var stat := ""
+var restore_all := false
+const STAT_NAMES := {"atk": "Attack", "def": "Defense", "spd": "Speed"}
 var status := ""          # cure items: which status it clears
 var description := ""
 
@@ -33,6 +36,14 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> I
 	it.amount = int(d.get("amount", 0))
 	it.description = str(d["description"])
 	it.status = str(d.get("status", ""))
+	it.stat = str(d.get("stat", ""))
+	if it.kind == "tonic" and not STAT_NAMES.has(it.stat):
+		errors.append("%s tonic stat must be atk, def or spd" % where)
+	if d.has("restore_all"):
+		if not d["restore_all"] is bool or it.kind != "heal":
+			errors.append("%s restore_all needs a boolean on a heal item" % where)
+		else:
+			it.restore_all = d["restore_all"]
 	if not KINDS.has(it.kind):
 		errors.append("%s has unknown kind '%s' (use %s)" % [where, it.kind, ", ".join(KINDS)])
 	if it.kind == "heal" and it.amount < 1:

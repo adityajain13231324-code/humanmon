@@ -29,6 +29,8 @@ var page := "main"           # main, team, bag, bag_target, confirm_title
 var index := 0
 var _sub := 0                # cursor on the team / bag / yes-no page
 var _pocket := 0
+var _team_action := 0
+const TEAM_ACTIONS := ["SUMMARY", "SWITCH ORDER", "CANCEL"]
 var _swap_from := -1         # team page: the socket picked up for a swap
 var _use_item := ""          # bag_target: the item being used
 var _t := 0.0
@@ -65,7 +67,7 @@ func _process(delta: float) -> void:
 		_toast_t -= delta
 	var target := _item_rect(index).position
 	_hl = target if _reduced() else _hl.lerp(target, minf(1.0, delta * 18.0))
-	if page in ["team", "bag_target"]:
+	if page in ["team", "team_actions", "summary", "bag_target"]:
 		_sync_sprite()
 	queue_redraw()
 
@@ -130,6 +132,9 @@ func _nav(d: Vector2i) -> void:
 		"main":
 			if d.y != 0:
 				_move(d.y)
+		"summary":
+			if d.x != 0:
+				_move(d.x)
 		"team", "bag_target":
 			# the six sockets: 1..4 knuckles across the top, 5 thumb, 0 centre
 			var grid := {0: [5, 0, 0, 1], 1: [5, 2, 0, 1], 2: [1, 3, 0, 2], 3: [2, 4, 0, 3], 4: [3, 4, 0, 4], 5: [5, 0, 5, 1]}
@@ -175,18 +180,24 @@ func _count() -> int:
 			return ITEMS.size()
 		"team", "bag_target":
 			return 6
+		"team_actions":
+			return TEAM_ACTIONS.size()
+		"summary":
+			return maxi(1, _party().size())
 		"bag":
 			return maxi(1, _pocket_items().size())
 	return 2
 
 
 func _cursor() -> int:
-	return index if page == "main" else _sub
+	return index if page == "main" else (_team_action if page == "team_actions" else _sub)
 
 
 func _set_cursor(i: int) -> void:
 	if page == "main":
 		index = i
+	elif page == "team_actions":
+		_team_action = i
 	else:
 		_sub = i
 
@@ -224,6 +235,8 @@ func _accept() -> void:
 					_close("")
 		"team":
 			_team_pick()
+		"team_actions":
+			_confirm_team_action()
 		"bag":
 			_bag_use()
 		"bag_target":
@@ -249,6 +262,9 @@ func _back() -> void:
 	match page:
 		"main":
 			_close("")
+		"team_actions", "summary":
+			_clear_sprites()
+			page = "team"
 		"team":
 			if _swap_from >= 0:
 				_swap_from = -1
@@ -344,8 +360,9 @@ func _team_pick() -> void:
 		main.call("sfx", "error")
 		return
 	if _swap_from < 0:
-		_swap_from = _sub
-		main.call("sfx", "stone_socket")
+		page = "team_actions"
+		_team_action = 0
+		main.call("sfx", "menu_select")
 		return
 	if _swap_from != _sub:
 		var a: Variant = party[_swap_from]
@@ -356,6 +373,24 @@ func _team_pick() -> void:
 		_show_toast("%s now leads the team!" % content.characters[str(party[0])].name if _swap_from == 0 or _sub == 0 else "Swapped!")
 		_sprite_for = ""
 	_swap_from = -1
+
+
+func _confirm_team_action() -> void:
+	match _team_action:
+		0:
+			_clear_sprites()
+			page = "summary"
+			main.call("sfx", "menu_select")
+		1:
+			page = "team"
+			_swap_from = _sub
+			main.call("sfx", "stone_socket")
+		_:
+			_back()
+
+
+func _team_action_rect(i: int) -> Rect2:
+	return Rect2(334, 209 + i * 34, 270, 30)
 
 
 ## One big animated sprite for the Humanmon under the cursor (the detail card on the right).
@@ -374,7 +409,7 @@ func _sync_sprite() -> void:
 		var fs := FighterSprite.new()
 		fs.set_sheet(load(d.sheet))
 		fs.size = Vector2(128, 128)
-		fs.position = Vector2(336, 40)
+		fs.position = Vector2(65, 57) if page == "summary" else Vector2(336, 40)
 		fs.still_idle = _reduced()
 		add_child(fs)
 		fs.play("idle")
@@ -528,6 +563,12 @@ func _hit(p: Vector2) -> int:
 			for i in ITEMS.size():
 				if _item_rect(i).has_point(local):
 					return i
+		"summary":
+			return -1
+		"team_actions":
+			for i in TEAM_ACTIONS.size():
+				if _team_action_rect(i).has_point(local):
+					return i
 		"team", "bag_target":
 			var pos := GauntletUI.gauntlet_sockets(_gauntlet_c(), _gauntlet_s())
 			for i in 6:
@@ -601,8 +642,16 @@ func _gauntlet_s() -> float:
 func _draw() -> void:
 	GauntletUI.backdrop(self, _t, _slide)
 	match page:
-		"team", "bag_target":
+		"summary":
+			_draw_summary()
+		"team", "team_actions", "bag_target":
 			_draw_team()
+			if page == "team_actions":
+				GauntletUI.plate(self, Rect2(324, 198, 290, 119))
+				for i in TEAM_ACTIONS.size():
+					var r := _team_action_rect(i)
+					GauntletUI.card(self, r, i == _team_action, 1.0, _t)
+					GauntletUI.text(self, r.position + Vector2(0, 20), TEAM_ACTIONS[i], 13, GauntletUI.GOLD_INK if i == _team_action else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		"bag":
 			_draw_bag()
 		_:
@@ -614,6 +663,56 @@ func _draw() -> void:
 		var r := Rect2(140, 316, 360, 32)
 		GauntletUI.plate(self, r, a, 0.0, false)
 		GauntletUI.text(self, r.position + Vector2(0, 21), _toast, 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, a)
+
+
+func _summary_access(d: CharacterDef, move_index: int, level: int) -> String:
+	var unlock := d.move_level(move_index)
+	return "Learns at Lv %d" % unlock if level < unlock else ""
+
+
+func _draw_summary() -> void:
+	var party := _party()
+	if _sub >= party.size():
+		return
+	var content: ContentDB = main.get("content")
+	var id := str(party[_sub])
+	var d := content.get_character(id)
+	var level := Progression.level_of(story, id)
+	var stats := Progression.stats_at(d, level)
+	var hp := _hp_for(id)
+	var record: Dictionary = story.get("humanmons", {}).get(id, {})
+	var xp := int(record.get("xp", 0))
+	var target := Progression.xp_to_next(level)
+	GauntletUI.plate(self, Rect2(16, 20, 225, 308))
+	GauntletUI.plate(self, Rect2(253, 20, 371, 308))
+	GauntletUI.text(self, Vector2(16, 47), d.name, 17, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 225)
+	draw_circle(Vector2(129, 128), 60, Color(Stones.color(d.stone), 0.11))
+	GauntletUI.text(self, Vector2(36, 200), "Lv %d" % level, 14, GauntletUI.TEXT)
+	GauntletUI.stone_badge(self, Vector2(108, 195), d.stone)
+	GauntletUI.text(self, Vector2(36, 221), "HP  %d / %d" % [hp.x, hp.y], 13, GauntletUI.TEXT)
+	GauntletUI.bar(self, Rect2(36, 228, 185, 7), float(hp.x) / maxi(hp.y, 1))
+	GauntletUI.text(self, Vector2(36, 255), "ATK %d     DEF %d     SPD %d" % [stats["ATK"], stats["DEF"], stats["SPD"]], 13, GauntletUI.TEXT)
+	var max_level := level >= Progression.MAX_LEVEL
+	GauntletUI.text(self, Vector2(36, 281), "XP  %d / %d" % [xp, target] if not max_level else "XP  MAX LEVEL", 13, GauntletUI.TEXT)
+	GauntletUI.bar(self, Rect2(36, 289, 185, 7), 1.0 if max_level else float(xp) / maxi(target, 1), -1.0, GauntletUI.XP)
+	if not max_level:
+		GauntletUI.text(self, Vector2(36, 314), "%d XP to next level" % maxi(0, target - xp), 11, GauntletUI.TEXT_DIM)
+	GauntletUI.text(self, Vector2(271, 45), "MOVES", 15, GauntletUI.GOLD_HI)
+	for i in d.moves.size():
+		var move := content.get_move(d.moves[i])
+		var row := Rect2(269, 55 + 48 * i, 339, 43)
+		GauntletUI.card(self, row, false)
+		GauntletUI.gem(self, row.position + Vector2(14, 13), 5, Stones.color(move.stone))
+		GauntletUI.text(self, row.position + Vector2(26, 17), move.name, 14, GauntletUI.TEXT)
+		var access := _summary_access(d, i, level)
+		GauntletUI.text(self, row.position + Vector2(0, 17), access, 10, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 12)
+		var power := "Heal %d%%" % move.heal if move.heal > 0 else "Power %d" % move.power
+		GauntletUI.text(self, row.position + Vector2(26, 34), "%s   •   %s   •   Accuracy %d%%" % [Stones.display_name(move.stone), power, move.accuracy], 11, GauntletUI.TEXT_DIM)
+	if d.transform_name != "":
+		GauntletUI.text(self, Vector2(271, 273), "TRANSFORM  " + d.transform_name, 12, GauntletUI.TEXT)
+	if d.ultimate != "":
+		GauntletUI.text(self, Vector2(271, 297), "ULTIMATE  " + content.get_move(d.ultimate).full_name, 12, GauntletUI.TEXT)
+	GauntletUI.text(self, Vector2(16, 347), "← / →  Team     %d / %d     Esc / X  Back" % [_sub + 1, party.size()], 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 608)
 
 
 func _draw_main() -> void:

@@ -14,7 +14,7 @@ const SIX := ["iron_man", "captain_america", "thor", "spider_man", "edward_elric
 
 func _init() -> void:
 	var tests := [
-		"t_scan", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
+		"t_scan", "t_tonics", "t_teamup", "t_trust_data", "t_boss_phase", "t_ultimate", "t_priority_and_heal", "t_trainer_intro", "t_trainer_support", "t_sleep", "t_stat_stages", "t_enemy_scoring", "t_status_moves", "t_content_valid", "t_content_rejects_bad_data", "t_stone_chart", "t_damage_math", "t_luck", "t_xp_share", "t_trust_test",
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
@@ -332,6 +332,91 @@ func t_boss_phase() -> void:
 		check(not errors.is_empty(), "malformed phase rejected")
 
 
+func t_trust_data() -> void:
+	var db := ContentDB.load_default()
+	for id in ["pedestal_kratos", "trust_spider_man"]:
+		var enc := db.get_encounter(id)
+		enc.bag["small_potion"] = 1
+		var made := BattleEngine.create_battle(db, ["iron_man"], id)
+		var s: BattleState = made["state"]
+		check(s.trust and s.enemy_bag.is_empty(), "trust data excludes trainer items")
+		check(str(made["events"][0]["text"]).ends_with("wants to test you!"), "trust intro from encounter data")
+	var errors: Array[String] = []
+	EncounterDef.from_dict({"id": "bad_trust", "name": "Test", "enemies": ["flash"], "trust": "yes"}, errors, "test")
+	check("\n".join(errors).contains("trust must be a boolean"), "trust rejects a string value")
+
+
+func t_teamup() -> void:
+	var db := ContentDB.load_default()
+	var action := {"kind": "teamup", "to": 1}
+	for party in [["iron_man", "captain_america"], ["captain_america", "iron_man"], ["iron_man", "thor"]]:
+		var made := BattleEngine.create_battle(db, party, "first_fight", {"specials": ["teamup"]})
+		var s: BattleState = made["state"]
+		var p := s.fighter(0)
+		var partner: Fighter = s.teams[0][1]
+		var foe := s.fighter(1)
+		foe.hp = 999
+		var replay := s.clone()
+		var old_pp := [p.pp.duplicate(), partner.pp.duplicate()]
+		var events := BattleEngine.take_turn(s, action)
+		eq(events, BattleEngine.take_turn(replay, action), "free team-up replays exactly")
+		var named: bool = not party.has("thor")
+		eq(of_type(events, "teamup")[0]["name"], "Shield Ricochet Beam" if named else "", "named combo works in either order")
+		var hits := of_type(events, "damage").filter(func(hit): return hit["side"] == 1)
+		eq(hits.size(), 2, "both heroes have a recorded hit")
+		for i in hits.size():
+			var source: Fighter = s.teams[0][i]
+			var strongest: String = {"iron_man": "mega_beam", "captain_america": "hero_charge", "thor": "thunderstorm"}[source.def.id]
+			var base := int(BattleEngine.damage_against(db, source, strongest, foe)["damage"])
+			eq(int(hits[i]["amount"]), base * 6 / 5 if named else base, "each hit uses its own stats and the named multiplier")
+		check([p.pp, partner.pp] == old_pp and s.fighter(0) == p and not partner.fought, "team-up spends no PP and leaves the lead and XP eligibility")
+		check(BattleEngine.check_action(s.clone(), action) != "", "used team-up stays spent, including in clone")
+	var ko: BattleState = BattleEngine.create_battle(db, ["iron_man", "thor"], "first_fight", {"specials": ["teamup"]})["state"]
+	var benched: Fighter = ko.teams[0][1]
+	benched.hp = 0
+	check(BattleEngine.check_action(ko, action) != "", "knocked-out bench is refused")
+	benched.hp = 1
+	ko.fighter(1).hp = 1
+	check(of_type(BattleEngine.take_turn(ko, action), "teamup_partner").is_empty(), "the partner stays out of playback after a first-hit KO")
+	check(BattleEngine.check_action(battle(db, ["iron_man", "thor"], "first_fight"), action) != "", "free fights must explicitly opt in")
+	var solo: BattleState = BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["teamup"]})["state"]
+	check(BattleEngine.check_action(solo, action) != "", "empty bench is refused")
+	db.load_files([], [{"team_ups": [{"pair": ["captain_america", "iron_man"], "name": "Duplicate"}, {"pair": ["iron_man", "missing_hero"], "name": "Unknown"}]}])
+	check("\n".join(db.errors).contains("duplicate team-up pair"), "reverse duplicates are rejected")
+	check("\n".join(db.errors).contains("unknown Humanmon"), "unknown pair members are rejected")
+
+
+func t_tonics() -> void:
+	var db := ContentDB.load_default()
+	var bag := {"power_tonic": 1, "guard_tonic": 1, "swift_tonic": 1, "star_salve": 1}
+	var s: BattleState = BattleEngine.create_battle(db, ["iron_man", "thor"], "first_fight", {"bag": bag})["state"]
+	var fighter := s.fighter(0)
+	for pair in [["power_tonic", "atk"], ["guard_tonic", "def"], ["swift_tonic", "spd"]]:
+		var item: String = pair[0]
+		var stat: String = pair[1]
+		var use := {"kind": "item", "target": 0, "item": item}
+		fighter.stages[stat] = 6
+		var turn := s.turn
+		var refused := BattleEngine.take_turn(s, use)
+		check(s.turn == turn and s.bag[item] == 1 and not of_type(refused, "error").is_empty(), "a capped tonic is refused for free")
+		fighter.stages[stat] = 0
+		var events: Array = []
+		BattleEngine._use_item(s, use, events)
+		eq(fighter.stage_of(stat), 1, "tonic raises the correct stat by one")
+		check(not of_type(events, "stat").is_empty() and not s.bag.has(item), "tonic emits a badge event and consumes the item")
+		check(ShopScreen.price_of(item) == 250, "tonic is sold for G250")
+	fighter.status = "sleep"
+	fighter.sleep_turns = 3
+	fighter.hp = 1
+	var effects: Array = []
+	BattleEngine._use_item(s, {"kind": "item", "target": 0, "item": "star_salve"}, effects)
+	check(fighter.hp == fighter.max_hp and fighter.status == "" and fighter.sleep_turns == 0, "salve completely heals and cures")
+	check(of_type(effects, "heal").size() == 1 and of_type(effects, "cure").size() == 1, "salve reuses ordinary heal and cure playback")
+	eq(ShopScreen.price_of("star_salve"), 0, "Star Salve is a find, not Mart stock")
+	for c: CharacterDef in db.characters.values():
+		check(db.get_item("star_salve").amount >= Progression.hp_at(c.hp, Progression.MAX_LEVEL), "field salve covers the whole authored roster")
+
+
 func t_scan() -> void:
 	var db := ContentDB.load_default()
 	var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "first_fight", {"specials": ["scan"]})["state"]
@@ -560,8 +645,10 @@ func t_trust_test() -> void:
 	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": "hammer_throw"})
 	eq(of_type(ev, "yield").size(), 1, "dropping the hero to half HP makes them yield")
 	eq(s.result, "victory", "a yield counts as winning the trust test")
-	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30})["state"]
+	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "route1_mara", {"levels": {"thor": 14}, "enemy_level": 6})["state"]
 	check(not plain.trust, "ordinary battles are not trust tests")
+	var explicit: BattleState = BattleEngine.create_battle(db, ["thor"], "route1_mara", {"trust": true})["state"]
+	check(explicit.trust and explicit.enemy_bag.is_empty(), "an explicit trust option still works on unflagged data")
 	var burned: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"trust": true})["state"]
 	var kratos := burned.fighter(1)
 	kratos.hp = kratos.max_hp / 2 + 1

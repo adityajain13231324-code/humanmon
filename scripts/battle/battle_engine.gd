@@ -39,7 +39,7 @@ const ROUTE1_SPAR_MOVES := ["instant_transmission_strike", "ki_blast_volley", "k
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
-const SPECIALS := ["transform", "scan", "ultimate"]
+const SPECIALS := ["transform", "scan", "ultimate", "teamup"]
 const ULTIMATE_MAX := 100
 const ULTIMATE_PER_HIT := 10
 ## Catching (see the top of this file).
@@ -153,7 +153,8 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
 			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
-		if not s.trust and enc.id not in ["pedestal_kratos", "trust_spider_man"] and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
+		s.trust = s.trust or enc.trust
+		if not s.trust and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
 			s.enemy_bag = enc.bag.duplicate()
 			s.trainer_name = enc.trainer
 		# Sable is an early optional lesson. Keep the arena version and the
@@ -297,6 +298,20 @@ static func ultimate_enabled(state: BattleState, fighter: Fighter) -> bool:
 	return not state.training and state.specials.has("ultimate") and fighter.side == 0 and fighter.def.ultimate != ""
 
 
+static func teamup_options(state: BattleState) -> Array:
+	return team_options(state).filter(func(option: Dictionary): return bool(option["enabled"]))
+
+
+static func _teamup_problem(state: BattleState) -> String:
+	if state.training or not state.specials.has("teamup"):
+		return "TEAM-UP is unavailable here."
+	if state.teamup_used:
+		return "TEAM-UP has already been used."
+	if teamup_options(state).is_empty():
+		return "You need a healthy benched partner."
+	return ""
+
+
 static func special_options(state: BattleState) -> Array:
 	var out: Array = []
 	var f := state.fighter(0)
@@ -323,6 +338,10 @@ static func special_options(state: BattleState) -> Array:
 		var move := state.content.get_move(f.def.ultimate)
 		out.append({"id": "ultimate", "name": "ULTIMATE", "enabled": true, "reason": "",
 			"info": "%s at 1.5× power. Uses your full meter and no PP." % move.full_name})
+	if state.specials.has("teamup") and not state.training:
+		var reason := _teamup_problem(state)
+		out.append({"id": "teamup", "name": "TEAM-UP", "enabled": reason == "", "reason": reason,
+			"info": "Once per battle, attack together with a healthy partner."})
 	return out
 
 
@@ -366,11 +385,16 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 		"heal":
 			if not f.alive():
 				return "knocked out"
-			if f.hp >= f.max_hp:
+			if f.hp >= f.max_hp and (not it.restore_all or f.status == ""):
 				return "HP is full"
 		"revive":
 			if f.alive():
 				return "not knocked out"
+		"tonic":
+			if f.index != state.active[0] or not f.alive():
+				return "only the fighter out now"
+			if f.stage_of(it.stat) >= 6:
+				return "%s won't go any higher!" % it.stat.to_upper()
 		"cure":
 			if not f.alive():
 				return "knocked out"
@@ -444,6 +468,14 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 					return "Too slow to dodge %s (needs more SPD than %d)." % [foe.def.name, foe.effective_speed()]
 				return ""
 			return "" if can_guard(state) else "Can't %s two turns in a row." % style.capitalize()
+		"teamup":
+			var problem := _teamup_problem(state)
+			if problem != "":
+				return problem
+			var index := int(action.get("to", -1))
+			if not teamup_options(state).any(func(option: Dictionary): return int(option["index"]) == index):
+				return "Pick a healthy benched partner."
+			return ""
 		"ultimate":
 			if not ultimate_enabled(state, f):
 				return "ULTIMATE is unavailable here."
@@ -666,14 +698,14 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 
 	# 3. Attacks, faster first.
 	var order: Array = []
-	if kind in ["move", "special_move", "ultimate"]:
+	if kind in ["move", "special_move", "ultimate", "teamup"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
 	if not state.training and str(enemy_plan.get("kind")) in ["move", "charge"]:
 		order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
 		var e: Fighter = order[1]["fighter"]
-		var player_priority := state.content.get_move(str(action["move"])).priority
+		var player_priority := 0 if kind == "teamup" else state.content.get_move(str(action["move"])).priority
 		var enemy_priority := 0
 		if enemy_plan["kind"] == "move":
 			enemy_priority = state.content.get_move(str(enemy_plan["move"])).priority
@@ -694,7 +726,10 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		var target := state.fighter(1 - actor.side)
 		if not target.alive():
 			continue
-		_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev, plan["kind"] == "ultimate")
+		if plan["kind"] == "teamup":
+			_use_teamup(state, actor, state.teams[0][int(plan["to"])], target, ev)
+		else:
+			_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev, plan["kind"] == "ultimate")
 	# 4. Knock-outs, next fighters, end of battle.
 	if not state.training:
 		for side in 2:
@@ -832,8 +867,13 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 	match it.kind:
 		"heal":
 			var before := tf.hp
-			tf.hp = mini(tf.max_hp, tf.hp + it.amount)
-			ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": side, "uid": tf.uid, "hp_after": tf.hp}))
+			tf.hp = tf.max_hp if it.restore_all else mini(tf.max_hp, tf.hp + it.amount)
+			if tf.hp > before:
+				ev.append(_ev("heal", "%s got back %d HP." % [tf.def.name, tf.hp - before], {"side": side, "uid": tf.uid, "hp_after": tf.hp}))
+			if it.restore_all and tf.status != "":
+				_cure(tf, ev)
+		"tonic":
+			_change_stage(tf, it.stat, 1, ev)
 		"revive":
 			tf.hp = maxi(1, (2 * tf.max_hp * it.amount + 100) / 200)
 			ev.append(_ev("heal", "%s is back in the fight with %d HP!" % [tf.def.name, tf.hp], {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "revived": true}))
@@ -842,12 +882,15 @@ static func _use_item(state: BattleState, action: Dictionary, ev: Array) -> void
 			tf.pp[m.id] = m.pp
 			ev.append(_ev("restore", "%s's uses are back to %d/%d." % [m.name, m.pp, m.pp], {"side": 0, "uid": tf.uid, "move": m.id}))
 		"cure":
-			var was := tf.status
-			tf.status = ""
-			tf.sleep_turns = 0
-			var line: String = {"burn": "%s's burn is healed!", "stun": "%s can move freely again!", "sleep": "%s woke up!"}[was]
-			ev.append(_ev("cure", line % tf.def.name,
-				{"side": 0, "uid": tf.uid, "status": was}))
+			_cure(tf, ev)
+
+
+static func _cure(f: Fighter, events: Array) -> void:
+	var was := f.status
+	f.status = ""
+	f.sleep_turns = 0
+	var line: String = {"burn": "%s's burn is healed!", "stun": "%s can move freely again!", "sleep": "%s woke up!"}[was]
+	events.append(_ev("cure", line % f.def.name, {"side": f.side, "uid": f.uid, "status": was}))
 
 
 static func _can_act_through_sleep(f: Fighter, ev: Array) -> bool:
@@ -862,7 +905,31 @@ static func _can_act_through_sleep(f: Fighter, ev: Array) -> bool:
 	return true
 
 
-static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array, ultimate := false) -> void:
+static func _teamup_move(content: ContentDB, f: Fighter) -> String:
+	var best := MoveDef.WILD_SWING
+	var power := 0
+	for mid in f.moves + f.special_moves:
+		var move := content.get_move(mid)
+		if move.power > power:
+			best = mid
+			power = move.power
+	return best
+
+
+static func _use_teamup(state: BattleState, actor: Fighter, partner: Fighter, target: Fighter, ev: Array) -> void:
+	state.teamup_used = true
+	var name := str(state.content.team_ups.get(ContentDB.teamup_key(actor.def.id, partner.def.id), ""))
+	var line := "%s and %s team up!" % [actor.def.name, partner.def.name] if name == "" else "%s!" % name
+	var scale := 100 if name == "" else 120
+	ev.append(_ev("teamup", line, {"side": 0, "uid": actor.uid, "partner": partner.uid, "name": name}))
+	_use_move(state, actor, _teamup_move(state.content, actor), target, false, ev, false, scale)
+	if target.alive() and _can_act_through_sleep(partner, ev):
+		ev.append(_ev("teamup_partner", "", {"uid": partner.uid}))
+		_use_move(state, partner, _teamup_move(state.content, partner), target, false, ev, false, scale)
+		ev.append(_ev("teamup_done", "", {}))
+
+
+static func _use_move(state: BattleState, actor: Fighter, mid: String, target: Fighter, charged: bool, ev: Array, ultimate := false, teamup_scale := 0) -> void:
 	var m := state.content.get_move(mid)
 	if actor.status == "stun" and chance_roll(state, actor, "stun_skip", 25):
 		ev.append(_ev("stunned", "%s is stunned and can't move!" % actor.def.name, {}))
@@ -870,7 +937,7 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if ultimate:
 		actor.ultimate_meter = 0
 		_ultimate_meter_event(actor, ev)
-	elif not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
+	elif teamup_scale == 0 and not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	if m.heal > 0:
 		actor.heal_moves_used += 1
@@ -898,6 +965,8 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	var luck := attack_luck(state, actor, mid)
 	var r := damage_against(state.content, actor, mid, target, int(luck["roll"]), bool(luck["crit"]), ultimate)
 	var dmg := int(r["damage"])
+	if teamup_scale > 0:
+		dmg = maxi(1, dmg * teamup_scale / 100)
 	if is_route1_spar(state) and actor.side == 1 and not charged:
 		# A level-20 instructor pulls his normal punches (at most 45% of your HP, 60% on the opener so
 		# the lesson starts with a real hit). Only the warned, charged Kamehameha lands at full power.
@@ -1011,7 +1080,7 @@ static func _opponent_arrival(state: BattleState) -> String:
 	var foe := state.fighter(1)
 	if foe.def.kind == "boss":
 		return "The %s rises to fight!" % foe.def.name
-	if state.trust or state.encounter_id in ["pedestal_kratos", "trust_spider_man"]:
+	if state.trust:
 		return "%s wants to test you!" % foe.def.name
 	if state.trainer_name != "":
 		return "%s sends out %s!" % [state.trainer_name, foe.def.name]

@@ -62,6 +62,7 @@ var _overlay_kind := ""
 var _scan: Dictionary = {}
 var _shown_stages: Dictionary = {}
 var _shown_ultimate: Dictionary = {}
+var _assist: Dictionary = {}
 var _log_rich: RichTextLabel
 var _last_focus: Control
 var _bar_tween: Array = [null, null]
@@ -468,13 +469,17 @@ func _play(events: Array) -> void:
 					_sfx("blot_appear")
 				else:
 					_sfx("send_out")
+			"teamup_partner":
+				await _show_assist(state.get_by_uid(str(e["uid"])))
+			"teamup_done":
+				await _hide_assist()
 			"move":
 				var side := int(e["side"])
 				if side == 1:
 					_warden_charge = false
 				var mid := str(e.get("move", ""))
 				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
-				var styled_attack: FighterSprite = _sprite[side]["tex"]
+				var styled_attack: FighterSprite = _move_sprite(side)["tex"]
 				var studio_contact := styled_attack.authored_studio_contact_seconds()
 				if bool(e.get("ultimate", false)):
 					_sfx("charge")
@@ -899,14 +904,48 @@ func _battle_tween() -> Tween:
 	return create_tween().set_speed_scale(_combat_speed)
 
 
+func _move_sprite(side: int) -> Dictionary:
+	return _assist if side == 0 and not _assist.is_empty() else _sprite[side]
+
+
+func _show_assist(f: Fighter) -> void:
+	var home := _player_home + Vector2(132, 32)
+	_assist = _make_sprite(home, 144.0)
+	_assist["uid"] = _look_key(f)
+	_set_sprite_look(_assist, f)
+	var node: Control = _assist["root"]
+	move_child(node, _hud.get_index())
+	if not _reduced():
+		node.position = home - Vector2(170, 0)
+		var slide := _battle_tween()
+		slide.tween_property(node, "position", home, 0.23).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		await slide.finished
+
+
+func _hide_assist() -> void:
+	if _assist.is_empty():
+		return
+	var node: Control = _assist["root"]
+	if not _reduced():
+		var slide := _battle_tween()
+		slide.tween_property(node, "position", node.position - Vector2(170, 0), 0.21)
+		await slide.finished
+	node.queue_free()
+	_assist = {}
+
+
 func _play_move_animation(side: int, uid: String, move_id: String) -> float:
-	var tex: FighterSprite = _sprite[side]["tex"]
+	var sp := _move_sprite(side)
+	var tex: FighterSprite = sp["tex"]
 	var f := state.get_by_uid(uid if uid != "" else str(_disp_uid[side]))
-	var transformed := str(_sprite[side]["uid"]).ends_with("|T")
+	var transformed := str(sp["uid"]).ends_with("|T")
 	if f != null and tex.visible and tex.has_sheet():
 		var play_authored := not _reduced() or ShinobiStudio.has_move(f.def.id, move_id, transformed)
 		if play_authored and tex.play_move(f.def.id, move_id, transformed, _attack_rate(), _combat_speed):
 			return tex.attack_seconds()
+	if sp == _assist and tex.visible and tex.has_sheet():
+		tex.play("attack", _attack_rate())
+		return tex.attack_seconds()
 	return _generic_attack(side)
 
 
@@ -944,7 +983,7 @@ func _pace_attack(side: int, seconds: float, impact: Callable = Callable(), stud
 func _finish_attack_if_ready(delta: float) -> void:
 	if _attack_side < 0:
 		return
-	var tex: FighterSprite = _sprite[_attack_side]["tex"]
+	var tex: FighterSprite = _move_sprite(_attack_side)["tex"]
 	_attack_elapsed += delta
 	if _attack_impact.is_valid():
 		if _attack_elapsed < _attack_contact_time:
@@ -1380,11 +1419,11 @@ func _back_slot() -> Rect2:
 ## Every cancellable submenu routes its visible Back button through the same input handler.
 func _add_menu_back(buttons: Array = [], cols: int = 1) -> Button:
 	var r := _back_slot()
-	if mode == "special":
+	if mode == "special" and buttons.size() < 4:
 		# Special uses only the left column. Set Back next to the options so the
 		# description can use the whole right panel.
 		r.position = Vector2(_slot(3).end.x - r.size.x, r.position.y)
-	if _side_info.visible and mode != "special":
+	if _side_info.visible and (mode != "special" or buttons.size() >= 4):
 		_side_info.size.x = r.position.x - _side_info.position.x - 6.0
 	var back := _button("Back (Esc)", r.position, r.size, _cancel_menu, true, "wide")
 	_menu_area.add_child(back)
@@ -1545,6 +1584,8 @@ func _show_special(focus_id: String = "") -> void:
 			cb = _show_jutsu
 		elif id == "scan":
 			cb = _show_scan
+		elif id == "teamup":
+			cb = _show_teamup
 		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
@@ -1561,6 +1602,12 @@ func _show_special(focus_id: String = "") -> void:
 			return
 	if _focus_first(buttons) == null:
 		back.grab_focus()
+
+
+func _show_teamup() -> void:
+	mode = "teamup"
+	_team_panel("Choose a TEAM-UP partner.", BattleEngine.teamup_options(state),
+		func(option: Dictionary): return _do_action.bind({"kind": "teamup", "to": int(option["index"])}), true)
 
 
 func _show_scan() -> void:
@@ -1664,7 +1711,12 @@ func _show_items(focus_label: String = "") -> void:
 		var r := _item_slot(i + first, n)
 		var b := _button("%s x%d" % [it.name, int(o["count"])], r.position, r.size, _show_item_target.bind(it.id), true, "card",
 			GauntletUI.GOLD, "x%d" % int(o["count"]))
-		b.set_meta("icon", "heal" if it.kind == "heal" and it.amount < 50 else ("big_heal" if it.kind == "heal" else ("item_" + it.id if it.kind == "cure" else it.kind)))
+		var icon := it.kind
+		if it.restore_all or it.kind in ["cure", "tonic"]:
+			icon = "item_" + it.id
+		elif it.kind == "heal":
+			icon = "heal" if it.amount < 50 else "big_heal"
+		b.set_meta("icon", icon)
 		b.set_meta("label", it.name)
 		b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [it.name, it.description])
 		_menu_area.add_child(b)
@@ -1915,6 +1967,9 @@ func _cancel_menu() -> bool:
 		"fight", "team", "confirm_quit", "special", "items", "guard":
 			_sfx("menu_back")
 			_show_main()
+		"teamup":
+			_sfx("menu_back")
+			_show_special("teamup")
 		"batmobile", "jutsu":
 			_sfx("menu_back")
 			_show_special(mode)
