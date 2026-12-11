@@ -366,3 +366,5 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Focused cards use a shared dark fill, gold frame, pale label and small chevron. The selected label targets WCAG-style contrast of at least 4.5:1 against its fill at full opacity. Gold ribbon headings retain their dark lettering. Pause-menu names and hints have independent baselines.
 
 - Full-screen menu overlays fade for 150 ms. Their controls accept input during opening. Closing releases ownership immediately, so input reaches the screen below while the closing overlay fades. Reduced Motion shows and closes the menu immediately.
+
+- Hero icons use the first existing idle pose: alpha-aware area reduction, a hard alpha edge and a one-pixel navy outline. The second frame lifts the same pose by one pixel. All 31 roster entries have icons, including Arena models.

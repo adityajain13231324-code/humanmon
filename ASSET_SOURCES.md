@@ -126,6 +126,8 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `tools/art/buildings/{hw_*,kg_*}.png` (23 buildings) | Gemini pack 5 `hopewell_buildings_A/B/C`, `kogane_buildings_A/B` (owner), split and cut out by `tools/use_gemini_pack_5.py` | Project owner (Gemini) | Original, made for this project | Every building in Hopewell and Kogane Crossing. `tools/gemini_buildings.py` shrinks them onto the plots, paints the name signs and turns the Kogane Center's roof red; baked into the town pictures by `tools/make_town.py` and `tools/make_kogane_art.py` |
 | `assets/battle/ultimate/{reality,space,time,mind,soul,power}.png` | Gemini pack 6 `ultimate_backdrops` (owner), split and scaled to 640×360 by `tools/use_gemini_pack_6.py` | Project owner (Gemini) | Original, made for this project | The scene behind an ULTIMATE, in the move's Stone colour |
 
+| `assets/ui/hero_icons/*.png` (31 sheets, 80×40) | `tools/make_hero_icons.py` from the owner's original battle atlases | This project | Existing project character artwork | 40 px hero poses and one-pixel bounce frames for the PC Box |
+
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
 
 All Gemini pictures have Gemini's sparkle mark removed by `tools/gemini_watermark.py` before use.
