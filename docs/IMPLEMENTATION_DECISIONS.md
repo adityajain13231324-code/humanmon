@@ -287,3 +287,37 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Each G250 Kogane tonic affects the active fighter and is refused at plus six without consuming an item. Star Salve is a full HP and any-status heal in combat. Its field treatment uses the existing heal path because statuses end after combat. Its intended sale price is G1200 when it has a vendor. It is a find-only reward for now.
 
 - The Gauntlet opens Summary, Switch Order and Cancel from a selected socket. Summary reads the same Progression stats, move unlocks and XP as the rest of Story. Switch Order keeps the existing second-socket swap.
+
+
+## Chapter 1 polish: battle openings, summary page, wild moods (2026-12-11)
+
+- **Story battle opening (FireRed style).** `scripts/ui/battle_intro.gd` draws the trainer standing where their hero will
+  appear and the player seen from behind in the corner. A new first line "<Trainer> would like to battle!" waits for a
+  press. The trainer slides away before "<Trainer> sends out X!". Only Story battles get it (not Arena or training),
+  and reduced motion turns it off.
+- **The gauntlet, not a throw (owner).** Before "Go, X!" the player raises the gauntlet (frames 1–2 of
+  `player_summon.png`). The hero then steps out of a column of light in its Stone's colour, which is drawn in code for
+  now (Gemini pack 7 job 04 can replace it). Later switches in a Story battle use the same light. Wild and Blot battles
+  get the gauntlet but no trainer.
+- **Draw order.** The trainer and the light are drawn behind the fighters, so a hero comes out of the light instead
+  of being covered by it. The player is drawn in front of the fighters and under the HUD.
+- **ULTIMATE backdrop.** While an ULTIMATE plays, the scene fades into a burst in the move's Stone colour
+  (`assets/battle/ultimate/<stone>.png`): 0.25 s in, 1.5 s held, 0.45 s out, at the battle speed. A light dark veil
+  keeps the fighters readable. Reduced motion skips it.
+- **Summary page.** The SUMMARY page uses the Gemini frame:
+  - the hero on a pedestal under a spotlight
+  - HP / XP
+  - stats + TRANSFORM / ULTIMATE
+  - the four moves two by two (with "Learns at Lv N")
+- **Wild moods and times.** Pool entries can add `"when"` (day / night / rain) and `"mood"`. The rules live in
+  `scripts/game/wild_rules.gd` and are tested in `tests/wild_moods_test.gd`.
+  - Shy heroes step away (with a faster step) when you face them within 3 tiles along a row or column (one tile off
+    the line still counts), so you sneak up from the side or behind. A cornered one stays put.
+  - Proud heroes that come within 4 tiles show "!", walk up to you and start the battle.
+  - Sleepy heroes appear at night only, don't wander, and get a "(… is fast asleep …)" line before the battle.
+  - The battle-side effect of a mood (shy may flee, proud +1 ATK, sleepy starts asleep) is ChatGPT batch 6's job. The
+    map passes the mood to `main.start_wild_battle` once that function takes a 4th argument.
+- **More out at once.** North Meadow and Route 1 allow 3, the Fork 2, and the cave stays at 1. Hopewell's pool stays
+  original-cast only (owner note in ideas.txt). Edward Elric naps there at night (Spider-Man is a trust hero and never wild), and Flash runs Route 1 in the rain.
+- **Not done: the town rebuild with the pack 5/6 buildings.** The owner said only if it is clearly better. It needs a
+  side-by-side mockup first, so it is left for a separate pass.

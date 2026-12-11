@@ -13,6 +13,7 @@ const WALK_TICKS := 16   # FireRed: 16 frames a tile walking (2 px a frame at 32
 const RUN_TICKS := 8     # and 8 running (4 px a frame)
 const HOP_TICKS := 32    # a ledge hop covers two tiles in the same time walking or running (FireRed)
 const NPC_TICKS := 16    # townspeople walk at the same pace
+const FAST_FLEE_TICKS := 8
 const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
 const SIGHT := 4         # how many tiles a route trainer can see you from
 const MAP_PATH := "res://data/maps/%s.json"
@@ -387,27 +388,18 @@ func _make_wild(w: Dictionary, c: Vector2i) -> Actor:
 
 ## Picks who appears (weighted, never someone already in the team or already out) and where.
 func _spawn_wild() -> void:
+	if wilds.size() >= int(_wild_area.get("max_out", 2)):
+		return
 	var out_ids: Array = []
 	for w in session["wild"]:
 		out_ids.append(str(w["id"]))
 	var party: Array = story.get("party", [])
-	var pool: Array = []
-	var total := 0
-	for p in _wild_area.get("pool", []):
-		var id := str(p["id"])
-		if party.has(id) or out_ids.has(id):
-			continue
-		pool.append(p)
-		total += int(p.get("weight", 1))
+	var st: Dictionary = main.get("settings")
+	var night := WorldTime.night_amount(WorldTime.now(story, st)) > 0.5
+	var pool := WildRules.eligible(_wild_area.get("pool", []), party, out_ids, night, WorldTime.weather(story, st))
 	if pool.is_empty():
 		return
-	var r := _rng.randi_range(1, total)
-	var pick: Dictionary = pool[0]
-	for p in pool:
-		r -= int(p.get("weight", 1))
-		if r <= 0:
-			pick = p
-			break
+	var pick := WildRules.pick(pool, _rng.randi_range(1, WildRules.total_weight(pool)))
 	var min_d := float(_wild_area.get("min_distance", 5))
 	var cells: Array = _wild_cells.filter(func(c: Vector2i): return _occupant(c) == null and (c - player.cell).length() >= min_d)
 	if cells.is_empty():
@@ -417,7 +409,8 @@ func _spawn_wild() -> void:
 	var stay: Array = _wild_area.get("stay", [70, 120])
 	session["wild_count"] = int(session.get("wild_count", 0)) + 1
 	var w := {"key": "wild_%d" % int(session["wild_count"]), "id": str(pick["id"]), "map": map.id,
-		"level": _rng.randi_range(int(lv[0]), int(lv[1])), "cell": [cell.x, cell.y], "left": _rng.randf_range(float(stay[0]), float(stay[1]))}
+		"level": _rng.randi_range(int(lv[0]), int(lv[1])), "cell": [cell.x, cell.y], "left": _rng.randf_range(float(stay[0]), float(stay[1])),
+		"mood": str(pick.get("mood", ""))}
 	var a := _make_wild(w, cell)
 	if a == null:
 		return
@@ -431,11 +424,11 @@ func _spawn_wild() -> void:
 
 
 ## Shows a wild Humanmon right away (used by the UI smoke test). Returns its Actor.
-func spawn_wild_at(id: String, c: Vector2i, level: int) -> Actor:
+func spawn_wild_at(id: String, c: Vector2i, level: int, mood := "") -> Actor:
 	if not _wild_cell_safe(c) or _occupant(c) != null:
 		return null
 	session["wild_count"] = int(session.get("wild_count", 0)) + 1
-	var w := {"key": "wild_%d" % int(session["wild_count"]), "id": id, "map": map.id, "level": level, "cell": [c.x, c.y], "left": 999.0}
+	var w := {"key": "wild_%d" % int(session["wild_count"]), "id": id, "map": map.id, "level": level, "cell": [c.x, c.y], "left": 999.0, "mood": mood}
 	var a := _make_wild(w, c)
 	if a != null:
 		(session.get_or_add("wild", []) as Array).append(w)
@@ -470,6 +463,9 @@ func _update_wild(delta: float) -> void:
 		session["wild_timer"] = _rng.randf_range(float(rs[0]), float(rs[1]))
 		if wilds.size() < int(_wild_area.get("max_out", 2)):
 			_spawn_wild()
+	_wild_moods()
+	if busy:
+		return   # a proud hero is marching over; the first-time tip can wait
 	# the first time one is close by, the player notices it
 	if not Story.has(story, "seen_wild"):
 		for a in wilds.values():
@@ -494,7 +490,84 @@ func _notice_wild(a: Actor) -> void:
 	busy = false
 
 
+## Shy heroes slip away when you walk straight at them; proud ones that see you come over to fight.
+func _wild_moods() -> void:
+	if busy or dialog.active:
+		return
+	for a: Actor in wilds.values():
+		if a.moving or a.sprite.modulate.a < 0.9:
+			continue
+		var mood := str(a.data.get("mood", ""))
+		var gap := a.cell - player.cell
+		if mood == "shy" and WildRules.sees_you_coming(a.cell, player.cell, TownMap.DIRS[player.facing]):
+			if float(a.data.get("shy_cd", 0.0)) <= _t_now():
+				a.data["shy_cd"] = _t_now() + 1.2
+				_wild_flee(a)
+		elif mood == "proud" and not player.moving and absi(gap.x) + absi(gap.y) <= 4 and not bool(a.data.get("challenged", false)):
+			a.data["challenged"] = true
+			_wild_challenge(a)
+			return
+
+
+func _t_now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## One step away from you, inside its grass (a cornered one stays put and can be caught).
+func _wild_flee(a: Actor) -> void:
+	var best := ""
+	var best_d := (a.cell - player.cell).length()
+	for dir in ["down", "up", "left", "right"]:
+		var to: Vector2i = a.cell + TownMap.DIRS[dir]
+		if map.is_blocked(to) or _occupant(to) != null or not _wild_cells.has(to) or (to - a.home).length() > 4.0:
+			continue
+		var d := (to - player.cell).length()
+		if d > best_d:
+			best_d = d
+			best = dir
+	if best == "":
+		return
+	a.show_emote("sweat", 0.6)
+	var to: Vector2i = a.cell + TownMap.DIRS[best]
+	(a.data as Dictionary)["cell"] = [to.x, to.y]
+	if best == "left" or best == "right":
+		a.face(best)
+	a.step(best, FAST_FLEE_TICKS)
+
+
+## A proud hero spots you, marches up and starts the battle itself.
+func _wild_challenge(a: Actor) -> void:
+	busy = true
+	_queued_turn = ""
+	a.show_emote("!")
+	_sfx("alert")
+	await get_tree().create_timer(0.5).timeout
+	for i in 6:
+		if not is_instance_valid(a) or (a.cell - player.cell).length() <= 1.0:
+			break
+		var gap := player.cell - a.cell
+		var dir := ("right" if gap.x > 0 else "left") if absi(gap.x) >= absi(gap.y) else ("down" if gap.y > 0 else "up")
+		var to: Vector2i = a.cell + TownMap.DIRS[dir]
+		if to == player.cell or map.is_blocked(to) or _occupant(to) != null:
+			# try the other axis once
+			dir = ("down" if gap.y > 0 else "up") if absi(gap.x) >= absi(gap.y) else ("right" if gap.x > 0 else "left")
+			to = a.cell + TownMap.DIRS[dir]
+			if gap[1 if dir in ["down", "up"] else 0] == 0 or to == player.cell or map.is_blocked(to) or _occupant(to) != null:
+				break
+		(a.data as Dictionary)["cell"] = [to.x, to.y]
+		if dir == "left" or dir == "right":
+			a.face(dir)
+		await a.step(dir, CALM_TICKS)
+	busy = false
+	if is_instance_valid(a) and wilds.has(a.actor_id):
+		_start_wild(a)
+
+
 func _wild_wander(a: Actor) -> void:
+	var mood := str(a.data.get("mood", ""))
+	if mood == "sleepy":
+		a.show_emote("...", 1.4)   # napping: it stays where it is
+		return
 	var dirs := ["down", "up", "left", "right"]
 	var dir: String = dirs[_rng.randi() % 4]
 	var to: Vector2i = a.cell + TownMap.DIRS[dir]
@@ -519,10 +592,22 @@ func _start_wild(a: Actor) -> void:
 	player.face(TownMap.dir_name(a.cell - player.cell) if (a.cell - player.cell).length() == 1 else player.facing)
 	if a.cell.x != player.cell.x:
 		a.face("left" if a.cell.x > player.cell.x else "right")
+	if str(w.get("mood", "")) == "sleepy":
+		await dialog.say(["(%s is fast asleep in the grass... You tiptoe closer.)" % d.name])
 	await _encounter_transition(a, a.glow, 3, 0.8)
 	Story.note_seen(story, d.id)
 	_save()
-	main.call("start_wild_battle", str(w["id"]), int(w["level"]), a.actor_id)
+	var args := [str(w["id"]), int(w["level"]), a.actor_id]
+	if _wild_battle_takes_mood():
+		args.append(str(w.get("mood", "")))   # the battle side (ChatGPT batch 6) plays the mood out
+	main.callv("start_wild_battle", args)
+
+
+func _wild_battle_takes_mood() -> bool:
+	for m in main.get_method_list():
+		if str(m["name"]) == "start_wild_battle":
+			return (m["args"] as Array).size() >= 4
+	return false
 
 
 func _make_actor(id: String, kind: String, tex: Texture2D, c: Vector2i, f: String) -> Actor:
