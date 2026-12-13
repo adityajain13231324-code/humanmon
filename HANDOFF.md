@@ -1,6 +1,8 @@
 # HANDOFF — where HUMANMON stands
 
 ## Current status (2026-12-13)
+
+**Later the same day (branch `claude/feel`):** Jun's and Goku's walk-up scenes have one smooth camera move and no step judder. Jun fades out while walking away. The partner stays during scenes, steps aside, and shows mood bubbles. Ground effects (run dust, hop puff, rain splashes, grass bits), a look-ahead camera, and echo in the cave. See IMPLEMENTATION_DECISIONS "Scene walks and map feel". Test: `tests/field_feel_test.gd`.
 - **Branch `claude/polish-2`** (from `chatgpt/batch-8`, with `chatgpt/batch-6` merged in): ChatGPT batches 6-8 plus
   Claude's field polish and batch 9. Faster walking (5 tiles a second) drawn smoothly between ticks, a small glass
   corner clock, doors that open onto the dark when you go in or out (`scripts/overworld/door_opening.gd`,

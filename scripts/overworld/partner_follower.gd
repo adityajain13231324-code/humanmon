@@ -4,9 +4,12 @@ extends Node2D
 ## It is drawn with its small hero icon (assets/ui/hero_icons, two bounce frames), a soft shadow, and the grass
 ## in front of its legs in tall grass, and it is y-sorted with everyone else. It never blocks anything: it is not
 ## a map occupant, so doors, people and warps ignore it.
-## Hidden indoors, in cutscenes (when the camera leaves you), while you step through a door, when the story sets
-## the flag "partner_hidden", and when OPTIONS -> CONTROLS -> "Partner follows" is off.
+## Hidden indoors, during the Goku spar, while you step through a door, while someone else stands where it would be,
+## when the story sets the flag "partner_hidden", and when OPTIONS -> CONTROLS -> "Partner follows" is off. It stays
+## with you in other story scenes (like Jun walking up), the way a follower does.
 ## Face it and press Z for a short line from data/story/partner_lines.json.
+## Moods: a heart when it comes back from a battle with more XP, a star after a level up, and now and then while you
+## stand still a small bubble (sweat when its HP is low, "..." at night or in the rain, a note or a heart otherwise).
 ## Hooks in overworld_screen.gd: PartnerFollower.mount() in _build_world, and partner_line() in _interact.
 
 const LINES_PATH := "res://data/story/partner_lines.json"
@@ -24,6 +27,12 @@ var _last := Vector2.INF
 var _t := 0.0
 var _moving := false
 var _grass: Sprite2D
+var _bubble: Sprite2D
+var _idle := 0.0
+var _rng := RandomNumberGenerator.new()
+const IDLE_MOOD := 9.0          # seconds standing still before a mood bubble
+## The lead's level and XP the last time a map was shown, so coming back from a battle can show how it went.
+static var _last_growth := {}
 
 
 ## Adds the follower to the map's y-sorted actor layer. Returns null where it never appears (indoors).
@@ -50,6 +59,7 @@ func _start() -> void:
 	_grass.visible = false
 	add_child(_grass)
 	_restart()
+	_check_growth()
 
 
 ## Starts again right behind you (after a jump such as a warp or a cutscene putting you somewhere new).
@@ -83,7 +93,7 @@ func wanted() -> bool:
 	var map: TownMap = ow.get("map")
 	var session: Dictionary = ow.get("session")
 	return lead_id() != "" and bool(settings.get("partner", true)) and map != null and not map.indoor \
-		and not Story.has(story, "partner_hidden") and bool(ow.get("cam_follow")) \
+		and not Story.has(story, "partner_hidden") and not crowded() \
 		and not bool(session.get("goku_scene_running", false)) and player != null and player.visible \
 		and player.modulate.a > 0.6 and _path_length() >= GAP - 0.5
 
@@ -115,7 +125,97 @@ func _process(delta: float) -> void:
 	visible = shown > 0.0
 	var map: TownMap = ow.get("map")
 	_grass.visible = map != null and map.is_tall_grass(cell)
+	_update_mood(delta, player)
 	queue_redraw()
+
+
+## True while a person, Blot or wild hero stands where the partner would be (it steps out of the way).
+func crowded() -> bool:
+	for group in ["npcs", "blots", "wilds"]:
+		var d: Variant = ow.get(group)
+		if not d is Dictionary:
+			continue
+		for a: Variant in (d as Dictionary).values():
+			if a is Actor and is_instance_valid(a) and (a as Actor).visible and (a as Actor).position.distance_to(position) < 24.0:
+				return true
+	return false
+
+
+## A small bubble over the partner's head ("heart", "star", "sweat", "dots", "music": assets/ui/emotes/).
+func emote(kind: String, seconds := 1.2) -> void:
+	var path := "res://assets/ui/emotes/%s.png" % kind
+	if not ResourceLoader.exists(path) or shown < 0.5:
+		return
+	if _bubble != null and is_instance_valid(_bubble):
+		_bubble.queue_free()
+	var b := Sprite2D.new()
+	b.texture = load(path)
+	b.offset = Vector2(0, -12)
+	# beside its head, not above it: it walks right behind you, so straight up would sit on top of you
+	b.position = Vector2(-22 if facing == "right" else 22, -SIZE + 8)
+	b.flip_h = facing != "right"
+	b.z_index = 5
+	b.scale = Vector2(0.3, 0.3)
+	add_child(b)
+	_bubble = b
+	var tw := b.create_tween()
+	tw.tween_property(b, "scale", Vector2(1.15, 1.15), 0.1)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(seconds)
+	tw.tween_property(b, "modulate:a", 0.0, 0.2)
+	tw.tween_callback(b.queue_free)
+
+
+## The lead's level and XP as one growing number (level first).
+func growth() -> int:
+	var story: Dictionary = ow.get("story")
+	var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(hero_id, {})
+	return int(rec.get("level", 1)) * 1000000 + int(rec.get("xp", 0))
+
+
+## On each new map: more XP than last time = a heart, a new level = a star.
+func _check_growth() -> void:
+	hero_id = lead_id()
+	if hero_id == "":
+		return
+	var now := growth()
+	var before := int(_last_growth.get(hero_id, now))
+	_last_growth[hero_id] = now
+	if now <= before:
+		return
+	var kind := "star" if now / 1000000 > before / 1000000 else "heart"
+	var tw := create_tween()   # bound to the partner, so it simply stops if the map closes first
+	tw.tween_interval(0.7)
+	tw.tween_callback(emote.bind(kind, 1.4))
+
+
+## Standing still for a while: a little bubble that says how the partner feels.
+func _update_mood(delta: float, player: Actor) -> void:
+	if player.moving or shown < 0.99 or bool(ow.get("busy")) or ow.get("dialog") != null and bool((ow.get("dialog") as Node).get("active")):
+		_idle = 0.0
+		return
+	_idle += delta
+	if _idle < IDLE_MOOD:
+		return
+	_idle = -_rng.randf_range(4.0, 10.0)   # the next one comes a good while later
+	emote(mood(), 1.3)
+
+
+## Which bubble fits now.
+func mood() -> String:
+	var story: Dictionary = ow.get("story")
+	var main: Node = ow.get("main")
+	var content: ContentDB = main.get("content")
+	var def: CharacterDef = content.get_character(hero_id) if content != null else null
+	if def != null:
+		var max_hp := Progression.hp_at(def.hp, int(((story.get("humanmons", {}) as Dictionary).get(hero_id, {}) as Dictionary).get("level", 1)))
+		var hp := int((story.get("hp", {}) as Dictionary).get(hero_id, max_hp))
+		if hp * 4 <= max_hp:
+			return "sweat"
+	var settings: Dictionary = main.get("settings")
+	if WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5 or WorldTime.weather(story, settings) in ["rain", "storm"]:
+		return "dots"
+	return "music" if _rng.randf() < 0.6 else "heart"
 
 
 func _path_length() -> float:
@@ -198,6 +298,8 @@ func talk(toward: Vector2i, night: bool) -> Array:
 	var line := pick_line(load_lines(), hero_id, map.id if map != null else "", night, randi())
 	if line == "":
 		return []
+	emote("heart" if mood() != "sweat" else "sweat", 0.9)
+	_idle = 0.0
 	var content: ContentDB = ow.get("main").get("content")
 	var def: CharacterDef = content.get_character(hero_id) if content != null else null
 	return ["%s: %s" % [def.name if def != null else hero_id.capitalize(), line]]

@@ -86,8 +86,7 @@ static func approach(main: Node, ow: Control) -> bool:
 	main.call("sfx", "alert")
 	await tree.create_timer(0.3 if quick else 0.7).timeout
 	await dialog.say(["[smug] So YOU'RE the one with the gauntlet."], NAME)
-	ow.call("pan_camera", (jun.position + player.position) / 2.0 + Vector2(0, -16), 0.9)
-	await ow.call("walk_up_to_player", jun)
+	await ow.call("walk_up_to_player", jun)   # the camera glides along with him (see walk_up_to_player)
 	await ow.call("pan_camera", (jun.position + player.position) / 2.0 + Vector2(0, -16), 0.35)
 	await dialog.say([
 		"Jun: I watched the whole thing from the stairs.",
@@ -181,20 +180,25 @@ static func depart(main: Node, ow: Control) -> void:
 		"Jun: [worried] ...It's nothing. It does that.",
 		"Jun: [determined] There are five more Wardens out there, %s. I'm getting to them first." % who,
 	])
-	# He heads for the north stairs and is gone.
-	var path := (ow.get("map") as TownMap).find_path(jun.cell, STAIRS)
-	var steps := 0
-	for c in path:
+	# He heads for the north stairs and is gone: he fades out over his last two steps, still walking.
+	var route: Array[Vector2i] = []
+	for c in (ow.get("map") as TownMap).find_path(jun.cell, STAIRS):
 		if c == jun.cell:
 			continue
-		if c == player.cell or steps >= 5:
+		if c == player.cell or route.size() >= 5:
 			break
-		await jun.step(TownMap.dir_name(c - jun.cell), 16)
-		steps += 1
-	if not quick:
+		route.append(c)
+	var step_time := 16 * Actor.TICK
+	for i in route.size():
+		if i == maxi(0, route.size() - 2) and not quick:
+			var tw := jun.create_tween()
+			tw.tween_property(jun, "modulate:a", 0.0, step_time * float(route.size() - i))
+		await jun.step(TownMap.dir_name(route[i] - jun.cell), 16)
+	if route.is_empty() and not quick:
 		var tw := jun.create_tween()
 		tw.tween_property(jun, "modulate:a", 0.0, 0.35)
 		await tw.finished
+	jun.modulate.a = 0.0
 	story_session.erase("rival_departing")
 	ow.call("_place_npcs_for_flags")
 	await tree.create_timer(0.2).timeout

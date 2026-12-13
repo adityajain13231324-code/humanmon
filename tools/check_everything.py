@@ -35,6 +35,7 @@ TESTS = [
     ("six_stones_test.gd", "money, trust heroes, PC box, Stones", 5),
     ("six_stones_live.gd", "Kogane shrine and Spider-Man on the real screens", 8),
     ("partner_follower_test.gd", "partner follows you, its lines, Found / Seen near in the Humandex", 3),
+    ("field_feel_test.gd", "map feel: dust, splashes, look-ahead camera, cave echo, smooth scene walks", 4),
     ("field_polish_test.gd", "door openings, the dark cave, the corner clock and Kratos", 3),
     ("pc_box_test.gd", "storage UI, old saves, moves, names, sorting and hero icons", 5),
     ("journal_codex_test.gd", "Journal, Town Map, Hero Codex", 6),

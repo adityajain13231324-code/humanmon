@@ -551,6 +551,35 @@ func voice(id: String) -> bool:
 
 ## Plays a sound effect by name (see SFX_NAMES). Does nothing when sound is turned off.
 ## The volume change for one sound effect: the levelled value if there is one, else the old SFX_DB table.
+## A soft echo on everything you hear (the cave). Off everywhere else.
+func set_echo(on: bool) -> void:
+	var found := -1
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i).resource_name == "cave_echo":
+			found = i
+	if on and found < 0:
+		var r := AudioEffectReverb.new()
+		r.resource_name = "cave_echo"
+		r.room_size = 0.55
+		r.damping = 0.55
+		r.spread = 0.6
+		r.predelay_msec = 70.0
+		r.predelay_feedback = 0.25
+		r.hipass = 0.15
+		r.dry = 1.0
+		r.wet = 0.14
+		AudioServer.add_bus_effect(0, r)
+	elif not on and found >= 0:
+		AudioServer.remove_bus_effect(0, found)
+
+
+func echo_on() -> bool:
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i).resource_name == "cave_echo":
+			return true
+	return false
+
+
 func sfx_db(sound_name: String) -> float:
 	return float(sfx_levels.get(sound_name, SFX_DB.get(sound_name, 0.0)))
 
@@ -568,6 +597,7 @@ func sfx(sound_name: String) -> void:
 
 
 func _set_screen(c: Control, native := false) -> void:
+	set_echo(false)   # a cave map turns it back on when it builds
 	if is_instance_valid(current):
 		if current.has_meta("menu_open_tween"):
 			GauntletUI.menu_exit(current, self)
@@ -916,9 +946,7 @@ func route1_goku_cutscene(overworld: Control) -> bool:
 	await get_tree().create_timer(0.7).timeout
 	await dialog.say(["[curious] ...Funny. The wind just stopped.", "[curious] Your gauntlet didn't."], "Goku")
 	# 2. He walks over; the camera rides along between you.
-	var mid: Vector2 = (goku.position + player.position) / 2.0 + Vector2(0, -16)
-	overworld.call("pan_camera", mid, 0.9)
-	await overworld.call("walk_up_to_player", goku)
+	await overworld.call("walk_up_to_player", goku)   # the camera glides along with him (one smooth move)
 	await overworld.call("pan_camera", (goku.position + player.position) / 2.0 + Vector2(0, -16), 0.35)
 	# 3. The exchange.
 	await dialog.say([

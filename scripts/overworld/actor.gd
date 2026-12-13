@@ -100,6 +100,8 @@ var _walk_ticks := 16
 var _walk_row := 0
 var _self_walk := false     # step(): this actor drives its own walk in _process (townspeople, Blots, wilds)
 var _tick_acc := 0.0
+var _carry := 0.0           # time left over when a self-walked tile ended, so the next step() starts without a hitch
+var _carry_frame := -1      # ...but only when that next step starts in the same frame
 var frame_walk := false     # true while a tile walk is in progress
 var _rustle_tw: Tween
 var hopping := false        # true during a ledge hop (two tiles, in an arc, with a shadow on the ground)
@@ -119,7 +121,7 @@ static func take_ticks(acc: float) -> Vector2:
 func step(dir: String, ticks: int) -> void:
 	begin_step(dir, ticks)
 	_self_walk = true
-	_tick_acc = 0.0
+	_tick_acc = _carry if _carry_frame == Engine.get_process_frames() else 0.0
 	await step_done
 
 
@@ -177,6 +179,9 @@ func advance_ticks(n: int) -> int:
 	if _walk_tick < _walk_ticks:
 		return -1
 	var left := _walk_tick - _walk_ticks
+	if _self_walk:
+		_carry = _tick_acc + float(left) * TICK
+		_carry_frame = Engine.get_process_frames()
 	_end_walk()
 	return left
 
@@ -228,6 +233,8 @@ func _process(delta: float) -> void:
 		_tick_acc = t.y
 		if t.x > 0:
 			advance_ticks(int(t.x))
+		if _self_walk and frame_walk:
+			show_between(_tick_acc / TICK)   # glide between ticks on fast screens, like the player
 	if kind == "blot":
 		_wobble += delta
 		sprite.frame = int(_wobble / 0.35) % 2

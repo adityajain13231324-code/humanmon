@@ -76,6 +76,12 @@ var _rng := RandomNumberGenerator.new()
 var atmo: Atmosphere         # clock, light, weather, smoke, background sounds
 ## Cutscene camera: follows the player unless a scene pans it (pan_camera / release_camera).
 var cam_follow := true
+var _pan_tw: Tween
+var field_fx: FieldFx
+var _banner_tw: Tween
+## Look-ahead: while you walk the view drifts a little toward where you are going, and settles back when you stop.
+const CAM_LEAD := Vector2(14, 10)
+var _cam_lead := Vector2.ZERO
 var cam_center := Vector2.ZERO
 var cam_shake := 0.0
 var _cinema_bars: Array[ColorRect] = []
@@ -213,6 +219,7 @@ func _build_world() -> void:
 			above.centered = false
 			_world.add_child(above)
 	CaveLight.mount(self, _world, map.id)   # dark maps (the cave): darkness, your light, glowing crystals
+	main.call("set_echo", not CaveLight.settings_for(map.id).is_empty())   # sounds echo in the cave
 	# player
 	var pos: Array = story.get("pos", Story.HOME)
 	var c := Vector2i(int(pos[0]), int(pos[1]))
@@ -238,6 +245,7 @@ func _build_world() -> void:
 	if map.id == "route1" and not Story.awake_stones(story).is_empty():
 		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 	partner = PartnerFollower.mount(self, _actors)   # your lead hero walks behind you outdoors
+	field_fx = FieldFx.mount(_world, _actors)        # dust, splashes and grass bits under your feet
 
 
 
@@ -757,7 +765,10 @@ func _on_enter() -> void:
 
 
 func _show_banner() -> void:
+	if _banner_tw != null and _banner_tw.is_valid():
+		_banner_tw.kill()
 	var tw := create_tween()
+	_banner_tw = tw
 	tw.tween_property(_banner, "position:y", 8.0, 0.25)
 	tw.tween_interval(1.8)
 	tw.tween_property(_banner, "position:y", -50.0, 0.25)
@@ -782,6 +793,7 @@ func _process(delta: float) -> void:
 	# draw the player between whole ticks too, so walking is smooth on 120/144 Hz screens (the rules stay in ticks)
 	player.show_between(_tick_acc / Actor.TICK)
 	cam_shake = maxf(0.0, cam_shake - delta * 14.0)
+	_update_cam_lead(delta)
 	_update_camera()
 	if _west_trail != null:
 		_west_trail.show_hint = _near_west_sign() and not player.moving and _movement_allowed()
@@ -800,8 +812,17 @@ func _process(delta: float) -> void:
 		_update_wild(delta)
 
 
+func _update_cam_lead(delta: float) -> void:
+	var want := Vector2.ZERO
+	if player.moving and cam_follow and not map.indoor and not _reduced_motion() and TownMap.DIRS.has(player.facing):
+		want = Vector2(TownMap.DIRS[player.facing]) * CAM_LEAD
+	_cam_lead = _cam_lead.lerp(want, 1.0 - exp(-delta * (2.4 if want != Vector2.ZERO else 1.6)))
+	if not cam_follow or map.indoor:
+		_cam_lead = Vector2.ZERO
+
+
 func _update_camera() -> void:
-	var center := player.position + Vector2(0, -16) if cam_follow else cam_center
+	var center := player.position + Vector2(0, -16) + _cam_lead.round() if cam_follow else cam_center
 	var off := VIEW / 2.0 - center
 	var msize := Vector2(map.width * T, map.height * T)
 	# small rooms sit in the middle of the screen; big maps follow the player and stop at the edges
@@ -1055,9 +1076,12 @@ func _advance_player(ticks: int) -> void:
 				break
 		if remaining <= 0:
 			return
+		var was_hop := player.hopping
+		var going: Vector2i = TownMap.DIRS.get(player.facing, Vector2i.ZERO)
 		remaining = player.advance_ticks(remaining)
 		if remaining < 0:
 			return
+		_field_step(was_hop, going)
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
 		var mat := map.warp_at(player.cell)
@@ -1924,12 +1948,15 @@ func goku_should_approach() -> bool:
 ## Smoothly moves the camera to look at `world_pos` (a point on the map, in pixels).
 func pan_camera(world_pos: Vector2, seconds: float) -> void:
 	if cam_follow:
-		cam_center = player.position + Vector2(0, -16)
+		cam_center = player.position + Vector2(0, -16) + _cam_lead.round()
 	cam_follow = false
 	if _reduced_motion() or seconds <= 0.0:
 		cam_center = world_pos
 		return
+	if _pan_tw != null and _pan_tw.is_valid():
+		_pan_tw.kill()
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_pan_tw = tw
 	tw.tween_property(self, "cam_center", world_pos, seconds)
 	await tw.finished
 
@@ -1955,7 +1982,10 @@ func cinema_bars(on: bool, seconds := 0.45) -> void:
 	for bar in _cinema_bars:
 		move_child(bar, -1)
 	if on and _banner != null:
-		create_tween().tween_property(_banner, "position:y", -50.0, 0.2)
+		if _banner_tw != null and _banner_tw.is_valid():
+			_banner_tw.kill()   # its own slide-in would fight the slide-out and leave it half under the bar
+		_banner_tw = create_tween()
+		_banner_tw.tween_property(_banner, "position:y", -50.0, 0.2)
 	if dialog != null:
 		move_child(dialog, -1)
 	var top := 0.0 if on else -CINEMA_BAR
@@ -2085,6 +2115,12 @@ func walk_up_to_player(a: Actor) -> void:
 	var path := map.find_path(a.cell, player.cell)
 	if path.size() > 1:
 		path.resize(path.size() - 1)
+		# In a scene the camera glides once, timed to the walk, to frame the two of you where they will stop
+		# (instead of sliding, stopping while they still walk, and sliding again).
+		var stop: Vector2i = path[path.size() - 1]
+		var tiles := path.size() - (1 if path[0] == a.cell else 0)
+		if not cam_follow and tiles > 0:
+			pan_camera((Actor.feet(stop) + player.position) / 2.0 + Vector2(0, -16), maxf(0.3, tiles * NPC_TICKS * Actor.TICK))
 		for c in path:
 			if c == player.cell:
 				break
@@ -2120,6 +2156,24 @@ func _save() -> String:
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
 	return str(main.call("save_now"))
+
+
+## Ground effects for the tile you just reached: a puff on landing a hop, dust when running on dry ground, a splash
+## in the rain, grass bits in tall grass. Looks only (FieldFx); reduced motion turns them off.
+func _field_step(was_hop: bool, going: Vector2i) -> void:
+	if field_fx == null or _reduced_motion() or map.indoor:
+		return
+	var at := player.position
+	var wet := not map.indoor and WorldTime.weather(story, main.get("settings")) in ["rain", "storm"] \
+		and not str(map.id).contains("cave")
+	if map.is_tall_grass(player.cell):
+		field_fx.puff("leaves", at, going)
+	elif was_hop:
+		field_fx.puff("land", at, going)
+	elif wet:
+		field_fx.puff("splash", at, going)
+	elif _running() and map.terrain_at(player.cell) in [":", "=", "#"]:
+		field_fx.puff("dust", at, going)
 
 
 ## A quiet footstep that matches the ground (grass, street, sand, wood), alternating two sounds.

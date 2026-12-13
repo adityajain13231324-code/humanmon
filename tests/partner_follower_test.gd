@@ -103,8 +103,24 @@ func run() -> void:
 	check(not p.wanted(), "OPTIONS 'Partner follows' off hides it")
 	st["partner"] = true
 	world.cam_follow = false
-	check(not p.wanted(), "a cutscene camera hides it")
+	check(p.wanted(), "it stays with you while a story scene moves the camera")
 	world.cam_follow = true
+	var stand_in := Actor.new()
+	stand_in.kind = "person"
+	stand_in.position = p.position
+	world.npcs["_stand_in"] = stand_in
+	check(p.crowded() and not p.wanted(), "it steps out of the way while someone stands where it would be")
+	world.npcs.erase("_stand_in")
+	stand_in.free()
+	check(p.wanted(), "and comes back when they move on")
+	# moods
+	check(p.mood() in ["music", "heart", "dots", "sweat"], "a mood bubble is picked: %s" % p.mood())
+	(story.get_or_add("hp", {}) as Dictionary)[p.hero_id] = 1
+	check(p.mood() == "sweat", "low HP makes it sweat")
+	(story["hp"] as Dictionary).erase(p.hero_id)
+	var g0 := p.growth()
+	((story.get_or_add("humanmons", {}) as Dictionary).get_or_add(p.hero_id, {"level": 1, "xp": 0}) as Dictionary)["xp"] = 999
+	check(p.growth() > g0, "more XP counts as growth (a heart on the next map)")
 	Story.set_flag(story, "partner_hidden")
 	check(not p.wanted(), "the story flag partner_hidden hides it")
 	story["flags"].erase("partner_hidden")
