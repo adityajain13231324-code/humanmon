@@ -285,6 +285,18 @@ func _draw_parcel() -> void:
 		_overlay.draw_multiline_string(GauntletUI.font(), box.position + Vector2(18, 44 + i * 30), _hale_notes[i], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 36, 11, 2, Color(GauntletUI.TEXT, a))
 
 
+## "Found: A / B / C" cut to fit `width` pixels, ending "+N more" when places had to be left out.
+static func found_text(spots: Array, width: float, size: int) -> String:
+	var f := GauntletUI.font()
+	for keep in range(spots.size(), 0, -1):
+		var t := "Found: " + " / ".join(spots.slice(0, keep))
+		if keep < spots.size():
+			t += "  +%d more" % (spots.size() - keep)
+		if f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width:
+			return t
+	return "Found: " + str(spots[0]) if not spots.is_empty() else "Found: ?"
+
+
 func _draw_entry() -> void:
 	var id := _current()
 	if id == "" or observed(id) == 0:
@@ -307,10 +319,12 @@ func _draw_entry() -> void:
 		_caption(Vector2(405, 152), spec.transform_name, 10, GauntletUI.GOLD_HI)
 	elif state == 2:
 		_caption(Vector2(405, 152), "Story level %d" % Progression.level_of(story, id), 10)
-	var spots := " / ".join(_source_names[id])
-	_caption(Vector2(281, 196), "Encounter: " + spots, 11, GauntletUI.TEXT_DIM)
+	_caption(Vector2(281, 196), found_text(_source_names[id], 321.0, 11), 11, GauntletUI.TEXT_DIM)
 	if state == 1:
-		draw_multiline_string(GauntletUI.font(), Vector2(281, 228), spec.description, HORIZONTAL_ALIGNMENT_LEFT, 321, 13, 3, GauntletUI.TEXT)
+		var near := HeroCodex.seen_near(story, id)
+		if near != "":
+			_caption(Vector2(281, 212), "Seen near " + near, 11, GauntletUI.GOLD)
+		draw_multiline_string(GauntletUI.font(), Vector2(281, 232), spec.description, HORIZONTAL_ALIGNMENT_LEFT, 321, 13, 3, GauntletUI.TEXT)
 		_caption(Vector2(281, 310), "Link this Humanmon to see its moves and forms.", 11, GauntletUI.GOLD_HI)
 		return
 	if _notes_page:

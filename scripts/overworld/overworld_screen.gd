@@ -8,10 +8,11 @@ extends Control
 ## You can see them: walk up to one (or press Z facing it) to battle it, then catch it with an Infinity Stone.
 
 const T := 32
-## FireRed timing: 16 frames per tile walking, 8 running (2 and 4 whole pixels a frame at 60 fps).
-const WALK_TICKS := 16   # FireRed: 16 frames a tile walking (2 px a frame at 32 px tiles)
-const RUN_TICKS := 8     # and 8 running (4 px a frame)
-const HOP_TICKS := 32    # a ledge hop covers two tiles in the same time walking or running (FireRed)
+## Walking pace (owner, 2026-12-13: FireRed's 16 frames a tile felt slow on this bigger screen):
+## 12 frames a tile walking (5 tiles a second), 7 running. Ledge hops keep one fixed, slightly quicker arc.
+const WALK_TICKS := 12
+const RUN_TICKS := 7
+const HOP_TICKS := 26    # a ledge hop covers two tiles in the same time walking or running
 const NPC_TICKS := 16    # townspeople walk at the same pace
 const FAST_FLEE_TICKS := 8
 const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
@@ -44,6 +45,7 @@ var story: Dictionary = {}
 var session: Dictionary = {}
 
 var player: Actor
+var partner: PartnerFollower   # your lead hero following you (null indoors)
 var npcs: Dictionary = {}    # id -> Actor
 var _spotted: Dictionary = {}   # route trainers that already walked up to you on this visit
 var blots: Dictionary = {}   # id -> Actor
@@ -59,6 +61,7 @@ var _world: Node2D
 var _actors: Node2D
 var _anim: AnimLayer
 var _flash: ColorRect
+var _door_textures: Array[Texture2D] = []   # the town pictures a DoorOpening copies the door from
 var _banner: PanelContainer
 var _held_keys: Dictionary = {}       # physical input -> direction
 var _held_order: Array[String] = []  # most recently pressed direction wins
@@ -167,6 +170,7 @@ func _build_world() -> void:
 	ground.texture = load(map.ground_path)
 	ground.centered = false
 	_world.add_child(ground)
+	_door_textures = [ground.texture]
 	if map.id == "route1_fork":
 		const Waymarks := preload("res://scripts/overworld/route1_fork_waymarks.gd")
 		var waymarks := Waymarks.new()
@@ -200,6 +204,7 @@ func _build_world() -> void:
 	_build_reveal_walls()
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
 		var above_tex := load(map.above_path) as Texture2D
+		_door_textures.append(above_tex)
 		if map.id == Story.TOWN:
 			WestTrail.mount_foreground(_world, above_tex)
 		else:
@@ -207,6 +212,7 @@ func _build_world() -> void:
 			above.texture = above_tex
 			above.centered = false
 			_world.add_child(above)
+	CaveLight.mount(self, _world, map.id)   # dark maps (the cave): darkness, your light, glowing crystals
 	# player
 	var pos: Array = story.get("pos", Story.HOME)
 	var c := Vector2i(int(pos[0]), int(pos[1]))
@@ -231,6 +237,7 @@ func _build_world() -> void:
 			load(LIFE).mount(_world, _actors, map, main, story)
 	if map.id == "route1" and not Story.awake_stones(story).is_empty():
 		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
+	partner = PartnerFollower.mount(self, _actors)   # your lead hero walks behind you outdoors
 
 
 
@@ -595,7 +602,7 @@ func _start_wild(a: Actor) -> void:
 	if str(w.get("mood", "")) == "sleepy":
 		await dialog.say(["(%s is fast asleep in the grass... You tiptoe closer.)" % d.name])
 	await _encounter_transition(a, a.glow, 3, 0.8)
-	Story.note_seen(story, d.id)
+	Story.note_seen(story, d.id, str(_wild_area.get("name", map.display_name)))
 	_save()
 	var args := [str(w["id"]), int(w["level"]), a.actor_id]
 	if _wild_battle_takes_mood():
@@ -710,9 +717,13 @@ func _build_hud() -> void:
 
 func _on_enter() -> void:
 	busy = true
+	var exit_door := _exit_door()
 	var tw := create_tween()
-	tw.tween_property(_flash, "color:a", 0.0, 0.35)
+	tw.tween_property(_flash, "color:a", 0.0, 0.35 if exit_door == null else 0.2)
 	await tw.finished
+	if exit_door != null:
+		await exit_door.play_exit(player, self)
+		exit_door.queue_free()
 	if str(session.get("banner_map", "")) != map.id:
 		session["banner_map"] = map.id
 		_show_banner()
@@ -768,6 +779,8 @@ func _process(delta: float) -> void:
 	var t := Actor.take_ticks(_tick_acc)
 	_tick_acc = t.y
 	_advance_player(int(t.x))
+	# draw the player between whole ticks too, so walking is smooth on 120/144 Hz screens (the rules stay in ticks)
+	player.show_between(_tick_acc / Actor.TICK)
 	cam_shake = maxf(0.0, cam_shake - delta * 14.0)
 	_update_camera()
 	if _west_trail != null:
@@ -1091,8 +1104,18 @@ func _warp(w: Dictionary) -> void:
 		busy = false
 		return
 	var sp := target.spawn(str(w.get("spawn", "")))
+	var door_cell := Vector2i(int(w.get("x", -1)), int(w.get("y", -1)))
+	var frame := DoorOpening.frame_at(map.id, door_cell)
+	# only when you are standing at the door (a scripted warp from elsewhere just fades)
+	if not frame.is_empty() and not _reduced_motion() and player.cell == door_cell + Vector2i.DOWN:
+		# the door opens onto a dark room and you step into it
+		var door := DoorOpening.make(frame, _door_textures)
+		_world.add_child(door)
+		player.face("up")
+		await door.play_enter(player, self)
+	session["door_exit"] = map.indoor and not target.indoor   # coming back out: step out of the doorway outside
 	var tw := create_tween()
-	tw.tween_property(_flash, "color:a", 1.0, 0.22)
+	tw.tween_property(_flash, "color:a", 1.0, 0.18)
 	await tw.finished
 	story["map"] = target.id
 	Story.note_visit(story, target.id)
@@ -1100,6 +1123,23 @@ func _warp(w: Dictionary) -> void:
 	story["facing"] = str(sp[2])
 	main.call("save_now")
 	main.call("show_overworld")
+
+
+## Just came out of a building: the door the player stands in front of, ready to play its closing, or null.
+func _exit_door() -> DoorOpening:
+	if not bool(session.get("door_exit", false)):
+		return null
+	session["door_exit"] = false
+	if player == null or map.indoor or _reduced_motion():
+		return null
+	var frame := DoorOpening.frame_at(map.id, player.cell + Vector2i.UP)
+	if frame.is_empty():
+		return null
+	var door := DoorOpening.make(frame, _door_textures)
+	door.k = 1.0
+	_world.add_child(door)
+	player.modulate = Color(0.15, 0.15, 0.2, 0.0)   # hidden in the dark doorway until play_exit walks them out
+	return door
 
 
 func _update_others(delta: float) -> void:
@@ -1171,7 +1211,13 @@ func _interact() -> void:
 		who = _occupant(front + d)   # talk across the counter
 		if who == null and map.is_counter(front + d):
 			who = _occupant(front + d * 2)   # a deep counter (the Mart's is two tiles)
-	if who == null and _route_pickup_index.has(front):
+	if who == null and partner != null and partner.is_at(front):
+		var said := partner.talk(player.cell, WorldTime.night_amount(WorldTime.now(story, main.get("settings"))) > 0.5)
+		if not said.is_empty():
+			busy = true
+			await dialog.say(said)
+			busy = false
+	elif who == null and _route_pickup_index.has(front):
 		await _take_route_pickup(front)
 	elif who == null and _reveal_walls.has(front):
 		await _try_reveal(front)
@@ -1270,7 +1316,8 @@ func _talk(a: Actor) -> void:
 		return
 	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
-	if str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle"]:
+	var event_ready := not a.data.has("event_if") or Story.has(story, str(a.data["event_if"]))   # Kratos: a Stone must be awake
+	if event_ready and str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle"]:
 		var trust := str(a.data.get("event", "")) == "trust_battle"
 		var flag := str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))
 		var party: Array = story.get("party", [])

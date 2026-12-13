@@ -97,8 +97,8 @@ func run() -> void:
 	var px := world.player.position
 	tap(first_key)
 	Input.flush_buffered_events()
-	check(world.player.frame_walk and world.player.cell == one and world.player.position.distance_to(px) == 2.0, "a same-frame tap moves two pixels immediately, before the game loop")
-	world.call("_advance_player", 12)
+	check(world.player.frame_walk and world.player.cell == one and world.player.position.distance_to(px) == roundf(32.0 / OverworldScreen.WALK_TICKS), "a same-frame tap moves one tick of the walk immediately, before the game loop")
+	world.call("_advance_player", OverworldScreen.WALK_TICKS - 4)   # three ticks before the tile ends
 	tap(turn_key)
 	Input.flush_buffered_events()
 	check(world.get("_queued_turn") == turn and world.player.facing == first, "a late released corner tap buffers without interrupting its tile")
@@ -127,7 +127,7 @@ func run() -> void:
 	send_key(KEY_SHIFT, false)
 	px = world.player.position
 	tap(first_key)
-	check(world.player.position.distance_to(px) == 4.0 and world.player.get("_walk_ticks") == 8, "running starts instantly at the original pace")
+	check(world.player.position.distance_to(px) == roundf(32.0 / OverworldScreen.RUN_TICKS) and world.player.get("_walk_ticks") == OverworldScreen.RUN_TICKS, "running starts instantly at the run pace")
 	world.call("_advance_player", 7)
 	tap(KEY_SHIFT)
 	check(not world.call("_running"), "a second Shift tap returns to walk")

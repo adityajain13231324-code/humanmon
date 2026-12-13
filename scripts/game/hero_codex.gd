@@ -39,8 +39,20 @@ static func catalog(db: ContentDB) -> Dictionary:
 	if field is Dictionary:
 		for area: Dictionary in field.get("areas", {}).values():
 			for candidate: Dictionary in area.get("pool", []):
-				add.call(str(candidate.get("id", "")), str(area.get("name", "Wild")))
+				add.call(str(candidate.get("id", "")), str(area.get("name", "Wild")) + when_text(str(candidate.get("when", ""))))
 	return {"ids": ids, "where": where}
+
+
+## " (night)" / " (rain)" after an area that only has this hero at night or in the rain.
+static func when_text(when: String) -> String:
+	return {"night": " (night)", "rain": " (rain)", "day": " (day)"}.get(when, "")
+
+
+## Where you first saw a hero you haven't linked yet ("" if not recorded).
+static func seen_near(story: Dictionary, id: String) -> String:
+	if observed(story, id) != 1:
+		return ""
+	return str((story.get("seen_where", {}) as Dictionary).get(id, ""))
 
 
 ## 0 = never met, 1 = seen, 2 = linked (on your team or in the PC).

@@ -112,7 +112,7 @@
    "hero": "kratos",
    "join_level": 20,
    "victory_flag": "kratos_joined",
-   "show_if": "stone_awake_any",
+   "event_if": "stone_awake_any",
    "hide_if": "kratos_joined",
    "background": "route1_shaded"
   }

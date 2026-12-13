@@ -181,6 +181,15 @@ func advance_ticks(n: int) -> int:
 	return left
 
 
+## Draws a walking actor part of the way to its next tick (frac 0..1). Only the picture moves; the cell, the
+## tick count and every rule stay exactly where advance_ticks() left them.
+func show_between(frac: float) -> void:
+	if not frame_walk or hopping:
+		return
+	var k := minf((float(_walk_tick) + clampf(frac, 0.0, 1.0)) / float(_walk_ticks), 1.0)
+	position = _walk_from.lerp(_walk_to, k).round()
+
+
 func _end_walk() -> void:
 	moving = false
 	frame_walk = false

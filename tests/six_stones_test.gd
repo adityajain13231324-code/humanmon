@@ -79,7 +79,7 @@ func _run() -> void:
 	for n in route1.npcs:
 		if str(n["id"]) == "route1_kratos":
 			kratos = n
-	_check(int(kratos.get("level", 0)) == 30 and int(kratos.get("join_level", 0)) == 20 and str(kratos.get("show_if", "")) == "stone_awake_any", "Kratos: Lv 30 at the pedestals, joins at Lv 20, only after a Stone wakes")
+	_check(int(kratos.get("level", 0)) == 30 and int(kratos.get("join_level", 0)) == 20 and str(kratos.get("event_if", "")) == "stone_awake_any" and not kratos.has("show_if"), "Kratos: always at the pedestals at Lv 30, joins at Lv 20, his test opens only after a Stone wakes")
 	_check(content.encounters.has("trust_spider_man") and content.encounters.has("pedestal_kratos") and content.encounters.has("kogane_kaito"), "Chapter encounters exist")
 	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
 	var in_grass := false

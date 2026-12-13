@@ -105,8 +105,9 @@ class Town:
         o = self.obj('building', x, y, spec['w'], spec['h'], spec=spec, bid=bid)
         doors = [[x + c, y + spec['h'] - 1] for c in spec['doors']]
         self.buildings.append(dict(id=bid, name=name, x=x, y=y, w=spec['w'], h=spec['h'], doors=doors))
-        for dx, dy in doors:
-            self.decals.append(('mat', dx, dy + 1))
+        if not spec.get('gemini'):   # the Gemini buildings have their own steps; a mat would sit out on the road
+            for dx, dy in doors:
+                self.decals.append(('mat', dx, dy + 1))
         return o
 
     def sign(self, sid, x, y, kind='sign'):
@@ -1384,12 +1385,26 @@ def compose(t):
     return ground, above
 
 
+def pool(halo, cx, cy, rx, ry, col, peak):
+    """A pool of lamplight that fades out smoothly (brightest in the middle, nothing at the edge), instead of a
+    flat disc. Drawn into the halo layer."""
+    x0, y0 = int(cx - rx), int(cy - ry)
+    w, h = int(rx * 2) + 1, int(ry * 2) + 1
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.sqrt(((xx - rx) / rx) ** 2 + ((yy - ry) / ry) ** 2)
+    a = np.clip(1 - d, 0, 1) ** 1.8 * peak
+    spot = Image.new('RGBA', (w, h), col + (0,))
+    spot.putalpha(Image.fromarray(a.astype('uint8')))
+    halo.alpha_composite(spot, (x0, y0)) if x0 >= 0 and y0 >= 0 else halo.paste(spot, (x0, y0), spot)
+
+
 def draw_lights(t):
     """Night light map: warm glass in every window, porch lights and pools of light under street lamps.
     The game adds this on top of the darkened town (additive), stronger as night falls."""
     glow = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
     halo = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
     g, hd = ImageDraw.Draw(glow), ImageDraw.Draw(halo)
+    hd_img = halo
     r = rng('lights')
     for L in t.lights:
         if L[0] == 'window':
@@ -1410,22 +1425,22 @@ def draw_lights(t):
                     keep |= lab == i
             if keep.any():
                 lit = Image.new('RGBA', (mask.shape[1], mask.shape[0]), LIGHT_WARM + (0,))
-                lit.putalpha(Image.fromarray((keep * 225).astype('uint8')))
+                lit.putalpha(Image.fromarray((keep * 190).astype('uint8')))
                 glow.alpha_composite(lit, (x, y))
-                soft = Image.fromarray((ndimage.binary_dilation(keep, iterations=4) * 85).astype('uint8'))
+                soft = Image.fromarray((ndimage.binary_dilation(keep, iterations=3) * 60).astype('uint8'))
                 hl = Image.new('RGBA', lit.size, LIGHT_WARM + (0,))
                 hl.putalpha(soft)
                 halo.alpha_composite(hl, (x, y))
         elif L[0] == 'porch':
             _, x, y = L
             g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 240, 190, 255))
-            hd.ellipse([x - 22, y - 12, x + 22, y + 26], fill=LIGHT_WARM + (70,))
+            pool(hd_img, x, y + 8, 26, 22, LIGHT_WARM, 140)
         elif L[0] == 'lamp':
             _, x, y, base = L
             g.rectangle([x - 7, y - 5, x + 6, y + 4], fill=(255, 244, 200, 255))
-            hd.ellipse([x - 16, y - 14, x + 16, y + 14], fill=LIGHT_WARM + (120,))
-            hd.ellipse([x - 46, base - 22, x + 46, base + 18], fill=LIGHT_WARM + (95,))
-    halo = halo.filter(ImageFilter.GaussianBlur(9))
+            pool(hd_img, x, y, 24, 24, LIGHT_WARM, 200)           # around the lamp head
+            pool(hd_img, x, base, 58, 28, LIGHT_WARM, 165)        # and a soft pool on the ground
+    halo = halo.filter(ImageFilter.GaussianBlur(4))
     halo.alpha_composite(glow)
     return halo
 

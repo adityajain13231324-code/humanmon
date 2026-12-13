@@ -1,0 +1,77 @@
+{
+	"_about": "What your lead hero says when you face them while they follow you and press Z (scripts/overworld/partner_follower.gd). Per hero: \"any\" (always), \"night\" (after dark) and lines for one map (its map id). Map lines win over night lines, night lines over \"any\". Heroes with no entry use \"_any\". Original lines written for Humanmon (2026-12-13); no quotes from films, comics or games. Checked by tests/partner_follower_test.gd: unknown heroes, unknown maps and empty lines are errors.",
+	"lines": {
+		"_any": {
+			"any": ["(They give you a nod. Ready when you are.)", "(They glance at your gauntlet, then back at the road.)", "(They seem glad to be walking with you.)"],
+			"night": ["(They look up at the stars for a while.)"]
+		},
+		"iron_man": {
+			"any": ["Your gauntlet hums when we walk fast. I'd love to put it on a test bench.", "I ran the numbers on this town. Lovely place. Terrible phone signal.", "You lead, I'll handle the fancy stuff. Deal?"],
+			"night": ["My suit lights are on low. Don't want to scare the crickets.", "Night walks. Good for thinking. Bad for my sleep schedule."],
+			"hopewell_town": ["Your mom offered me tea. I said yes before I knew what I was agreeing to."],
+			"route1": ["Those six pedestals back there? Old tech. Older than anything I've built."],
+			"kogane_crossing": ["Paper lanterns, stone paths... somebody here really understands lighting."],
+			"sable_ink_cave": ["Dark in here. Good thing I glow a little."],
+			"comet_hollow": ["Whatever fell here is still warm. Scientifically speaking, that's a lot of warm."]
+		},
+		"captain_america": {
+			"any": ["Keep your eyes open and your head up. We'll be fine.", "You're doing well. Don't let anyone tell you otherwise.", "When it gets tough, we stick together. That's the whole plan."],
+			"night": ["Quiet night. Those are worth something.", "Get some rest when you can. I'll keep watch."],
+			"hopewell_town": ["Good town. Good people. That's worth protecting."],
+			"route1": ["Stay on the path when the grass gets tall. Easier to see what's coming."],
+			"kogane_crossing": ["The old man by the shrine told me a story. I listened to the whole thing."],
+			"sable_ink_cave": ["Stay close. I've got the front."]
+		},
+		"thor": {
+			"any": ["A fine day for a march! Every day is, with a friend.", "My arm grows restless. Is there no one to spar with?", "You walk like a warrior. A small one. A promising one!"],
+			"night": ["The sky here is different from my home's. Still beautiful.", "I could brighten the night with a little lightning... no? Very well."],
+			"route1": ["This forest feels old. The trees remember things."],
+			"kogane_crossing": ["The tea in this village is excellent. I have had nine cups."],
+			"sable_ink_cave": ["I dislike caves. Too little sky."],
+			"windline_ridge": ["Ah, a proper wind! It feels like home up here."]
+		},
+		"spider_man": {
+			"any": ["Okay, small confession: walking is way slower than swinging.", "You ever notice how many fences this place has? Great for sitting on.", "If you need a lookout, I'm basically a professional."],
+			"night": ["Night patrol! I'll keep an ear out. And an eye. And a tingle."],
+			"route1": ["So many trees. So few tall buildings. I'm adjusting."],
+			"sable_ink_cave": ["Cave ceiling. Perfect. I could totally hang out up there."]
+		},
+		"kratos": {
+			"any": ["...", "Watch the tree line. Not the path.", "You fight better than you did. Keep it that way."],
+			"night": ["Rest while the night is quiet. It will not always be."],
+			"route1": ["The ring is awake now. It is watching you, too."],
+			"sable_ink_cave": ["Something here does not want to be found. Good. Neither do I."]
+		},
+		"goku": {
+			"any": ["Hey, after this, want to train? Just a little? Okay, a lot.", "I'm starving. Do you think the tea stall has noodles?", "You've gotten stronger! I can tell from how you walk."],
+			"night": ["Training under the stars is the best. Five minutes? Ten?"],
+			"kogane_crossing": ["This place smells like rice and rain. I like it!"],
+			"windline_ridge": ["Great spot for training! Wind pushes back, you push harder!"]
+		},
+		"batman": {
+			"any": ["Stay alert. Something's been watching this road.", "I've mapped every exit in this town. Just in case.", "You trust too easily. That's not always a weakness."],
+			"night": ["This is my time. I see better in the dark.", "Keep moving. Night hides more than it shows."],
+			"sable_ink_cave": ["Caves are honest. You always know where you stand."]
+		},
+		"black_widow": {
+			"any": ["Walk like you belong here. Nobody questions you then.", "I counted three Blots in that last field. You saw two.", "Not bad. You're learning to read a room."],
+			"night": ["Night's good for quiet work. Keep your voice down."],
+			"kogane_crossing": ["The lantern keeper sees everything that comes through this village. Smart."]
+		},
+		"flash": {
+			"any": ["Is it weird that walking feels like standing still?", "I ran around the whole route while you were reading that sign. Twice.", "Okay, okay, I'll stay behind you. Mostly."],
+			"night": ["The stars look the same at any speed. That's kind of nice."],
+			"windline_ridge": ["This wind is basically a free speed boost. Love it."]
+		},
+		"edward_elric": {
+			"any": ["Everything you get costs something. Remember that.", "Your gauntlet doesn't follow any rules I know. I want to study it.", "Don't make that face. I'm not short, the grass is tall."],
+			"night": ["Couldn't sleep. Too many questions about those Stones."],
+			"comet_hollow": ["The ground here changed shape. Something pushed it. Hard."]
+		},
+		"deadpool": {
+			"any": ["Fun fact: I'm walking behind you so I can't see where we're going. Trust issues!", "Is this the part where you talk to me? Hi! Love this part.", "Let's go fight something. Or eat something. Same energy."],
+			"night": ["Spooky night walk. I call dibs on screaming first."],
+			"kogane_crossing": ["The tea stall lady said I can't sit on the counter. Rude. Accurate, but rude."]
+		}
+	}
+}

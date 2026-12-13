@@ -35,6 +35,8 @@ PEDESTALS = [((5, 5), 1, hexc('f08a3a')),      # orange
              ((5, 7), 1, hexc('5ccc5c')),      # green
              ((10, 7), 1, hexc('b46ae8')),     # purple
              ((7, 8), 2, hexc('4a78f0'))]      # blue, two tiles wide
+SHRINE = dict(cx=8 * T, cy=6 * T + 12, rx=150, ry=86)   # the round stone dais the six pedestals stand on
+SHRINE_LANTERNS = [(4, 8), (5, 8)]
 CABIN = dict(x=14, y=16, spec=dict(w=6, h=5, roof='gable', roof_c=hexc('a8643a'), wall='siding', wall_c=hexc('c8925a'),
                                    doors=[3], door_c=hexc('6a4426'), windows=[1, 5], curtains=hexc('f4e2b0'),
                                    chimney=True, over=30, flowerbox=True, pots=True))
@@ -143,6 +145,10 @@ def place(t, kind, W, H):
         elif k in ('rock', 'bush', 'barrel'):
             t.obj(k, x, y)
             used.add((x, y))
+    for (x, y) in SHRINE_LANTERNS:         # two stone lanterns on the ring's south-west edge (were pines over the floor)
+        if kind.get((x, y)) == 'forest':
+            t.obj('shrine_lantern', x, y)
+            used.add((x, y))
     for (x, y) in ((39, 7), (42, 8), (41, 10)):
         if kind.get((x, y)) == 'hill':
             t.objs.append(dict(kind='bush', x=x, y=y, w=1, h=1, blocks=True))
@@ -172,21 +178,71 @@ def place(t, kind, W, H):
 # ================================================================== new objects (same palette and outline as Hopewell)
 
 def obj_pedestal(w, col):
-    img = new(w * T, T + 18)
+    """A carved stone pillar on a stepped plinth, with three claws holding a cut gem. The gem's centre stays where
+    scripts/overworld/pedestal_glow.gd draws the awake glow (8 px above the pedestal's tile)."""
+    H = T + 24
+    img = new(w * T, H)
     d = ImageDraw.Draw(img)
     cx = w * T // 2
-    stone, sd, sl = hexc('b8b2a2'), hexc('857f72'), hexc('dcd6c6')
-    rect(d, cx - 13, 30, 26, 14, sd)                 # base
-    rect(d, cx - 13, 30, 26, 3, stone)
-    rect(d, cx - 10, 20, 20, 12, stone)              # column
-    vline(d, cx - 10, 20, 12, sl)
-    vline(d, cx + 9, 20, 12, sd)
-    rect(d, cx - 12, 17, 24, 4, sl)                  # cap
-    # the Stone: a faceted gem
-    ellipse(d, cx - 8, 1, 16, 18, shade(col, 0.62))
-    ellipse(d, cx - 7, 1, 13, 15, col)
-    ellipse(d, cx - 4, 3, 5, 6, shade(col, 1.45))
-    d.point((cx + 3, 12), fill=shade(col, 1.3))
+    st, sd, sdd, sl = hexc('bdb8a8'), hexc('8f8a7b'), hexc('6c685c'), hexc('e2ddcc')
+    gy = H - 40                                      # gem centre in this picture
+    # plinth: two steps
+    rect(d, cx - 15, H - 9, 30, 8, sd)
+    hline(d, cx - 15, H - 9, 30, st)
+    hline(d, cx - 14, H - 2, 28, sdd)
+    rect(d, cx - 12, H - 14, 24, 6, st)
+    hline(d, cx - 12, H - 14, 24, sl)
+    hline(d, cx - 12, H - 9, 24, sdd)
+    # column with carved grooves, lit from the left
+    rect(d, cx - 8, gy + 14, 16, H - 14 - (gy + 14), st)
+    vline(d, cx - 8, gy + 14, H - 14 - (gy + 14), sl)
+    vline(d, cx + 7, gy + 14, H - 14 - (gy + 14), sd)
+    for gx in (cx - 4, cx, cx + 4):
+        vline(d, gx, gy + 17, H - 20 - (gy + 17), sd)
+        vline(d, gx - 1, gy + 17, H - 20 - (gy + 17), sl)
+    # a band of the Stone's colour round the column (the "socket" it belongs to)
+    rect(d, cx - 8, gy + 20, 16, 2, shade(col, 0.55))
+    hline(d, cx - 8, gy + 20, 16, shade(col, 0.8))
+    # capital
+    rect(d, cx - 11, gy + 10, 22, 5, st)
+    hline(d, cx - 11, gy + 10, 22, sl)
+    hline(d, cx - 11, gy + 14, 22, sdd)
+    # three claws holding the gem
+    for x0, x1 in ((cx - 9, cx - 6), (cx + 6, cx + 9)):
+        d.polygon([(x0, gy + 10), (x1, gy + 10), (x1 - (1 if x0 < cx else -1), gy + 2)], fill=sd)
+    rect(d, cx - 1, gy + 7, 3, 4, sd)
+    # the gem: a cut stone with a light top facet, two side facets and a dark point
+    dk, md, lt = shade(col, 0.52), shade(col, 0.85), shade(col, 1.35)
+    d.polygon([(cx, gy - 10), (cx - 8, gy - 2), (cx - 6, gy + 6), (cx, gy + 9), (cx + 6, gy + 6), (cx + 8, gy - 2)], fill=md)
+    d.polygon([(cx, gy - 10), (cx - 8, gy - 2), (cx, gy - 1)], fill=lt)              # top-left facet
+    d.polygon([(cx, gy - 10), (cx + 8, gy - 2), (cx, gy - 1)], fill=col)             # top-right facet
+    d.polygon([(cx + 8, gy - 2), (cx + 6, gy + 6), (cx, gy + 9), (cx, gy - 1)], fill=dk)  # shaded right side
+    d.polygon([(cx - 8, gy - 2), (cx - 6, gy + 6), (cx, gy + 9), (cx, gy - 1)], fill=md)
+    hline(d, cx - 7, gy - 2, 15, shade(col, 1.15))                                     # the girdle
+    rect(d, cx - 4, gy - 6, 2, 2, (255, 255, 255, 230))                                 # glint
+    d.point((cx + 3, gy + 3), fill=shade(col, 1.6))
+    return outline(img)
+
+
+def obj_shrine_lantern():
+    """A small stone lantern (moss on the cap) at the edge of the pedestal ring."""
+    img = new(T, T + 22)
+    d = ImageDraw.Draw(img)
+    st, sd, sl, sdd = hexc('b4af9f'), hexc('878274'), hexc('d8d3c2'), hexc('66625a')
+    cx, H = 16, T + 22
+    rect(d, cx - 8, H - 6, 16, 5, sd)
+    hline(d, cx - 8, H - 6, 16, st)
+    rect(d, cx - 3, H - 18, 6, 12, st)
+    vline(d, cx - 3, H - 18, 12, sl)
+    vline(d, cx + 2, H - 18, 12, sd)
+    rect(d, cx - 7, H - 24, 14, 6, sd)              # the light box
+    rect(d, cx - 4, H - 23, 8, 4, hexc('3a3228'))
+    rect(d, cx - 3, H - 22, 6, 2, hexc('f2c46a'))     # a faint flame inside
+    d.polygon([(cx - 11, H - 24), (cx + 11, H - 24), (cx + 6, H - 30), (cx - 6, H - 30)], fill=st)   # cap
+    hline(d, cx - 11, H - 24, 22, sdd)
+    hline(d, cx - 6, H - 30, 12, sl)
+    rect(d, cx - 2, H - 33, 4, 3, st)
+    rect(d, cx - 6, H - 29, 5, 2, hexc('7cae5a'))     # moss
     return outline(img)
 
 
@@ -223,6 +279,8 @@ def render(t, o):
         return obj_small_pine(seed)
     if o['kind'] == 'tablet':
         return obj_tablet()
+    if o['kind'] == 'shrine_lantern':
+        return obj_shrine_lantern()
     return mt.render_obj(t, o)
 
 
@@ -333,50 +391,129 @@ def grass_front_tile():
 
 
 def paint_forest_floor(img, kind):
-    """Under the trees the grass is in shade, so the tree wall reads as one dense forest."""
-    d = ImageDraw.Draw(img)
+    """Under the trees the grass is in shade, so the tree wall reads as one dense forest. The shade is blurred, so
+    it fades out towards the open grass instead of stopping in hard tile squares."""
+    from PIL import ImageFilter
     floor, floor_d = mix(P['grass_d'], P['grass'], 0.78), mix(P['grass_d'], P['grass'], 0.4)
+    mask = Image.new('L', img.size, 0)
+    md = ImageDraw.Draw(mask)
+    marks = []
     for (x, y), k in kind.items():
         near = [kind.get((x + dx, y + dy), 'edge' if not (0 <= x + dx < 48 and 0 <= y + dy < 36) else 'open')
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         if k == 'forest' and 'open' not in near:
-            rect(d, x * T, y * T, T, T, floor)
+            md.rectangle([x * T, y * T, x * T + T - 1, y * T + T - 1], fill=255)
             r = rng('ff', x, y)
             for _ in range(3):
-                px, py = x * T + r.randint(2, 26), y * T + r.randint(2, 26)
-                hline(d, px, py, 3, floor_d)
+                marks.append((x * T + r.randint(2, 26), y * T + r.randint(2, 26)))
+    mask = mask.filter(ImageFilter.GaussianBlur(9))
+    # only grass is shaded (paths, water, ledges painted earlier keep their colour)
+    arr = np.array(img)
+    grassy = np.all(np.abs(arr[:, :, :3].astype(int) - np.array(P['grass'][:3])) < 40, axis=2)
+    a = (np.array(mask).astype(float) / 255.0) * grassy
+    arr[:, :, :3] = (arr[:, :, :3] * (1 - a[..., None]) + np.array(floor[:3]) * a[..., None]).astype(np.uint8)
+    img.paste(Image.fromarray(arr))
+    d = ImageDraw.Draw(img)
+    for px, py in marks:
+        hline(d, px, py, 3, floor_d)
 
 
 def paint_clearing(img, blocked):
-    """The six-pedestal clearing: mossy flagstones in a rough oval, broken up at the edges, grass creeping in."""
+    """The six-pedestal shrine: a round stone dais of curved flagstones in three rings, a carved medallion with a
+    hexagon of six sockets in the middle, and an engraved channel from the medallion to each pedestal, inlaid with that
+    Stone's colour. Moss in the joints, grass creeping over a slightly broken rim."""
+    cx, cy, rx, ry = SHRINE['cx'], SHRINE['cy'], SHRINE['rx'], SHRINE['ry']
+    x0, y0 = int(cx - rx - 4), int(cy - ry - 4)
+    w, h = int(rx * 2 + 8), int(ry * 2 + 8)
+    arr = np.array(img)
+    yy, xx = np.mgrid[0:h, 0:w]
+    px, py = xx + x0 + 0.5, yy + y0 + 0.5
+    u, v = (px - cx) / rx, (py - cy) / ry
+    k = np.sqrt(u * u + v * v)
+    ang = np.arctan2(v, u)                                   # angle on the (round) dais itself
+    rnd = np.random.default_rng(611)
+    edge = 1.0 + 0.035 * np.sin(ang * 7 + 1.3) + 0.02 * np.sin(ang * 13)
+    inside = k < edge
+    # rings and segments -> one id per slab
+    ring = np.select([k < 0.30, k < 0.56, k < 0.80], [0, 1, 2], 3)
+    segs = np.array([1, 12, 18, 26])[ring]
+    off = np.array([0.0, 0.13, 0.0, 0.07])[ring]
+    seg = np.floor(((ang / (2 * np.pi)) + 0.5 + off) * segs).astype(int) % segs
+    slab = ring * 100 + seg
+    joint = np.zeros_like(inside)
+    joint[:, :-1] |= slab[:, :-1] != slab[:, 1:]
+    joint[:-1, :] |= slab[:-1, :] != slab[1:, :]
+    below_joint = np.zeros_like(inside)
+    below_joint[1:, :] = joint[:-1, :]
+    above_joint = np.zeros_like(inside)
+    above_joint[:-1, :] = joint[1:, :]
+    # colours
+    base = np.array(hexc('bab6a6')[:3], float)
+    tone = rnd.uniform(0.93, 1.05, 400)[slab]                # every slab a touch different
+    shade_k = 1.0 - 0.10 * np.clip(k - 0.5, 0, 1)            # a little darker towards the rim
+    col = base[None, None, :] * (tone * shade_k)[..., None]
+    col[ring == 0] = np.array(hexc('a49f8f')[:3], float) * shade_k[ring == 0, None]      # the medallion
+    grain = rnd.uniform(-5, 5, (h, w))
+    col += grain[..., None]
+    col[below_joint & ~joint] += 18                           # lit top edge of each slab
+    col[above_joint & ~joint] -= 16                           # shaded bottom edge
+    col[joint] = np.array(hexc('7c786a')[:3], float)
+    # the medallion: a thin carved ring, a hexagon joining six small sockets, and a round boss in the middle
+    carve = np.abs(k - 0.285) < 0.012
+    star = np.zeros_like(inside)
+    hexpts = [(np.cos(a) * 0.20, np.sin(a) * 0.20) for a in (np.arange(6) * np.pi / 3 + np.pi / 6)]
+    for i in range(6):
+        (ax, ay), (bx, by) = hexpts[i], hexpts[(i + 1) % 6]
+        ex, ey = bx - ax, by - ay
+        t = np.clip(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey), 0, 1)
+        dx, dy = (u - ax - t * ex) * rx, (v - ay - t * ey) * ry
+        star |= np.sqrt(dx * dx + dy * dy) < 0.9
+        star |= np.hypot((u - ax) * rx, (v - ay) * ry) < 2.6        # a socket at each corner
+    star |= np.abs(np.hypot(u * rx, v * ry) - 6.5) < 1.0              # the boss
+    col[carve | star] = np.array(hexc('6e6a5e')[:3], float)
+    # channels to each pedestal, inlaid with the Stone's colour (dim until the Stone wakes; the glow is in the game)
+    inlay = np.zeros((h, w, 3))
+    has_inlay = np.zeros_like(inside)
+    for (gx, gyy), pw, c in PEDESTALS:
+        tx, ty = (gx + pw / 2) * T, (gyy + 1) * T - 4             # the foot of the pedestal
+        ex, ey = tx - cx, ty - cy
+        L = np.hypot(ex, ey)
+        ex, ey = ex / L, ey / L
+        along = (px - cx) * ex + (py - cy) * ey
+        across = np.abs(-(px - cx) * ey + (py - cy) * ex)
+        start = 0.31 * np.hypot(ex * rx, ey * ry)
+        m = (along > start) & (along < L - 10) & (across < 2.2)
+        groove = m & (across >= 1.0)
+        mid = m & (across < 1.0)
+        col[groove] = np.array(hexc('686458')[:3], float)
+        inlay[mid] = np.array(shade(c, 0.62)[:3], float)
+        has_inlay |= mid
+    col[has_inlay] = inlay[has_inlay]
+    # moss in the joints and on the outer ring, a few cracks
+    moss_n = rnd.random((h // 6 + 2, w // 6 + 2))
+    moss_n = np.kron(moss_n, np.ones((6, 6)))[:h, :w]
+    mossy = ((joint | above_joint) & (moss_n > 0.62) & (k > 0.35)) | ((ring == 3) & (moss_n > 0.86) & (rnd.random((h, w)) < 0.5))
+    col[mossy] = np.array(hexc('6f9e4e')[:3], float) + rnd.uniform(-8, 12, (int(mossy.sum()), 1))
+    # the broken rim: grass shows through a few outer slabs
+    gone = (ring == 3) & (rnd.random(400)[slab] < 0.12) & (k > 0.9)
+    paint = inside & ~gone & ~(has_inlay & ~inside)
+    col = np.clip(col, 0, 255)
+    reg = arr[y0:y0 + h, x0:x0 + w]
+    reg[paint, :3] = col[paint].astype(np.uint8)
+    # a soft dark rim where the stone meets the grass
+    rim = (~inside) & (k < edge + 0.03)
+    reg[rim, :3] = (reg[rim, :3] * 0.78).astype(np.uint8)
+    arr[y0:y0 + h, x0:x0 + w] = reg
+    img.paste(Image.fromarray(arr))
+    # grass tufts creeping over the rim
     d = ImageDraw.Draw(img)
-    base, dk, lt, moss = hexc('b4b4a0'), hexc('8c8c78'), hexc('d2d2bc'), hexc('7cae5a')
-    cx, cy, rx, ry = 7.5 * T, 6.5 * T, 4.6 * T, 2.7 * T
-    for y in range(4, 9):
-        for x in range(3, 12):
-            for sy in (0, 16):
-                offs = (0, 16) if (y + sy // 16) % 2 == 0 else (-8, 8, 24)
-                for sx in offs:
-                    x0, y0 = x * T + max(0, sx), y * T + sy
-                    w = 8 if sx < 0 else min(16, (x + 1) * T - x0)
-                    mx, my = x0 + w / 2, y0 + 8
-                    k = ((mx - cx) / rx) ** 2 + ((my - cy) / ry) ** 2
-                    r = rng('flag', x, y, sx, sy)
-                    if k > 1.0 + r.random() * 0.25:            # outside the oval: grass
-                        continue
-                    if k > 0.8 and r.random() < 0.35:           # broken stones at the rim
-                        continue
-                    rect(d, x0, y0, w, 16, shade(base, 0.93 + r.random() * 0.12))
-                    hline(d, x0, y0, w - 1, lt)
-                    hline(d, x0, y0 + 15, w, dk)
-                    vline(d, x0 + w - 1, y0, 16, dk)
-                    if r.random() < 0.3:
-                        rect(d, x0 + r.randint(1, max(1, w - 5)), y0 + r.randint(2, 10), 4, 3, moss)
-                    if k > 0.7:                                 # grass tufts growing over the outer stones
-                        for _ in range(2):
-                            px, py = x0 + r.randint(0, max(0, w - 4)), y0 + r.randint(0, 12)
-                            for ox, oy in ((0, 2), (1, 1), (2, 2), (3, 0)):
-                                d.point((px + ox, py + oy), fill=P['grass_d'])
+    r = rng('dais')
+    for i in range(70):
+        a = r.random() * 2 * np.pi
+        kk = 0.93 + r.random() * 0.09
+        tx, ty = int(cx + np.cos(a) * rx * kk), int(cy + np.sin(a) * ry * kk)
+        for ox, oy in ((0, 2), (1, 1), (2, 2), (3, 0), (4, 2)):
+            d.point((tx + ox, ty + oy), fill=P['grass_d'] if i % 3 else P['grass'])
 
 
 def paint_ledges(img, m):
@@ -509,7 +646,7 @@ def compose(t, kind, m):
             gd.ellipse([x + 4, y + 40, x + 62, y + 66], fill=(20, 60, 30, 70))
         elif o['kind'] == 'building':
             gd.rectangle([x + 6, y + o['h'] * T, x + o['w'] * T - 2, y + o['h'] * T + 5], fill=(20, 50, 30, 60))
-        elif o['kind'] in ('rock', 'bush', 'barrel', 'small_pine', 'pedestal', 'tablet'):
+        elif o['kind'] in ('rock', 'bush', 'barrel', 'small_pine', 'pedestal', 'tablet', 'shrine_lantern'):
             gd.ellipse([x + 4, y + 24, x + o['w'] * T - 4, y + 32], fill=(20, 60, 30, 60))
     ground.alpha_composite(shadows)
     for o in sorted(t.objs, key=lambda o: (o['y'] + o['h'], o['x'])):
@@ -526,7 +663,7 @@ def compose(t, kind, m):
         gx, gy = max(0, ix), max(0, iy)
         ground.alpha_composite(src, (gx, gy))
         over = fy - iy                       # the part above the footprint hangs over people standing behind it
-        if over > max(0, -iy) and o['kind'] in ('tree', 'building', 'small_pine', 'pedestal', 'tablet', 'sign'):
+        if over > max(0, -iy) and o['kind'] in ('tree', 'building', 'small_pine', 'pedestal', 'tablet', 'sign', 'shrine_lantern'):
             part = img.crop((0, max(0, -iy), img.width, over))
             if ix < 0:
                 part = part.crop((-ix, 0, part.width, part.height))

@@ -51,7 +51,7 @@ static func clean(data: Dictionary, content: ContentDB) -> Dictionary:
 
 static func _clean_settings(data: Dictionary) -> Dictionary:
 	var out := {}
-	for key in ["reduced_motion", "sound", "music", "weather", "hud", "fullscreen"]:
+	for key in ["reduced_motion", "sound", "music", "weather", "hud", "partner", "fullscreen"]:
 		if typeof(data.get(key)) == TYPE_BOOL:
 			out[key] = data[key]
 	for key in ["music_vol", "sfx_vol", "ambience_vol"]:

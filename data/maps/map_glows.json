@@ -1,0 +1,253 @@
+{
+	"_about": "Dark maps and what glows in them (map pixels). darkness: how dark the unlit parts get (0-1). Your own light follows you. Crystal spots were found from the purple crystals in the cave picture; shrooms match data/story/route_life_placements.json; daylight is the way out. Drawn by scripts/overworld/cave_light.gd.",
+	"sable_ink_cave": {
+		"darkness": 0.84,
+		"player_light": {
+			"radius": 130,
+			"strength": 1.0,
+			"color": "ffcf8a"
+		},
+		"lights": [
+			{
+				"at": [
+					303,
+					144
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					431,
+					208
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					847,
+					208
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					47,
+					304
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					79,
+					304
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					751,
+					304
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					463,
+					336
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					1071,
+					400
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					335,
+					432
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					847,
+					464
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					751,
+					496
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					751,
+					592
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					143,
+					752
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					175,
+					784
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					1007,
+					784
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					719,
+					848
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					431,
+					880
+				],
+				"radius": 46,
+				"strength": 0.55,
+				"color": "b47cff",
+				"kind": "crystal"
+			},
+			{
+				"at": [
+					217,
+					342
+				],
+				"radius": 54,
+				"strength": 0.6,
+				"color": "5fe8d0",
+				"kind": "shroom"
+			},
+			{
+				"at": [
+					774,
+					426
+				],
+				"radius": 54,
+				"strength": 0.6,
+				"color": "5fe8d0",
+				"kind": "shroom"
+			},
+			{
+				"at": [
+					219,
+					732
+				],
+				"radius": 54,
+				"strength": 0.6,
+				"color": "5fe8d0",
+				"kind": "shroom"
+			},
+			{
+				"at": [
+					1140,
+					752
+				],
+				"radius": 190,
+				"strength": 1.0,
+				"color": "cfe4ff",
+				"kind": "daylight"
+			},
+			{
+				"at": [
+					465,
+					520
+				],
+				"radius": 70,
+				"strength": 0.5,
+				"color": "d8e6ff",
+				"kind": "shaft"
+			},
+			{
+				"at": [
+					850,
+					395
+				],
+				"radius": 70,
+				"strength": 0.5,
+				"color": "d8e6ff",
+				"kind": "shaft"
+			},
+			{
+				"at": [
+					240,
+					236
+				],
+				"radius": 64,
+				"strength": 0.3,
+				"color": "7a4ad8",
+				"kind": "ink"
+			}
+		]
+	}
+}

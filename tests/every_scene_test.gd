@@ -48,7 +48,7 @@ func _flags_from_maps() -> Array[String]:
 		if not d is Dictionary:
 			continue
 		for n: Dictionary in (d as Dictionary).get("npcs", []):
-			for k in ["hide_if", "show_if", "victory_flag", "after_flag", "flag"]:
+			for k in ["hide_if", "show_if", "event_if", "victory_flag", "after_flag", "flag"]:
 				if n.has(k) and str(n[k]) != "" and not out.has(str(n[k])):
 					out.append(str(n[k]))
 		for w: Dictionary in (d as Dictionary).get("warps", []):
@@ -386,6 +386,8 @@ func _map_battles() -> void:
 				story["flags"].erase(str(n["hide_if"]))
 			if str(n.get("show_if", "")) != "":
 				Story.set_flag(story, str(n["show_if"]))   # the moment that brings them (e.g. a Stone waking)
+			if str(n.get("event_if", "")) != "":
+				Story.set_flag(story, str(n["event_if"]))  # the moment that opens their battle (Kratos: a Stone awake)
 			var w := await _open(map_id)
 			if w == null:
 				check(false, "%s opens for %s's battle" % [map_id, n["id"]])

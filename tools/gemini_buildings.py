@@ -113,6 +113,29 @@ def glass(img):
     return m
 
 
+def window_light(img, box, seed=0):
+    """Night light for one window box of a Kogane building, as (core, halo) alpha arrays the size of the box.
+    The light comes from inside, so it shows in the dark gaps of the wooden lattice and through paper and blinds,
+    while the slats stay dark and the pale plaster around the window stays unlit. It is a little stronger at the
+    bottom (the lamp stands on the floor) and each window gets its own brightness."""
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
+    a = np.array(img.crop((x0, y0, x1, y1))).astype(float)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255
+    sat = (np.max(a[..., :3], -1) - np.min(a[..., :3], -1)) / 255
+    gap = np.clip((0.52 - lum) / 0.40, 0, 1) ** 0.8              # dark openings between the slats
+    paper = np.clip((lum - 0.55) / 0.25, 0, 1) * (sat > 0.12)     # warm paper / bamboo blinds
+    plaster = (lum > 0.72) & (sat < 0.12)
+    core = np.maximum(gap, 0.45 * paper)
+    core[plaster] = 0
+    core[al < 128] = 0
+    h = core.shape[0]
+    core *= (0.78 + 0.22 * np.linspace(0, 1, h))[:, None]          # brighter towards the floor
+    rnd = np.random.default_rng(seed)
+    core *= rnd.uniform(0.82, 1.0)
+    return core
+
+
 def silhouette_shadow(img, down=5, right=2, alpha=62):
     """A soft shadow the shape of the building, shifted down and right; drawn under it, only its lower edge shows."""
     a = np.array(img)[..., 3] > 0

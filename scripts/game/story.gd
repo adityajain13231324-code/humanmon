@@ -242,10 +242,24 @@ static func has(story: Dictionary, flag: String) -> bool:
 
 
 ## Keep a compact, unique list of the Humanmons encountered in Story Mode.
-static func note_seen(story: Dictionary, id: String) -> void:
+## `place` (optional) is where you first saw it; the Humandex shows it as "Seen near ..." until you link it.
+static func note_seen(story: Dictionary, id: String, place := "") -> void:
 	var seen: Array = story.get_or_add("field_seen", [])
 	if not seen.has(id):
 		seen.append(id)
+	if place != "":
+		var where: Dictionary = story.get_or_add("seen_where", {})
+		if not where.has(id):
+			where[id] = place
+
+
+## A place name from a save, kept short and plain (letters, numbers, spaces and a little punctuation).
+static func clean_place(p: String) -> String:
+	var out := ""
+	for ch in p.strip_edges().left(32):
+		if ch.unicode_at(0) >= 32 and ch != "\\":
+			out += ch
+	return out
 
 
 ## Remembers that the player has been on this map (the Town Map and Journal use it).
@@ -419,9 +433,11 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			if typeof(map_visited) == TYPE_STRING:
 				note_visit(out, map_visited)
 	if typeof(d.get("field_seen")) == TYPE_ARRAY:
+		var where: Dictionary = d.get("seen_where", {}) if typeof(d.get("seen_where")) == TYPE_DICTIONARY else {}
 		for id in d["field_seen"]:
 			if typeof(id) == TYPE_STRING and content.characters.has(id) and content.get_character(id).kind == "humanmon":
-				note_seen(out, id)
+				var place: Variant = where.get(id, "")
+				note_seen(out, id, clean_place(str(place)) if typeof(place) == TYPE_STRING else "")
 	# Saves from before Stones could awaken: a Warden already beaten has woken its Stone.
 	for warden_flag in WARDEN_STONES:
 		if has(out, warden_flag):

@@ -1,6 +1,17 @@
 # HANDOFF — where HUMANMON stands
 
-## Current status (2026-12-08)
+## Current status (2026-12-13)
+- **Branch `claude/polish-2`** (from `chatgpt/batch-8`, with `chatgpt/batch-6` merged in): ChatGPT batches 6-8 plus
+  Claude's field polish and batch 9. Faster walking (5 tiles a second) drawn smoothly between ticks, a small glass
+  corner clock, doors that open onto the dark when you go in or out (`scripts/overworld/door_opening.gd`,
+  `data/maps/door_frames.json`), natural window and lamp light at night, a dark cave with your own light
+  (`scripts/overworld/cave_light.gd`, `data/maps/map_glows.json`), the carved Stone ring with Kratos always there,
+  your lead hero following you (`scripts/overworld/partner_follower.gd`, `data/story/partner_lines.json`, OPTIONS →
+  CONTROLS → Partner follows) and the Humandex "Found:" / "Seen near" lines. Decisions: "Field polish and batch 9".
+  Checks: `tests/field_polish_test.gd`, `tests/partner_follower_test.gd`. Batches 6-9 are finished; ChatGPT has no
+  batch left in `NEXT_SESSION_CHATGPT.txt`.
+
+## Earlier status (2026-12-08)
 - **Route 1 is done and on `main`.** Route 1, the Three-Way Fork, Kogane Crossing (with its clinic and tea stall),
   Sable Ink Cave (Ink Warden) and Windline Ridge are all playable. Goku's clearing spar, ledges, tall grass with
   wild Humanmons, trainers who spot you, and Pokémon-style level-ups are in. What changed, in plain words:

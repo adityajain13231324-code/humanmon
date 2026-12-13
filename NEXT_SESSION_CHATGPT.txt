@@ -323,6 +323,7 @@ BATCH 8 HAND-BACK: same as batch 7. Then STOP.
 
 ------------------------------------------------------------------------
 7. BATCH 9: partner follows you, more wild heroes, Codex text
+   (DONE by Claude on 2026-12-13, branch claude/polish-2. Do not redo it.)
 ------------------------------------------------------------------------
 Only when the owner says "continue with batch 9". New worktree from
 chatgpt/batch-8.

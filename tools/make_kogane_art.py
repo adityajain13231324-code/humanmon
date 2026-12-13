@@ -18,6 +18,8 @@ the dojo, and the koi garden. The washed-out north road stays fenced (Chapter 2)
 """
 import json
 import math
+
+import numpy as np
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -694,6 +696,9 @@ def paint_paths_extra(img, ter):
         ellipse(d, x * T + 9, y * T + 9, 13, 9, hexc('c8c2b4'))
 
 
+pool = mt.pool
+
+
 def lights_layer(t, objs):
     glow = Image.new('RGBA', (W * T, H * T), (0, 0, 0, 0))
     halo = Image.new('RGBA', (W * T, H * T), (0, 0, 0, 0))
@@ -707,27 +712,35 @@ def lights_layer(t, objs):
             iy = y + o['h'] * T - f.img.height
             for dc in spec.get('doors', [])[:1]:
                 cx, gy = x + dc * T + T // 2, y + o['h'] * T - 40
-                hd.ellipse([cx - 30, gy - 24, cx + 30, gy + 30], fill=warm + (80,))
+                pool(halo, cx, gy + 3, 34, 30, warm, 140)     # light spilling out of the doorway
             for lx, ly in f.lamps:
                 g.ellipse([ix + lx - 4, iy + ly - 6, ix + lx + 4, iy + ly + 6], fill=(255, 220, 160, 255))
-                hd.ellipse([ix + lx - 20, iy + ly - 20, ix + lx + 20, iy + ly + 20], fill=warm + (110,))
+                pool(halo, ix + lx, iy + ly + 4, 26, 26, warm, 190)
             for n, (x0, y0, x1, y1) in enumerate(f.windows):
                 if rng('win', o['x'], o['y'], n).random() < 0.8:
-                    g.rectangle([ix + x0, iy + y0, ix + x1, iy + y1], fill=warm + (125,))
-                    hd.rectangle([ix + x0 - 4, iy + y0 - 4, ix + x1 + 4, iy + y1 + 6], fill=warm + (70,))
+                    # light through the lattice gaps and paper only (not a flat box over the window)
+                    core = gb.window_light(f.img, (x0, y0, x1, y1), seed=o['x'] * 97 + o['y'] * 13 + n)
+                    tone = (255, 196, 112) if n % 2 else (255, 210, 135)
+                    lit = Image.new('RGBA', (core.shape[1], core.shape[0]), tone + (0,))
+                    lit.putalpha(Image.fromarray((core * 235).astype('uint8')))
+                    glow.alpha_composite(lit, (int(ix + x0), int(iy + y0)))
+                    # a soft spill of light on the wall and ground around the window
+                    hl = Image.new('RGBA', lit.size, warm + (0,))
+                    hl.putalpha(Image.fromarray((np.clip(core * 1.6, 0, 1) * 60).astype('uint8')))
+                    halo.alpha_composite(hl, (int(ix + x0), int(iy + y0)))
             if o['kind'] == 'shrine':
                 cx = x + o['w'] * T // 2
-                hd.ellipse([cx - 90, y + o['h'] * T - 70, cx + 90, y + o['h'] * T + 20], fill=warm + (70,))
+                pool(halo, cx, y + o['h'] * T - 25, 92, 48, warm, 125)
         elif o['kind'] == 'machiya':
             spec = o['spec']
             bw, bh = o['w'] * T, o['h'] * T
             for dc in spec.get('doors', [])[:1]:
                 cx = x + dc * T + T // 2
                 gy = y + bh - 4 - 2 * T + 14
-                hd.ellipse([cx - 30, gy - 10, cx + 30, gy + 40], fill=warm + (80,))
+                pool(halo, cx, gy + 15, 34, 28, warm, 140)
                 if spec.get('lantern', True):
                     g.ellipse([cx + 15, gy + 1, cx + 23, gy + 12], fill=(255, 220, 160, 255))
-                    hd.ellipse([cx, gy - 14, cx + 38, gy + 26], fill=warm + (110,))
+                    pool(halo, cx + 19, gy + 6, 24, 24, warm, 190)
             for col in spec.get('windows', []):
                 wx = x + int(col * T + T // 2) - 9
                 wy = y + bh - (2 * T + 6) - 12
@@ -736,14 +749,15 @@ def lights_layer(t, objs):
                     hd.rectangle([wx - 4, wy - 4, wx + 22, wy + 18], fill=warm + (70,))
         elif o['kind'] in ('stone_lantern',):
             g.rectangle([x + 12, y + T - 54 + 19, x + 19, y + T - 54 + 24], fill=(255, 232, 170, 255))
-            hd.ellipse([x - 18, y - 22, x + 50, y + 34], fill=warm + (110,))
+            pool(halo, x + 16, y + 6, 40, 34, warm, 185)
         elif o['kind'] == 'lantern_post':
             g.ellipse([x + 20, y + T - 64 + 14, x + 29, y + T - 64 + 26], fill=(255, 220, 160, 255))
-            hd.ellipse([x - 22, y - 40, x + 70, y + 40], fill=warm + (120,))
+            pool(halo, x + 24, y - 12, 26, 26, warm, 200)   # around the lamp head
+            pool(halo, x + 24, y + 28, 56, 26, warm, 150)   # and a wide pool on the ground below
         elif o['kind'] == 'shrine':
             cx = x + o['w'] * T // 2
-            hd.ellipse([cx - 90, y + o['h'] * T - 70, cx + 90, y + o['h'] * T + 20], fill=warm + (70,))
-    halo = halo.filter(ImageFilter.GaussianBlur(9))
+            pool(halo, cx, y + o['h'] * T - 25, 92, 48, warm, 125)
+    halo = halo.filter(ImageFilter.GaussianBlur(4))
     halo.alpha_composite(glow)
     return halo
 

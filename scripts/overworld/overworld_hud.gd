@@ -3,7 +3,10 @@ extends Control
 ## The small corner display while walking in Story Mode: the time, the day, a weather icon and your
 ## partner's HP, plus a run-mode badge while active. Hidden during conversations and menus.
 
-const BOX := Rect2(492, 8, 140, 46)
+const BOX := Rect2(538, 6, 96, 28)   # a small glass chip in the top-right corner (was 140x46)
+const GLASS := Color(0.07, 0.08, 0.13)
+const INK := Color(0.96, 0.95, 0.90)
+const INK_DIM := Color(0.70, 0.72, 0.80)
 
 var main: Node
 var ow: Node
@@ -39,20 +42,37 @@ func _draw() -> void:
 	var minute := WorldTime.now(story, st)
 	var w := WorldTime.weather(story, st)
 	var party: Array = story.get("party", [])
-	var h := BOX.size.y + (22.0 if not party.is_empty() else 0.0)
-	var r := Rect2(BOX.position, Vector2(BOX.size.x, h))
-	draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.25 * a))
-	draw_rect(r, Color(0.97, 0.97, 0.95, 0.92 * a))
-	draw_rect(r, Color(0.29, 0.35, 0.44, a), false, 2.0)
+	var r := BOX
+	var glass := StyleBoxFlat.new()
+	glass.bg_color = Color(GLASS, 0.74 * a)
+	glass.set_corner_radius_all(6)
+	glass.border_color = Color(1, 1, 1, 0.10 * a)
+	glass.set_border_width_all(1)
+	draw_style_box(glass, r)
 	var dark := WorldTime.night_amount(minute) > 0.5
-	weather_icon(self, r.position + Vector2(22, 23), w, _t, a, dark)
-	draw_string(_font, r.position + Vector2(42, 22), WorldTime.clock_text(minute), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.2, 0.2, 0.27, a))
-	draw_string(_font, r.position + Vector2(42, 38), "Day %d  %s" % [int(story.get("day", 1)), WorldTime.weather_name(w, dark)], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.35, 0.38, 0.45, a))
+	var map: TownMap = ow.get("map")
+	var inside := map != null and map.indoor
+	if inside:
+		# no sky indoors: a small lantern instead of the weather
+		var lc := r.position + Vector2(14, 14)
+		draw_rect(Rect2(lc + Vector2(-3, -5), Vector2(6, 9)), Color(1.0, 0.8, 0.45, a))
+		draw_rect(Rect2(lc + Vector2(-4, -7), Vector2(8, 2)), Color(INK_DIM, a))
+		draw_rect(Rect2(lc + Vector2(-4, 4), Vector2(8, 2)), Color(INK_DIM, a))
+		draw_circle(lc, 7.0, Color(1.0, 0.75, 0.3, 0.18 * a))
+	else:
+		draw_set_transform(r.position + Vector2(14, 14), 0.0, Vector2(0.62, 0.62))
+		weather_icon(self, Vector2.ZERO, w, _t, a, dark, Color(GLASS, 0.0))
+		draw_set_transform(Vector2.ZERO)
+	var f := _font
+	var place := ("Cave" if map.id == "sable_ink_cave" else "Indoors") if inside else WorldTime.weather_name(w, dark)
+	draw_string(f, r.position + Vector2(27, 13), WorldTime.clock_text(minute), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, a))
+	draw_string(f, r.position + Vector2(27, 24), "Day %d  %s" % [int(story.get("day", 1)), place], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(INK_DIM, a))
 	if bool(ow.call("_running")):
-		var badge := Rect2(r.end.x - 74, r.end.y + 4, 74, 18)
-		draw_rect(badge, Color(0.10, 0.14, 0.24, 0.90 * a))
-		draw_rect(badge, Color(0.88, 0.70, 0.29, a), false, 1.0)
-		draw_string(_font, badge.position + Vector2(0, 13), "RUN / Shift", HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 10, Color(1.0, 0.91, 0.64, a))
+		# running: two small gold chevrons on the chip's right edge instead of a separate badge
+		var c := Vector2(r.end.x - 9, r.position.y + 10)
+		for i in 2:
+			var x := c.x - 4.0 + i * 4.0
+			draw_polyline(PackedVector2Array([Vector2(x - 2, c.y - 3), Vector2(x + 1, c.y), Vector2(x - 2, c.y + 3)]), Color(GauntletUI.GOLD_HI, a * (0.6 + 0.4 * i)), 1.5)
 	if party.is_empty():
 		return
 	var content: ContentDB = main.get("content")
@@ -62,23 +82,27 @@ func _draw() -> void:
 	var max_hp := Progression.hp_at(d.hp, lv)
 	var hp := clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp)
 	var k := float(hp) / float(maxi(1, max_hp))
-	var y := r.position.y + BOX.size.y
-	draw_rect(Rect2(r.position.x + 8, y - 2, r.size.x - 16, 1), Color(0.7, 0.74, 0.8, a))
-	draw_circle(Vector2(r.position.x + 14, y + 9), 4, Color(Stones.color(d.stone), a))
-	var bar := Rect2(r.position.x + 24, y + 5, r.size.x - 34, 8)
-	draw_rect(bar, Color(0.17, 0.2, 0.27, a))
-	var fill := Color("48c060") if k > 0.5 else (Color("e0b030") if k > 0.2 else Color("e05040"))
-	draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((bar.size.x - 2) * k, bar.size.y - 2)), Color(fill, a))
+	# the lead hero's HP: a thin bar tucked under the chip with a tiny Stone dot
+	var y := r.end.y + 4
+	draw_circle(Vector2(r.position.x + 5, y + 1.5), 2.5, Color(Stones.color(d.stone), a))
+	var bar := Rect2(r.position.x + 11, y, r.size.x - 11, 3)
+	draw_rect(bar, Color(GLASS, 0.55 * a))
+	var fill := Color("58d070") if k > 0.5 else (Color("f0c040") if k > 0.2 else Color("f05a4a"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * k, bar.size.y)), Color(fill, 0.9 * a))
 
 
 ## A tiny drawn weather picture (sun, cloud, rain, storm) centred on `c`.
-static func weather_icon(ci: CanvasItem, c: Vector2, w: String, t: float, a := 1.0, night := false) -> void:
+static func weather_icon(ci: CanvasItem, c: Vector2, w: String, t: float, a := 1.0, night := false, bite := Color(0.97, 0.97, 0.95)) -> void:
 	if night and (w == "clear" or w == "cloudy"):
 		# a crescent moon (a pale disc with a bite taken out in the box colour) and two little stars
 		var moon_c := c + (Vector2(4, -4) if w == "cloudy" else Vector2.ZERO)
 		var r := 5.5 if w == "cloudy" else 8.0
-		ci.draw_circle(moon_c, r, Color(0.98, 0.93, 0.7, a))
-		ci.draw_circle(moon_c + Vector2(r * 0.45, -r * 0.3), r * 0.8, Color(0.97, 0.97, 0.95, a))
+		if bite.a > 0.0:
+			ci.draw_circle(moon_c, r, Color(0.98, 0.93, 0.7, a))
+			ci.draw_circle(moon_c + Vector2(r * 0.45, -r * 0.3), r * 0.8, Color(bite, a))
+		else:
+			# on the see-through chip there is no box colour to "bite" with: draw the crescent as a thick arc
+			ci.draw_arc(moon_c, r * 0.68, 2.55 - 1.75, 2.55 + 1.75, 16, Color(0.98, 0.93, 0.7, a), r * 0.62, true)
 		if w == "clear":
 			var tw := 0.6 + 0.4 * sin(t * 3.0)
 			ci.draw_circle(c + Vector2(10, 7), 1.3, Color(0.95, 0.8, 0.3, a * tw))
