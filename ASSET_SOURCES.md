@@ -135,6 +135,8 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/ui/emotes/bond_*.png` | Owner's Gemini pack 6 `hero_bond_emotes.png`, cut by `tools/use_gemini_pack_6_world.py` | Owner (Gemini) | Owner-made for this game | The partner's own mood bubbles |
 | `assets/battle/fx/summon_burst.png`, `summon_burst_core.png` | Owner's Gemini pack 7 `stone_summon_burst.png`, cut by `tools/use_gemini_pack_7.py` | Owner (Gemini) | Owner-made for this game | The Stone light a hero steps out of at a battle start |
 | `assets/overworld/route1_destinations/kogane_home_{1,3,10}_*.png` | `tools/make_kogane_home.py` (drawn in code, reuses the Kogane Mart's walls) | This project | Original | Inside three Kogane houses |
+| `tools/art/buildings/kg9_*.png` (inn, mill and 12 Kogane houses on the town picture) | Owner's Gemini pack 9 (`aj folder/gemini_pack_9`), cut out by `tools/use_gemini_pack_9.py` | Owner (Gemini) | Owner's own | Kogane buildings, one sharp picture each |
+| `assets/music/{home,lab,center,*_jingle}.ogg`, `assets/sfx/gemini/*.ogg`, `assets/ambience/gemini/*.ogg` | Owner's Gemini audio pack (`humanmon_complete_audio_49pack.zip`), levelled, trimmed and loop-blended by `tools/use_audio_pack.py` | Owner (Gemini) | Owner's own | 49 sounds: 3 music loops, 6 jingles, 30 effects, 10 ambient sounds |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
 

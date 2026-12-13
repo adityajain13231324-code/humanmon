@@ -443,3 +443,36 @@ Tests: `tests/field_feel_test.gd` covers the crystals, door sounds, the run tip,
 - **Summon burst (pack 7):** at a battle start a Stone crystal appears, cracks and bursts into a column of light in the hero's Stone colour (white-hot core). The beam fires as the hero pops out. A trainer's hero now comes out of its own burst too; wild ones and Blots keep their entrance. The drawn light remains as the fallback.
 
 Tests: `field_feel_test.gd` (the three homes in and out, the burst frames and timing) and `partner_follower_test.gd` (the bond bubbles).
+
+## Sharper Kogane buildings and the owner's sound pack (Claude, 2026-12-13, branch claude/kogane-sound)
+
+- **Buildings.** Gemini pack 9 drew one building per 1024 picture (pack 5 had five per sheet, about 250 px each, so they
+  smeared). `tools/use_gemini_pack_9.py` cuts them out like pack 5, plus three spots of white the cut-out can't reach
+  (between the persimmon branch and the roof, the bamboo fence gaps, the glow round the inn's lanterns). Only near-white
+  is cleared there, so the grey roofs, the white storehouse wall and the laundry stay.
+- **Which house gets which picture** (`GEMINI` in `tools/make_kogane_art.py`): inn and mill get their own (the mill's
+  wheel lands on the river); houses by roof colour and plot shape: 1 slate, 2 corner, 3 indigo, 6 garden, 9 potter
+  (by the tea stall), 10 lantern (the lantern home), 11 fisher (by the river), 12 small (bike and sleeping cat). Houses
+  4, 5, 7 and 8 reuse one mirrored, never next to its twin. Clinic, mart, tea stall, dojo, bathhouse, shrine and pagoda
+  keep pack 5 (they already had big, sharp pictures). `kg` pictures (pack 5 and 9) all get the sharpen and edge clean-up.
+- **Doors follow the pictures.** Fitting puts each door on the column where Gemini drew it, so home 1's door is now
+  (6, 10) and home 10's (64, 32); warps, spawns and the closed-door spots move with them. The door animations were
+  measured again: homes 1 and 3 slide the lattice door together with the cloth curtain above it (the curtain parts
+  as you step in; the door alone was too short for the opening rule), home 10 is an open doorway behind a curtain.
+- **Sounds.** The 49 files are named exactly like the game's sounds, so they drop into the existing slots (music `.ogg`
+  wins over the built-in `.wav`; effects and ambience go in `gemini/` folders, see `owner_audio`). They came 10-20 dB
+  louder than the sounds they replace, so `tools/use_audio_pack.py` levels each one to its built-in sound (the per-sound
+  volumes were tuned on those): loudest 100 ms for effects, loudest 300 ms for jingles and thunder, whole-file loudness
+  for loops; never above -1 dB peak. Effects start on the sound (door_close, hit_time and clock_chime waited up to
+  0.15 s) and fade out over their last quarter (footsteps, toggles, talk and others stopped mid-sound and clicked).
+  Loops get a short blend where the end meets the start (center and lab clicked on repeat). Grass steps are cut to 92 ms
+  like the built-in ones: a longer step would still be playing when the next running step starts. Checked after encoding: no
+  effect starts late or ends loud, and every loop's jump is smaller than the audio's own step between samples.
+- **White-edge test** (`tests/white_edges_test.py`, part of `tools/check_everything.py`; Python with numpy because it
+  reads every pixel of about 400 pictures in 2 minutes). Three rules: a pale rim outside a dark outline on any cut-out
+  (a pale object without an outline, like Batman's grey suit, doesn't count); pure white trapped inside a full-size
+  cut-out; white touching grass on a town picture away from water (flowers, stall stripes and shore foam stay under the
+  limits). Drawn effects and hero battle sheets are left out: their lightning, webs and speed lines are meant to be
+  white. Each rule first runs on a picture broken on purpose. Its first run found white sheet left in five pack 6
+  props not yet on any map (well, bench, red bridge, fence, fence corner); `tools/use_gemini_pack_6_world.py` now clears
+  it (pure white only for the fence, whose pickets are cream paint).

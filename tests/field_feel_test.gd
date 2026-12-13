@@ -253,7 +253,7 @@ func run() -> void:
 	main.call("sfx_pitched", "door", 1.3)
 	main.call("sfx", "door")
 	check(slog == ["door", "door"], "a pitched sound is logged by its plain name")
-	check(str(main.call("owner_audio", "sfx", "door_close", "res://x.wav")) == "res://x.wav", "with no file of the owner's, the built-in sound stays")
+	check(str(main.call("owner_audio", "sfx", "door", "res://x.wav")) == "res://x.wav", "with no file of the owner's, the built-in sound stays")
 	check(str(main.call("owner_audio", "ambience", "", "res://y.wav")) == "res://y.wav", "an empty name keeps the fallback")
 	check(DirAccess.dir_exists_absolute("res://assets/sfx/gemini") and DirAccess.dir_exists_absolute("res://assets/ambience/gemini"), "the drop-in folders for the owner's sounds exist")
 
@@ -304,7 +304,7 @@ func run() -> void:
 	check(BattleIntro.burst_frame(0.99) == 7, "and it fades at the end")
 
 	# --- three Kogane houses can be entered, and you come back out where you went in
-	for h in [["kogane_home_1", Vector2i(7, 10)], ["kogane_home_3", Vector2i(24, 10)], ["kogane_home_10", Vector2i(65, 32)]]:
+	for h in [["kogane_home_1", Vector2i(6, 10)], ["kogane_home_3", Vector2i(24, 10)], ["kogane_home_10", Vector2i(64, 32)]]:
 		var door: Vector2i = h[1]
 		var town := await go("kogane_crossing", door + Vector2i.DOWN, "up")
 		var wp: Dictionary = town.map.warp_at(door)

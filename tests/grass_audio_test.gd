@@ -119,7 +119,8 @@ func _run() -> void:
 	if grass_a == null or grass_b == null or stone == null:
 		quit(1)
 		return
-	expect(grass_a.stream.resource_path.ends_with("/step_grass_1.wav") and grass_b.stream.resource_path.ends_with("/step_grass_2.wav"), "grass plays the new separate clips, not the GBA alias")
+	var own := func(st: AudioStream, n: String) -> bool: return st.resource_path.ends_with("/%s.wav" % n) or st.resource_path.ends_with("/gemini/%s.ogg" % n)
+	expect(own.call(grass_a.stream, "step_grass_1") and own.call(grass_b.stream, "step_grass_2"), "grass plays the new separate clips (built-in or the owner's own), not the GBA alias")
 	expect(grass_a.stream.resource_path != stone.stream.resource_path, "grass and stone load different source audio")
 	expect(grass_a.stream.get_length() > .088 and grass_a.stream.get_length() < .098 and grass_b.stream.get_length() < .098, "grass clip length is about 92ms, below the fastest running step interval")
 	expect(is_equal_approx(grass_a.volume_db, float(main.call("sfx_db", "step_grass_1")) + linear_to_db(.8)), "grass still honors the normal SFX volume setting")

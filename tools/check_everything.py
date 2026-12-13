@@ -30,6 +30,7 @@ GODOT_DEFAULT = Path(r"C:\Users\Yashwant Kumar Jain\Documents\Codex\2026-10-20\h
 # (test file, what it checks, minutes allowed). Order: fast rules first, the long sweeps last.
 TESTS = [
     ("run_tests.gd", "battle rules, data, maps, doors, saves", 10),
+    ("white_edges_test.py", "no white edges or trapped white on any cut-out or town picture", 6),
     ("rival_reveal_test.gd", "Rival Jun and the REVEAL power", 8),
     ("cutscenes_test.gd", "Goku, Jun, Mara, the Ink Warden and partner cutscenes", 10),
     ("six_stones_test.gd", "money, trust heroes, PC box, Stones", 5),
@@ -141,10 +142,15 @@ def engine_errors(text: str):
 def run_one(godot: Path, target: str, minutes: int, windowed: bool):
     is_scene = target.endswith(".tscn")
     args = [str(godot)]
-    if not ((windowed and is_scene) or target in NEEDS_WINDOW):
+    if target.endswith(".py"):                     # picture checks written in Python (numpy), much faster there
+        args = [sys.executable, str(PROJECT / "tests" / target)]
+    if target.endswith(".py"):
+        pass
+    elif not ((windowed and is_scene) or target in NEEDS_WINDOW):
         args.append("--headless")
-    args += ["--max-fps", "60", "--path", str(PROJECT)]
-    args += ["res://tests/" + target] if is_scene else ["-s", "res://tests/" + target]
+    if not target.endswith(".py"):
+        args += ["--max-fps", "60", "--path", str(PROJECT)]
+        args += ["res://tests/" + target] if is_scene else ["-s", "res://tests/" + target]
     started = time.time()
     try:
         p = subprocess.run(args, cwd=PROJECT, capture_output=True, text=True, encoding="utf-8",
@@ -167,8 +173,8 @@ def main():
     if a.quick:
         todo = [t for t in todo if t[0] not in SLOW]
     if a.only:
-        want = {w if w.endswith((".gd", ".tscn")) else w + ".gd" for w in a.only}
-        want |= {w + ".tscn" for w in a.only if not w.endswith((".gd", ".tscn"))}
+        want = {w if w.endswith((".gd", ".tscn", ".py")) else w + ".gd" for w in a.only}
+        want |= {w + ext for w in a.only if not w.endswith((".gd", ".tscn", ".py")) for ext in (".tscn", ".py")}
         todo = [t for t in todo if t[0] in want]
 
     print("HUMANMON check: %d tests. This takes a while; you can leave it running.\n" % len(todo))

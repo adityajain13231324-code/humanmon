@@ -34,8 +34,11 @@ SHEETS = {
                      'kg_basin', 'kg_bench', 'kg_bridge', 'kg_koi_pond', 'kg_barrels', 'kg_cloth_rack',
                      'kg_shrine_post', 'kg_step_stone'],
 }
-# white patches enclosed by the object that are background, not paint (the sky between bamboo stalks)
-HOLES = {'kg_bamboo'}
+# white patches enclosed by the object that are background, not paint: the sky between bamboo stalks, behind the
+# well's roof, between the bench's slats, the bridge's railing bars and the fence's pickets (found by
+# tests/white_edges_test.py). The number is how close to pure white a pixel must be to go: the fence's pickets are
+# cream paint, so only pure white goes there.
+HOLES = {'kg_bamboo': 26, 'hw_well': 26, 'hw_bench': 26, 'kg_bridge': 26, 'hw_fence': 8, 'hw_fence_corner': 8}
 
 
 def split(im, count, gap=14):
@@ -94,7 +97,7 @@ def main(folders):
         im = cut_out(gemini_open(find(folders, sheet)).convert('RGBA'))
         for name, piece in zip(names, split(im, len(names))):
             if name in HOLES:
-                piece = clear_holes(piece)
+                piece = clear_holes(piece, HOLES[name])
             piece = defringe(piece)
             piece.save(os.path.join(OUT, name + '.png'))
             print(name, piece.size)

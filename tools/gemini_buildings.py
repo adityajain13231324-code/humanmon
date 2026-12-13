@@ -53,6 +53,23 @@ LOOK = {
     'kg_tea_stall': dict(door=0.40, sign=(0.30, 0.36), windows=[(0.10, 0.42, 0.50, 0.60)]),
     'kg_shrine': dict(door=0.50, windows=[(0.42, 0.50, 0.58, 0.70)]),
     'kg_pagoda': dict(door=0.50),
+    # Gemini pack 9 (tools/use_gemini_pack_9.py): one big building per picture, so they stay sharp on the map.
+    'kg9_house_slate': dict(door=0.36, lamps=[(0.09, 0.72), (0.80, 0.72)],
+                            windows=[(0.24, 0.41, 0.69, 0.51), (0.57, 0.71, 0.74, 0.82)]),
+    'kg9_house_lantern': dict(door=0.41, lamps=[(0.58, 0.75)],
+                              windows=[(0.46, 0.30, 0.66, 0.41), (0.14, 0.71, 0.30, 0.82), (0.64, 0.71, 0.82, 0.82)]),
+    'kg9_house_indigo': dict(door=0.31, lamps=[(0.13, 0.69)],
+                             windows=[(0.50, 0.40, 0.70, 0.51), (0.51, 0.64, 0.70, 0.75)]),
+    'kg9_house_garden': dict(door=0.35, windows=[(0.33, 0.41, 0.58, 0.54), (0.54, 0.66, 0.70, 0.78)]),
+    'kg9_house_potter': dict(door=0.355, windows=[(0.28, 0.25, 0.48, 0.35), (0.10, 0.61, 0.23, 0.73),
+                                                  (0.51, 0.61, 0.64, 0.73)]),
+    'kg9_house_fisher': dict(door=0.69, windows=[(0.17, 0.59, 0.56, 0.71)]),
+    'kg9_house_corner': dict(door=0.475, windows=[(0.29, 0.42, 0.50, 0.53), (0.21, 0.72, 0.31, 0.81),
+                                                  (0.66, 0.54, 0.76, 0.61)]),
+    'kg9_house_small': dict(door=0.60, lamps=[(0.10, 0.60)], windows=[(0.22, 0.57, 0.41, 0.76)]),
+    'kg9_inn': dict(door=0.425, sign=(0.42, 0.58), lamps=[(0.06, 0.71), (0.76, 0.72)],
+                    windows=[(0.21, 0.39, 0.82, 0.47), (0.14, 0.70, 0.27, 0.79), (0.56, 0.70, 0.71, 0.79)]),
+    'kg9_mill': dict(door=0.505, lamps=[(0.48, 0.75)], windows=[(0.24, 0.43, 0.62, 0.53), (0.51, 0.70, 0.67, 0.80)]),
 }
 
 
@@ -219,7 +236,7 @@ def fit(name, w, h, extra=56, flip=False, sign=None, sign_c=None, recolor=None):
     """Shrinks building `name` onto a w x h tile plot. extra = how far it may rise above the plot (pixels)."""
     look = LOOK[name]
     pic = source(name)
-    if name.startswith('kg_'):
+    if name.startswith('kg'):
         pic = defringe(pic)          # no pale rim from Gemini's white background (the mill's white edge)
     for x0, y0, x1, y1 in look.get('erase', []):
         a = np.array(pic)
@@ -230,8 +247,8 @@ def fit(name, w, h, extra=56, flip=False, sign=None, sign_c=None, recolor=None):
     Wp, Hp = w * T, h * T
     k = min((Wp + 8) / pic.width, (Hp + extra) / pic.height)
     sw, sh = max(1, round(pic.width * k)), max(1, round(pic.height * k))
-    s = shrink(pic, (sw, sh), sharp=name.startswith('kg_'))
-    if name.startswith('kg_'):
+    s = shrink(pic, (sw, sh), sharp=name.startswith('kg'))
+    if name.startswith('kg'):
         s = firm_edge(s)
     fx = lambda f: 1 - f if flip else f       # noqa: E731
     if flip:

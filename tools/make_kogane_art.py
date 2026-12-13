@@ -113,11 +113,18 @@ BUILDINGS = [
 # Every building is a Gemini pack 5 picture (tools/gemini_buildings.py), shrunk onto its plot. Fitting moves each
 # door to where Gemini drew it. Houses pick a picture by roof colour, and every other one is mirrored for variety.
 GEMINI = {'kogane_clinic': ('kg_lantern_machiya', False, 'red_roof'), 'kogane_mart': ('kg_market', False, None),
-          'kogane_inn': ('kg_dark_machiya', False, None), 'kogane_mill': ('kg_small_house', True, None),
           'kogane_tea_stall': ('kg_tea_stall', False, None), 'kogane_dojo': ('kg_dojo', False, None),
           'kogane_bathhouse': ('kg_bathhouse', False, None), 'kogane_shrine': ('kg_shrine', False, None),
           'kogane_pagoda': ('kg_pagoda', False, None),
-          'kogane_house_12': ('kg_small_house', False, None)}   # a 4x5 plot: the small house was drawn 4:5
+          # Gemini pack 9: a sharp picture of its own for the inn, the mill and every house. The four extra houses
+          # reuse one mirrored, never next to its twin. Homes you can enter: 1 (cat), 3 (kitchen), 10 (lanterns).
+          'kogane_inn': ('kg9_inn', False, None), 'kogane_mill': ('kg9_mill', False, None),
+          'kogane_house_1': ('kg9_house_slate', False, None), 'kogane_house_2': ('kg9_house_corner', False, None),
+          'kogane_house_3': ('kg9_house_indigo', False, None), 'kogane_house_4': ('kg9_house_lantern', True, None),
+          'kogane_house_5': ('kg9_house_indigo', True, None), 'kogane_house_6': ('kg9_house_garden', False, None),
+          'kogane_house_7': ('kg9_house_slate', True, None), 'kogane_house_8': ('kg9_house_corner', True, None),
+          'kogane_house_9': ('kg9_house_potter', False, None), 'kogane_house_10': ('kg9_house_lantern', False, None),
+          'kogane_house_11': ('kg9_house_fisher', False, None), 'kogane_house_12': ('kg9_house_small', False, None)}
 HOUSE_BY_ROOF = {BLUE_ROOF: 'kg_noren_machiya', BROWN_ROOF: 'kg_lantern_machiya', GREEN_ROOF: 'kg_green_machiya'}
 FITTED = {}
 for _i, (_bid, _x, _y, _w, _h, _rend, _spec, _warp) in enumerate(BUILDINGS):
