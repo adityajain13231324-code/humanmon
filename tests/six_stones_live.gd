@@ -115,11 +115,33 @@ func shop_scroll_fixture() -> void:
 	check(mock._sel == 8 and mock.rows[4].has_focus(), "Wheel moves to the preceding visible item")
 	mock._select_good(9)
 	mock.rows[5].pressed.emit()
+	check(mock._picking and Story.money(mock.story) == starting_cash, "Opening the quantity box does not spend money")
+	var fast_up := InputEventAction.new()
+	fast_up.action = "ui_up"
+	fast_up.pressed = true
+	mock._input(fast_up)
+	check(mock.qty == 11, "Up raises quantity by ten for a funded purchase")
+	fast_up.action = "ui_down"
+	mock._input(fast_up)
+	check(mock.qty == 1, "Down lowers quantity by ten")
+	mock._confirm_quantity()
 	check(mock.story["bag"].get("wake_bell", 0) == 1 and Story.money(mock.story) == starting_cash - 150, "Buy row ten charges the right price")
 	mock._tab_pressed(1)
 	check(mock._goods.size() == 1 and mock._first_row == 0, "Sell rebuilds the viewport with owned stock")
 	mock.rows[0].pressed.emit()
+	mock._confirm_quantity()
 	check(not mock.story["bag"].has("wake_bell") and Story.money(mock.story) == starting_cash - 75, "Sell trades the item at half price")
+	await create_timer(0.38).timeout
+	check(roundi(mock._display_money) == Story.money(mock.story), "Shop money roll ends on the exact amount")
+	mock.story["bag"]["town_map"] = 1
+	mock._set_mode("sell")
+	check(mock._goods.is_empty(), "A key item is not available for sale")
+	mock.story["money"] = 0
+	mock._set_mode("buy")
+	mock._select_good(0)
+	mock.rows[0].pressed.emit()
+	mock._confirm_quantity()
+	check(Story.money(mock.story) == 0 and not mock.story["bag"].has("small_potion"), "An unaffordable purchase changes neither money nor stock")
 	mock.queue_free()
 	await process_frame
 
@@ -178,9 +200,14 @@ func run() -> void:
 		s.call("_tab_pressed", 0)
 		await process_frame
 		s.rows[0].grab_focus()
-		s.qty = 2
+		s.rows[0].pressed.emit()
+		var more := InputEventAction.new()
+		more.action = "ui_right"
+		more.pressed = true
+		s._input(more)
 		await shot("06_shop_buy")
-		s.call("_deal", 0)
+		more.action = "ui_accept"
+		s._input(more)
 		await shot("07_shop_bought")
 		s.call("_tab_pressed", 1)
 		await process_frame
@@ -216,6 +243,7 @@ func run() -> void:
 	said = await talk(w, [1])
 	check(said.contains("Show me"), "Kratos sets his test")
 	w.call("_open_menu")
+	await create_timer(1.6).timeout
 	await shot("12_pause_money_stones")
 	var menu = w.get("menu")
 	if menu != null:

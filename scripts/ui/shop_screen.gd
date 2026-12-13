@@ -7,9 +7,13 @@ extends Control
 signal finished
 
 const SHOPS_PATH := "res://data/story/shops.json"
-const LIST := Rect2(20, 44, 372, 290)
-const INFO := Rect2(404, 44, 216, 290)
-const ROW_Y := 108.0
+const LIST := Rect2(18, 93, 364, 238)
+const INFO := Rect2(394, 93, 228, 238)
+const HEADER := Rect2(18, 17, 604, 66)
+const PRICE_BOX := Rect2(405, 246, 206, 63)
+const QUANTITY_DEC := Rect2(411, 252, 23, 23)
+const QUANTITY_INC := Rect2(581, 252, 23, 23)
+const ROW_Y := 135.0
 const ROW_H := 30.0
 const MAX_ROWS := 6
 
@@ -29,6 +33,9 @@ var _toast_t := 0.0
 var _t := 0.0
 var _sel := 0
 var _first_row := 0
+var _picking := false
+var _display_money := 0.0
+var _cash_tween: Tween
 
 
 static func load_shops() -> Dictionary:
@@ -56,13 +63,14 @@ func _ready() -> void:
 	GauntletUI.menu_enter(self, main)
 	var shops := load_shops()
 	_shop = shops.get(shop_id, shops.get("hopewell", {}))
+	_display_money = Story.money(story)
 	for s in shops.values():
 		for g in (s as Dictionary).get("stock", []):
 			_prices[str(g["id"])] = maxi(int(_prices.get(str(g["id"]), 0)), int(g.get("price", 0)))
 	for i in 3:
 		var b := GoldDialog.ghost(Button.new())
 		b.name = ["Buy", "Sell", "Leave"][i]
-		b.position = Vector2(LIST.position.x + 16 + i * 116, LIST.position.y + 30)
+		b.position = Vector2(LIST.position.x + 12 + i * 114, LIST.position.y + 9)
 		b.size = Vector2(108, 26)
 		var k := i
 		b.pressed.connect(func(): _tab_pressed(k))
@@ -75,7 +83,7 @@ func _ready() -> void:
 		r.position = Vector2(LIST.position.x + 12, ROW_Y + i * ROW_H)
 		r.size = Vector2(LIST.size.x - 24, ROW_H - 2)
 		var k := i
-		r.pressed.connect(func(): _deal(_first_row + k))
+		r.pressed.connect(func(): _start_quantity(_first_row + k))
 		r.focus_entered.connect(func(): _row_focused(_first_row + k))
 		add_child(r)
 		r.focus_neighbor_left = r.get_path()
@@ -92,6 +100,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _picking:
+		_quantity_input(event)
+		return
 	var step := 0
 	if _sel >= 0:
 		if event.is_action_pressed("ui_down", true):
@@ -124,9 +135,63 @@ func _input(event: InputEvent) -> void:
 	if _sel >= 0 and (event.is_action_pressed("ui_left", true) or event.is_action_pressed("ui_right", true)):
 		get_viewport().set_input_as_handled()
 		var amount_step := -1 if event.is_action_pressed("ui_left", true) else 1
-		var top := _max_qty(_sel)
-		qty = clampi(qty + amount_step, 1, maxi(1, top))
+		_change_quantity(amount_step)
+
+
+func _start_quantity(i: int) -> void:
+	_row_focused(i)
+	_picking = true
+	_sfx("menu_select")
+
+
+func _change_quantity(amount: int) -> void:
+	var next := clampi(qty + amount, 1, maxi(1, _max_qty(_sel)))
+	if next != qty:
+		qty = next
 		_sfx("menu_move")
+
+
+func _confirm_quantity() -> void:
+	_picking = false
+	_deal(_sel)
+
+
+func _quantity_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		get_viewport().set_input_as_handled()
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_picking = false
+			_sfx("menu_back")
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			var pos: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+			if QUANTITY_DEC.has_point(pos):
+				_change_quantity(-1)
+			elif QUANTITY_INC.has_point(pos):
+				_change_quantity(1)
+			elif Rect2(PRICE_BOX.position + Vector2(0, 27), Vector2(PRICE_BOX.size.x, 36)).has_point(pos):
+				_confirm_quantity()
+		return
+	var amount := 0
+	if event.is_action_pressed("ui_right", true):
+		amount = 1
+	elif event.is_action_pressed("ui_left", true):
+		amount = -1
+	elif event.is_action_pressed("ui_up", true):
+		amount = 10
+	elif event.is_action_pressed("ui_down", true):
+		amount = -10
+	if amount != 0:
+		get_viewport().set_input_as_handled()
+		_change_quantity(amount)
+	elif event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		_confirm_quantity()
+	elif event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_picking = false
+		_sfx("menu_back")
 
 
 func close() -> void:
@@ -213,8 +278,8 @@ func _deal(i: int) -> void:
 			_sfx("error")
 			return
 		bag[id] = int(bag.get(id, 0)) + qty
-		_say("Bought %d %s for %s. Thank you!" % [qty, it.name, Story.money_text(total)])
-		_sfx("item_get")
+		_say("Bought %s ×%d for %s." % [it.name, qty, Story.money_text(total)])
+		_sfx("coin")
 	else:
 		var have := int(bag.get(id, 0))
 		var n := mini(qty, have)
@@ -225,14 +290,26 @@ func _deal(i: int) -> void:
 			bag[id] = have - n
 		else:
 			bag.erase(id)
-		_say("Sold %d %s for %s." % [n, it.name, Story.money_text(int(g["price"]) * n)])
-		_sfx("item_get")
+		_say("Sold %s ×%d for %s." % [it.name, n, Story.money_text(int(g["price"]) * n)])
+		_sfx("coin")
 		_set_mode("sell")
 		if _goods.is_empty():
 			tabs[1].grab_focus()
 		else:
 			_select_good(mini(i, _goods.size() - 1))
 	qty = clampi(qty, 1, maxi(1, _max_qty(_sel)))
+	_animate_money()
+
+
+func _animate_money() -> void:
+	if _cash_tween != null and _cash_tween.is_valid():
+		_cash_tween.kill()
+	var total := Story.money(story)
+	if bool((main.get("settings") as Dictionary).get("reduced_motion", false)):
+		_display_money = total
+		return
+	_cash_tween = create_tween()
+	_cash_tween.tween_property(self, "_display_money", float(total), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _item(id: String) -> ItemDef:
@@ -263,73 +340,88 @@ func _icon_kind(it: ItemDef) -> String:
 
 
 func _draw() -> void:
-	var a := 1.0
-	draw_rect(Rect2(0, 0, 640, 360), Color(0.03, 0.03, 0.08, 0.6 * a))
-	# the goods list
-	GauntletUI.plate(self, LIST, a, 0.25 + 0.15 * sin(_t * 2.0))
-	GauntletUI.ribbon(self, Rect2(LIST.position.x + 70, LIST.position.y - 10, LIST.size.x - 140, 24), str(_shop.get("name", "MART")), 14, a)
-	for i in 3:
+	draw_rect(Rect2(0, 0, 640, 360), Color("101421eb"))
+	GauntletUI.plate(self, HEADER)
+	GauntletUI.ribbon(self, Rect2(29, 27, 230, 24), str(_shop.get("name", "MART")), 14)
+	var greeting := "Welcome to the Mart! Take a look at today's supplies."
+	if shop_id == "kogane":
+		greeting = "Welcome, traveler. Stock up for the trails around Kogane."
+	GauntletUI.text(self, Vector2(32, 69), str(_shop.get("greeting", greeting)), 12)
+	GauntletUI.text(self, Vector2(392, 40), "MONEY", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 213)
+	GauntletUI.text(self, Vector2(392, 67), Story.money_text(roundi(_display_money)), 20, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, 213)
+	_draw_goods()
+	_draw_offer()
+	if _toast_t > 0.0:
+		var alpha := minf(1.0, _toast_t * 3.0)
+		GauntletUI.text(self, Vector2(20, 349), _toast, 12, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, 598, alpha)
+	elif _picking:
+		GauntletUI.text(self, Vector2(20, 349), "←/→  ±1    ↑/↓  ±10    Z  Confirm    Esc  Cancel", 11, GauntletUI.TEXT_DIM)
+	else:
+		GauntletUI.text(self, Vector2(20, 349), "↑/↓  Browse    Z  Select    Esc  Back", 11, GauntletUI.TEXT_DIM)
+
+
+func _draw_goods() -> void:
+	GauntletUI.plate(self, LIST)
+	for i in tabs.size():
 		var b := tabs[i]
 		var r := Rect2(b.position, b.size)
 		var on := (i == 0 and mode == "buy") or (i == 1 and mode == "sell")
-		GauntletUI.card(self, r, b.has_focus(), a, _t)
+		GauntletUI.card(self, r, b.has_focus(), 1.0, _t)
 		if on:
-			draw_rect(Rect2(r.position + Vector2(6, r.size.y - 4), Vector2(r.size.x - 12, 2)), Color(GauntletUI.GOLD_HI, a))
-		GauntletUI.text(self, r.position + Vector2(0, 18), ["BUY", "SELL", "LEAVE"][i], 13, GauntletUI.choice_text(b.has_focus() or on), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, a)
+			draw_rect(Rect2(r.position + Vector2(7, r.size.y - 4), Vector2(r.size.x - 14, 2)), GauntletUI.GOLD)
+		GauntletUI.text(self, r.position + Vector2(0, 17), ["BUY", "SELL", "LEAVE"][i], 13, GauntletUI.choice_text(b.has_focus() or on), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	var bag: Dictionary = story.get("bag", {})
-	if _goods.is_empty():
-		var msg := "Nothing here you can sell." if mode == "sell" else "Sold out!"
-		GauntletUI.text(self, Vector2(LIST.position.x, ROW_Y + 40), msg, 13, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
-	for i in mini(MAX_ROWS, _goods.size() - _first_row):
+	var n := mini(MAX_ROWS, _goods.size() - _first_row)
+	var shelf := Rect2(30, ROW_Y - 2, 340, MAX_ROWS * ROW_H + 3)
+	draw_rect(shelf, Color("181c2e"))
+	for i in n:
 		var g: Dictionary = _goods[_first_row + i]
 		var it := _item(str(g["id"]))
 		var r := Rect2(rows[i].position, rows[i].size)
-		var sel := rows[i].has_focus()
-		if sel:
-			draw_rect(r, Color(GauntletUI.GOLD, 0.16 * a))
-			draw_rect(r, Color(GauntletUI.GOLD.lerp(GauntletUI.GOLD_HI, 0.5 + 0.5 * sin(_t * 5.0)), a), false, 2.0)
-		var bob := 1.5 * sin(_t * 5.0) if sel else 0.0
-		GauntletUI.item_icon(self, r.position + Vector2(18, 15 - bob), _icon_kind(it), 0.8, a)
-		GauntletUI.text(self, r.position + Vector2(38, 20), it.name, 13, GauntletUI.GOLD_HI if sel else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
-		var price := Story.money_text(int(g["price"]))
-		if mode == "sell":
-			price = "x%d   %s" % [int(bag.get(g["id"], 0)), price]
-		GauntletUI.text(self, r.position + Vector2(0, 20), price, 13, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 10, a)
-	if _first_row > 0:
-		GauntletUI.text(self, Vector2(LIST.end.x - 11, ROW_Y + 8), "▲", 9, GauntletUI.GOLD_HI)
-	if _first_row + MAX_ROWS < _goods.size():
-		GauntletUI.text(self, Vector2(LIST.end.x - 11, ROW_Y + MAX_ROWS * ROW_H - 5), "▼", 9, GauntletUI.GOLD_HI)
-	GauntletUI.text(self, Vector2(LIST.position.x, LIST.end.y - 10), "Arrows: choose   Left/Right: how many   Z: %s   Esc: back" % ("buy" if mode == "buy" else "sell"), 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
-	# the money and the chosen item
-	GauntletUI.plate(self, INFO, a)
-	GauntletUI.text(self, INFO.position + Vector2(14, 26), "MONEY", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
-	GauntletUI.text(self, INFO.position + Vector2(0, 26), Story.money_text(Story.money(story)), 17, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, INFO.size.x - 14, a)
-	draw_rect(Rect2(INFO.position + Vector2(12, 36), Vector2(INFO.size.x - 24, 1)), Color(GauntletUI.GOLD_LO, a))
-	if _sel >= 0 and _sel < _goods.size():
-		var g: Dictionary = _goods[_sel]
-		var it := _item(str(g["id"]))
-		var c := INFO.position + Vector2(INFO.size.x * 0.5, 88)
-		for k in 3:
-			draw_circle(c, 30.0 - k * 8.0, Color(GauntletUI.GOLD, 0.06 * a))
-		GauntletUI.item_icon(self, c + Vector2(0, 2 * sin(_t * 3.0)), _icon_kind(it), 2.0, a)
-		GauntletUI.text(self, INFO.position + Vector2(0, 140), it.name, 15, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, INFO.size.x, a)
-		_wrap(it.description, INFO.position + Vector2(14, 160), INFO.size.x - 28, a)
-		GauntletUI.text(self, INFO.position + Vector2(0, 218), "In bag: %d" % int(bag.get(g["id"], 0)), 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, INFO.size.x, a)
-		# the quantity picker
-		var qr := Rect2(INFO.position + Vector2(30, 232), Vector2(INFO.size.x - 60, 26))
-		GauntletUI.card(self, qr, true, a, _t)
-		GauntletUI.text(self, qr.position + Vector2(0, 18), "<   x%d   >" % qty, 14, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, qr.size.x, a)
-		var total := int(g["price"]) * qty
-		var short := mode == "buy" and total > Story.money(story)
-		GauntletUI.text(self, INFO.position + Vector2(0, 278), "%s  %s" % ["Total" if mode == "buy" else "You get", Story.money_text(total)], 13, Color("e05050") if short else GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER, INFO.size.x, a)
-	else:
-		_wrap("Welcome! Pick BUY to see the goods, or SELL to trade things from your bag for half their price.", INFO.position + Vector2(14, 70), INFO.size.x - 28, a)
-	# a short note after each deal
-	if _toast_t > 0.0:
-		var k := minf(1.0, _toast_t * 3.0) * a
-		var tr := Rect2(120, 316, 400, 30)
-		GauntletUI.plate(self, tr, k, 0.0, false)
-		GauntletUI.text(self, tr.position + Vector2(0, 20), _toast, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, tr.size.x, k)
+		var selected := rows[i].has_focus()
+		GauntletUI.card(self, r, selected, 1.0, _t)
+		GauntletUI.item_icon(self, r.position + Vector2(23, 14), _icon_kind(it), 0.8)
+		GauntletUI.text(self, r.position + Vector2(44, 19), it.name, 13, GauntletUI.choice_text(selected), HORIZONTAL_ALIGNMENT_LEFT, 139)
+		GauntletUI.text(self, r.position + Vector2(0, 19), "In bag: %d" % int(bag.get(g["id"], 0)), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 250)
+		GauntletUI.text(self, r.position + Vector2(0, 19), Story.money_text(int(g["price"])), 13, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 12)
+	if n == 0:
+		var msg := "You have no items this shop can buy." if mode == "sell" else "This shop has sold out."
+		GauntletUI.text(self, Vector2(34, 205), msg, 14, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 330)
+	elif n < MAX_ROWS:
+		for i in range(n, MAX_ROWS):
+			var y := ROW_Y + i * ROW_H + 23
+			draw_rect(Rect2(39, y, 322, 2), Color("22273b"))
+	if _goods.size() > MAX_ROWS:
+		var h := floorf(178.0 * MAX_ROWS / _goods.size())
+		var y := ROW_Y + floorf((178.0 - h) * _first_row / (_goods.size() - MAX_ROWS))
+		draw_rect(Rect2(373, ROW_Y, 4, 178), Color("15192a"))
+		draw_rect(Rect2(373, y, 4, h), GauntletUI.GOLD)
+
+
+func _draw_offer() -> void:
+	GauntletUI.plate(self, INFO)
+	if _goods.is_empty():
+		GauntletUI.text(self, Vector2(406, 199), "No item selected", 13, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 204)
+		return
+	var g: Dictionary = _goods[maxi(0, _sel)]
+	var it := _item(str(g["id"]))
+	draw_rect(Rect2(464, 105, 88, 66), Color("181c2e"))
+	GauntletUI.item_icon(self, Vector2(508, 138), _icon_kind(it), 1.85)
+	GauntletUI.text(self, Vector2(406, 192), it.name, 16, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER, 204)
+	_wrap(it.description, Vector2(408, 214), 200, 1.0)
+	GauntletUI.card(self, PRICE_BOX, _picking, 1.0, _t)
+	var total := int(g["price"]) * qty
+	var money := Story.money(story)
+	var after := clampi(money + (total if mode == "sell" else -total), 0, Story.MAX_MONEY)
+	var affordable := mode == "sell" or total <= money
+	if _picking:
+		GauntletUI.text(self, QUANTITY_DEC.position + Vector2(7, 17), "−", 15, GauntletUI.GOLD_HI)
+		GauntletUI.text(self, QUANTITY_INC.position + Vector2(6, 17), "+", 15, GauntletUI.GOLD_HI)
+	var total_label := "x%d  =  %s" % [qty, Story.money_text(total)]
+	GauntletUI.text(self, Vector2(405, 269), total_label, 15, GauntletUI.GOLD_HI if affordable else GauntletUI.BAD, HORIZONTAL_ALIGNMENT_CENTER, 206)
+	GauntletUI.text(self, Vector2(405, 287), "Money after: %s" % Story.money_text(after) if affordable else "Not enough money", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 206)
+	if _picking:
+		GauntletUI.text(self, Vector2(405, 302), "Confirm %s" % ("sale" if mode == "sell" else "purchase"), 11, GauntletUI.choice_text(true), HORIZONTAL_ALIGNMENT_CENTER, 206)
 
 
 ## Word-wraps a description into lines of the info panel.
