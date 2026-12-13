@@ -78,6 +78,7 @@ var atmo: Atmosphere         # clock, light, weather, smoke, background sounds
 var cam_follow := true
 var _pan_tw: Tween
 var field_fx: FieldFx
+var lab_crystals: LabCrystals
 var _banner_tw: Tween
 ## Look-ahead: while you walk the view drifts a little toward where you are going, and settles back when you stop.
 const CAM_LEAD := Vector2(14, 10)
@@ -246,6 +247,9 @@ func _build_world() -> void:
 		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 	partner = PartnerFollower.mount(self, _actors)   # your lead hero walks behind you outdoors
 	field_fx = FieldFx.mount(_world, _actors)        # dust, splashes and grass bits under your feet
+	lab_crystals = LabCrystals.mount(_world, _actors, map.id, story, _starter_stone())   # Hale's stone table
+	if lab_crystals != null:
+		lab_crystals.reduced = _reduced_motion()
 
 
 
@@ -731,6 +735,7 @@ func _on_enter() -> void:
 	await tw.finished
 	if exit_door != null:
 		await exit_door.play_exit(player, self)
+		main.call("sfx_pitched", "door_close", float(DoorOpening.SOUND_PITCH.get(exit_door.style, 1.0)))
 		exit_door.queue_free()
 	if str(session.get("banner_map", "")) != map.id:
 		session["banner_map"] = map.id
@@ -808,6 +813,7 @@ func _process(delta: float) -> void:
 	if atmo != null:
 		atmo.tick(delta, player.cell)
 	_update_others(delta)
+	_update_chatter(delta)
 	if not busy and not dialog.active:
 		_update_wild(delta)
 
@@ -1121,7 +1127,9 @@ func _warp(w: Dictionary) -> void:
 	_queued_turn = ""
 	_pause_requested = false
 	if not bool(w.get("quiet", false)):
-		_sfx("door")
+		# each kind of door sounds a little different: wood swings, heavy double doors, light paper slides, cloth
+		var st := str(DoorOpening.frame_at(map.id, Vector2i(int(w.get("x", -1)), int(w.get("y", -1)))).get("style", "swing"))
+		main.call("sfx_pitched", "door", float(DoorOpening.SOUND_PITCH.get(st, 1.0)))
 	var target := TownMap.load_file(MAP_PATH % str(w.get("to", "")))
 	if not target.errors.is_empty():
 		await dialog.say(["(This door won't open.)"])
@@ -1189,6 +1197,53 @@ func _update_others(delta: float) -> void:
 				a.face(["down", "up", "left", "right"][_rng.randi() % 4])
 			elif move == "wander":
 				_wander(a, int(a.data.get("radius", 2)), false)
+
+
+## Townspeople have little moods now and then: a note, an idea, a heart, "..." at night, a sweat drop in the rain.
+## Only plain townsfolk (no battle, shop, story event or hero), only within a few tiles but not right next to you,
+## and with their own random numbers so nothing else changes. Looks only.
+const CHATTER_RANGE := 6
+var _chatter_t := 5.0
+var _chatter_rng := RandomNumberGenerator.new()
+
+
+func _update_chatter(delta: float) -> void:
+	if busy or dialog.active or map == null:
+		return
+	_chatter_t -= delta
+	if _chatter_t > 0.0:
+		return
+	_chatter_t = _chatter_rng.randf_range(7.0, 14.0)
+	var pool: Array[Actor] = []
+	for a: Actor in npcs.values():
+		if chatty(a):
+			var d := a.cell - player.cell
+			var far := absi(d.x) + absi(d.y)
+			if far >= 2 and far <= CHATTER_RANGE:
+				pool.append(a)
+	if pool.is_empty():
+		return
+	var who := pool[_chatter_rng.randi() % pool.size()]
+	who.show_emote(chatter_mood(), 1.1)
+
+
+## Plain townsfolk only.
+func chatty(a: Actor) -> bool:
+	if a == null or a.kind != "person" or not a.visible or a.moving:
+		return false
+	for k in ["event", "encounter", "hero", "shop", "show_if", "event_if", "after_scene"]:
+		if a.data.has(k):
+			return false
+	return true
+
+
+func chatter_mood() -> String:
+	var settings: Dictionary = main.get("settings")
+	if not map.indoor and WorldTime.weather(story, settings) in ["rain", "storm"]:
+		return "sweat"
+	if not map.indoor and WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5:
+		return "dots"
+	return ["music", "music", "idea", "heart", "dots"][_chatter_rng.randi() % 5]
 
 
 func _wander(a: Actor, radius: int, grass_only: bool) -> void:
@@ -1269,7 +1324,8 @@ func _interact() -> void:
 
 func _vars(hero_id := "") -> Dictionary:
 	var id := hero_id if hero_id != "" else str(story.get("starter", ""))
-	var v := {"name": str(story.get("name", Story.DEFAULT_NAME)), "hero": "your hero", "stone": ""}
+	var v := {"name": str(story.get("name", Story.DEFAULT_NAME)), "hero": "your hero", "stone": "",
+		"run": "Hold Shift: run" if _hold_to_run() else "Shift: run / walk"}
 	var content: ContentDB = main.get("content")
 	if id != "" and content.characters.has(id):
 		var d: CharacterDef = content.characters[id]
@@ -1699,6 +1755,8 @@ func _choose_starter(hale: Actor) -> void:
 			break
 	Story.give_starter(story, pick)
 	_save()
+	if lab_crystals != null:
+		lab_crystals.refresh(_starter_stone())   # its crystal on the table goes dark: the light is in your gauntlet
 	await _starter_reveal(pick, StoryText.fill_all(ev.get("appear", []), _vars(pick)))
 	await dialog.say(StoryText.fill_all(ev.get("after", []), _vars(pick)), text.npc_name("hale"))
 	_place_npcs_for_flags()
@@ -1916,6 +1974,15 @@ func _start_encounter(blot: Actor) -> void:
 
 func _reduced_motion() -> bool:
 	return bool((main.get("settings") as Dictionary).get("reduced_motion", false))
+
+
+## The Stone of the starter you chose ("" before Hale's lab).
+func _starter_stone() -> String:
+	var id := str(story.get("starter", ""))
+	var content: ContentDB = main.get("content")
+	if id == "" or content == null or not content.characters.has(id):
+		return ""
+	return str((content.characters[id] as CharacterDef).stone)
 
 
 ## The alert belongs to the bubble; the sting belongs to the actual transition.

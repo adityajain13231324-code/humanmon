@@ -6,6 +6,9 @@ extends Node2D
 ## doorway and the door closes behind them.
 ## Where each opening is comes from data/maps/door_frames.json (measured from the town pictures).
 
+## How each kind of door sounds (pitch of the door / door_close sounds): heavy double doors lower, paper slides and
+## cloth curtains lighter.
+const SOUND_PITCH := {"swing": 1.0, "double": 0.86, "slide": 1.3, "curtain": 1.55}
 const FRAMES_PATH := "res://data/maps/door_frames.json"
 const VOID := Color(0.02, 0.02, 0.035)
 const OPEN_TIME := 0.16

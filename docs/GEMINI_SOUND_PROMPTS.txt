@@ -1,0 +1,120 @@
+HUMANMON - SOUND AND MUSIC PROMPTS FOR GEMINI
+==============================================
+
+These replace the sounds and music the game still makes from code (beeps and simple synth).
+Everything here is optional: the game keeps its built-in sound for anything you skip.
+
+WHERE TO PUT THE FILES (save as .ogg, .mp3 or .wav, named EXACTLY as written below)
+  Music and jingles  ->  assets/music/<name>.ogg   (or .mp3)
+  Sound effects      ->  assets/sfx/gemini/<name>.ogg
+  Background loops   ->  assets/ambience/gemini/<name>.ogg
+Your file always wins over the built-in one with the same name. Or drop them in
+"aj folder (storing stuff)/gemini_sounds/" and Claude will trim, level and place them.
+
+PASTE THIS FIRST, before any prompt below:
+  "You are making audio for HUMANMON, an original top-down monster-collecting RPG in the
+  style of a 2000s handheld game: warm, bright, hopeful, a little magical. Clean modern
+  production with a retro 16-bit flavour (soft square leads, plucky bass, light drums,
+  bells, warm pads). No vocals, no words, no famous melodies, nothing copied from any
+  existing game, film or song. Start and end cleanly: no fade-in, no long silence."
+For LOOPS also add: "It must loop seamlessly: the last bar leads straight back into the first."
+For SOUND EFFECTS also add: "One single sound effect, dry, no music, no reverb tail longer than
+  0.3 seconds, starts instantly."
+
+
+PART 1 - MUSIC STILL MADE FROM CODE (most noticeable first)
+-----------------------------------------------------------
+(Town at night, town in the rain, Route 1, the boss battle, victory and the heal jingle are
+ already written in docs/MUSIC_PROMPTS_GOOGLE_FLOW.md. Gemini can use those prompts too.)
+
+1. home  (loop, 60-90 s)  - inside the player's house
+   "Cosy home theme: soft electric piano and gentle bells, slow 80 BPM, a kitchen on a sunny
+   morning, safe and warm, very calm so it never gets tiring."
+
+2. lab  (loop, 60-90 s)  - Professor Hale's lab
+   "Curious science-lab theme: light plucked synth arpeggios, soft marimba, a quiet bubbling
+   feel, 100 BPM, inventive and friendly, a hint of wonder at the end of each phrase."
+
+3. center  (loop, 60-90 s)  - the healing centre
+   "Gentle healing-centre theme: harp and soft pads, 90 BPM, reassuring and clean, like a
+   kind nurse saying everything is fine."
+
+4. heal_jingle  (NOT a loop, 3 s)
+   "Short healing jingle: four rising bell notes and a soft shimmer, ends on a happy chord."
+
+5. item_jingle  (NOT a loop, 2 s)
+   "Short 'you got an item' fanfare: bright brass-like synth, three notes up, proud and quick."
+
+6. partner_jingle  (NOT a loop, 4 s)
+   "A new partner joins you: warm heroic fanfare, strings and bells, swells then resolves,
+   emotional and hopeful."
+
+7. level_jingle  (NOT a loop, 2-3 s)
+   "Level up: quick triumphant arpeggio climbing an octave, sparkling ending."
+
+8. move_jingle  (NOT a loop, 2-3 s)
+   "Learned a new move: confident little fanfare, a drum hit then a bright chord."
+
+9. save_jingle  (NOT a loop, 1.5 s)
+   "Game saved: two soft chime notes, calm and satisfying."
+
+
+PART 2 - SOUND EFFECTS STILL MADE FROM CODE  (put in assets/sfx/gemini/)
+------------------------------------------------------------------------
+Field and story
+  door_close    (0.4 s)  "A wooden house door closing gently, soft click of the latch."
+  splash        (0.3 s)  "A small footstep splash in a shallow puddle."
+  step_grass_1  (0.15 s) "One footstep in short grass, a soft swish."
+  step_grass_2  (0.15 s) "One footstep in short grass, a slightly different soft swish."
+  talk          (0.2 s)  "A tiny friendly 'blip' when you start talking to someone."
+  text_next     (0.1 s)  "A very short soft tick for turning to the next line of text."
+  lights_on     (0.8 s)  "Street lamps switching on at dusk, a soft electric hum rising."
+  clock_chime   (2.5 s)  "A distant town clock tower chiming twice, warm bell."
+  star          (1.5 s)  "A shooting star crossing the night sky, a magical rising whoosh with sparkles."
+  transform     (1.5 s)  "A hero appearing from a glowing stone: a rising magical swirl that bursts into light."
+  flash         (0.4 s)  "A bright camera-like flash of magic light, a quick shimmer."
+  blot_appear   (0.6 s)  "A creature made of comic-book ink splats into view: wet, inky, slightly spooky."
+
+Menus
+  toggle_on     (0.1 s)  "A small switch turning on, clean click, slightly higher."
+  toggle_off    (0.1 s)  "A small switch turning off, clean click, slightly lower."
+  slider_tick   (0.05 s) "A tiny tick for moving a volume slider one step."
+  xp_tick       (0.05 s) "A tiny bright tick for an experience bar filling, very short."
+
+Battle hits (one per Infinity Stone, so each kind of attack sounds different)
+  hit_power     (0.4 s)  "A heavy punch with a purple energy crackle, deep and strong."
+  hit_mind      (0.4 s)  "A sharp psychic zap, high and buzzing, golden energy."
+  hit_soul      (0.4 s)  "A warm burning impact, like a fireball hitting, orange energy."
+  hit_time      (0.4 s)  "A strange rewinding hit, a clock-tick then a thump, green energy."
+  hit_space     (0.4 s)  "A hit that warps the air, a hollow whoomp with a blue shimmer."
+  hit_reality   (0.4 s)  "A glitchy red reality-tear hit, crunchy and distorted."
+  hit_neutral   (0.3 s)  "A plain solid punch impact, punchy and clean."
+  attack        (0.3 s)  "A quick attack swing, a short whoosh."
+
+Special moves
+  lightning     (0.8 s)  "A lightning bolt striking down, sharp crack and rumble."
+  shield_throw  (0.7 s)  "A round metal shield thrown, spinning whirr, then a metallic clang."
+  batarang      (0.6 s)  "A small spinning thrown blade cutting through the air, whirring whoosh."
+  katana_slash  (0.4 s)  "A fast sword slash, a clean metallic swish."
+  pistol_volley (0.6 s)  "Three quick cartoon blaster shots, light and non-violent, pew-pew-pew."
+  speed_blur    (0.6 s)  "Someone running at super speed past you, a rushing wind whoosh."
+
+
+PART 3 - BACKGROUND LOOPS  (put in assets/ambience/gemini/, 20-40 s, must loop)
+-------------------------------------------------------------------------------
+  birds_day       "Gentle songbirds in a small sunny town, light breeze, no traffic, no people."
+  crickets_night  "Crickets and a soft night breeze in a quiet town, very calm."
+  rain_light      "Light steady rain on rooftops and stone paths, soothing."
+  rain_heavy      "Heavy rain with gusts of wind, dramatic but not scary."
+  wind            "A soft open-field wind, rising and falling slowly."
+  sea_waves       "Small calm waves on a sandy shore, slow rhythm."
+  kogane_river    "A gentle river with a wooden waterwheel knocking slowly, peaceful village."
+  cave_drips      "A quiet cave: slow water drips, faint low hum, a little mysterious."
+  thunder_1       (NOT a loop, 4 s) "A distant rolling thunder."
+  thunder_2       (NOT a loop, 4 s) "A closer, sharper thunder crack that rolls away."
+
+
+TIPS
+  - If Gemini gives you a long file, that is fine: Claude can cut it to length and make loops seamless.
+  - Make 2-3 versions of the important ones (transform, star, partner_jingle) and keep the best.
+  - Keep the volume similar between sounds; Claude evens them out when placing them.

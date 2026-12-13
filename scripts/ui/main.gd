@@ -260,6 +260,7 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/route1/sable_charge_warning.wav"
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
 			path = SFX_PACK_DIR % SFX_PACK[n]
+		path = owner_audio("sfx", str(n), path)
 		if not ResourceLoader.exists(path):
 			if n in SFX_NAMES:
 				push_warning("missing sound " + path)
@@ -396,7 +397,7 @@ func apply_settings() -> void:
 func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
 	if ambience_hushed and not track.is_empty():
 		return
-	var path := "res://assets/ambience/%s.wav" % track
+	var path := owner_audio("ambience", track, "res://assets/ambience/%s.wav" % track)
 	var on := bool(settings.get("sound", true))
 	var stop := track.is_empty() or not on or not ResourceLoader.exists(path)
 	if not _amb.has(slot):
@@ -436,6 +437,10 @@ func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
 		w.loop_end = int(w.get_length() * w.mix_rate)
+	elif st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	elif st is AudioStreamMP3:
+		(st as AudioStreamMP3).loop = true
 	p.stop()
 	p.stream = st
 	p.volume_db = target if instant else -40.0
@@ -512,9 +517,21 @@ func ambience_stop() -> void:
 		(_amb[slot] as AudioStreamPlayer).stop()
 
 
+## The owner's own version of a sound wins over the built-in one: assets/<folder>/gemini/<name>.ogg, .mp3 or .wav
+## (for example made with Gemini; see docs/GEMINI_SOUND_PROMPTS.txt). `folder` is "sfx" or "ambience".
+func owner_audio(folder: String, sound_name: String, fallback: String) -> String:
+	if sound_name.is_empty():
+		return fallback
+	for ext in ["ogg", "mp3", "wav"]:
+		var p := "res://assets/%s/gemini/%s.%s" % [folder, sound_name, ext]
+		if ResourceLoader.exists(p):
+			return p
+	return fallback
+
+
 ## A one-shot from assets/ambience/ (thunder).
 func ambience_once(track: String) -> void:
-	var path := "res://assets/ambience/%s.wav" % track
+	var path := owner_audio("ambience", track, "res://assets/ambience/%s.wav" % track)
 	if not bool(settings.get("sound", true)) or not ResourceLoader.exists(path):
 		return
 	var p := AudioStreamPlayer.new()
@@ -585,10 +602,16 @@ func sfx_db(sound_name: String) -> float:
 
 
 func sfx(sound_name: String) -> void:
+	sfx_pitched(sound_name, 1.0)
+
+
+## Plays a sound a little higher or lower (1.0 = as recorded). The log keeps the plain name.
+func sfx_pitched(sound_name: String, pitch: float) -> void:
 	sfx_log.append(sound_name)
 	if not bool(settings.get("sound", true)) or not _sfx.has(sound_name):
 		return
 	var p: AudioStreamPlayer = _sfx[sound_name]
+	p.pitch_scale = clampf(pitch, 0.5, 2.0)
 	if sound_name.begins_with("step_"):
 		if _last_step_player != null and _last_step_player != p and _last_step_player.playing:
 			_last_step_player.stop()

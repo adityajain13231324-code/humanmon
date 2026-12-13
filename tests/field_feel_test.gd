@@ -215,6 +215,85 @@ func run() -> void:
 		w.busy = false
 	else:
 		check(false, "found a clear line north of the town square")
+
+	# --- Hale's stone table: the chosen crystal goes dark, the others keep glowing
+	var lab_story := Story.new_story("Feel")
+	for f in ["intro_done", "start_thought"]:
+		Story.set_flag(lab_story, f)
+	(main.get("progress") as Dictionary)["story"] = lab_story
+	story = lab_story
+	w = await go("lab", Vector2i(8, 7))
+	check(w != null and w.lab_crystals != null, "the lab has its crystal table")
+	if w != null and w.lab_crystals != null:
+		check(not w.lab_crystals.is_dark("mind") and not w.lab_crystals.is_dark("soul") and not w.lab_crystals.is_dark("power"), "before a starter all three crystals are lit")
+		Story.give_starter(lab_story, "captain_america")
+		w.lab_crystals.refresh(w.call("_starter_stone"))
+		check(w.lab_crystals.is_dark("soul") and not w.lab_crystals.is_dark("mind"), "picking Captain America darkens the Soul crystal only")
+	w = await go("lab", Vector2i(8, 7))
+	check(w != null and w.lab_crystals != null and w.lab_crystals.is_dark("soul"), "it stays dark when you come back")
+	var crystals: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LabCrystals.DATA))["crystals"]
+	for st: String in ["mind", "soul", "power"]:
+		check(crystals.has(st) and ResourceLoader.exists(str(crystals[st]["dark"])), "the %s crystal has a dark copy" % st)
+	var lab_none := LabCrystals.mount(Node2D.new(), Node.new(), "hopewell_town", {}, "")
+	check(lab_none == null, "no crystal table outside the lab")
+	w = await go("hopewell_town", Vector2i(20, 20))
+
+	# --- doors sound like their kind
+	var frames: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DoorOpening.FRAMES_PATH))
+	var styles := {}
+	for k: String in frames:
+		if frames[k] is Dictionary:
+			for door: Variant in (frames[k] as Dictionary).values():
+				if door is Dictionary and (door as Dictionary).has("style"):
+					styles[str(door["style"])] = true
+	for st: String in styles:
+		check(DoorOpening.SOUND_PITCH.has(st), "door style %s has its sound" % st)
+	var slog: Array = main.get("sfx_log")
+	slog.clear()
+	main.call("sfx_pitched", "door", 1.3)
+	main.call("sfx", "door")
+	check(slog == ["door", "door"], "a pitched sound is logged by its plain name")
+	check(str(main.call("owner_audio", "sfx", "door_close", "res://x.wav")) == "res://x.wav", "with no file of the owner's, the built-in sound stays")
+	check(str(main.call("owner_audio", "ambience", "", "res://y.wav")) == "res://y.wav", "an empty name keeps the fallback")
+	check(DirAccess.dir_exists_absolute("res://assets/sfx/gemini") and DirAccess.dir_exists_absolute("res://assets/ambience/gemini"), "the drop-in folders for the owner's sounds exist")
+
+	# --- the run tip matches the running style
+	settings["run_style"] = "toggle"
+	check(str(w.call("_vars")["run"]).begins_with("Shift: run"), "toggle style: the tip says Shift switches running")
+	settings["run_style"] = "hold"
+	check(str(w.call("_vars")["run"]).begins_with("Hold Shift"), "hold style: the tip says to hold Shift")
+	settings["run_style"] = "toggle"
+	var tip: String = StoryText.fill_all(w.text.lines("start_thought"), w.call("_vars"))[-1]
+	check(not tip.contains("{") and tip.contains("Shift"), "the first tip has no unfilled gaps: %s" % tip)
+
+	# --- townspeople moods
+	var plain := 0
+	var kept_out := 0
+	for a: Actor in w.npcs.values():
+		if w.chatty(a):
+			plain += 1
+		elif a.data.has("event") or a.data.has("shop") or a.data.has("encounter"):
+			kept_out += 1
+	check(plain > 0, "Hopewell has townsfolk who can have a mood (%d)" % plain)
+	var trainer := Actor.new()
+	trainer.kind = "person"
+	trainer.data = {"encounter": "x"}
+	check(not w.chatty(trainer), "trainers never get a mood bubble (it could hide their !)")
+	trainer.free()
+	check(w.chatter_mood() in ["music", "idea", "heart", "dots", "sweat"], "a mood is picked")
+	for m in ["music", "idea", "heart", "dots", "sweat"]:
+		check(ResourceLoader.exists("res://assets/ui/emotes/%s.png" % m), "the %s bubble has its picture" % m)
+	story["weather_force"] = "rain"
+	check(w.chatter_mood() == "sweat", "in the rain it is a sweat drop")
+	story.erase("weather_force")
+
+	# --- a new day says so
+	var atmo: Node = w.get("atmo")
+	if atmo != null:
+		atmo.set("_last_day", int(story.get("day", 1)))
+		story["day"] = int(story.get("day", 1)) + 1
+		atmo.call("tick", 0.016, w.player.cell)
+		check(int(atmo.get("_last_day")) == int(story["day"]), "the day change was noticed")
 	_done()
 
 

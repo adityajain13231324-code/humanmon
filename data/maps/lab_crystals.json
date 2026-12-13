@@ -1,0 +1,35 @@
+{
+ "map": "lab",
+ "crystals": {
+  "mind": {
+   "dark": "res://assets/overworld/interiors/lab_crystal_dark_mind.png",
+   "x": 226,
+   "y": 152,
+   "glow": [
+    234,
+    162
+   ],
+   "pixels": 200
+  },
+  "soul": {
+   "dark": "res://assets/overworld/interiors/lab_crystal_dark_soul.png",
+   "x": 247,
+   "y": 172,
+   "glow": [
+    256,
+    182
+   ],
+   "pixels": 212
+  },
+  "power": {
+   "dark": "res://assets/overworld/interiors/lab_crystal_dark_power.png",
+   "x": 269,
+   "y": 153,
+   "glow": [
+    278,
+    162
+   ],
+   "pixels": 177
+  }
+ }
+}

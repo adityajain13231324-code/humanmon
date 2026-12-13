@@ -416,3 +416,19 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Look-ahead camera: while you walk outdoors the view eases up to 14 px left/right or 10 px up/down toward where you are going, and settles back when you stop. Off indoors, in scenes and with Reduced Motion.
 - The cave echoes: a light reverb (`cave_echo`, wet 0.14) on the master bus while a dark map from map_glows.json is shown. Every screen change removes it first, so battles and menus never echo.
 - Test: `tests/field_feel_test.gd` (26 checks).
+
+## Chapter 1 small details (Claude, 2026-12-13, branch claude/ch1-feel)
+
+Filmed the opening and Professor Hale's starter scene from start to finish. Both play through with no errors. Changes:
+
+- **The first controls tip** said "Hold X or Shift: run", but the default run setting is toggle. The tip is now `{run}`, filled in from the player's run setting ("Shift: run / walk" or "Hold Shift: run").
+- **Hale's stone table:** the three crystals are part of the lab picture. When you pick a starter, a dark copy now covers that crystal, because its light went into your gauntlet. The two crystals still lit breathe a soft glow in their Stone's colour. The dark copies come from `tools/make_lab_crystals.py`, which recolours the crystal's own pixels, and their positions are in `data/maps/lab_crystals.json`. Code: `scripts/overworld/lab_crystals.gd`.
+- **Doors sound like their kind:** the door sound plays lower for heavy double doors and higher for paper slides and cloth curtains (`DoorOpening.SOUND_PITCH`). Stepping back out of a building now plays `door_close` as the door shuts behind you. `main.sfx_pitched` logs the plain sound name, so the sound tests still match.
+- **A new day:** when midnight passes while you are out, a small "Day N begins" note shows (the same toast as items).
+- **Townsfolk moods:** every 7 to 14 seconds, one plain townsperson 2 to 6 tiles away may show a bubble: a music note, an idea, a heart or "...". At night outdoors it is "...", and in the rain a sweat drop. People with a battle, shop, story event or hero never get one, so a trainer's "!" is never hidden. These bubbles use their own random numbers, so encounters and wandering do not change.
+- **Kept as is:** the gold-bordered name box. It is the game's style for important yes/no choices, and the starter confirm uses it too. The pale box around the night window is the painted window frame in moonlight, matching the morning frame. Kogane's lanterns already flicker, and hold-Z fast text and wild idle motion already existed.
+
+- **Your own sounds win:** a file in `assets/sfx/gemini/` or `assets/ambience/gemini/` (ogg, mp3 or wav) named like a built-in sound replaces it (`main.owner_audio`). Music already worked this way (`assets/music/<name>.ogg` or `.mp3`). `docs/GEMINI_SOUND_PROMPTS.txt` lists every sound, jingle and loop still made from code, with a Gemini prompt for each.
+
+Tests: `tests/field_feel_test.gd` covers the crystals, door sounds, the run tip, moods, the day change and the sound drop-in folders. `tests/every_scene_test.gd` played every Chapter 1 scene: 746 checks, 0 failures.
+

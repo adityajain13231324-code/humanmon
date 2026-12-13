@@ -30,6 +30,7 @@ var _bolt_tween: Tween
 var _bolt_timer := 8.0
 var _sound_timer := 0.0
 var _last_hour := -1
+var _last_day := -1
 var _lights_were_on := false
 var _water: Array[Vector2i] = []
 var _rng := RandomNumberGenerator.new()
@@ -125,6 +126,11 @@ func _target_tint() -> Color:
 func tick(delta: float, player_cell: Vector2i) -> void:
 	WorldTime.advance(story, _settings(), delta)
 	minute = WorldTime.now(story, _settings())
+	# a quiet note when midnight passes while you are out and about
+	var day := int(story.get("day", 1))
+	if _last_day >= 0 and day > _last_day:
+		main.call("toast", "Day %d begins" % day)
+	_last_day = day
 	var w := WorldTime.weather(story, _settings())
 	if w != weather:
 		weather = w
