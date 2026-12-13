@@ -11,6 +11,7 @@ var story: Dictionary
 var _font: Font
 var _t := 0.0
 var _alpha := 0.0
+var _still_for := 1.0
 
 
 func _ready() -> void:
@@ -23,7 +24,10 @@ func _process(delta: float) -> void:
 	_t += delta
 	var st: Dictionary = main.get("settings")
 	var show := bool(st.get("hud", true)) and not bool(ow.get("busy")) and not (ow.get("dialog") as DialogueBox).active
-	_alpha = move_toward(_alpha, 1.0 if show else 0.0, delta * 5.0)
+	var player := ow.get("player") as Actor
+	_still_for = 0.0 if player != null and player.moving else minf(1.0, _still_for + delta)
+	var target := (1.0 if _still_for >= 1.0 else 0.35) if show else 0.0
+	_alpha = target if bool(st.get("reduced_motion", false)) else move_toward(_alpha, target, delta * 5.0)
 	queue_redraw()
 
 

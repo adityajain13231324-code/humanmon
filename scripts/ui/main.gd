@@ -115,6 +115,7 @@ var wild_seed := 0
 var wild_spawns := true
 var _help: Control
 var _options_box: Control
+var _toast_overlay := preload("res://scripts/ui/ui_toast.gd").new()
 var _story_slots_panel: SaveSlotsScreen
 var _last_focus: Control
 var _help_rich: RichTextLabel
@@ -149,7 +150,18 @@ func _ready() -> void:
 			if settings.has(k):
 				settings[k] = progress["settings"][k]
 	apply_settings()
+	add_child(_toast_overlay)
 	show_launch()
+
+
+func toast(message: String) -> void:
+	_toast_overlay.show_message(message, bool(settings.get("reduced_motion", false)))
+
+
+func item_toast(id: String, amount: int) -> void:
+	var item: ItemDef = content.items.get(id)
+	if item != null and amount > 0:
+		toast("Got %s" % item.name if amount == 1 else "Got %s ×%d" % [item.name, amount])
 
 
 func _process(delta: float) -> void:

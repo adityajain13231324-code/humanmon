@@ -203,6 +203,29 @@ func run() -> void:
 	check(log.size() == 1 and str(log[0]).begins_with("step_"), "an unobstructed tile still plays its footstep")
 
 	world.call("_suspend_movement")
+	var hud := world.hud
+	hud.set_process(false)
+	world.player.moving = true
+	hud.call("_process", 0.25)
+	check(is_equal_approx(float(hud.get("_alpha")), 0.35), "clock dims to 35 percent while walking")
+	world.player.moving = false
+	hud.call("_process", 0.6)
+	check(is_equal_approx(float(hud.get("_alpha")), 0.35), "clock stays dim until standing for a second")
+	hud.call("_process", 0.45)
+	check(is_equal_approx(float(hud.get("_alpha")), 1.0), "clock returns after standing still")
+	settings["hud"] = false
+	hud.call("_process", 0.25)
+	check(is_zero_approx(float(hud.get("_alpha"))), "Clock on screen still fully hides the HUD")
+	settings["hud"] = true
+
+	world.player.place(start)
+	world.get("_route_pickup_index")[start] = {"id": "toast_fixture", "item": "small_potion"}
+	await world.call("_take_route_pickup", start)
+	var notice: Control = main.get("_toast_overlay")
+	check(Story.has(story, "pickup_toast_fixture") and str(notice.get("message")) == "Got Small Potion", "real pickup saves and shows an item notice")
+	await create_timer(1.65).timeout
+	check(str(notice.get("message")).is_empty(), "the pickup notice dismisses itself")
+
 	world.player.place(Vector2i(8, 19))
 	log.clear()
 	tap(KEY_UP)

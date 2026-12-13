@@ -166,6 +166,8 @@ func exercise() -> void:
 	check(scr.mode == "save" and root.gui_get_focus_owner().name == "Slot_1", "Save opens on the first empty manual slot")
 	await pad(JOY_BUTTON_A)
 	check(slot(1)["status"] == "ready" and slot(1)["story"]["bag"]["small_potion"] == 9, "Controller writes an independent slot")
+	var notice: Control = main.get("_toast_overlay")
+	check(str(notice.get("message")) == "Game saved", "successful manual save shows a short notice")
 	var old_slot := slot(1)["story"] as Dictionary
 	await snapshot("save-game-filled")
 	await key(KEY_ESCAPE)

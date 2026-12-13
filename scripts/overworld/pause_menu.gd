@@ -55,6 +55,10 @@ var _toast_t := 0.0
 var _opened_frame := 0
 var _sprites: Array = []
 var _sprite_for := ""
+var _xp_hero := ""
+var _xp_target := 0
+var _xp_display := 0.0
+var _xp_tween: Tween
 var _settings_open := false
 var _journal_open := false
 var _slots_open := false
@@ -422,6 +426,8 @@ func _team_action_rect(i: int) -> Rect2:
 func _sync_sprite() -> void:
 	var party := _party()
 	var id := str(party[_sub]) if _sub < party.size() else ""
+	if page != "bag_target":
+		_sync_xp(id)
 	if id == _sprite_for:
 		return
 	_clear_sprites()
@@ -439,6 +445,24 @@ func _sync_sprite() -> void:
 		add_child(fs)
 		fs.play("idle")
 		_sprites.append(fs)
+
+
+func _sync_xp(id: String) -> void:
+	var record: Dictionary = story.get("humanmons", {}).get(id, {})
+	var earned := int(record.get("xp", 0))
+	if _xp_hero == id and _xp_target == earned and not _reduced():
+		return
+	if _xp_tween != null and _xp_tween.is_valid():
+		_xp_tween.kill()
+	if id != _xp_hero:
+		_xp_display = 0.0
+	_xp_hero = id
+	_xp_target = earned
+	if _reduced() or is_equal_approx(_xp_display, float(earned)):
+		_xp_display = earned
+		return
+	_xp_tween = create_tween()
+	_xp_tween.tween_property(self, "_xp_display", float(earned), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _clear_sprites() -> void:
@@ -723,8 +747,7 @@ func _draw_summary() -> void:
 	var level := Progression.level_of(story, id)
 	var stats := Progression.stats_at(d, level)
 	var hp := _hp_for(id)
-	var record: Dictionary = story.get("humanmons", {}).get(id, {})
-	var xp := int(record.get("xp", 0))
+	var xp := roundi(_xp_display)
 	var target := Progression.xp_to_next(level)
 	if _summary_tex == null and ResourceLoader.exists(SUMMARY_FRAME):
 		_summary_tex = load(SUMMARY_FRAME)
@@ -878,7 +901,7 @@ func _draw_team() -> void:
 	var lv := Progression.level_of(story, id)
 	var max_hp := Progression.hp_at(d.hp, lv)
 	var hp := clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp)
-	var rec: Dictionary = (story.get("humanmons", {}) as Dictionary).get(id, {})
+	var xp := roundi(_xp_display)
 	var sc := Stones.color(d.stone)
 	# a soft stone-coloured glow behind the sprite and a little stage
 	for i in 4:
@@ -899,10 +922,10 @@ func _draw_team() -> void:
 	GauntletUI.bar(self, Rect2(x + 24, card.position.y + 73, 112, 9), float(hp) / float(maxi(1, max_hp)), -1.0, Color.TRANSPARENT, k)
 	GauntletUI.text(self, Vector2(x, card.position.y + 98), "%d / %d" % [hp, max_hp], 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 136, k)
 	var need := Progression.xp_to_next(lv)
-	var xpk: float = 1.0 if lv >= Progression.MAX_LEVEL else float(int(rec.get("xp", 0))) / float(maxi(1, need))
+	var xpk: float = 1.0 if lv >= Progression.MAX_LEVEL else float(xp) / float(maxi(1, need))
 	GauntletUI.text(self, Vector2(x, card.position.y + 120), "XP", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 	GauntletUI.bar(self, Rect2(x + 24, card.position.y + 112, 112, 6), xpk, -1.0, GauntletUI.XP, k)
-	GauntletUI.text(self, Vector2(x, card.position.y + 136), "MAX" if lv >= Progression.MAX_LEVEL else "%d to next" % (need - int(rec.get("xp", 0))), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 136, k)
+	GauntletUI.text(self, Vector2(x, card.position.y + 136), "MAX" if lv >= Progression.MAX_LEVEL else "%d to next" % (need - xp), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 136, k)
 	# stats
 	var sy := card.position.y + 184
 	var stats := [["ATK", Progression.stat_at(d.atk, lv)], ["DEF", Progression.stat_at(d.def, lv)], ["SPD", Progression.stat_at(d.spd, lv)]]

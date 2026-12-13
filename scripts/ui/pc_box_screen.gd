@@ -206,7 +206,8 @@ func _pick(side: String, i: int) -> void:
 	_pages = story["box_slots"]
 	_refresh_accessibility()
 	_sfx("menu_select")
-	_say("%s moved." % _db.get_character(id).name)
+	var destination := "the team" if pos.x == -1 else str(_names[pos.x])
+	main.call("toast", "%s moved to %s" % [_db.get_character(id).name, destination])
 
 
 func _show_actions(pos: Vector2i) -> void:

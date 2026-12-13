@@ -92,6 +92,8 @@ func run() -> void:
 	pc.box_buttons[14].pressed.emit()
 	check(consistent(clean) and not clean["party"].has("iron_man") and clean["box_slots"][0][14] == "iron_man", "deposit into the exact selected box slot")
 	check(clean["hp"]["iron_man"] == 11, "deposit keeps HP")
+	var notice: Control = main.get("_toast_overlay")
+	check(str(notice.get("message")) == "Iron Man moved to BOX 1" and notice.mouse_filter == Control.MOUSE_FILTER_IGNORE, "successful deposit shows a passive destination notice")
 	Story.clear_party_hp(clean)
 	check(clean["hp"]["iron_man"] == 11, "healing the team preserves stored HP")
 	_choose_move(pc, "box", 14)
@@ -127,6 +129,13 @@ func run() -> void:
 	pc._action_buttons[1].pressed.emit()
 	await process_frame
 	check(is_instance_valid(pc._summary) and pc._summary.page == "summary" and pc._summary.summary_override.size() == 1, "boxed hero opens the existing Summary")
+	var preview: PauseMenu = pc._summary
+	var preview_id: String = preview.summary_override[0]
+	clean["humanmons"][preview_id]["xp"] = 50
+	await create_timer(0.08).timeout
+	check(float(preview.get("_xp_display")) < 50.0, "Summary animates a new experience amount")
+	await create_timer(0.25).timeout
+	check(is_equal_approx(float(preview.get("_xp_display")), 50.0), "Summary reaches the exact experience amount")
 	pc._summary._back()
 	check(pc._summary == null and pc._controls.visible, "closing Summary immediately restores PC input")
 	var solo := {"party": ["iron_man"], "box": []}

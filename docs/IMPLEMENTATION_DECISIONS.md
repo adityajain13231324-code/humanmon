@@ -371,3 +371,11 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - The PC keeps eight 30-slot pages and a matching flat box list. Missing or inconsistent layouts rebuild in flat-list order. Team members keep HP, level and XP when moved. Team healing clears active members’ carried damage only. Sort cycles through descending level, name and Stone, with name breaking ties. Box names use native text input and can be ten characters. The PC opens the Gauntlet’s existing Summary page for either a boxed or active hero.
 
 - The three existing Gauntlet cutouts had opaque blue-gray specks next to transparency. The shared hand loader darkens those pixels once at load time, preserves the silhouette and gold, and draws on whole-pixel bounds. The windowed test samples the rim at all three sizes and captures each on dark and light backgrounds.
+
+## ChatGPT batch 8
+
+- The Bag keeps a scrolling window around the selected supply. Only occupied party rows receive treatment focus, and the preview continues to use the existing health and item rules.
+- The Mart previews the first item when focus is on a tab. A row opens the quantity picker, where horizontal input changes one and vertical input changes ten. Confirmation applies the existing stock, cost, half-price and money cap rules. Money counters show the final amount immediately with Reduced Motion.
+- Pause play time is elapsed Story time in the field and battles. It excludes the pause menu and title screen, starts from zero on older saves, and is independent of the selected game clock.
+- Options keep the original stored keys. Q/E and controller shoulders jump between tabs. The tab row can also receive navigation focus. F11 still reaches the fullscreen shortcut.
+- A shared passive layer queues save, pickup and PC move notices for 1.5 seconds each. Narrative pickup lines stay in the dialogue box. The clock settles at 35 percent while walking and returns after one second without motion. Summary XP counts to the current value, with immediate numbers and reduced HUD motion when Reduced Motion is on.

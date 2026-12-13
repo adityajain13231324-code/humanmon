@@ -1302,7 +1302,9 @@ func _talk(a: Actor) -> void:
 			var bag: Dictionary = story.get_or_add("bag", {})
 			var gift: Dictionary = entry.get("items", {})
 			for k in gift:
-				bag[str(k)] = mini(int(bag.get(str(k), 0)) + int(gift[k]), 99)
+				var before := int(bag.get(str(k), 0))
+				bag[str(k)] = mini(before + int(gift[k]), 99)
+				main.call("item_toast", str(k), int(bag[str(k)]) - before)
 			if not bool(main.call("jingle", "item_jingle")):
 				_sfx("item_get")
 	if str(a.data.get("event", "")) == "shop":
@@ -1550,9 +1552,10 @@ func _take_route_pickup(cell: Vector2i) -> void:
 		_route_pickup_nodes.erase(cell)
 		_route_pickup_index.erase(cell)
 		_sfx("route_pickup")
-		var lines: Array = ["Found a %s." % def.name]
-		lines.append_array(item.get("lines", []))
-		await dialog.say(StoryText.fill_all(lines, _vars()))
+		main.call("item_toast", key, 1)
+		var lines: Array = item.get("lines", [])
+		if not lines.is_empty():
+			await dialog.say(StoryText.fill_all(lines, _vars()))
 	busy = false
 
 

@@ -218,6 +218,7 @@ func _save(id: int) -> void:
 		queue_redraw()
 		return
 	_banner = "Saved to Manual Slot %02d." % id
+	main.call("toast", "Game saved")
 	main.call("sfx", "save")
 	main.call("jingle", "save_jingle")
 	_rebuild(id)
