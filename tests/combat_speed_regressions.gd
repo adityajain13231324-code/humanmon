@@ -184,12 +184,12 @@ func _run() -> void:
 	var opts: SettingsScreen = main.call("open_settings")
 	await process_frame
 	await process_frame
-	for idx in SettingsScreen.ROWS.size():
-		if SettingsScreen.ROWS[idx][0] == "battle_speed":
-			opts.index = idx
+	await tap(KEY_Q)
+	await tap(KEY_Q)
+	await tap(KEY_DOWN)
 	var row: Rect2 = opts.call("_row_rect", opts.index)
 	var footer: Rect2 = opts.call("_row_rect", SettingsScreen.ROWS.size() - 1)
-	check(SettingsScreen.ROWS[opts.index][0] == "battle_speed" and SettingsScreen.PANEL.encloses(row) and not footer.intersects(SettingsScreen.INFO), "classic single-list Options fits speed and Back above the footer")
+	check(SettingsScreen.ROWS[opts.index][0] == "battle_speed" and SettingsScreen.PANEL.encloses(row) and not footer.intersects(SettingsScreen.INFO), "Battle tab fits speed and Back above the footer")
 	check(SettingsScreen.ROWS[opts.index][3].map(func(choice: Array) -> String: return choice[0]) == PRESETS.keys(), "the Options row offers all four speeds in ascending order")
 	for speed: String in PRESETS:
 		var kept := SaveGame.clean({"settings": {"battle_speed": speed}}, content)["settings"] as Dictionary

@@ -8,11 +8,14 @@ extends Control
 signal closed
 
 const OPENING := preload("res://scripts/ui/opening_palette.gd")
-const PANEL := Rect2(110, 14, 420, 332)
-const ROW_H := 16.0
-const ROWS_TOP := 44.0
-const INFO := Rect2(126, 314, 388, 23)
-const FONT_SIZE := 12
+const PANEL := Rect2(70, 14, 500, 332)
+const ROW_H := 30.0
+const ROWS_TOP := 98.0
+const INFO := Rect2(87, 313, 466, 24)
+const FONT_SIZE := 14
+const HELP_SIZE := 12
+const TABS := ["SOUND", "TEXT", "DISPLAY", "BATTLE", "CONTROLS"]
+const TAB_ROWS := [[0, 1, 2, 3, 4], [5], [6, 7, 8, 9, 12, 13], [10, 11], [14]]
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -38,6 +41,8 @@ const ROWS := [
 
 var main: Node
 var index := 0
+var tab := 0
+var _tabs_focused := false
 var _font: Font = OPENING.REGULAR
 var _t := 0.0
 var _opened_frame := 0
@@ -63,13 +68,22 @@ func _settings() -> Dictionary:
 	return main.get("settings")
 
 
+func _tab_rect(i: int) -> Rect2:
+	return Rect2(87 + i * 94, 59, 90, 28)
+
+
 func _row_rect(i: int) -> Rect2:
-	return Rect2(PANEL.position.x + 16, PANEL.position.y + ROWS_TOP + i * ROW_H, PANEL.size.x - 32, ROW_H - 1)
+	if i == ROWS.size() - 1:
+		return Rect2(87, 282, 466, 25)
+	var row: int = TAB_ROWS[tab].find(i)
+	if row < 0:
+		return Rect2()
+	return Rect2(87, ROWS_TOP + row * ROW_H, 466, ROW_H - 3)
 
 
 func _value_rect(i: int) -> Rect2:
 	var r := _row_rect(i)
-	return Rect2(r.position.x + 190, r.position.y, r.size.x - 190, r.size.y)
+	return Rect2(r.position.x + 231, r.position.y, r.size.x - 231, r.size.y)
 
 
 # ================================================================== input
@@ -79,8 +93,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var i := _row_at(event.position)
-		if i >= 0 and i != index:
+		if i >= 0 and (i != index or _tabs_focused):
 			index = i
+			_tabs_focused = false
 			main.call("sfx", "menu_move")
 		return
 	if event is InputEventMouseButton and event.pressed:
@@ -89,12 +104,17 @@ func _input(event: InputEvent) -> void:
 			main.call("sfx", "menu_back")
 			close()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
+			var local: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+			for t in TABS.size():
+				if _tab_rect(t).has_point(local):
+					_select_tab(t, false)
+					return
 			var i := _row_at(event.position)
 			if i < 0:
 				return
 			index = i
-			var v := _value_rect(i)
-			_change(-1 if event.position.x < v.position.x + v.size.x * 0.5 else 1, true)
+			_tabs_focused = false
+			_change(-1 if local.x < _value_rect(i).get_center().x else 1, true)
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			_change(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1, false)
 		return
@@ -111,13 +131,19 @@ func _input(event: InputEvent) -> void:
 			JOY_BUTTON_DPAD_RIGHT: _change(1, false)
 			JOY_BUTTON_A: _change(1, true)
 			JOY_BUTTON_B: close()
+			JOY_BUTTON_LEFT_SHOULDER: _select_tab(tab - 1, false)
+			JOY_BUTTON_RIGHT_SHOULDER: _select_tab(tab + 1, false)
 		return
 	if not event is InputEventKey or not event.pressed:
 		return
 	if event.keycode == KEY_F11 or event.physical_keycode == KEY_F11:
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_action_pressed("ui_up", true):
+	if not event.is_echo() and (event.physical_keycode == KEY_Q or event.keycode == KEY_Q):
+		_select_tab(tab - 1, false)
+	elif not event.is_echo() and (event.physical_keycode == KEY_E or event.keycode == KEY_E):
+		_select_tab(tab + 1, false)
+	elif event.is_action_pressed("ui_up", true):
 		_move(-1)
 	elif event.is_action_pressed("ui_down", true):
 		_move(1)
@@ -131,8 +157,19 @@ func _input(event: InputEvent) -> void:
 		close()
 
 
+func _select_tab(next: int, keep_tab_focus: bool) -> void:
+	tab = posmod(next, TABS.size())
+	index = TAB_ROWS[tab][0]
+	_tabs_focused = keep_tab_focus
+	main.call("sfx", "menu_move")
+
+
 func _move(direction: int) -> void:
-	index = posmod(index + direction, ROWS.size())
+	var choices: Array = [-1] + TAB_ROWS[tab] + [ROWS.size() - 1]
+	var next: int = choices[posmod(choices.find(-1 if _tabs_focused else index) + direction, choices.size())]
+	_tabs_focused = next == -1
+	if not _tabs_focused:
+		index = next
 	main.call("sfx", "menu_move")
 
 
@@ -161,7 +198,7 @@ func _joy_motion(event: InputEventJoypadMotion) -> void:
 
 func _row_at(p: Vector2) -> int:
 	var local := get_global_transform_with_canvas().affine_inverse() * p
-	for i in ROWS.size():
+	for i: int in TAB_ROWS[tab] + [ROWS.size() - 1]:
 		if _row_rect(i).has_point(local):
 			return i
 	return -1
@@ -169,6 +206,12 @@ func _row_at(p: Vector2) -> int:
 
 ## Changes the picked row by one step (dir -1 or +1). `press` = Z or a click (toggles and wraps).
 func _change(dir: int, press: bool) -> void:
+	if _tabs_focused:
+		if press:
+			_tabs_focused = false
+		else:
+			_select_tab(tab + dir, true)
+		return
 	var row: Array = ROWS[index]
 	var key: String = row[0]
 	var s := _settings()
@@ -225,20 +268,26 @@ func close() -> void:
 # ================================================================== drawing
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 640, 360), Color(0.05, 0.06, 0.12, 0.55))
+	draw_rect(Rect2(0, 0, 640, 360), Color("111521"))
 	OPENING.draw_plate(self, PANEL)
 	var head := Rect2(PANEL.position + Vector2(6, 6), Vector2(PANEL.size.x - 12, 30))
 	draw_rect(head, Color("20364f"))
 	draw_rect(Rect2(head.position + Vector2(0, head.size.y - 3), Vector2(head.size.x, 3)), Color("181c2a"))
 	OPENING.pixel_label(self, head.position + Vector2(12, 23), "OPTIONS", 24, OPENING.GOLD)
-	draw_string(_font, head.position + Vector2(0, 18), "Arrows / mouse   Esc: back", HORIZONTAL_ALIGNMENT_RIGHT, head.size.x - 12, FONT_SIZE, Color("f1dbaa"))
+	draw_string(_font, head.position + Vector2(0, 18), "Q/E: tabs    Esc: back", HORIZONTAL_ALIGNMENT_RIGHT, head.size.x - 12, HELP_SIZE, Color("f1dbaa"))
 	var s := _settings()
-	for i in ROWS.size():
+	var t := 0.0 if bool(s.get("reduced_motion", false)) else _t
+	for i in TABS.size():
+		var r := _tab_rect(i)
+		GauntletUI.card(self, r, i == tab and _tabs_focused, 1.0, t)
+		if i == tab:
+			draw_rect(Rect2(r.position + Vector2(8, 23), Vector2(74, 2)), GauntletUI.GOLD)
+		draw_string(_font, r.position + Vector2(0, 17), TABS[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, HELP_SIZE, GauntletUI.choice_text(i == tab))
+	for i: int in TAB_ROWS[tab] + [ROWS.size() - 1]:
 		var row: Array = ROWS[i]
 		var r := _row_rect(i)
-		var sel := i == index
-		if sel:
-			GauntletUI.card(self, r, true, 1.0, 0.0 if bool(s.get("reduced_motion", false)) else _t)
+		var sel := i == index and not _tabs_focused
+		GauntletUI.card(self, r, sel, 1.0, t)
 		draw_string(_font, Vector2(r.position.x + 23, _baseline(r)), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GauntletUI.choice_text(sel))
 		var v := _value_rect(i)
 		match str(row[2]):
@@ -257,7 +306,8 @@ func _draw() -> void:
 				draw_string(_font, Vector2(v.position.x, baseline), ">", HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, arrow)
 				draw_string(_font, Vector2(v.position.x, baseline), name, HORIZONTAL_ALIGNMENT_CENTER, v.size.x, FONT_SIZE, INK)
 	draw_rect(INFO, Color("20364f"))
-	draw_string(_font, Vector2(INFO.position.x + 9, _baseline(INFO)), str(ROWS[index][4]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color("f1dbaa"))
+	var help := "Left/Right: choose a tab. Down: open its settings." if _tabs_focused else str(ROWS[index][4])
+	draw_string(_font, Vector2(INFO.position.x + 9, INFO.position.y + 16), help, HORIZONTAL_ALIGNMENT_LEFT, INFO.size.x - 18, HELP_SIZE, Color("f1dbaa"))
 
 
 func _baseline(rect: Rect2) -> float:
@@ -265,7 +315,7 @@ func _baseline(rect: Rect2) -> float:
 
 
 func _pill(v: Rect2, on: bool) -> void:
-	var r := Rect2(v.end.x - 68, v.position.y + 1, 62, v.size.y - 2)
+	var r := Rect2(v.end.x - 83, v.position.y + 4, 76, v.size.y - 8)
 	draw_rect(r, Color("48a860") if on else Color("4f5264"))
 	draw_rect(r, Color("181c2a"), false, 1.0)
 	var knob := Rect2(r.position + Vector2(r.size.x - 18 if on else 3, 3), Vector2(15, r.size.y - 6))
@@ -278,7 +328,7 @@ func _volume(v: Rect2, vol: int, sel: bool) -> void:
 	for k in 10:
 		var filled := k < vol / 10
 		var h := 5.0 + floorf(float(k) * 0.85)
-		var r := Rect2(x0 + k * 14, v.end.y - 2 - h, 10, h)
+		var r := Rect2(x0 + k * 14, v.end.y - 7 - h, 10, h)
 		draw_rect(r, Color("4a90d8").lerp(Color("48c0a0"), k / 9.0) if filled else Color("545a70"))
 		draw_rect(r, Color("181c2a"), false, 1.0)
 	draw_string(_font, Vector2(v.position.x, _baseline(v)), "%d" % vol, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK if sel else Color("d4c5ac"))

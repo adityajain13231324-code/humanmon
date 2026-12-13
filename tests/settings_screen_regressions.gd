@@ -89,19 +89,26 @@ func _s() -> Dictionary:
 
 func _layout() -> void:
 	var font: Font = _opts.get("_font")
-	var previous := Rect2()
 	_check(font == SettingsScreen.OPENING.REGULAR, "uses the same pixel typeface as the opening")
-	_check(SettingsScreen.ROWS.size() == 16, "all fifteen settings and Back appear at once")
-	for i in SettingsScreen.ROWS.size():
-		var row: Array = SettingsScreen.ROWS[i]
-		var rect: Rect2 = _opts.call("_row_rect", i)
-		var value: Rect2 = _opts.call("_value_rect", i)
-		_check(SettingsScreen.PANEL.encloses(rect) and rect.encloses(value) and not rect.intersects(previous) and not rect.intersects(SettingsScreen.INFO), "row fits without overlap: " + str(row[1]))
-		_check(font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < value.position.x - rect.position.x - 26, "label fits: " + str(row[1]))
-		_check(font.get_string_size(row[4], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < SettingsScreen.INFO.size.x - 18, "help fits: " + str(row[1]))
-		for choice: Array in row[3]:
-			_check(font.get_string_size(choice[1], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < value.size.x - 34, "choice fits: " + str(choice[1]))
-		previous = rect
+	var seen: Array = []
+	for tab in SettingsScreen.TABS.size():
+		_opts.tab = tab
+		var previous := Rect2()
+		for i: int in SettingsScreen.TAB_ROWS[tab]:
+			var row: Array = SettingsScreen.ROWS[i]
+			var rect: Rect2 = _opts.call("_row_rect", i)
+			var value: Rect2 = _opts.call("_value_rect", i)
+			_check(SettingsScreen.PANEL.encloses(rect) and rect.encloses(value) and not rect.intersects(previous) and not rect.intersects(SettingsScreen.INFO), "row fits without overlap: " + str(row[1]))
+			_check(font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < value.position.x - rect.position.x - 26, "label fits: " + str(row[1]))
+			_check(font.get_string_size(row[4], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.HELP_SIZE).x < SettingsScreen.INFO.size.x - 18, "help fits: " + str(row[1]))
+			for choice: Array in row[3]:
+				_check(font.get_string_size(choice[1], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsScreen.FONT_SIZE).x < value.size.x - 34, "choice fits: " + str(choice[1]))
+			previous = rect
+			seen.append(i)
+		_check(not previous.intersects(_opts.call("_row_rect", SettingsScreen.ROWS.size() - 1)), "Back fits under each tab")
+	seen.sort()
+	_check(seen == range(SettingsScreen.ROWS.size() - 1), "every existing setting appears in exactly one section")
+	_opts.tab = 0
 
 
 func _run() -> void:
@@ -157,7 +164,15 @@ func _run() -> void:
 		_check(_s()["fullscreen"], "F11 reaches the existing fullscreen callback")
 		await _key(KEY_F11)
 		_check(not _s()["fullscreen"], "F11 restores windowed mode")
-	_opts.index = 11
+	await _key(KEY_E)
+	_check(_opts.tab == 1 and _selected() == "text_speed", "E switches to Text")
+	await _key(KEY_UP)
+	await _key(KEY_RIGHT)
+	_check(_opts.tab == 2 and _opts.get("_tabs_focused"), "Left/Right on the focused tab row switches pages")
+	await _key(KEY_DOWN)
+	for i in 3:
+		await _key(KEY_DOWN)
+	_check(_selected() == "title_theme", "Display includes the title look before Reduced Motion")
 	await _axis(JOY_AXIS_LEFT_Y, 0.88)
 	_check(_selected() == "reduced_motion", "analog stick selects the next row")
 	await _axis(JOY_AXIS_LEFT_Y, 0.92)
@@ -191,6 +206,8 @@ func _run() -> void:
 		quit(1)
 		return
 	await _capture("story")
+	await _click((_opts.call("_tab_rect", 2) as Rect2).get_center())
+	_check(_opts.tab == 2, "pointer selects the Display tab")
 	var clock: Rect2 = _opts.call("_value_rect", 6)
 	await _click(Vector2(clock.end.x - 6, clock.get_center().y))
 	_check(_s()["clock"] == "day", "pointer changes the world clock while paused")
@@ -209,6 +226,18 @@ func _run() -> void:
 	written_keys.sort()
 	_check(written_keys == keys, "menu does not add or rename persisted setting keys")
 	_check(stored["title_theme"] == "coastal" and stored["battle_theme"] == "neon" and stored["music_vol"] == 54 and stored["ambience_vol"] == 23 and stored["clock"] == "day" and not stored["weather"], "title/story changes survive reload and untouched old values remain")
+	_opts = _main.call("open_settings")
+	for t in SettingsScreen.TABS.size():
+		_opts.tab = t
+		for i: int in SettingsScreen.TAB_ROWS[t]:
+			_opts.index = i
+			var row: Array = SettingsScreen.ROWS[i]
+			var name: String = row[0]
+			var before: Variant = _s()[name]
+			_opts.call("_change", -1 if row[2] == "vol" and int(before) == 100 else 1, true)
+			var saved: Dictionary = SaveGame.load_file(_save, _main.get("content"))["progress"]["settings"]
+			_check(_s()[name] != before and saved.get(name) == _s()[name], "each tab writes its original setting: " + name)
+	_opts.close()
 	_main.queue_free()
 	await _frames(2)
 	for path in [_save, _save + ".bak"]:
