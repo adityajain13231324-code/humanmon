@@ -432,3 +432,14 @@ Filmed the opening and Professor Hale's starter scene from start to finish. Both
 
 Tests: `tests/field_feel_test.gd` covers the crystals, door sounds, the run tip, moods, the day change and the sound drop-in folders. `tests/every_scene_test.gd` played every Chapter 1 scene: 746 checks, 0 failures.
 
+## Kogane houses, props and the summon burst (Claude, 2026-12-13, branch claude/ch1-feel)
+
+- **Sharper houses:** Gemini drew the Kogane buildings small (about 250 px wide, five to a picture), and the old box shrink smeared them. Kogane buildings now shrink with a Lanczos filter and a light unsharp mask (`gemini_buildings.shrink(sharp=True)`); Hopewell is unchanged. For truly crisp houses, `docs/GEMINI_ASSET_PROMPTS_9.txt` asks Gemini for ten Kogane buildings, one per picture and drawn big.
+- **House 12** sits on a 4x5 plot and now uses the small-house picture (drawn 4:5) instead of a squeezed townhouse.
+- **Doors you can use:** every Kogane door cell was checked against the drawn door (they line up). Houses 1, 3 and 10 can now be entered (`tools/make_kogane_home.py`): Fumi and her cat, the Hoshi family's kitchen, and Old Tomo who makes the town's lanterns. The other houses still give their own locked-door line. Their doors open with the town's door animation (measured rects in `data/maps/door_frames.json`: two sliding doors and a cloth curtain), and the homes are on `Story.MAPS`, so the game saves inside them (without that, saving there failed).
+- **No white edges:** Gemini's white background left a pale rim on cut-outs (the cherry trees, the mill's left edge). `gemini_buildings.defringe` takes the white back out of edge pixels and drops mostly-white ones; `firm_edge` gives the outer edge a slightly darker shade, like the game's own outlines. A scan of every outdoor map now finds white next to grass only where it is meant to be (flowers, pond foam, signs, stall stripes). The player's throw picture lost a white notch between the legs (`use_gemini_pack_6.no_white_bits`).
+- **Pack 6 props in Kogane:** stone lanterns, lantern posts and cherry trees (every other one mirrored); night glows sit on the new lanterns (`lamp_spot`). The pack's bench (a red slab at bench size) and bamboo (thin and speckled) were tried and left out.
+- **Partner bubbles:** the partner uses pack 6's bond bubbles: a flex after gaining XP, a trophy on a level up, a moon at night, a worried drop at low HP, and otherwise a note, smile, heart or sparkle.
+- **Summon burst (pack 7):** at a battle start a Stone crystal appears, cracks and bursts into a column of light in the hero's Stone colour (white-hot core). The beam fires as the hero pops out. A trainer's hero now comes out of its own burst too; wild ones and Blots keep their entrance. The drawn light remains as the fallback.
+
+Tests: `field_feel_test.gd` (the three homes in and out, the burst frames and timing) and `partner_follower_test.gd` (the bond bubbles).

@@ -1,0 +1,110 @@
+{
+ "id": "kogane_home_10",
+ "name": "Tomo's Workshop",
+ "width": 12,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_home_10_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_home_10_above.png",
+ "blocked": [
+  "############",
+  "############",
+  "############",
+  "####......##",
+  "##.......###",
+  "##...##..###",
+  "##........##",
+  "##........##",
+  "##........##",
+  "#####..#####"
+ ],
+ "terrain": [
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............"
+ ],
+ "warps": [
+  {
+   "x": 5,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_house_10"
+  },
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_house_10"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   5,
+   8,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_home_scroll",
+   "cells": [
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_chest",
+   "cells": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_lanterns",
+   "cells": [
+    [
+     9,
+     4
+    ],
+    [
+     9,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_home_tomo",
+   "sprite": "grandpa",
+   "x": 8,
+   "y": 5,
+   "facing": "left",
+   "move": "still"
+  }
+ ],
+ "counters": []
+}

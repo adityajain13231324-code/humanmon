@@ -14,7 +14,8 @@ import functools
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from scipy import ndimage
+from PIL import Image, ImageDraw, ImageFilter
 
 from pixelart import draw_text, hexc, shade, text_width
 
@@ -60,15 +61,72 @@ def source(name):
     return Image.open(os.path.join(ART, name + '.png')).convert('RGBA')
 
 
-def shrink(im, size):
-    """Downscales cut-out pixel art: colour from a premultiplied box filter, then hard alpha."""
+def shrink(im, size, sharp=False):
+    """Downscales cut-out pixel art: colour from a premultiplied box filter, then hard alpha.
+    sharp=True (the Kogane buildings, drawn small by Gemini and shrunk a lot) uses a Lanczos filter and a light
+    unsharp mask instead, so tiles, lattice and beams stay crisp rather than smearing into mush."""
     a = np.array(im).astype(float)
     a[..., :3] *= a[..., 3:4] / 255.0
-    small = np.array(Image.fromarray(a.astype('uint8'), 'RGBA').resize(size, Image.BOX)).astype(float)
+    small = np.array(Image.fromarray(a.astype('uint8'), 'RGBA').resize(size, Image.LANCZOS if sharp else Image.BOX)).astype(float)
     al = small[..., 3:4]
     small[..., :3] = np.where(al > 0, small[..., :3] * 255.0 / np.maximum(al, 1), 0)
     small[..., 3] = np.where(small[..., 3] >= 110, 255, 0)
-    return Image.fromarray(np.clip(small, 0, 255).astype('uint8'), 'RGBA')
+    out = Image.fromarray(np.clip(small, 0, 255).astype('uint8'), 'RGBA')
+    if sharp:
+        rgb = out.convert('RGB').filter(ImageFilter.UnsharpMask(radius=1.2, percent=90, threshold=2))
+        out = Image.merge('RGBA', (*rgb.split(), out.getchannel('A')))
+    return out
+
+
+def defringe(piece, band=4, keep=0.6):
+    """Removes the pale rim Gemini's white background leaves around a cut-out (the white edge on trees).
+    Each pixel near the edge is treated as a mix of the object's colour (its nearest solid inner pixel) and white:
+    mostly-white mixes are dropped, the rest get the white taken back out of their colour."""
+    a = np.array(piece).astype(float)
+    solid = a[..., 3] > 0
+    if not solid.any():
+        return piece
+    depth = ndimage.distance_transform_edt(solid)
+    inner = depth > band
+    if not inner.any():
+        inner = depth >= depth.max()
+    _, (iy, ix) = ndimage.distance_transform_edt(~inner, return_indices=True)
+    rim = solid & ~inner
+    P = a[..., :3]
+    F = P[iy, ix]
+    gap = np.clip(255.0 - F, 0, None).sum(2)
+    mix = np.where(gap > 30, np.clip(255.0 - P, 0, None).sum(2) / np.maximum(gap, 1), 1.0)
+    mix = np.clip(mix, 0.0, 1.0)
+    whiteish = (P.mean(2) > 190) & ((P.max(2) - P.min(2)) < 70)
+    drop = rim & whiteish & (mix < keep)
+    fix = rim & ~drop & (mix < 0.98)
+    m = np.maximum(mix, 0.05)[..., None]
+    un = np.clip((P - (1 - m) * 255.0) / m, 0, 255)
+    P[fix] = un[fix]
+    a[..., :3] = P
+    a[..., 3] = np.where(drop, 0, a[..., 3])
+    # a last pass: any near-white pixel still touching the outside goes too
+    solid = a[..., 3] > 0
+    edge = solid & ~ndimage.binary_erosion(solid)
+    lum, sat = a[..., :3].mean(2), a[..., :3].max(2) - a[..., :3].min(2)
+    a[..., 3] = np.where(edge & (lum > 215) & (sat < 60), 0, a[..., 3])
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
+
+def firm_edge(im):
+    """Pale pixels on the outer edge (left from Gemini's white background, or lit too brightly to read against grass)
+    take a darker shade of the colour just inside them, like the coloured outlines the game's own art has."""
+    a = np.array(im).astype(float)
+    solid = a[..., 3] > 0
+    inner = ndimage.binary_erosion(solid)
+    edge = solid & ~inner
+    if not inner.any():
+        return im
+    _, (iy, ix) = ndimage.distance_transform_edt(~inner, return_indices=True)
+    lum = a[..., :3].mean(2)
+    pale = edge & (lum > 175)
+    a[..., :3][pale] = a[..., :3][iy, ix][pale] * 0.78
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8'), 'RGBA')
 
 
 def red_roof(im, bands):
@@ -161,6 +219,8 @@ def fit(name, w, h, extra=56, flip=False, sign=None, sign_c=None, recolor=None):
     """Shrinks building `name` onto a w x h tile plot. extra = how far it may rise above the plot (pixels)."""
     look = LOOK[name]
     pic = source(name)
+    if name.startswith('kg_'):
+        pic = defringe(pic)          # no pale rim from Gemini's white background (the mill's white edge)
     for x0, y0, x1, y1 in look.get('erase', []):
         a = np.array(pic)
         a[round(y0 * pic.height):round(y1 * pic.height), round(x0 * pic.width):round(x1 * pic.width), 3] = 0
@@ -170,7 +230,9 @@ def fit(name, w, h, extra=56, flip=False, sign=None, sign_c=None, recolor=None):
     Wp, Hp = w * T, h * T
     k = min((Wp + 8) / pic.width, (Hp + extra) / pic.height)
     sw, sh = max(1, round(pic.width * k)), max(1, round(pic.height * k))
-    s = shrink(pic, (sw, sh))
+    s = shrink(pic, (sw, sh), sharp=name.startswith('kg_'))
+    if name.startswith('kg_'):
+        s = firm_edge(s)
     fx = lambda f: 1 - f if flip else f       # noqa: E731
     if flip:
         s = s.transpose(Image.FLIP_LEFT_RIGHT)

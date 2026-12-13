@@ -473,11 +473,12 @@ func _play(events: Array) -> void:
 					await _intro_fx.before_send_out(side)
 				_disp_uid[side] = str(e["uid"])
 				_draw_side(side)
-				if _intro_fx != null and side == 0:
+				var who := state.get_by_uid(str(e["uid"]))
+				# your hero, and a trainer's hero, step out of a Stone's light; wild ones and Blots just appear
+				if _intro_fx != null and (side == 0 or (_intro_fx.trainer_tex != null and who != null and who.def.kind == "humanmon")):
 					_emerge(side)
 				else:
 					_pop_in(side)
-				var who := state.get_by_uid(str(e["uid"]))
 				if side == 1 and who != null and who.def.kind != "humanmon":
 					_sfx("blot_appear")
 				else:
@@ -1285,7 +1286,7 @@ func _setup_intro() -> bool:
 	return false
 
 
-## Your hero steps out of a column of light in its Stone's colour.
+## A hero steps out of a column of light in its Stone's colour (yours, or a trainer's).
 func _emerge(side: int) -> void:
 	_stop_fade(side)
 	var root: Control = _sprite[side]["root"]
@@ -1293,7 +1294,8 @@ func _emerge(side: int) -> void:
 	var sz := float(_sprite[side]["size"])
 	root.position = home
 	_intro_fx.light(Vector2(home.x + sz * 0.5, _ground_y), Stones.color(str(_info[side]["stone"])))
-	_intro_fx.player_leave()
+	if side == 0:
+		_intro_fx.player_leave()
 	root.modulate = Color(1, 1, 1, 0)
 	root.scale = Vector2(0.35, 0.35)
 	var tw := _battle_tween()

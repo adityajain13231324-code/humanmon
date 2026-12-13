@@ -23,6 +23,7 @@ const COMET_HOLLOW := "comet_hollow"
 const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall", COMET_HOLLOW,
 		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall", "kogane_mart",
+		"kogane_home_1", "kogane_home_3", "kogane_home_10",
 		"sable_ink_cave", "windline_ridge"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge"]
 const FACINGS := ["down", "up", "left", "right"]

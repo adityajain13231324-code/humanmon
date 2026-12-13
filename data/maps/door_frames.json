@@ -17,6 +17,9 @@
 	},
 	"kogane_crossing": {
 		"12,31": {"rect": [367, 945, 50, 52], "style": "slide"},
-		"25,31": {"rect": [783, 953, 47, 52], "style": "curtain"}
+		"25,31": {"rect": [783, 953, 47, 52], "style": "curtain"},
+		"7,10": {"rect": [221, 282, 43, 47], "style": "slide"},
+		"24,10": {"rect": [758, 280, 39, 49], "style": "curtain"},
+		"65,32": {"rect": [2074, 977, 52, 54], "style": "slide"}
 	}
 }

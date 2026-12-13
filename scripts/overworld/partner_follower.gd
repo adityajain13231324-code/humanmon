@@ -8,8 +8,9 @@ extends Node2D
 ## when the story sets the flag "partner_hidden", and when OPTIONS -> CONTROLS -> "Partner follows" is off. It stays
 ## with you in other story scenes (like Jun walking up), the way a follower does.
 ## Face it and press Z for a short line from data/story/partner_lines.json.
-## Moods: a heart when it comes back from a battle with more XP, a star after a level up, and now and then while you
-## stand still a small bubble (sweat when its HP is low, "..." at night or in the rain, a note or a heart otherwise).
+## Moods: a flex when it comes back from a battle with more XP, a trophy after a level up, and now and then while you
+## stand still a small bubble (a worried drop when its HP is low, a moon at night, "..." in the rain, otherwise a
+## note, a smile, a heart or a sparkle).
 ## Hooks in overworld_screen.gd: PartnerFollower.mount() in _build_world, and partner_line() in _interact.
 
 const LINES_PATH := "res://data/story/partner_lines.json"
@@ -141,9 +142,17 @@ func crowded() -> bool:
 	return false
 
 
-## A small bubble over the partner's head ("heart", "star", "sweat", "dots", "music": assets/ui/emotes/).
+## The partner's own bubbles (Gemini pack 6, assets/ui/emotes/bond_*.png) used in place of the shared ones.
+const BOND := {"heart": "bond_hearts", "star": "bond_trophy", "sweat": "bond_worry", "music": "bond_note_star",
+		"moon": "bond_moon", "smile": "bond_smile", "flex": "bond_flex", "sparkle": "bond_sparkle"}
+
+
+## A small bubble over the partner's head ("heart", "star", "sweat", "dots", "music", "moon", "smile", "flex",
+## "sparkle"). Its own bond_ picture when there is one, else the shared one in assets/ui/emotes/.
 func emote(kind: String, seconds := 1.2) -> void:
-	var path := "res://assets/ui/emotes/%s.png" % kind
+	var path := "res://assets/ui/emotes/%s.png" % str(BOND.get(kind, kind))
+	if not ResourceLoader.exists(path):
+		path = "res://assets/ui/emotes/%s.png" % kind
 	if not ResourceLoader.exists(path) or shown < 0.5:
 		return
 	if _bubble != null and is_instance_valid(_bubble):
@@ -183,7 +192,7 @@ func _check_growth() -> void:
 	_last_growth[hero_id] = now
 	if now <= before:
 		return
-	var kind := "star" if now / 1000000 > before / 1000000 else "heart"
+	var kind := "star" if now / 1000000 > before / 1000000 else "flex"   # a new level: a trophy; more XP: a flex
 	var tw := create_tween()   # bound to the partner, so it simply stops if the map closes first
 	tw.tween_interval(0.7)
 	tw.tween_callback(emote.bind(kind, 1.4))
@@ -213,9 +222,11 @@ func mood() -> String:
 		if hp * 4 <= max_hp:
 			return "sweat"
 	var settings: Dictionary = main.get("settings")
-	if WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5 or WorldTime.weather(story, settings) in ["rain", "storm"]:
+	if WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5:
+		return "moon"
+	if WorldTime.weather(story, settings) in ["rain", "storm"]:
 		return "dots"
-	return "music" if _rng.randf() < 0.6 else "heart"
+	return ["music", "music", "smile", "smile", "heart", "sparkle"][_rng.randi() % 6]
 
 
 func _path_length() -> float:

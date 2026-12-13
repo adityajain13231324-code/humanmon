@@ -1,0 +1,76 @@
+HUMANMON - GEMINI PACK 9: SHARPER, MORE VARIED KOGANE BUILDINGS
+================================================================
+
+Why: the Kogane buildings came from pack 5, where Gemini drew 5 or 6 buildings on one picture. Each building
+ended up only about 250 pixels wide, so shrinking it onto the map smears it. This pack asks for ONE building
+per picture, drawn big, so each house stays sharp. It also adds new designs, so the 12 houses stop repeating.
+
+Put the results in:  aj folder (storing stuff)/gemini_pack_9/   (keep the file names below)
+Attach to EVERY prompt:  ref_pack5_kogane_buildings.png and ref_kogane_town_crop_x2.png
+(both are in aj folder (storing stuff)/gemini_refs/)
+
+PASTE THIS STYLE BLOCK AT THE START OF EVERY PROMPT:
+------------------------------------------------------------------------------
+Style: true pixel art for a cozy original Game Boy Advance style RPG, with twice the GBA detail. Hard square
+pixels on an exact pixel grid, every pixel the same size, no blur, no anti-aliasing, no smooth gradients, no
+painterly texture, no 3D look. Light from the top-left, shadows to the bottom-right. 3 to 4 tones per
+material, shadows lean blue-purple, highlights lean warm yellow. Coloured outlines (dark brown around wood,
+dark green around leaves), black only for deep gaps. Bright, friendly, slightly whimsical. No text, no
+letters, no numbers, no logos, no signatures, no watermarks. Match the attached reference pictures in
+outline weight, colours and view.
+
+Draw ONE building only, centred, filling about 80% of a square picture, on a pure white background (#FFFFFF).
+No ground, no grass, no cast shadow on the ground, nothing else in the picture. View: three-quarter top-down
+like a Game Boy Advance town, the camera looking down at about 45 degrees from the front: we see the front
+wall, the sloping tiled roof above it and a narrow strip of the right side wall in shadow. The roof overhangs
+the walls and casts a dark shadow band across the top of the front wall. The building stands on a low stone
+foundation one step tall. The front door is a clear, dark, set-back sliding door with a stone doorstep in
+front of it, easy to see. Japanese-style river town: dark timber frames, white or warm plaster, tiled roofs
+with gently curved eaves, wooden lattice windows, plain cloth door curtains with nothing written on them.
+The two numbers are the front width : total height (roof included); keep those proportions exactly.
+------------------------------------------------------------------------------
+
+01  kg9_house_slate.png       5 : 6
+    A two-storey townhouse with a slate-grey tiled roof, a wooden lattice front, a sliding door slightly left
+    of centre, a potted bonsai and a small stone lantern beside the step.
+
+02  kg9_house_lantern.png     6 : 6
+    A wider two-storey house with a warm brown tiled roof, a small wooden balcony upstairs with a rolled bamboo
+    blind, one red paper lantern by the door, the door in the middle.
+
+03  kg9_house_indigo.png      5 : 6
+    A townhouse with an indigo-blue tiled roof, warm cream plaster, an indigo cloth curtain over the door,
+    a wooden bench under the front window.
+
+04  kg9_house_garden.png      6 : 6
+    A house with a moss-green tiled roof, a low bamboo fence on one side with a small garden of hydrangeas,
+    a plant rack by the door, a laundry pole with two cloths (blue and white).
+
+05  kg9_house_potter.png      5 : 5
+    A one-and-a-half storey potter's house with a brown roof, stacked clay pots and a small round kiln at the
+    side, a straw door curtain.
+
+06  kg9_house_fisher.png      5 : 5
+    A fisherman's house with a dark roof, fishing nets drying on a rack along the front wall, a wooden float
+    and a coiled rope by the step, a pale blue door curtain.
+
+07  kg9_house_corner.png      6 : 6
+    A corner house with an L-shaped roof seen from the front, a white plaster storehouse wing with a thick
+    tiled roof on the right, a wooden main house on the left with the door, a persimmon tree branch over it.
+
+08  kg9_house_small.png       4 : 5
+    A small cottage with a brown thatched-and-tile roof, one round window, a bicycle leaning on the wall,
+    a cat sleeping on the step.
+
+09  kg9_inn.png               7 : 6
+    A welcoming two-storey inn, wide, dark roof with upturned eaves, a long wooden veranda, two red lanterns,
+    a blank wooden signboard above a wide sliding door with a deep-red cloth curtain.
+
+10  kg9_mill.png              6 : 6
+    A wooden water mill house, rough planks, a dark roof, sacks of rice by the door, a big wooden waterwheel
+    on its RIGHT side (the wheel is part of the picture), a little water spilling from it.
+
+TIPS
+  - If a picture comes out with a grey or cream background, ask: "same picture on a pure white background".
+  - If the pixels look soft or blurry, ask: "redraw with hard square pixels on an exact pixel grid, no blur".
+  - Make 2 tries of each and keep the sharper one.

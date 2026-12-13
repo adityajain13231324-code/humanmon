@@ -1,0 +1,106 @@
+{
+ "id": "kogane_home_1",
+ "name": "Fumi's House",
+ "width": 12,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_home_1_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_home_1_above.png",
+ "blocked": [
+  "############",
+  "############",
+  "############",
+  "####......##",
+  "##........##",
+  "##...##..###",
+  "##........##",
+  "##........##",
+  "##........##",
+  "#####..#####"
+ ],
+ "terrain": [
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............"
+ ],
+ "warps": [
+  {
+   "x": 5,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_house_1"
+  },
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_house_1"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   5,
+   8,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_home_scroll",
+   "cells": [
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_chest",
+   "cells": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_cat",
+   "cells": [
+    [
+     9,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_home_fumi",
+   "sprite": "lady",
+   "x": 3,
+   "y": 6,
+   "facing": "right",
+   "move": "look"
+  }
+ ],
+ "counters": []
+}

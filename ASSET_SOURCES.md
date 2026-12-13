@@ -131,6 +131,10 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `docs/ui_after/pc_box.png` | Windowed `tests/pc_box_test.gd` | This project | Screenshot of existing project art and interface | Batch 7 PC Box review |
 | docs/ui_after/{pause,shop,team_popup}.png | Windowed menu_look_test.gd | This project | Screenshots of existing project art and interface | Batch 7 focus and layout review |
 | `assets/overworld/interiors/lab_crystal_dark_{mind,soul,power}.png` | `tools/make_lab_crystals.py` from the existing lab picture `lab_ground.png` (crystal pixels recoloured slate) | This project | Derived from existing project art | Professor Hale's table: the crystal of the starter you chose goes dark |
+| `tools/art/props/*.png` (Kogane uses `kg_stone_lantern`, `kg_lantern_post`, `kg_sakura`) | Owner's Gemini pack 6 (`hopewell_props.png`, `kogane_props.png`), cut by `tools/use_gemini_pack_6_world.py` (watermark removed, white halo removed) | Owner (Gemini) | Owner-made for this game | Kogane's stone lanterns, lantern posts and cherry trees |
+| `assets/ui/emotes/bond_*.png` | Owner's Gemini pack 6 `hero_bond_emotes.png`, cut by `tools/use_gemini_pack_6_world.py` | Owner (Gemini) | Owner-made for this game | The partner's own mood bubbles |
+| `assets/battle/fx/summon_burst.png`, `summon_burst_core.png` | Owner's Gemini pack 7 `stone_summon_burst.png`, cut by `tools/use_gemini_pack_7.py` | Owner (Gemini) | Owner-made for this game | The Stone light a hero steps out of at a battle start |
+| `assets/overworld/route1_destinations/kogane_home_{1,3,10}_*.png` | `tools/make_kogane_home.py` (drawn in code, reuses the Kogane Mart's walls) | This project | Original | Inside three Kogane houses |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
 

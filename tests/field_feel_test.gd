@@ -294,6 +294,35 @@ func run() -> void:
 		story["day"] = int(story.get("day", 1)) + 1
 		atmo.call("tick", 0.016, w.player.cell)
 		check(int(atmo.get("_last_day")) == int(story["day"]), "the day change was noticed")
+
+	# --- the summon burst (Gemini pack 7) at the start of a battle
+	check(ResourceLoader.exists(BattleIntro.BURST) and ResourceLoader.exists(BattleIntro.BURST_CORE), "the summon burst pictures exist")
+	var bt := load(BattleIntro.BURST) as Texture2D
+	check(bt != null and bt.get_width() == int(BattleIntro.BURST_SIZE.x) * BattleIntro.BURST_AT.size(), "the burst strip has 8 frames")
+	check(BattleIntro.burst_frame(0.0) == 0 and BattleIntro.burst_frame(0.2) == 2, "the crystal cracks first")
+	check(BattleIntro.burst_frame(0.22 / BattleIntro.LIGHT_SECONDS) >= 2 and BattleIntro.burst_frame(0.3) == 3, "the beam fires as the hero pops out")
+	check(BattleIntro.burst_frame(0.99) == 7, "and it fades at the end")
+
+	# --- three Kogane houses can be entered, and you come back out where you went in
+	for h in [["kogane_home_1", Vector2i(7, 10)], ["kogane_home_3", Vector2i(24, 10)], ["kogane_home_10", Vector2i(65, 32)]]:
+		var door: Vector2i = h[1]
+		var town := await go("kogane_crossing", door + Vector2i.DOWN, "up")
+		var wp: Dictionary = town.map.warp_at(door)
+		check(str(wp.get("to", "")) == h[0], "%s has a door at %s" % [h[0], door])
+		town.call("_warp", wp)
+		var home := await ready_at(h[0])
+		check(home != null, "walking in opens %s" % h[0])
+		if home == null:
+			continue
+		check(not home.map.is_blocked(home.player.cell), "%s: you stand on the floor" % h[0])
+		check(Story.MAPS.has(h[0]), "%s is a map Story Mode can be on" % h[0])
+		check(str(main.call("save_now")) == "", "the game saves inside %s" % h[0])
+		for person in home.map.npcs:
+			check(home.text.npc_name(str(person["id"])) != "", "%s has a name" % person["id"])
+		var out: Dictionary = home.map.warp_at(Vector2i(5, 9))
+		home.call("_warp", out)
+		var back := await ready_at("kogane_crossing")
+		check(back != null and back.player.cell == door + Vector2i.DOWN, "leaving %s puts you on its doorstep" % h[0])
 	_done()
 
 

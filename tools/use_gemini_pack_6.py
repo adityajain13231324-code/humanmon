@@ -84,6 +84,26 @@ def trainers(folders):
     print("trainers 4")
 
 
+def no_white_bits(strip, frames=4, calm=(0, 1)):
+    """Leftover white background in the player's strip: the notch between the legs at the bottom of every frame,
+    and pale specks on the edge of the gauntlet in the calm frames (not the flash or sparkle frames)."""
+    a = np.array(strip).astype(int)
+    lum, sat = a[..., :3].mean(2), a[..., :3].max(2) - a[..., :3].min(2)
+    white = (a[..., 3] > 0) & (lum > 205) & (sat < 70)
+    bottom = np.zeros(white.shape, bool)
+    bottom[-24:] = True
+    a[..., 3] = np.where(white & bottom, 0, a[..., 3])
+    fw = strip.width // frames
+    for i in calm:
+        part = a[:, i * fw:(i + 1) * fw]
+        solid = part[..., 3] > 0
+        inner = np.zeros_like(solid)
+        inner[1:-1, 1:-1] = solid[1:-1, 1:-1] & solid[:-2, 1:-1] & solid[2:, 1:-1] & solid[1:-1, :-2] & solid[1:-1, 2:]
+        pl, ps = part[..., :3].mean(2), part[..., :3].max(2) - part[..., :3].min(2)
+        part[..., 3] = np.where(solid & ~inner & (pl > 205) & (ps < 70), 0, part[..., 3])
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
+
 def player_summon(folders, frames=4):
     """The back-view strip: every frame cut on the same grid and scaled by the same amount, so the kid
     doesn't jump between frames. The frame's bottom edge is the waist (it sits behind the bottom plate)."""
@@ -100,6 +120,7 @@ def player_summon(folders, frames=4):
         piece = c.crop(box)
         small = _clean_edges(shrink(piece, (max(1, round(piece.width * k)), max(1, round(piece.height * k)))))
         out.alpha_composite(small, (i * SUMMON_FRAME, SUMMON_FRAME - small.height))
+    out = no_white_bits(out, frames)
     out.save(os.path.join(TRAINERS, "player_summon.png"))
     print("player summon", frames)
 

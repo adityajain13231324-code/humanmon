@@ -157,10 +157,31 @@
    "spawn": "entrance"
   },
   {
+   "x": 7,
+   "y": 10,
+   "kind": "door",
+   "to": "kogane_home_1",
+   "spawn": "entrance"
+  },
+  {
+   "x": 24,
+   "y": 10,
+   "kind": "door",
+   "to": "kogane_home_3",
+   "spawn": "entrance"
+  },
+  {
    "x": 20,
    "y": 45,
    "kind": "door",
    "to": "kogane_tea_stall",
+   "spawn": "entrance"
+  },
+  {
+   "x": 65,
+   "y": 32,
+   "kind": "door",
+   "to": "kogane_home_10",
    "spawn": "entrance"
   }
  ],
@@ -183,6 +204,21 @@
   "from_tea_stall": [
    20,
    46,
+   "down"
+  ],
+  "from_house_1": [
+   7,
+   11,
+   "down"
+  ],
+  "from_house_3": [
+   24,
+   11,
+   "down"
+  ],
+  "from_house_10": [
+   65,
+   33,
    "down"
   ]
  },
@@ -479,20 +515,6 @@
    ]
   },
   {
-   "id": "kogane_house_1",
-   "name": "House 1",
-   "x": 5,
-   "y": 5,
-   "w": 5,
-   "h": 6,
-   "doors": [
-    [
-     7,
-     10
-    ]
-   ]
-  },
-  {
    "id": "kogane_house_2",
    "name": "House 2",
    "x": 11,
@@ -502,20 +524,6 @@
    "doors": [
     [
      13,
-     10
-    ]
-   ]
-  },
-  {
-   "id": "kogane_house_3",
-   "name": "House 3",
-   "x": 23,
-   "y": 5,
-   "w": 5,
-   "h": 6,
-   "doors": [
-    [
-     24,
      10
     ]
    ]
@@ -629,20 +637,6 @@
     [
      46,
      43
-    ]
-   ]
-  },
-  {
-   "id": "kogane_house_10",
-   "name": "House 10",
-   "x": 62,
-   "y": 27,
-   "w": 6,
-   "h": 6,
-   "doors": [
-    [
-     65,
-     32
     ]
    ]
   },

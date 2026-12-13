@@ -29,6 +29,7 @@ import make_route1_art as r1
 import make_fork_art as fk
 import kogane_objects as ko
 import gemini_buildings as gb
+import gemini_props as gp
 from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
 
 ROOT = r1.ROOT
@@ -84,9 +85,9 @@ BUILDINGS = [
      ('kogane_mart', 'entrance')),
     ('kogane_inn', 29, 26, 7, 6, 'machiya', dict(doors=[3], noren=hexc('6a3a8a'), sign='INN', sign_c=hexc('6a3a8a'),
                                                   balcony=True, windows=[0.5, 2.5, 5.5]), None),
-    ('kogane_house_1', 5, 5, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], plants=True), None),
+    ('kogane_house_1', 5, 5, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], plants=True), ('kogane_home_1', 'entrance')),
     ('kogane_house_2', 11, 5, 6, 6, 'machiya', dict(doors=[3], windows=[0.5, 4.5], balcony=True, roof_c=BROWN_ROOF, plaster=WARM_PLASTER), None),
-    ('kogane_house_3', 23, 5, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], roof_c=BLUE_ROOF), None),
+    ('kogane_house_3', 23, 5, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], roof_c=BLUE_ROOF), ('kogane_home_3', 'entrance')),
     ('kogane_house_4', 29, 5, 6, 6, 'machiya', dict(doors=[2], windows=[0.5, 4.5], plants=True, plaster=WARM_PLASTER), None),
     ('kogane_mill', 39, 5, 6, 6, 'machiya', dict(doors=[1], windows=[3.5], lantern=False), None),
     ('kogane_house_5', 5, 15, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], roof_c=BLUE_ROOF), None),
@@ -99,7 +100,7 @@ BUILDINGS = [
     ('kogane_house_9', 13, 41, 5, 5, 'machiya', dict(doors=[2], windows=[0.5, 3.5], plants=True, roof_c=BROWN_ROOF), None),
     ('kogane_dojo', 42, 38, 8, 6, 'machiya', dict(doors=[4], noren=hexc('2a2a2a'), sign='DOJO', sign_c=hexc('2a2a2a'),
                                                    roof_c=hexc('3a3a48'), windows=[0.5, 2.5, 6.5]), None),
-    ('kogane_house_10', 62, 27, 6, 6, 'machiya', dict(doors=[3], windows=[0.5, 4.5], balcony=True), None),
+    ('kogane_house_10', 62, 27, 6, 6, 'machiya', dict(doors=[3], windows=[0.5, 4.5], balcony=True), ('kogane_home_10', 'entrance')),
     ('kogane_house_11', 44, 23, 6, 5, 'machiya', dict(doors=[3], windows=[0.5, 4.5], roof_c=BROWN_ROOF,
                                                        plaster=WARM_PLASTER, plants=True), None),
     ('kogane_house_12', 33, 39, 4, 5, 'machiya', dict(doors=[2], windows=[0.5, 2.5], roof_c=GREEN_ROOF), None),
@@ -115,7 +116,8 @@ GEMINI = {'kogane_clinic': ('kg_lantern_machiya', False, 'red_roof'), 'kogane_ma
           'kogane_inn': ('kg_dark_machiya', False, None), 'kogane_mill': ('kg_small_house', True, None),
           'kogane_tea_stall': ('kg_tea_stall', False, None), 'kogane_dojo': ('kg_dojo', False, None),
           'kogane_bathhouse': ('kg_bathhouse', False, None), 'kogane_shrine': ('kg_shrine', False, None),
-          'kogane_pagoda': ('kg_pagoda', False, None)}
+          'kogane_pagoda': ('kg_pagoda', False, None),
+          'kogane_house_12': ('kg_small_house', False, None)}   # a 4x5 plot: the small house was drawn 4:5
 HOUSE_BY_ROOF = {BLUE_ROOF: 'kg_noren_machiya', BROWN_ROOF: 'kg_lantern_machiya', GREEN_ROOF: 'kg_green_machiya'}
 FITTED = {}
 for _i, (_bid, _x, _y, _w, _h, _rend, _spec, _warp) in enumerate(BUILDINGS):
@@ -445,7 +447,40 @@ def place_forest(t, kind, objs):
         objs.append(dict(kind='small_pine' if r < 0.45 else ('bamboo' if r < 0.6 else 'bush'), x=c[0], y=c[1], w=1, h=1))
 
 
+# Gemini pack 6 props (tools/gemini_props.py) replace these code-drawn objects when their cut-outs exist. Each keeps
+# the old picture's size and bottom edge, so footprints and walk cells do not move; every other one is mirrored.
+# (kg_bench reads as a red slab at bench size and kg_bamboo comes out thin and speckled: the drawn ones stay)
+PACK6 = {'stone_lantern': 'kg_stone_lantern', 'lantern_post': 'kg_lantern_post', 'sakura': 'kg_sakura'}
+
+
 def render(t, o):
+    img = _render(t, o)
+    name = PACK6.get(o['kind'])
+    if name and gp.available(name):
+        img = gp.swap(name, img, flip=(o['x'] + o['y']) % 2 == 1)
+        if o['kind'] in ('stone_lantern', 'lantern_post'):
+            o['_lamp'] = lamp_spot(img, o['kind'])
+    return img
+
+
+def lamp_spot(img, kind):
+    """Where the light sits in a lantern picture (pixels from its top-left), so the night glow lands on it:
+    the red paper lantern of a post, or the dark fire box of a stone lantern."""
+    a = np.array(img).astype(int)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    if kind == 'lantern_post':
+        m = (al > 0) & (r > 160) & (g < 120) & (b < 120)
+    else:
+        m = (al > 0) & ((r + g + b) < 210)
+        m[:int(img.height * 0.2)] = False
+        m[int(img.height * 0.55):] = False
+    ys, xs = np.nonzero(m)
+    if len(xs) < 4:
+        return img.width // 2, int(img.height * 0.38)
+    return int(xs.mean()), int(ys.mean())
+
+
+def _render(t, o):
     k = o['kind']
     seed = (o['x'], o['y'])
     if o.get('bid') in FITTED:
@@ -747,13 +782,18 @@ def lights_layer(t, objs):
                 if rng('win', o['x'], o['y'], col).random() < 0.8:
                     g.rectangle([wx + 1, wy + 1, wx + 16, wy + 12], fill=warm + (200,))
                     hd.rectangle([wx - 4, wy - 4, wx + 22, wy + 18], fill=warm + (70,))
+        elif o['kind'] in ('stone_lantern',) and '_lamp' in o:
+            lx, ly = x + o['_lamp'][0], y + T - 54 + o['_lamp'][1]
+            g.rectangle([lx - 3, ly - 2, lx + 3, ly + 2], fill=(255, 232, 170, 255))
+            pool(halo, lx, ly + 6, 40, 34, warm, 185)
         elif o['kind'] in ('stone_lantern',):
             g.rectangle([x + 12, y + T - 54 + 19, x + 19, y + T - 54 + 24], fill=(255, 232, 170, 255))
             pool(halo, x + 16, y + 6, 40, 34, warm, 185)
         elif o['kind'] == 'lantern_post':
-            g.ellipse([x + 20, y + T - 64 + 14, x + 29, y + T - 64 + 26], fill=(255, 220, 160, 255))
-            pool(halo, x + 24, y - 12, 26, 26, warm, 200)   # around the lamp head
-            pool(halo, x + 24, y + 28, 56, 26, warm, 150)   # and a wide pool on the ground below
+            lx, ly = (x + o['_lamp'][0], y + T - 64 + o['_lamp'][1]) if '_lamp' in o else (x + 24, y + T - 64 + 20)
+            g.ellipse([lx - 4, ly - 6, lx + 4, ly + 6], fill=(255, 220, 160, 255))
+            pool(halo, lx, ly, 26, 26, warm, 200)            # around the lamp head
+            pool(halo, x + 16, y + 28, 56, 26, warm, 150)    # and a wide pool on the ground below
         elif o['kind'] == 'shrine':
             cx = x + o['w'] * T // 2
             pool(halo, cx, y + o['h'] * T - 25, 92, 48, warm, 125)

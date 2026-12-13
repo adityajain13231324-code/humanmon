@@ -1,0 +1,118 @@
+{
+ "id": "kogane_home_3",
+ "name": "Hoshi Family House",
+ "width": 12,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_home_3_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_home_3_above.png",
+ "blocked": [
+  "############",
+  "############",
+  "############",
+  "####.....###",
+  "##.......###",
+  "##...##...##",
+  "##........##",
+  "##........##",
+  "##........##",
+  "#####..#####"
+ ],
+ "terrain": [
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............"
+ ],
+ "warps": [
+  {
+   "x": 5,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_house_3"
+  },
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_house_3"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   5,
+   8,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_home_scroll",
+   "cells": [
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_chest",
+   "cells": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_kitchen",
+   "cells": [
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_home_hoshi",
+   "sprite": "kogane_shopper",
+   "x": 8,
+   "y": 4,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "kogane_home_taro",
+   "sprite": "kid",
+   "x": 3,
+   "y": 6,
+   "facing": "right",
+   "move": "look"
+  }
+ ],
+ "counters": []
+}

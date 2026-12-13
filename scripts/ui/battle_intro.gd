@@ -7,12 +7,20 @@ extends Control
 ## - the player seen from behind in the corner, raising the gauntlet before "Go, ...!"
 ## - the light a hero steps out of: a ring on the ground and a column of light in the hero's Stone colour.
 ## Pictures: assets/battle/trainers/<trainer>.png and player_summon.png (tools/use_gemini_pack_6.py).
-## The light is drawn in code for now (Gemini pack 7 job 04 can replace it).
+## The light: Gemini pack 7's summon burst (assets/battle/fx/summon_burst*.png, tools/use_gemini_pack_7.py), a Stone
+## crystal that cracks and bursts into a column of light, tinted with the hero's Stone colour. Drawn in code if missing.
 
 const TRAINER_DIR := "res://assets/battle/trainers/%s.png"
 const PLAYER_STRIP := "res://assets/battle/trainers/player_summon.png"
 const FRAME := 160
 const LIGHT_SECONDS := 0.85
+const BURST := "res://assets/battle/fx/summon_burst.png"
+const BURST_CORE := "res://assets/battle/fx/summon_burst_core.png"
+const BURST_SIZE := Vector2(200, 300)     # one frame
+const BURST_FEET := Vector2(100, 282)     # the ring's centre in every frame (the hero's feet)
+## When each of the 8 frames starts (0..1 of LIGHT_SECONDS): the crystal cracks fast, the beam fires as the hero
+## pops out (battle_screen waits 0.22 s), then it fades.
+const BURST_AT := [0.0, 0.08, 0.16, 0.24, 0.36, 0.5, 0.64, 0.8]
 
 var trainer_tex: Texture2D
 var player_tex: Texture2D
@@ -26,6 +34,8 @@ var player_frame := 0
 var speed := 1.0
 var _lights: Array = []            # {"pos": Vector2, "color": Color, "t": 0..1}
 var front := Front.new()           # the player's layer (in front of the fighters)
+var burst_tex: Texture2D
+var burst_core_tex: Texture2D
 
 
 class Front extends Control:
@@ -43,6 +53,9 @@ func setup(trainer: String, feet: Vector2, player_spot: Vector2, speed_scale: fl
 		trainer_tex = load(path)
 	if ResourceLoader.exists(PLAYER_STRIP):
 		player_tex = load(PLAYER_STRIP)
+	if ResourceLoader.exists(BURST) and ResourceLoader.exists(BURST_CORE):
+		burst_tex = load(BURST)
+		burst_core_tex = load(BURST_CORE)
 	trainer_feet = feet
 	player_pos = player_spot
 	front.intro = self
@@ -132,8 +145,28 @@ func _draw_player(ci: CanvasItem) -> void:
 			ci.draw_circle(player_pos + Vector2(player_off + FRAME * 0.62, FRAME * 0.42), 26.0, Color(1, 0.95, 0.75, 0.18))
 
 
-## Ring on the ground, a column of light that rises, holds and fades from the top, sparks drifting up.
+## Which burst frame shows at t (0..1).
+static func burst_frame(t: float) -> int:
+	var f := 0
+	for i in BURST_AT.size():
+		if t >= float(BURST_AT[i]):
+			f = i
+	return f
+
+
+## The summon burst in the Stone's colour, with a white-hot core; the drawn light below if the pictures are missing.
 func _draw_light(p: Vector2, col: Color, t: float) -> void:
+	if burst_tex == null:
+		_draw_code_light(p, col, t)
+		return
+	var src := Rect2(burst_frame(t) * BURST_SIZE.x, 0, BURST_SIZE.x, BURST_SIZE.y)
+	var dst := Rect2((p - BURST_FEET).round(), BURST_SIZE)
+	draw_texture_rect_region(burst_tex, dst, src, col.lightened(0.25))
+	draw_texture_rect_region(burst_core_tex, dst, src, Color(1, 1, 1, 0.9))
+
+
+## Ring on the ground, a column of light that rises, holds and fades from the top, sparks drifting up.
+func _draw_code_light(p: Vector2, col: Color, t: float) -> void:
 	var rise := clampf(t / 0.3, 0.0, 1.0)
 	var fade := clampf((t - 0.55) / 0.45, 0.0, 1.0)
 	var h := 230.0 * rise

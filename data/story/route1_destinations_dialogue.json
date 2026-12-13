@@ -242,7 +242,10 @@
   },
   "kogane_spider_man": {
    "name": "Spider-Man",
-   "after_battle": ["Okay, okay. You two are the real deal.", "Count me in. So how does this gauntlet thing work... whoa, whoa, WHOA!"],
+   "after_battle": [
+    "Okay, okay. You two are the real deal.",
+    "Count me in. So how does this gauntlet thing work... whoa, whoa, WHOA!"
+   ],
    "talk": [
     {
      "if": [
@@ -347,6 +350,52 @@
      ]
     }
    ]
+  },
+  "kogane_home_fumi": {
+   "name": "Fumi",
+   "talk": [
+    {
+     "lines": [
+      "Oh! The door was open, wasn't it? Come in, come in. Shoes by the step, please.",
+      "That's Mochi on the cushion. He watches the street all day and sleeps the moment anything happens.",
+      "When I was young, the rail brought travellers every hour. Now it's you and the wind. I like you better."
+     ]
+    }
+   ]
+  },
+  "kogane_home_hoshi": {
+   "name": "Mrs. Hoshi",
+   "talk": [
+    {
+     "lines": [
+      "Mind the pot, it's nearly ready. Miso with river greens, the same as my mother made.",
+      "Taro keeps saying he'll be a trainer. I keep saying he'll be late for dinner. We're both right, most days."
+     ]
+    }
+   ]
+  },
+  "kogane_home_taro": {
+   "name": "Taro",
+   "talk": [
+    {
+     "lines": [
+      "Is that a real Stone partner? Can I see? ...Whoa.",
+      "When I'm older I'm going to walk the whole route without stopping. Mom says I have to eat first."
+     ]
+    }
+   ]
+  },
+  "kogane_home_tomo": {
+   "name": "Old Tomo",
+   "talk": [
+    {
+     "lines": [
+      "Every lantern on the posts outside, I made. Bamboo ribs, paper, a little glue, a lot of patience.",
+      "Red ones for the street, yellow for the shrine walk, white for the river. The town finds its way home by colour.",
+      "Hands aren't what they were. But the paper still listens to them."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -416,6 +465,21 @@
   ],
   "kogane_mart_basket": [
    "A basket of practice Stones. A tag says: NOT FOR SALE. FOR CHILDREN TO HOLD."
+  ],
+  "kogane_home_scroll": [
+   "A hanging scroll: a mountain, a red sun, and a few quick brush strokes for the wind."
+  ],
+  "kogane_home_chest": [
+   "A chest of drawers. It smells of cedar. Better not go through someone else's things."
+  ],
+  "kogane_home_cat": [
+   "Mochi the cat is fast asleep. One ear twitches when you lean closer."
+  ],
+  "kogane_home_kitchen": [
+   "A clay stove with a pot of miso soup. It smells wonderful."
+  ],
+  "kogane_home_lanterns": [
+   "A half-finished paper lantern sits on the bench, its glue still drying."
   ]
  },
  "doors": {
@@ -439,14 +503,8 @@
   "kogane_pagoda": [
    "The pagoda has no door at ground level. Its bells ring softly in the wind."
   ],
-  "kogane_house_1": [
-   "It's locked. A cat watches you from the window."
-  ],
   "kogane_house_2": [
    "It's locked."
-  ],
-  "kogane_house_3": [
-   "It's locked. Someone is cooking inside. It smells like miso."
   ],
   "kogane_house_4": [
    "It's locked. A cat watches you from the window."
@@ -465,9 +523,6 @@
   ],
   "kogane_house_9": [
    "It's locked. Someone is cooking inside. It smells like miso."
-  ],
-  "kogane_house_10": [
-   "It's locked. A cat watches you from the window."
   ],
   "kogane_house_11": [
    "It's locked."
