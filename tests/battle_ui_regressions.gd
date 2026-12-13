@@ -113,6 +113,8 @@ func _run() -> void:
 		await _exercise_theme(theme)
 	await _story_battle_presentation()
 	await _teamup_presentation()
+	for theme in ["classic", "neon"]:
+		await _special_icons(theme)
 
 	print("BATTLE UI REGRESSIONS: %d checks, %d failures" % [_count, _fail])
 	quit(0 if _fail == 0 else 1)
@@ -202,6 +204,33 @@ func _story_battle_presentation() -> void:
 	await _await_line(b, "Ink Warden's Defense rose!", true)
 	_check(int(b.get("_shown_stages")[foe.uid]["def"]) == 1, "Warden phase draws its Defense badge")
 	await _capture("batch4_warden_defense")
+	proxy.queue_free()
+	await process_frame
+
+
+func _special_icons(theme: String) -> void:
+	var proxy := FixtureMain.new()
+	proxy.settings["battle_theme"] = theme
+	root.add_child(proxy)
+	var b := BATTLE.instantiate() as Control
+	b.set("main", proxy)
+	b.set("party_ids", ["iron_man"])
+	b.set("encounter_id", "first_fight")
+	b.set("options", {"specials": ["scan", "ultimate", "teamup"]})
+	b.set("story", true)
+	proxy.add_child(b)
+	await _await_commands(b)
+	var state: BattleState = b.get("state")
+	state.fighter(0).ultimate_meter = BattleEngine.ULTIMATE_MAX
+	b.call("_show_special")
+	var cards := (b.get("_menu_area") as Control).get_children().filter(func(btn: Button): return btn.has_meta("special_id"))
+	_check(cards.size() == 4, "%s: all four SPECIAL cards are present" % theme)
+	for card: Button in cards:
+		var id := str(card.get_meta("special_id"))
+		var icon: Texture2D = card.get_meta("special_icon")
+		_check(icon != null and icon.get_size() == Vector2(24, 24) and icon.resource_path.ends_with("special_%s.png" % id), "%s: %s gets its native icon" % [theme, id])
+		_check(card.disabled == (id in ["transform", "teamup"]), "%s: %s retains its enabled state" % [theme, id])
+	await _capture("batch6_special_icons_" + theme)
 	proxy.queue_free()
 	await process_frame
 

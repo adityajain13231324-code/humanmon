@@ -86,6 +86,7 @@ var _gem: CatchGem                     # the Infinity Stone while it's being thr
 var _sparks: Array = []                # {pos, vel, t, life, col, size}
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
+var _opponent_fled := false
 ## Ticks (ms) until the end screen's buttons accept presses, so mashing through the XP lines can't skip "YOU WON!" / "CAUGHT!".
 var _end_lock_until := 0
 const END_LOCK_MS := 250
@@ -601,6 +602,8 @@ func _play(events: Array) -> void:
 				_catch_done(e)
 			"escaped":
 				_catch_break(e)
+			"wild_fled":
+				_show_wild_departure()
 			"victory":
 				_shown_stages.clear()
 				_shown_ultimate.clear()
@@ -1336,7 +1339,7 @@ func _clear_menu() -> void:
 	_cursor = Rect2()
 	_side_info.size = RIGHT.size - Vector2(20, 5)
 	for side in _info.size():
-		(_info[side]["node"] as Control).visible = side == 0 or not _opponent_caught
+		(_info[side]["node"] as Control).visible = side == 0 or not (_opponent_caught or _opponent_fled)
 
 
 ## An invisible button: it handles focus, the keyboard and the mouse; the HUD draws it from its metadata.
@@ -1440,6 +1443,16 @@ func _show_stones() -> void:
 		var b := _button(Stones.display_name(st).to_upper(), r.position, r.size, _do_action.bind({"kind": "catch", "stone": st}),
 			has and not state.stones_used.has(st), "stone", Stones.color(st), "used" if state.stones_used.has(st) else "")
 		b.set_meta("stone", st)
+		if state.awake_stones.has(st):
+			var mark := Label.new()
+			mark.text = "✦"
+			mark.position = Vector2(r.size.x - 15, 0)
+			mark.add_theme_font_size_override("font_size", 10)
+			mark.add_theme_color_override("font_color", Stones.color(st).lightened(0.45))
+			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.accessibility_name = "%s Stone, awake" % Stones.display_name(st)
+			b.tooltip_text = "Awake Stone"
+			b.add_child(mark)
 		b.focus_entered.connect(_show_stone_info.bind(st))
 		_menu_area.add_child(b)
 		buttons.append(b)
@@ -1659,6 +1672,8 @@ func _show_special(focus_id: String = "") -> void:
 		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
+		if id in BattleEngine.SPECIALS:
+			b.set_meta("special_icon", GauntletUI.icon_texture("special_" + id))
 		b.focus_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
@@ -1938,7 +1953,7 @@ func _show_end() -> void:
 	_clear_menu()
 	_popups.clear()
 	_msg.visible_ratio = 1.0
-	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!"}.get(state.result, state.result)
+	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!", "wild_fled": "The wild Humanmon fled."}.get(state.result, state.result)
 	if BattleEngine.is_route1_spar(state):
 		_msg.text = "You won the spar!" if state.result == "victory" else "Spar complete."
 	var spar := BattleEngine.is_route1_spar(state)
@@ -1956,6 +1971,15 @@ func _show_end() -> void:
 	_menu_area.add_child(back)
 	_grid([again, back], 1)
 	again.grab_focus()
+
+
+func _show_wild_departure() -> void:
+	_opponent_fled = true
+	(_sprite[1]["root"] as Control).hide()
+	(_info[1]["node"] as Control).hide()
+	_popups.clear()
+	_music_stop()
+	_sfx("run_away")
 
 
 ## False for a moment after the end screen appears (see _end_lock_until).
@@ -2139,7 +2163,7 @@ func _process(delta: float) -> void:
 		var r: Rect2 = ui["rect"]
 		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
-		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not _opponent_caught)
+		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not (_opponent_caught or _opponent_fled))
 	for p in _popups:
 		p["t"] = float(p["t"]) + fx_delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)
@@ -2407,6 +2431,15 @@ func _xp_k(f: Fighter) -> float:
 	return clampf(float(int(rec.get("xp", 0))) / float(maxi(1, Progression.xp_to_next(lv))), 0.0, 1.0)
 
 
+func _draw_special_icon(ci: CanvasItem, b: Button, r: Rect2, dim: float) -> bool:
+	var tex: Texture2D = b.get_meta("special_icon", null) if b.has_meta("special_icon") else null
+	if tex == null:
+		return false
+	var pos := r.position + Vector2(8, (r.size.y - tex.get_height()) * 0.5)
+	ci.draw_texture(tex, pos.round(), Color(1, 1, 1, dim))
+	return true
+
+
 func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 	if _neon:
 		_draw_button_neon(ci, b, focused)
@@ -2431,7 +2464,9 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 				_draw_cursor(ci, 0.12)
 			var label := str(b.get_meta("label", b.text))
 			var x := r.position.x + 12
-			if b.has_meta("icon"):
+			if _draw_special_icon(ci, b, r, dim):
+				x += 24
+			elif b.has_meta("icon"):
 				GauntletUI.item_icon(ci, r.position + Vector2(20, r.size.y * 0.5 + 2), str(b.get_meta("icon")), 0.75, dim)
 				x += 22
 			else:
@@ -2555,7 +2590,9 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 		"card", "gem":
 			var label := str(b.get_meta("label", b.text))
 			var x := r.position.x + 10
-			if b.has_meta("icon"):
+			if _draw_special_icon(ci, b, r, dim):
+				x += 26
+			elif b.has_meta("icon"):
 				GauntletUI.item_icon(ci, r.position + Vector2(18, r.size.y * 0.5 + 1), str(b.get_meta("icon")), 0.7, dim)
 				x += 20
 			else:

@@ -43,12 +43,12 @@ func _ready() -> void:
 ## The smoke save plus every slot it can spawn (manual slots, Previous Story, backups): leftovers from a
 ## killed run would add a "Load Game" button and shift the title menu.
 func _smoke_files() -> Array:
-	var out := [SMOKE_SAVE, SMOKE_SAVE + ".bak"]
+	var out := [SMOKE_SAVE, SMOKE_SAVE + ".bak", SMOKE_SAVE + ".arena.cfg"]
 	for id in range(1, StorySlots.MANUAL_COUNT + 1):
 		out.append(SMOKE_SAVE + ".story-slot-%d.json" % id)
 	out.append(SMOKE_SAVE + ".story-previous.json")
 	for f in out.duplicate():
-		if f != SMOKE_SAVE and not f.ends_with(".bak"):
+		if f.ends_with(".json") and f != SMOKE_SAVE:
 			out.append(f + ".bak")
 	return out
 
@@ -140,6 +140,14 @@ func run() -> void:
 	var start_btn: Button = screen().get("_start")
 	check(enc_desc.position.y + enc_desc.size.y <= start_btn.position.y, "Arena encounter text fits above Start Battle")
 	await shot("02_arena")
+	var level_choice: Button = screen().get("_level_choice")
+	check(level_choice.text.contains("Lv 10"), "the fresh Arena starts at level 10")
+	# This walkthrough still exercises the original level-one battle and level-up.
+	level_choice.grab_focus()
+	await key(KEY_LEFT)
+	await key(KEY_LEFT)
+	check(level_choice.text.contains("Lv 1  "), "Left twice selects the level-one walkthrough")
+	start_btn.grab_focus()
 	var lv_buttons := screen().find_children("*", "Button", true, false).filter(func(b): return (b as Button).text.contains("Lv1"))
 	check(lv_buttons.size() >= 6, "arena shows each Humanmon's level (%d buttons with Lv1)" % lv_buttons.size())
 	# A fresh Iron Man needs 7 XP for level 2 and 19 more for level 3, so this first win levels him up once.

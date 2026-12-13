@@ -379,3 +379,14 @@ Task 5: Authored small side pockets on the three upper maps. Reserved travel, ac
 - Pause play time is elapsed Story time in the field and battles. It excludes the pause menu and title screen, starts from zero on older saves, and is independent of the selected game clock.
 - Options keep the original stored keys. Q/E and controller shoulders jump between tabs. The tab row can also receive navigation focus. F11 still reaches the fullscreen shortcut.
 - A shared passive layer queues save, pickup and PC move notices for 1.5 seconds each. Narrative pickup lines stay in the dialogue box. The clock settles at 35 percent while walking and returns after one second without motion. Summary XP counts to the current value, with immediate numbers and reduced HUD motion when Reduced Motion is on.
+## ChatGPT batch 6
+
+- The eight Shinobi learn their first two regular moves at Lv 1, the third at Lv 5 and the fourth at Lv 12 in Story. Their strongest existing signature jutsu doubles as their meter-powered Ultimate and keeps its separate PP when used from JUTSU. Training and Arena retain full Shinobi move access. The JUTSU card explains that they have no alternate form.
+
+- An awake Stone multiplies its normal catch odds by 1.25 in leveled wild battles, before the existing 5–95% limits. A 20% throw becomes 25% and a 40% throw becomes 50%. The Stones menu marks awake Stones with a small star and the throw calls out their glow. Dim Stones, free mode and the clearing spar use their previous odds.
+
+- Wild moods apply only in leveled wild battles. A proud hero enters at +1 Attack. A sleepy hero misses one to three attempts using the ordinary seeded sleep rule, giving the player time to throw Stones. From the end of turn 2, a live, awake shy hero has a 20% seeded chance to run. Its result is wild_fled, with no XP or recruit, and its map entry is removed. The mood line follows the ordinary wild arrival.
+
+- SPECIAL uses the four existing 24×24 icons at native size in both looks. A disabled card dims its icon with the card. The button positions, keyboard order and when Ultimate appears stay the same.
+
+- The Arena selector offers Lv 1, 5, 10, 20 and 30, with a fresh default of Lv 10. Left and Right cycle the choices. This is a starting floor; previously earned higher levels stay useful and opponents still match the team's average. Battle XP starts at the effective level. The setting lives in a small Arena-only config next to its profile. Confirming Reset levels clears Arena XP and restores Lv 1. Story and Training retain their own level rules.

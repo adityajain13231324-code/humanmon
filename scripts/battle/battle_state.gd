@@ -9,7 +9,7 @@ var turn := 1
 var teams: Array = [[], []]   # [player fighters, enemy fighters]
 var active: Array = [0, 0]    # index of the fighter out on each side
 var phase := "choose"         # choose (pick an action) | replace (pick who goes next) | over
-var result := ""              # "" | victory | defeat | draw | caught
+var result := ""              # "" | victory | defeat | draw | caught | wild_fled
 ## Specials the player has unlocked for this battle (e.g. ["transform"]). Locked at the start of the game.
 var specials: Array = []
 var scan_used: Array[bool] = [false, false]
@@ -22,9 +22,11 @@ var trainer_switched := false
 var trainer_healed: Array[String] = []
 ## A wild Humanmon battle: the id of the wild Humanmon (it can be caught with an Infinity Stone). "" otherwise.
 var wild := ""
+var wild_mood := ""
 ## Infinity Stones the player carries (stone ids) and the ones already used in this battle (each recharges after the battle).
 var stones: Array = []
 var stones_used: Array = []
+var awake_stones: Array = []
 ## Seed for the catch roll (the only luck in a battle). The same seed and choices always give the same result.
 var seed := 0
 ## Leveled battles have Pokemon luck: damage rolls and critical hits (from the seed). Free mode has none.
@@ -77,8 +79,10 @@ func clone() -> BattleState:
 	s.trainer_switched = trainer_switched
 	s.trainer_healed = trainer_healed.duplicate()
 	s.wild = wild
+	s.wild_mood = wild_mood
 	s.stones = stones.duplicate()
 	s.stones_used = stones_used.duplicate()
+	s.awake_stones = awake_stones.duplicate()
 	s.seed = seed
 	s.luck = luck
 	s.hits = hits

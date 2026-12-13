@@ -21,7 +21,7 @@ func _init() -> void:
 		"t_transform", "t_items", "t_cure_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
-		"t_catching", "t_wild_data",
+		"t_catching", "t_wild_data", "t_story_shinobi", "t_awake_catch", "t_wild_moods",
 	]
 	for t in tests:
 		_current = t
@@ -1653,3 +1653,122 @@ func t_menu_contrast() -> void:
 	var fill := (button.get_theme_stylebox("focus") as StyleBoxFlat).bg_color
 	check(_contrast(button.get_theme_color("font_focus_color"), fill) >= 4.5, "focused native buttons use the same readable palette")
 	button.free()
+
+
+func t_story_shinobi() -> void:
+	var db := content()
+	for id: String in ["naruto", "sasuke", "kakashi", "itachi", "madara", "minato", "rock_lee", "gaara"]:
+		var d := db.get_character(id)
+		eq(d.move_levels, [1, 1, 5, 12], id + " has a four-move Story learnset")
+		eq(d.ultimate, d.special_moves[0], id + " uses the existing signature for Ultimate")
+		eq(Progression.moves_at(d, 1), d.moves.slice(0, 2), id + " starts with two moves")
+		eq(Progression.moves_at(d, 11), d.moves.slice(0, 3), id + " knows three moves at Lv 11")
+		var made := BattleEngine.create_battle(db, ["iron_man"], "wild", {
+			"wild": id, "levels": {"iron_man": 10}, "enemy_level": 11, "stones": [d.stone], "specials": ["scan"],
+		})
+		var s: BattleState = made["state"]
+		eq(s.fighter(1).moves, d.moves.slice(0, 3), id + " follows the Story learnset in the wild")
+		eq(of_type(BattleEngine.scan(s), "scan").size(), 1, id + " supports SCAN")
+		s.fighter(1).hp = 1
+		for seed in range(100):
+			s.seed = seed
+			if BattleEngine.catch_roll(s, d.stone) < BattleEngine.catch_chance(s, d.stone):
+				break
+		BattleEngine.take_turn(s, {"kind": "catch", "stone": d.stone})
+		eq(s.result, "caught", id + " is catchable")
+		var story := {"party": ["iron_man"]}
+		check(Story.add_caught(story, id, s.fighter(1).level, s.fighter(1).hp), id + " joins the Story team")
+		eq(Progression.level_of(story, id), 11, id + " keeps its catch level")
+		var gains := Progression.give_xp_events(story, db, [id], Progression.xp_to_next(11))
+		check(gains.any(func(e: Dictionary) -> bool: return e["kind"] == "move" and e["move"] == d.moves[3]), id + " learns its fourth move at Lv 12")
+		var player: BattleState = BattleEngine.create_battle(db, [id, "iron_man"], "t_slow", {
+			"story": true, "levels": {id: 12, "iron_man": 10}, "specials": ["transform", "ultimate", "teamup"]
+		})["state"]
+		player.fighter(1).max_hp = 1000
+		player.fighter(1).hp = 1000
+		var shinobi := player.fighter(0)
+		shinobi.ultimate_meter = 100
+		var pp: int = shinobi.pp[d.ultimate]
+		var events := BattleEngine.take_turn(player, {"kind": "ultimate"})
+		check(of_type(events, "move").any(func(e: Dictionary) -> bool: return e["move"] == d.ultimate and e.get("ultimate", false)), id + " executes the signature as Ultimate")
+		eq(shinobi.pp[d.ultimate], pp, id + " Ultimate spends no signature PP")
+		check(BattleEngine.check_action(player, {"kind": "transform"}).contains("No alternate form"), id + " explains unavailable Transform")
+		BattleEngine.take_turn(player, {"kind": "switch", "to": 1})
+		events = BattleEngine.take_turn(player, {"kind": "teamup", "to": 0})
+		check(of_type(events, "teamup_partner").size() == 1, id + " participates from the bench in TEAM-UP")
+
+
+func t_awake_catch() -> void:
+	var db := content()
+	var options := {"levels": {"iron_man": 10}, "enemy_level": 10, "wild": "naruto", "stones": ["soul", "mind"], "awake_stones": ["soul"]}
+	var awake: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
+	var dim: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options.merged({"awake_stones": []}, true))["state"]
+	check(is_equal_approx(BattleEngine.catch_chance(awake, "soul"), 0.50), "awake matching Stone moves 40% to 50%")
+	eq(BattleEngine.catch_chance(awake, "mind"), BattleEngine.catch_chance(dim, "mind"), "dim Stone keeps ordinary odds")
+	eq(awake.clone().awake_stones, ["soul"], "cloning preserves awake Stones")
+	var events := BattleEngine.take_turn(awake, {"kind": "catch", "stone": "soul"})
+	check(str(of_type(events, "catch_throw")[0]["text"]).contains("awake Soul Stone"), "awake throw has its own cue")
+	events = BattleEngine.take_turn(dim, {"kind": "catch", "stone": "soul"})
+	check(not str(of_type(events, "catch_throw")[0]["text"]).contains("awake"), "dim throw keeps its original cue")
+	options.erase("levels")
+	var free: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
+	options.erase("awake_stones")
+	var bare: BattleState = BattleEngine.create_battle(db, ["iron_man"], "wild", options)["state"]
+	eq(BattleEngine.catch_chance(free, "soul"), BattleEngine.catch_chance(bare, "soul"), "free-mode catch rates stay unchanged")
+	eq(BattleEngine.take_turn(free, {"kind": "catch", "stone": "soul"}), BattleEngine.take_turn(bare, {"kind": "catch", "stone": "soul"}), "free-mode throw plays identically")
+
+
+func t_wild_moods() -> void:
+	var db := content()
+	var party := ["iron_man"]
+	var o := {"levels": {"iron_man": 10}, "enemy_level": 10, "wild": "naruto", "wild_mood": "proud"}
+	var proud := BattleEngine.create_battle(db, party, "wild", o)
+	var s: BattleState = proud["state"]
+	eq(s.fighter(1).stage_of("atk"), 1, "proud starts at +1 Attack")
+	eq(proud["events"][1]["text"], "Naruto is fired up!", "proud line follows the wild arrival")
+	eq(proud["events"][0]["type"], "send_out", "normal arrival plays first")
+	o["wild_mood"] = "sleepy"
+	var sleepy := BattleEngine.create_battle(db, party, "wild", o)
+	s = sleepy["state"]
+	eq(s.fighter(1).status, "sleep", "sleepy starts asleep")
+	check(s.fighter(1).sleep_turns in [1, 2, 3], "sleepy uses standard sleep duration")
+	eq(sleepy["events"][1]["text"], "Naruto is fast asleep...", "sleepy line follows the wild arrival")
+	eq(of_type(BattleEngine.take_turn(s, {"kind": "guard", "style": "block"}), "asleep").size(), 1, "sleepy misses its first action")
+	o["wild_mood"] = "shy"
+	s = BattleEngine.create_battle(db, party, "wild", o)["state"]
+	s.fighter(0).max_hp = 1000
+	s.fighter(0).hp = 1000
+	var first := BattleEngine.take_turn(s, {"kind": "guard", "style": "block"})
+	eq(of_type(first, "wild_fled").size(), 0, "shy cannot run on turn 1")
+	var action := {"kind": "move", "move": s.fighter(0).moves[0]}
+	s.fighter(1).max_hp = 1000
+	s.fighter(1).hp = 1000
+	var escaped := false
+	for seed in range(100):
+		s.seed = seed
+		var trial := s.clone()
+		var events := BattleEngine.take_turn(trial, action)
+		if trial.result == "wild_fled":
+			escaped = true
+			eq(trial.phase, "over", "shy escape ends the battle")
+			eq(of_type(events, "wild_fled")[0]["text"], "Naruto ran away!", "shy escape announces the hero")
+			eq(BattleEngine.take_turn(s.clone(), action), events, "same seed produces the same escape")
+			eq(Progression.xp_for_win(trial), 0, "fleeing awards no XP")
+			break
+	check(escaped, "a seeded shy hero can flee on turn 2")
+	o["wild_mood"] = ""
+	var plain := BattleEngine.create_battle(db, party, "wild", o)
+	o.erase("wild_mood")
+	var default_mood := BattleEngine.create_battle(db, party, "wild", o)
+	eq(plain["events"], default_mood["events"], "empty mood keeps normal opening")
+	eq(BattleEngine.take_turn(plain["state"], action), BattleEngine.take_turn(default_mood["state"], action), "empty mood keeps normal seeded combat")
+	o.erase("levels")
+	var free := BattleEngine.create_battle(db, party, "wild", o)
+	for mood: String in ["shy", "proud", "sleepy"]:
+		o["wild_mood"] = mood
+		var same := BattleEngine.create_battle(db, party, "wild", o)
+		eq(same["state"].wild_mood, "", "free mode ignores " + mood)
+		eq(same["events"], free["events"], "free mode keeps the opening for " + mood)
+	o["training"] = true
+	var training := BattleEngine.create_battle(db, party, "training_dummy", o)
+	eq(training["state"].wild_mood, "", "training ignores wild mood options")

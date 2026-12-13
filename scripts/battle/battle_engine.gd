@@ -90,6 +90,9 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		for mid in ROUTE1_SPAR_MOVES:
 			if not content.moves.has(mid):
 				errors.append("The clearing spar is missing '%s'." % mid)
+	for st in options.get("awake_stones", []):
+		if not Stones.is_stone(str(st)):
+			errors.append("Unknown awake Infinity Stone '%s'." % st)
 	if wild != "":
 		if not content.characters.has(wild) or (content.characters[wild] as CharacterDef).kind != "humanmon":
 			errors.append("Wild '%s' is not a Humanmon." % wild)
@@ -122,9 +125,12 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			s.bag[str(iid)] = int(bag[iid])
 	var free := training or not options.has("levels")
 	var levels: Dictionary = {} if training else options.get("levels", {})
+	var story := bool(options.get("story", false)) or wild != "" or route_spar
 	for i in party_ids.size():
 		var pid := str(party_ids[i])
-		s.teams[0].append(Fighter.create(content.get_character(pid), content, 0, i, clampi(int(levels.get(pid, FREE_LEVEL if free else 1)), 1, Progression.MAX_LEVEL), free))
+		var hero := content.get_character(pid)
+		var level := int(levels.get(pid, FREE_LEVEL if free else 1))
+		s.teams[0].append(Fighter.create(hero, content, 0, i, level, free, not story and hero.special_group == "jutsu"))
 	# "hp": HP carried over from an earlier battle (Story Mode). Always at least 1, never above max.
 	var hp_in: Dictionary = {} if training else options.get("hp", {})
 	for f in s.teams[0]:
@@ -147,8 +153,13 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	elif wild != "":
 		s.wild = wild
 		s.encounter_id = "wild"
+		if s.luck:
+			var awake: Array = options.get("awake_stones", [])
+			s.awake_stones = s.stones.filter(func(st: String) -> bool: return awake.has(st))
 		s.teams[1].append(Fighter.create(content.get_character(wild), content, 1, 0, elevel, false))
 		ev.append(_ev("send_out", "A wild %s appears!" % s.fighter(1).def.name, {"side": 1, "uid": s.fighter(1).uid, "wild": true}))
+		if s.luck:
+			_start_wild_mood(s, str(options.get("wild_mood", "")), ev)
 	else:
 		var enc := content.get_encounter(encounter_id)
 		for i in enc.enemy_ids.size():
@@ -329,7 +340,10 @@ static func special_options(state: BattleState) -> Array:
 		if f.def.special_group == "batmobile":
 			out.append({"id": "batmobile", "name": "BATMOBILE", "enabled": true, "reason": "", "info": "Deploy the Batmobile for one attack. Arkham Batman stays your fighter."})
 		else:
-			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": "Use a signature technique. It has its own PP."})
+			var info := "Use a signature technique. It has its own PP."
+			if f.def.transform_name == "" or f.def.sheet_transform == "":
+				info += " %s has no alternate form." % f.def.name
+			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": info})
 	if state.specials.has("scan") and not state.training:
 		var reason := scan_problem(state, 0)
 		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
@@ -481,10 +495,10 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "ULTIMATE is unavailable here."
 			return "" if f.ultimate_meter == ULTIMATE_MAX else "The ULTIMATE meter is still charging."
 		"transform":
+			if f.def.transform_name == "" or f.def.sheet_transform == "":
+				return "%s can't transform. No alternate form is available." % f.def.name
 			if not state.specials.has("transform"):
 				return "Transform isn't unlocked yet."
-			if f.def.transform_name == "":
-				return "%s can't transform." % f.def.name
 			if state.training:
 				return ""
 			if f.transformed:
@@ -756,6 +770,39 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	return ev
 
 
+# ------------------------------------------------------------------ wild moods
+
+static func _start_wild_mood(state: BattleState, mood: String, ev: Array) -> void:
+	var foe := state.fighter(1)
+	match mood:
+		"shy":
+			state.wild_mood = mood
+		"proud":
+			state.wild_mood = mood
+			foe.stages["atk"] = 1
+			ev.append(_ev("stat", "%s is fired up!" % foe.def.name, {
+				"side": 1, "uid": foe.uid, "stat": "atk", "change": 1, "stage": 1,
+			}))
+		"sleepy":
+			state.wild_mood = mood
+			foe.status = "sleep"
+			foe.sleep_turns = _sleep_duration(state, foe, "wild_sleepy")
+			ev.append(_ev("status", "%s is fast asleep..." % foe.def.name, {
+				"side": 1, "uid": foe.uid, "status": "sleep",
+			}))
+
+
+static func _check_shy_escape(state: BattleState, ev: Array) -> void:
+	if not state.luck or state.turn < 2 or state.wild_mood != "shy" or state.result != "":
+		return
+	var foe := state.fighter(1)
+	if foe.status == "sleep" or not chance_roll(state, foe, "wild_shy_flee", 20):
+		return
+	state.result = "wild_fled"
+	state.phase = "over"
+	ev.append(_ev("wild_fled", "%s ran away!" % foe.def.name, {"side": 1, "uid": foe.uid}))
+
+
 # ------------------------------------------------------------------ catching
 
 ## "" if this Stone can be used now, otherwise why not (plain language).
@@ -808,7 +855,8 @@ static func catch_chance(state: BattleState, stone: String) -> float:
 	var hp_factor := float(3 * t.max_hp - 2 * t.hp) / float(maxi(1, t.max_hp))
 	var diff := t.level - me.level
 	var level_factor := clampf(1.0 - 0.06 * diff if diff > 0 else 1.0 - 0.04 * diff, 0.5, 1.3)
-	return clampf(CATCH_BASE * hp_factor * stone_factor(stone, t.def.stone) * level_factor, CATCH_MIN, CATCH_MAX)
+	var awake_factor := 1.25 if state.awake_stones.has(stone) else 1.0
+	return clampf(CATCH_BASE * hp_factor * stone_factor(stone, t.def.stone) * level_factor * awake_factor, CATCH_MIN, CATCH_MAX)
 
 
 ## The roll for this turn and Stone, from the battle's seed (0.0 to 1.0).
@@ -834,7 +882,8 @@ static func _try_catch(state: BattleState, stone: String, ev: Array) -> bool:
 	# near misses wobble longer, like a ball in FireRed: 0-2 shakes on a miss, 3 on a catch
 	var shakes := 3 if caught else clampi(int(3.0 * chance / maxf(roll, 0.001)), 0, 2)
 	var info := {"side": 0, "stone": stone, "uid": t.uid, "chance": chance, "match": stone_match(stone, t.def.stone)}
-	ev.append(_ev("catch_throw", "You raise the gauntlet... The %s Stone blazes!" % sname, info))
+	var throw_line := "The awake %s Stone blazes with light!" if state.awake_stones.has(stone) else "You raise the gauntlet... The %s Stone blazes!"
+	ev.append(_ev("catch_throw", throw_line % sname, info))
 	ev.append(_ev("catch_pull", "%s is pulled into the %s Stone!" % [t.def.name, sname], info))
 	for i in shakes:
 		ev.append(_ev("catch_shake", ["...", "... ...", "... ... ..."][i], {"stone": stone, "n": i + 1}))
@@ -891,6 +940,14 @@ static func _cure(f: Fighter, events: Array) -> void:
 	f.sleep_turns = 0
 	var line: String = {"burn": "%s's burn is healed!", "stun": "%s can move freely again!", "sleep": "%s woke up!"}[was]
 	events.append(_ev("cure", line % f.def.name, {"side": f.side, "uid": f.uid, "status": was}))
+
+
+static func _sleep_duration(state: BattleState, actor: Fighter, salt: String) -> int:
+	if not state.luck:
+		return 2
+	var duration := RandomNumberGenerator.new()
+	duration.seed = hash([state.seed, state.turn, actor.uid, salt, state.hits])
+	return duration.randi_range(1, 3)
 
 
 static func _can_act_through_sleep(f: Fighter, ev: Array) -> bool:
@@ -995,11 +1052,7 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
 		target.status = m.status
 		if m.status == "sleep":
-			target.sleep_turns = 2
-			if state.luck:
-				var duration := RandomNumberGenerator.new()
-				duration.seed = hash([state.seed, state.turn, actor.uid, mid + ":sleep", state.hits])
-				target.sleep_turns = duration.randi_range(1, 3)
+			target.sleep_turns = _sleep_duration(state, actor, mid + ":sleep")
 		var line: String = {"burn": "%s is burned!", "stun": "%s is stunned!", "sleep": "%s fell asleep!"}[m.status]
 		ev.append(_ev("status", line % target.def.name, {"uid":target.uid, "side":target.side, "status":m.status}))
 	if m.stat != "" and chance_roll(state, actor, mid + ":stat", m.chance):
@@ -1105,6 +1158,9 @@ static func _after_attacks(state: BattleState, ev: Array) -> void:
 				state.active[1] = (f as Fighter).index
 				break
 		ev.append(_ev("send_out", _opponent_arrival(state), {"side": 1, "uid": state.fighter(1).uid}))
+	_check_shy_escape(state, ev)
+	if state.result != "":
+		return
 	if not state.fighter(0).alive():
 		state.phase = "replace"
 		ev.append(_ev("need_replacement", "Who will you send out next?", {}))

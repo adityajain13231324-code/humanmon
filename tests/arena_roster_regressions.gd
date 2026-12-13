@@ -334,6 +334,40 @@ func _verify_guest_fighters(content: ContentDB) -> void:
 		_check(made["state"] == null and not made["errors"].is_empty(), "%s cannot enter a battle without completed moves" % id)
 
 
+func _verify_arena_start_level(main: Control) -> void:
+	main.call("show_arena")
+	await process_frame
+	var arena: Control = main.get("current")
+	var level: Button = arena.get("_level_choice")
+	var profile: Dictionary = main.get("progress")
+	_check(arena.get("_start_level") == 10 and level.text.contains("Lv 10"), "a fresh Arena defaults to level 10")
+	level.grab_focus()
+	for want in [20, 30, 1, 5, 10]:
+		await _key(KEY_RIGHT)
+		_check(arena.get("_start_level") == want and level.has_focus(), "Right selects Lv %d without moving focus" % want)
+	await _key(KEY_LEFT)
+	_check(arena.get("_start_level") == 5, "Left selects level 5")
+	arena.set("party", ["gaara"])
+	(arena.get("_start") as Button).pressed.emit()
+	await process_frame
+	var state: BattleState = (main.get("current") as Control).get("state")
+	_check(state.fighter(0).level == 5 and state.fighter(1).level == 5, "the selected level reaches both sides of an actual Arena battle")
+	var gains := Progression.give_xp_events(profile.duplicate(true), main.get("content"), ["gaara"], Progression.xp_to_next(5))
+	_check(gains[1]["from_level"] == 5 and gains[1]["to_level"] == 6, "Arena XP starts at the selected floor")
+	profile.erase("arena_start_level")
+	main.call("show_arena")
+	await process_frame
+	arena = main.get("current")
+	_check(arena.get("_start_level") == 5 and not profile.has("arena_start_level"), "the Arena reloads its setting without changing progress")
+	var reset: Button = arena.get("_reset")
+	reset.pressed.emit()
+	_check(arena.get("_start_level") == 5, "first reset press asks for confirmation")
+	reset.pressed.emit()
+	profile = main.get("progress")
+	_check(arena.get("_start_level") == 1 and Progression.level_of(profile, "iron_man") == 1, "confirmed reset clears XP and returns to Lv 1")
+	_check(Progression.battle_options({"humanmons": {"iron_man": {"level": 3}}}, ["iron_man"])["levels"]["iron_man"] == 3, "Story still uses its own levels")
+
+
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var main: Control = MAIN.instantiate()
@@ -399,6 +433,7 @@ func _run() -> void:
 	await _verify_alternate_looks(main)
 	await _verify_awakened(main)
 	await _verify_batmobile_menu(main)
+	await _verify_arena_start_level(main)
 	main.queue_free()
 	await _frames(2)
 	print("ARENA ROSTER: %d checks, %d failures" % [checks, failures])

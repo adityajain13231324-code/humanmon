@@ -851,6 +851,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
+	o["story"] = true
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = enemy_level
@@ -962,6 +963,7 @@ func route1_goku_cutscene(overworld: Control) -> bool:
 	session["goku_scene_running"] = false
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
+	o["story"] = true
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["stones"] = Story.stones(story)
@@ -1134,18 +1136,21 @@ func _spar_fx(at: Node2D, name: String, frames: int, offset: Vector2, duration: 
 
 ## A wild Humanmon from the grass (see OverworldScreen and data/story/wild_humanmons.json).
 ## Same as a Blot battle, plus the Infinity Stones so it can be caught. `key` is its id on the map.
-func start_wild_battle(wild_id: String, level: int, key: String) -> void:
+func start_wild_battle(wild_id: String, level: int, key: String, mood := "") -> void:
 	music("battle")
 	ambience_stop()
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
 	var o := Progression.battle_options(story, party)
+	o["story"] = true
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = level
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	o["wild"] = wild_id
+	o["wild_mood"] = mood
 	o["stones"] = Story.stones(story)
+	o["awake_stones"] = Story.awake_stones(story)
 	o["seed"] = wild_seed if wild_seed != 0 else randi()
 	battle_context = "story"
 	_story_blot = key
@@ -1274,7 +1279,7 @@ func _wild_done(story: Dictionary, state: BattleState, fled: bool) -> void:
 		(story_session["pending"] as Array).append("%s is now in your gauntlet! Press Esc and pick GAUNTLET to see your team." % enemy.def.name)
 		if not Story.has(story, "first_catch"):
 			Story.set_flag(story, "first_catch")
-	if state.result in ["caught", "victory"]:
+	if state.result in ["caught", "victory", "wild_fled"]:
 		story_session["wild"] = wild_list.filter(func(w): return str(w.get("key", "")) != _story_blot)
 	elif state.result == "defeat":
 		story_session["wild"] = wild_list.filter(func(w): return str(w.get("key", "")) != _story_blot)

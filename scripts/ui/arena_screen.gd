@@ -12,6 +12,8 @@ const ROW_Y := 106.0
 const ROW_GAP := 21.0
 const PAGE_SIZE := 9
 const PAGE_Y := 301.0
+const START_LEVELS := [1, 5, 10, 20, 30]
+const DEFAULT_START_LEVEL := 10
 
 var main: Node
 var training_picker := false
@@ -29,6 +31,8 @@ var _char_desc: Label
 var _start: Button
 var _specials: Button
 var _reset: Button
+var _level_choice: Button
+var _start_level := DEFAULT_START_LEVEL
 var _reset_armed := false
 var _bg: Texture2D
 var _t := 0.0
@@ -78,6 +82,12 @@ func _ready() -> void:
 			main.call("save_now")
 			_refresh())
 		add_child(_specials)
+		_level_choice = GoldDialog.gold_button("", Rect2(370, 327, 135, 22))
+		_level_choice.add_theme_font_size_override("font_size", 12)
+		_level_choice.tooltip_text = "Starting level for the Arena. Use Left or Right to change it."
+		_level_choice.pressed.connect(_step_arena_level.bind(1))
+		add_child(_level_choice)
+		_load_arena_level()
 
 	# ---- team (left)
 	var i := 0
@@ -160,7 +170,7 @@ func _ready() -> void:
 	if not training_picker:
 		_reset = GoldDialog.gold_button("Reset levels", Rect2(520, 327, 110, 22))
 		_reset.add_theme_font_size_override("font_size", 11)
-		_reset.tooltip_text = "Start again from level 1 (asks twice)"
+		_reset.tooltip_text = "Reset Arena XP and the starting level to Lv 1 (asks twice)"
 		_reset.pressed.connect(_on_reset)
 		add_child(_reset)
 	_refresh()
@@ -273,11 +283,36 @@ func _on_reset() -> void:
 	_reset_armed = false
 	_reset.text = "Reset levels"
 	main.call("reset_progress")
+	_set_arena_level(1)
+
+
+func _arena_settings_path() -> String:
+	return str(main.get("save_path")) + ".arena.cfg"
+
+
+func _load_arena_level() -> void:
+	var config := ConfigFile.new()
+	if config.load(_arena_settings_path()) == OK:
+		var saved: Variant = config.get_value("arena", "start_level", DEFAULT_START_LEVEL)
+		if saved in START_LEVELS:
+			_start_level = int(saved)
+
+
+func _set_arena_level(level: int) -> void:
+	_start_level = level
+	var config := ConfigFile.new()
+	config.set_value("arena", "start_level", level)
+	if config.save(_arena_settings_path()) != OK:
+		push_warning("Couldn't save the Arena starting level.")
 	_refresh()
 
 
+func _step_arena_level(step: int) -> void:
+	_set_arena_level(START_LEVELS[posmod(START_LEVELS.find(_start_level) + step, START_LEVELS.size())])
+
+
 func _level(id: String) -> int:
-	return Progression.level_of(main.get("progress"), id)
+	return maxi(Progression.level_of(main.get("progress"), id), _start_level if not training_picker else 1)
 
 
 func _xp_k(id: String) -> float:
@@ -285,6 +320,8 @@ func _xp_k(id: String) -> float:
 	if lv >= Progression.MAX_LEVEL:
 		return 1.0
 	var rec: Dictionary = ((main.get("progress") as Dictionary).get("humanmons", {}) as Dictionary).get(id, {})
+	if int(rec.get("level", 1)) < lv:
+		return 0.0
 	return clampf(float(rec.get("xp", 0)) / maxf(1.0, float(Progression.xp_to_next(lv))), 0.0, 1.0)
 
 
@@ -295,7 +332,7 @@ func _show_char(id: String) -> void:
 	var names: Array = []
 	for i in d.moves.size():
 		var nm := content.get_move(d.moves[i]).name
-		names.append(nm if training_picker or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
+		names.append(nm if training_picker or d.special_group == "jutsu" or lv >= d.move_level(i) else "%s (Lv%d)" % [nm, d.move_level(i)])
 	_char_desc.text = d.description if d.preview_only else "%s\nMoves: %s" % [d.description, ", ".join(names)]
 	if d.special_group == "jutsu" and not d.special_moves.is_empty():
 		_char_desc.text += "\nJutsu: %s" % content.get_move(d.special_moves[0]).name
@@ -321,7 +358,7 @@ func _show_char(id: String) -> void:
 
 
 func _show_enc(eid: String) -> void:
-	var lv := Progression.arena_enemy_level(main.get("progress"), party)
+	var lv := Progression.arena_enemy_level(main.get("progress"), party, _start_level)
 	var description := (main.get("content") as ContentDB).get_encounter(eid).description
 	_enc_desc.text = "Enemy Lv. %d (team average)\n%s" % [lv, description]
 	_enc_desc.tooltip_text = _enc_desc.text
@@ -350,6 +387,10 @@ func _refresh() -> void:
 		return
 	var unlocked := bool(((main.get("progress") as Dictionary).get("flags", {}) as Dictionary).get("transform_unlocked", false))
 	_specials.text = "Transform: %s" % ("ON" if unlocked else "LOCKED")
+	_level_choice.text = "<  Start Lv %d  >" % _start_level
+	_level_choice.accessibility_name = "Arena starting level %d. Use Left or Right to change." % _start_level
+	if not _shown_id.is_empty():
+		_show_char(_shown_id)
 	if party.is_empty():
 		_char_desc.text = "Add at least one Humanmon to your team."
 	queue_redraw()
@@ -362,10 +403,16 @@ func _on_start() -> void:
 		return
 	if party.is_empty() or encounter_id == "":
 		return
+	(main.get("progress") as Dictionary)["arena_start_level"] = _start_level
 	main.call("start_battle", party, encounter_id)
 
 
 func _input(event: InputEvent) -> void:
+	if _level_choice != null and _level_choice.has_focus():
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			_step_arena_level(1 if event.is_action_pressed("ui_right") else -1)
+			get_viewport().set_input_as_handled()
+			return
 	if _page_count() <= 1:
 		return
 	var step := 0
