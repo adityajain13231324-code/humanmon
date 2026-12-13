@@ -55,10 +55,16 @@ static func new_story(player_name: String) -> Dictionary:
 ## Money (shown as G, "gold"): earned from trainer wins, spent and earned back at the Marts.
 const START_MONEY := 300
 const MAX_MONEY := 999999
+const MAX_PLAY_SECONDS := 35999999.0
 
 
 static func money(story: Dictionary) -> int:
 	return int(story.get("money", 0))
+
+
+static func play_time_text(story: Dictionary) -> String:
+	var seconds := int(story.get("play_seconds", 0.0))
+	return "%d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60]
 
 
 static func money_text(amount: int) -> String:
@@ -374,6 +380,9 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			if typeof(id) == TYPE_STRING and out["humanmons"].has(id) and not (out["party"] as Array).has(id) and (out["party"] as Array).size() < MAX_PARTY:
 				out["party"].append(id)
 	out["money"] = bounded_int(d.get("money"), START_MONEY, 0, MAX_MONEY)
+	var elapsed: Variant = d.get("play_seconds", 0)
+	if typeof(elapsed) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(elapsed)):
+		out["play_seconds"] = clampf(float(elapsed), 0.0, MAX_PLAY_SECONDS)
 	if typeof(d.get("box")) == TYPE_ARRAY:
 		for id in d["box"]:
 			if typeof(id) == TYPE_STRING and out["humanmons"].has(id) and not (out["party"] as Array).has(id) and not (out["box"] as Array).has(id):

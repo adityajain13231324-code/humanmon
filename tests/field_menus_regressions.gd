@@ -251,6 +251,13 @@ func _run() -> void:
 	if menu == null:
 		quit(1)
 		return
+	reloaded["play_seconds"] = 3723.5
+	var card: Dictionary = menu.call("_pause_card")
+	check(card["time"] == "1:02:03" and card["name"] == reloaded["name"], "Pause card shows saved elapsed play time and the player name")
+	check(card["party"] == reloaded["party"] and card["money"] == Story.money(reloaded) and card["awake"] == Story.awake_stones(reloaded).size(), "Pause card reflects active heroes, money and awakened Stones")
+	var cleaned := Story.clean(reloaded, main.get("content"))
+	check(is_equal_approx(float(cleaned["play_seconds"]), 3723.5), "Story repair preserves fractional play time")
+	check(Story.play_time_text(Story.new_story("Old")) == "0:00:00", "older stories can display play time before it has been recorded")
 	reloaded.erase("hp")
 	var bag: Dictionary = reloaded["bag"]
 	reloaded["bag"] = {}

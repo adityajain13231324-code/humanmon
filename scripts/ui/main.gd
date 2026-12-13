@@ -152,6 +152,16 @@ func _ready() -> void:
 	show_launch()
 
 
+func _process(delta: float) -> void:
+	if _options_box != null:
+		return
+	var on_field := current is OverworldScreen and (current as OverworldScreen).menu == null
+	if on_field or battle_context == "story":
+		var active: Dictionary = progress.get("story", {})
+		if not active.is_empty():
+			active["play_seconds"] = minf(float(active.get("play_seconds", 0.0)) + delta, Story.MAX_PLAY_SECONDS)
+
+
 ## Writes levels, unlocks and settings. An empty result means the save succeeded.
 func save_now() -> String:
 	progress["settings"] = settings.duplicate()

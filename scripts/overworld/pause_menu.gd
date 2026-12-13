@@ -13,6 +13,17 @@ const ITEMS := ["TEAM", "JOURNAL", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "LO
 const LABELS := ["GAUNTLET", "JOURNAL", "BAG", "HUMANDEX", "SAVE GAME", "OPTIONS", "TITLE", "LOAD GAME", "CLOSE"]
 const SUBS := ["Your six stones", "What to do next", "Items you carry", "Story field notes", "Create a manual checkpoint", "Sound, text, display", "Back to the start", "Resume a checkpoint", "Back to the field"]
 const ICONS := [Color("f0c040"), Color("e8d8a0"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("559eae"), Color("58607a")]
+const ROW_GLYPHS := [
+	["..###..", ".#.#.#.", "#######", "##.#.##", ".#####."],
+	["###.###", "#.#.#.#", "###.###", "#.#.#.#", "###.###"],
+	["..###..", ".#...#.", "#######", "#.###.#", "#######"],
+	["#######", "#..#..#", "#.###.#", "#..#..#", "#######"],
+	["#######", "#.###.#", "#######", "#.....#", "#######"],
+	[".#...#.", "######.", ".#.#...", ".######", "...#.#."],
+	["..###..", ".#...#.", "##...##", "#.###.#", "##...##"],
+	["...#...", "...#...", ".#####.", "#######", "#.....#"],
+	["#.....#", ".#...#.", "..###..", ".#...#.", "#.....#"],
+]
 const LIST := Rect2(416, 18, 210, 308)
 const ROW_H := 29.0
 const JOURNAL := preload("res://scripts/overworld/humandex_screen.gd")
@@ -766,28 +777,36 @@ func _draw_summary() -> void:
 	GauntletUI.text(self, Vector2(0, 356), "Left / Right: Team   %d / %d       Esc / X: Back" % [_sub + 1, party.size()], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 640)
 
 
+func _pause_card() -> Dictionary:
+	return {
+		"name": str(story.get("name", "")),
+		"money": Story.money(story),
+		"time": Story.play_time_text(story),
+		"awake": Story.awake_stones(story).size(),
+		"party": _party(),
+	}
+
+
 func _draw_main() -> void:
 	var a := _slide
-	# the player card
-	var info := Rect2(14 - (1.0 - a) * 300.0, 14, 290, 64)
+	var status := _pause_card()
+	var info := Rect2(14, 18, 385, 113)
 	GauntletUI.plate(self, info, a)
-	var st: Dictionary = main.get("settings")
-	var minute := WorldTime.now(story, st)
-	var w := WorldTime.weather(story, st)
-	var dark := WorldTime.night_amount(minute) > 0.5
-	GauntletUI.text(self, info.position + Vector2(16, 28), str(story.get("name", "")), 19, GauntletUI.GOLD_HI)
-	GauntletUI.text(self, info.position + Vector2(130, 28), Story.money_text(Story.money(story)), 15, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, 110)
-	GauntletUI.text(self, info.position + Vector2(16, 50), "Day %d   %s   %s" % [int(story.get("day", 1)), WorldTime.clock_text(minute), WorldTime.weather_name(w, dark)], 13, GauntletUI.TEXT_DIM)
-	OverworldHud.weather_icon(self, info.position + Vector2(info.size.x - 30, 32), w, _t, a, dark)
-	# the Gauntlet with your team in its sockets
-	var gc := _gauntlet_c() + Vector2(0, (1.0 - a) * 40.0)
-	GauntletUI.gauntlet(self, gc, _gauntlet_s(), _stone_colors(), -1, _t, a)
-	var n := _party().size()
-	var awake := Story.awake_stones(story).size()
-	var filled := "%d / 6 stones filled" % n if n > 0 else "The Gauntlet's sockets are empty..."
-	if awake > 0:
-		filled += "   •   %d / 6 awakened" % awake
-	GauntletUI.text(self, Vector2(gc.x - 150, 352), filled, 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 300, a)
+	GauntletUI.text(self, Vector2(28, 47), status["name"], 20, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, 220, a)
+	GauntletUI.text(self, Vector2(273, 47), Story.money_text(status["money"]), 17, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, 111, a)
+	GauntletUI.text(self, Vector2(28, 67), "Play time  %s" % status["time"], 12, GauntletUI.TEXT_DIM)
+	GauntletUI.text(self, Vector2(222, 67), "Stones  %d/6 awake" % status["awake"], 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 162)
+	var party: Array = status["party"]
+	for i in 6:
+		var slot := Rect2(28 + i * 59, 77, 52, 45)
+		GauntletUI.card(self, slot, false, a)
+		if i < party.size():
+			HeroIcon.draw(self, slot.position + Vector2(6, 3), str(party[i]))
+		else:
+			draw_rect(Rect2(slot.position + Vector2(23, 22), Vector2(6, 1)), GauntletUI.TEXT_DIM)
+	var gc := Vector2(206, 228)
+	GauntletUI.plate(self, Rect2(14, 141, 385, 185), a, 0.0, false)
+	GauntletUI.gauntlet(self, gc, 0.88, _stone_colors(), -1, _t, a)
 	# the menu list
 	var list := Rect2(LIST.position + Vector2((1.0 - a) * 240.0, 0), LIST.size)
 	GauntletUI.plate(self, list, a)
@@ -800,7 +819,12 @@ func _draw_main() -> void:
 		var r := _item_rect(i)
 		var sel := i == index and page == "main"
 		var dx := 5.0 if sel else 0.0
-		GauntletUI.gem(self, r.position + Vector2(22 + dx, r.size.y * 0.5), 8.0, ICONS[i], 1.0 if sel else 0.0, _t, a)
+		var icon := r.position + Vector2(16 + dx, 9)
+		var glyph: Array = ROW_GLYPHS[i]
+		for y in glyph.size():
+			for x in glyph[y].length():
+				if glyph[y][x] == "#":
+					draw_rect(Rect2(icon + Vector2(x, y) * 2, Vector2(2, 2)), Color(ICONS[i].lightened(0.25) if sel else ICONS[i], a))
 		GauntletUI.text(self, r.position + Vector2(42 + dx, 12), LABELS[i], 13, GauntletUI.choice_text(sel), HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 		GauntletUI.text(self, r.position + Vector2(42 + dx, 23), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   Z: open   Esc: close", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
