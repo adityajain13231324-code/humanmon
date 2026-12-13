@@ -253,6 +253,21 @@ func _run() -> void:
 		return
 	reloaded.erase("hp")
 	var bag: Dictionary = reloaded["bag"]
+	reloaded["bag"] = {}
+	await tap(KEY_Z)
+	check(menu.page == "bag" and menu._pocket_items().is_empty(), "empty supplies render and ignore item use")
+	var stocked := {}
+	for id: String in (main.get("content") as ContentDB).items:
+		stocked[id] = 2
+	reloaded["bag"] = stocked
+	for i in PauseMenu.BAG_ROWS:
+		await tap(KEY_DOWN)
+	check(menu._sub == PauseMenu.BAG_ROWS and menu._bag_first() == 1, "supplies scroll when the cursor reaches the bottom")
+	await tap(KEY_UP)
+	check(menu._sub == PauseMenu.BAG_ROWS - 1 and menu._bag_first() == 1, "moving within the window keeps its scroll position")
+	await capture("bag-stocked")
+	reloaded["bag"] = bag
+	menu.call("_set_cursor", 0)
 	var count := int(bag["small_potion"])
 	await tap(KEY_Z)
 	check(menu.page == "bag" and int(bag["small_potion"]) == count, "A full team cannot waste a potion")
