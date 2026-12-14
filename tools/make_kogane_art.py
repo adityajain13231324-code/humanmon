@@ -56,7 +56,8 @@ def river_x(y):
 
 ROADS = [
     # (x0, y0, x1, y1, code)  inclusive rectangles; '#' is paved stone, '=' is a packed-earth lane
-    (0, 34, 66, 35, '='),            # Kogane-dori, the main street, from the west gate across the red bridge
+    (0, 34, 71, 35, '='),            # Kogane-dori, the main street, from the west gate across the red bridge to the
+                                     # east gate and the Bamboo Grove
     (3, 32, 36, 35, '#'),            # the town square and the paved part of the main street
     (20, 1, 21, 31, '='),            # the north avenue, up to the washout
     (4, 13, 50, 14, '='),            # the mill lane and the north bridge
@@ -68,7 +69,7 @@ ROADS = [
     (53, 14, 66, 18, '#'),           # the shrine court
 ]
 OPEN = [(3, 4, 68, 51)]              # the walkable town area; everything outside is forest
-EXTRA_OPEN = [(0, 34, 2, 35), (20, 2, 21, 3)]
+EXTRA_OPEN = [(0, 34, 2, 35), (20, 2, 21, 3), (69, 34, 71, 35)]
 
 BLUE_ROOF = hexc('3e5a8a')
 BROWN_ROOF = hexc('6a4c3e')
@@ -185,8 +186,10 @@ NPCS = [
          victory_flag='spider_man_trusted', background='route1_shaded'),
 ]
 WARPS_EXTRA = [dict(x=0, y=34, kind='step', to='route1_fork', spawn='from_kogane', quiet=True),
-               dict(x=0, y=35, kind='step', to='route1_fork', spawn='from_kogane', quiet=True)]
-SPAWNS = {'entrance': [1, 34, 'right']}
+               dict(x=0, y=35, kind='step', to='route1_fork', spawn='from_kogane', quiet=True),
+               dict(x=71, y=34, kind='step', to='kogane_bamboo_grove', spawn='entrance', quiet=True),
+               dict(x=71, y=35, kind='step', to='kogane_bamboo_grove', spawn='entrance', quiet=True)]
+SPAWNS = {'entrance': [1, 34, 'right'], 'from_grove': [70, 34, 'left']}
 
 
 def inside(c):

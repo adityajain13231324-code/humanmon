@@ -476,3 +476,25 @@ Tests: `field_feel_test.gd` (the three homes in and out, the burst frames and ti
   white. Each rule first runs on a picture broken on purpose. Its first run found white sheet left in five pack 6
   props not yet on any map (well, bench, red bridge, fence, fence corner); `tools/use_gemini_pack_6_world.py` now clears
   it (pure white only for the fence, whose pickets are cream paint).
+
+## The Bamboo Grove and the Shinobi heroes in the wild (Claude, 2026-12-15, branch claude/wild-heroes)
+
+- **Where:** a new small wild area east of Kogane (`data/maps/kogane_bamboo_grove.json`, 40x30). Kogane's main street now
+  runs on out of the east gate (x 69-71, rows 34-35) into it. Inside: a trail over an arched bridge to a training
+  clearing with a ring of stones, rope post, dummy, stumps and a target tree; a side path up to a jizo shrine; five
+  patches of tall grass. Hana (a Kogane dojo student) trains in the clearing and gives hints. An Ether sits by the
+  shrine lantern; a Revive Shard is half hidden at the south grass.
+- **Art:** the owner's Gemini pack 7 pieces (props and the battle backdrop) drawn onto Kogane-style ground by
+  `tools/make_bamboo_grove.py` (bamboo clumps make the forest walls, darker deeper in). Tall grass uses Route 1's blades
+  with rounder patch edges. The pack 7 ground-tile sheet is not used: Kogane's own code-drawn ground keeps the two maps
+  matching where you walk from one into the other. Music is Kogane's, ambience the stream and wind of Route 1.
+- **Who lives there** (`data/story/wild_humanmons.json`, levels 9-12, up to 3 out): Naruto (common, proud: walks up and
+  challenges you), Rock Lee (common), Sasuke (uncommon, shy), Kakashi (night only, napping), Itachi (rare, 3%, shy).
+  Each has new appear / break-out / caught lines and Prof. Hale's Humandex notes (`data/story/codex.json`). They were
+  already battle-ready (levels, moves by level, a Stone, an ULTIMATE); nothing in battle changed.
+- **Humandex:** it now lists 15 heroes. The "every Humanmon" reward from Hale now needs all 15; anyone who already got it
+  keeps it (it's a one-time flag).
+- **Town Map:** the grove has its own pin east of Kogane, so the map shows where you are and that you've been.
+- **Tests:** `tests/wild_moods_test.gd` now also checks, for every hero in every wild area, that a Stone can catch it,
+  that it can come out at some time or weather, that it has Humandex notes, and that each area's map has enough open
+  tall grass for the heroes it lets out at once.

@@ -10,7 +10,12 @@
   "flash": "A streak of light across the meadow at dawn. The fastest Humanmon on record: he usually acts before anyone else can blink. Hale's notes are mostly blurry photos.",
   "edward_elric": "Short-tempered, sharp-minded and tougher than he looks. Fascinated by the brass instruments of the Ring. Claims everything has a price, even a wish.",
   "batman": "Watches the trails from the shadows and plans three moves ahead. Tough, patient and suspicious of the gauntlet. He was the first to ask who built the Ring, and why.",
-  "deadpool": "Loud, chaotic and very hard to keep down. Seems to know he's in a story, and keeps waving at someone who isn't there. Hale has stopped writing down what he says."
+  "deadpool": "Loud, chaotic and very hard to keep down. Seems to know he's in a story, and keeps waving at someone who isn't there. Hale has stopped writing down what he says.",
+  "naruto": "Loud, cheerful and impossible to tire out. Makes copies of himself to surround a foe, then finishes with a spinning ball of Soul light. Hale's notes say only: 'Bring snacks.'",
+  "rock_lee": "Can't use the glowing tricks the others do, so he trained his body until he didn't need them. Starts every day with a thousand kicks. Hale has never seen him sit down.",
+  "sasuke": "Quiet and quick, with eyes that read a move before it lands. Answers a strike with a faster one. Keeps apart from the others in the grove, and seems to prefer it.",
+  "kakashi": "Only seen at night, usually asleep in the tall grass with a book over his face. Copies what he sees and swaps places with a log when hit. Hale suspects he lets people find him.",
+  "itachi": "Very rarely seen, always near the stream, always gone before anyone gets close. Hale's only clear note: 'What you see may not be what is there.' The page is otherwise blank."
  },
  "rewards": [
   {"linked": 3, "flag": "codex_reward_3", "items": {"big_potion": 2}, "note": "Three already! Here are two Big Potions for the road."},

@@ -256,6 +256,52 @@
      "weight": 3
     }
    ]
+  },
+  "kogane_bamboo_grove": {
+   "map": "kogane_bamboo_grove",
+   "name": "Bamboo Grove",
+   "max_out": 3,
+   "first_delay": 3,
+   "respawn": [
+    10,
+    22
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    9,
+    12
+   ],
+   "min_distance": 5,
+   "pool": [
+    {
+     "id": "naruto",
+     "weight": 34,
+     "mood": "proud"
+    },
+    {
+     "id": "rock_lee",
+     "weight": 32
+    },
+    {
+     "id": "sasuke",
+     "weight": 20,
+     "mood": "shy"
+    },
+    {
+     "id": "kakashi",
+     "weight": 12,
+     "when": "night",
+     "mood": "sleepy"
+    },
+    {
+     "id": "itachi",
+     "weight": 3,
+     "mood": "shy"
+    }
+   ]
   }
  },
  "lines": {
@@ -410,6 +456,91 @@
    ],
    "flee": [
     "Thor whirled his hammer and flew off with a crack of thunder!"
+   ]
+  },
+  "naruto": {
+   "appear": [
+    "Naruto: Hey! You've got a Stone on that glove. Fight me, I need the practice!",
+    "Naruto: I've been running laps round this grove all day. You look like a better workout."
+   ],
+   "escape": [
+    "Naruto: Ha! Can't hold me that easy!",
+    "Naruto: Nope! Try again, I'm not done yet!"
+   ],
+   "caught": [
+    "Naruto: Okay, okay, you win! But I'm gonna get way stronger on your team.",
+    "Naruto: Partners, then! Just don't make me sit on the bench."
+   ],
+   "flee": [
+    "Naruto dashed off between the bamboo, laughing!"
+   ]
+  },
+  "rock_lee": {
+   "appear": [
+    "Rock Lee: Five hundred kicks done! You arrived exactly at five hundred and one. Let's spar!",
+    "Rock Lee: A challenger in the grove! I will give this fight everything I have!"
+   ],
+   "escape": [
+    "Rock Lee: Not yet! Hard work breaks any hold!",
+    "Rock Lee: A good try! But my training isn't finished!"
+   ],
+   "caught": [
+    "Rock Lee: A fine fight! I will train every morning with your team!",
+    "Rock Lee: I accept! From today we work hard together!"
+   ],
+   "flee": [
+    "Rock Lee sprinted away to finish his laps!"
+   ]
+  },
+  "sasuke": {
+   "appear": [
+    "Sasuke: ...You followed me in here. Fine. Show me what that gauntlet can do.",
+    "Sasuke: I came here to be left alone. You'll have to earn this."
+   ],
+   "escape": [
+    "Sasuke: Too slow.",
+    "Sasuke: Is that all?"
+   ],
+   "caught": [
+    "Sasuke: ...Hmph. You're stronger than you look. I'll come along, for now.",
+    "Sasuke: Don't get the wrong idea. I'm only here to get stronger."
+   ],
+   "flee": [
+    "Sasuke vanished into the bamboo without a sound."
+   ]
+  },
+  "kakashi": {
+   "appear": [
+    "Kakashi: Mm? Oh. I was resting my eye. You want a match at this hour?",
+    "Kakashi: Out late, aren't you? Alright, one quick lesson."
+   ],
+   "escape": [
+    "Kakashi: Close. Watch my hands next time.",
+    "Kakashi: Ah, a log in my place. Old trick, sorry."
+   ],
+   "caught": [
+    "Kakashi: Well done. I suppose I'll keep an eye on you. Just the one, though.",
+    "Kakashi: You read my moves. Alright, I'm on your team."
+   ],
+   "flee": [
+    "Kakashi stretched, yawned, and was simply gone."
+   ]
+  },
+  "itachi": {
+   "appear": [
+    "Itachi: You found me. Few people do. Let's see why.",
+    "Itachi: The grove is quiet tonight. You are not."
+   ],
+   "escape": [
+    "Itachi: What you saw wasn't really me.",
+    "Itachi: You looked away for a moment. That was enough."
+   ],
+   "caught": [
+    "Itachi: ...Very well. I will walk with you, and see where you lead.",
+    "Itachi: You have patience. That is rarer than strength."
+   ],
+   "flee": [
+    "Itachi dissolved into a scatter of black feathers."
    ]
   }
  }

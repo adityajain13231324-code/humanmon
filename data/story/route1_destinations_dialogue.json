@@ -567,6 +567,18 @@
      ]
     }
    ]
+  },
+  "grove_hana": {
+   "name": "Hana",
+   "talk": [
+    {
+     "lines": [
+      "I train out here after dojo. The heroes in this grove are the fastest I've ever seen. They move through the bamboo like it isn't there.",
+      "Some come straight at you for a fight. Others slip away if you walk right up to them. Try coming from the side.",
+      "At night there's one with a mask who naps in the tall grass. And once, just once, I saw someone with red eyes watching from the stream."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -651,6 +663,10 @@
   ],
   "kogane_home_lanterns": [
    "A half-finished paper lantern sits on the bench, its glue still drying."
+  ],
+  "grove_jizo": [
+   "A small stone jizo in a red bib, worn smooth by the rain. Someone has left fresh bamboo leaves at its feet.",
+   "\"Keep the grove quiet, and it keeps you safe.\""
   ]
  },
  "doors": {

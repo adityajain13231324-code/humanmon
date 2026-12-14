@@ -76,13 +76,30 @@
     305,
     180
    ],
-   "links": [],
+   "links": [
+    "kogane_bamboo_grove"
+   ],
    "blurb": "A big river town of rice paddies, lanterns and a mill.",
    "spots": [
     "Humanmon Center",
     "Mart",
     "Dojo",
     "Shrine"
+   ]
+  },
+  {
+   "id": "kogane_bamboo_grove",
+   "name": "Bamboo Grove",
+   "kind": "route",
+   "pos": [
+    352,
+    200
+   ],
+   "links": [],
+   "blurb": "A quiet bamboo forest east of Kogane, where swift heroes train.",
+   "spots": [
+    "Training clearing",
+    "Jizo shrine"
    ]
   },
   {
