@@ -1464,7 +1464,8 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 
 ## Story battles happen in the meadow: the sunrise meadow by day, the moonlit one at night.
 ## Areas with their own battle backdrop (Gemini pack 2 / the cave's own); others use the meadow.
-const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street"}
+const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street",
+		"kogane_bamboo_grove": "bamboo_grove"}
 
 
 func story_background() -> String:

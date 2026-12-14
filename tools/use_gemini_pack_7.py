@@ -7,6 +7,11 @@ with a ring on the ground, then fades) -> assets/battle/fx/summon_burst.png and 
 The black becomes see-through (brightness = how solid), the colour is taken out (white), and the game tints it
 with the hero's Stone colour; the _core strip holds only the brightest light so the centre stays white-hot.
 Every frame is cut on one grid so the ring sits on the same spot: FEET (below) in each FRAME_W x FRAME_H cell.
+
+bamboo_grove_battle_background.png -> assets/battle/backgrounds/bamboo_grove_background.png (640x360), the backdrop
+for battles in the Bamboo Grove (scripts/ui/main.gd STORY_BACKGROUNDS).
+bamboo_grove_props.png (15 objects on white, 3 rows of 5) -> tools/art/props/bg_<name>.png, full size with a
+see-through background. tools/make_bamboo_grove.py shrinks them onto the grove map.
 Every picture goes through gemini_open() (Gemini watermark removal), like all Gemini art.
 """
 import os
@@ -17,9 +22,22 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gemini_watermark import gemini_open  # noqa: E402
-from use_gemini_packs_2_3 import ROOT, find  # noqa: E402
+from use_gemini_packs_2_3 import ROOT, cut_out, find  # noqa: E402
+from use_gemini_pack_6_world import clear_holes, split  # noqa: E402
+from gemini_buildings import defringe  # noqa: E402
 
 FX = os.path.join(ROOT, 'assets', 'battle', 'fx')
+BG = os.path.join(ROOT, 'assets', 'battle', 'backgrounds')
+PROPS = os.path.join(ROOT, 'tools', 'art', 'props')
+GROVE_PROPS = ['bg_bamboo', 'bg_bamboo_thin', 'bg_shoots', 'bg_fallen_bamboo', 'bg_jizo',
+               'bg_rock', 'bg_boulder', 'bg_rope_post', 'bg_stumps', 'bg_dummy',
+               'bg_bridge', 'bg_stone_lantern', 'bg_rails', 'bg_target_tree', 'bg_stone_ring']
+# white sheet caught inside an object (between stalks, rails, branches, inside the stone ring): how close to pure white
+# a closed-in patch must be to be cleared. The rocks, lantern and ring stones are pale grey, so only near-pure white
+# goes there.
+GROVE_HOLES = {'bg_bamboo': 26, 'bg_bamboo_thin': 26, 'bg_shoots': 26, 'bg_fallen_bamboo': 26, 'bg_rope_post': 26,
+               'bg_stumps': 26, 'bg_dummy': 26, 'bg_bridge': 26, 'bg_rails': 26, 'bg_target_tree': 26,
+               'bg_jizo': 8, 'bg_stone_lantern': 8, 'bg_stone_ring': 8}
 FRAMES = 8
 FRAME_W, FRAME_H = 200, 300
 FEET = (100, 282)          # where the hero's feet (the ring's centre) sit in every frame; scripts/ui/battle_intro.gd
@@ -87,7 +105,21 @@ def summon_burst(folders):
     print('summon burst', len(frames), 'frames, ring at', (cx, cy))
 
 
+def grove(folders):
+    im = gemini_open(find(folders, 'bamboo_grove_battle_background')).convert('RGB').resize((640, 360), Image.LANCZOS)
+    im.save(os.path.join(BG, 'bamboo_grove_background.png'), optimize=True)
+    os.makedirs(PROPS, exist_ok=True)
+    sheet = cut_out(gemini_open(find(folders, 'bamboo_grove_props')).convert('RGBA'))
+    pieces = split(sheet, len(GROVE_PROPS))
+    assert len(pieces) == len(GROVE_PROPS), len(pieces)
+    for name, piece in zip(GROVE_PROPS, pieces):
+        piece = defringe(clear_holes(piece, GROVE_HOLES[name]) if name in GROVE_HOLES else piece)
+        piece.save(os.path.join(PROPS, name + '.png'))
+        print(name, piece.size)
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     summon_burst(sys.argv[1:])
+    grove(sys.argv[1:])
