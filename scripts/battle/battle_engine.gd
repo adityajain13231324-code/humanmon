@@ -165,6 +165,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		for i in enc.enemy_ids.size():
 			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
 		s.trust = s.trust or enc.trust
+		s.trust_yields = enc.yields
 		if not s.trust and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
 			s.enemy_bag = enc.bag.duplicate()
 			s.trainer_name = enc.trainer
@@ -1121,7 +1122,7 @@ static func _change_stage(f: Fighter, stat_id: String, steps: int, ev: Array) ->
 
 
 static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> bool:
-	if not state.trust or target.side != 1 or target.hp * 2 > target.max_hp:
+	if not state.trust or not state.trust_yields or target.side != 1 or target.hp * 2 > target.max_hp:
 		return false
 	ev.append(_ev("yield", "%s lowers their guard. You've earned their trust!" % target.def.name, {"side": 1, "uid": target.uid}))
 	target.hp = 0

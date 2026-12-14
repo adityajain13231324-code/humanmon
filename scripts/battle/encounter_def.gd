@@ -8,6 +8,8 @@ var description := ""
 var story_only := false
 var trainer := ""
 var trust := false
+## Trust tests only: false means the hero fights on to 0 HP instead of yielding at half HP.
+var yields := true
 var phases: Array[Dictionary] = []
 var bag: Dictionary = {}
 var enemy_ids: Array[String] = []
@@ -31,6 +33,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 		errors.append("%s trust must be a boolean" % where)
 	else:
 		e.trust = d.get("trust", false)
+	if d.has("yields") and not d["yields"] is bool:
+		errors.append("%s yields must be a boolean" % where)
+	else:
+		e.yields = d.get("yields", true)
 	if d.has("trainer"):
 		if not d["trainer"] is String or d["trainer"].strip_edges().is_empty():
 			errors.append("%s trainer must be a non-empty display name" % where)

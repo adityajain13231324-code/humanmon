@@ -122,6 +122,7 @@
   {
    "id": "pedestal_kratos",
    "trust": true,
+   "yields": false,
    "name": "The Spartan at the Pedestals",
    "enemies": [
     "kratos"

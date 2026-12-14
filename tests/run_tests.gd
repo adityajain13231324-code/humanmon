@@ -634,25 +634,40 @@ func t_trust_test() -> void:
 	var db := ContentDB.load_default()
 	if not db.encounters.has("pedestal_kratos"):
 		return
-	# Kratos at Lv30 tests a Lv14 team: he holds back (30% of your HP per hit) and yields at half HP.
+	# Kratos at Lv30 tests a Lv14 team: he holds back (at most TRUST_HIT % of your HP per hit) but never yields.
 	var s: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"levels": {"thor": 14}, "enemy_level": 30, "trust": true, "seed": 3})["state"]
 	check(s.trust and s.fighter(1).level == 30, "trust test keeps the hero at full level")
 	var hits := of_type(BattleEngine.take_turn(s, {"kind": "move", "move": "slam"}), "damage").filter(func(e): return int(e["side"]) == 0)
 	for h in hits:
 		check(int(h["hp_lost"]) <= s.fighter(0).max_hp * BattleEngine.TRUST_HIT / 100, "a trust hit takes at most 30%% of your HP (%d)" % int(h["hp_lost"]))
+	check(not s.trust_yields, "Kratos's trust test is fought to 0 HP")
 	s.fighter(0).hp = s.fighter(0).max_hp
 	s.fighter(1).hp = s.fighter(1).max_hp / 2 + 3
 	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": "hammer_throw"})
-	eq(of_type(ev, "yield").size(), 1, "dropping the hero to half HP makes them yield")
-	eq(s.result, "victory", "a yield counts as winning the trust test")
+	eq(of_type(ev, "yield").size(), 0, "Kratos does not yield at half HP")
+	check(s.result == "" and s.fighter(1).alive(), "Kratos keeps fighting below half HP")
+	s.fighter(0).hp = s.fighter(0).max_hp
+	s.fighter(1).hp = 1
+	ev = BattleEngine.take_turn(s, {"kind": "move", "move": "hammer_throw"})
+	eq(s.result, "victory", "knocking Kratos out wins his trust test")
+	# Spider-Man still yields at half HP.
+	var spidey: BattleState = BattleEngine.create_battle(db, ["thor"], "trust_spider_man", {"levels": {"thor": 14}, "enemy_level": 10, "seed": 3})["state"]
+	check(spidey.trust and spidey.trust_yields, "Spider-Man's trust test still ends with a yield")
+	spidey.fighter(1).hp = spidey.fighter(1).max_hp / 2 + 3
+	ev = BattleEngine.take_turn(spidey, {"kind": "move", "move": "hammer_throw"})
+	eq(of_type(ev, "yield").size(), 1, "dropping Spider-Man to half HP makes him yield")
+	eq(spidey.result, "victory", "a yield counts as winning the trust test")
+	var bad: Array[String] = []
+	EncounterDef.from_dict({"id": "bad_yield", "name": "Test", "enemies": ["flash"], "trust": true, "yields": "no"}, bad, "test")
+	check("\n".join(bad).contains("yields must be a boolean"), "yields rejects a string value")
 	var plain: BattleState = BattleEngine.create_battle(db, ["thor"], "route1_mara", {"levels": {"thor": 14}, "enemy_level": 6})["state"]
 	check(not plain.trust, "ordinary battles are not trust tests")
 	var explicit: BattleState = BattleEngine.create_battle(db, ["thor"], "route1_mara", {"trust": true})["state"]
 	check(explicit.trust and explicit.enemy_bag.is_empty(), "an explicit trust option still works on unflagged data")
-	var burned: BattleState = BattleEngine.create_battle(db, ["thor"], "pedestal_kratos", {"trust": true})["state"]
-	var kratos := burned.fighter(1)
-	kratos.hp = kratos.max_hp / 2 + 1
-	kratos.status = "burn"
+	var burned: BattleState = BattleEngine.create_battle(db, ["thor"], "trust_spider_man", {"trust": true})["state"]
+	var hero := burned.fighter(1)
+	hero.hp = hero.max_hp / 2 + 1
+	hero.status = "burn"
 	var ticks := BattleEngine.take_turn(burned, {"kind": "guard", "style": "block"})
 	eq(of_type(ticks, "burn").size(), 1, "burn reaches the trust threshold on a guarded turn")
 	eq(of_type(ticks, "yield").size(), 1, "burn triggers one surrender")

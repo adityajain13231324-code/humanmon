@@ -33,6 +33,8 @@ var seed := 0
 var luck := false
 ## A trust test (a hero who joins if you win): they pull their hits and yield at half HP.
 var trust := false
+## In a trust test, false means the hero never yields: you have to bring them to 0 HP (Kratos).
+var trust_yields := true
 var hits := 0                 # attacks so far: keeps each attack's roll different within a turn
 
 
@@ -62,6 +64,7 @@ func clone() -> BattleState:
 	s.encounter_id = encounter_id
 	s.training = training
 	s.trust = trust
+	s.trust_yields = trust_yields
 	s.turn = turn
 	s.teams = [[], []]
 	for side in 2:
