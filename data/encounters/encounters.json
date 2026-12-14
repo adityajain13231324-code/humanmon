@@ -128,6 +128,60 @@
    ],
    "description": "Kratos waits at the six Route 1 pedestals once a Stone awakens. Win and he joins the party.",
    "story_only": true
+  },
+  {
+   "id": "pagoda_hulk",
+   "name": "Pagoda Floor 1: Hall of Stone",
+   "enemies": [
+    "hulk"
+   ],
+   "description": "The floor 1 guardian of the Pagoda Trial in Kogane Crossing. Guardians cannot be caught.",
+   "story_only": true
+  },
+  {
+   "id": "pagoda_boba_fett",
+   "name": "Pagoda Floor 2: Hall of Distance",
+   "enemies": [
+    "boba_fett"
+   ],
+   "description": "The floor 2 guardian of the Pagoda Trial in Kogane Crossing. Guardians cannot be caught.",
+   "story_only": true
+  },
+  {
+   "id": "pagoda_loki",
+   "name": "Pagoda Floor 3: Hall of Mirrors",
+   "enemies": [
+    "loki"
+   ],
+   "description": "The floor 3 guardian of the Pagoda Trial in Kogane Crossing. Guardians cannot be caught.",
+   "story_only": true
+  },
+  {
+   "id": "pagoda_darth_vader",
+   "name": "Pagoda Floor 4: Hall of Embers",
+   "enemies": [
+    "darth_vader"
+   ],
+   "description": "The floor 4 guardian of the Pagoda Trial in Kogane Crossing. Guardians cannot be caught.",
+   "story_only": true
+  },
+  {
+   "id": "pagoda_itachi",
+   "name": "Pagoda Floor 5: Hall of Still Water",
+   "enemies": [
+    "itachi"
+   ],
+   "description": "The floor 5 guardian of the Pagoda Trial in Kogane Crossing. Guardians cannot be caught.",
+   "story_only": true
+  },
+  {
+   "id": "pagoda_minato",
+   "name": "Pagoda Roof: The Sky Platform",
+   "enemies": [
+    "minato"
+   ],
+   "description": "The final guardian of the Pagoda Trial in Kogane Crossing. Win and he joins your team.",
+   "story_only": true
   }
  ]
 }

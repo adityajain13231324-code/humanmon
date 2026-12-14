@@ -39,7 +39,9 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"xp_full", "crit_flash", "comet_device_answer",
 	"route1_gentle_heal", "route1_departure_gust", "route1_stone_deflect",
 	# battle status feedback (owner pack)
-	"miss", "stun"]
+	"miss", "stun",
+	# the Pagoda Trial (docs/GEMINI_ASSET_PROMPTS_10.txt, part C): quiet until the owner's files arrive
+	"pagoda_gong", "stairs_wood", "rope_drop", "tea_pour", "lantern_light"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -899,7 +901,10 @@ func show_overworld() -> void:
 ## A Blot battle from the town map. The story team fights at its own levels with the story bag.
 func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String, route_trial: Dictionary = {}) -> void:
 	_story_route_trial = route_trial.duplicate()
-	music("boss" if encounter_id == "boss" and has_music("boss") else "battle")
+	var track := "boss" if encounter_id == "boss" and has_music("boss") else "battle"
+	if str(route_trial.get("music", "")) != "" and has_music(str(route_trial["music"])):
+		track = str(route_trial["music"])
+	music(track)
 	ambience_stop()
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
@@ -910,7 +915,9 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	o["enemy_level"] = enemy_level
 	if blot_id == "sable_ink_warden":
 		o["sable_warden"] = true
-	if str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
+	if bool(route_trial.get("guardian", false)):
+		o["guardian"] = true   # a Pagoda guardian: a real match (no holding back), and no Stone can catch them
+	elif str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
 		o["trust"] = true
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	battle_context = "story"
@@ -1271,6 +1278,10 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 			var flag := str(trial.get("flag", ""))
 			if flag != "":
 				Story.set_flag(story, flag)
+			var floor_i := int(trial.get("pagoda_floor", -1))
+			if floor_i >= 0:
+				story_session["pagoda_won"] = floor_i   # the map drops the rope and lights a lantern
+				story_session["pagoda_tea"] = Pagoda.after_win(story, floor_i)   # said on the map after the rope drops
 			# A boss with an after-battle scene (the Ink Warden) says these lines inside the scene instead.
 			var scene := str(trial.get("after_scene", ""))
 			var said: Array = []
@@ -1289,6 +1300,12 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 			if prize > 0:
 				Story.add_money(story, prize)
 				pending.append("You got %s for winning!" % Story.money_text(prize))
+			var gifts: Dictionary = trial.get("items", {})
+			var bag: Dictionary = story.get_or_add("bag", {})
+			for k in gifts:
+				if content.items.has(str(k)) and int(gifts[k]) > 0:
+					bag[str(k)] = mini(int(bag.get(str(k), 0)) + int(gifts[k]), 99)
+					pending.append("You received %s x%d!" % [(content.items[str(k)] as ItemDef).name, int(gifts[k])])
 			var recruit: Dictionary = trial.get("recruit", {})
 			var joined: Array = []
 			if str(recruit.get("id", "")) != "" and content.characters.has(str(recruit["id"])):
@@ -1304,6 +1321,8 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				story_session["after_battle"] = {"id": _story_blot, "joined": joined, "hero": str(recruit.get("id", ""))}
 			else:
 				pending.append_array(joined)
+		elif state.result == "defeat" and int(trial.get("pagoda_floor", -1)) >= 0:
+			pending.append_array(Pagoda.after_loss(story))   # the climb is over: outside the door, healed
 		elif state.result == "defeat" and rival != "":
 			Story.clear_party_hp(story)   # no walk home after a rival battle; your team gets back up
 		elif state.result == "defeat":

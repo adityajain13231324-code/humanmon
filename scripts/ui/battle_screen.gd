@@ -1431,6 +1431,14 @@ func _item_slot(i: int, n: int) -> Rect2:
 	return Rect2(16 + (i % 2) * 178, 290 + (i / 2) * 20, 172, 19)
 
 
+## A Pagoda guardian can't be caught: the Stones stay on your wrist and the menu says why.
+func _refuse_guardian_stone() -> void:
+	_side_info.visible = true
+	_side_info.text = "[color=#ff8a7a]%s[/color]" % Pagoda.NO_CATCH
+	if main != null:
+		main.call("sfx", "error")
+
+
 ## The six Infinity Stones (3 x 2). Used ones are dark until the next battle.
 func _show_stones() -> void:
 	mode = "stones"
@@ -1773,7 +1781,8 @@ func _show_items(focus_label: String = "") -> void:
 	mode = "items"
 	_clear_menu()
 	var opts := BattleEngine.item_options(state)
-	var stones := (state.wild != "" or BattleEngine.is_route1_spar(state)) and not state.stones.is_empty()
+	# A Pagoda guardian shows the Stones too, so the player learns why they can't be caught.
+	var stones := (state.wild != "" or state.guardian or BattleEngine.is_route1_spar(state)) and not state.stones.is_empty()
 	if opts.is_empty() and not stones:
 		_msg.text = "No items needed in Training." if state.training else "Your bag is empty."
 		_add_menu_back().grab_focus()
@@ -1785,10 +1794,13 @@ func _show_items(focus_label: String = "") -> void:
 	var first := 0
 	if stones:
 		var left := state.stones.size() - state.stones_used.size()
-		var sb := _button("Infinity Stones", _item_slot(0, n).position, _item_slot(0, n).size, func(): _show_stones(), true, "card", Color("c070ff"), "%d ready" % left)
+		var sb := _button("Infinity Stones", _item_slot(0, n).position, _item_slot(0, n).size, func(): _refuse_guardian_stone() if state.guardian else _show_stones(), true, "card", Color("c070ff"), "%d ready" % left)
 		sb.set_meta("label", "Infinity Stones")
 		sb.focus_entered.connect(func():
-			_side_info.text = "[b]Infinity Stones[/b]\nGoku is sparring. Catch odds: 0%." if BattleEngine.is_route1_spar(state) else "[b]Infinity Stones[/b]\nThrow one to catch the wild %s. Each Stone works once per battle." % state.fighter(1).def.name)
+			if state.guardian:
+				_side_info.text = "[b]Infinity Stones[/b]\n" + Pagoda.NO_CATCH
+			else:
+				_side_info.text = "[b]Infinity Stones[/b]\nGoku is sparring. Catch odds: 0%." if BattleEngine.is_route1_spar(state) else "[b]Infinity Stones[/b]\nThrow one to catch the wild %s. Each Stone works once per battle." % state.fighter(1).def.name)
 		_menu_area.add_child(sb)
 		buttons.append(sb)
 		first = 1

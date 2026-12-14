@@ -118,6 +118,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	s.content = content
 	s.training = training
 	s.trust = bool(options.get("trust", false))
+	s.guardian = bool(options.get("guardian", false))
 	s.encounter_id = TRAINING_ENCOUNTER if training else encounter_id
 	s.specials = ["transform"] if training else (options.get("specials", []) as Array).duplicate()
 	for iid in bag:
@@ -808,6 +809,8 @@ static func _check_shy_escape(state: BattleState, ev: Array) -> void:
 ## "" if this Stone can be used now, otherwise why not (plain language).
 static func catch_problem(state: BattleState, stone: String) -> String:
 	var spar := is_route1_spar(state)
+	if state.guardian:
+		return Pagoda.NO_CATCH
 	if state.wild == "" and not spar:
 		return "Only wild Humanmons can be caught."
 	if not Stones.is_stone(stone):

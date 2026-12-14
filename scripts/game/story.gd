@@ -24,7 +24,8 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"bedroom", "neighbor_house", "cafe", "comics", "library", "school", "town_hall", COMET_HOLLOW,
 		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall", "kogane_mart",
 		"kogane_home_1", "kogane_home_3", "kogane_home_10",
-		"sable_ink_cave", "windline_ridge"]
+		"sable_ink_cave", "windline_ridge",
+		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge"]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
@@ -449,4 +450,6 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			set_flag(out, "has_starter", false)
 		else:
 			set_flag(out, "stones")
+	# A Pagoda climb never survives a reload: back outside the door, climb forgotten (scripts/game/pagoda.gd).
+	Pagoda.clean(out)
 	return out

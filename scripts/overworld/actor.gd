@@ -14,7 +14,7 @@ const GRASS_FRONT := preload("res://assets/overworld/grass_front.png")
 var cell := Vector2i.ZERO
 var facing := "down"
 var moving := false
-var kind := "person"        # person | blot | wild
+var kind := "person"        # person | blot | wild | hero (a map person drawn with their battle sheet)
 var glow := Color.WHITE     # wild: its Stone's colour
 var _t := 0.0
 var actor_id := ""
@@ -37,7 +37,7 @@ func setup(tex: Texture2D, kind_: String, c: Vector2i, f: String, map_: TownMap)
 		sprite.hframes = 3
 		sprite.vframes = 4
 		sprite.offset = Vector2(0, -22)
-	elif kind == "wild":
+	elif kind == "wild" or kind == "hero":   # a hero standing on the map: their battle sheet's idle row
 		sprite.hframes = 6
 		sprite.vframes = 4
 		var fpx := float(tex.get_width()) / 6.0
@@ -80,7 +80,7 @@ func face(f: String) -> void:
 	facing = f
 	if kind == "person":
 		sprite.frame = ROWS[f] * 3
-	elif kind == "wild" and (f == "left" or f == "right"):
+	elif (kind == "wild" or kind == "hero") and (f == "left" or f == "right"):
 		sprite.flip_h = f == "left"   # battle sheets face right
 
 
@@ -238,7 +238,7 @@ func _process(delta: float) -> void:
 	if kind == "blot":
 		_wobble += delta
 		sprite.frame = int(_wobble / 0.35) % 2
-	elif kind == "wild":
+	elif kind == "wild" or kind == "hero":
 		_t += delta
 		sprite.frame = int(_t * 8.0) % 6
 		queue_redraw()
@@ -251,7 +251,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.4))
 		draw_circle(Vector2.ZERO, 11.0 - 3.0 * lift, Color(0, 0, 0, 0.32))
 		draw_set_transform(Vector2.ZERO)
-	if kind != "wild":
+	if kind != "wild" and kind != "hero":
 		return
 	# a shadow and a slow pulse of its Stone's colour under its feet
 	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.35))

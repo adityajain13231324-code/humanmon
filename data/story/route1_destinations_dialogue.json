@@ -135,6 +135,26 @@
    "name": "Monk Jōnen",
    "talk": [
     {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "lines": [
+      "All six Pagoda lanterns burned last night. The whole town came out to look.",
+      "I should have guessed it was you."
+     ]
+    },
+    {
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
+     "lines": [
+      "You faced the Ink Warden and walked out. Then the Pagoda will open its door to you.",
+      "Five guardians wait on five floors, and one more on the roof. They answer to the tower, so no Stone will catch them.",
+      "Once you begin, you climb until you win or fall. Step back down and you begin again at the first floor.",
+      "The keeper pours one cup of tea before the roof. Only one. Spend your strength wisely."
+     ]
+    },
+    {
      "lines": [
       "The Stones on your gauntlet sleep, but they are not dead.",
       "Each one has a Warden somewhere in this region. Prove yourself to a Warden, and its Stone remembers how to shine."
@@ -396,6 +416,157 @@
      ]
     }
    ]
+  },
+  "pagoda_keeper": {
+   "name": "Keeper",
+   "talk": [
+    {
+     "lines": [
+      "Welcome to the Pagoda Trial. Five floors, five guardians, and one more waiting on the roof.",
+      "Each guardian holds a Stone's colour. Beat them and the red rope on their stairs falls.",
+      "No saving on the way up, and no tea until the fifth floor is won.",
+      "If your team falls, you wake at my door and the climb starts over. The stairs down end your climb too."
+     ]
+    }
+   ]
+  },
+  "pagoda_guardian_1": {
+   "name": "Hulk",
+   "after_battle": [
+    "...Hmph. Not small.",
+    "Go up. Hulk will be here, smashing nothing. For now."
+   ],
+   "talk": [
+    {
+     "if": [
+      "pagoda_climb_f1"
+     ],
+     "lines": [
+      "Go up. Hulk will be here, smashing nothing. For now."
+     ]
+    },
+    {
+     "lines": [
+      "FLOOR ONE. HALL OF STONE.",
+      "Hulk guards these stairs. Hulk does not move for small people.",
+      "You want up? Then show Hulk you are not small."
+     ]
+    }
+   ]
+  },
+  "pagoda_guardian_2": {
+   "name": "Boba Fett",
+   "after_battle": [
+    "Clean work. I respect that.",
+    "The stairs are yours. I'll be watching from the rafters."
+   ],
+   "talk": [
+    {
+     "if": [
+      "pagoda_climb_f2"
+     ],
+     "lines": [
+      "The stairs are yours. I'll be watching from the rafters."
+     ]
+    },
+    {
+     "lines": [
+      "Second floor. The Hall of Distance.",
+      "I've taken a lot of contracts. This one is simple: nobody climbs past me.",
+      "Let's see if you're worth the fee."
+     ]
+    }
+   ]
+  },
+  "pagoda_guardian_3": {
+   "name": "Loki",
+   "after_battle": [
+    "Hm. You saw through the glass. Few do.",
+    "Go on, then. I shall pretend I let you win."
+   ],
+   "talk": [
+    {
+     "if": [
+      "pagoda_climb_f3"
+     ],
+     "lines": [
+      "Go on, then. I shall pretend I let you win."
+     ]
+    },
+    {
+     "lines": [
+      "Ah. A climber. How charming.",
+      "Welcome to the Hall of Mirrors. Every reflection here is me. Well... most of them.",
+      "Guess which one you'll be fighting. Wrong. All of us."
+     ]
+    }
+   ]
+  },
+  "pagoda_guardian_4": {
+   "name": "Darth Vader",
+   "after_battle": [
+    "...Strong.",
+    "The way upward is open to you. Do not waste it."
+   ],
+   "talk": [
+    {
+     "if": [
+      "pagoda_climb_f4"
+     ],
+     "lines": [
+      "The way upward is open to you. Do not waste it."
+     ]
+    },
+    {
+     "lines": [
+      "The Hall of Embers.",
+      "Your partner fights with fear held close. I can feel it.",
+      "Show me whether that fear makes them weak, or strong."
+     ]
+    }
+   ]
+  },
+  "pagoda_guardian_5": {
+   "name": "Itachi",
+   "after_battle": [
+    "Good. You did not hesitate.",
+    "The keeper will bring tea. Drink it. The one on the roof is faster than anything you have met."
+   ],
+   "talk": [
+    {
+     "if": [
+      "pagoda_climb_f5"
+     ],
+     "lines": [
+      "The keeper will bring tea. Drink it. The one on the roof is faster than anything you have met."
+     ]
+    },
+    {
+     "lines": [
+      "The Hall of Still Water. The last floor before the roof.",
+      "Everything you have done to reach this room has been watched.",
+      "Show me who you are when you are already tired."
+     ]
+    }
+   ]
+  },
+  "pagoda_guardian_6": {
+   "name": "Minato",
+   "after_battle": [
+    "...That's it. That's the one I was waiting for.",
+    "You fight like someone who never learned how to give up. I like that.",
+    "From today, I fight at your side."
+   ],
+   "talk": [
+    {
+     "lines": [
+      "You made it. Five floors, and still standing. Good.",
+      "I'm Minato. I guard the roof, and I've been waiting a long time for someone worth following.",
+      "No tricks, no holding back. If you win, I'll join your team.",
+      "Ready? I won't wait long."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -501,7 +672,7 @@
    "The shrine doors are closed. Six circles are carved above them, around an open hand."
   ],
   "kogane_pagoda": [
-   "The pagoda has no door at ground level. Its bells ring softly in the wind."
+   "The Pagoda doors are barred. A paper charm reads: \"Only those who have faced a Warden may climb.\""
   ],
   "kogane_house_2": [
    "It's locked."

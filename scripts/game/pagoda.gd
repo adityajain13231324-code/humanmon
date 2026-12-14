@@ -1,0 +1,120 @@
+class_name Pagoda
+extends RefCounted
+## The Pagoda Trial in Kogane Crossing (docs/PAGODA_TRIAL_AND_KOGANE_ROOMS_PLAN.md).
+##
+## Five guardian floors and a roof, climbed in one go. Guardians can't be caught. A loss, the stairs down
+## or quitting the game all start the climb again from the first floor. After floor 5 the keeper heals
+## your team once. Win on the roof and the final hero (Minato) joins you.
+##
+## The climb's progress lives in flags that start with "pagoda_climb_". They only ever exist while you are
+## inside: leaving, losing and loading a save all clear them (see reset / clean).
+
+const OPEN_FLAG := "sable_ink_warden_defeated"   # the doors open once the Ink Warden is beaten
+const CLEARED_FLAG := "pagoda_cleared"           # the roof is won: the final hero has joined
+const CLIMB := "pagoda_climb_"
+const HEALED_FLAG := "pagoda_climb_healed"
+const TOWN := "kogane_crossing"
+const DOOR_SPAWN := "from_pagoda"
+const DOOR_POS := [66, 14]                       # the tile in front of the Pagoda door, outside
+const HEAL_AFTER := 4                            # floor index (0-based) after which the keeper pours tea
+## One entry per floor, bottom to top. The last one is the roof and its hero joins you.
+const FLOORS := [
+	{"map": "pagoda_floor_1", "hall": "Hall of Stone", "stone": "power", "hero": "hulk", "level": 14},
+	{"map": "pagoda_floor_2", "hall": "Hall of Distance", "stone": "space", "hero": "boba_fett", "level": 15},
+	{"map": "pagoda_floor_3", "hall": "Hall of Mirrors", "stone": "reality", "hero": "loki", "level": 16},
+	{"map": "pagoda_floor_4", "hall": "Hall of Embers", "stone": "soul", "hero": "darth_vader", "level": 17},
+	{"map": "pagoda_floor_5", "hall": "Hall of Still Water", "stone": "mind", "hero": "itachi", "level": 18},
+	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 20},
+]
+const MAPS := ["pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
+const ENTER_ASK := "Once you begin, you climb until you win or fall. Begin the climb?"
+const LEAVE_ASK := "Leave the Pagoda? Your climb will start again from the first floor."
+const NO_SAVE := "You can't save during the climb."
+const NO_CATCH := "This guardian answers to the Pagoda, not to your Stone."
+
+
+static func is_inside(map_id: String) -> bool:
+	return MAPS.has(map_id)
+
+
+## 0 for the first floor ... 5 for the roof, or -1 when the map isn't part of the Pagoda.
+static func floor_index(map_id: String) -> int:
+	return MAPS.find(map_id)
+
+
+static func is_roof(map_id: String) -> bool:
+	return floor_index(map_id) == MAPS.size() - 1
+
+
+## The flag a floor's win sets. The roof's win is the lasting "cleared" flag.
+static func floor_flag(i: int) -> String:
+	return CLEARED_FLAG if i == MAPS.size() - 1 else CLIMB + "f%d" % (i + 1)
+
+
+static func floor_won(story: Dictionary, i: int) -> bool:
+	return i >= 0 and i < MAPS.size() and Story.has(story, floor_flag(i))
+
+
+## How many of the six lanterns are lit.
+static func lit_count(story: Dictionary) -> int:
+	var n := 0
+	for i in MAPS.size():
+		if floor_won(story, i):
+			n += 1
+	return n
+
+
+static func is_open(story: Dictionary) -> bool:
+	return Story.has(story, OPEN_FLAG) and not Story.has(story, CLEARED_FLAG)
+
+
+## Forgets the climb (the lasting "cleared" flag stays).
+static func reset(story: Dictionary) -> void:
+	var flags: Dictionary = story.get("flags", {})
+	for k in flags.keys():
+		if str(k).begins_with(CLIMB):
+			flags.erase(k)
+
+
+## Puts the player outside, in front of the Pagoda door.
+static func send_outside(story: Dictionary) -> void:
+	story["map"] = TOWN
+	story["pos"] = DOOR_POS.duplicate()
+	story["facing"] = "down"
+
+
+## For loaded saves: a climb never survives a reload. Inside the Pagoda -> back outside the door.
+static func clean(story: Dictionary) -> void:
+	if is_inside(str(story.get("map", ""))):
+		send_outside(story)
+	reset(story)
+
+
+## Called after a guardian battle is won. Returns the lines to say (the keeper's tea after floor 5).
+static func after_win(story: Dictionary, i: int) -> Array:
+	if i == HEAL_AFTER and not Story.has(story, HEALED_FLAG):
+		Story.set_flag(story, HEALED_FLAG)
+		Story.clear_party_hp(story)
+		return ["The Pagoda keeper climbs up with a tray of tea.",
+			"Keeper: One cup each, as the old rule says. Drink. The roof does not forgive tired hands.",
+			"Your team drank the tea and is fully healed!"]
+	if i == MAPS.size() - 1:
+		reset(story)
+	return []
+
+
+## Called after a guardian battle is lost: the climb is over. You wake at the door, healed.
+static func after_loss(story: Dictionary) -> Array:
+	reset(story)
+	send_outside(story)
+	Story.clear_party_hp(story)
+	return ["You wake on the steps outside the Pagoda. The keeper has tended your team.",
+		"Keeper: The tower is patient. When you are ready, the climb begins again at the first floor."]
+
+
+## The battle background for a floor: the Pagoda's own painting when it exists, else the shrine's.
+static func background(i: int) -> String:
+	var want := "pagoda_roof" if i == MAPS.size() - 1 else "pagoda_hall"
+	if ResourceLoader.exists("res://assets/battle/backgrounds/%s_background.png" % want):
+		return want
+	return "kogane_shrine"

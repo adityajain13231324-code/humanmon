@@ -246,7 +246,11 @@ func _accept() -> void:
 				"DEX":
 					_open_journal()
 				"SAVE":
-					_open_slots("save")
+					if Pagoda.is_inside(str(story.get("map", ""))):
+						main.call("sfx", "error")
+						_show_toast(Pagoda.NO_SAVE)   # a climb is finished in one go
+					else:
+						_open_slots("save")
 				"LOAD":
 					_open_slots("load")
 				"OPTIONS":
@@ -266,6 +270,8 @@ func _accept() -> void:
 			_bag_apply()
 		"confirm_title":
 			main.call("sfx", "menu_select")
+			if _sub == 0 and Pagoda.is_inside(str(story.get("map", ""))):
+				Pagoda.clean(story)   # leaving the game mid-climb: you'll start outside the Pagoda door
 			if _sub == 0 and _save_progress():
 				_close("title")
 			else:
@@ -859,7 +865,8 @@ func _draw_confirm() -> void:
 	var q := "Back to the title screen?"
 	GauntletUI.text(self, r.position + Vector2(0, 30), q, 15, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	if page == "confirm_title":
-		GauntletUI.text(self, r.position + Vector2(0, 50), "Your progress is saved first.", 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		var note := "Your climb ends. You'll start outside the Pagoda." if Pagoda.is_inside(str(story.get("map", ""))) else "Your progress is saved first."
+		GauntletUI.text(self, r.position + Vector2(0, 50), note, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	for i in 2:
 		var b := _yes_no_rect(i)
 		GauntletUI.card(self, b, i == _sub, 1.0, _t)

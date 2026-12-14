@@ -91,6 +91,7 @@ const CINEMA_BAR := 30.0
 const SPLASH := {
 	"route1_kratos": ["kratos", "Kratos", "Lv %d  ·  The Ghost of Sparta", Color("c8402e")],
 	"sable_ink_warden": ["ink_warden", "Ink Warden", "Lv %d  ·  Keeper of the Reality Stone", Color("7a5cc8")],
+	"pagoda_guardian_6": ["minato", "Minato", "Lv %d  ·  Final Guardian of the Pagoda", Color("3fae5a")],
 }
 var _step_alt := 0
 var hud: OverworldHud
@@ -685,6 +686,8 @@ func _place_npcs_for_flags() -> void:
 			var sprite := load(sprite_path) as Texture2D
 			a = _make_actor(id, str(n.get("actor_kind", "person")), sprite, spawn, str(n["facing"]))
 			a.data = n
+			if n.has("glow"):
+				a.glow = Color(str(n["glow"]))   # a Pagoda guardian's Stone colour
 			if str(spot.get("id", "")) == id:
 				var at: Array = spot["cell"]
 				var c := Vector2i(int(at[0]), int(at[1]))
@@ -700,6 +703,7 @@ func _place_npcs_for_flags() -> void:
 				a.home = c
 				a.face(str(n.get("after_facing", n["facing"])))
 	WardenScenes.dress(main, self)
+	PagodaScenes.dress(main, self)
 
 
 func _build_hud() -> void:
@@ -755,6 +759,10 @@ func _on_enter() -> void:
 	if not pending.is_empty():
 		session["pending"] = []
 		await dialog.say(StoryText.fill_all(pending, _vars()))
+	if Pagoda.is_inside(map.id):
+		await PagodaScenes.on_enter(main, self)
+		if Pagoda.is_roof(map.id) and Story.has(story, Pagoda.CLEARED_FLAG):
+			return   # walking back down to Kogane
 	if bool(main.get("route1_spar_departing")):
 		await main.call("finish_route1_spar_arrival", self)
 	if goku_should_approach():
@@ -1033,7 +1041,7 @@ func _try_step(dir: String) -> void:
 			_blocked_direction = dir
 			_route_gate_line(warp)
 		return
-	if who == null and str(warp.get("kind", "")) == "door" and dir == "up":
+	if who == null and str(warp.get("kind", "")) == "door" and dir == str(warp.get("dir", "up")):   # stairs down: "dir": "down"
 		_warp(warp)
 		return
 	if who == null and map.ledge_dir(to) == dir:
@@ -1123,9 +1131,13 @@ func _warp(w: Dictionary) -> void:
 	if _route_warp_locked(w):
 		await _route_gate_line(w)
 		return
+	if not await _pagoda_door_ok(w):
+		return
 	busy = true
 	_queued_turn = ""
 	_pause_requested = false
+	if Pagoda.is_inside(map.id):
+		_sfx("stairs_wood")
 	if not bool(w.get("quiet", false)):
 		# each kind of door sounds a little different: wood swings, heavy double doors, light paper slides, cloth
 		var st := str(DoorOpening.frame_at(map.id, Vector2i(int(w.get("x", -1)), int(w.get("y", -1)))).get("style", "swing"))
@@ -1155,6 +1167,36 @@ func _warp(w: Dictionary) -> void:
 	story["facing"] = str(sp[2])
 	main.call("save_now")
 	main.call("show_overworld")
+
+
+## The Pagoda's doors and stairs (scripts/game/pagoda.gd). Going in asks first, because a climb is finished in one
+## go; going out mid-climb asks too, because the climb starts again. Returns false to stay where you are.
+func _pagoda_door_ok(w: Dictionary) -> bool:
+	var to := str(w.get("to", ""))
+	var ask := ""
+	if Pagoda.is_inside(to) and not Pagoda.is_inside(map.id):
+		if Story.has(story, Pagoda.CLEARED_FLAG):
+			busy = true
+			_suspend_movement()
+			await dialog.say(["The Pagoda doors are shut. A paper charm reads: \"The roof has been reached.\""])
+			busy = false
+			return false
+		ask = Pagoda.ENTER_ASK
+	elif Pagoda.is_inside(map.id) and not Pagoda.is_inside(to) and not bool(w.get("pagoda_done", false)):
+		ask = Pagoda.LEAVE_ASK
+	if ask == "":
+		return true
+	busy = true
+	_suspend_movement()
+	_queued_turn = ""
+	var yes: int = await dialog.choose(["YES", "NO"], 1, ask)
+	if yes != 0:
+		busy = false
+		return false
+	Pagoda.reset(story)   # a new climb, or the end of this one
+	if not Pagoda.is_inside(map.id):
+		_save()   # saved outside the door: a reload during the climb starts here
+	return true
 
 
 ## Just came out of a building: the door the player stands in front of, ready to play its closing, or null.
@@ -1300,7 +1342,7 @@ func _interact() -> void:
 		await _take_route_pickup(front)
 	elif who == null and _reveal_walls.has(front):
 		await _try_reveal(front)
-	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == "up":
+	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == str(map.warp_at(front).get("dir", "up")):
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
 		_start_encounter(who)
@@ -1397,13 +1439,14 @@ func _talk(a: Actor) -> void:
 	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
 	var event_ready := not a.data.has("event_if") or Story.has(story, str(a.data["event_if"]))   # Kratos: a Stone must be awake
-	if event_ready and str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle"]:
+	if event_ready and str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle", "pagoda_battle"]:
 		var trust := str(a.data.get("event", "")) == "trust_battle"
+		var guardian := str(a.data.get("event", "")) == "pagoda_battle"
 		var flag := str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))
 		var party: Array = story.get("party", [])
 		if not party.is_empty() and not Story.has(story, flag):
 			var boss := str(a.data.get("encounter", "")) == "boss"
-			var offer := "Enter the ring?" if boss else ("Accept the test?" if trust else "Try a friendly match?")
+			var offer := "Face the guardian?" if guardian else "Enter the ring?" if boss else ("Accept the test?" if trust else "Try a friendly match?")
 			var choice := await dialog.choose(["YES", "NOT YET"], 1, offer, text.npc_name(a.actor_id))
 			if choice == 0:
 				# Relaunching during a trial should resume at its approach,
@@ -1452,7 +1495,7 @@ func _after_battle_scene() -> void:
 	var a: Actor = npcs.get(str(info.get("id", "")))
 	var joined: Array = info.get("joined", [])
 	var hero := str(info.get("hero", ""))
-	if a == null or a.kind != "person":
+	if a == null or not a.kind in ["person", "hero"]:
 		if not joined.is_empty():
 			await dialog.say(joined)
 		return
@@ -1511,15 +1554,28 @@ func begin_route_trial(a: Actor) -> void:
 		if not bars_were:
 			cinema_bars(false)
 	_sfx("route_trainer_notice")
+	var guardian := str(a.data.get("event", "")) == "pagoda_battle"
+	if guardian:
+		_sfx("pagoda_gong")
 	await _encounter_transition(a, Color("78708e"), 0, 0.0, false)   # they've already noticed you
-	main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, {
+	var trial := {
 		"flag": flag,
 		"boss": boss,
 		"after_scene": str(a.data.get("after_scene", "")),
-		"recruit": {"id": str(a.data.get("hero", "")), "level": int(a.data.get("join_level", a.data.get("level", 6)))} if trust else {},
+		"recruit": {"id": str(a.data.get("hero", "")), "level": int(a.data.get("join_level", a.data.get("level", 6)))} if trust or (guardian and a.data.has("hero")) else {},
 		"prize": int(a.data.get("prize", 0 if trust else 12 * int(a.data.get("level", 6)) * (2 if boss else 1))),
 		"background": str(a.data["background"]) if a.data.has("background") else "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
-	})
+	}
+	if guardian:
+		# A Pagoda guardian (scripts/game/pagoda.gd): which floor, the Pagoda's own background and music.
+		var fi := Pagoda.floor_index(map.id)
+		trial["guardian"] = true
+		trial["pagoda_floor"] = fi
+		trial["background"] = Pagoda.background(fi)
+		trial["music"] = "pagoda_final_battle" if Pagoda.is_roof(map.id) else "pagoda_guardian_battle"
+		if a.data.has("items"):
+			trial["items"] = a.data["items"]
+	main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, trial)
 
 
 func _cinema_bars_on() -> bool:
