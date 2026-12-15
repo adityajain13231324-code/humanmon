@@ -102,6 +102,7 @@
    "id": "route1_kratos",
    "x": 7,
    "y": 6,
+   "between": true,
    "sprite": "kratos",
    "facing": "down",
    "move": "still",

@@ -686,6 +686,9 @@ func _place_npcs_for_flags() -> void:
 			var sprite := load(sprite_path) as Texture2D
 			a = _make_actor(id, str(n.get("actor_kind", "person")), sprite, spawn, str(n["facing"]))
 			a.data = n
+			if bool(n.get("between", false)):   # Kratos: in the middle of the pedestal ring, between two tiles
+				a.between = true
+				a.place(a.cell)
 			if n.has("glow"):
 				a.glow = Color(str(n["glow"]))   # a Pagoda guardian's Stone colour
 			if str(spot.get("id", "")) == id:
@@ -1008,7 +1011,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _occupant(c: Vector2i) -> Actor:
 	for a in npcs.values():
-		if (a as Actor).cell == c:
+		if (a as Actor).covers(c):
 			return a
 	for a in blots.values():
 		if (a as Actor).cell == c:

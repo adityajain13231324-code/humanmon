@@ -19,6 +19,7 @@ var glow := Color.WHITE     # wild: its Stone's colour
 var _t := 0.0
 var actor_id := ""
 var data: Dictionary = {}   # the map entry (npc or blot)
+var between := false        # stands between its tile and the one to its right (drawn half a tile over; both are its)
 var home := Vector2i.ZERO
 var map: TownMap
 var sprite: Sprite2D
@@ -62,13 +63,18 @@ func setup(tex: Texture2D, kind_: String, c: Vector2i, f: String, map_: TownMap)
 	face(f)
 
 
+## True when this actor stands on `c` (the second tile too, for one standing between two).
+func covers(c: Vector2i) -> bool:
+	return c == cell or (between and c == cell + Vector2i.RIGHT)
+
+
 static func feet(c: Vector2i) -> Vector2:
 	return Vector2(c.x * T + 16, c.y * T + 30)
 
 
 func place(c: Vector2i) -> void:
 	cell = c
-	position = feet(c)
+	position = feet(c) + (Vector2(T * 0.5, 0) if between else Vector2.ZERO)
 	if frame_walk:
 		_end_walk()
 	_update_grass()

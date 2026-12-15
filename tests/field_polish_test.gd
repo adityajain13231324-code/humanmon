@@ -53,6 +53,12 @@ func _initialize() -> void:
 	for n: Dictionary in r1["npcs"]:
 		if str(n["id"]) == "route1_kratos":
 			check(not n.has("show_if") and str(n.get("event_if", "")) == "stone_awake_any", "Kratos always stands at the ring; his test needs an awake Stone")
+			check(bool(n.get("between", false)) and int(n["x"]) == 7, "Kratos stands in the middle of the ring, between tiles 7 and 8")
+	var k := Actor.new()
+	k.cell = Vector2i(7, 6)
+	k.between = true
+	check(k.covers(Vector2i(7, 6)) and k.covers(Vector2i(8, 6)) and not k.covers(Vector2i(9, 6)) and not k.covers(Vector2i(6, 6)), "someone standing between two tiles takes up both")
+	k.free()
 	var text := StoryText.load_file("res://data/story/route1_dialogue.json")
 	var before := text.pick_talk("route1_kratos", {})
 	var after := text.pick_talk("route1_kratos", {"stone_awake_any": true})

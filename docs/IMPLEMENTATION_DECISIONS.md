@@ -562,8 +562,14 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   rim is lighter, not white. Both functions now shrink each channel on its own.
 - **Rebuilt with the fix:** Hopewell (`tools/make_town.py`), Kogane (`tools/make_kogane_art.py`), the Bamboo Grove
   (`tools/make_bamboo_grove.py`) and the pack 10 pictures. Only pictures changed; the maps are the same.
-- **Not rebuilt yet:** pictures made straight from the owner's older packs (pack 2/3 faces and walkers, pack 6 bubbles
-  and props cut-outs, Rival Jun). Rebuilding them needs those packs and a look at each one; left for its own pass.
+- **Then rebuilt too** (branch `claude/clean-rims`): the pictures made straight from the owner's older packs, from
+  the packs in `aj folder (storing stuff)`: 38 faces, 20 emote and bond bubbles, 11 item and SPECIAL icons, the 5 battle
+  trainers, the REVEAL wall, and the Kratos and Rival Jun walkers (see the next section). First the five tools were run
+  again with the OLD shrink: 117 of 118 pictures came out byte for byte the same, so the tools and packs are exactly
+  what made the game's pictures. Then they were run with the fixed one. Every edge pixel got darker or stayed; none got
+  lighter. About 2,500 pixels across the 79 pictures flip between see-through and solid at the cut-off, because the
+  maths now rounds once instead of twice: single hair tips, no shape changes. The summary screen frame was left as it
+  is (it was touched up by hand after the tool made it).
 - **Guard:** `tests/white_edges_test.py` now checks that each shrink keeps an edge pixel its own colour, and the
   Pagoda tool refuses to save a rope with pale specks.
 - **Also:** Minato has a Humandex page ("Kogane Pagoda (the roof)"), so the Humandex lists 16 heroes and Prof.
@@ -590,3 +596,38 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Tests:** `tests/kogane_extras_test.gd` (the rules, 38 checks) and new steps in `tests/pagoda_live.gd` (the real
   screens: the charm for a two-hero team, sleeping by day and by night, NO, the always-noon rest, a paid spar won,
   "come back tomorrow", and turned away without G100).
+
+## Kratos and Rival Jun walkers cut in the right places (Claude, 2026-12-15, branch claude/clean-rims)
+
+- **What was wrong:** the walking-sheet tool cut every sheet into equal thirds and squeezed each third into a 32x48
+  frame. Pack 3's second roll (Kratos, Jun) has square cells, and Gemini drew the three columns in only the left three
+  quarters of the sheet. So Kratos stood 4 px off his tile with a sliver of the next pose beside him, Jun jumped 8 px
+  sideways as he walked, and both were squeezed to 16 px wide (everyone else is 20-22).
+- **Fix:** `walker()` in `tools/use_gemini_packs_2_3.py` finds where the figures really stand (`figure_columns`). A sheet
+  with 2:3 cells and centred figures is cut in thirds as before (every Kogane walker came out byte for byte the same).
+  Any other sheet goes to `pixel_art_walker()`.
+- **Pixel art read back as pixel art (owner: "visible pixel breaking, some missing pixel"):** a first try cut 2:3 windows
+  and shrank them with the usual blending shrink, which broke Kratos's and Jun's 1-pixel outlines. These sheets are
+  pixel art blown up 4.5 times (a 192x256 drawing), so `tools/pixel_grid.py` now reads the drawing back at its own size
+  (one colour per art pixel, from the middle of each block; it tries the coarse grid, its half and its third and keeps
+  the finest one that rebuilds the picture clearly better). Then it takes away only the white sheet joined to the edge
+  of the picture (pale skin, white hair and the shirt inside the outline are never touched), and shrinks to 3/4 size
+  without mixing colours: a new pixel is solid if at least half of it was, takes the colour under its middle, and on the
+  outer edge takes the darkest colour it covers, so the outline stays one unbroken dark line. Each frame is then cut 32 px
+  wide round its figure with the feet on line 46. The automatic edge cleaner isn't used on these two (there's no blended
+  edge to clean, and it could take pale hair). Every frame was then looked at by hand at 10x on grass: no gaps in the
+  outline, no missing pixels, nothing to patch. Kratos is 22-24 px wide and 42 tall, Jun 24 wide and 46-47 tall.
+- **A bug found on the way:** a block hanging off the top of the picture was read as a slice like 0:-1 ("almost
+  everything"), which drew a grey line over Jun's head. `native()` now clamps both ends.
+- **Kratos in the middle of the ring:** he stood on tile 7 of a ring whose middle is between tiles 7 and 8. A map person
+  can now have `"between": true`: drawn half a tile to the right, and standing on both tiles (`Actor.covers`), so you
+  can talk to him from either side and nobody walks through his other half. Only Kratos uses it.
+- **The owner's pixel editor:** `tools/pixel_editor.html` (double-click it). Open any PNG, zoom, paint, erase, pick a
+  colour, fill, undo/redo, frame lines and a walking preview for 32x48 sheets, a palette of the picture's own colours,
+  "hold: show original" and "mark my changes". It reads and writes PNG files itself, so no pixel changes unless you paint
+  it (tested on all 762 game pictures: read exactly and saved back pixel for pixel). Chrome and Edge save over the file;
+  other browsers download a copy. `Refresh-Pictures.bat` makes the game notice changed pictures (the launcher doesn't
+  re-import them).
+- **Guard:** `tests/white_edges_test.py` checks all 58 walking sheets: each frame's figure within 4 px of the middle and
+  no more than 4 px of another pose at a frame edge (it tests itself on a sheet cut on a 24 px grid first). The left and
+  right rows of every sheet were also checked to be mirror images, so nobody walks backwards.

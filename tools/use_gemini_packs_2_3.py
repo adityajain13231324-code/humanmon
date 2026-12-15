@@ -13,6 +13,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gemini_watermark import gemini_open  # noqa: E402
@@ -140,16 +141,97 @@ def faces(folders):
     print('faces', n)
 
 
+def figure_columns(im, cols=3):
+    """Where the figures really stand on a cut-out walking sheet: the x of each column's middle, as an even grid
+    (start + i * step) fitted to the gaps between the figures in every row. None if a row doesn't show `cols`
+    figures with clear gaps between them."""
+    a = np.array(im)[..., 3] > 0
+    rh = im.height / 4
+    starts, steps = [], []
+    for r in range(4):
+        used = a[round(r * rh):round((r + 1) * rh)].any(0)
+        runs, x = [], 0
+        while x < len(used):   # runs of used columns, ignoring specks narrower than 3% of the sheet
+            if used[x]:
+                e = x
+                while e < len(used) and used[e]:
+                    e += 1
+                if e - x >= im.width * 0.03:
+                    runs.append((x, e - 1))
+                x = e
+            else:
+                x += 1
+        if len(runs) != cols:
+            return None
+        mids = [(s + e) / 2 for s, e in runs]
+        step = (mids[-1] - mids[0]) / (cols - 1)
+        steps.append(step)
+        starts.extend(m - i * step for i, m in enumerate(mids))
+    return float(np.median(starts)), float(np.median(steps))
+
+
 def walker(src):
-    """A 3x4 walking sheet (any size, 2:3 cells) -> 96x192 (32x48 frames), feet on the bottom of each frame."""
-    im = cut_out(gemini_open(src).convert('RGBA'))
+    """A 3x4 walking sheet -> 96x192 (32x48 frames), feet on the bottom of each frame.
+    A sheet with 2:3 cells and the figures in the middle of them (pack 2) is cut in thirds and shrunk. Any other
+    (pack 3's second roll: square cells, figures in the left three quarters, pixel art drawn at 4.5 x its size) is
+    read back as pixel art: pixel_art_walker()."""
+    raw = gemini_open(src).convert('RGBA')
+    im = cut_out(raw)
     cw, ch = im.width / 3, im.height / 4
+    grid = figure_columns(im)
+    if grid is not None:
+        start, step = grid
+        off_centre = max(abs(start + c * step - (c + 0.5) * cw) for c in range(3))
+        if abs(cw / ch - 2 / 3) > 0.02 or off_centre > cw * 0.04:
+            return pixel_art_walker(raw)
     out = Image.new('RGBA', (96, 192))
     for r in range(4):
         for c in range(3):
             cell = im.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)))
             out.alpha_composite(shrink(cell, (32, 48)), (c * 32, r * 48))
     return _clean_edges(out)
+
+
+def pixel_art_walker(raw):
+    """A walking sheet that is pixel art blown up by Gemini, made without blending a single pixel (tools/pixel_grid.py):
+    the drawing is read back at its own size, the white sheet outside its dark outline taken away (nothing inside the
+    outline is touched), and the whole sheet shrunk so a row is 48 px tall, keeping the outline unbroken. Each frame is
+    then cut 32 px wide round where the figures stand, with every row's feet on the frame's second-last line. The
+    automatic edge cleaner is not used: there are no blended edges to clean, and it could take pale hair or skin."""
+    from fractions import Fraction
+    import pixel_grid
+    rgb = np.array(raw.convert('RGB'))
+    nat, _ = pixel_grid.native(rgb, pixel_grid.fit_grid(rgb))
+    art = pixel_grid.clear_background(nat)
+    k = Fraction(48 * 4, art.shape[0]).limit_denominator(8)
+    small = pixel_grid.shrink_art(art, k.numerator, k.denominator)
+    sheet = Image.fromarray(small, 'RGBA')
+    grid = figure_columns(sheet)
+    if grid is None:
+        raise SystemExit('pixel_art_walker: could not find three figures in every row')
+    start, step = grid
+    solid = small[..., 3] > 0
+    rh = small.shape[0] / 4
+    rows = []
+    for r in range(4):
+        top = round(r * rh)
+        band = solid[top:round((r + 1) * rh)]
+        lab, n = ndimage.label(band)
+        sizes = ndimage.sum(band, lab, range(1, n + 1)) if n else []
+        keep = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz >= 40])   # the figures, not specks off the sheet
+        used = np.nonzero(keep.any(1))[0]
+        rows.append((top, keep, int(used.min()), int(used.max())))
+    # feet on the second-last line like everyone else, or the last one if a figure needs all 48 lines (Jun's hair)
+    foot_line = 46 if max(feet - head + 1 for _, _, head, feet in rows) <= 47 else 47
+    out = Image.new('RGBA', (96, 192))
+    for r, (top, keep, head, feet) in enumerate(rows):
+        piece = small[top:round((r + 1) * rh)].copy()
+        piece[~keep] = 0
+        for c in range(3):
+            left = round(start + c * step - 16)
+            frame = Image.fromarray(piece, 'RGBA').crop((left, feet - foot_line, left + 32, feet - foot_line + 48))
+            out.alpha_composite(frame, (c * 32, r * 48))
+    return out
 
 
 def walkers(folders):

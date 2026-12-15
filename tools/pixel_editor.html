@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Humanmon pixel editor</title>
+<!--
+  A small pixel editor for the game's pictures. Double-click this file to open it in your browser
+  (Chrome or Edge can save straight back over the picture; other browsers download a copy).
+  Pixels are read and written exactly: nothing is blended, smoothed or "cleaned" behind your back.
+  Only the pixels you paint or erase change.
+-->
+<style>
+  :root { --bg:#1d2027; --panel:#262a33; --line:#363b47; --text:#e6e8ee; --dim:#9aa1b2; --accent:#f2b84b; --hot:#ff4fa3; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  body { display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:64px 1fr 300px; grid-template-areas:"top top top" "tools stage side" "status status status"; }
+  header { grid-area:top; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0 10px 0 2px; color:var(--accent); white-space:nowrap; }
+  #fileName { color:var(--dim); margin-right:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:32vw; }
+  button, select { background:#323745; color:var(--text); border:1px solid #454b5a; border-radius:6px; padding:6px 10px; font:inherit; cursor:pointer; }
+  button:hover:not(:disabled), select:hover { background:#3c4252; }
+  button:disabled { opacity:.4; cursor:default; }
+  button.primary { background:#3d5f9e; border-color:#5276bd; }
+  button.primary:hover:not(:disabled) { background:#4a6db0; }
+  label.chk { display:inline-flex; gap:5px; align-items:center; color:var(--dim); white-space:nowrap; }
+  #tools { grid-area:tools; display:flex; flex-direction:column; gap:6px; padding:8px; background:var(--panel); border-right:1px solid var(--line); }
+  #tools button { width:48px; height:48px; padding:0; font-size:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+  #tools button small { font-size:10px; margin-top:3px; color:var(--dim); }
+  #tools button.on { background:#5a4a1e; border-color:var(--accent); }
+  #stage { grid-area:stage; overflow:auto; position:relative; background:#14161b; }
+  #stageInner { padding:40px; display:inline-block; min-width:100%; min-height:100%; }
+  #view { display:block; image-rendering:pixelated; cursor:crosshair; box-shadow:0 0 0 1px #000, 0 6px 30px rgba(0,0,0,.5); touch-action:none; }
+  #empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--dim); text-align:center; padding:30px; }
+  #empty .big { font-size:20px; color:var(--text); }
+  #stage.drag { outline:3px dashed var(--accent); outline-offset:-10px; }
+  aside { grid-area:side; overflow:auto; padding:10px 12px; background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; gap:14px; }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 6px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #colorNow { width:44px; height:44px; border-radius:8px; border:2px solid #000; box-shadow:0 0 0 1px #555; }
+  #colorInput { width:44px; height:30px; padding:0; border:none; background:none; cursor:pointer; }
+  .swatches { display:grid; grid-template-columns:repeat(8, 1fr); gap:3px; }
+  .swatches div { aspect-ratio:1; border-radius:3px; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(0,0,0,.6); }
+  .swatches div:hover { outline:2px solid var(--accent); }
+  .swatches div.cur { outline:2px solid #fff; }
+  #preview, .walk { image-rendering:pixelated; background:#000; border-radius:4px; }
+  #walkBox { display:none; gap:6px; }
+  .help { color:var(--dim); font-size:13px; }
+  .help b { color:var(--text); font-weight:600; }
+  .help ul { margin:4px 0 0; padding-left:18px; }
+  .help li { margin:3px 0; }
+  kbd { background:#3a3f4c; border-radius:3px; padding:0 4px; font:12px Consolas, monospace; color:var(--text); }
+  footer { grid-area:status; display:flex; gap:18px; padding:6px 12px; background:var(--panel); border-top:1px solid var(--line); color:var(--dim); font:13px Consolas, monospace; white-space:nowrap; overflow:hidden; }
+  #message { color:var(--accent); margin-left:auto; font-family:"Segoe UI", system-ui, sans-serif; overflow:hidden; text-overflow:ellipsis; }
+  #message.bad { color:#ff7b7b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pixel editor</h1>
+  <span id="fileName">no picture open</span>
+  <button id="openBtn" class="primary" title="Open a PNG picture (Ctrl+O)">Open picture…</button>
+  <button id="saveBtn" class="primary" disabled title="Save over the picture you opened (Ctrl+S)">Save</button>
+  <button id="saveAsBtn" disabled title="Save as a new file">Save a copy…</button>
+  <button id="undoBtn" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+  <button id="redoBtn" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+  <button id="zoomOut" disabled title="Zoom out (-)">−</button>
+  <span id="zoomLabel" style="min-width:42px;text-align:center">12×</span>
+  <button id="zoomIn" disabled title="Zoom in (+)">+</button>
+  <select id="bgSel" title="What shows through see-through pixels">
+    <option value="checker">Background: checks</option>
+    <option value="grass">Background: grass</option>
+    <option value="dark">Background: dark</option>
+    <option value="white">Background: white</option>
+    <option value="magenta">Background: pink (shows every gap)</option>
+  </select>
+  <select id="frameSel" title="Lines that show where each frame of a sheet starts">
+    <option value="0x0">No frame lines</option>
+    <option value="32x48">Frames 32×48 (walking sheet)</option>
+    <option value="32x32">Frames 32×32</option>
+    <option value="16x16">Frames 16×16</option>
+    <option value="64x64">Frames 64×64</option>
+    <option value="custom">Frames: my own size…</option>
+  </select>
+  <label class="chk"><input type="checkbox" id="gridChk" checked> Grid</label>
+  <label class="chk"><input type="checkbox" id="markChk"> Mark my changes</label>
+  <button id="origBtn" disabled title="Hold the mouse button down to see the picture as it was when you opened it">Hold: show original</button>
+  <button id="revertBtn" disabled title="Throw away every change since you opened the picture">Undo all changes</button>
+</header>
+
+<nav id="tools">
+  <button data-tool="pencil" class="on" title="Pencil: paint pixels in the chosen colour (B)">✏️<small>Paint</small></button>
+  <button data-tool="eraser" title="Eraser: make pixels see-through (E)">🧽<small>Erase</small></button>
+  <button data-tool="picker" title="Colour picker: take the colour of a pixel (I)">💧<small>Pick</small></button>
+  <button data-tool="fill" title="Fill: paint a whole patch of the same colour (F)">🪣<small>Fill</small></button>
+</nav>
+
+<main id="stage">
+  <div id="stageInner"><canvas id="view" width="1" height="1" hidden></canvas></div>
+  <div id="empty">
+    <div class="big">Open a picture to start</div>
+    <div>Click <b>Open picture…</b> or drag a PNG from its folder onto this window.</div>
+    <div>The game's pictures are in the Humanmon folder, under <b>assets</b><br>(people who walk around are in <b>assets\overworld\people</b>).</div>
+  </div>
+</main>
+
+<aside>
+  <section>
+    <h2>Colour</h2>
+    <div class="row">
+      <div id="colorNow"></div>
+      <div>
+        <input type="color" id="colorInput" value="#1b1d2e" title="Choose any colour">
+        <div id="colorHex" style="font:12px Consolas,monospace;color:var(--dim)">#1b1d2e</div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Recently used</h2>
+    <div id="recent" class="swatches"></div>
+  </section>
+  <section>
+    <h2>Colours in this picture</h2>
+    <div id="palette" class="swatches"></div>
+    <div class="help" style="margin-top:4px">Using these keeps your fixes the same colours as the artist's.</div>
+  </section>
+  <section>
+    <h2>Real size</h2>
+    <canvas id="preview" width="1" height="1"></canvas>
+    <div id="walkBox" class="row" style="margin-top:8px"></div>
+  </section>
+  <section class="help">
+    <h2>How to use it</h2>
+    <ul>
+      <li><b>Left mouse button</b> uses the tool on the left. <b>Right mouse button</b> always erases.</li>
+      <li>Hold <kbd>Shift</kbd> and click to draw a straight line from the last pixel you clicked.</li>
+      <li><b>Pick</b> (or <kbd>Alt</kbd> + click) takes a colour from the picture.</li>
+      <li><kbd>Ctrl</kbd> + mouse wheel zooms. The mouse wheel alone scrolls.</li>
+      <li>Keys: <kbd>B</kbd> paint, <kbd>E</kbd> erase, <kbd>I</kbd> pick, <kbd>F</kbd> fill, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Y</kbd> redo, <kbd>Ctrl+S</kbd> save.</li>
+      <li><b>Save</b> writes over the picture you opened. Chrome or Edge will ask once whether the page may change that file: say yes.</li>
+      <li><b>After saving</b>, double-click <b>Refresh-Pictures.bat</b> in the Humanmon folder, then play. The game only notices changed pictures after that.</li>
+      <li>Changed your mind? <b>Undo all changes</b> puts the picture back the way you opened it (until you close this page). For an older version, just ask Claude: every picture is kept in the project's history.</li>
+    </ul>
+  </section>
+</aside>
+
+<footer>
+  <span id="sizeInfo">—</span>
+  <span id="posInfo"></span>
+  <span id="pxInfo"></span>
+  <span id="changeInfo"></span>
+  <span id="message"></span>
+</footer>
+
+<input type="file" id="fileInput" accept="image/png" hidden>
+
+<script>
+"use strict";
+
+/* ===== Exact PNG reading and writing =====
+   The browser's own picture loading can nudge colours (colour profiles, see-through edges), so the editor reads
+   and writes PNG files itself: every pixel you don't touch is saved back exactly as it was. */
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+async function zlibInflate(bytes) {
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+async function zlibDeflate(bytes) {
+  const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+/** PNG bytes -> {w, h, data: RGBA bytes}, or null for a kind of PNG this reader doesn't handle (16-bit, interlaced). */
+async function decodePNG(buffer) {
+  const b = new Uint8Array(buffer), dv = new DataView(buffer);
+  const SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+  for (let i = 0; i < 8; i++) if (b[i] !== SIG[i]) throw new Error("this file is not a PNG picture");
+  let pos = 8, w = 0, h = 0, depth = 0, ctype = 0, interlace = 0, plte = null, trns = null;
+  const idat = [];
+  while (pos + 8 <= b.length) {
+    const len = dv.getUint32(pos);
+    const type = String.fromCharCode(b[pos + 4], b[pos + 5], b[pos + 6], b[pos + 7]);
+    const d = b.subarray(pos + 8, pos + 8 + len);
+    if (type === "IHDR") { w = dv.getUint32(pos + 8); h = dv.getUint32(pos + 12); depth = d[8]; ctype = d[9]; interlace = d[12]; }
+    else if (type === "PLTE") plte = d.slice();
+    else if (type === "tRNS") trns = d.slice();
+    else if (type === "IDAT") idat.push(d);
+    else if (type === "IEND") break;
+    pos += 12 + len;
+  }
+  const chans = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[ctype];
+  if (depth !== 8 || interlace !== 0 || !chans) return null;
+  const z = new Uint8Array(idat.reduce((a, c) => a + c.length, 0));
+  let o = 0;
+  for (const c of idat) { z.set(c, o); o += c.length; }
+  const raw = await zlibInflate(z);
+  const stride = w * chans, px = new Uint8Array(stride * h);
+  let prev = new Uint8Array(stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const out = px.subarray(y * stride, (y + 1) * stride);
+    for (let x = 0; x < stride; x++) {
+      const a = x >= chans ? out[x - chans] : 0, up = prev[x], c = x >= chans ? prev[x - chans] : 0;
+      let v = line[x];
+      if (f === 1) v += a;
+      else if (f === 2) v += up;
+      else if (f === 3) v += (a + up) >> 1;
+      else if (f === 4) {
+        const p = a + up - c, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - c);
+        v += pa <= pb && pa <= pc ? a : pb <= pc ? up : c;
+      }
+      out[x] = v & 255;
+    }
+    prev = out;
+  }
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    let r, g, bl, al = 255;
+    if (ctype === 6) { r = px[i * 4]; g = px[i * 4 + 1]; bl = px[i * 4 + 2]; al = px[i * 4 + 3]; }
+    else if (ctype === 2) {
+      r = px[i * 3]; g = px[i * 3 + 1]; bl = px[i * 3 + 2];
+      if (trns && trns.length >= 6 && r === trns[1] && g === trns[3] && bl === trns[5]) al = 0;
+    }
+    else if (ctype === 0) { r = g = bl = px[i]; if (trns && trns.length >= 2 && px[i] === trns[1]) al = 0; }
+    else if (ctype === 4) { r = g = bl = px[i * 2]; al = px[i * 2 + 1]; }
+    else { const k = px[i]; r = plte[k * 3]; g = plte[k * 3 + 1]; bl = plte[k * 3 + 2]; al = trns && k < trns.length ? trns[k] : 255; }
+    rgba[i * 4] = r; rgba[i * 4 + 1] = g; rgba[i * 4 + 2] = bl; rgba[i * 4 + 3] = al;
+  }
+  return { w, h, data: rgba };
+}
+
+/** RGBA bytes -> PNG file (8-bit RGBA, every pixel exactly as given). */
+async function encodePNG(w, h, rgba) {
+  const stride = w * 4, raw = new Uint8Array((stride + 1) * h);
+  for (let y = 0; y < h; y++) {
+    const at = y * (stride + 1), row = rgba.subarray(y * stride, (y + 1) * stride);
+    raw[at] = 1;                                   // "sub" filter: smaller files, same pixels
+    for (let x = 0; x < stride; x++) raw[at + 1 + x] = (row[x] - (x >= 4 ? row[x - 4] : 0)) & 255;
+  }
+  const z = await zlibDeflate(raw);
+  const chunk = (type, data) => {
+    const out = new Uint8Array(12 + data.length), v = new DataView(out.buffer);
+    v.setUint32(0, data.length);
+    for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    out.set(data, 8);
+    v.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+    return out;
+  };
+  const ihdr = new Uint8Array(13), v = new DataView(ihdr.buffer);
+  v.setUint32(0, w); v.setUint32(4, h); ihdr[8] = 8; ihdr[9] = 6;
+  return new Blob([new Uint8Array(SIG_BYTES), chunk("IHDR", ihdr), chunk("IDAT", z), chunk("IEND", new Uint8Array(0))], { type: "image/png" });
+}
+const SIG_BYTES = [137, 80, 78, 71, 13, 10, 26, 10];
+
+/* ===== The editor ===== */
+
+const $ = (id) => document.getElementById(id);
+const view = $("view"), vctx = view.getContext("2d");
+const art = document.createElement("canvas"), actx = art.getContext("2d");
+const BGS = { grass: "#68a848", dark: "#1c1c28", white: "#ffffff", magenta: "#ff00ff" };
+
+let pic = null;            // {w, h, data} - what you're editing
+let original = null;       // the pixels as opened
+let fileName = "", fileHandle = null, dirty = false;
+let zoom = 12, tool = "pencil", color = [27, 29, 46];
+let undoStack = [], redoStack = [], recent = [];
+let frameW = 0, frameH = 0, showOriginal = false, hover = null;
+let stroke = null, lastClick = null, drawQueued = false;
+
+function msg(text, bad = false) { const m = $("message"); m.textContent = text; m.className = bad ? "bad" : ""; }
+const hex = (c) => "#" + c.slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("");
+const fromHex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll("#tools button").forEach((b) => b.classList.toggle("on", b.dataset.tool === t));
+}
+
+function setColor(c, remember = true) {
+  color = c.slice(0, 3);
+  $("colorNow").style.background = hex(color);
+  $("colorInput").value = hex(color);
+  $("colorHex").textContent = hex(color);
+  if (remember) {
+    recent = [hex(color), ...recent.filter((h) => h !== hex(color))].slice(0, 16);
+    drawSwatches($("recent"), recent);
+  }
+  document.querySelectorAll(".swatches div").forEach((d) => d.classList.toggle("cur", d.dataset.hex === hex(color)));
+  if (tool === "eraser" || tool === "picker") setTool("pencil");
+}
+
+function drawSwatches(box, list) {
+  box.innerHTML = "";
+  for (const h of list) {
+    const d = document.createElement("div");
+    d.style.background = h; d.dataset.hex = h; d.title = h;
+    d.classList.toggle("cur", h === hex(color));
+    d.onclick = () => setColor(fromHex(h));
+    box.appendChild(d);
+  }
+}
+
+function updatePalette() {
+  const count = new Map();
+  const d = pic.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const h = hex([d[i], d[i + 1], d[i + 2]]);
+    count.set(h, (count.get(h) || 0) + 1);
+  }
+  drawSwatches($("palette"), [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 64).map((e) => e[0]));
+}
+
+function changedCount() {
+  let n = 0;
+  for (let i = 0; i < pic.data.length; i += 4)
+    if (pic.data[i] !== original[i] || pic.data[i + 1] !== original[i + 1] || pic.data[i + 2] !== original[i + 2] || pic.data[i + 3] !== original[i + 3]) n++;
+  return n;
+}
+
+function refreshInfo() {
+  const n = changedCount();
+  $("changeInfo").textContent = n ? `${n} pixel${n === 1 ? "" : "s"} changed since opening` + (dirty ? " (not saved)" : " (saved)") : "no changes";
+  $("undoBtn").disabled = !undoStack.length;
+  $("redoBtn").disabled = !redoStack.length;
+  $("revertBtn").disabled = !n;
+  document.title = (dirty ? "• " : "") + (fileName || "Humanmon pixel editor");
+}
+
+function requestDraw() {
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => { drawQueued = false; draw(); });
+}
+
+function checkerPattern(ctx) {
+  const c = document.createElement("canvas"); c.width = c.height = 16;
+  const x = c.getContext("2d");
+  x.fillStyle = "#c9ccd3"; x.fillRect(0, 0, 16, 16);
+  x.fillStyle = "#9da1aa"; x.fillRect(0, 0, 8, 8); x.fillRect(8, 8, 8, 8);
+  return ctx.createPattern(c, "repeat");
+}
+
+function paintBackground(ctx, w, h) {
+  const bg = $("bgSel").value;
+  ctx.fillStyle = bg === "checker" ? checkerPattern(ctx) : BGS[bg];
+  ctx.fillRect(0, 0, w, h);
+}
+
+function draw() {
+  if (!pic) return;
+  const { w, h } = pic, W = w * zoom, H = h * zoom;
+  actx.putImageData(new ImageData(new Uint8ClampedArray(showOriginal ? original : pic.data), w, h), 0, 0);
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  vctx.imageSmoothingEnabled = false;
+  paintBackground(vctx, W, H);
+  vctx.drawImage(art, 0, 0, W, H);
+  const darkBg = ["dark", "magenta"].includes($("bgSel").value);
+  if ($("gridChk").checked && zoom >= 5) {
+    vctx.beginPath();
+    for (let x = 1; x < w; x++) { vctx.moveTo(x * zoom + 0.5, 0); vctx.lineTo(x * zoom + 0.5, H); }
+    for (let y = 1; y < h; y++) { vctx.moveTo(0, y * zoom + 0.5); vctx.lineTo(W, y * zoom + 0.5); }
+    vctx.strokeStyle = darkBg ? "rgba(255,255,255,.13)" : "rgba(0,0,0,.16)";
+    vctx.lineWidth = 1;
+    vctx.stroke();
+  }
+  if (frameW > 0 && frameH > 0) {
+    vctx.beginPath();
+    for (let x = frameW; x < w; x += frameW) { vctx.moveTo(x * zoom, 0); vctx.lineTo(x * zoom, H); }
+    for (let y = frameH; y < h; y += frameH) { vctx.moveTo(0, y * zoom); vctx.lineTo(W, y * zoom); }
+    vctx.strokeStyle = "rgba(255,79,163,.9)"; vctx.lineWidth = 2; vctx.stroke();
+    if (frameW === 32 && frameH === 48) {                // walking sheets: feet stand on line 46 of each frame
+      vctx.beginPath();
+      for (let y = 47; y <= h; y += 48) { vctx.moveTo(0, y * zoom); vctx.lineTo(W, y * zoom); }
+      vctx.setLineDash([4, 4]); vctx.strokeStyle = "rgba(242,184,75,.8)"; vctx.lineWidth = 1; vctx.stroke(); vctx.setLineDash([]);
+    }
+  }
+  if ($("markChk").checked && !showOriginal) {
+    vctx.strokeStyle = "#00e5ff"; vctx.lineWidth = Math.max(1, Math.floor(zoom / 6));
+    const d = pic.data;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++)
+      if (d[i] !== original[i] || d[i + 1] !== original[i + 1] || d[i + 2] !== original[i + 2] || d[i + 3] !== original[i + 3])
+        vctx.strokeRect((p % w) * zoom + 1, Math.floor(p / w) * zoom + 1, zoom - 2, zoom - 2);
+  }
+  if (hover && zoom >= 3) {
+    vctx.strokeStyle = "#fff"; vctx.lineWidth = 1;
+    vctx.strokeRect(hover.x * zoom + 0.5, hover.y * zoom + 0.5, zoom - 1, zoom - 1);
+    vctx.strokeStyle = "#000";
+    vctx.strokeRect(hover.x * zoom - 0.5, hover.y * zoom - 0.5, zoom + 1, zoom + 1);
+  }
+  drawPreview();
+}
+
+function drawPreview() {
+  const { w, h } = pic, p = $("preview");
+  const s = Math.max(1, Math.min(3, Math.floor(270 / w), Math.floor(400 / h)));
+  p.width = w * s; p.height = h * s;
+  const c = p.getContext("2d");
+  c.imageSmoothingEnabled = false;
+  paintBackground(c, p.width, p.height);
+  c.drawImage(art, 0, 0, p.width, p.height);
+}
+
+/* Walking preview: each row of a 3x4 walking sheet played like the game does (stand, step, stand, other step). */
+let walkTimer = null, walkStep = 0;
+function setupWalk() {
+  const box = $("walkBox");
+  clearInterval(walkTimer); box.innerHTML = "";
+  const isWalk = pic && frameW === 32 && frameH === 48 && pic.w === 96 && pic.h === 192;
+  box.style.display = isWalk ? "flex" : "none";
+  if (!isWalk) return;
+  const names = ["down", "up", "left", "right"];
+  const cans = names.map((n) => {
+    const c = document.createElement("canvas"); c.width = 64; c.height = 96; c.className = "walk"; c.title = "walking " + n;
+    box.appendChild(c); return c;
+  });
+  walkTimer = setInterval(() => {
+    walkStep = (walkStep + 1) % 4;
+    const col = [0, 1, 0, 2][walkStep];
+    cans.forEach((c, r) => {
+      const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+      paintBackground(x, 64, 96);
+      x.drawImage(art, col * 32, r * 48, 32, 48, 0, 0, 64, 96);
+    });
+  }, 180);
+}
+
+function setZoom(z, anchor) {
+  if (!pic) return;
+  const maxZ = Math.max(1, Math.floor(16000 / Math.max(pic.w, pic.h)));
+  z = Math.max(1, Math.min(48, maxZ, Math.round(z)));
+  if (z === zoom) return;
+  const st = $("stage");
+  let ax = st.clientWidth / 2, ay = st.clientHeight / 2;
+  if (anchor) { const r = st.getBoundingClientRect(); ax = anchor.clientX - r.left; ay = anchor.clientY - r.top; }
+  const px = (st.scrollLeft + ax - 40) / zoom, py = (st.scrollTop + ay - 40) / zoom;
+  zoom = z;
+  $("zoomLabel").textContent = zoom + "×";
+  draw();
+  st.scrollLeft = px * zoom + 40 - ax;
+  st.scrollTop = py * zoom + 40 - ay;
+}
+
+function fitZoom() {
+  const st = $("stage");
+  return Math.max(1, Math.min(32, Math.floor(Math.min((st.clientWidth - 80) / pic.w, (st.clientHeight - 80) / pic.h))));
+}
+
+/* ----- opening and saving ----- */
+
+async function openBytes(name, buffer, handle) {
+  if (dirty && !confirm("You have changes that aren't saved. Open another picture anyway?")) return;
+  let p;
+  try {
+    p = await decodePNG(buffer);
+    if (!p) {
+      const bmp = await createImageBitmap(new Blob([buffer]), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+      const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+      const x = c.getContext("2d"); x.drawImage(bmp, 0, 0);
+      p = { w: bmp.width, h: bmp.height, data: x.getImageData(0, 0, bmp.width, bmp.height).data };
+      msg("This PNG is an unusual kind; half see-through pixels may change very slightly when saved.", true);
+    } else msg("Opened " + name);
+  } catch (e) { msg("Couldn't open that file: " + e.message, true); return; }
+  pic = p; original = new Uint8ClampedArray(p.data);
+  fileName = name; fileHandle = handle || null; dirty = false;
+  undoStack = []; redoStack = []; lastClick = null;
+  art.width = p.w; art.height = p.h;
+  $("fileName").textContent = name + (handle ? "" : "  (opened as a copy: Save will download it)");
+  $("sizeInfo").textContent = `${p.w} × ${p.h} pixels`;
+  $("frameSel").value = p.w === 96 && p.h === 192 ? "32x48" : "0x0";
+  applyFrameSel(false);
+  $("empty").style.display = "none"; view.hidden = false;
+  for (const id of ["saveBtn", "saveAsBtn", "zoomIn", "zoomOut", "origBtn"]) $(id).disabled = false;
+  zoom = 0; setZoom(fitZoom());
+  updatePalette(); refreshInfo(); setupWalk(); draw();
+}
+
+async function openPicker() {
+  if (window.showOpenFilePicker) {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: "PNG picture", accept: { "image/png": [".png"] } }] });
+      const f = await h.getFile();
+      await openBytes(f.name, await f.arrayBuffer(), h);
+    } catch (e) { if (e.name !== "AbortError") msg(e.message, true); }
+  } else $("fileInput").click();
+}
+
+function markSaved(text) { dirty = false; refreshInfo(); msg(text + " — now double-click Refresh-Pictures.bat before playing."); }
+
+async function save(asCopy) {
+  if (!pic) return;
+  const blob = await encodePNG(pic.w, pic.h, pic.data);
+  if (!asCopy && fileHandle) {
+    try {
+      let perm = await fileHandle.queryPermission({ mode: "readwrite" });
+      if (perm !== "granted") perm = await fileHandle.requestPermission({ mode: "readwrite" });
+      if (perm !== "granted") throw new Error("the browser wasn't allowed to change the file");
+      const wr = await fileHandle.createWritable();
+      await wr.write(blob); await wr.close();
+      markSaved("Saved over " + fileName);
+      return;
+    } catch (e) { msg("Couldn't save over the file (" + e.message + "). Choose where to save it instead.", true); }
+  }
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: fileName || "picture.png", types: [{ description: "PNG picture", accept: { "image/png": [".png"] } }] });
+      const wr = await h.createWritable();
+      await wr.write(blob); await wr.close();
+      fileHandle = h; fileName = h.name; $("fileName").textContent = fileName;
+      markSaved("Saved as " + h.name);
+      return;
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = fileName || "picture.png"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  dirty = false; refreshInfo();
+  msg("Downloaded " + a.download + ". Move it back into the picture's folder (replace the old one), then double-click Refresh-Pictures.bat.");
+}
+
+/* ----- painting ----- */
+
+function cellAt(ev) {
+  const r = view.getBoundingClientRect();
+  return { x: Math.floor((ev.clientX - r.left) / zoom), y: Math.floor((ev.clientY - r.top) / zoom) };
+}
+const inside = (p) => p && p.x >= 0 && p.y >= 0 && p.x < pic.w && p.y < pic.h;
+
+function setPx(x, y, rgba) {
+  if (x < 0 || y < 0 || x >= pic.w || y >= pic.h) return;
+  const i = (y * pic.w + x) * 4, d = pic.data;
+  if (d[i] === rgba[0] && d[i + 1] === rgba[1] && d[i + 2] === rgba[2] && d[i + 3] === rgba[3]) return;
+  d[i] = rgba[0]; d[i + 1] = rgba[1]; d[i + 2] = rgba[2]; d[i + 3] = rgba[3];
+  if (stroke) stroke.changed = true;
+}
+
+function line(a, b, rgba) {
+  let x0 = a.x, y0 = a.y;
+  const dx = Math.abs(b.x - x0), dy = -Math.abs(b.y - y0), sx = x0 < b.x ? 1 : -1, sy = y0 < b.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    setPx(x0, y0, rgba);
+    if (x0 === b.x && y0 === b.y) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function fill(p, rgba) {
+  const { w, h } = pic, d = pic.data, i0 = (p.y * w + p.x) * 4;
+  const same = (i) => d[i0 + 3] === 0 ? d[i + 3] === 0 : d[i] === d[i0] && d[i + 1] === d[i0 + 1] && d[i + 2] === d[i0 + 2] && d[i + 3] === d[i0 + 3];
+  const seen = new Uint8Array(w * h), todo = [p.y * w + p.x], hits = [];
+  seen[todo[0]] = 1;
+  while (todo.length) {
+    const k = todo.pop(); hits.push(k);
+    const x = k % w, y = (k / w) | 0;
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const n = ny * w + nx;
+      if (!seen[n] && same(n * 4)) { seen[n] = 1; todo.push(n); }
+    }
+  }
+  for (const k of hits) setPx(k % w, (k / w) | 0, rgba);
+}
+
+function pick(p) {
+  const i = (p.y * pic.w + p.x) * 4, d = pic.data;
+  if (d[i + 3] === 0) { msg("That pixel is see-through - there's no colour to take."); return; }
+  setColor([d[i], d[i + 1], d[i + 2]]);
+  msg("Took colour " + hex(color));
+}
+
+function applyAt(p, ev) {
+  const erase = stroke.erase;
+  const rgba = erase ? [0, 0, 0, 0] : [color[0], color[1], color[2], 255];
+  if (stroke.tool === "fill") { fill(p, rgba); return; }
+  if (ev && ev.shiftKey && lastClick && !stroke.last) line(lastClick, p, rgba);
+  else line(stroke.last || p, p, rgba);
+  stroke.last = p;
+}
+
+view.addEventListener("contextmenu", (e) => e.preventDefault());
+view.addEventListener("pointerdown", (ev) => {
+  if (!pic) return;
+  const p = cellAt(ev);
+  if (!inside(p)) return;
+  if ((tool === "picker" || ev.altKey) && ev.button === 0) { pick(p); return; }
+  if (ev.button !== 0 && ev.button !== 2) return;
+  view.setPointerCapture(ev.pointerId);
+  stroke = { before: new Uint8ClampedArray(pic.data), changed: false, last: null, erase: ev.button === 2 || tool === "eraser", tool: ev.button === 2 ? "eraser" : tool };
+  applyAt(p, ev);
+  lastClick = p;
+  if (!stroke.erase) setColor(color, true);
+  requestDraw();
+});
+view.addEventListener("pointermove", (ev) => {
+  if (!pic) return;
+  const p = cellAt(ev);
+  hover = inside(p) ? p : null;
+  showPos(hover);
+  if (stroke && stroke.tool !== "fill" && inside(p)) { applyAt(p); lastClick = p; }
+  requestDraw();
+});
+view.addEventListener("pointerleave", () => { hover = null; showPos(null); requestDraw(); });
+function endStroke() {
+  if (!stroke) return;
+  if (stroke.changed) {
+    undoStack.push(stroke.before); if (undoStack.length > 300) undoStack.shift();
+    redoStack = []; dirty = true;
+    updatePalette();
+  }
+  stroke = null;
+  refreshInfo(); requestDraw();
+}
+view.addEventListener("pointerup", endStroke);
+view.addEventListener("pointercancel", endStroke);
+
+function showPos(p) {
+  if (!p) { $("posInfo").textContent = ""; $("pxInfo").textContent = ""; return; }
+  let where = `x ${p.x}, y ${p.y}`;
+  if (frameW && frameH) {
+    const fc = Math.floor(p.x / frameW), fr = Math.floor(p.y / frameH);
+    where += `  ·  frame: column ${fc + 1}, row ${fr + 1}` + (frameW === 32 && frameH === 48 ? ` (${["facing down", "facing up", "facing left", "facing right"][fr] || ""})` : "") + `  ·  in frame x ${p.x % frameW}, y ${p.y % frameH}`;
+  }
+  $("posInfo").textContent = where;
+  const i = (p.y * pic.w + p.x) * 4, d = pic.data;
+  $("pxInfo").textContent = d[i + 3] === 0 ? "see-through" : hex([d[i], d[i + 1], d[i + 2]]) + (d[i + 3] < 255 ? ` (${Math.round(d[i + 3] / 2.55)}% solid)` : "");
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(new Uint8ClampedArray(pic.data));
+  pic.data = undoStack.pop(); dirty = true;
+  updatePalette(); refreshInfo(); draw();
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(new Uint8ClampedArray(pic.data));
+  pic.data = redoStack.pop(); dirty = true;
+  updatePalette(); refreshInfo(); draw();
+}
+function revertAll() {
+  if (!confirm("Throw away every change since you opened this picture?")) return;
+  undoStack.push(new Uint8ClampedArray(pic.data)); redoStack = [];
+  pic.data = new Uint8ClampedArray(original); dirty = true;
+  updatePalette(); refreshInfo(); draw();
+  msg("Back to how it was when you opened it. Press Save to keep it that way.");
+}
+
+function applyFrameSel(ask = true) {
+  let v = $("frameSel").value;
+  if (v === "custom") {
+    if (!ask) v = "0x0";
+    else {
+      const a = prompt("Frame size in pixels, like 32x48", frameW ? `${frameW}x${frameH}` : "32x32");
+      const m = a && a.match(/^\s*(\d+)\s*[x×*, ]\s*(\d+)\s*$/i);
+      v = m ? `${m[1]}x${m[2]}` : "0x0";
+    }
+  }
+  [frameW, frameH] = v.split("x").map(Number);
+  setupWalk(); draw();
+}
+
+/* ----- buttons and keys ----- */
+
+document.querySelectorAll("#tools button").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+$("openBtn").onclick = openPicker;
+$("saveBtn").onclick = () => save(false);
+$("saveAsBtn").onclick = () => save(true);
+$("undoBtn").onclick = undo;
+$("redoBtn").onclick = redo;
+$("revertBtn").onclick = revertAll;
+$("zoomIn").onclick = () => setZoom(zoom < 4 ? zoom + 1 : zoom * 1.25);
+$("zoomOut").onclick = () => setZoom(zoom <= 4 ? zoom - 1 : zoom / 1.25);
+$("bgSel").onchange = () => { draw(); };
+$("frameSel").onchange = () => applyFrameSel(true);
+$("gridChk").onchange = draw;
+$("markChk").onchange = draw;
+$("colorInput").oninput = (e) => setColor(fromHex(e.target.value), false);
+$("colorInput").onchange = (e) => setColor(fromHex(e.target.value), true);
+const orig = $("origBtn");
+const holdOn = () => { if (pic) { showOriginal = true; draw(); } }, holdOff = () => { if (showOriginal) { showOriginal = false; draw(); } };
+orig.addEventListener("pointerdown", holdOn);
+orig.addEventListener("pointerup", holdOff);
+orig.addEventListener("pointerleave", holdOff);
+$("fileInput").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  await openBytes(f.name, await f.arrayBuffer(), null);
+  e.target.value = "";
+};
+
+$("stage").addEventListener("wheel", (e) => {
+  if (!e.ctrlKey || !pic) return;
+  e.preventDefault();
+  setZoom(e.deltaY < 0 ? (zoom < 4 ? zoom + 1 : zoom * 1.2) : (zoom <= 4 ? zoom - 1 : zoom / 1.2), e);
+}, { passive: false });
+
+const stage = $("stage");
+stage.addEventListener("dragover", (e) => { e.preventDefault(); stage.classList.add("drag"); });
+stage.addEventListener("dragleave", () => stage.classList.remove("drag"));
+stage.addEventListener("drop", async (e) => {
+  e.preventDefault(); stage.classList.remove("drag");
+  const item = e.dataTransfer.items && e.dataTransfer.items[0];
+  let handle = null;
+  if (item && item.getAsFileSystemHandle) { try { handle = await item.getAsFileSystemHandle(); } catch (_) { handle = null; } }
+  const f = handle && handle.kind === "file" ? await handle.getFile() : e.dataTransfer.files[0];
+  if (!f) return;
+  await openBytes(f.name, await f.arrayBuffer(), handle && handle.kind === "file" ? handle : null);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") return;
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey) {
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+    else if (k === "s") { e.preventDefault(); save(false); }
+    else if (k === "o") { e.preventDefault(); openPicker(); }
+    return;
+  }
+  if (k === "b" || k === "p") setTool("pencil");
+  else if (k === "e") setTool("eraser");
+  else if (k === "i") setTool("picker");
+  else if (k === "f" || k === "g") setTool("fill");
+  else if (k === "+" || k === "=") setZoom(zoom < 4 ? zoom + 1 : zoom * 1.25);
+  else if (k === "-") setZoom(zoom <= 4 ? zoom - 1 : zoom / 1.25);
+});
+
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+setColor(color, false);
+drawSwatches($("recent"), recent);
+</script>
+</body>
+</html>

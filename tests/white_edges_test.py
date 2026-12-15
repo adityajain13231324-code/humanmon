@@ -15,7 +15,9 @@ a white patch inside it, or white bleeding onto the grass. Three rules catch the
      bigger than a pair of flowers or a stall awning's stripes. Shoreline foam is next to water, so it is skipped.
 
 Drawn effects (lightning, webs, speed lines, light bursts in assets/battle/move_strips and fx, and the hero battle
-sheets) are meant to be white at their edges and are not checked. The test first runs each rule on a picture made
+sheets) are meant to be white at their edges and are not checked. It also checks every walking sheet on the map
+(assets/overworld/people, 3x4 frames of 32x48): each frame's figure stands in the middle of its frame, with no
+sliver of the next pose at the frame's edge (Kratos and Rival Jun were cut from the wrong places once). The test first runs each rule on a picture made
 broken on purpose, so a rule that stopped working fails loudly instead of passing everything.
 """
 import glob
@@ -146,6 +148,55 @@ def self_test():
     check(on_grass(field)[0] < GRASS_LIMIT, 'self-test: the grass rule leaves flowers and shore foam alone')
     field[50:52, 5:45] = (255, 255, 255, 255)          # a white rim on the grass
     check(on_grass(field)[0] >= GRASS_LIMIT, 'self-test: the grass rule catches white bleeding onto grass')
+    sheet = np.zeros((192, 96, 4), int)
+    for r in range(4):
+        for c in range(3):
+            sheet[r * 48 + 4:r * 48 + 46, c * 32 + 6:c * 32 + 26, 3] = 255
+    check(walk_frames(sheet) == (0.0, 0), 'self-test: the walking rule leaves a well-cut sheet alone')
+    sheet = np.zeros((192, 96, 4), int)
+    for r in range(4):
+        for c in range(3):
+            sheet[r * 48 + 4:r * 48 + 46, c * 24 + 4:c * 24 + 20, 3] = 255   # cut on a 24 px grid, like Kratos was
+    off, stray = walk_frames(sheet)
+    check(off > WALK_OFF_CENTRE and stray > WALK_SLIVER, 'self-test: the walking rule catches a sheet cut in the wrong places')
+
+
+WALK_OFF_CENTRE = 4      # px a walking frame's figure may sit off the middle (a cape or a stride, not a bad cut)
+WALK_SLIVER = 4          # px of stray picture allowed touching a frame's left or right edge
+
+
+def walk_frames(a):
+    """The worst (px off the middle, stray px at a frame edge) over the 12 frames of a 96x192 walking sheet."""
+    solid = a[..., 3] > 0
+    worst, stray = 0.0, 0
+    for r in range(4):
+        for c in range(3):
+            f = solid[r * 48:(r + 1) * 48, c * 32:(c + 1) * 32]
+            if not f.any():
+                continue
+            lab, n = ndimage.label(f)
+            sizes = ndimage.sum(f, lab, range(1, n + 1))
+            main = int(np.argmax(sizes)) + 1
+            xs = np.nonzero((lab == main).any(0))[0]
+            worst = max(worst, abs((xs.min() + xs.max()) / 2 - 15.5))
+            for k in range(1, n + 1):
+                cols = np.nonzero((lab == k).any(0))[0]
+                if k != main and (cols.min() == 0 or cols.max() == 31):
+                    stray += int(sizes[k - 1])
+    return worst, stray
+
+
+def walkers():
+    seen = 0
+    for path in sorted(glob.glob(os.path.join(ROOT, 'assets', 'overworld', 'people', '**', '*.png'), recursive=True)):
+        if Image.open(path).size != (96, 192):
+            continue
+        seen += 1
+        rel = os.path.relpath(path, ROOT).replace('\\', '/')
+        off, stray = walk_frames(rgba(path))
+        check(off <= WALK_OFF_CENTRE, '%s: a walking frame figure is %.1f px off the middle' % (rel, off))
+        check(stray <= WALK_SLIVER, '%s: %d px of another pose stick into a walking frame' % (rel, stray))
+    check(seen >= 50, 'found the walking sheets (%d)' % seen)
 
 
 def cutouts():
@@ -188,6 +239,7 @@ def maps():
 if __name__ == '__main__':
     self_test()
     cutouts()
+    walkers()
     maps()
     print('WHITE EDGES: %d checks, %d failures' % (checks, len(failures)))
     sys.exit(1 if failures else 0)
