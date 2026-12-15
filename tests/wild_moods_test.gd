@@ -53,11 +53,25 @@ func data() -> void:
 			var id := str(p["id"])
 			check((d["lines"] as Dictionary).has(id), "%s: %s has its appear/escape/caught lines" % [aid, id])
 			check(content.get_character(id).sheet != "", "%s: %s has battle art to stand in the grass" % [aid, id])
+			check(content.get_character(id).kind == "humanmon", "%s: %s is a Humanmon, so a Stone can catch it" % [aid, id])
+			check(WildRules.fits_now(p, false, "clear") or WildRules.fits_now(p, true, "clear") or WildRules.fits_now(p, false, "rain"), "%s: %s can come out at some time or weather" % [aid, id])
+			check(HeroCodex.entry(id) != "", "%s: %s has Prof. Hale's Humandex notes" % [aid, id])
 			if int(p.get("weight", 1)) <= 3:
 				shapes["rare"] += 1
 			if str(area["map"]) == Story.TOWN:
 				check(HOPEWELL_ALLOWED.has(id), "Hopewell stays original-cast only: %s" % id)
 		check(int(shapes["rare"]) >= 1, "%s has a rare hero" % aid)
+		check(Story.MAPS.has(str(area["map"])), "%s: its map %s is a Story map" % [aid, area["map"]])
+		var m := TownMap.load_file("res://data/maps/%s.json" % area["map"]) if Story.MAPS.has(str(area["map"])) else null
+		var home := 0
+		if m != null:
+			for y in m.height:
+				for x in m.width:
+					var c := Vector2i(x, y)
+					var in_patch: bool = (area.get("patches", []) as Array).any(func(r: Array) -> bool: return Rect2i(r[0], r[1], r[2], r[3]).has_point(c))
+					if not m.is_blocked(c) and (m.is_tall_grass(c) if not area.has("patches") else in_patch):
+						home += 1
+		check(home >= int(area.get("max_out", 2)) * 4, "%s: enough open tall grass for %d heroes at once (%d cells)" % [aid, int(area.get("max_out", 2)), home])
 		for p in area["pool"]:
 			check(not ["spider_man", "kratos"].has(str(p["id"])), "%s: trust heroes are earned, never wild (%s)" % [aid, p["id"]])
 

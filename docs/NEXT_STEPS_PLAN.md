@@ -64,7 +64,7 @@ The 8 Shinobi fighters (Naruto, Sasuke, Kakashi, Rock Lee, Itachi, Gaara, Minato
    - Proud ones walk up to you and challenge you.
    - Sleepy ones only appear at night, napping in the grass.
    - Each has its own "appears / breaks out / caught" lines, like today.
-4. **A new grass area near Kogane: the Bamboo Grove.** A small map off Kogane Crossing, and the Shinobi heroes' home:
+4. **A new grass area near Kogane: the Bamboo Grove.** Done 2026-12-15 (branch `claude/wild-heroes`). A small map off Kogane Crossing, and the Shinobi heroes' home:
    - common: Naruto, Rock Lee
    - uncommon: Sasuke
    - night only: Kakashi

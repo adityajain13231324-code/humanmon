@@ -27,7 +27,13 @@ func _registry(db: ContentDB) -> void:
 	if not db.is_valid():
 		return
 	var uid := {}
-	var wild_table := FileAccess.get_file_as_string("res://data/story/wild_humanmons.json")
+	# Story: five Shinobi live in the Bamboo Grove (and only there); the other three never appear wild
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
+	var wild_maps := {}
+	for area: Dictionary in wild["areas"].values():
+		for p: Dictionary in area["pool"]:
+			wild_maps.get_or_add(str(p["id"]), []).append(str(area["map"]))
+	const GROVE := ["naruto", "rock_lee", "sasuke", "kakashi", "itachi"]
 	for id: String in IDS:
 		var d := db.get_character(id)
 		check(d != null and ContentDB.ROSTER.has(id), id + " is selectable")
@@ -36,7 +42,11 @@ func _registry(db: ContentDB) -> void:
 		check(d.moves.size() == 4 and d.special_moves.size() == 1 and d.special_group == "jutsu", id + " has four regular moves and a signature jutsu")
 		check(FighterSprite.check_sheet(load(d.sheet)).is_empty() and (load(d.sheet) as Texture2D).get_size() == Vector2(768, 512), id + " has native HD battle model")
 		check((load(d.field_sheet) as Texture2D).get_size() == Vector2(96, 192), id + " has field look")
-		check(not wild_table.contains('"' + id + '"') and not Story.STARTERS.has(id), "No automatic Story spawn: " + id)
+		var homes: Array = wild_maps.get(id, [])
+		if GROVE.has(id):
+			check(homes == ["kogane_bamboo_grove"] and not Story.STARTERS.has(id), "Story: %s is wild only in the Bamboo Grove (%s)" % [id, homes])
+		else:
+			check(homes.is_empty() and not Story.STARTERS.has(id), "No automatic Story spawn: " + id)
 		var result := BattleEngine.create_battle(db, [id], "first_fight", {"levels": {id: 1}, "enemy_level": 1})
 		check((result["errors"] as Array).is_empty(), id + " enters a level-1 Arena battle")
 		var state := result["state"] as BattleState
