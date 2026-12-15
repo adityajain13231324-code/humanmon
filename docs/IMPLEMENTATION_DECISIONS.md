@@ -531,8 +531,8 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Kogane rooms:** houses 1, 3 and 10 now use the owner's painted rooms; the Inn, Dojo, Bathhouse and Shrine hall can
   be entered. The Dojo's two students (Aki: Black Widow Lv 11, Jo: Rock Lee Lv 12) give one sparring match each, a
   little XP before the climb; Kaito outside already sends you there. The bathhouse attendant gives a free soak that
-  heals the team. **Not built from the plan:** the paid inn rest (the clinic two streets away heals for free, so the
-  innkeeper keeps "every room is taken"), the shrine monk's bell token (the Pagoda door simply opens once the Warden is
+  heals the team. **Not built from the plan:** a paid inn rest (the innkeeper later got a free sleep instead; see
+  "Three Kogane extras" below), the shrine monk's bell token (the Pagoda door simply opens once the Warden is
   beaten, and says why before that) and rematch climbs (the plan marked them "for later"). The nine other houses say
   "Nobody's home right now."
 - **Town:** the five-storey pagoda picture replaces the old one; five new doors with door-opening frames
@@ -552,3 +552,41 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Owner: Kratos only gives up at 0 HP.** His encounter (`pedestal_kratos`) has `"yields": false`, so the half-HP surrender (`_trust_surrender`) is skipped for him and you win by knocking him out; he still joins at Lv 20. He still holds back (at most `TRUST_HIT` % of your max HP per hit). Spider-Man keeps yielding at half HP. Any trust encounter can opt out the same way; `yields` must be true or false.
 - **Owner: the Ink Warden is Lv 12** (was Lv 9) in `data/maps/sable_ink_cave.json`. The cave tuning (7/8 HP, 7/12 ATK) stays.
 - **What that does (balance check, 40 seeds):** a lone Captain America or Thor beats the Lv 12 Warden even at Lv 8; Iron Man wins 18% at Lv 8, 50% at Lv 10 and 68% at Lv 11, and any starter with Spider-Man (Lv 10) wins every time. Kratos to 0 HP: a Lv 12 starter + Spider-Man Lv 10 wins 0-53%, a Lv 15 + Lv 13 team 60-100%, Lv 18 + Lv 16 75-100%. He is now a "come back stronger" fight; losing a trust test costs nothing and you can try again. The balance check and the cave playtest now test those fights at Lv 11 (Warden) and Lv 15 (Kratos) instead of Lv 8 and Lv 12.
+
+## Light rims round every shrunk cut-out, fixed (Claude, 2026-12-15, branch claude/pagoda-trial)
+
+- **What was wrong:** `shrink()` in `tools/use_gemini_packs_2_3.py` and in `tools/gemini_buildings.py` premultiplied
+  colour by transparency and then let Pillow resize the picture as RGBA, which premultiplies again by itself. Every
+  edge pixel that was part see-through came out up to twice too bright: a light rim round buildings, props, the
+  bamboo walls (white and cyan sparkles), the Pagoda lanterns and ropes. The white-edges test missed it because the
+  rim is lighter, not white. Both functions now shrink each channel on its own.
+- **Rebuilt with the fix:** Hopewell (`tools/make_town.py`), Kogane (`tools/make_kogane_art.py`), the Bamboo Grove
+  (`tools/make_bamboo_grove.py`) and the pack 10 pictures. Only pictures changed; the maps are the same.
+- **Not rebuilt yet:** pictures made straight from the owner's older packs (pack 2/3 faces and walkers, pack 6 bubbles
+  and props cut-outs, Rival Jun). Rebuilding them needs those packs and a look at each one; left for its own pass.
+- **Guard:** `tests/white_edges_test.py` now checks that each shrink keeps an edge pixel its own colour, and the
+  Pagoda tool refuses to save a rope with pale specks.
+- **Also:** Minato has a Humandex page ("Kogane Pagoda (the roof)"), so the Humandex lists 16 heroes and Prof.
+  Hale's "every Humanmon" gift needs the Pagoda cleared. Anyone who already got it keeps it.
+
+## Three Kogane extras: the Inn's sleep, the team check at the Pagoda door, daily Dojo spars (Claude, 2026-12-15, branch claude/pagoda-trial)
+
+- **The Inn's sleep:** the innkeeper offers a free sleep (YES / NO). On the game clock, by day it lasts until 8 PM
+  (so the night heroes in the Bamboo Grove can be found), and from dusk on it lasts until 7 AM the next day. The screen
+  fades to black, the team is healed, and the innkeeper says where you woke. On the PC or always-noon clock the time
+  can't move, so it's just a rest that heals. `WorldTime.rest` (scripts/game/world_time.gd). Free, like the clinic.
+- **The team check at the Pagoda door:** before "Begin the climb?", a paper charm warns a team that won't make it:
+  fewer than three heroes, all heroes of one Stone, or a strongest hero more than one level below the first guardian
+  (Lv 12). It only warns; YES still starts the climb. `Pagoda.team_warnings` (scripts/game/pagoda.gd).
+- **Daily Dojo spars:** after beating Aki and Jo once, each spars again once a day for an entry fee of G100; winning
+  pays G200. So a win nets G100 (one Small Potion) and a loss costs G100; both in a day pay at most G200, less than one
+  first-time trainer win (G220-240) and far below the Pagoda roof (G2000), so the dojo helps but isn't a money farm.
+  The partner rises with you: Aki at your strongest hero's level, Jo one above (never below 11 / 12, at most 40), so a
+  win is worth about half a level around Lv 13 (277 XP of 547) and a third around Lv 20, to the hero who fought.
+  "Once a day" uses the game clock's day, or today's real date on the PC and always-noon clocks; sleeping at the Inn
+  moves the game day on. The fee is paid before the battle (and given back if the game can't save), and paying uses up
+  that day's spar, win or lose. The save keeps the marks (`dojo_spar` in the story, cleaned on load).
+  `DojoSpar` (scripts/game/dojo_spar.gd).
+- **Tests:** `tests/kogane_extras_test.gd` (the rules, 38 checks) and new steps in `tests/pagoda_live.gd` (the real
+  screens: the charm for a two-hero team, sleeping by day and by night, NO, the always-noon rest, a paid spar won,
+  "come back tomorrow", and turned away without G100).

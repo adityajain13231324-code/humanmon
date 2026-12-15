@@ -82,14 +82,19 @@ def source(name):
 def shrink(im, size, sharp=False):
     """Downscales cut-out pixel art: colour from a premultiplied box filter, then hard alpha.
     sharp=True (the Kogane buildings, drawn small by Gemini and shrunk a lot) uses a Lanczos filter and a light
-    unsharp mask instead, so tiles, lattice and beams stay crisp rather than smearing into mush."""
-    a = np.array(im).astype(float)
-    a[..., :3] *= a[..., 3:4] / 255.0
-    small = np.array(Image.fromarray(a.astype('uint8'), 'RGBA').resize(size, Image.LANCZOS if sharp else Image.BOX)).astype(float)
-    al = small[..., 3:4]
-    small[..., :3] = np.where(al > 0, small[..., :3] * 255.0 / np.maximum(al, 1), 0)
-    small[..., 3] = np.where(small[..., 3] >= 110, 255, 0)
-    out = Image.fromarray(np.clip(small, 0, 255).astype('uint8'), 'RGBA')
+    unsharp mask instead, so tiles, lattice and beams stay crisp rather than smearing into mush.
+    Each channel is shrunk on its own (as a float image): Pillow premultiplies RGBA by itself when resizing, so
+    premultiplying here as well counted the see-through part twice and lit every edge pixel up (a light rim)."""
+    a = np.array(im.convert('RGBA')).astype(np.float32)
+    al = a[..., 3] / 255.0
+    planes = [a[..., k] * al for k in range(3)] + [a[..., 3]]
+    how = Image.LANCZOS if sharp else Image.BOX
+    small = np.stack([np.array(Image.fromarray(p, 'F').resize(size, how)) for p in planes], axis=-1)
+    alpha = np.clip(small[..., 3], 0, 255)
+    cover = np.maximum(alpha / 255.0, 1e-6)
+    small[..., :3] = np.where(alpha[..., None] > 0, small[..., :3] / cover[..., None], 0)
+    small[..., 3] = np.where(alpha >= 110, 255, 0)
+    out = Image.fromarray(np.clip(np.round(small), 0, 255).astype('uint8'), 'RGBA')
     if sharp:
         rgb = out.convert('RGB').filter(ImageFilter.UnsharpMask(radius=1.2, percent=90, threshold=2))
         out = Image.merge('RGBA', (*rgb.split(), out.getchannel('A')))

@@ -441,6 +441,14 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			if typeof(id) == TYPE_STRING and content.characters.has(id) and content.get_character(id).kind == "humanmon":
 				var place: Variant = where.get(id, "")
 				note_seen(out, id, clean_place(str(place)) if typeof(place) == TYPE_STRING else "")
+	# The Kogane Dojo's "sparred today" marks (scripts/game/dojo_spar.gd): student id -> which day.
+	if typeof(d.get("dojo_spar")) == TYPE_DICTIONARY:
+		var spar := {}
+		for id in d["dojo_spar"]:
+			if typeof(id) == TYPE_STRING and DojoSpar.is_student(id) and typeof(d["dojo_spar"][id]) == TYPE_STRING:
+				spar[id] = str(d["dojo_spar"][id]).left(24)
+		if not spar.is_empty():
+			out["dojo_spar"] = spar
 	# Saves from before Stones could awaken: a Warden already beaten has woken its Stone.
 	for warden_flag in WARDEN_STONES:
 		if has(out, warden_flag):

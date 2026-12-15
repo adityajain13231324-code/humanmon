@@ -204,7 +204,11 @@ def pagoda_maps(folders):
         warps = []
         if fid in ROPE_BOX:
             big, rope = cut_rope(big, ROPE_BOX[fid], TREAD.get(fid))
-            half(rope, True).save(os.path.join(PAGODA_DIR, fid + '_rope.png'), optimize=True)
+            rope = half(rope, True)
+            ra = np.array(rope)
+            specks = int(((ra[..., 3] > 0) & (ra[..., :3].min(axis=2) >= 170)).sum())
+            assert specks == 0, (fid, 'pale specks on the rope picture', specks)   # the rope is all red and brown
+            rope.save(os.path.join(PAGODA_DIR, fid + '_rope.png'), optimize=True)
         half(big).save(os.path.join(PAGODA_DIR, fid + '_ground.png'), optimize=True)
         roof = f.get('roof', False)
         if not roof:
@@ -267,7 +271,11 @@ def cut_rope(big, box, period=None):
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
         mask = np.isin(lab, [k + 1 for k, s in enumerate(sizes) if s >= 12])
     assert mask.sum() > 300, ('no rope found', box, int(mask.sum()))
-    mask = ndimage.binary_dilation(mask, iterations=3) & inside   # its dark outline too
+    # its dark outline too, but not the light grey or cream wall pixels right beside a knot: those belong to the
+    # floor, and once the rope picture is shrunk they would show as a pale speck next to the rope
+    lo = np.minimum(np.minimum(r, g), b)
+    pale = (lo >= 140) & (np.maximum(np.maximum(r, g), b) - lo <= 40)
+    mask = ndimage.binary_dilation(mask, iterations=3) & inside & ~(pale & ~red)
     rope = np.zeros(a.shape[:2] + (4,), np.uint8)
     rope[..., :3] = a
     rope[..., 3] = np.where(mask, 255, 0)

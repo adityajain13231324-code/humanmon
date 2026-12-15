@@ -123,3 +123,27 @@ static func phase(minute: float) -> String:
 	if h < 17.0:
 		return "day"
 	return "evening"
+
+
+## Resting at the Kogane Inn: by day you sleep until night, at night until morning.
+const REST_NIGHT := 20 * 60      # full dark (dusk is over at 19:30)
+const REST_MORNING := 7 * 60     # full daylight (dawn is over at 7:00)
+
+
+## What a rest right now would sleep until: "night" or "morning".
+static func rest_target(minute: float) -> String:
+	return "morning" if night_amount(minute) > 0.5 else "night"
+
+
+## Sleeps until night or morning (only the game clock can be moved; on the PC clock or always-noon a rest just
+## heals). Returns "night", "morning" or "" when the clock didn't move. Past midnight is a new day.
+static func rest(story: Dictionary, settings: Dictionary) -> String:
+	if mode(settings) != "game":
+		return ""
+	var now_m := float(story.get("clock", START_MINUTE))
+	var want := rest_target(now_m)
+	var to := float(REST_MORNING if want == "morning" else REST_NIGHT)
+	if to <= now_m:
+		story["day"] = int(story.get("day", 1)) + 1
+	story["clock"] = to
+	return want

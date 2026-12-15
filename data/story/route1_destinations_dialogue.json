@@ -590,13 +590,49 @@
      ],
      "lines": [
       "Welcome back! The whole town saw the Pagoda lanterns burning all night.",
-      "Every guest at breakfast was talking about you. I may have to put up a plaque."
+      "Your room is ready, of course. A hero of Kogane never pays for a futon here."
+     ],
+     "event": "inn_rest",
+     "rest_lines": {
+      "night": [
+       "(Your team slept until nightfall. Everyone is fully rested!)",
+       "Innkeeper: The lanterns are lit already. They say a sleepy ninja naps in the Bamboo Grove after dark."
+      ],
+      "morning": [
+       "(Your team slept through the night. Everyone is fully rested!)",
+       "Innkeeper: Good morning! Breakfast is miso soup, and the daytime heroes are back in the grass."
+      ],
+      "rest": [
+       "(Your team rested by the hearth. Everyone is fully rested!)",
+       "Innkeeper: Come back whenever the road wears you down."
+      ]
+     },
+     "decline_lines": [
+      "Innkeeper: The room will keep. Come back whenever you're tired."
      ]
     },
     {
      "lines": [
-      "Welcome to the Kogane Inn! I'm sorry, every room is taken until the rail opens again.",
-      "But the hearth is free and so is the tea. Sit as long as you like."
+      "Welcome to the Kogane Inn! A guest left early this morning, so one room is free.",
+      "Sleep as long as you like. Day or night, Kogane's futons are on the house."
+     ],
+     "event": "inn_rest",
+     "rest_lines": {
+      "night": [
+       "(Your team slept until nightfall. Everyone is fully rested!)",
+       "Innkeeper: The lanterns are lit already. They say a sleepy ninja naps in the Bamboo Grove after dark."
+      ],
+      "morning": [
+       "(Your team slept through the night. Everyone is fully rested!)",
+       "Innkeeper: Good morning! Breakfast is miso soup, and the daytime heroes are back in the grass."
+      ],
+      "rest": [
+       "(Your team rested by the hearth. Everyone is fully rested!)",
+       "Innkeeper: Come back whenever the road wears you down."
+      ]
+     },
+     "decline_lines": [
+      "Innkeeper: The room will keep. Come back whenever you're tired."
      ]
     }
    ]
@@ -670,7 +706,16 @@
    ],
    "after_battle": [
     "Okay, okay. You win. Don't tell Sensei I lost my stance in the first minute."
-   ]
+   ],
+   "spar": {
+    "done_today": [
+     "One spar a day. Sensei says the rest of the day is for holding the stance.",
+     "Come back tomorrow. I'll have lasted a whole extra minute by then."
+    ],
+    "no_money": [
+     "The entry goes in Sensei's jar. No coins, no spar. Those are his rules, not mine!"
+    ]
+   }
   },
   "kogane_dojo_student_b": {
    "name": "Student Jo",
@@ -692,7 +737,16 @@
    ],
    "after_battle": [
     "...I'll get the broom."
-   ]
+   ],
+   "spar": {
+    "done_today": [
+     "Already sparred today. The mats need sweeping either way.",
+     "Come back tomorrow, and bring your best."
+    ],
+    "no_money": [
+     "Entry first, then the match. The winner's purse comes out of everyone's entries."
+    ]
+   }
   },
   "kogane_bath_attendant": {
    "name": "Attendant",

@@ -69,6 +69,50 @@ static func is_open(story: Dictionary) -> bool:
 	return Story.has(story, OPEN_FLAG) and not Story.has(story, CLEARED_FLAG)
 
 
+## Team check at the door (a warning only: you can still climb). From the climb simulation
+## (tests/pagoda_climb_sim.gd): four heroes around Lv 13 always reached the roof, three made it a quarter to half
+## of the time, one or two never did, and a team of one Stone colour met a floor it couldn't beat.
+const TEAM_MIN := 3
+const TEAM_LEVEL_GAP := 1            # warn when your strongest hero is more than this below the first guardian
+const TEAM_WARN_HEAD := "A paper charm is pinned to the door, in the keeper's neat hand:"
+const TEAM_WARN := {
+	"small": "\"Six guardians, one cup of tea. Climbers with fewer than three heroes do not reach the top.\"",
+	"one_stone": "\"Every floor answers to a different Stone. A team of one colour will meet a floor it cannot beat.\"",
+	"low": "\"The first guardian is Lv %d. Train a little more before you climb.\"",
+}
+
+
+## The reasons to warn about this team ("small", "one_stone", "low"), in that order. [] when it looks ready.
+static func team_warnings(story: Dictionary, db: ContentDB) -> Array[String]:
+	var out: Array[String] = []
+	var party: Array = story.get("party", [])
+	if party.size() < TEAM_MIN:
+		out.append("small")
+	var stones := {}
+	var best := 0
+	for id: String in party:
+		var def := db.get_character(id) if db != null else null
+		if def != null and def.stone != "":
+			stones[def.stone] = true
+		best = maxi(best, Progression.level_of(story, id))
+	if party.size() > 1 and stones.size() == 1:
+		out.append("one_stone")
+	if best < int(FLOORS[0]["level"]) - TEAM_LEVEL_GAP:
+		out.append("low")
+	return out
+
+
+## The charm's lines for these warnings ([] when there is nothing to say).
+static func team_warning_lines(warnings: Array) -> Array:
+	if warnings.is_empty():
+		return []
+	var lines: Array = [TEAM_WARN_HEAD]
+	for w: String in warnings:
+		var line := str(TEAM_WARN.get(w, ""))
+		lines.append(line % int(FLOORS[0]["level"]) if w == "low" else line)
+	return lines
+
+
 ## Forgets the climb (the lasting "cleared" flag stays).
 static func reset(story: Dictionary) -> void:
 	var flags: Dictionary = story.get("flags", {})

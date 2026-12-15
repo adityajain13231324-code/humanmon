@@ -188,6 +188,9 @@ func _settle(yes := false, label := "") -> Dictionary:
 			continue
 		esc_frames = 0
 		if w.dialog != null and bool(w.dialog.get("_choosing")):
+			var q: Label = w.dialog.get("_label")   # the question counts as something said (e.g. "Leave the Pagoda?")
+			if q != null and q.text != "" and not heard.has(q.text):
+				heard.append(q.text)
 			var n: int = (w.dialog.get("_choice_texts") as Array).size()
 			var pick := 0 if (yes and not said_yes) else maxi(0, n - 1)
 			said_yes = said_yes or yes
@@ -264,7 +267,8 @@ func _stand_spot(w: OverworldScreen, target: Vector2i, reach: Dictionary, need_r
 			var c: Vector2i = target + dv * k
 			if not w.map.in_bounds(c) or w.map.is_blocked(c) or not w.map.warp_at(c).is_empty():
 				continue
-			if w.call("_occupant", c) != null:
+			var who: Actor = w.call("_occupant", c)
+			if who != null and who != w.player:   # the player isn't in their own way
 				continue
 			var across := true
 			for j in range(1, k):
@@ -578,7 +582,12 @@ func _run() -> void:
 	for late in [false, true]:
 		print("-- Every map, %s in the story --" % ("late" if late else "early"))
 		for map_id in Story.MAPS:
-			_use_story(_new_story(late))
+			var st := _new_story(late)
+			if late and Pagoda.is_inside(map_id):
+				# once the Pagoda is cleared its door stays shut (and standing on the roof walks you down), so the
+				# Pagoda's late state is the climb itself: every floor won, the roof not yet
+				Story.set_flag(st, Pagoda.CLEARED_FLAG, false)
+			_use_story(st)
 			await _sweep_map(map_id, late)
 	await _map_battles()
 	for id in ["route1_mara", "route1_kenji", "kogane_kaito", "trust_spider_man", "pedestal_kratos", "boss"]:

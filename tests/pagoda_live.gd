@@ -175,6 +175,7 @@ func run() -> void:
 	Story.set_flag(story, Pagoda.OPEN_FLAG)
 	said = await use_warp(w, door, [1])
 	check(said.contains("Begin the climb?") and world().map.id == "kogane_crossing", "NO keeps you outside")
+	check(said.contains("keeper's neat hand") and said.contains("fewer than three heroes"), "a two-hero team is warned at the door first")
 	said = await use_warp(w, door, [0])
 	w = await settle("pagoda_floor_1")
 	check(w.map.id == "pagoda_floor_1", "YES takes you to the first floor")
@@ -286,6 +287,52 @@ func run() -> void:
 		await drive(w, func(): w.call("_warp", out), [])
 		w = await settle("kogane_crossing")
 		check(w.player.cell == Vector2i(int(wp["x"]), int(wp["y"])) + Vector2i.DOWN, "out of %s in front of its door" % room)
+
+	# --- the Kogane Inn: sleep until night, then until morning (the game clock)
+	settings["clock"] = "game"
+	story["clock"] = 12.0 * 60.0
+	story["day"] = 1
+	story["hp"] = {"iron_man": 3}
+	w = await setup("kogane_inn", Vector2i(14, 8), "up")
+	said = await drive(w, func(): w.call("_interact"), [0])
+	check(said.contains("Rest until nightfall?"), "by day the innkeeper offers a rest until nightfall")
+	check(absf(float(story["clock"]) - WorldTime.REST_NIGHT) < 2.0 and int(story["day"]) == 1, "sleeping by day wakes you at 8 PM the same day")
+	check((story.get("hp", {}) as Dictionary).is_empty(), "and the team is healed")
+	check(said.contains("Bamboo Grove after dark"), "the innkeeper mentions who comes out at night")
+	await shot("inn_night")
+	said = await drive(w, func(): w.call("_interact"), [0])
+	check(said.contains("Rest until morning?") and absf(float(story["clock"]) - WorldTime.REST_MORNING) < 2.0 and int(story["day"]) == 2, "at night the rest lasts until 7 AM the next day")
+	var before := float(story["clock"])
+	said = await drive(w, func(): w.call("_interact"), [1])
+	check(absf(float(story["clock"]) - before) < 2.0 and said.contains("room will keep"), "NO leaves the clock alone")
+	settings["clock"] = "day"
+	said = await drive(w, func(): w.call("_interact"), [0])
+	check(said.contains("Rest for a while?") and said.contains("rested by the hearth"), "on the always-noon clock it's just a rest")
+
+	# --- the Kogane Dojo: a daily spar for a fee
+	settings["clock"] = "game"
+	Story.set_flag(story, "kogane_dojo_aki_won")
+	Story.set_flag(story, "kogane_dojo_jo_won")
+	story["money"] = 150
+	w = await setup("kogane_dojo", Vector2i(6, 9), "up")
+	said = await drive(w, func(): w.call("_interact"), [0])
+	var sb: Control = main.get("current")
+	check(sb != w and sb.get("state") != null, "a beaten student offers a paid spar, and YES starts it")
+	check(said.contains("Entry G100") and int(story["money"]) == 50, "the G100 entry is paid up front")
+	if sb != w and sb.get("state") != null:
+		var sst: BattleState = sb.get("state")
+		check(sst.fighter(1).level == DojoSpar.level(story, "kogane_dojo_student_a"), "the partner is at today's spar level")
+		await shot("dojo_spar")
+		finish(sb, "victory")
+	w = await settle("kogane_dojo")
+	check(int(story["money"]) == 250, "winning pays the G200 purse")
+	said = await drive(w, func(): w.call("_interact"), [0])
+	check(said.contains("Come back tomorrow") and main.get("current") == w and int(story["money"]) == 250, "one spar a day: Aki says come back tomorrow")
+	story["money"] = 40
+	w.player.place(Vector2i(11, 9))
+	w.player.face("up")
+	said = await drive(w, func(): w.call("_interact"), [0])
+	check(said.contains("Entry first") and main.get("current") == w and int(story["money"]) == 40 and DojoSpar.ready(story, settings, "kogane_dojo_student_b"), "without G100 Jo turns you away, and today's spar is still there")
 
 	main.queue_free()
 	await process_frame

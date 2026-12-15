@@ -93,14 +93,19 @@ def cut_out(im, tol=26, open_bottom=False):
 
 
 def shrink(im, size):
-    """Downscales cut-out pixel art: colour from a premultiplied box filter, then hard alpha."""
-    a = np.array(im).astype(float)
-    a[..., :3] *= a[..., 3:4] / 255.0
-    small = np.array(Image.fromarray(a.astype('uint8'), 'RGBA').resize(size, Image.BOX)).astype(float)
-    al = small[..., 3:4]
-    small[..., :3] = np.where(al > 0, small[..., :3] * 255.0 / np.maximum(al, 1), 0)
-    small[..., 3] = np.where(small[..., 3] >= 110, 255, 0)
-    return Image.fromarray(np.clip(small, 0, 255).astype('uint8'), 'RGBA')
+    """Downscales cut-out pixel art: colour from a premultiplied box filter, then hard alpha.
+    Each channel is shrunk on its own (as a float image): Pillow premultiplies RGBA by itself when resizing, so
+    premultiplying here as well and resizing as RGBA counted the see-through part twice and made every edge pixel
+    up to twice too bright (a light rim round every cut-out)."""
+    a = np.array(im.convert('RGBA')).astype(np.float32)
+    al = a[..., 3] / 255.0
+    planes = [a[..., k] * al for k in range(3)] + [a[..., 3]]
+    small = np.stack([np.array(Image.fromarray(p, 'F').resize(size, Image.BOX)) for p in planes], axis=-1)
+    alpha = small[..., 3]
+    cover = np.maximum(alpha / 255.0, 1e-6)
+    small[..., :3] = np.where(alpha[..., None] > 0, small[..., :3] / cover[..., None], 0)
+    small[..., 3] = np.where(alpha >= 110, 255, 0)
+    return Image.fromarray(np.clip(np.round(small), 0, 255).astype('uint8'), 'RGBA')
 
 
 def portrait(cell):

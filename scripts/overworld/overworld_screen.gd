@@ -1192,6 +1192,10 @@ func _pagoda_door_ok(w: Dictionary) -> bool:
 	busy = true
 	_suspend_movement()
 	_queued_turn = ""
+	if ask == Pagoda.ENTER_ASK:   # a team that can't reach the roof hears why first (it may still climb)
+		var warn := Pagoda.team_warning_lines(Pagoda.team_warnings(story, main.get("content")))
+		if not warn.is_empty():
+			await dialog.say(warn)
 	var yes: int = await dialog.choose(["YES", "NO"], 1, ask)
 	if yes != 0:
 		busy = false
@@ -1461,6 +1465,8 @@ func _talk(a: Actor) -> void:
 					return
 				await begin_route_trial(a)
 				return
+		elif not party.is_empty() and DojoSpar.is_student(a.actor_id) and await _dojo_rematch(a):
+			return
 	for f in entry.get("set", []):
 		Story.set_flag(story, str(f))
 	match str(entry.get("event", "")):
@@ -1468,6 +1474,8 @@ func _talk(a: Actor) -> void:
 			await _choose_starter(a)
 		"nurse_heal":
 			await _nurse_heal(a)
+		"inn_rest":
+			await _inn_rest(a, entry)
 		"heal":
 			# Mom's rest, or a place's own (the Kogane bathhouse soak says its own "heal_lines").
 			if entry.has("heal_lines") and not _reduced_motion():
@@ -1547,9 +1555,37 @@ func _after_battle_scene() -> void:
 	_save()
 
 
+## A Kogane Dojo student you've beaten once: a daily spar for a fee (scripts/game/dojo_spar.gd). Says why not
+## when they've already sparred today or you can't pay. True when the battle has started.
+func _dojo_rematch(a: Actor) -> bool:
+	var st: Dictionary = main.get("settings")
+	var who := text.npc_name(a.actor_id)
+	var spar: Dictionary = (text.section("npcs").get(a.actor_id, {}) as Dictionary).get("spar", {})
+	if not DojoSpar.ready(story, st, a.actor_id):
+		await dialog.say(StoryText.fill_all(spar.get("done_today", []), _vars()), who)
+		return false
+	var lv := DojoSpar.level(story, a.actor_id)
+	var offer := "Spar again? Entry %s, winner gets %s. (Lv %d)" % [Story.money_text(DojoSpar.FEE), Story.money_text(DojoSpar.PURSE), lv]
+	if await dialog.choose(["YES", "NOT YET"], 1, offer, who) != 0:
+		return false
+	if not DojoSpar.pay(story, st, a.actor_id):
+		await dialog.say(StoryText.fill_all(spar.get("no_money", []), _vars()) + [
+			"(The entry is %s. You have %s.)" % [Story.money_text(DojoSpar.FEE), Story.money_text(Story.money(story))]], who)
+		return false
+	_sfx("item_get")
+	if not _save().is_empty():   # as for a first match: the battle starts from a saved approach
+		Story.add_money(story, DojoSpar.FEE)
+		(story.get("dojo_spar", {}) as Dictionary).erase(a.actor_id)
+		await dialog.say(["The challenge could not be saved. Try again when saving is available."])
+		return false
+	await begin_route_trial(a, {"level": lv, "prize": DojoSpar.PURSE, "flag": ""})
+	return true
+
+
 ## Starts a map person's battle (trainer, boss or trust test) after they've said YES: the boss card for
-## the big ones, the flash, then the battle. The caller has already saved.
-func begin_route_trial(a: Actor) -> void:
+## the big ones, the flash, then the battle. The caller has already saved. `again` (a dojo rematch) can set
+## the "level", "prize" and win "flag" instead of the map's.
+func begin_route_trial(a: Actor, again := {}) -> void:
 	_suspend_movement()
 	var trust := str(a.data.get("event", "")) == "trust_battle"
 	var flag := str(a.data.get("victory_flag", a.data.get("flag", a.actor_id + "_won")))
@@ -1582,7 +1618,10 @@ func begin_route_trial(a: Actor) -> void:
 		trial["music"] = "pagoda_final_battle" if Pagoda.is_roof(map.id) else "pagoda_guardian_battle"
 		if a.data.has("items"):
 			trial["items"] = a.data["items"]
-	main.call("start_story_battle", str(a.data["encounter"]), int(a.data.get("level", 6)), a.actor_id, trial)
+	for k in ["prize", "flag"]:
+		if again.has(k):
+			trial[k] = again[k]
+	main.call("start_story_battle", str(a.data["encounter"]), int(again.get("level", a.data.get("level", 6))), a.actor_id, trial)
 
 
 func _cinema_bars_on() -> bool:
@@ -1755,6 +1794,35 @@ func _take_route_pickup(cell: Vector2i) -> void:
 func _heal_team() -> void:
 	Story.clear_party_hp(story)
 	_sfx("heal")
+
+
+## The Kogane Inn: by day you sleep until night, at night until morning (WorldTime.rest), and the team is
+## healed. On the PC clock or always-noon the clock can't move, so it's just a rest. The talk entry's
+## "rest_lines" has what is said after waking up ("night", "morning" or "rest"), "decline_lines" for NO.
+func _inn_rest(keeper: Actor, entry: Dictionary) -> void:
+	var st: Dictionary = main.get("settings")
+	var who := text.npc_name(keeper.actor_id)
+	var want := WorldTime.rest_target(WorldTime.now(story, st))
+	var offer := "Rest for a while?"
+	if WorldTime.mode(st) == "game":
+		offer = "Rest until morning?" if want == "morning" else "Rest until nightfall?"
+	if await dialog.choose(["YES", "NO"], 1, offer, who) != 0:
+		await dialog.say(StoryText.fill_all(entry.get("decline_lines", []), _vars()), who)
+		return
+	var quick := _reduced_motion()
+	if not quick:
+		var dark := create_tween()
+		dark.tween_property(_flash, "color", Color(0, 0, 0, 1), 0.5)
+		await dark.finished
+	var slept := WorldTime.rest(story, st)
+	_heal_team()
+	if not quick:
+		await get_tree().create_timer(0.7).timeout
+		var light := create_tween()
+		light.tween_property(_flash, "color", Color(0, 0, 0, 0), 0.6)
+		await light.finished
+	var said: Dictionary = entry.get("rest_lines", {})
+	await dialog.say(StoryText.fill_all(said.get(slept if slept != "" else "rest", []), _vars()))
 
 
 ## The Humanmon Center nurse: asks, turns to the machine, heals, bows.

@@ -125,6 +125,19 @@ def self_test():
     box[26:38, 26:38] = (255, 255, 255, 255)
     check(trapped(box)[0] >= TRAPPED_LIMIT - 10, 'self-test: the trapped rule catches white closed inside')
     check(trapped(good)[0] == 0, 'self-test: the trapped rule leaves a clean picture alone')
+    # the shrink every cut-out goes through keeps edge colours true (it used to make them up to twice too bright:
+    # Pillow premultiplies RGBA itself, and the tool premultiplied again, which left a light rim round everything)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import gemini_buildings
+    import use_gemini_packs_2_3
+    edge = np.zeros((2, 2, 4), np.uint8)
+    edge[0] = (100, 60, 50, 255)                       # top half solid, bottom half see-through
+    for name, fn in (('pack shrink', lambda im: use_gemini_packs_2_3.shrink(im, (1, 1))),
+                     ('building shrink', lambda im: gemini_buildings.shrink(im, (1, 1))),
+                     ('sharp building shrink', lambda im: gemini_buildings.shrink(im, (1, 1), sharp=True))):
+        px = np.array(fn(Image.fromarray(edge, 'RGBA'))).astype(int)[0, 0]
+        check(px[3] == 255 and abs(px[:3] - np.array([100, 60, 50])).max() <= 3,
+              'self-test: the %s keeps an edge pixel its own colour (got %s)' % (name, tuple(px[:3])))
     field = np.zeros((80, 80, 4), int)
     field[...] = (90, 170, 70, 255)
     field[10:14, 10:14] = (250, 250, 250, 255)         # a flower

@@ -127,6 +127,10 @@ func _town_door() -> void:
 
 
 func _rules(content: ContentDB) -> void:
+	var dex: Dictionary = HeroCodex.catalog(content)
+	_check((dex["ids"] as Array).has("minato"), "Minato (the roof's prize) has a Humandex page")
+	_check(str((dex["where"] as Dictionary).get("minato", [""])[0]).contains("Pagoda"), "his page says he is found at the Pagoda")
+	_check(HeroCodex.entry("minato") != "", "Prof. Hale wrote a note about Minato")
 	var s := Story.new_story("Climber")
 	Story.give_starter(s, "iron_man")
 	_check(not Pagoda.is_open(s), "closed before the Warden")
