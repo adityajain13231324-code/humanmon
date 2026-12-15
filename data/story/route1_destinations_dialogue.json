@@ -424,6 +424,7 @@
      "lines": [
       "Welcome to the Pagoda Trial. Five floors, five guardians, and one more waiting on the roof.",
       "Each guardian holds a Stone's colour. Beat them and the red rope on their stairs falls.",
+      "Every floor is a different Stone, all six by the roof. Bring a mixed team: one colour alone will not reach the top.",
       "No saving on the way up, and no tea until the fifth floor is won.",
       "If your team falls, you wake at my door and the climb starts over. The stairs down end your climb too."
      ]
@@ -579,6 +580,167 @@
      ]
     }
    ]
+  },
+  "kogane_innkeeper": {
+   "name": "Innkeeper",
+   "talk": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "lines": [
+      "Welcome back! The whole town saw the Pagoda lanterns burning all night.",
+      "Every guest at breakfast was talking about you. I may have to put up a plaque."
+     ]
+    },
+    {
+     "lines": [
+      "Welcome to the Kogane Inn! I'm sorry, every room is taken until the rail opens again.",
+      "But the hearth is free and so is the tea. Sit as long as you like."
+     ]
+    }
+   ]
+  },
+  "kogane_inn_guest": {
+   "name": "Traveller",
+   "talk": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "lines": [
+      "You climbed the whole Pagoda? I made it to the second floor and woke up on the steps outside.",
+      "Tell me everything. Slowly. I want to write it down."
+     ]
+    },
+    {
+     "lines": [
+      "I came for the rail and stayed for the soup.",
+      "They say the Pagoda across town tests anyone who has faced a Warden. Five floors, and something waiting on the roof."
+     ]
+    }
+   ]
+  },
+  "kogane_dojo_master": {
+   "name": "Sensei Oda",
+   "talk": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "lines": [
+      "You reached the roof of the Pagoda.",
+      "Then you already know what I teach here: a fighter who keeps getting up cannot be beaten."
+     ]
+    },
+    {
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
+     "lines": [
+      "You faced the Warden in the cave. The Pagoda doors will open for you now.",
+      "Five guardians, one after another, and no rest until the fifth is beaten. Train first. Then climb."
+     ]
+    },
+    {
+     "lines": [
+      "A visitor. Good. My students fight with their fists. You fight beside your partner.",
+      "Both need the same thing: get up one more time than you fall."
+     ]
+    }
+   ]
+  },
+  "kogane_dojo_student_a": {
+   "name": "Student Aki",
+   "talk": [
+    {
+     "if": [
+      "kogane_dojo_aki_won"
+     ],
+     "lines": [
+      "Four minutes and twelve seconds in my stance now. Your fault. I train harder when I lose."
+     ]
+    },
+    {
+     "lines": [
+      "Sensei says I can't spar with people until I can hold a stance for an hour.",
+      "But he never said anything about sparring with Humanmons. Want to try?"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Okay, okay. You win. Don't tell Sensei I lost my stance in the first minute."
+   ]
+  },
+  "kogane_dojo_student_b": {
+   "name": "Student Jo",
+   "talk": [
+    {
+     "if": [
+      "kogane_dojo_jo_won"
+     ],
+     "lines": [
+      "I swept every mat in the dojo after our match. Twice. It was worth it."
+     ]
+    },
+    {
+     "lines": [
+      "We spar every morning. Whoever loses sweeps the mats.",
+      "You look like you've never swept a mat in your life. Let's change that!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "...I'll get the broom."
+   ]
+  },
+  "kogane_bath_attendant": {
+   "name": "Attendant",
+   "talk": [
+    {
+     "lines": [
+      "Welcome to the Kogane bathhouse! The water is hot and the towels are warm.",
+      "Go on, soak as long as you like. Your partners too."
+     ],
+     "event": "heal",
+     "heal_lines": [
+      "(Your team sank into the steaming water. Everyone is fully rested!)",
+      "Attendant: Come back after every hard climb. A hot soak fixes everything except a lost battle."
+     ]
+    }
+   ]
+  },
+  "kogane_bath_guest": {
+   "name": "Old Bather",
+   "talk": [
+    {
+     "lines": [
+      "Ahh. I've been coming here for sixty years. The water's the same. The fan is new.",
+      "Well. Twenty years old, that fan. Still new to me."
+     ]
+    }
+   ]
+  },
+  "kogane_shrine_keeper": {
+   "name": "Shrine Keeper",
+   "talk": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "lines": [
+      "The six lanterns on the Pagoda burned together last night. I have waited my whole life to see that.",
+      "Look after the guardian who came down with you. He chose you. That is rarer than any Stone."
+     ]
+    },
+    {
+     "lines": [
+      "Welcome. This shrine is older than the town around it.",
+      "The six circles carved above the door are the Stones. The open hand means they are given, never taken.",
+      "The Pagoda behind us was built to test those who carry them. Five floors, and the roof above."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -667,55 +829,176 @@
   "grove_jizo": [
    "A small stone jizo in a red bib, worn smooth by the rain. Someone has left fresh bamboo leaves at its feet.",
    "\"Keep the grove quiet, and it keeps you safe.\""
+  ],
+  "kogane_home_futon": [
+   "Futons folded neatly for the day. They look soft enough to fall into."
+  ],
+  "kogane_home_bonsai": [
+   "A tiny pine in a dish. Someone trims it with very small scissors."
+  ],
+  "kogane_home_table": [
+   "A low table with a teapot and cups. One cup is still warm."
+  ],
+  "kogane_home_veg": [
+   "Radish, carrots and a cabbage, chopped and ready for the pot."
+  ],
+  "kogane_home_jar": [
+   "A big clay jar of pickled plums. The lid is tied down tight."
+  ],
+  "kogane_home_toys": [
+   "A basket of toys: a wooden sword, a spinning top and a paper Stone painted gold."
+  ],
+  "kogane_home_dishes": [
+   "Bowls and plates stacked by size. Not one of them is chipped."
+  ],
+  "kogane_home_lantern_line": [
+   "Paper lanterns hang drying on a string: red, white, blue and gold. None of them is lit yet."
+  ],
+  "kogane_home_bamboo": [
+   "Bundles of split bamboo, waiting to become lantern ribs."
+  ],
+  "kogane_home_tea": [
+   "A low table with a teapot. Tomo's tea has gone cold again."
+  ],
+  "kogane_inn_stairs": [
+   "The stairs up to the guest rooms. A little sign says: GUESTS ONLY, PLEASE."
+  ],
+  "kogane_inn_bonsai": [
+   "A bonsai pine on a stand. Its trunk twists like a dragon's tail."
+  ],
+  "kogane_inn_screen": [
+   "A folding screen painted with cranes flying over the river."
+  ],
+  "kogane_inn_hearth": [
+   "A sunken hearth. The kettle over the coals hums quietly to itself."
+  ],
+  "kogane_inn_table": [
+   "A low table ringed with cushions. Travellers swap stories here at night."
+  ],
+  "kogane_inn_hall": [
+   "The hallway to the guest rooms. Somebody in there is snoring very politely."
+  ],
+  "kogane_inn_keys": [
+   "Room keys on wooden tags. Every hook is empty: the inn is full."
+  ],
+  "kogane_inn_shoes": [
+   "Guest slippers, lined up toe to toe."
+  ],
+  "kogane_dojo_scroll": [
+   "Two hanging scrolls: a tiger and a dragon. Strength on one side, patience on the other."
+  ],
+  "kogane_dojo_drum": [
+   "A big taiko drum. Sensei strikes it to start and end each lesson."
+  ],
+  "kogane_dojo_altar": [
+   "A raised platform with a single cushion. Only Sensei sits there."
+  ],
+  "kogane_dojo_rack": [
+   "Wooden practice swords and staffs in a neat rack. Nothing sharp."
+  ],
+  "kogane_dojo_dummy": [
+   "A wooden training post, worn smooth where a thousand blows have landed."
+  ],
+  "kogane_dojo_bucket": [
+   "A bucket of water and a ladle. Training is thirsty work."
+  ],
+  "kogane_dojo_mats": [
+   "Spare tatami mats, stacked and ready."
+  ],
+  "kogane_bath_lockers": [
+   "Rows of little wooden lockers for clothes and towels."
+  ],
+  "kogane_bath_blue": [
+   "The blue curtain leads to the men's bath. Warm steam drifts out."
+  ],
+  "kogane_bath_red": [
+   "The red curtain leads to the women's bath."
+  ],
+  "kogane_bath_mural": [
+   "A painted mural: a snowy mountain over a still blue lake."
+  ],
+  "kogane_bath_scale": [
+   "An old weighing scale. You decide not to step on it."
+  ],
+  "kogane_bath_bench": [
+   "A bench for cooling off after a hot soak."
+  ],
+  "kogane_bath_towels": [
+   "Fresh towels folded into perfect squares, and two little wooden buckets."
+  ],
+  "kogane_bath_fan": [
+   "An electric fan turns slowly back and forth. Bliss."
+  ],
+  "kogane_shrine_bell": [
+   "A bronze bell in a wooden frame. Its rope is worn smooth by many hands."
+  ],
+  "kogane_shrine_lantern": [
+   "A stone lantern. A small flame flickers inside."
+  ],
+  "kogane_shrine_altar": [
+   "The altar holds a round mirror, two candles, rice cakes and a little pile of oranges."
+  ],
+  "kogane_shrine_box": [
+   "An offering box. Somewhere inside, a coin rattles."
+  ],
+  "kogane_shrine_charms": [
+   "Paper charms and a folded red cloth. One charm shows six small circles around an open hand."
+  ],
+  "pagoda_drum": [
+   "A great drum. The guardian strikes it whenever a challenger arrives."
+  ],
+  "pagoda_stones": [
+   "Training stones, some heavier than a person. One has a handprint pressed deep into it."
+  ],
+  "pagoda_weights": [
+   "Iron weights and a barbell, stacked very neatly."
+  ],
+  "pagoda_garden": [
+   "A raked sand garden with three still stones. The lines in the sand never move."
+  ],
+  "pagoda_koi": [
+   "A koi pond with lily pads. The fish circle slowly, in no hurry at all."
+  ],
+  "pagoda_tea_corner": [
+   "A tea corner: a kettle on the coals, two cups and two cushions."
+  ],
+  "pagoda_spire": [
+   "The bronze spire rises into the sky. Nine rings, one above the other."
+  ],
+  "pagoda_hatch_lid": [
+   "The lid of the hatch back down into the Pagoda."
   ]
  },
  "doors": {
-  "kogane_inn": [
-   "KOGANE INN",
-   "A note on the door: Rooms full until the rail reopens. Sorry!"
-  ],
   "kogane_mill": [
    "The mill door is shut. Inside, the millstones rumble with the wheel."
   ],
-  "kogane_dojo": [
-   "Shouts and the thump of practice mats come through the door.",
-   "A sign: CLOSED FOR TRAINING. CHALLENGE OUR STUDENTS OUTSIDE."
-  ],
-  "kogane_bathhouse": [
-   "The bathhouse is warm and steamy. A sign says: CLEANING UNTIL EVENING."
-  ],
-  "kogane_shrine": [
-   "The shrine doors are closed. Six circles are carved above them, around an open hand."
-  ],
-  "kogane_pagoda": [
-   "The Pagoda doors are barred. A paper charm reads: \"Only those who have faced a Warden may climb.\""
-  ],
   "kogane_house_2": [
-   "It's locked."
+   "Nobody's home right now."
   ],
   "kogane_house_4": [
-   "It's locked. A cat watches you from the window."
+   "Nobody's home right now. A cat watches you from the window."
   ],
   "kogane_house_5": [
-   "It's locked."
+   "Nobody's home right now."
   ],
   "kogane_house_6": [
-   "It's locked. Someone is cooking inside. It smells like miso."
+   "Nobody's home right now. Through the window, a pot of miso is keeping warm on the stove."
   ],
   "kogane_house_7": [
-   "It's locked. A cat watches you from the window."
+   "Nobody's home right now. A cat watches you from the window."
   ],
   "kogane_house_8": [
-   "It's locked."
+   "Nobody's home right now."
   ],
   "kogane_house_9": [
-   "It's locked. Someone is cooking inside. It smells like miso."
+   "Nobody's home right now. Through the window, a pot of miso is keeping warm on the stove."
   ],
   "kogane_house_11": [
-   "It's locked."
+   "Nobody's home right now."
   ],
   "kogane_house_12": [
-   "It's locked. Someone is cooking inside. It smells like miso."
+   "Nobody's home right now. Through the window, a pot of miso is keeping warm on the stove."
   ]
  }
 }

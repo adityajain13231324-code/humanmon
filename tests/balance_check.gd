@@ -56,6 +56,15 @@ func _initialize() -> void:
 	for st: String in STARTERS:
 		_fight("", "%s Lv12 alone vs Kaito (Batman Lv12)" % st, {st: 12}, "kogane_kaito", 12)
 		_fight("", "%s Lv12 + Spider-Man Lv10 vs Kaito (Lv12)" % st, {st: 12, "spider_man": 10}, "kogane_kaito", 12)
+	for st: String in STARTERS:
+		_fight("", "%s Lv11 vs Dojo Aki (Black Widow Lv11)" % st, {st: 11}, "kogane_dojo_aki", 11)
+		_fight("", "%s Lv12 vs Dojo Jo (Rock Lee Lv12)" % st, {st: 12}, "kogane_dojo_jo", 12)
+	# The Pagoda guardians one at a time, at full HP. The climb itself carries damage from floor to floor; its
+	# levels were tuned with a whole-climb simulation (docs/IMPLEMENTATION_DECISIONS.md, "Pagoda balance").
+	for f: Dictionary in Pagoda.FLOORS:
+		for st: String in STARTERS:
+			_fight("", "%s13+Spidey11+Naruto11 vs %s Lv%d" % [st, f["hero"], f["level"]],
+					{st: 13, "spider_man": 11, "naruto": 11}, "pagoda_" + str(f["hero"]), int(f["level"]), {"guardian": true})
 	for hero: String in ["naruto", "sasuke", "kakashi", "itachi", "madara", "minato", "rock_lee", "gaara"]:
 		for st: String in STARTERS:
 			_fight("", "%s Lv10 vs wild %s Lv11" % [st, hero], {st: 10}, "wild", 11, {"wild": hero})

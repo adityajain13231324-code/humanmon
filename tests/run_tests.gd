@@ -1394,7 +1394,8 @@ func t_interiors() -> void:
 			check(ResourceLoader.exists(m.lights_path), "Comet Hollow has a night light overlay")
 			check(not m.find_path(Vector2i(27, 16), Vector2i(14, 12)).is_empty(), "crater entrance connects to device approach")
 		elif not Story.LARGE_ROUTE_MAPS.has(id):
-			check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 400, "%s is an indoor room about one screen big (taller ones scroll a little)" % id)
+			# 448 = the Kogane dojo's practice hall (14 tiles tall), the biggest room; it scrolls a little more
+			check(m.indoor and m.width * 32 <= 640 and m.height * 32 <= 448, "%s is an indoor room about one screen big (taller ones scroll a little)" % id)
 		check(ResourceLoader.exists(m.ground_path) and (m.above_path == "" or ResourceLoader.exists(m.above_path)), "%s pictures exist" % id)
 		eq(text.check_map(m), [] as Array[String], "%s: every person and sign has text" % id)
 		var sp := m.spawn("entrance")
@@ -1405,9 +1406,13 @@ func t_interiors() -> void:
 		for w in m.warps:
 			var c := Vector2i(int(w["x"]), int(w["y"]))
 			var dest := TownMap.load_file("res://data/maps/%s.json" % w["to"])
-			if str(w["kind"]) == "door":   # stairs up (walk into them like a door)
+			if str(w["kind"]) == "door":   # stairs (walk into them like a door): up from the tile below, down from the tile above
+				var down := str(w.get("dir", "up")) == "down"
 				check(dest.errors.is_empty() and dest.spawns.has(str(w["spawn"])), "%s: the stairs lead to %s" % [id, w["to"]])
-				check(not m.find_path(entry, c + Vector2i(0, 1)).is_empty(), "%s: the stairs can be reached" % id)
+				var front := c + (Vector2i.UP if down else Vector2i.DOWN)
+				check(front == entry or not m.find_path(entry, front).is_empty(), "%s: the stairs can be reached" % id)
+				if down and not Story.LARGE_ROUTE_MAPS.has(id) and not dest.indoor:
+					mats += 1   # the Pagoda's stairs down lead out of the building
 				continue
 			mats += 1
 			check(str(w["kind"]) == "step" and Story.MAPS.has(str(w["to"])), "%s doormat leads out" % id)

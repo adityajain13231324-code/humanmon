@@ -498,3 +498,52 @@ Tests: `field_feel_test.gd` (the three homes in and out, the burst frames and ti
 - **Tests:** `tests/wild_moods_test.gd` now also checks, for every hero in every wild area, that a Stone can catch it,
   that it can come out at some time or weather, that it has Humandex notes, and that each area's map has enough open
   tall grass for the heroes it lets out at once.
+
+## The Pagoda Trial and the Kogane rooms (Claude, 2026-12-15, branch claude/pagoda-trial)
+
+The owner's tower idea, worked out in `docs/PAGODA_TRIAL_AND_KOGANE_ROOMS_PLAN.md`, with the owner's choices: it opens
+after the Ink Warden, the final hero is Minato (joins at Lv 20), floor 5 is Itachi, items are allowed, and the Inn,
+Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini pack 10 (`docs/GEMINI_ASSET_PROMPTS_10.txt`).
+
+- **Rules** (`scripts/game/pagoda.gd`): five guardian floors and the roof, one Stone each. Guardians can't be caught
+  (a Stone is refused with the guardian's own line). The climb lives only in flags starting `pagoda_climb_`: losing,
+  taking the stairs down, quitting to the title or loading a save clears them, so every climb starts on floor 1.
+  No saving inside (the game saves at the door, before the first floor). Team damage carries from floor to floor; the
+  keeper's tea heals once, after floor 5. Losing wakes you at the door, healed. Win on the roof: Minato joins (or goes to
+  the PC box when the team is full), a 2000 prize and 2 Revive Shards + a Star Salve, all six lanterns stay lit, the
+  doors close for good and the keeper walks you down.
+- **Balance** (guardian levels 12, 13, 13, 13, 14 and Minato 16; the plan's first guess was 14-20). A whole-climb
+  simulation (`tests/balance_check.gd` has the single-floor rows) with HP carried between floors and the tea after
+  floor 5: at 14-20 even a Lv 15 team of four cleared it 3% of the time and Darth Vader was a wall from Lv 15 (0 wins).
+  At the new levels, playing like a person (switching to a good matchup, using ULTIMATE and TEAM-UP): a Lv 13 team of
+  four clears it every time, a Lv 13 team of three about a quarter to half the time, one or two heroes never. A team
+  of all one Stone colour can stall on the floor that beats it; the keeper now says so before you start ("Bring a
+  mixed team"). Minato still joins at Lv 20 as decided: the reward is bigger than the fight.
+- **Maps** (`tools/make_pagoda_and_kogane_rooms.py`): each Gemini room is halved to 32 px a tile and gets a walk grid
+  drawn by hand over it; the tool refuses to write a room where any spot, door, stair or person can't be reached.
+  The red rope painted across each floor's stairs is cut into its own picture (laid over the room until the guardian
+  falls) and painted out of the room underneath by copying the stair treads from above (their spacing is measured
+  per floor). Stairs and doors you walk into are blocked tiles with a door warp, so they work from the tile in front.
+- **On screen** (`scripts/story/pagoda_scenes.gd`): the six-lantern climb meter at the top, the floor's name on the
+  owner's wooden plaque under it (instead of the usual place banner, which would cover the lanterns), the rope dropping
+  and a lantern lighting after a win, the tea, and the walk down. Reduced Motion: no slides or fades, everything still
+  happens. The guardians stand as glowing heroes in their Stone's colour, with their battle art.
+- **Kogane rooms:** houses 1, 3 and 10 now use the owner's painted rooms; the Inn, Dojo, Bathhouse and Shrine hall can
+  be entered. The Dojo's two students (Aki: Black Widow Lv 11, Jo: Rock Lee Lv 12) give one sparring match each, a
+  little XP before the climb; Kaito outside already sends you there. The bathhouse attendant gives a free soak that
+  heals the team. **Not built from the plan:** the paid inn rest (the clinic two streets away heals for free, so the
+  innkeeper keeps "every room is taken"), the shrine monk's bell token (the Pagoda door simply opens once the Warden is
+  beaten, and says why before that) and rematch climbs (the plan marked them "for later"). The nine other houses say
+  "Nobody's home right now."
+- **Town:** the five-storey pagoda picture replaces the old one; five new doors with door-opening frames
+  (`data/maps/door_frames.json`). `tools/make_kogane_home.py` (the old code-drawn homes) now refuses to run unless
+  given `--old`, so it can't overwrite the painted rooms.
+- **Tests:** `tests/pagoda_test.gd` (rules, every floor and room map, the town door, assets) and `tests/pagoda_live.gd`
+  (a whole climb on the real screens: the barred door, NO and YES, the rope, SAVE refused, a win, a loss, the tea,
+  Minato joining, the walk down, then in and out of all seven rooms).
+- **Room checks:** the room builder now counts people as standing in the way (as `tests/run_tests.gd` does) and checks
+  every sign can be read; two people who blocked a sign were moved (the inn guest, Taro in house 3). The general room
+  test now knows the Pagoda's stairs: up from the tile below, down from the tile above, and the stairs down count as
+  the way out. The Dojo is 14 tiles tall, so the one-screen room limit is now 448 px tall (it scrolls a little).
+- **Town pagoda picture:** a pocket of the Gemini picture's white sheet was trapped between each porch lantern and the
+  wall; it is cleared the same way pack 9 cleared the inn's lanterns (`clear_leaks`, only inside two porch boxes).

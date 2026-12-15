@@ -40,7 +40,7 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"route1_gentle_heal", "route1_departure_gust", "route1_stone_deflect",
 	# battle status feedback (owner pack)
 	"miss", "stun",
-	# the Pagoda Trial (docs/GEMINI_ASSET_PROMPTS_10.txt, part C): quiet until the owner's files arrive
+	# the Pagoda Trial's sounds (the owner's Gemini sound pack 10; levels in data/audio/sfx_levels.json)
 	"pagoda_gong", "stairs_wood", "rope_drop", "tea_pour", "lantern_light"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.

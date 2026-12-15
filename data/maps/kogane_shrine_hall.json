@@ -1,0 +1,147 @@
+{
+ "id": "kogane_shrine_hall",
+ "name": "Kogane Shrine",
+ "width": 14,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_shrine_hall_ground.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "##############",
+  "##############",
+  "##############",
+  "##....##....##",
+  "##..........##",
+  "##..........##",
+  "##..........##",
+  "######..######"
+ ],
+ "terrain": [
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++"
+ ],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_shrine"
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_shrine"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   6,
+   8,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_shrine_bell",
+   "cells": [
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kogane_shrine_lantern",
+   "cells": [
+    [
+     4,
+     4
+    ],
+    [
+     9,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kogane_shrine_altar",
+   "cells": [
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kogane_shrine_box",
+   "cells": [
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "kogane_shrine_charms",
+   "cells": [
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_shrine_keeper",
+   "sprite": "aide",
+   "x": 9,
+   "y": 6,
+   "facing": "left",
+   "move": "look"
+  }
+ ],
+ "counters": [],
+ "buildings": [],
+ "blots": [],
+ "flowers": [],
+ "sparkles": []
+}

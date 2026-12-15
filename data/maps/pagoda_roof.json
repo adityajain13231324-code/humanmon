@@ -1,0 +1,123 @@
+{
+ "id": "pagoda_roof",
+ "name": "Pagoda - The Sky Platform",
+ "width": 14,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "pagoda_climb",
+ "ground": "res://assets/overworld/pagoda/pagoda_roof_ground.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "##....##....##",
+  "##..........##",
+  "##..........##",
+  "##..........##",
+  "##..........##",
+  "##..........##",
+  "##......#...##",
+  "##....###...##",
+  "##############",
+  "##############"
+ ],
+ "terrain": [
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "pagoda_spire",
+   "cells": [
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "pagoda_hatch_lid",
+   "cells": [
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     9
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "pagoda_guardian_6",
+   "sprite": "kogane_monk",
+   "sprite_path": "res://assets/battle/sheets/shinobi/minato.png",
+   "actor_kind": "hero",
+   "glow": "#3fae5a",
+   "x": 7,
+   "y": 5,
+   "facing": "down",
+   "move": "still",
+   "event": "pagoda_battle",
+   "encounter": "pagoda_minato",
+   "level": 16,
+   "victory_flag": "pagoda_cleared",
+   "hero": "minato",
+   "join_level": 20,
+   "prize": 2000,
+   "items": {
+    "revive_shard": 2,
+    "star_salve": 1
+   },
+   "hide_if": "pagoda_cleared"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   6,
+   8,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "door",
+   "dir": "down",
+   "quiet": true,
+   "to": "kogane_crossing",
+   "spawn": "from_pagoda"
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "kind": "door",
+   "dir": "down",
+   "quiet": true,
+   "to": "kogane_crossing",
+   "spawn": "from_pagoda"
+  }
+ ],
+ "counters": []
+}

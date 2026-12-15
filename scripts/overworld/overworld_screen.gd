@@ -743,7 +743,10 @@ func _on_enter() -> void:
 		exit_door.queue_free()
 	if str(session.get("banner_map", "")) != map.id:
 		session["banner_map"] = map.id
-		_show_banner()
+		if Pagoda.is_inside(map.id):
+			PagodaScenes.show_plaque(main, self)   # the floor's name on a wooden plaque, under the lantern meter
+		else:
+			_show_banner()
 	if not Story.has(story, "start_thought"):
 		Story.set_flag(story, "start_thought")
 		await dialog.say(StoryText.fill_all(text.lines("start_thought"), _vars()))
@@ -1466,8 +1469,14 @@ func _talk(a: Actor) -> void:
 		"nurse_heal":
 			await _nurse_heal(a)
 		"heal":
+			# Mom's rest, or a place's own (the Kogane bathhouse soak says its own "heal_lines").
+			if entry.has("heal_lines") and not _reduced_motion():
+				var steam := create_tween()
+				steam.tween_property(_flash, "color", Color(1, 1, 1, 0.45), 0.35)
+				steam.tween_property(_flash, "color", Color(1, 1, 1, 0.0), 0.5)
+				await steam.finished
 			_heal_team()
-			await dialog.say(StoryText.fill_all(text.section("events").get("home_heal", []), _vars()))
+			await dialog.say(StoryText.fill_all(entry.get("heal_lines", text.section("events").get("home_heal", [])), _vars()))
 		"give":
 			var bag: Dictionary = story.get_or_add("bag", {})
 			var gift: Dictionary = entry.get("items", {})
@@ -1553,10 +1562,8 @@ func begin_route_trial(a: Actor) -> void:
 		await boss_splash(str(sp[0]), str(sp[1]), str(sp[2]) % int(a.data.get("level", 6)), sp[3])
 		if not bars_were:
 			cinema_bars(false)
-	_sfx("route_trainer_notice")
 	var guardian := str(a.data.get("event", "")) == "pagoda_battle"
-	if guardian:
-		_sfx("pagoda_gong")
+	_sfx("pagoda_gong" if guardian else "route_trainer_notice")   # a guardian is announced by the Pagoda's gong
 	await _encounter_transition(a, Color("78708e"), 0, 0.0, false)   # they've already noticed you
 	var trial := {
 		"flag": flag,

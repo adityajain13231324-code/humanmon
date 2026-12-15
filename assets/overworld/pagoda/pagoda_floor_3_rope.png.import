@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kjrbwib5k7nv"
-path="res://.godot/imported/kogane_home_3_above.png-0938f2da2c9bedec69e0e8923b8433bc.ctex"
+uid="uid://b5w183gsf811d"
+path="res://.godot/imported/pagoda_floor_3_rope.png-cd3f060eeb09ebdba54334d50eacbbea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/overworld/route1_destinations/kogane_home_3_above.png"
-dest_files=["res://.godot/imported/kogane_home_3_above.png-0938f2da2c9bedec69e0e8923b8433bc.ctex"]
+source_file="res://assets/overworld/pagoda/pagoda_floor_3_rope.png"
+dest_files=["res://.godot/imported/pagoda_floor_3_rope.png-cd3f060eeb09ebdba54334d50eacbbea.ctex"]
 
 [params]
 

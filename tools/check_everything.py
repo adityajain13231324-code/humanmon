@@ -43,6 +43,8 @@ TESTS = [
     ("mom_progression_test.gd", "Mom's lines and healing as the story moves", 6),
     ("route1_destinations_test.gd", "Route 1 places and their rules", 6),
     ("route1_destinations_live.gd", "Route 1 places on the real map", 8),
+    ("pagoda_test.gd", "the Pagoda Trial rules, floors and the Kogane rooms", 4),
+    ("pagoda_live.gd", "a whole Pagoda climb and the Kogane rooms on the real screens", 10),
     ("route1_travel_test.gd", "walking between Route 1 maps", 6),
     ("route1_ledges_test.gd", "Route 1 ledges", 5),
     ("route1_spar_regressions.gd", "Goku's spar", 6),

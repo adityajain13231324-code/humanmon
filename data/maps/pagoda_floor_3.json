@@ -1,0 +1,110 @@
+{
+ "id": "pagoda_floor_3",
+ "name": "Pagoda - Hall of Mirrors",
+ "width": 14,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "pagoda_climb",
+ "ground": "res://assets/overworld/pagoda/pagoda_floor_3_ground.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "##############",
+  "##############",
+  "####.......###",
+  "###.........##",
+  "###.........##",
+  "####.......###",
+  "####......####",
+  "####......####",
+  "######..######",
+  "##############"
+ ],
+ "terrain": [
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++"
+ ],
+ "buildings": [],
+ "signs": [],
+ "npcs": [
+  {
+   "id": "pagoda_guardian_3",
+   "sprite": "kogane_monk",
+   "sprite_path": "res://assets/battle/sheets/loki.png",
+   "actor_kind": "hero",
+   "glow": "#d23c3c",
+   "x": 7,
+   "y": 6,
+   "facing": "down",
+   "move": "still",
+   "event": "pagoda_battle",
+   "encounter": "pagoda_loki",
+   "level": 13,
+   "victory_flag": "pagoda_climb_f3"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   6,
+   10,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 6,
+   "y": 3,
+   "kind": "door",
+   "dir": "up",
+   "quiet": true,
+   "to": "pagoda_floor_4",
+   "spawn": "entrance",
+   "require_flag": "pagoda_climb_f3",
+   "blocked_line": "A red rope blocks the stairs up. The guardian of this floor is watching."
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "kind": "door",
+   "dir": "up",
+   "quiet": true,
+   "to": "pagoda_floor_4",
+   "spawn": "entrance",
+   "require_flag": "pagoda_climb_f3",
+   "blocked_line": "A red rope blocks the stairs up. The guardian of this floor is watching."
+  },
+  {
+   "x": 6,
+   "y": 11,
+   "kind": "door",
+   "dir": "down",
+   "quiet": true,
+   "to": "kogane_crossing",
+   "spawn": "from_pagoda"
+  },
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "door",
+   "dir": "down",
+   "quiet": true,
+   "to": "kogane_crossing",
+   "spawn": "from_pagoda"
+  }
+ ],
+ "counters": []
+}

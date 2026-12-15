@@ -19,12 +19,12 @@ const DOOR_POS := [66, 14]                       # the tile in front of the Pago
 const HEAL_AFTER := 4                            # floor index (0-based) after which the keeper pours tea
 ## One entry per floor, bottom to top. The last one is the roof and its hero joins you.
 const FLOORS := [
-	{"map": "pagoda_floor_1", "hall": "Hall of Stone", "stone": "power", "hero": "hulk", "level": 14},
-	{"map": "pagoda_floor_2", "hall": "Hall of Distance", "stone": "space", "hero": "boba_fett", "level": 15},
-	{"map": "pagoda_floor_3", "hall": "Hall of Mirrors", "stone": "reality", "hero": "loki", "level": 16},
-	{"map": "pagoda_floor_4", "hall": "Hall of Embers", "stone": "soul", "hero": "darth_vader", "level": 17},
-	{"map": "pagoda_floor_5", "hall": "Hall of Still Water", "stone": "mind", "hero": "itachi", "level": 18},
-	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 20},
+	{"map": "pagoda_floor_1", "hall": "Hall of Stone", "stone": "power", "hero": "hulk", "level": 12},
+	{"map": "pagoda_floor_2", "hall": "Hall of Distance", "stone": "space", "hero": "boba_fett", "level": 13},
+	{"map": "pagoda_floor_3", "hall": "Hall of Mirrors", "stone": "reality", "hero": "loki", "level": 13},
+	{"map": "pagoda_floor_4", "hall": "Hall of Embers", "stone": "soul", "hero": "darth_vader", "level": 13},
+	{"map": "pagoda_floor_5", "hall": "Hall of Still Water", "stone": "mind", "hero": "itachi", "level": 14},
+	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 16},
 ]
 const MAPS := ["pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
 const ENTER_ASK := "Once you begin, you climb until you win or fall. Begin the climb?"
@@ -51,8 +51,9 @@ static func floor_flag(i: int) -> String:
 	return CLEARED_FLAG if i == MAPS.size() - 1 else CLIMB + "f%d" % (i + 1)
 
 
+## Once the roof is won every floor counts as won (all six lanterns burn), even though the climb flags are gone.
 static func floor_won(story: Dictionary, i: int) -> bool:
-	return i >= 0 and i < MAPS.size() and Story.has(story, floor_flag(i))
+	return i >= 0 and i < MAPS.size() and (Story.has(story, floor_flag(i)) or Story.has(story, CLEARED_FLAG))
 
 
 ## How many of the six lanterns are lit.

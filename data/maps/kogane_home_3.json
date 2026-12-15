@@ -7,30 +7,29 @@
  "indoor": true,
  "music": "kogane_crossing",
  "ground": "res://assets/overworld/route1_destinations/kogane_home_3_ground.png",
- "above": "res://assets/overworld/route1_destinations/kogane_home_3_above.png",
  "blocked": [
   "############",
   "############",
   "############",
-  "####.....###",
-  "##.......###",
-  "##...##...##",
-  "##........##",
-  "##........##",
-  "##........##",
+  "############",
+  "####...#.###",
+  "###...##.###",
+  "###...##.###",
+  "###....#..##",
+  "###.......##",
   "#####..#####"
  ],
  "terrain": [
-  "............",
-  "............",
-  "............",
-  "............",
-  "............",
-  "............",
-  "............",
-  "............",
-  "............",
-  "............"
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++",
+  "++++++++++++"
  ],
  "warps": [
   {
@@ -57,21 +56,16 @@
  },
  "signs": [
   {
-   "id": "kogane_home_scroll",
+   "id": "kogane_home_kitchen",
    "cells": [
     [
-     7,
-     2
+     2,
+     4
     ],
     [
-     8,
-     2
-    ]
-   ]
-  },
-  {
-   "id": "kogane_home_chest",
-   "cells": [
+     3,
+     4
+    ],
     [
      2,
      3
@@ -83,15 +77,92 @@
    ]
   },
   {
-   "id": "kogane_home_kitchen",
+   "id": "kogane_home_veg",
    "cells": [
     [
-     9,
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_jar",
+   "cells": [
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_scroll",
+   "cells": [
+    [
+     6,
      3
     ],
     [
+     7,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_table",
+   "cells": [
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     7,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_toys",
+   "cells": [
+    [
      9,
      4
+    ]
+   ]
+  },
+  {
+   "id": "kogane_home_dishes",
+   "cells": [
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     6
     ]
    ]
   }
@@ -100,19 +171,23 @@
   {
    "id": "kogane_home_hoshi",
    "sprite": "kogane_shopper",
-   "x": 8,
-   "y": 4,
-   "facing": "left",
+   "x": 3,
+   "y": 5,
+   "facing": "up",
    "move": "still"
   },
   {
    "id": "kogane_home_taro",
    "sprite": "kid",
-   "x": 3,
-   "y": 6,
-   "facing": "right",
+   "x": 9,
+   "y": 7,
+   "facing": "left",
    "move": "look"
   }
  ],
- "counters": []
+ "counters": [],
+ "buildings": [],
+ "blots": [],
+ "flowers": [],
+ "sparkles": []
 }

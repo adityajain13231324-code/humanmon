@@ -1,0 +1,214 @@
+{
+ "id": "pagoda_floor_1",
+ "name": "Pagoda - Hall of Stone",
+ "width": 14,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "pagoda_climb",
+ "ground": "res://assets/overworld/pagoda/pagoda_floor_1_ground.png",
+ "blocked": [
+  "##############",
+  "##############",
+  "##############",
+  "##############",
+  "#####....#####",
+  "####........##",
+  "####........##",
+  "####.......###",
+  "####.......###",
+  "#####....#####",
+  "######..######",
+  "##############"
+ ],
+ "terrain": [
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++",
+  "++++++++++++++"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "id": "pagoda_drum",
+   "cells": [
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "pagoda_stones",
+   "cells": [
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "pagoda_weights",
+   "cells": [
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     10,
+     10
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "pagoda_guardian_1",
+   "sprite": "kogane_monk",
+   "sprite_path": "res://assets/battle/sheets/hulk.png",
+   "actor_kind": "hero",
+   "glow": "#8e4fc9",
+   "x": 7,
+   "y": 6,
+   "facing": "down",
+   "move": "still",
+   "event": "pagoda_battle",
+   "encounter": "pagoda_hulk",
+   "level": 12,
+   "victory_flag": "pagoda_climb_f1"
+  },
+  {
+   "id": "pagoda_keeper",
+   "sprite": "kogane_monk",
+   "x": 8,
+   "y": 9,
+   "facing": "left",
+   "move": "still"
+  }
+ ],
+ "blots": [],
+ "spawns": {
+  "entrance": [
+   6,
+   10,
+   "up"
+  ]
+ },
+ "flowers": [],
+ "sparkles": [],
+ "warps": [
+  {
+   "x": 6,
+   "y": 3,
+   "kind": "door",
+   "dir": "up",
+   "quiet": true,
+   "to": "pagoda_floor_2",
+   "spawn": "entrance",
+   "require_flag": "pagoda_climb_f1",
+   "blocked_line": "A red rope blocks the stairs up. The guardian of this floor is watching."
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "kind": "door",
+   "dir": "up",
+   "quiet": true,
+   "to": "pagoda_floor_2",
+   "spawn": "entrance",
+   "require_flag": "pagoda_climb_f1",
+   "blocked_line": "A red rope blocks the stairs up. The guardian of this floor is watching."
+  },
+  {
+   "x": 6,
+   "y": 11,
+   "kind": "door",
+   "dir": "down",
+   "quiet": true,
+   "to": "kogane_crossing",
+   "spawn": "from_pagoda"
+  },
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "door",
+   "dir": "down",
+   "quiet": true,
+   "to": "kogane_crossing",
+   "spawn": "from_pagoda"
+  }
+ ],
+ "counters": []
+}

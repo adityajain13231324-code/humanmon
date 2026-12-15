@@ -2,10 +2,12 @@ class_name PagodaScenes
 extends RefCounted
 ## What you see inside the Pagoda (rules: scripts/game/pagoda.gd): the red rope across the stairs up until the
 ## floor's guardian is beaten, the six-lantern climb meter at the top of the screen, the rope dropping and a
-## lantern lighting after a win, and the walk back down after the roof.
+## lantern lighting after a win, the floor plaque, and the walk back down after the roof.
 
 const LANTERNS := "res://assets/ui/pagoda_lanterns.png"   # 6 columns x 2 rows: unlit on top, lit below
-const ROPE := "res://assets/overworld/pagoda/pagoda_rope.png"
+## Each floor's rope, cut out of the owner's picture at the size of the whole room (tools/make_pagoda_and_kogane_rooms.py).
+const ROPE := "res://assets/overworld/pagoda/%s_rope.png"
+const PLAQUE := "res://assets/ui/pagoda_plaque.png"   # the owner's wooden floor plaque (300x65)
 
 
 ## Called whenever the map's people are placed: adds the rope and the lantern meter (once per map screen).
@@ -77,6 +79,67 @@ static func on_enter(main: Node, ow: Control) -> void:
 		await walk_down(main, ow)
 
 
+## The floor's name on the owner's wooden plaque, under the lantern meter, for two seconds (instead of the usual
+## place banner, which would sit on top of the meter).
+static func show_plaque(main: Node, ow: Control) -> void:
+	var map: TownMap = ow.get("map")
+	var i := Pagoda.floor_index(map.id)
+	if i < 0:
+		return
+	var old := ow.get_node_or_null("PagodaPlaque")
+	if old != null:
+		old.free()
+	var fl: Dictionary = Pagoda.FLOORS[i]
+	var title := ("THE ROOF" if Pagoda.is_roof(map.id) else "FLOOR %d" % (i + 1)) + "  ·  " + str(fl["hall"]).to_upper()
+	var box := Control.new()
+	box.name = "PagodaPlaque"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var size := Vector2(300, 65)
+	if ResourceLoader.exists(PLAQUE, "Texture2D"):
+		var pic := TextureRect.new()
+		pic.texture = load(PLAQUE)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size = pic.texture.get_size()
+		box.add_child(pic)
+	else:
+		var panel := Panel.new()
+		panel.add_theme_stylebox_override("panel", DialogueBox.box_style(Color("5a3220"), Color("d4a640"), 3))
+		panel.size = Vector2(300, 44)
+		size = panel.size
+		box.add_child(panel)
+	var label := Label.new()
+	label.text = title
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = Vector2(0, 0)
+	label.size = Vector2(size.x, size.y * 0.78)   # the tassels hang below the board
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color("f4e2b8"))
+	label.add_theme_color_override("font_outline_color", Color("2a160c"))
+	label.add_theme_constant_override("outline_size", 4)
+	box.add_child(label)
+	box.size = size
+	var y := 46.0   # just under the lanterns
+	box.position = Vector2(roundf((640.0 - size.x) / 2.0), y - (0.0 if _quick(main) else 8.0))
+	box.modulate.a = 0.0
+	ow.add_child(box)
+	var dialog: Node = ow.get("dialog")
+	if dialog != null:
+		ow.move_child(box, dialog.get_index())   # under the text box
+	var tw := box.create_tween()
+	tw.set_parallel()
+	tw.tween_property(box, "modulate:a", 1.0, 0.25)
+	if not _quick(main):
+		tw.tween_property(box, "position:y", y, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_interval(1.8)
+	tw.chain().tween_property(box, "modulate:a", 0.0, 0.35)
+	tw.chain().tween_callback(box.queue_free)
+
+
+static func _quick(main: Node) -> bool:
+	return bool((main.get("settings") as Dictionary).get("reduced_motion", false))
+
+
 ## After the final: the keeper's words, then out through the hatch to the Pagoda door (no "leave?" question).
 static func walk_down(_main: Node, ow: Control) -> void:
 	var dialog: DialogueBox = ow.get("dialog")
@@ -88,9 +151,17 @@ static func walk_down(_main: Node, ow: Control) -> void:
 	ow.call("_warp", {"x": -1, "y": -1, "kind": "step", "to": Pagoda.TOWN, "spawn": Pagoda.DOOR_SPAWN if town.spawns.has(Pagoda.DOOR_SPAWN) else "entrance", "pagoda_done": true})
 
 
-## The rope: the owner's picture if there is one, else two posts and a sagging red cord. It hangs across the
-## two tiles in front of the stairs up (the door warps with "dir" up on the back wall).
+## The rope: the owner's picture if there is one (as big as the room, laid over it), else two posts and a sagging
+## red cord across the two tiles in front of the stairs up (the door warps with "dir" up on the back wall).
 static func _make_rope(map: TownMap) -> Node2D:
+	var own := ROPE % map.id
+	if ResourceLoader.exists(own, "Texture2D"):
+		var whole := Node2D.new()
+		var pic := Sprite2D.new()
+		pic.texture = load(own)
+		pic.centered = false
+		whole.add_child(pic)
+		return whole
 	var cells: Array = []
 	for w in map.warps:
 		if str(w.get("kind", "")) == "door" and str(w.get("dir", "up")) == "up" and Pagoda.is_inside(str(w.get("to", ""))):
@@ -107,14 +178,6 @@ static func _make_rope(map: TownMap) -> Node2D:
 	var root := Node2D.new()
 	root.position = Vector2(x0 * 32, (y + 1) * 32 - 4)
 	var width := float((x1 - x0 + 1) * 32)
-	if ResourceLoader.exists(ROPE, "Texture2D"):
-		var s := Sprite2D.new()
-		s.texture = load(ROPE)
-		s.centered = false
-		s.position = Vector2(0, -float(s.texture.get_height()) + 6)
-		s.scale = Vector2.ONE * (width / float(s.texture.get_width()))
-		root.add_child(s)
-		return root
 	for px in [2.0, width - 6.0]:
 		var post := ColorRect.new()
 		post.color = Color("5a3220")
@@ -171,7 +234,7 @@ class Meter extends Control:
 
 	func _draw() -> void:
 		var n := Pagoda.MAPS.size()
-		var size := Vector2(20, 26)
+		var size := Vector2(22, 32)   # one lantern in assets/ui/pagoda_lanterns.png
 		var gap := 6.0
 		var w := n * size.x + (n - 1) * gap
 		var x0 := (640.0 - w) / 2.0
@@ -202,4 +265,4 @@ class Meter extends Control:
 				draw_rect(Rect2(r.position + Vector2(6, size.y - 4), Vector2(size.x - 12, 3)), Color("3a2418"))
 			if k > 0.0:
 				var flick := 0.0 if quick else sin(_t * 5.0 + i) * 0.08
-				draw_circle(r.get_center(), 14.0, Color(col, (0.22 + flick) * k))
+				draw_circle(r.get_center() + Vector2(0, 2), 15.0, Color(col, (0.22 + flick) * k))

@@ -1,4 +1,7 @@
-"""Kogane homes: a small tatami room in the Kogane style, the inside of three houses you can now enter.
+"""REPLACED: since Gemini pack 10 the three homes are drawn by tools/make_pagoda_and_kogane_rooms.py.
+Don't run this any more: it would overwrite the painted rooms with the old hand-drawn ones. Kept for reference.
+
+Kogane homes: a small tatami room in the Kogane style, the inside of three houses you can now enter.
 
 Each home has the same room (plaster walls, dark beams, tatami mats, a wooden entry step by the door, an alcove
 with a hanging scroll, a low table with cushions) plus one corner of its own:
@@ -272,4 +275,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--old' not in sys.argv:
+        sys.exit('Replaced by tools/make_pagoda_and_kogane_rooms.py (Gemini pack 10). Pass --old to draw the old rooms anyway.')
     main()

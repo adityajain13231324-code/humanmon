@@ -173,6 +173,13 @@
    "spawn": "entrance"
   },
   {
+   "x": 31,
+   "y": 31,
+   "kind": "door",
+   "to": "kogane_inn",
+   "spawn": "entrance"
+  },
+  {
    "x": 6,
    "y": 10,
    "kind": "door",
@@ -194,11 +201,41 @@
    "spawn": "entrance"
   },
   {
+   "x": 46,
+   "y": 43,
+   "kind": "door",
+   "to": "kogane_dojo",
+   "spawn": "entrance"
+  },
+  {
    "x": 64,
    "y": 32,
    "kind": "door",
    "to": "kogane_home_10",
    "spawn": "entrance"
+  },
+  {
+   "x": 46,
+   "y": 33,
+   "kind": "door",
+   "to": "kogane_bathhouse",
+   "spawn": "entrance"
+  },
+  {
+   "x": 58,
+   "y": 13,
+   "kind": "door",
+   "to": "kogane_shrine_hall",
+   "spawn": "entrance"
+  },
+  {
+   "x": 66,
+   "y": 13,
+   "kind": "door",
+   "to": "pagoda_floor_1",
+   "spawn": "entrance",
+   "require_flag": "sable_ink_warden_defeated",
+   "blocked_line": "The Pagoda doors are barred. A paper charm reads: \"Only those who have faced a Warden may climb.\""
   }
  ],
  "spawns": {
@@ -241,6 +278,31 @@
    70,
    34,
    "left"
+  ],
+  "from_inn": [
+   31,
+   32,
+   "down"
+  ],
+  "from_dojo": [
+   46,
+   44,
+   "down"
+  ],
+  "from_bathhouse": [
+   46,
+   34,
+   "down"
+  ],
+  "from_shrine": [
+   58,
+   14,
+   "down"
+  ],
+  "from_pagoda": [
+   66,
+   14,
+   "down"
   ]
  },
  "signs": [
@@ -522,20 +584,6 @@
  ],
  "buildings": [
   {
-   "id": "kogane_inn",
-   "name": "Inn",
-   "x": 29,
-   "y": 26,
-   "w": 7,
-   "h": 6,
-   "doors": [
-    [
-     31,
-     31
-    ]
-   ]
-  },
-  {
    "id": "kogane_house_2",
    "name": "House 2",
    "x": 11,
@@ -648,20 +696,6 @@
    ]
   },
   {
-   "id": "kogane_dojo",
-   "name": "Dojo",
-   "x": 42,
-   "y": 38,
-   "w": 8,
-   "h": 6,
-   "doors": [
-    [
-     46,
-     43
-    ]
-   ]
-  },
-  {
    "id": "kogane_house_11",
    "name": "House 11",
    "x": 44,
@@ -686,34 +720,6 @@
     [
      35,
      43
-    ]
-   ]
-  },
-  {
-   "id": "kogane_bathhouse",
-   "name": "Bathhouse",
-   "x": 44,
-   "y": 29,
-   "w": 6,
-   "h": 5,
-   "doors": [
-    [
-     46,
-     33
-    ]
-   ]
-  },
-  {
-   "id": "kogane_shrine",
-   "name": "Shrine",
-   "x": 54,
-   "y": 6,
-   "w": 9,
-   "h": 8,
-   "doors": [
-    [
-     58,
-     13
     ]
    ]
   }

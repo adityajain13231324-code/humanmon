@@ -1,0 +1,237 @@
+HUMANMON - GEMINI PACK 10: KOGANE ROOMS AND THE PAGODA TRIAL
+=============================================================
+
+What this pack is for (the full plan is in docs/PAGODA_TRIAL_AND_KOGANE_ROOMS_PLAN.md):
+  PART A  Better Kogane rooms: new insides for houses 1, 3 and 10, plus the inn, dojo, bathhouse and shrine hall.
+  PART B  The Pagoda Trial: the new five-storey pagoda, its five floors, the roof, two battle backgrounds,
+          the floor banner plaque, the climb lanterns and the keeper's face.
+  PART C  Music and sounds for the climb.
+
+Put the pictures in:  aj folder (storing stuff)/gemini_pack_10/     (keep the file names below)
+Put the sounds in:    aj folder (storing stuff)/gemini_sounds_10/   (keep the file names below)
+All reference pictures are in aj folder (storing stuff)/gemini_refs/.
+
+Tips that save time:
+  - Make one picture per chat message. If a picture comes out wrong, say what is wrong and ask again in the
+    same chat (for example "the door must be in the middle of the bottom wall, 2 tiles wide").
+  - Check every room picture for the door rule and the grid rule (below) before saving it.
+  - If Gemini writes letters or numbers anywhere, ask it to remove them. The game adds all text itself.
+
+
+==============================================================================================================
+PART A - KOGANE ROOMS (7 pictures)
+==============================================================================================================
+Attach to EVERY Part A prompt:  ref_room_clinic_x2.png and ref_room_tea_stall_x2.png
+(these are the two Kogane rooms that already look right; the new rooms must look like they belong with them)
+
+PASTE THIS STYLE BLOCK AT THE START OF EVERY PART A PROMPT:
+------------------------------------------------------------------------------
+Style: true pixel art for a cozy original Game Boy Advance style RPG, with twice the GBA detail. Hard square
+pixels on an exact pixel grid, every pixel the same size, no blur, no anti-aliasing, no smooth gradients, no
+painterly texture, no 3D look. Light from the top-left, shadows to the bottom-right. 3 to 4 tones per
+material, shadows lean blue-purple, highlights lean warm yellow. Coloured outlines (dark brown around wood,
+dark green around leaves), black only for deep gaps. Bright, warm, friendly. No text, no letters, no numbers,
+no logos, no signatures, no watermarks, no people, no animals except where the prompt asks for one.
+Match the attached reference rooms exactly in view, outline weight, colours, wall height and furniture size.
+
+Draw the inside of ONE room of a Japanese-style river town house, seen from above at a three-quarter angle
+like a Game Boy Advance RPG: the floor seen from above, the back wall standing up at the top of the picture
+(about 2 tiles tall) with shelves, scrolls and windows on it, the side walls as thin strips, no front wall
+(the bottom edge is the open front of the room). The whole picture is the room and its walls only, on a
+plain dark brown border, no outside scenery.
+THE GRID RULE: the room is built on a grid of square tiles. The picture is exactly the number of tiles wide
+and tall given in the prompt (keep that ratio exactly). Every piece of furniture covers whole tiles and lines
+up with the grid. Leave clear walking floor between furniture: at least 2 tiles wide from the door to every
+part of the room.
+THE DOOR RULE: the door is a gap in the middle of the bottom edge, exactly 2 tiles wide, with a wooden entry
+step and a straw mat just inside it. Nothing stands in front of the door.
+------------------------------------------------------------------------------
+
+01  kg10_room_home_1.png        12 tiles wide x 10 tiles tall
+    An old couple's tidy home. Tatami floor with dark wooden borders, a sunny round window in the back wall
+    with a padded window seat under it, a ginger cat asleep on a cushion on the window seat, a low wooden
+    table with two flat cushions and a teapot, a tall wooden chest of drawers, a hanging scroll with a simple
+    painted mountain (no writing) in an alcove with a vase of flowers, a potted bonsai, a folded futon stacked
+    neatly in one corner, a small framed family photo on the drawers (just colour shapes, no faces).
+
+02  kg10_room_home_3.png        12 tiles wide x 10 tiles tall
+    A busy family home with a kitchen. The left third is a wooden-floored kitchen: a clay stove with a steaming
+    iron pot, a wooden counter with vegetables (radish, carrots, a cabbage), hanging ladles and a rack of bowls,
+    a water jar. The rest is tatami: a big low table set for four with bowls and chopsticks, four cushions,
+    children's toys in a basket (a spinning top, a wooden sword, a ball), a paper lantern on a stand, a cabinet
+    with plates.
+
+03  kg10_room_home_10.png       12 tiles wide x 10 tiles tall
+    A lantern maker's workshop and home. Wooden floor at the front, tatami at the back. A long workbench with
+    paper, brushes, bamboo strips and a half-made lantern frame; finished paper lanterns (red, white, indigo,
+    gold, all plain with no writing) hanging from a line across the back wall; a stack of bamboo poles in a
+    corner; a small tatami sleeping area with a folded futon; a low tea table; a glowing lantern on the floor
+    lighting the bench.
+
+04  kg10_room_inn.png           18 tiles wide x 12 tiles tall
+    The front hall of a small traditional inn. Polished dark wooden floor. A reception counter on the right
+    with a little brass bell, a guest book (blank pages), and a key board with wooden key tags (no numbers).
+    A wide wooden staircase going up along the left wall. A sitting area in the middle with a low table, four
+    cushions and a sunken charcoal hearth with a kettle. A rack of slippers by the entry step. Noren curtains
+    (plain, no writing) over a doorway in the back wall leading deeper into the inn. Potted plants, a folding
+    screen painted with cranes.
+
+05  kg10_room_dojo.png          18 tiles wide x 14 tiles tall
+    A martial arts training hall. Pale wooden floorboards. In the middle, a large square sparring area of
+    green mats with a white border line (6 x 6 tiles). Along the back wall: a raised wooden platform where the
+    master sits, a big hanging drum, a rack of wooden practice swords and staffs, and two hanging scrolls
+    with brush paintings of a tiger and a dragon (pictures only, no writing). Along the side walls: wooden
+    practice posts, a water barrel with a ladle, folded training mats. Bright daylight from high windows.
+
+06  kg10_room_bathhouse.png     16 tiles wide x 12 tiles tall
+    The front room of a public bathhouse. Wooden floor, a high attendant's booth in the middle of the back wall
+    with a little window, two doorways behind it with plain blue and red cloth curtains (no writing, no
+    symbols), a big painted mural of a mountain and a lake on the back wall, wooden lockers on the side walls,
+    bamboo benches, a stack of folded towels, wooden buckets, a weighing scale, a fan on a stand, potted ferns.
+    Warm, steamy and calm.
+
+07  kg10_room_shrine_hall.png   14 tiles wide x 10 tiles tall
+    The inside of a small shrine hall. Dark polished wooden floor. At the back, a raised altar with a round
+    bronze mirror on a stand, two white paper streamers (zigzag), two tall candles, offerings of fruit and rice
+    cakes, and a large thick straw rope with white paper zigzags hanging across above it. A big old bronze bell
+    on a wooden frame to one side. A wooden offering box with slats. Stone lanterns at both sides of the altar.
+    A low table with a folded cloth and a small wooden token box (the Pagoda's bell token).
+
+
+==============================================================================================================
+PART B - THE PAGODA TRIAL (12 pictures)
+==============================================================================================================
+
+08  kg10_pagoda_five_storey.png      4 : 9   (front width : total height, spire included)
+    Attach: ref_pack5_kogane_buildings.png, ref_kogane_pagoda_old_x2.png, ref_kogane_town_crop_x2.png
+    Use the STYLE BLOCK FROM docs/GEMINI_ASSET_PROMPTS_9.txt (the building one: one building, centred, on pure
+    white, three-quarter top-down view, no ground, no shadow on the ground). Then:
+    "A tall five-storey wooden pagoda for the same town as the attached buildings. Five roofs stacked above
+    each other, each a little smaller than the one below, dark tiled roofs with gently curved eaves and small
+    bronze bells hanging at the corners. Vermilion-red pillars and railings, white plaster panels, a balcony
+    railing around each storey. A tall thin bronze spire with nine rings on top. A stone base with three wide
+    stone steps up to a big closed double door in the middle of the ground floor, the door dark red with
+    bronze studs. One paper lantern on each side of the door. It must look like a proud, special place that
+    invites a challenge. Keep the proportions 4 wide : 9 tall exactly."
+
+For prompts 09-14 attach:  ref_room_clinic_x2.png and ref_room_tea_stall_x2.png
+and paste the PART A STYLE BLOCK, but replace its last paragraph (THE DOOR RULE) with this one:
+------------------------------------------------------------------------------
+THE STAIRS RULE: one floor inside a five-storey wooden pagoda. A square hall, 14 tiles wide and 12 tiles
+tall (keep that ratio exactly). Dark wooden floorboards, vermilion pillars at the four inner corners of the
+hall, the back wall with lattice windows showing sky. The STAIRS DOWN are a 2-tile-wide wooden staircase
+going down through the floor in the middle of the bottom edge. The STAIRS UP are a 2-tile-wide wooden
+staircase going up, against the middle of the back wall, with a thick red rope tied across its foot. In the
+centre of the hall is an empty square battle area, 6 x 6 tiles, marked by a coloured border inlaid in the
+floor: keep it completely empty (a hero will stand in it). Keep a clear 2-tile path from the stairs down,
+around the battle area, to the stairs up. Everything else (decorations) stands along the walls.
+Each floor has its own Stone colour, given in the prompt: use it for the border inlay, the lantern glow, the
+banners hanging from the pillars (plain cloth, no writing, no symbols) and small accents. The rest of the
+room stays warm wood and plaster, so all five floors clearly belong to one building.
+------------------------------------------------------------------------------
+
+09  kg10_pagoda_floor_1.png     14 x 12 tiles   Stone colour: PURPLE (#8E4FC9) - "Hall of Stone" (Power)
+    Heavy and strong: big round stone weights of different sizes along the walls, a huge taiko drum on a stand
+    in one corner, a rack of thick ropes, a cracked practice boulder. Purple banners, purple lantern glow.
+
+10  kg10_pagoda_floor_2.png     14 x 12 tiles   Stone colour: BLUE (#3C78D8) - "Hall of Distance" (Space)
+    Open and airy: a painted night sky with stars on the ceiling beams at the top of the picture, a large
+    brass telescope on a tripod by a window, star charts as plain dotted pictures on low tables (no writing),
+    hanging blue glass wind chimes. Blue banners, blue lantern glow.
+
+11  kg10_pagoda_floor_3.png     14 x 12 tiles   Stone colour: RED (#D23C3C) - "Hall of Mirrors" (Reality)
+    Tricky and strange: tall standing mirrors in wooden frames along the walls showing reflections of the
+    room, folding screens with painted optical patterns (stripes and spirals, no writing), a chequered red and
+    cream floor border. Red banners, red lantern glow.
+
+12  kg10_pagoda_floor_4.png     14 x 12 tiles   Stone colour: ORANGE (#E8862A) - "Hall of Embers" (Soul)
+    Warm and solemn: two big bronze braziers with low flames, rows of small candles on shelves, a large round
+    window with an orange sunset sky, incense smoke curling up from a burner. Orange banners, orange glow.
+
+13  kg10_pagoda_floor_5.png     14 x 12 tiles   Stone colour: YELLOW (#E6C229) - "Hall of Still Water" (Mind)
+    Calm and quiet: a shallow square pool of still water in one side corner (along the wall, never in the
+    battle area) with lotus flowers, a meditation cushion, a small rock garden with raked lines. In the
+    bottom-left corner next to the stairs down, a cosy TEA ALCOVE: a low table, a kettle on a small brazier,
+    two cups, two cushions (this is where the keeper heals the team once). Yellow banners, golden glow.
+
+14  kg10_pagoda_roof.png        14 x 12 tiles   Stone colour: GREEN (#3FAE5A) - "The Sky Platform" (Time)
+    Use the same style block, but this is NOT a room: it is the open top balcony of the pagoda at sunset. A
+    square wooden platform with a vermilion railing all around the edge, the bronze spire rising from the
+    middle of the top edge of the picture (the spire's base is drawn against the top edge), the town's roofs
+    and the river far below beyond the railing, golden-pink sunset sky, a few clouds at the same height.
+    The stairs up from floor 5 come out through a 2-tile-wide hatch in the middle of the bottom edge. The
+    6 x 6 battle area in the middle has a green inlaid border. Green paper streamers flutter from the railing.
+
+15  kg10_battle_bg_pagoda_hall.png      16 : 9
+    Attach: ref_battle_bg_kogane_shrine.png and ref_battle_background_route1.png
+    "A battle background for an original pixel art monster RPG, in exactly the style of the attached
+    backgrounds: wide 16:9, true pixel art, no text. Inside a wooden pagoda hall: dark polished floor in the
+    lower half with two softly lit round battle spots (left-front and right-back, like the attached), vermilion
+    pillars, lattice windows with daylight beams falling across the floor, paper lanterns, hanging cloth
+    banners in neutral cream (the game tints the room). Calm, focused, a little grand. Leave the middle clear
+    where the two fighters stand."
+
+16  kg10_battle_bg_pagoda_roof.png      16 : 9
+    Attach: ref_battle_bg_kogane_shrine.png and ref_battle_background_route1.png
+    "A battle background, same style and same two battle spots as the attached: the open top of a tall
+    pagoda at sunset. A wooden platform with a vermilion railing, the bronze spire with rings rising behind,
+    the sky huge and golden-orange fading to pink and violet, clouds at eye level, the river town's roofs tiny
+    far below, the wind blowing paper streamers sideways. Epic and final, but warm. No text."
+
+17  kg10_ui_floor_plaque.png      5 : 1
+    Use the Part A style block's first paragraph only. Then: "A wide horizontal wooden name plaque for a game
+    menu: dark polished wood with a thin vermilion frame and small bronze corner caps, two short red tassels
+    hanging from the bottom corners. Completely blank in the middle (the game writes the floor name on it).
+    On pure white (#FFFFFF), nothing else in the picture."
+
+18  kg10_ui_climb_lanterns.png    on white, 2 rows of 6
+    Use the Part A style block's first paragraph only. Then: "Twelve small round paper lanterns for a game's
+    progress meter, each the same size, on pure white (#FFFFFF), evenly spaced in 2 rows of 6 with clear white
+    gaps between them. Top row: six UNLIT lanterns (dull cream paper, grey shadow, no light). Bottom row: the
+    same six LIT, glowing from inside, coloured in this order from left to right: purple, blue, red, orange,
+    yellow, green. Small wooden cap and tassel on each. No text."
+
+19  kg10_portrait_pagoda_keeper.png   1 : 1
+    Attach: ref_portrait_kogane_elder_x8.png, ref_portrait_hale_x8.png, ref_portraits_sheet_A.png
+    "A dialogue portrait in exactly the style, framing and size of the attached portraits: head and shoulders,
+    facing slightly left, plain soft background. An original character: a calm middle-aged monk, the keeper of
+    a pagoda, shaved head, kind narrow eyes, a small smile, a dark grey robe with an orange sash, a string of
+    wooden prayer beads over one shoulder. Wise and a little playful. No text."
+    Then ask for 2 more of the SAME man in the same framing, saved as:
+    kg10_portrait_pagoda_keeper_proud.png (a proud, approving smile, eyes open) and
+    kg10_portrait_pagoda_keeper_serious.png (serious, looking straight ahead, for the start of the climb).
+
+
+==============================================================================================================
+PART C - MUSIC AND SOUNDS (Gemini can make these; save as .ogg, .mp3 or .wav with these names)
+==============================================================================================================
+Paste the opening block from docs/GEMINI_SOUND_PROMPTS.txt ("You are making audio for HUMANMON ...") first,
+plus its LOOP or SOUND EFFECT line where it says so below.
+
+20  pagoda_climb  (music LOOP, about 60-90 seconds)
+    "Music for climbing a five-storey trial tower in a Japanese-inspired river town. Steady and determined,
+    medium tempo. Koto or shamisen-like plucked lead over soft taiko drums, a shakuhachi-like flute answering,
+    warm pads underneath. It should feel like each floor is a step up: focused, brave, not scary."
+
+21  pagoda_final_battle  (music LOOP, about 90 seconds)
+    "Battle music for the final fight on top of a tall pagoda at sunset against a legendary fast hero. Fast,
+    heroic and grand: driving taiko and snare, a bold plucked lead, a soaring flute melody in the second half,
+    rising strings. Exciting and emotional, the biggest battle so far in the game."
+
+22  pagoda_floor_jingle  (JINGLE, 3-4 seconds, not a loop)
+    "A short victory phrase for clearing one floor of a tower: a bright plucked rising run, one taiko hit and
+    a wind chime shimmer at the end."
+
+23  sfx: gong                "One deep temple gong struck once, ringing for about 1.5 seconds."
+24  sfx: stairs_wood         "Three quick footsteps on old wooden stairs, light creaks."
+25  sfx: rope_drop           "A thick rope falling onto a wooden floor, soft thud and swish."
+26  sfx: tea_pour            "Hot tea poured from a clay kettle into a cup, about 1.5 seconds."
+27  sfx: lantern_light       "A paper lantern lighting up: soft whoosh and a gentle warm chime."
+
+
+==============================================================================================================
+WHEN YOU'RE DONE
+==============================================================================================================
+Tell Claude which pictures and sounds are ready. Claude will remove the Gemini mark, cut and size everything,
+draw the walk grids, check every room can be walked and every door and staircase works, run the white-edge
+test, film every room in the game, and only then merge.

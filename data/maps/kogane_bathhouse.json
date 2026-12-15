@@ -1,0 +1,267 @@
+{
+ "id": "kogane_bathhouse",
+ "name": "Kogane Bathhouse",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_bathhouse_ground.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "#######.########",
+  "################",
+  "####...##...####",
+  "###.##...#.#####",
+  "###......#.#####",
+  "######......####",
+  "#######..#######",
+  "################"
+ ],
+ "terrain": [
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++",
+  "++++++++++++++++"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 10,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_bathhouse"
+  },
+  {
+   "x": 8,
+   "y": 10,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_bathhouse"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   9,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_bath_lockers",
+   "cells": [
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     13,
+     8
+    ],
+    [
+     13,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_blue",
+   "cells": [
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_red",
+   "cells": [
+    [
+     10,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_mural",
+   "cells": [
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     11,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_scale",
+   "cells": [
+    [
+     12,
+     5
+    ],
+    [
+     12,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_bench",
+   "cells": [
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_towels",
+   "cells": [
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "kogane_bath_fan",
+   "cells": [
+    [
+     12,
+     8
+    ],
+    [
+     12,
+     9
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_bath_attendant",
+   "sprite": "girl",
+   "x": 7,
+   "y": 4,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "kogane_bath_guest",
+   "sprite": "fisher",
+   "x": 8,
+   "y": 8,
+   "facing": "left",
+   "move": "look"
+  }
+ ],
+ "counters": [
+  [
+   7,
+   5
+  ],
+  [
+   8,
+   5
+  ],
+  [
+   7,
+   6
+  ],
+  [
+   8,
+   6
+  ]
+ ],
+ "buildings": [],
+ "blots": [],
+ "flowers": [],
+ "sparkles": []
+}

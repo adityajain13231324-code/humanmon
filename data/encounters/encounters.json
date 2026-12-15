@@ -182,6 +182,28 @@
    ],
    "description": "The final guardian of the Pagoda Trial in Kogane Crossing. Win and he joins your team.",
    "story_only": true
+  },
+  {
+   "id": "kogane_dojo_aki",
+   "trainer": "Aki",
+   "name": "Aki’s Dojo Spar",
+   "enemies": [
+    "black_widow"
+   ],
+   "bag": {"small_potion": 1},
+   "description": "Student Aki's sparring match in the Kogane dojo.",
+   "story_only": true
+  },
+  {
+   "id": "kogane_dojo_jo",
+   "trainer": "Jo",
+   "name": "Jo’s Dojo Spar",
+   "enemies": [
+    "rock_lee"
+   ],
+   "bag": {"small_potion": 1},
+   "description": "Student Jo's sparring match in the Kogane dojo.",
+   "story_only": true
   }
  ]
 }

@@ -85,7 +85,7 @@ BUILDINGS = [
                                                    sign_c=hexc('2c4a8a'), shop=True, plants=True, windows=[0.5, 4.5]),
      ('kogane_mart', 'entrance')),
     ('kogane_inn', 29, 26, 7, 6, 'machiya', dict(doors=[3], noren=hexc('6a3a8a'), sign='INN', sign_c=hexc('6a3a8a'),
-                                                  balcony=True, windows=[0.5, 2.5, 5.5]), None),
+                                                  balcony=True, windows=[0.5, 2.5, 5.5]), ('kogane_inn', 'entrance')),
     ('kogane_house_1', 5, 5, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], plants=True), ('kogane_home_1', 'entrance')),
     ('kogane_house_2', 11, 5, 6, 6, 'machiya', dict(doors=[3], windows=[0.5, 4.5], balcony=True, roof_c=BROWN_ROOF, plaster=WARM_PLASTER), None),
     ('kogane_house_3', 23, 5, 5, 6, 'machiya', dict(doors=[2], windows=[0.5, 3.5], roof_c=BLUE_ROOF), ('kogane_home_3', 'entrance')),
@@ -100,15 +100,20 @@ BUILDINGS = [
      ('kogane_tea_stall', 'entrance')),
     ('kogane_house_9', 13, 41, 5, 5, 'machiya', dict(doors=[2], windows=[0.5, 3.5], plants=True, roof_c=BROWN_ROOF), None),
     ('kogane_dojo', 42, 38, 8, 6, 'machiya', dict(doors=[4], noren=hexc('2a2a2a'), sign='DOJO', sign_c=hexc('2a2a2a'),
-                                                   roof_c=hexc('3a3a48'), windows=[0.5, 2.5, 6.5]), None),
+                                                   roof_c=hexc('3a3a48'), windows=[0.5, 2.5, 6.5]),
+     ('kogane_dojo', 'entrance')),
     ('kogane_house_10', 62, 27, 6, 6, 'machiya', dict(doors=[3], windows=[0.5, 4.5], balcony=True), ('kogane_home_10', 'entrance')),
     ('kogane_house_11', 44, 23, 6, 5, 'machiya', dict(doors=[3], windows=[0.5, 4.5], roof_c=BROWN_ROOF,
                                                        plaster=WARM_PLASTER, plants=True), None),
     ('kogane_house_12', 33, 39, 4, 5, 'machiya', dict(doors=[2], windows=[0.5, 2.5], roof_c=GREEN_ROOF), None),
     ('kogane_bathhouse', 44, 29, 6, 5, 'machiya', dict(doors=[3], noren=hexc('3a7ab8'), sign='BATH', sign_c=hexc('3a7ab8'),
-                                                       windows=[0.5, 4.5], plaster=WARM_PLASTER, lattice=DARK_WOOD), None),
-    ('kogane_shrine', 54, 6, 9, 8, 'shrine', dict(doors=[4], over=40), None),
-    ('kogane_pagoda', 64, 5, 4, 9, 'pagoda', dict(doors=[], over=60), None),
+                                                       windows=[0.5, 4.5], plaster=WARM_PLASTER, lattice=DARK_WOOD),
+     ('kogane_bathhouse', 'entrance')),
+    ('kogane_shrine', 54, 6, 9, 8, 'shrine', dict(doors=[4], over=40), ('kogane_shrine_hall', 'entrance')),
+    # The Pagoda Trial (scripts/game/pagoda.gd): its door opens once the Ink Warden in the Sable Ink Cave is beaten.
+    ('kogane_pagoda', 64, 5, 4, 9, 'pagoda', dict(doors=[2], over=60),
+     ('pagoda_floor_1', 'entrance', dict(require_flag='sable_ink_warden_defeated', blocked_line=
+         'The Pagoda doors are barred. A paper charm reads: "Only those who have faced a Warden may climb."'))),
 ]
 
 # Every building is a Gemini pack 5 picture (tools/gemini_buildings.py), shrunk onto its plot. Fitting moves each
@@ -116,7 +121,7 @@ BUILDINGS = [
 GEMINI = {'kogane_clinic': ('kg_lantern_machiya', False, 'red_roof'), 'kogane_mart': ('kg_market', False, None),
           'kogane_tea_stall': ('kg_tea_stall', False, None), 'kogane_dojo': ('kg_dojo', False, None),
           'kogane_bathhouse': ('kg_bathhouse', False, None), 'kogane_shrine': ('kg_shrine', False, None),
-          'kogane_pagoda': ('kg_pagoda', False, None),
+          'kogane_pagoda': ('kg10_pagoda', False, None),   # pack 10: five storeys, one per floor of the Trial
           # Gemini pack 9: a sharp picture of its own for the inn, the mill and every house. The four extra houses
           # reuse one mirrored, never next to its twin. Homes you can enter: 1 (cat), 3 (kitchen), 10 (lanterns).
           'kogane_inn': ('kg9_inn', False, None), 'kogane_mill': ('kg9_mill', False, None),
@@ -339,7 +344,7 @@ def write_map(walk, ter, objs):
             continue
         dx, dy = doors[bid]
         if warp:
-            warps.append(dict(x=dx, y=dy, kind='door', to=warp[0], spawn=warp[1]))
+            warps.append(dict(x=dx, y=dy, kind='door', to=warp[0], spawn=warp[1], **(warp[2] if len(warp) > 2 else {})))
             spawns['from_' + bid.replace('kogane_', '')] = [dx, dy + 1, 'down']
         else:
             buildings.append(dict(id=bid, name=bid.replace('kogane_', '').replace('_', ' ').title(),
