@@ -16,14 +16,14 @@ const STARTERS := ["iron_man", "captain_america", "thor"]
 
 ## name -> [lowest, highest] win rate in percent.
 const BANDS := {
-	# Sable's Ink Warden is an early optional lesson (create_battle weakens it: 7/8 HP, 7/12 ATK), so a
-	# lone starter at Lv 8 should usually win. Flag it if it ever turns into a wall.
+	# Sable's Ink Warden is an optional boss at Lv 12 (owner's choice, 2026-12-15; create_battle still weakens
+	# it: 7/8 HP, 7/12 ATK), so a lone starter at Lv 11 should usually win. Flag it if it ever turns into a wall.
 	"alone_vs_warden": [60, 100],
 	"pair_vs_warden": [80, 100],     # a second Humanmon should make it close to safe
 	"mara": [60, 100],               # an early optional trainer: winnable for every starter
 	"kenji": [20, 100],              # Flash vs Iron Man is a known hard matchup (batch 1: 70%); just not hopeless
 	"goku_spar": [0, 100],           # information only: the spar is a lesson, losing is allowed
-	"kratos_pair": [20, 100],        # Kratos resists Captain America and Thor; a team should still pass sometimes
+	"kratos_pair": [20, 100],        # Kratos fights to 0 HP (owner, 2026-12-15): a Lv15 team should pass sometimes
 	# Jun's first battle at the fork: two heroes, the lead beats your starter's Stone. Losing is allowed
 	# (the story goes on either way), but a lone starter should still win it some of the time.
 	"rival_jun_1": [15, 100],
@@ -41,9 +41,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for st: String in STARTERS:
-		_fight("alone_vs_warden", "%s Lv8 alone vs Ink Warden Lv9" % st, {st: 8}, "boss", 9, {"sable_warden": true})
+		_fight("alone_vs_warden", "%s Lv11 alone vs Ink Warden Lv12" % st, {st: 11}, "boss", 12, {"sable_warden": true})
 	for st: String in STARTERS:
-		_fight("pair_vs_warden", "%s Lv8 + Spider-Man Lv8 vs Ink Warden Lv9" % st, {st: 8, "spider_man": 8}, "boss", 9, {"sable_warden": true})
+		_fight("pair_vs_warden", "%s Lv11 + Spider-Man Lv10 vs Ink Warden Lv12" % st, {st: 11, "spider_man": 10}, "boss", 12, {"sable_warden": true})
 	for st: String in STARTERS:
 		_fight("mara", "%s Lv6 vs Mara (Captain America Lv6)" % st, {st: 6}, "route1_mara", 6)
 		_fight("kenji", "%s Lv7 vs Kenji (Flash Lv7)" % st, {st: 7}, "route1_kenji", 7)
@@ -52,7 +52,7 @@ func _initialize() -> void:
 	for st: String in STARTERS:
 		_fight("rival_jun_1", "%s Lv7 alone vs Rival Jun (2 heroes Lv%d)" % [st, RivalScenes.LEVEL], {st: 7}, RivalScenes.encounter_for({"starter": st}), RivalScenes.LEVEL)
 	for st: String in STARTERS:
-		_fight("kratos_pair", "%s Lv12 + Spider-Man Lv10 vs Kratos Lv30 (trust)" % st, {st: 12, "spider_man": 10}, "pedestal_kratos", 30, {"trust": true})
+		_fight("kratos_pair", "%s Lv15 + Spider-Man Lv13 vs Kratos Lv30 (trust, to 0 HP)" % st, {st: 15, "spider_man": 13}, "pedestal_kratos", 30, {"trust": true})
 	for st: String in STARTERS:
 		_fight("", "%s Lv12 alone vs Kaito (Batman Lv12)" % st, {st: 12}, "kogane_kaito", 12)
 		_fight("", "%s Lv12 + Spider-Man Lv10 vs Kaito (Lv12)" % st, {st: 12, "spider_man": 10}, "kogane_kaito", 12)

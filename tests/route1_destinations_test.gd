@@ -100,7 +100,7 @@ func _run() -> void:
 	var stand := Vector2i(int(boss["x"]), int(boss["y"]))
 	var cave_entry := _cell(cave.spawn("entrance"))
 	var blocked := {stand: true}
-	check(boss.get("event") == "route_battle" and boss.get("encounter") == "boss" and int(boss["level"]) == 9, "Warden is a staged fight, not a roaming spawn")
+	check(boss.get("event") == "route_battle" and boss.get("encounter") == "boss" and int(boss["level"]) == 12, "Warden is a staged Lv12 fight, not a roaming spawn")
 	check(not cave.find_path(cave_entry, stand + Vector2i.DOWN, blocked).is_empty(), "Player can approach the Warden")
 	check(not cave.find_path(stand + Vector2i.DOWN, Vector2i(35, 23), blocked).is_empty(), "Player can turn around, avoid boss tile, and leave")
 	var before := text.pick_talk("sable_ink_warden", {})

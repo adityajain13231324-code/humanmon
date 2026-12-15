@@ -35,6 +35,8 @@ var luck := false
 var trust := false
 ## A Pagoda guardian (scripts/game/pagoda.gd): an ordinary match, but no Stone can catch them.
 var guardian := false
+## In a trust test, false means the hero never yields: you have to bring them to 0 HP (Kratos).
+var trust_yields := true
 var hits := 0                 # attacks so far: keeps each attack's roll different within a turn
 
 
@@ -65,6 +67,7 @@ func clone() -> BattleState:
 	s.training = training
 	s.trust = trust
 	s.guardian = guardian
+	s.trust_yields = trust_yields
 	s.turn = turn
 	s.teams = [[], []]
 	for side in 2:
