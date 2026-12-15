@@ -7,6 +7,7 @@ Writes assets/overworld/people/<id>.png and assets/overworld/blot.png.
 import os
 from PIL import ImageDraw
 from pixelart import hexc, shade, new, outline, paste, rect, ellipse, mix
+import apply_hand_fixes   # pixel fixes made by hand (tools/hand_fixes.json) go back in after a remake
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'overworld', 'people')
@@ -472,6 +473,7 @@ def main():
         paste(prev, sheet(PEOPLE[pid]), (i % 8) * 96, (i // 8) * 192)
     os.makedirs(os.path.join(ROOT, 'tools', 'preview'), exist_ok=True)
     prev.resize((prev.width * 2, prev.height * 2), 0).save(os.path.join(ROOT, 'tools', 'preview', 'people.png'))
+    apply_hand_fixes.apply_all()
     print('wrote %d people + blot' % len(PEOPLE))
 
 

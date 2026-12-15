@@ -631,3 +631,27 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Guard:** `tests/white_edges_test.py` checks all 58 walking sheets: each frame's figure within 4 px of the middle and
   no more than 4 px of another pose at a frame edge (it tests itself on a sheet cut on a 24 px grid first). The left and
   right rows of every sheet were also checked to be mirror images, so nobody walks backwards.
+
+## Every walking sheet checked by hand; 12 touched up pixel by pixel (Claude, 2026-12-16, branch claude/walker-touchup)
+
+- **How:** all 50 walking sheets in `assets/overworld/people` were looked at on grass at 3x, then every suspect frame at
+  8-10x with its pixels printed as letters. Only real gaps were changed, one pixel at a time; nothing was cleaned
+  automatically.
+- **Kogane elder (owner noticed missing pixels):** facing down, the automatic edge cleaner had eaten 2 pixels of white
+  hair each side of the face, leaving see-through holes, and the hair had no dark outline down its sides. The hair is
+  put back exactly as Gemini drew it and the outline now runs down to the face. 13 pixels per frame.
+- **Route 1 tea master:** the same hair shape, the same missing outline down its sides (6 pixels per frame, facing down).
+  No tool makes this sheet, so this edit is simply the picture now.
+- **Lady, nurse, librarian, Kiku, the mart shopper, the painter:** the top of the hair bun touches the frame's first
+  line, so it had no outline above it. That line is now the outline (5 frames each).
+- **Kid, Sora, the second Kogane kid:** the white soles stand on the frame's last line with no outline under them. That
+  line is now the outline (every frame).
+- **Kaito:** white paper was left between his hair spikes in three walking frames (facing left and right) and as a
+  white line between his legs in one. Made see-through.
+- **Left as drawn:** Prof. Hale, the barista and the comics shop owner are straight crops of the artist's ready-made
+  sheets in a softer style with no hard outline; their light edge pixels are the artist's shading (the comics owner's
+  grey bands are headphones). Rival Jun's white bits are his cuffs. Kratos is clean.
+- **Kept for good:** every fix is written down as exact pixels in `tools/hand_fixes.json` with the reason.
+  `tools/apply_hand_fixes.py` puts them back, and the three tools that make these sheets (`use_gemini_packs_2_3.py`,
+  `make_people.py`, `make_npc_portraits.py`) call it at the end, so remaking a sheet doesn't undo a fix.
+  `tests/white_edges_test.py` fails if any fixed pixel goes missing and says which command puts it back.

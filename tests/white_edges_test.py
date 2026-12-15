@@ -17,7 +17,9 @@ a white patch inside it, or white bleeding onto the grass. Three rules catch the
 Drawn effects (lightning, webs, speed lines, light bursts in assets/battle/move_strips and fx, and the hero battle
 sheets) are meant to be white at their edges and are not checked. It also checks every walking sheet on the map
 (assets/overworld/people, 3x4 frames of 32x48): each frame's figure stands in the middle of its frame, with no
-sliver of the next pose at the frame's edge (Kratos and Rival Jun were cut from the wrong places once). The test first runs each rule on a picture made
+sliver of the next pose at the frame's edge (Kratos and Rival Jun were cut from the wrong places once). And every
+pixel fix made by hand (tools/hand_fixes.json: a broken hair outline, buns and soles with no outline at the frame's
+edge, white paper between Kaito's hair spikes) must still be in its picture. The test first runs each rule on a picture made
 broken on purpose, so a rule that stopped working fails loudly instead of passing everything.
 """
 import glob
@@ -217,6 +219,17 @@ def cutouts():
     check(seen > 100, 'found the cut-out pictures (%d)' % seen)
 
 
+def hand_fixes():
+    """Every pixel fix in tools/hand_fixes.json is still in its picture (a tool that remakes it puts them back)."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import apply_hand_fixes
+    fixes = apply_hand_fixes.load()
+    for rel, fix in fixes.items():
+        bad = apply_hand_fixes.wrong_pixels(rel, fix)
+        check(not bad, '%s lost %d hand-fixed pixels (first at %s): run python tools/apply_hand_fixes.py' % (rel, len(bad), bad[:1]))
+    check(len(fixes) >= 12, 'found the hand fixes (%d pictures)' % len(fixes))
+
+
 def maps():
     seen = 0
     for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'maps', '*.json'))):
@@ -240,6 +253,7 @@ if __name__ == '__main__':
     self_test()
     cutouts()
     walkers()
+    hand_fixes()
     maps()
     print('WHITE EDGES: %d checks, %d failures' % (checks, len(failures)))
     sys.exit(1 if failures else 0)

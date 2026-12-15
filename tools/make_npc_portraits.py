@@ -18,6 +18,8 @@ import os
 
 from PIL import Image, ImageDraw
 
+import apply_hand_fixes   # pixel fixes made by hand (tools/hand_fixes.json) go back in after a remake
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORTRAITS = os.path.join(ROOT, "assets", "portraits")
 PEOPLE = os.path.join(ROOT, "assets", "overworld", "people")
@@ -304,6 +306,7 @@ def main():
             sheet.alpha_composite(s, (i * 72 + 20, 74))
     os.makedirs(os.path.dirname(PREVIEW), exist_ok=True)
     sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(PREVIEW)
+    apply_hand_fixes.apply_all()
     print("made", len(made), "portraits; preview:", os.path.relpath(PREVIEW, ROOT))
 
 

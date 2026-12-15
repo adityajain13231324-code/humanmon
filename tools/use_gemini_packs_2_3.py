@@ -14,6 +14,7 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+import apply_hand_fixes   # pixel fixes made by hand (tools/hand_fixes.json) go back in after a remake
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gemini_watermark import gemini_open  # noqa: E402
@@ -299,6 +300,7 @@ def main(folders):
     backdrops(folders)
     icons_in_a_row(find(folders, 'item_icons_cures'), CURE_ICONS)
     town_map(folders)
+    apply_hand_fixes.apply_all()
     preview()
 
 
