@@ -220,6 +220,14 @@ func _build_world() -> void:
 			above.texture = above_tex
 			above.centered = false
 			_world.add_child(above)
+	for r: Array in map.foreground_regions:
+		var foreground := Sprite2D.new()
+		foreground.texture = ground.texture
+		foreground.centered = false
+		foreground.region_enabled = true
+		foreground.region_rect = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+		foreground.position = foreground.region_rect.position
+		_world.add_child(foreground)
 	CaveLight.mount(self, _world, map.id)   # dark maps (the cave): darkness, your light, glowing crystals
 	main.call("set_echo", not CaveLight.settings_for(map.id).is_empty())   # sounds echo in the cave
 	# player
@@ -1026,6 +1034,10 @@ func _occupant(c: Vector2i) -> Actor:
 
 func _try_step(dir: String) -> void:
 	var to: Vector2i = player.cell + TownMap.DIRS[dir]
+	if map.rail_blocks_step(player.cell, to):
+		player.face(dir)
+		_blocked_direction = dir
+		return
 	var who := _occupant(to)
 	if who != null and who.kind == "blot":
 		_start_encounter(who)

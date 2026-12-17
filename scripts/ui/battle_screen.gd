@@ -1921,8 +1921,11 @@ func _team_panel(prompt: String, opts: Array, make_cb: Callable, can_back: bool)
 		if str(o["reason"]) != "":
 			txt += "  (%s)" % o["reason"]
 		var b := _button(txt, r.position, r.size, make_cb.call(o), bool(o["enabled"]), "slot", Stones.color(f.def.stone), str(o["reason"]))
+		# The HUD draws the caption separately from the fixed Team grid.
+		b.clip_text = true
 		b.set_meta("fighter", f)
 		_menu_area.add_child(b)
+		b.size = r.size
 		buttons.append(b)
 	_grid(buttons, 2)
 	var first := _focus_first(buttons)

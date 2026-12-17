@@ -56,7 +56,7 @@
  },
  "signs": {
   "route1_trailhead": ["WINDBREAK TRAIL", "Hopewell is south. Follow the dirt trail as it bends north.", "Three paths meet beyond the north stairs."],
-  "route1_survey_cabin": ["TRAIL SURVEY HUT", "Use the bridge. Loose shale along the east bank."],
+  "route1_survey_cabin": ["TRAIL SURVEY HUT · CLOSED", "Use the bridge. Loose shale along the east bank."],
   "route1_pedestals": ["Six stone pedestals stand in a ring, each holding a coloured stone.", "Thin grooves run from one pedestal to the next, as if they were meant to light up in turn."],
   "route1_lower_hollow": ["OLD SURVEY HOLLOW · NO ENTRY", "The lower seam has collapsed. Use the cave stair at the upper fork."],
   "route1_fork_west_marker": ["← SABLE INK CAVE", "Follow the dirt west to the cave mouth. Watch the wet steps."],

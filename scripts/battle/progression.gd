@@ -176,9 +176,11 @@ static func battle_options(progress: Dictionary, party: Array) -> Dictionary:
 	for id in party:
 		levels[str(id)] = battle_level_of(progress, str(id))
 	var flags: Dictionary = progress.get("flags", {})
+	# Story saves already record the Warden victory. Arena uses its own toggle.
+	var can_transform := bool(flags.get("transform_unlocked", false)) or bool(flags.get("sable_ink_warden_defeated", false))
 	return {
 		"levels": levels,
-		"specials": ["transform"] if bool(flags.get("transform_unlocked", false)) else [],
+		"specials": ["transform"] if can_transform else [],
 	}
 
 

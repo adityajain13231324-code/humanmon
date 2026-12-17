@@ -12,6 +12,7 @@ var height := 0
 var tile := 32
 var ground_path := ""
 var above_path := ""
+var foreground_regions: Array = []   # [x, y, width, height] copied from the ground above actors
 var blocked := PackedByteArray()
 var terrain: Array = []
 var buildings: Array = []
@@ -37,6 +38,7 @@ var _door_index: Dictionary = {}   # Vector2i -> building dict
 var _sign_index: Dictionary = {}   # Vector2i -> sign id
 var _warp_index: Dictionary = {}   # Vector2i -> warp dict
 var _counters: Dictionary = {}     # Vector2i -> true (you can talk across these)
+var _horizontal_rails: Dictionary = {}   # Upper tile of a railing on the edge between two rows
 var _ledges: Dictionary = {}       # Vector2i -> direction you may hop over it ("down" = FireRed south ledge)
 
 
@@ -61,6 +63,7 @@ func _from(d: Dictionary) -> void:
 	tile = int(d.get("tile", 32))
 	ground_path = str(d.get("ground", ""))
 	above_path = str(d.get("above", ""))
+	foreground_regions = d.get("foreground_regions", [])
 	terrain = d.get("terrain", [])
 	buildings = d.get("buildings", [])
 	signs = d.get("signs", [])
@@ -101,6 +104,10 @@ func _from(d: Dictionary) -> void:
 		_warp_index[Vector2i(int(w["x"]), int(w["y"]))] = w
 	for c in d.get("counters", []):
 		_counters[Vector2i(int(c[0]), int(c[1]))] = true
+	for rail: Dictionary in d.get("horizontal_rails", []):
+		var row := int(rail["row"])
+		for x in range(int(rail["from"]), int(rail["to"]) + 1):
+			_horizontal_rails[Vector2i(x, row)] = true
 	# "ledges": [{"dir": "down", "row": 11, "from": 16, "to": 18}, ...] or {"dir": ..., "cells": [[x, y], ...]}
 	for l in d.get("ledges", []):
 		var dir := str(l.get("dir", ""))
@@ -126,6 +133,11 @@ func in_bounds(c: Vector2i) -> bool:
 ## Static obstacles only (buildings, trees, water, fences, props). People and Blots are checked by the screen.
 func is_blocked(c: Vector2i) -> bool:
 	return not in_bounds(c) or blocked[c.y * width + c.x] == 1
+
+
+## A horizontal railing blocks vertical steps in both directions while leaving both cells usable.
+func rail_blocks_step(from: Vector2i, to: Vector2i) -> bool:
+	return from.x == to.x and absi(from.y - to.y) == 1 and _horizontal_rails.has(Vector2i(from.x, mini(from.y, to.y)))
 
 
 ## Blocks or frees one cell while the map is on screen (a field-power wall). The map file is unchanged.
@@ -190,7 +202,7 @@ func find_path(from: Vector2i, to: Vector2i, extra: Dictionary = {}) -> Array[Ve
 			break
 		for dname in ["up", "down", "left", "right"]:
 			var n: Vector2i = c + DIRS[dname]
-			if prev.has(n) or is_blocked(n) or extra.has(n):
+			if prev.has(n) or is_blocked(n) or rail_blocks_step(c, n) or extra.has(n):
 				continue
 			prev[n] = c
 			queue.append(n)

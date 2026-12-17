@@ -189,6 +189,15 @@ func _battles(content: ContentDB) -> void:
 		_check(st.clone().guardian, "the guardian mark survives a copy of the battle")
 	var plain := BattleEngine.create_battle(content, ["iron_man"], "pagoda_hulk", {"story": true})
 	_check(not (plain["state"] as BattleState).guardian, "battles are not guardian battles unless asked")
+	var party := ["iron_man", "kratos"]
+	var hp := {"iron_man": 0, "kratos": 7}
+	var continued: BattleState = BattleEngine.create_battle(content, party, "pagoda_boba_fett", {"guardian": true, "hp": hp})["state"]
+	_check(continued != null and continued.teams[0][0].hp == 0, "A knocked-out hero stays fainted for the next guardian")
+	_check(continued != null and continued.fighter(0).def.id == "kratos" and continued.fighter(0).hp == 7,
+		"The first healthy hero opens the guardian battle at their carried HP")
+	var ordinary: BattleState = BattleEngine.create_battle(content, party, "pagoda_boba_fett", {"hp": hp})["state"]
+	_check(ordinary != null and ordinary.fighter(0).def.id == "iron_man" and ordinary.fighter(0).hp == 1,
+		"The ordinary Story HP floor still applies outside a guardian battle")
 
 
 ## The seven Kogane rooms: each town door leads in, and every way out leads back to a real spot in town.

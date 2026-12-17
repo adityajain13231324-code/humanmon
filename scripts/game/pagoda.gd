@@ -27,7 +27,7 @@ const FLOORS := [
 	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 16},
 ]
 const MAPS := ["pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
-const ENTER_ASK := "Once you begin, you climb until you win or fall. Begin the climb?"
+const ENTER_ASK := "Leaving the Pagoda or losing a battle restarts your climb at the first floor. Begin the climb?"
 const LEAVE_ASK := "Leave the Pagoda? Your climb will start again from the first floor."
 const NO_SAVE := "You can't save during the climb."
 const NO_CATCH := "This guardian answers to the Pagoda, not to your Stone."

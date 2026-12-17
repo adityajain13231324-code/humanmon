@@ -59,6 +59,7 @@ ROOMS = {
         npcs=[dict(id='barista', sprite='barista', x=12, y=4, facing='left', move='look')]),
     'comics': dict(
         pic='02_panel_and_page_comics', name='Panel & Page Comics', building='comics',
+        foreground_regions=[[24, 146, 120, 42]],  # glass case in front of the clerk
         grid=['############',
               '############',
               '############',
@@ -326,6 +327,8 @@ def main(folders):
             'spawns': spawns, 'flowers': [], 'sparkles': [], 'warps': warps,
             'counters': [list(c) for c in r.get('counters', [])],
         }
+        if r.get('foreground_regions'):
+            data['foreground_regions'] = r['foreground_regions']
         with open(os.path.join(MAP_DIR, rid + '.json'), 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=1)
         print('%-15s %2dx%-2d  walkable %3d, reachable %3d' % (rid, w, h, sum(row.count('.') for row in grid), len(seen)))

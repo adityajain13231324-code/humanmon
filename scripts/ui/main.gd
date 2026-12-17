@@ -1240,8 +1240,9 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 		story["bag"] = bag
 		# HP carries over to the next battle (until the Center or Mom heals the team)
 		var hp: Dictionary = story.get("hp", {})
+		var minimum_hp := 0 if state.guardian else 1
 		for f in state.teams[0]:
-			hp[(f as Fighter).def.id] = maxi(1, (f as Fighter).hp)
+			hp[(f as Fighter).def.id] = maxi(minimum_hp, (f as Fighter).hp)
 		story["hp"] = hp
 	if state != null and BattleEngine.is_route1_spar(state):
 		_finish_route1_spar(story, state, fled)

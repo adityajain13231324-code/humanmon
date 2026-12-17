@@ -354,6 +354,10 @@ def write_map(walk, ter, objs):
         music=old.get('music', 'kogane_crossing'),
         ground=RES + 'kogane_crossing_ground.png', above=RES + 'kogane_crossing_above.png',
         lights=RES + 'kogane_crossing_lights.png',
+        # Wooden railings cross tile edges, including the posts over dry ground.
+        horizontal_rails=[{'row': row, 'from': first, 'to': last}
+                          for row, first, last in [(12, 45, 49), (14, 45, 49),
+                                                   (46, 35, 39), (48, 35, 39)]],
         blocked=[''.join('.' if walk[y][x] else '#' for x in range(W)) for y in range(H)],
         terrain=[''.join(ter[y]) for y in range(H)],
         warps=warps, spawns=spawns,
@@ -373,6 +377,7 @@ def write_map(walk, ter, objs):
         old.setdefault('spawns', {}).update({k: v for k, v in spawns.items() if k.startswith('from_')})
         old['buildings'] = buildings
         old['baked_depth'] = True
+        old.setdefault('horizontal_rails', m['horizontal_rails'])
         grid = [list(r) for r in old['blocked']]
         for bid, bx, by, bw, bh, rend, spec, warp in BUILDINGS:
             for y in range(by, by + bh):

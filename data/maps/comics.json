@@ -6,6 +6,7 @@
  "tile": 32,
  "indoor": true,
  "ground": "res://assets/overworld/interiors/comics_ground.png",
+ "foreground_regions": [[24, 146, 120, 42]],
  "blocked": [
   "############",
   "############",

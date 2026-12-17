@@ -450,6 +450,19 @@ func _exercise_theme(theme: String) -> void:
 	var team_focus := root.gui_get_focus_owner()
 	await _key(KEY_RIGHT)
 	_check(team_focus is Button and root.gui_get_focus_owner() == team_focus and (team_focus as Button).text.begins_with("Thor"), "%s: Right at the Team grid edge does not select Back" % theme)
+	var saved_active := int(state.active[0])
+	var knocked_out := state.fighter(0)
+	var saved_hp := knocked_out.hp
+	knocked_out.hp = 0
+	state.active[0] = 1 - saved_active
+	b.call("_show_team", false)
+	await _frames(2)
+	var slots := (b.get("_menu_area") as Control).get_children().filter(func(button: Button): return button.has_meta("fighter"))
+	_check(slots.size() == 2 and slots[saved_active].disabled and slots[saved_active].text.contains("knocked out")
+		and slots[saved_active].size.x == 290.0 and not slots[0].get_rect().intersects(slots[1].get_rect()),
+		"%s: a disabled knocked-out Team card stays inside its column" % theme)
+	knocked_out.hp = saved_hp
+	state.active[0] = saved_active
 	await _key(KEY_ESCAPE)
 
 	b.call("_show_team", true)

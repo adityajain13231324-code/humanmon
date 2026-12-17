@@ -9,6 +9,12 @@
  "ground": "res://assets/overworld/route1_destinations/kogane_crossing_ground.png",
  "above": "res://assets/overworld/route1_destinations/kogane_crossing_above.png",
  "lights": "res://assets/overworld/route1_destinations/kogane_crossing_lights.png",
+ "horizontal_rails": [
+  {"row": 12, "from": 45, "to": 49},
+  {"row": 14, "from": 45, "to": 49},
+  {"row": 46, "from": 35, "to": 39},
+  {"row": 48, "from": 35, "to": 39}
+ ],
  "blocked": [
   "########################################################################",
   "########################################################################",

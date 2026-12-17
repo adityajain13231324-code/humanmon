@@ -132,11 +132,20 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var hero := content.get_character(pid)
 		var level := int(levels.get(pid, FREE_LEVEL if free else 1))
 		s.teams[0].append(Fighter.create(hero, content, 0, i, level, free, not story and hero.special_group == "jutsu"))
-	# "hp": HP carried over from an earlier battle (Story Mode). Always at least 1, never above max.
+	# The Pagoda keeps fainted party members out until a revive or the keeper's tea.
 	var hp_in: Dictionary = {} if training else options.get("hp", {})
-	for f in s.teams[0]:
+	var minimum_hp := 0 if s.guardian else 1
+	var first_healthy := -1
+	for f: Fighter in s.teams[0]:
 		if hp_in.has(f.def.id):
-			f.hp = clampi(int(hp_in[f.def.id]), 1, f.max_hp)
+			f.hp = clampi(int(hp_in[f.def.id]), minimum_hp, f.max_hp)
+		if first_healthy == -1 and f.alive():
+			first_healthy = f.index
+	if first_healthy >= 0:
+		s.active[0] = first_healthy
+	else:
+		# Recovery normally prevents an all-fainted party from entering a fight.
+		s.fighter(0).hp = 1
 	var elevel := clampi(int(options.get("enemy_level", FREE_LEVEL if not options.has("levels") else 1)), 1, Progression.MAX_LEVEL)
 	s.luck = options.has("levels") and not training
 	(s.teams[0][s.active[0]] as Fighter).fought = true

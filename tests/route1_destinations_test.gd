@@ -73,6 +73,14 @@ func _run() -> void:
 	# The big town has three bridges over the river: north road, main street, and the south lane.
 	for deck: Vector2i in [Vector2i(47, 13), Vector2i(39, 34), Vector2i(37, 48)]:
 		check(not kogane.is_blocked(deck) and kogane.terrain_at(deck) == "+", "Distinct bridge deck stays traversable and sounds like wood")
+	for upper: Vector2i in [Vector2i(45, 12), Vector2i(49, 14), Vector2i(35, 46), Vector2i(39, 48)]:
+		var lower := upper + Vector2i.DOWN
+		check(not kogane.is_blocked(upper) and not kogane.is_blocked(lower), "Dry bank and deck remain usable at %s" % str(upper))
+		check(kogane.rail_blocks_step(upper, lower) and kogane.rail_blocks_step(lower, upper),
+			"Wooden railing blocks both ways at %s" % str(upper))
+	for deck: Vector2i in [Vector2i(45, 13), Vector2i(49, 14), Vector2i(35, 47), Vector2i(39, 48)]:
+		check(not kogane.rail_blocks_step(deck, deck + Vector2i.RIGHT),
+			"Horizontal travel stays open on the deck at %s" % str(deck))
 	# River by the wheel, house and inn walls (the Gemini inn starts at column 30; 29 is open grass), the well, paddy fences, lamp posts, a shrine lantern, a market stall
 	# and a cherry tree are solid.
 	for c: Vector2i in [Vector2i(45, 8), Vector2i(47, 8), Vector2i(46, 9), Vector2i(5, 10), Vector2i(16, 9), Vector2i(30, 31),
@@ -105,6 +113,12 @@ func _run() -> void:
 	check(not cave.find_path(stand + Vector2i.DOWN, Vector2i(35, 23), blocked).is_empty(), "Player can turn around, avoid boss tile, and leave")
 	var before := text.pick_talk("sable_ink_warden", {})
 	var after := text.pick_talk("sable_ink_warden", {"sable_ink_warden_defeated": true})
+	var before_battle := Progression.battle_options({"flags": {}}, ["iron_man"])
+	var after_battle := Progression.battle_options({"flags": {"sable_ink_warden_defeated": true}}, ["iron_man"])
+	var arena_battle := Progression.battle_options({"flags": {"transform_unlocked": true}}, ["iron_man"])
+	check(not before_battle["specials"].has("transform"), "Story locks Transform before beating the Warden")
+	check(after_battle["specials"].has("transform"), "A saved Warden victory unlocks Story Transform")
+	check(arena_battle["specials"].has("transform"), "Arena keeps its separate Transform toggle")
 	check(before != after and not before.get("lines", []).is_empty(), "Warden telegraphs Guard and has resolved-state text")
 
 	var ridge := TownMap.load_file(MAP_PATH % "windline_ridge")
