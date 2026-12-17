@@ -404,7 +404,7 @@ func run() -> void:
 		mark = cues.size()
 		await key(KEY_LEFT)
 		eq_check(cues.slice(mark), ["slider_tick"], "changing music volume plays only the slider cue")
-		eq_check(int(main.get("settings")["music_vol"]), vol - 10, "Left turns the music volume down")
+		eq_check(int(main.get("settings")["music_vol"]), roundi((roundi(vol * 0.3) - 1) * 100.0 / 30.0), "Left turns the music volume down one of 30 steps")
 		await key(KEY_RIGHT)
 		await key(KEY_UP)
 		await key(KEY_UP)

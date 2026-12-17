@@ -153,12 +153,12 @@ func _run() -> void:
 	_check(_s()["music"] and music.playing and _main.get("music_now") == track, "controller Right turns live music on and resumes the track")
 	await _key(KEY_DOWN)
 	await _key(KEY_LEFT)
-	_check(_s()["music_vol"] == 54 and is_equal_approx(music.volume_db, -7.0 + linear_to_db(.54)), "keyboard adjusts live soundtrack volume exactly one step")
+	_check(_s()["music_vol"] == 60 and is_equal_approx(music.volume_db, -7.0 + linear_to_db(.60)), "keyboard adjusts live soundtrack volume exactly one of 30 steps")
 	var volume: Rect2 = _opts.call("_value_rect", 1)
 	await _click(Vector2(volume.end.x - 5, volume.get_center().y))
-	_check(_s()["music_vol"] == 64, "clicking the right half makes volume one step louder")
+	_check(_s()["music_vol"] == 63, "clicking the right half makes volume one step louder")
 	await _click(volume.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
-	_check(_s()["music_vol"] == 54, "mouse wheel adjusts the selected row")
+	_check(_s()["music_vol"] == 60, "mouse wheel adjusts the selected row")
 	if DisplayServer.get_name() == "headless":
 		await _key(KEY_F11)
 		_check(_s()["fullscreen"], "F11 reaches the existing fullscreen callback")
@@ -225,7 +225,7 @@ func _run() -> void:
 	var written_keys := stored.keys()
 	written_keys.sort()
 	_check(written_keys == keys, "menu does not add or rename persisted setting keys")
-	_check(stored["title_theme"] == "coastal" and stored["battle_theme"] == "neon" and stored["music_vol"] == 54 and stored["ambience_vol"] == 23 and stored["clock"] == "day" and not stored["weather"], "title/story changes survive reload and untouched old values remain")
+	_check(stored["title_theme"] == "coastal" and stored["battle_theme"] == "neon" and stored["music_vol"] == 60 and stored["ambience_vol"] == 23 and stored["clock"] == "day" and not stored["weather"], "title/story changes survive reload and untouched old values remain")
 	_opts = _main.call("open_settings")
 	for t in SettingsScreen.TABS.size():
 		_opts.tab = t

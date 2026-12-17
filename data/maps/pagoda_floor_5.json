@@ -126,7 +126,7 @@
    "move": "still",
    "event": "pagoda_battle",
    "encounter": "pagoda_itachi",
-   "level": 14,
+   "level": 13,
    "victory_flag": "pagoda_climb_f5"
   }
  ],

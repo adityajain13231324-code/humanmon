@@ -146,7 +146,7 @@
    "move": "still",
    "event": "pagoda_battle",
    "encounter": "pagoda_hulk",
-   "level": 12,
+   "level": 11,
    "victory_flag": "pagoda_climb_f1"
   },
   {

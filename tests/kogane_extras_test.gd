@@ -62,12 +62,12 @@ func _door(content: ContentDB) -> void:
 		stones[content.get_character(id).stone] = true
 	_check(stones.size() > 1, "test team: Iron Man, Batman and Flash are more than one Stone")
 	_check(Pagoda.team_warnings(s, content).is_empty(), "three mixed heroes at Lv 12-13: no warning")
-	(s["humanmons"]["iron_man"] as Dictionary)["level"] = 10
-	(s["humanmons"]["batman"] as Dictionary)["level"] = 10
+	(s["humanmons"]["iron_man"] as Dictionary)["level"] = 9
+	(s["humanmons"]["batman"] as Dictionary)["level"] = 9
+	(s["humanmons"]["flash"] as Dictionary)["level"] = 9
+	_check(str(Pagoda.team_warnings(s, content)) == str(["low"]), "strongest hero Lv 9 against a Lv 11 guardian: train first")
 	(s["humanmons"]["flash"] as Dictionary)["level"] = 10
-	_check(str(Pagoda.team_warnings(s, content)) == str(["low"]), "strongest hero Lv 10 against a Lv 12 guardian: train first")
-	(s["humanmons"]["flash"] as Dictionary)["level"] = 11
-	_check(Pagoda.team_warnings(s, content).is_empty(), "Lv 11 is close enough (one below the first guardian)")
+	_check(Pagoda.team_warnings(s, content).is_empty(), "Lv 10 is close enough (one below the first guardian)")
 	var mono := Story.new_story("M")
 	var same: Array = []
 	var first_stone := ""

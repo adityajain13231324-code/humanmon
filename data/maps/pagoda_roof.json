@@ -77,7 +77,7 @@
    "move": "still",
    "event": "pagoda_battle",
    "encounter": "pagoda_minato",
-   "level": 16,
+   "level": 15,
    "victory_flag": "pagoda_cleared",
    "hero": "minato",
    "join_level": 20,

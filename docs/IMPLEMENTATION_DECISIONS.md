@@ -665,3 +665,20 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Unchanged:** the partner still steps aside in scenes and talks when you face it, whenever it is switched on.
 - **Check:** `tests/partner_follower_test.gd` checks the new default, an old save switched off once, and a newer save
   keeping your choice.
+
+## Settings, Pagoda and item fixes (Claude, 2026-12-18, branch claude/settings-fix)
+
+- **Full screen (browser bug):** changing any setting used to re-apply the Fullscreen setting. In the browser that
+  queues a full-screen request for the next tap, so after leaving full screen, tapping anything in Settings jumped
+  back into it. Now only the Fullscreen row and F11 change the window (`main.apply_window_mode()`). The row shows the
+  real state of the window, because the web page's own button and Esc can also change it. The web version always
+  opens in a window.
+- **Music volume:** 30 steps instead of 10 (owner's request), drawn as 30 thin bars. Still saved as 0-100, so old
+  saves keep their level. Sound and World sounds keep 10 steps.
+- **Pagoda PP:** move uses no longer refill between guardian battles. They carry from floor to floor
+  (`story["pagoda_pp"]`, never saved) and refill with the keeper's tea after floor 5, on a loss, or on leaving.
+- **Pagoda levels:** one level lower each (owner: "11 instead of 12"): floors 11 / 12 / 12 / 12 / 13, roof 15.
+- **Potions and knocked-out heroes:** in the field bag a Potion could heal a hero knocked out in the Pagoda (HP 0),
+  which brought them back. Potions now refuse ("Only a Revive can bring them back"); a Revive Shard can now be used
+  from the field bag on a knocked-out hero, with the same HP as in battle. Battles already worked this way.
+- **Starting money:** G500 instead of G300 (new stories, and old saves that never stored money).

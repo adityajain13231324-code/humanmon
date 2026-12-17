@@ -157,6 +157,10 @@ func _ready() -> void:
 			settings["partner"] = false
 			settings["partner_v2"] = true
 	apply_settings()
+	if OS.has_feature("web"):
+		settings["fullscreen"] = false  # a browser page always opens in a window; the page's button or the setting goes full screen
+	else:
+		apply_window_mode()
 	add_child(_toast_overlay)
 	show_launch()
 
@@ -356,7 +360,7 @@ func _vol_db(key: String) -> float:
 	return linear_to_db(maxf(float(settings.get(key, 80)) / 100.0, 0.001))
 
 
-## Sets volumes and the window mode from `settings` (call after changing them).
+## Sets volumes from `settings` (call after changing them). Full screen is apply_window_mode().
 func apply_settings() -> void:
 	if not bool(settings.get("music", true)):
 		if _music_tween != null and _music_tween.is_valid():
@@ -391,12 +395,27 @@ func apply_settings() -> void:
 			var p: AudioStreamPlayer = _amb[slot]
 			if not str(_amb_now.get(slot, "")).is_empty():
 				_adjust_ambience_gain(slot, p, float(p.get_meta("base_db", 0.0)) + _vol_db("ambience_vol"))
-	if DisplayServer.get_name() != "headless":
-		var fs := bool(settings.get("fullscreen", false))
-		var mode := DisplayServer.window_get_mode()
-		var is_fs := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
-		if fs != is_fs:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## True when the game window is full screen right now. In the browser the player can also go full
+## screen or leave it with the page's own button or Esc, so the real window is asked, not the setting.
+func is_fullscreen() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return bool(settings.get("fullscreen", false))
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+## Puts the window in or out of full screen to match settings["fullscreen"]. Only called when the
+## player changes that setting (or presses F11), and once at start on desktop. apply_settings() used
+## to do this on every settings change; in the browser that queued a full-screen request that fired
+## on the player's next tap, so tapping anything in Settings jumped back to full screen (owner, 2026-12-18).
+func apply_window_mode() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var fs := bool(settings.get("fullscreen", false))
+	if fs != is_fullscreen():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 ## A background loop in a named slot ("bed" = rain/birds/crickets, "sea" = waves). "" fades the slot out.
@@ -925,6 +944,8 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	elif str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
 		o["trust"] = true
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
+	if bool(route_trial.get("guardian", false)):
+		o["pp"] = (story.get(Pagoda.PP_KEY, {}) as Dictionary).duplicate(true)
 	battle_context = "story"
 	_story_blot = blot_id
 	var b: Control = BATTLE_SCENE.instantiate()
@@ -1244,6 +1265,10 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 		for f in state.teams[0]:
 			hp[(f as Fighter).def.id] = maxi(minimum_hp, (f as Fighter).hp)
 		story["hp"] = hp
+		if state.guardian:
+			var pp: Dictionary = story.get_or_add(Pagoda.PP_KEY, {})
+			for f: Fighter in state.teams[0]:
+				pp[f.def.id] = f.pp.duplicate()
 	if state != null and BattleEngine.is_route1_spar(state):
 		_finish_route1_spar(story, state, fled)
 		return
@@ -1418,8 +1443,8 @@ func close_help() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
-		settings["fullscreen"] = not bool(settings.get("fullscreen", false))
-		apply_settings()
+		settings["fullscreen"] = not is_fullscreen()
+		apply_window_mode()
 		save_now()
 		get_viewport().set_input_as_handled()
 		return

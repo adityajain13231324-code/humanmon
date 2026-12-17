@@ -514,11 +514,13 @@ func _hp_for(id: String) -> Vector2i:
 	return Vector2i(clampi(int((story.get("hp", {}) as Dictionary).get(id, max_hp)), 0, max_hp), max_hp)
 
 
-func _first_injured() -> int:
+## The first team member an item can help: a Potion needs someone hurt but still standing,
+## a Revive needs someone knocked out (HP 0, only possible in the Pagoda).
+func _first_injured(kind := "heal") -> int:
 	var party := _party()
 	for i in party.size():
 		var hp := _hp_for(str(party[i]))
-		if hp.x < hp.y:
+		if (hp.x == 0) if kind == "revive" else (hp.x > 0 and hp.x < hp.y):
 			return i
 	return -1
 
@@ -530,7 +532,8 @@ func _bag_can_use() -> bool:
 	if _pocket != 0 or _sub < 0 or _sub >= ids.size():
 		return false
 	var content: ContentDB = main.get("content")
-	return content.get_item(str(ids[_sub])).kind == "heal" and _first_injured() >= 0
+	var kind := content.get_item(str(ids[_sub])).kind
+	return kind in ["heal", "revive"] and _first_injured(kind) >= 0
 
 
 func _bag_use() -> void:
@@ -552,7 +555,7 @@ func _bag_use() -> void:
 		_show_toast("Raise it in a battle with a wild Humanmon (ITEMS).")
 		return
 	var it: ItemDef = (main.get("content") as ContentDB).get_item(id)
-	if it.kind != "heal":
+	if it.kind not in ["heal", "revive"]:
 		main.call("sfx", "error")
 		_show_toast("Save the %s for a battle." % it.name)
 		return
@@ -560,10 +563,10 @@ func _bag_use() -> void:
 		main.call("sfx", "error")
 		_show_toast("You don't have a partner to use it on yet.")
 		return
-	var target := _first_injured()
+	var target := _first_injured(it.kind)
 	if target < 0:
 		main.call("sfx", "error")
-		_show_toast("Everyone is already at full HP.")
+		_show_toast("Nobody is knocked out." if it.kind == "revive" else "Everyone who can still fight is at full HP.")
 		return
 	main.call("sfx", "menu_select")
 	_use_item = id
@@ -589,11 +592,20 @@ func _bag_apply() -> void:
 	var max_hp := Progression.hp_at(d.hp, Progression.level_of(story, id))
 	var hps: Dictionary = story.get("hp", {})
 	var hp := clampi(int(hps.get(id, max_hp)), 0, max_hp)
+	if it.kind == "revive" and hp > 0:
+		main.call("sfx", "error")
+		_show_toast("%s isn't knocked out." % d.name)
+		return
+	if it.kind == "heal" and hp <= 0:
+		main.call("sfx", "error")
+		_show_toast("%s is knocked out. Only a Revive can bring them back." % d.name)
+		return
 	if hp >= max_hp:
 		main.call("sfx", "error")
 		_show_toast("%s's HP is already full." % d.name)
 		return
-	var new_hp := mini(max_hp, hp + it.amount)
+	# Same amounts as in battle (BattleEngine): a Revive brings back `amount` percent of max HP.
+	var new_hp := maxi(1, (2 * max_hp * it.amount + 100) / 200) if it.kind == "revive" else mini(max_hp, hp + it.amount)
 	hps[id] = new_hp
 	story["hp"] = hps
 	var bag: Dictionary = story.get("bag", {})
@@ -601,7 +613,7 @@ func _bag_apply() -> void:
 	if int(bag[_use_item]) <= 0:
 		bag.erase(_use_item)
 	main.call("sfx", "heal")
-	_show_toast("%s got back %d HP!" % [d.name, new_hp - hp])
+	_show_toast(("%s is back on their feet with %d HP!" % [d.name, new_hp]) if it.kind == "revive" else ("%s got back %d HP!" % [d.name, new_hp - hp]))
 	if not bag.has(_use_item):
 		_clear_sprites()
 		page = "bag"

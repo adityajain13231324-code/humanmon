@@ -141,6 +141,14 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			f.hp = clampi(int(hp_in[f.def.id]), minimum_hp, f.max_hp)
 		if first_healthy == -1 and f.alive():
 			first_healthy = f.index
+	# Pagoda guardians: moves keep the uses spent on the floors below (Pagoda.PP_KEY).
+	var pp_in: Dictionary = {} if training else options.get("pp", {})
+	for f: Fighter in s.teams[0]:
+		var left: Variant = pp_in.get(f.def.id)
+		if left is Dictionary:
+			for mid in f.pp:
+				if (left as Dictionary).has(mid):
+					f.pp[mid] = clampi(int(left[mid]), 0, int(f.pp[mid]))
 	if first_healthy >= 0:
 		s.active[0] = first_healthy
 	else:

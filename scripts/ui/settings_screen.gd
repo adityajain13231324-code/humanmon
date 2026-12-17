@@ -223,10 +223,10 @@ func _change(dir: int, press: bool) -> void:
 				close()
 			return
 		"bool":
-			s[key] = not bool(s.get(key, false))
+			s[key] = not (bool(main.call("is_fullscreen")) if key == "fullscreen" else bool(s.get(key, false)))
 			main.call("sfx", "toggle_on" if bool(s[key]) else "toggle_off")
 		"vol":
-			var v := clampi(int(s.get(key, 80)) + dir * 10, 0, 100)
+			var v := step_volume(key, int(s.get(key, 80)), dir)
 			if v == int(s.get(key, 80)):
 				return
 			s[key] = v
@@ -248,8 +248,26 @@ func _change(dir: int, press: bool) -> void:
 	_applied(key)
 
 
+## Music volume moves in 30 steps (owner asked for finer control, 2026-12-18); the other sliders keep 10.
+## Values stay saved as 0-100, so old saves load unchanged.
+const VOL_STEPS := {"music_vol": 30}
+
+
+static func vol_steps(key: String) -> int:
+	return int(VOL_STEPS.get(key, 10))
+
+
+## The volume one step up (dir 1) or down (dir -1) from `vol`, on the key's own scale.
+static func step_volume(key: String, vol: int, dir: int) -> int:
+	var n := vol_steps(key)
+	var k := clampi(roundi(float(vol) * n / 100.0) + dir, 0, n)
+	return roundi(float(k) * 100.0 / n)
+
+
 func _applied(key: String) -> void:
 	main.call("apply_settings")
+	if key == "fullscreen":
+		main.call("apply_window_mode")
 	if key == "title_theme":
 		var title := main.get("current") as TitleMenu
 		if title != null:
@@ -293,9 +311,9 @@ func _draw() -> void:
 		var v := _value_rect(i)
 		match str(row[2]):
 			"bool":
-				_pill(v, bool(s.get(row[0], false)))
+				_pill(v, bool(main.call("is_fullscreen")) if row[0] == "fullscreen" else bool(s.get(row[0], false)))
 			"vol":
-				_volume(v, int(s.get(row[0], 80)), sel)
+				_volume(v, int(s.get(row[0], 80)), sel, vol_steps(str(row[0])))
 			"choice":
 				var name := ""
 				for o in row[3]:
@@ -324,12 +342,16 @@ func _pill(v: Rect2, on: bool) -> void:
 	draw_string(_font, Vector2(r.position.x + (7 if on else 25), _baseline(r)), "ON" if on else "OFF", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE if on else Color("fff0c8"))
 
 
-func _volume(v: Rect2, vol: int, sel: bool) -> void:
+## A row of `steps` rising bars (10 wide ones, or 30 thin ones for music) in the same 140 px.
+func _volume(v: Rect2, vol: int, sel: bool, steps := 10) -> void:
 	var x0 := v.position.x + 11
-	for k in 10:
-		var filled := k < vol / 10
-		var h := 5.0 + floorf(float(k) * 0.85)
-		var r := Rect2(x0 + k * 14, v.end.y - 7 - h, 10, h)
-		draw_rect(r, Color("4a90d8").lerp(Color("48c0a0"), k / 9.0) if filled else Color("545a70"))
-		draw_rect(r, Color("181c2a"), false, 1.0)
+	var pitch := 140.0 / steps
+	var lit := roundi(float(vol) * steps / 100.0)
+	for k in steps:
+		var filled := k < lit
+		var h := 5.0 + floorf(float(k) * 7.65 / (steps - 1))
+		var r := Rect2(x0 + floorf(k * pitch), v.end.y - 7 - h, maxf(floorf(pitch) - (4.0 if steps <= 10 else 1.0), 2.0), h)
+		draw_rect(r, Color("4a90d8").lerp(Color("48c0a0"), float(k) / (steps - 1)) if filled else Color("545a70"))
+		if steps <= 10:
+			draw_rect(r, Color("181c2a"), false, 1.0)
 	draw_string(_font, Vector2(v.position.x, _baseline(v)), "%d" % vol, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK if sel else Color("d4c5ac"))

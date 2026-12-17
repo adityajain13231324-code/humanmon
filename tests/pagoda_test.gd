@@ -198,6 +198,41 @@ func _battles(content: ContentDB) -> void:
 	var ordinary: BattleState = BattleEngine.create_battle(content, party, "pagoda_boba_fett", {"hp": hp})["state"]
 	_check(ordinary != null and ordinary.fighter(0).def.id == "iron_man" and ordinary.fighter(0).hp == 1,
 		"The ordinary Story HP floor still applies outside a guardian battle")
+	# Move uses carry from floor to floor (owner, 2026-12-18)
+	var k: Fighter = continued.fighter(0)
+	var mid := ""
+	for m in k.pp:
+		if int(k.pp[m]) > 1:
+			mid = str(m)
+			break
+	_check(mid != "", "Kratos has a move with uses to spend")
+	var full_pp := int(k.pp.get(mid, 0))
+	var spent: BattleState = BattleEngine.create_battle(content, party, "pagoda_loki",
+			{"guardian": true, "hp": hp, "pp": {"kratos": {mid: 1}}})["state"]
+	_check(spent != null and int(spent.fighter(0).pp[mid]) == 1, "A guardian battle starts with the uses left from the floor below")
+	var greedy: BattleState = BattleEngine.create_battle(content, party, "pagoda_loki",
+			{"guardian": true, "hp": hp, "pp": {"kratos": {mid: 999}}})["state"]
+	_check(greedy != null and int(greedy.fighter(0).pp[mid]) == full_pp, "Carried uses never go above the move's full uses")
+	var fresh: BattleState = BattleEngine.create_battle(content, party, "pagoda_loki", {"guardian": true, "hp": hp})["state"]
+	_check(fresh != null and int(fresh.fighter(0).pp[mid]) == full_pp, "With nothing carried, moves start full")
+	var s := Story.new_story("Climber")
+	Story.give_starter(s, "iron_man")
+	s[Pagoda.PP_KEY] = {"iron_man": {"x": 1}}
+	Pagoda.after_win(s, 1)
+	_check(s.has(Pagoda.PP_KEY), "Uses stay spent after an ordinary floor")
+	Pagoda.after_win(s, Pagoda.HEAL_AFTER)
+	_check(not s.has(Pagoda.PP_KEY), "The keeper's tea refills every move")
+	s[Pagoda.PP_KEY] = {"iron_man": {"x": 1}}
+	Pagoda.after_loss(s)
+	_check(not s.has(Pagoda.PP_KEY), "A loss refills every move")
+	s[Pagoda.PP_KEY] = {"iron_man": {"x": 1}}
+	_check(not Story.clean(s.duplicate(true), content).has(Pagoda.PP_KEY), "Spent uses are never loaded from a save")
+	var floor1: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/pagoda_floor_1.json"))
+	var guardian_level := 0
+	for a: Dictionary in floor1.get("npcs", []):
+		if str(a.get("event", "")) == "pagoda_battle":
+			guardian_level = int(a["level"])
+	_check(int(Pagoda.FLOORS[0]["level"]) == 11 and guardian_level == 11, "The first guardian is Lv 11 (owner, 2026-12-18)")
 
 
 ## The seven Kogane rooms: each town door leads in, and every way out leads back to a real spot in town.

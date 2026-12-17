@@ -56,7 +56,7 @@ static func new_story(player_name: String) -> Dictionary:
 
 
 ## Money (shown as G, "gold"): earned from trainer wins, spent and earned back at the Marts.
-const START_MONEY := 300
+const START_MONEY := 500   # owner, 2026-12-18 (was 300)
 const MAX_MONEY := 999999
 const MAX_PLAY_SECONDS := 35999999.0
 

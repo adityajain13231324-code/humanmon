@@ -23,12 +23,12 @@ func _run() -> void:
 
 	# --- money
 	var story := Story.new_story("Stones QA")
-	_check(Story.money(story) == Story.START_MONEY, "A new story starts with G300")
-	_check(not Story.spend(story, 301) and Story.money(story) == 300, "Can't spend more than you have")
-	_check(Story.spend(story, 120) and Story.money(story) == 180, "Spending takes the price")
+	_check(Story.money(story) == Story.START_MONEY, "A new story starts with G500")
+	_check(not Story.spend(story, 501) and Story.money(story) == 500, "Can't spend more than you have")
+	_check(Story.spend(story, 120) and Story.money(story) == 380, "Spending takes the price")
 	Story.add_money(story, Story.MAX_MONEY * 2)
 	_check(Story.money(story) == Story.MAX_MONEY, "Money is capped")
-	_check(Story.clean({"name": "Old"}, content)["money"] == Story.START_MONEY, "Saves from before money get the starting G300")
+	_check(Story.clean({"name": "Old"}, content)["money"] == Story.START_MONEY, "Saves from before money get the starting G500")
 	_check(Story.clean({"money": -50}, content)["money"] == 0 and Story.clean({"money": "lots"}, content)["money"] == Story.START_MONEY, "Bad money values are cleaned")
 
 	# --- heroes who join by trust

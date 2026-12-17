@@ -50,7 +50,7 @@
    "move": "still",
    "event": "pagoda_battle",
    "encounter": "pagoda_boba_fett",
-   "level": 13,
+   "level": 12,
    "victory_flag": "pagoda_climb_f2"
   }
  ],
