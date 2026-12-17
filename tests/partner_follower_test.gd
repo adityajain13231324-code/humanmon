@@ -56,6 +56,22 @@ func run() -> void:
 	check(PartnerFollower.pick_line(demo, "thor", "kogane_crossing", false, 0) == "day", "general line by day")
 	check(PartnerFollower.pick_line(demo, "batman", "route1", false, 0) == "A", "a hero without lines uses _any")
 
+	# --- old saves: the partner was on by default, so a save from before gets it switched off once
+	for case in [[{"partner": true}, false, "an old save with the partner on gets it switched off once"],
+			[{"partner": true, "partner_v2": true}, true, "a newer save keeps the partner on if you turned it on"]]:
+		var path := "user://partner_old_%d.json" % OS.get_process_id()
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"settings": case[0]}))
+		f.close()
+		var m: Control = load("res://scenes/boot/main.tscn").instantiate()
+		m.set("save_path", path)
+		root.add_child(m)
+		await process_frame
+		check(bool((m.get("settings") as Dictionary)["partner"]) == case[1], case[2])
+		m.queue_free()
+		await process_frame
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 	# --- in the town
 	main = load("res://scenes/boot/main.tscn").instantiate()
 	main.set("save_path", "user://partner_check_%d.json" % OS.get_process_id())
@@ -68,9 +84,14 @@ func run() -> void:
 	story["pos"] = [30, 22]
 	story["facing"] = "down"
 	main.get("progress")["story"] = story
+	var settings0: Dictionary = main.get("settings")
+	check(not bool(settings0["partner"]), "the partner does not follow you by default (Options turns it on)")
 	main.call("show_overworld")
 	await create_timer(.5).timeout
 	world = main.get("current")
+	check(world != null and world.partner != null and not world.partner.wanted(), "by default no partner walks behind you")
+	settings0["partner"] = true
+	await create_timer(.3).timeout
 	check(world != null and world.partner != null, "the partner is on the town map")
 	if world == null or world.partner == null:
 		_finish()

@@ -93,7 +93,7 @@ func wanted() -> bool:
 	var player: Actor = ow.get("player")
 	var map: TownMap = ow.get("map")
 	var session: Dictionary = ow.get("session")
-	return lead_id() != "" and bool(settings.get("partner", true)) and map != null and not map.indoor \
+	return lead_id() != "" and bool(settings.get("partner", false)) and map != null and not map.indoor \
 		and not Story.has(story, "partner_hidden") and not crowded() \
 		and not bool(session.get("goku_scene_running", false)) and player != null and player.visible \
 		and player.modulate.a > 0.6 and _path_length() >= GAP - 0.5

@@ -655,3 +655,13 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   `tools/apply_hand_fixes.py` puts them back, and the three tools that make these sheets (`use_gemini_packs_2_3.py`,
   `make_people.py`, `make_npc_portraits.py`) call it at the end, so remaking a sheet doesn't undo a fix.
   `tests/white_edges_test.py` fails if any fixed pixel goes missing and says which command puts it back.
+
+## The partner no longer follows you by default (Claude, 2026-12-17, branch claude/partner-off)
+
+- **Owner's call:** your lead hero walking behind you is now off at the start. OPTIONS → CONTROLS → "Partner follows"
+  turns it on, and that choice is saved like any other setting.
+- **Old saves:** they all stored "partner: on", because that was the default. Loading one switches it off once and
+  marks the save (`partner_v2` in the saved settings), so if you turn it back on afterwards it stays on.
+- **Unchanged:** the partner still steps aside in scenes and talks when you face it, whenever it is switched on.
+- **Check:** `tests/partner_follower_test.gd` checks the new default, an old save switched off once, and a newer save
+  keeping your choice.

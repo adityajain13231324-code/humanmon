@@ -15,7 +15,7 @@ var content: ContentDB
 ## Player settings (saved). Volumes are 0-100. text_speed: "slow", "normal", "fast" or "instant".
 ## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
-	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "partner": true, "fullscreen": false,
+	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "partner": false, "partner_v2": true, "fullscreen": false,
 	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle"}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
@@ -151,6 +151,11 @@ func _ready() -> void:
 		for k in progress["settings"]:
 			if settings.has(k):
 				settings[k] = progress["settings"][k]
+		# The partner used to follow you by default; it is off by default now (owner, 2026-12-17).
+		# A save from before that change gets it switched off once; after that your own choice is kept.
+		if not bool(progress["settings"].get("partner_v2", false)):
+			settings["partner"] = false
+			settings["partner_v2"] = true
 	apply_settings()
 	add_child(_toast_overlay)
 	show_launch()
