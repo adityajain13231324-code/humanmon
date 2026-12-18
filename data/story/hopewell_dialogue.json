@@ -108,6 +108,47 @@
    "name": "Mom",
    "talk": [
     {
+     "if": ["pagoda_cleared", "mom_welcomed_starter"],
+     "lines": [
+      "[happy] The radio says all six lanterns on the Kogane Pagoda lit up. Was that you? Of course it was.",
+      "Your room is just how you left it. Rest up, both of you."
+     ],
+     "event": "heal"
+    },
+    {
+     "if": ["kratos_joined", "mom_welcomed_starter"],
+     "lines": [
+      "Grandpa Joe says you've made a very serious new friend at the old stone ring.",
+      "[amused] Bring your friends home for dinner sometime. All of them. I'll make extra."
+     ],
+     "event": "heal"
+    },
+    {
+     "if": ["sable_ink_warden_defeated", "mom_welcomed_starter"],
+     "lines": [
+      "You went into a CAVE? Full of ink? It was on the news!",
+      "...And you won. Of course you did. Come here, let me look at you.",
+      "Sit. Eat something. Then you can go and save the world."
+     ],
+     "event": "heal"
+    },
+    {
+     "if": ["route1_spar_complete", "mom_welcomed_starter"],
+     "lines": [
+      "Mrs. Bell says a man with spiky hair flew over her garden. She dropped all her groceries.",
+      "I'm choosing not to ask. Rest a while, sweetie."
+     ],
+     "event": "heal"
+    },
+    {
+     "if": ["first_win", "mom_welcomed_starter"],
+     "lines": [
+      "[amused] Your first battle! You've got ink on your sleeve.",
+      "I'll wash it. You rest."
+     ],
+     "event": "heal"
+    },
+    {
      "if": [
       "!met_mom",
       "!has_starter"
@@ -161,6 +202,66 @@
    "name": "Prof. Hale",
    "talk": [
     {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "[happy] {name}! You climbed the Kogane Pagoda, didn't you? My instruments went wild that night.",
+      "Six lanterns, six guardians, and Minato in your gauntlet. I keep rereading my notes to be sure I'm awake.",
+      "I've been thinking about Jun's crystal. Colourless, and it never sleeps. Stones don't behave like that. Wishes might.",
+      "Tetsu radioed from Windline Ridge. The new anchors passed, but something dark is coiled around the cable.",
+      "If the ink is climbing toward the sky, the next Warden is up there. Take the ropeway when it runs. And {name}... be careful."
+     ]
+    },
+    {
+     "if": ["kratos_joined"],
+     "lines": [
+      "Ah, {name}! Come, look. The Reality pedestal is still warm to the touch.",
+      "Kratos waited in this ring for who knows how long. For you, it seems. Remy is minding the lab while I take readings.",
+      "Five pedestals are still dark. Five Wardens are still out there somewhere.",
+      "The monk in Kogane says the Pagoda tests anyone who has faced a Warden. I'd climb it myself, but my knees have opinions about stairs."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "[thinking] {name}! The Reality Stone... look at it glow! I saw the flash from here, through the telescope.",
+      "So the Wardens are real. Ink given shape, each one holding a single Stone's light.",
+      "And here's the strange part. When it woke, the six pedestals on Route 1 lit up on my scanner. Only one of them, but still.",
+      "That ring is older than Hopewell. Someone built it expecting a gauntlet like yours. Go and see who's waiting there."
+     ]
+    },
+    {
+     "if": ["spider_man_trusted"],
+     "lines": [
+      "Spider-Man! In your gauntlet! I knew a Stone could hold a hero, but a hero who chose you... remarkable.",
+      "Trust matters to them. The strongest heroes won't be caught with a throw. They'll want to see you fight first.",
+      "The cave west of the fork reads very dark on my scanner. If a Warden is anywhere, it's in there."
+     ]
+    },
+    {
+     "if": ["rival_jun_1_done"],
+     "lines": [
+      "[worried] A boy with a colourless crystal? Jun, from the house on the hill? Hmm.",
+      "Six signals fell that night. I counted six. But one camera caught a faint streak heading for the hill. I thought it was a smudge on the lens.",
+      "Whatever he carries, it isn't one of your Stones. Keep your eyes open, and keep going. Kogane Crossing is east of the fork."
+     ]
+    },
+    {
+     "if": ["route1_spar_complete"],
+     "lines": [
+      "Goku? THE Goku? And he only sparred with you? I'd have asked for an autograph.",
+      "If heroes are already wandering the routes, the star's light spread much further than Hopewell.",
+      "Head east from the fork to Kogane Crossing. They have a Humanmon Center, and a very good tea stall."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "[happy] You beat a Blot! The meadow readings dropped the moment it popped.",
+      "Blots are made of the star's ink. Where there are Blots, something bigger is making them.",
+      "Follow Route 1 north when you're ready. Ranger Kim says someone strong has been training at the fork."
+     ]
+    },
+    {
      "if": [
       "!has_starter"
      ],
@@ -189,6 +290,26 @@
    "name": "Ranger Kim",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Kogane radioed. Something about a cave going quiet. I'm guessing that was you.",
+      "The Blots in my meadow have thinned out since. Thanks, kid."
+     ]
+    },
+    {
+     "if": ["route1_spar_complete"],
+     "lines": [
+      "Saw a light shaped like a man shoot past the fork. Nearly took my hat with it.",
+      "Route 1 is yours. Watch the ledges, though. You can hop down, but you can't climb back up."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "Popped your first Blot? Nice work. The meadow's quieter already."
+     ]
+    },
+    {
      "if": [
       "!has_starter"
      ],
@@ -210,6 +331,27 @@
    "name": "Grandpa Joe",
    "talk": [
     {
+     "if": ["kratos_joined"],
+     "lines": [
+      "Heard a hero joined you at the old stone ring on Route 1.",
+      "That ring was there when I was a boy. We used to say it was waiting for something. Looks like it was waiting for you."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Funny thing. Since that flash out west, my knee doesn't ache when it rains.",
+      "Maybe a Stone woke up. Maybe it's the new shoes."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "Moved my bench closer to the fountain. Better view of all the excitement.",
+      "You're the excitement, by the way."
+     ]
+    },
+    {
      "if": [
       "!has_starter"
      ],
@@ -229,6 +371,20 @@
   "girl": {
    "name": "Lily",
    "talk": [
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "I walked to the meadow edge yesterday! A Blot looked at me and I looked at it.",
+      "Then we both ran away. But I went! That counts!"
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "I came up to watch you. From here. Behind Ranger Kim.",
+      "Is it true they pop like bubbles? Gross. Cool. Gross."
+     ]
+    },
     {
      "if": [
       "!has_starter"
@@ -250,6 +406,27 @@
    "name": "Toby",
    "talk": [
     {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "[excited] Vic let me draw a comic about you! You're fighting six guardians on a tower. I gave you a cape.",
+      "You don't have a cape. You should get a cape."
+     ]
+    },
+    {
+     "if": ["route1_spar_complete"],
+     "lines": [
+      "[excited] I'm doing hero training! Laps around the plaza! Dev says I run like a duck.",
+      "Ducks are fast, though."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "[excited] You beat a Blot?! What did it look like? Did it go SPLAT?",
+      "I'm drawing it. It goes SPLAT."
+     ]
+    },
+    {
      "if": [
       "!has_starter"
      ],
@@ -269,6 +446,13 @@
   "clerk": {
    "name": "Clerk Sam",
    "talk": [
+    {
+     "if": ["got_gift", "sable_ink_warden_defeated"],
+     "lines": [
+      "Sales are up! Everyone wants to be ready for anything, like you.",
+      "If you're heading somewhere dark again, take a few Big Potions."
+     ]
+    },
     {
      "if": [
       "!got_gift"
@@ -299,6 +483,24 @@
    "name": "Mrs. Bell",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "I've started walking every morning. If you can fight ink monsters, I can walk to the pond."
+     ]
+    },
+    {
+     "if": ["route1_spar_complete"],
+     "lines": [
+      "[surprised] A man FLEW over my garden! Spiky hair, orange clothes. My tomatoes are flat."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "So you're the one battling in the meadow. Do try to keep them out of my garden."
+     ]
+    },
+    {
      "if": [
       "!has_starter"
      ],
@@ -319,6 +521,19 @@
    "name": "Fisher Hank",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The fish came back to the dock this week. First time since the star fell.",
+      "Something out there is healing. I'd bet my rod it was you."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "Saw a Blot float past on the tide. Wouldn't touch the hook. Smart Blot."
+     ]
+    },
+    {
      "lines": [
       "Haven't caught a single fish since that shooting star.",
       "Folks on the radio say lights fell all over the world, not just here...",
@@ -331,6 +546,13 @@
    "name": "Maya",
    "talk": [
     {
+     "if": ["first_win"],
+     "lines": [
+      "We're doing a class project on the shooting star. I put your gauntlet in it.",
+      "I hope that's okay. I drew it from memory, so it has seven fingers."
+     ]
+    },
+    {
      "lines": [
       "No class today! The principal said it's because of 'astronomical events'.",
       "I only came back for my backpack. I bet there'll be a surprise test about it tomorrow..."
@@ -341,6 +563,20 @@
   "librarian": {
    "name": "Ms. Reed",
    "talk": [
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "I found something in the old town records. Hopewell grew up around a ring of six stones on the north road.",
+      "The founders called them the Waiting Stones. Nobody wrote down what they were waiting for."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "The missing book still hasn't turned up. But a Kogane story mentions 'ink that guards the light'.",
+      "If you ever go east, ask about it there."
+     ]
+    },
     {
      "lines": [
       "Welcome to the library. Quiet voices, please.",
@@ -353,6 +589,25 @@
   "mayor": {
    "name": "Mayor Hart",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "I've ordered TWO statues. One of me and one of you. Mine is bigger. Slightly."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Kogane's elder sent a letter! Our young hero saved her river.",
+      "I wrote back that Hopewell has always produced heroes. We have produced one. It counts."
+     ]
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "A Blot defeated in MY meadow! I'm putting it in the town newsletter."
+     ]
+    },
     {
      "if": [
       "!has_starter"
@@ -375,6 +630,13 @@
    "name": "Dev",
    "talk": [
     {
+     "if": ["route1_spar_complete"],
+     "lines": [
+      "Some guy with spiky hair lapped me on Route 1. LAPPED me. I was going uphill!",
+      "New goal: be that guy. Hup, two!"
+     ]
+    },
+    {
      "lines": [
       "Hup, two, three, four! I jog around the square every morning!",
       "Last night's star? Slept right through it. Hup, two!"
@@ -395,6 +657,34 @@
   "aide": {
    "name": "Lab Aide Remy",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "The professor came back from Route 1 with forty pages of notes. Forty!",
+      "He wants a Stone reading every time you visit. Just stand there and look heroic."
+     ]
+    },
+    {
+     "if": ["kratos_joined"],
+     "lines": [
+      "The professor is out at the six pedestals on Route 1. He left me in charge.",
+      "So far I've watered the plants and been scared of the scanner. It's going well."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "We saw the flash from here! The Reality reading is twice as strong as the other five.",
+      "An awake Stone should make catching heroes a little easier. Worth a try!"
+     ]
+    },
+    {
+     "if": ["spider_man_trusted"],
+     "lines": [
+      "The scanner logged a Space reading joining your gauntlet. Spider-Man? Really?",
+      "I need to sit down for a minute."
+     ]
+    },
     {
      "if": [
       "!has_starter"
@@ -417,6 +707,21 @@
    "name": "Nurse Hana",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Word travels fast between Centers. Nurse Mio in Kogane says you look after your team well.",
+      "Let's get everyone rested."
+     ],
+     "event": "nurse_heal"
+    },
+    {
+     "if": ["first_win"],
+     "lines": [
+      "Your first battle! Let's make sure your partner is feeling fine."
+     ],
+     "event": "nurse_heal"
+    },
+    {
      "if": [
       "!has_starter"
      ],
@@ -438,6 +743,13 @@
    "name": "Grandpa Ike",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Moved to the window seat. I like watching you come and go.",
+      "Every time you walk in, that gauntlet looks a little brighter."
+     ]
+    },
+    {
      "lines": [
       "I came in to rest my feet. This bench is the comfiest in town.",
       "Heroes lose HP in every battle, and it stays lost until they rest.",
@@ -450,6 +762,12 @@
    "name": "Shopper Dee",
    "talk": [
     {
+     "if": ["first_win"],
+     "lines": [
+      "Potions are flying off the shelves since the star. Sam says it's all because of you."
+     ]
+    },
+    {
      "lines": [
       "I came for bread and the shelves are half empty!",
       "Everyone bought snacks to watch the shooting star last night, I bet."
@@ -460,6 +778,13 @@
   "barista": {
    "name": "Rosa",
    "talk": [
+    {
+     "if": ["route1_spar_complete"],
+     "lines": [
+      "A tall stranger in orange came in this morning and ate eleven pancakes.",
+      "He paid with a coin I've never seen. Then he said 'Thanks!' and flew out of the door. Through the DOOR."
+     ]
+    },
     {
      "if": [
       "!has_starter"
@@ -480,6 +805,13 @@
   "comics_owner": {
    "name": "Vic",
    "talk": [
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Bad news. More blank panels this week. Whole pages, white as fresh paper.",
+      "It's only the oldest comics. As if something is reading them backwards and eating the words."
+     ]
+    },
     {
      "if": [
       "!has_starter"

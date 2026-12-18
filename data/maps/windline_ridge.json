@@ -115,8 +115,10 @@
   }
  ],
  "npcs": [
+  {"id": "kogane_traveller", "sprite": "kogane_traveller", "x": 8, "y": 9, "facing": "right", "move": "hidden", "stages": [{"if": ["pagoda_cleared"], "move": "look"}]},
   {
    "id": "windline_tetsu",
+   "stages": [{"if": ["pagoda_cleared"], "x": 16, "y": 9, "facing": "up", "move": "look"}],
    "sprite": "route1_worker",
    "x": 17,
    "y": 7,

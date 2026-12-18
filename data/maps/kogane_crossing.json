@@ -403,6 +403,7 @@
   }
  ],
  "npcs": [
+  {"id": "kogane_jun", "sprite": "rival_jun", "x": 23, "y": 4, "facing": "up", "move": "hidden", "stages": [{"if": ["sable_ink_warden_defeated", "rival_jun_1_done"], "move": "still"}, {"if": ["pagoda_cleared"], "move": "hidden"}]},
   {
    "id": "kogane_ren",
    "sprite": "route1_caretaker",
@@ -445,6 +446,7 @@
   },
   {
    "id": "kogane_monk",
+   "stages": [{"if": ["pagoda_cleared"], "x": 64, "y": 14, "facing": "up", "move": "still"}],
    "sprite": "kogane_monk",
    "x": 55,
    "y": 16,
@@ -477,6 +479,7 @@
   },
   {
    "id": "kogane_jogger",
+   "stages": [{"if": ["spider_man_trusted"], "move": "wander", "radius": 2}],
    "sprite": "kogane_jogger",
    "x": 45,
    "y": 36,
@@ -493,6 +496,7 @@
   },
   {
    "id": "kogane_girl",
+   "stages": [{"if": ["spider_man_trusted"], "move": "wander", "radius": 1}],
    "sprite": "kogane_girl",
    "x": 8,
    "y": 12,
@@ -501,6 +505,7 @@
   },
   {
    "id": "kogane_worker",
+   "stages": [{"if": ["pagoda_cleared"], "x": 20, "y": 3, "facing": "up", "move": "still"}],
    "sprite": "route1_worker",
    "x": 21,
    "y": 4,
@@ -549,6 +554,7 @@
   },
   {
    "id": "kogane_painter",
+   "stages": [{"if": ["pagoda_cleared"], "x": 61, "y": 17, "facing": "up", "move": "still"}],
    "sprite": "kogane_painter",
    "x": 53,
    "y": 41,
@@ -573,6 +579,7 @@
   },
   {
    "id": "kogane_kid2",
+   "stages": [{"if": ["spider_man_trusted"], "move": "wander", "radius": 2}],
    "sprite": "kogane_kid2",
    "x": 37,
    "y": 22,
@@ -581,6 +588,7 @@
   },
   {
    "id": "kogane_traveller",
+   "stages": [{"if": ["sable_ink_warden_defeated"], "x": 9, "y": 21, "facing": "down", "move": "look"}, {"if": ["pagoda_cleared"], "move": "hidden"}],
    "sprite": "kogane_traveller",
    "x": 6,
    "y": 25,

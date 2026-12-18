@@ -77,7 +77,8 @@
     180
    ],
    "links": [
-    "kogane_bamboo_grove"
+    "kogane_bamboo_grove",
+    "north_rail"
    ],
    "blurb": "A big river town of rice paddies, lanterns and a mill.",
    "spots": [
@@ -143,9 +144,37 @@
     344,
     88
    ],
-   "links": [],
+   "links": [
+    "skystep_haven"
+   ],
    "locked": "skysteps_open",
    "blurb": "Islands broken off by the Inkfall, floating above the clouds.",
+   "spots": []
+  },
+  {
+   "id": "skystep_haven",
+   "name": "Skystep Haven",
+   "kind": "town",
+   "pos": [
+    366,
+    76
+   ],
+   "links": [],
+   "locked": "skystep_haven_open",
+   "blurb": "A town on the biggest floating island, held up by old ropeway anchors and stubbornness.",
+   "spots": []
+  },
+  {
+   "id": "north_rail",
+   "name": "North Rail",
+   "kind": "route",
+   "pos": [
+    318,
+    128
+   ],
+   "links": [],
+   "locked": "north_rail_open",
+   "blurb": "The washed-out rail line north of Kogane, toward the old Clockspire road.",
    "spots": []
   }
  ]

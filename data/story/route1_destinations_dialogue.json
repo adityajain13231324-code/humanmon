@@ -1,8 +1,33 @@
 {
  "npcs": {
+  "kogane_jun": {
+   "name": "Jun",
+   "talk": [
+    {
+     "lines": [
+      "Jun is staring at the broken north rail with the colourless crystal clenched in one fist.",
+      "Oh. You again. I heard you beat the thing in the cave.",
+      "My crystal went cold that night. Not dim. Cold. Like it was listening.",
+      "Doesn't matter. The rail's out, so I'm going up instead. The sky is the only road left."
+     ]
+    }
+   ]
+  },
   "kogane_ren": {
    "name": "Ren",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "Six lanterns on the Pagoda last night. The wheel skipped a knock. First time in years."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The wheel is knocking steady again. The river ran dark for a week. Now look at it."
+     ]
+    },
     {
      "lines": [
       "Hear that? Three turns of the wheel, then a little knock. That's how I tell the river's running right.",
@@ -15,6 +40,13 @@
    "name": "Mio",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "You came back from the cave! Lay them all down, I'll do the rest."
+     ],
+     "event": "nurse_heal"
+    },
+    {
      "lines": [
       "Come in. Settle your team here while I put a clean mat down."
      ],
@@ -25,6 +57,13 @@
   "kogane_aya": {
    "name": "Ayame",
    "talk": [
+    {
+     "if": ["pagoda_cleared", "kogane_rubbing_read"],
+     "lines": [
+      "The rubbing changed again. Since the lanterns lit, the notch looks deeper.",
+      "I'm not imagining it. Probably. More tea?"
+     ]
+    },
     {
      "if": [
       "comet_hollow_linked",
@@ -80,6 +119,12 @@
    "name": "Sora",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The big koi came out from under the bridge today! It hasn't done that since the river went dark."
+     ]
+    },
+    {
      "lines": [
       "Shh! There's a koi under the bridge as big as my arm.",
       "It's been there longer than the bridge, Grandma says. I think it just likes the shade."
@@ -90,6 +135,12 @@
   "kogane_haru": {
    "name": "Haru",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "Still no ropeway, so the shelves are still thin. But everyone's buying lantern oil since the Pagoda lit up."
+     ]
+    },
     {
      "lines": [
       "The stall's open, but the shelves are thin this week.",
@@ -102,6 +153,12 @@
    "name": "Kiku",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The garden stones were cold all week. Today they're warm again. I swept them twice to celebrate."
+     ]
+    },
+    {
      "lines": [
       "I sweep these stones every morning. The garden doesn't need it. I do.",
       "When the wind drops, you can hear the wheel all the way from here. That's my favourite part of the day."
@@ -113,6 +170,21 @@
    "name": "Tetsu",
    "talk": [
     {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "The anchors passed! Every bolt, every cable, every flag.",
+      "Then this morning there's ink on the line. Thick as rope, coiled round the cable halfway up. It moved when I looked at it.",
+      "I'm not sending a single car up through that. Not until somebody who fights ink takes a look."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Load test is half done. Two anchors green, one sulking.",
+      "Funny thing. The wind dropped the same hour that cave went quiet. It hasn't picked up since."
+     ]
+    },
+    {
      "lines": [
       "A gust up here can take a spanner right out of your hand. That's why those flags go up before I do.",
       "I'm keeping the ropeway shut until the new anchors pass a load test. The overlook is open. Keep left at the split."
@@ -123,6 +195,18 @@
   "kogane_gate": {
    "name": "Gatekeeper Daichi",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "Travellers have started coming just to see the Pagoda lanterns. I'm going to need a bigger gate."
+     ]
+    },
+    {
+     "if": ["spider_man_trusted"],
+     "lines": [
+      "A boy in red and blue swung over my gate this morning. He waved! Nobody waves at the gatekeeper."
+     ]
+    },
     {
      "lines": [
       "Welcome to Kogane Crossing. Mind the carts on the main street.",
@@ -166,6 +250,12 @@
    "name": "Fisher Gen",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The trout are biting again. The river ran ink-grey for a week and they wouldn't touch a thing."
+     ]
+    },
+    {
      "lines": [
       "Koi in the garden pond, trout in the river. Nobody fishes the pond. Kiku would never forgive them.",
       "The river runs down from the mill. When the wheel knocks, the trout bite."
@@ -176,6 +266,13 @@
   "kogane_elder": {
    "name": "Elder Fumiko",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "When I was small, my grandmother said the Pagoda lanterns would light for the one who carries the six.",
+      "I thought it was a bedtime story. Bedtime stories are just history that got sleepy."
+     ]
+    },
     {
      "lines": [
       "Kogane was three houses and a bridge when I was a girl.",
@@ -188,6 +285,13 @@
    "name": "Student Yui",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "I checked the shrine carving again. One of the six circles looks filled in now. The red one. Reality!",
+      "Teacher still says it's decoration. Teacher hasn't looked."
+     ]
+    },
+    {
      "lines": [
       "I'm studying the old shrine carvings. Six circles around a hand!",
       "Teacher says they're just decoration. I think somebody wore a gauntlet like yours, long ago."
@@ -198,6 +302,13 @@
   "kogane_jogger": {
    "name": "Runner Taro",
    "talk": [
+    {
+     "if": ["spider_man_trusted"],
+     "lines": [
+      "Someone swung across the whole town in under a minute. That's not fair.",
+      "You can't lap a town from the rooftops! ...Can I?"
+     ]
+    },
     {
      "lines": [
       "Main street, east lane, shrine walk, south bridge, back again. One lap of Kogane!",
@@ -221,6 +332,13 @@
    "name": "Hana",
    "talk": [
     {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "[happy] I counted a hundred knocks! I wished for the Pagoda lanterns to light.",
+      "...Wait. Was that you? Thank you!"
+     ]
+    },
+    {
      "lines": [
       "Shh! I'm watching the water wheel. Three turns, then a knock.",
       "[happy] Ren says if you count a hundred knocks you get a wish."
@@ -231,6 +349,20 @@
   "kogane_worker": {
    "name": "Rail Worker Kenta",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "Three spans left. But ink keeps eating the fresh planks overnight.",
+      "Something up north doesn't want this rail finished. I'm starting to take it personally."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "We're past the first gap. A few more spans and the north rail reaches the old Clockspire road.",
+      "Nobody has been up that way since the flood. People say every clock up there stopped at the same moment."
+     ]
+    },
     {
      "lines": [
       "The north rail washed out in the spring flood. We're rebuilding it plank by plank.",
@@ -309,6 +441,13 @@
    "name": "Farmer Goro",
    "talk": [
     {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The paddies drained back to normal the night the cave went quiet.",
+      "The rice is still a hand taller, though. Not complaining."
+     ]
+    },
+    {
      "lines": [
       "The paddies flooded the night that star fell. Not a drop of rain, mind you.",
       "The rice doesn't seem to mind. Grew a hand taller by morning."
@@ -319,6 +458,19 @@
   "kogane_painter": {
    "name": "Painter Emi",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "I'm painting the Pagoda with all six lanterns lit. Best view in town is right here.",
+      "I only own five colours of ink, so the sixth lantern is mostly imagination."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "My ink stays on the page again! The smudges stopped crawling the night the cave went quiet."
+     ]
+    },
     {
      "lines": [
       "I've painted these koi every day for ten years. This week my ink keeps crawling off the page.",
@@ -331,6 +483,12 @@
    "name": "Stall Keeper Jiro",
    "talk": [
     {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "The roof guardian joined you? Then you won't need my potions. ...You'll still buy some, right?"
+     ]
+    },
+    {
      "lines": [
       "Trainers on the road pay up when they lose. Twelve gil a level, that's the custom!",
       "Spend it before you go into that cave. Potions don't help anyone sitting in a purse."
@@ -341,6 +499,19 @@
   "kogane_lantern": {
    "name": "Lantern Maker Suzu",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "All six Pagoda lanterns at once! I made those papers. I'm going to be unbearable about it for a year."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "One of the shrine lantern faces turned bright by itself last night. The red one.",
+      "Yui says red is the Reality Stone. I think my grandmother's grandmother knew exactly why she used six colours."
+     ]
+    },
     {
      "lines": [
       "The shrine lanterns get six paper faces each. Red, blue, green, gold, purple, orange.",
@@ -353,6 +524,13 @@
    "name": "Kenta",
    "talk": [
     {
+     "if": ["spider_man_trusted"],
+     "lines": [
+      "I'm practising web swings! Without webs. So it's mostly jumping.",
+      "Mom says jumping is still not a real job."
+     ]
+    },
+    {
      "lines": [
       "I'm guarding the vegetables from ink blobs! Mom says that's not a real job.",
       "If you see a giant bald man with a red stripe, run. He walked past here like the wind owed him money."
@@ -363,6 +541,20 @@
   "kogane_traveller": {
    "name": "Traveller Nao",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "I gave up waiting in Kogane. If the ropeway opens, I want to be on the first car.",
+      "Tetsu says there's ink on the cable. I say I've waited this long already."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The tea stall regulars say the cave went quiet. Maybe the north road will open next.",
+      "Or the ropeway. I'm not fussy. I just want to see something that isn't cherry trees."
+     ]
+    },
     {
      "lines": [
       "The road north washed out, and the ropeway on the ridge isn't running yet.",
@@ -398,6 +590,13 @@
    "name": "Taro",
    "talk": [
     {
+     "if": ["spider_man_trusted"],
+     "lines": [
+      "Spider-Man was on OUR roof! Mom says it was a cat.",
+      "It was not a cat."
+     ]
+    },
+    {
      "lines": [
       "Is that a real Stone partner? Can I see? ...Whoa.",
       "When I'm older I'm going to walk the whole route without stopping. Mom says I have to eat first."
@@ -408,6 +607,12 @@
   "kogane_home_tomo": {
    "name": "Old Tomo",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "Six lanterns on the Pagoda. Mine are prettier, but I'll allow it."
+     ]
+    },
     {
      "lines": [
       "Every lantern on the posts outside, I made. Bamboo ribs, paper, a little glue, a lot of patience.",
@@ -572,6 +777,13 @@
   "grove_hana": {
    "name": "Hana",
    "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "They say Minato trained in this grove once. Faster than any hero out here.",
+      "If he's in your gauntlet now... could I see? Just a peek!"
+     ]
+    },
     {
      "lines": [
       "I train out here after dojo. The heroes in this grove are the fastest I've ever seen. They move through the bamboo like it isn't there.",

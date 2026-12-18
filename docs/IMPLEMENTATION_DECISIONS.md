@@ -682,3 +682,21 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   which brought them back. Potions now refuse ("Only a Revive can bring them back"); a Revive Shard can now be used
   from the field bag on a knocked-out hero, with the same HP as in battle. Battles already worked this way.
 - **Starting money:** G500 instead of G300 (new stories, and old saves that never stored money).
+
+## Story stages: people move and say new things as Chapter 1 goes on (Claude, 2026-12-18, branch claude/story-stages)
+
+- **Owner's request:** Professor Hale "resets" to the same lines, and townspeople never move. New: map `"stages"`
+  (see `docs/STORY_STAGES.md`). The last stage whose conditions hold sets the person's tile, facing, movement or hides
+  them. One small function (`OverworldScreen.npc_for_story`) applies it; `_place_npcs_for_flags` uses its result.
+- **Dialogue:** 147 new lines for 43 people across Hopewell, Kogane and Windline, added in front of the old ones with `if`
+  conditions. No existing line was changed. Healing entries keep their `event`; Mom's one-time welcome, the Mart gift
+  and Ayame's rubbing still come first (the new entries need the flag those set).
+- **Cross-map moves:** Hale stands at the Route 1 pedestals between Kratos and the Pagoda; Toby does laps of the
+  Hopewell plaza between Goku and the Pagoda; Traveller Nao goes to Windline Ridge after the Pagoda; Jun (`kogane_jun`,
+  a talk-only person, not the battle actor) waits at the Kogane north rail after the Ink Warden.
+- **Chapter hooks, words only:** Tetsu sees ink on the ropeway cable (Chapter 2); Kenta says the north rail leads to
+  the old Clockspire road (Chapter 3); Vic's comics lose whole pages (the Unwritten). Nothing new opens yet.
+- **Town Map:** two locked "???" pins, Skystep Haven and the North Rail (flags `skystep_haven_open`,
+  `north_rail_open`, not set by anything yet).
+- **Wild heroes** never appear on a tile where a stage puts someone.
+- **Check:** `tests/story_stages_test.gd`; `every_scene_test.gd` now sets stage flags for its late-story pass.

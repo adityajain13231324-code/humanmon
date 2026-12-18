@@ -182,6 +182,7 @@
   },
   {
    "id": "kid",
+   "stages": [{"if": ["route1_spar_complete"], "move": "hidden"}, {"if": ["pagoda_cleared"], "move": "look"}],
    "sprite": "kid",
    "x": 9,
    "y": 8,

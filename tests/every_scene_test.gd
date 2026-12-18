@@ -51,6 +51,10 @@ func _flags_from_maps() -> Array[String]:
 			for k in ["hide_if", "show_if", "event_if", "victory_flag", "after_flag", "flag"]:
 				if n.has(k) and str(n[k]) != "" and not out.has(str(n[k])):
 					out.append(str(n[k]))
+			for st: Dictionary in n.get("stages", []):
+				for c in st.get("if", []):
+					if not str(c).begins_with("!") and not out.has(str(c)):
+						out.append(str(c))   # the latest stage: where people stand late in the story
 		for w: Dictionary in (d as Dictionary).get("warps", []):
 			if w.has("require_flag") and not out.has(str(w["require_flag"])):
 				out.append(str(w["require_flag"]))

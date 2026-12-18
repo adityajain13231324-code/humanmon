@@ -135,6 +135,7 @@
   },
   {
    "id": "center_guest",
+   "stages": [{"if": ["sable_ink_warden_defeated"], "x": 9, "y": 4, "facing": "left", "move": "look"}],
    "sprite": "grandpa",
    "x": 3,
    "y": 6,

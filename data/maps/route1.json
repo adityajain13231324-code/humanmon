@@ -72,6 +72,7 @@
   }
  ],
  "npcs": [
+  {"id": "hale", "sprite": "hale", "x": 10, "y": 9, "facing": "left", "move": "hidden", "stages": [{"if": ["kratos_joined"], "move": "still"}, {"if": ["pagoda_cleared"], "move": "hidden"}]},
   {
    "id": "route1_mara",
    "x": 20,
