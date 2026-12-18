@@ -45,7 +45,7 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 ## Songs with an intro that plays once: after the end they loop back to this many seconds in, not to the start.
-const MUSIC_LOOP_START := {"rift_warden_battle": 4.0}
+const MUSIC_LOOP_START := {"rift_warden_battle": 4.51, "skystep_haven": 10.44}
 ## Chapter 2 sounds the owner makes (prompts in the Chapter 2 Gemini prompts doc): assets/sfx/chapter2/<name>.wav,
 ## played as "ch2_<name>". Each is optional: until its file is in, nothing plays.
 const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_dock", "ch2_wind_bell"]
