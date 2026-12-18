@@ -168,6 +168,7 @@ func trail_test() -> void:
 	if w == null:
 		return
 	check(not w.map.is_blocked(Vector2i(23, 7)), "the melted hatch stays open")
+	check(str(main.get("music_now")) == "cable_trail", "the Cable Trail plays its own song")
 	var pip := await talk_to(w, "cable_pip")
 	check(pip.contains("brake lever") and Story.has(story, "tower_windmill_fixed"), "Pip sets the windmill brake once you melt the ink")
 	var winch := await talk_to(w, "cable_winch")
@@ -175,6 +176,13 @@ func trail_test() -> void:
 
 
 func ride_test() -> void:
+	# the owner's Chapter 2 songs: all present, loops start where the song's intro ends, the ride cue plays once
+	for t in ["kogane_approach", "cable_trail", "ropeway_ride", "skystep_haven", "skysteps", "rift_warden_battle", "stone_awaken_jingle"]:
+		check(bool(main.call("has_music", t)), "the %s song is in the game" % t)
+	var haven_song := main.call("music_stream", "skystep_haven", true) as AudioStreamOggVorbis
+	check(haven_song != null and haven_song.loop and is_equal_approx(haven_song.loop_offset, 10.44), "the Haven song plays its intro once, then loops")
+	var boss_song := main.call("music_stream", "rift_warden_battle", true) as AudioStreamOggVorbis
+	check(boss_song != null and is_equal_approx(boss_song.loop_offset, 4.51), "the Rift Warden theme loops after its opening hit")
 	var w := await setup("windline_ridge", "from_ropeway")
 	if w == null:
 		return
@@ -184,6 +192,7 @@ func ride_test() -> void:
 	check(w != null and Story.has(story, "rode_ropeway"), "riding the ropeway arrives at Skystep Haven")
 	if w == null:
 		return
+	check(str(main.get("music_now")) == "skystep_haven", "Skystep Haven plays its own song")
 	await walk_into(w, Vector2i(25, 1), "up")
 	w = main.get("current") as OverworldScreen
 	check(w.map.id == "skystep_haven", "Nell won't let you onto the Skysteps before Pell says so")
@@ -193,6 +202,7 @@ func ride_test() -> void:
 	w = await ready_at("skysteps")
 	if w == null:
 		return
+	check(str(main.get("music_now")) == "skysteps", "the Skysteps play their own song")
 	check(w.npcs.has("skysteps_rift_warden") and str(w.npcs["skysteps_rift_warden"].data.get("encounter", "")) == "rift_warden", "the Rift Warden waits in the stone ring")
 	var overlays: Array = w.get("_overlays")
 	check(overlays.size() == 2 and (overlays[0][0] as Sprite2D).visible and not (overlays[1][0] as Sprite2D).visible, "the Rift is open in the sky")

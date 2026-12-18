@@ -42,13 +42,16 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"miss", "stun",
 	# the Pagoda Trial's sounds (the owner's Gemini sound pack 10; levels in data/audio/sfx_levels.json)
 	"pagoda_gong", "stairs_wood", "rope_drop", "tea_pour", "lantern_light"]
-## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
-## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 ## Songs with an intro that plays once: after the end they loop back to this many seconds in, not to the start.
 const MUSIC_LOOP_START := {"rift_warden_battle": 4.51, "skystep_haven": 10.44}
+## Cues that play once and stop instead of looping, and where in the file they start. The ropeway ride is 9 s, so
+## its 28 s cue starts at 16 s: the soaring part plays over the clouds and it settles just as the car docks.
+const MUSIC_ONE_SHOT := {"ropeway_ride": 16.0}
 ## Chapter 2 sounds the owner makes (prompts in the Chapter 2 Gemini prompts doc): assets/sfx/chapter2/<name>.wav,
 ## played as "ch2_<name>". Each is optional: until its file is in, nothing plays.
 const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_dock", "ch2_wind_bell"]
+## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
+## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
 const SFX_PACK := {
 	"menu_move": "ui/ui_cursor", "menu_select": "ui/ui_confirm", "menu_back": "ui/ui_cancel", "error": "ui/ui_error",
@@ -353,12 +356,12 @@ func _start_music(track: String) -> void:
 	_music.volume_db = _music_db()
 	if track == "" or track != music_now or not bool(settings.get("music", true)):
 		return
-	var st := music_stream(track)
+	var st := music_stream(track, not MUSIC_ONE_SHOT.has(track))
 	if st == null:
 		push_warning("missing music " + track)
 		return
 	_music.stream = st
-	_music.play()
+	_music.play(minf(float(MUSIC_ONE_SHOT.get(track, 0.0)), maxf(0.0, st.get_length() - 1.0)))
 
 
 func _music_db() -> float:

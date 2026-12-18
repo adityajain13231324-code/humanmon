@@ -54,4 +54,3 @@ wins 100% with every starter. See `docs/IMPLEMENTATION_DECISIONS.md` for the num
 ## Not done yet (good next steps)
 
 - The STEP field power for the Space Stone (the plan has it crossing broken bridges).
-- Its own music for the Haven and the Skysteps (they use the town and ridge music for now).

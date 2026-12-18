@@ -759,3 +759,8 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Secrets:** pet Cog three times for a Swift Tonic, Captain Wren gives two Big Potions after the Rift closes and
   points the telescope north at the Clockspire, a Power Tonic hides under the south lookout, and you can sign the
   Lodge guest book.
+- **Chapter 2 music (owner's Google Flow songs, 2026-12-18):** every map asks for its own song with a `music_fallback`
+  for when the file is missing. `MUSIC_LOOP_START` in `scripts/ui/main.gd` makes the Haven song and the Rift Warden
+  theme play their intro once. `MUSIC_ONE_SHOT` plays the ropeway cue once, starting 16 s in, so the 9 s ride hears the
+  soaring part and the cue settles as the car docks. Checked by recording the engine's own output across every loop
+  join (seamless, no gap or click); `tests/chapter2_test.gd` checks the songs, loop points and which song each map plays.
