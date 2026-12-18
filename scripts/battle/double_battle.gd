@@ -17,6 +17,19 @@ extends RefCounted
 ## What a hero may do in a double battle (others, like switching or catching, are single-battle only).
 const KINDS := ["move", "special_move", "ultimate", "guard", "item"]
 
+## Spread moves hit both foes in a double battle, each for SPREAD_PERCENT of the damage (like Pokemon's 75%).
+## Waves, storms, quakes and spins. In a single battle they are ordinary moves.
+const SPREAD_PERCENT := 75
+const SPREAD := ["aard", "gaara_quicksand_wave", "gaara_desert_burial", "ink_flood", "batmobile_emp_shockwave",
+	"thunderclap", "thunderstorm", "sith_storm", "web_storm", "worldbreaker_smash", "madara_majestic_destroyer_flame",
+	"hell_sweep", "witcher_whirl", "odm_spin", "blades_of_chaos_cyclone", "jotun_mischief_storm", "missiles",
+	"malevolent_shrine", "unlimited_void", "rock_lee_leaf_whirlwind", "ki_blast_volley", "naruto_clone_barrage",
+	"madara_meteor_descent", "knife_barrage", "batmobile_vulcan_barrage"]
+
+
+static func is_spread(mid: String) -> bool:
+	return SPREAD.has(mid)
+
 
 static func setup(s: BattleState, ev: Array) -> void:
 	var mine := _alive_indices(s, 0)
@@ -114,6 +127,8 @@ static func _enemy_plan(s: BattleState, slot: int) -> Dictionary:
 		var dmg := 0
 		if str(plan.get("kind", "")) == "move":
 			dmg = int(BattleEngine.damage_against(s.content, e, str(plan["move"]), t)["damage"])
+			if is_spread(str(plan["move"])) and live_slots(s, 0).size() > 1:
+				dmg = dmg * SPREAD_PERCENT / 100 * 2   # it hits both of yours
 			# a little variety: the same two foes don't always pile on one hero
 			if BattleEngine.chance_roll(s, e, "double_target_%d" % ts, 25):
 				dmg += t.max_hp / 6
@@ -214,7 +229,13 @@ static func take_turn(s: BattleState, actions: Array) -> Array:
 		if target == null:
 			continue
 		focus(s, actor, target)
-		BattleEngine._use_move(s, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev, str(plan["kind"]) == "ultimate")
+		var mid := str(plan["move"])
+		var ult := str(plan["kind"]) == "ultimate"
+		var other := _other_foe(s, actor, target)
+		if is_spread(mid) and other != null:
+			_spread_move(s, actor, mid, target, other, bool(plan.get("charged", false)), ev, ult)
+		else:
+			BattleEngine._use_move(s, actor, mid, target, bool(plan.get("charged", false)), ev, ult)
 		if live_slots(s, 0).is_empty() or live_slots(s, 1).is_empty():
 			if s.alive_count(0) == 0 or s.alive_count(1) == 0:
 				break
@@ -247,6 +268,78 @@ static func take_turn(s: BattleState, actions: Array) -> Array:
 	_point_active(s)
 	s.turn += 1
 	return ev
+
+
+## The live foe next to `target`, or null when it stands alone.
+static func _other_foe(s: BattleState, actor: Fighter, target: Fighter) -> Fighter:
+	for slot in live_slots(s, 1 - actor.side):
+		var f := in_slot(s, 1 - actor.side, slot)
+		if f != target and f.alive():
+			return f
+	return null
+
+
+## A spread move: the usual move on the chosen foe at SPREAD_PERCENT, then the same blow on the other foe.
+static func _spread_move(s: BattleState, actor: Fighter, mid: String, target: Fighter, other: Fighter, charged: bool, ev: Array, ult: bool) -> void:
+	var before := ev.size()
+	# teamup_scale scales the damage; it also skips the PP cost, so take that here
+	if not ult and not s.training and actor.side == 0 and mid != MoveDef.WILD_SWING and actor.pp.has(mid):
+		actor.pp[mid] = int(actor.pp[mid]) - 1
+	BattleEngine._use_move(s, actor, mid, target, charged, ev, ult, SPREAD_PERCENT)
+	var moved := false
+	for i in range(before, ev.size()):
+		if str((ev[i] as Dictionary)["type"]) == "move":
+			moved = true
+	if not moved or not actor.alive() or not other.alive() or s.result != "":
+		return
+	focus(s, actor, other)
+	_spread_hit(s, actor, mid, other, ev, ult)
+
+
+## The second foe's share of a spread move: dodge, accuracy, damage, effects, status, knock-out and counter,
+## with no second "used X!" line.
+static func _spread_hit(s: BattleState, actor: Fighter, mid: String, target: Fighter, ev: Array, ult: bool) -> void:
+	var m := s.content.get_move(mid)
+	if target.dodging:
+		ev.append(BattleEngine._ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
+		return
+	if s.luck and not ult and not BattleEngine.chance_roll(s, actor, mid + ":accuracy2", m.accuracy):
+		ev.append(BattleEngine._ev("miss", "It missed %s!" % target.def.name, {}))
+		return
+	var luck := BattleEngine.attack_luck(s, actor, mid + "2")
+	var r := BattleEngine.damage_against(s.content, actor, mid, target, int(luck["roll"]), bool(luck["crit"]), ult)
+	var dmg := maxi(1, int(r["damage"]) * SPREAD_PERCENT / 100)
+	if str(r["effect"]) == Stones.SUPER:
+		ev.append(BattleEngine._ev("effect", "It's super effective on %s!" % target.def.name, {"effect": Stones.SUPER, "crit": bool(r["crit"])}))
+	elif str(r["effect"]) == Stones.WEAK:
+		ev.append(BattleEngine._ev("effect", "It's not very effective on %s..." % target.def.name, {"effect": Stones.WEAK, "crit": bool(r["crit"])}))
+	var hp_lost := mini(dmg, target.hp)
+	target.hp -= hp_lost
+	var txt := "%s took %d damage too." % [target.def.name, hp_lost]
+	if target.guarding:
+		txt = "%s guarded and took only %d damage." % [target.def.name, hp_lost]
+	ev.append(BattleEngine._ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost,
+		"hp_after": target.hp, "effect": r["effect"], "crit": r["crit"], "spread": true}))
+	BattleEngine._charge_ultimate(s, actor, target, hp_lost, ev, ult)
+	if target.alive() and target.status.is_empty() and not m.status.is_empty() and BattleEngine.chance_roll(s, actor, mid + ":status2", m.chance):
+		target.status = m.status
+		if m.status == "sleep":
+			target.sleep_turns = BattleEngine._sleep_duration(s, actor, mid + ":sleep2")
+		var line: String = {"burn": "%s is burned!", "stun": "%s is stunned!", "sleep": "%s fell asleep!"}[m.status]
+		ev.append(BattleEngine._ev("status", line % target.def.name, {"uid": target.uid, "side": target.side, "status": m.status}))
+	if BattleEngine._trust_surrender(s, target, ev):
+		return
+	if target.hp == 0:
+		ev.append(BattleEngine._ev("ko", "%s was knocked out!" % target.def.name, {"side": target.side, "uid": target.uid}))
+	elif target.countering:
+		var back := maxi(1, (dmg + 1) / 2)
+		var counter_loss := mini(back, actor.hp)
+		actor.hp -= counter_loss
+		ev.append(BattleEngine._ev("counter", "%s hits back for %d damage!" % [target.def.name, counter_loss],
+			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
+		BattleEngine._charge_ultimate(s, target, actor, counter_loss, ev)
+		if actor.hp == 0:
+			ev.append(BattleEngine._ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
 
 
 static func _priority(s: BattleState, plan: Dictionary) -> int:

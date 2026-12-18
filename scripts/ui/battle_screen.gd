@@ -708,6 +708,13 @@ func _play(events: Array) -> void:
 				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
 				if stage_di >= 0 and not _stage_fx.is_empty():
 					(events[stage_di] as Dictionary)["_stage_fx"] = _stage_fx
+					# a spread move's second hit lands with the same look
+					for j in range(stage_di + 1, events.size()):
+						var later: Dictionary = events[j]
+						if str(later["type"]) == "move":
+							break
+						if str(later["type"]) == "damage" and bool(later.get("spread", false)):
+							later["_stage_fx"] = _stage_fx
 				var styled_attack: FighterSprite = _move_sprite(side)["tex"]
 				var studio_contact := styled_attack.authored_studio_contact_seconds()
 				if bool(e.get("ultimate", false)):

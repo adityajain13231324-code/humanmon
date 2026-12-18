@@ -101,6 +101,9 @@ Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, th
   Lamplighter Twins Nell and Nate (Old Quarter, Lv 19, new) and, after the Clock Warden, the optional
   **Warden Echoes** boss in the Clock Room (the Ink Warden and the Rift Warden at once, Lv 29). Tests:
   `tests/double_battle_test.gd`; balance in `tests/chapter3_balance.gd`.
+- **Spread moves** (`DoubleBattle.SPREAD`): in a double battle, waves, storms, quakes and spins (Aard, Thunderstorm,
+  Sith Storm, Witcher Whirl, Missiles, Malevolent Shrine and more) hit both foes for 75% each, for one PP. The enemy
+  AI counts both hits when it picks. Against a lone foe they are normal moves.
 
 ## New heroes and staged attacks
 

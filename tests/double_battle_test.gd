@@ -42,6 +42,7 @@ func _run() -> void:
 	_targeting()
 	_retarget_and_replacements()
 	_single_stays_single()
+	_spread_moves()
 	_story_fights()
 	await _screen("classic")
 	await _screen("neon")
@@ -96,7 +97,8 @@ func _best(actor: Fighter, target: Fighter) -> String:
 	var dmg := -1
 	for mid in actor.moves:
 		var d := int(BattleEngine.damage_against(_db, actor, mid, target)["damage"])
-		if d > dmg and int(actor.pp.get(mid, 1)) > 0:
+		# single-target checks: a spread move would hit the other foe too
+		if d > dmg and int(actor.pp.get(mid, 1)) > 0 and not DoubleBattle.is_spread(mid):
 			dmg = d
 			best = mid
 	return best
@@ -133,6 +135,31 @@ func _retarget_and_replacements() -> void:
 	var u := _battle({"thor": 25, "iron_man": 25}, "oq_twins", 15)
 	var ev2 := BattleEngine.take_turn(u, {"kind": "guard"})
 	_check(ev2.any(func(e: Dictionary) -> bool: return e["type"] == "guard"), "BattleEngine.take_turn hands a double battle to DoubleBattle")
+
+
+func _spread_moves() -> void:
+	# Geralt's Aard is a wave: in a double battle it hits both foes for 75% each.
+	var s := _battle({"geralt": 30, "thor": 30}, "oq_twins", 15)
+	var g: Fighter = DoubleBattle.in_slot(s, 0, 0)
+	if not g.moves.has("aard"):
+		g.moves.append("aard")
+		g.pp["aard"] = 10
+	var a: Fighter = DoubleBattle.in_slot(s, 1, 0)
+	var b: Fighter = DoubleBattle.in_slot(s, 1, 1)
+	var ha := a.hp
+	var hb := b.hp
+	var pp_before := int(g.pp["aard"])
+	var ev := DoubleBattle.take_turn(s, [{"kind": "move", "move": "aard", "target": 0}, {"kind": "guard"}])
+	var moves := ev.filter(func(e: Dictionary) -> bool: return e["type"] == "move" and str(e.get("move", "")) == "aard")
+	var hits := ev.filter(func(e: Dictionary) -> bool: return e["type"] == "damage" and (str(e["uid"]) == a.uid or str(e["uid"]) == b.uid))
+	_check(DoubleBattle.is_spread("aard") and not DoubleBattle.is_spread("punch"), "Aard spreads, Punch does not")
+	_check(moves.size() == 1, "a spread move is used once")
+	_check(hits.size() >= 2 and a.hp < ha and b.hp < hb, "a spread move hits both foes (%d hits)" % hits.size())
+	_check(hits.any(func(e: Dictionary) -> bool: return bool(e.get("spread", false))), "the second hit is marked as spread")
+	_check(int(g.pp["aard"]) == pp_before - 1, "a spread move costs one PP")
+	# a lone foe takes a spread move as a normal hit
+	var solo := DoubleBattle.simulate(_db, ["geralt", "thor"], "oq_twins", {"levels": {"geralt": 40, "thor": 40}, "enemy_level": 10, "seed": 4})
+	_check(str(solo.get("result", "")) != "", "a double battle with spread moves still finishes")
 
 
 func _single_stays_single() -> void:
