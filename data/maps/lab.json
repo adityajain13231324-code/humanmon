@@ -271,6 +271,7 @@
  "npcs": [
   {
    "id": "hale",
+   "stages": [{"if": ["first_win"], "x": 8, "y": 4, "facing": "down", "move": "look"}, {"if": ["route1_spar_complete"], "x": 4, "y": 4, "facing": "up", "move": "still"}, {"if": ["sable_ink_warden_defeated"], "x": 14, "y": 4, "facing": "up", "move": "still"}, {"if": ["kratos_joined"], "move": "hidden"}, {"if": ["pagoda_cleared"], "x": 8, "y": 4, "facing": "down", "move": "look"}],
    "sprite": "hale",
    "x": 8,
    "y": 4,
@@ -279,6 +280,7 @@
   },
   {
    "id": "aide",
+   "stages": [{"if": ["kratos_joined"], "x": 8, "y": 4, "facing": "down", "move": "still"}, {"if": ["pagoda_cleared"], "x": 4, "y": 5, "facing": "down", "move": "look"}],
    "sprite": "aide",
    "x": 4,
    "y": 5,

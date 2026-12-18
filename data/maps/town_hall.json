@@ -204,6 +204,7 @@
  "npcs": [
   {
    "id": "mayor",
+   "stages": [{"if": ["sable_ink_warden_defeated"], "x": 8, "y": 7, "facing": "down", "move": "wander", "radius": 2}],
    "sprite": "mayor",
    "x": 8,
    "y": 6,

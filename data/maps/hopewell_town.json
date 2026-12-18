@@ -383,6 +383,7 @@
   }
  ],
  "npcs": [
+  {"id": "kid", "sprite": "kid", "x": 31, "y": 30, "facing": "down", "move": "hidden", "stages": [{"if": ["route1_spar_complete"], "move": "wander", "radius": 2}, {"if": ["pagoda_cleared"], "move": "hidden"}]},
   {
    "id": "mom",
    "sprite": "mom",
@@ -394,6 +395,7 @@
   },
   {
    "id": "ranger",
+   "stages": [{"if": ["sable_ink_warden_defeated"], "x": 31, "y": 13, "facing": "down", "move": "look"}],
    "sprite": "ranger",
    "x": 29,
    "y": 12,
@@ -406,6 +408,7 @@
   },
   {
    "id": "grandpa",
+   "stages": [{"if": ["first_win"], "x": 24, "y": 20, "facing": "right", "move": "look"}, {"if": ["sable_ink_warden_defeated"], "x": 36, "y": 30, "facing": "down", "move": "wander", "radius": 1}],
    "sprite": "grandpa",
    "x": 27,
    "y": 24,
@@ -414,6 +417,7 @@
   },
   {
    "id": "girl",
+   "stages": [{"if": ["first_win"], "x": 27, "y": 14, "facing": "up", "move": "look"}, {"if": ["sable_ink_warden_defeated"], "x": 12, "y": 39, "facing": "down", "move": "wander", "radius": 2}],
    "sprite": "girl",
    "x": 11,
    "y": 37,
@@ -422,6 +426,7 @@
   },
   {
    "id": "lady",
+   "stages": [{"if": ["first_win"], "facing": "up", "move": "look"}, {"if": ["sable_ink_warden_defeated"], "x": 49, "y": 21, "facing": "left", "move": "wander", "radius": 1}],
    "sprite": "lady",
    "x": 52,
    "y": 19,
@@ -430,6 +435,7 @@
   },
   {
    "id": "fisher",
+   "stages": [{"if": ["sable_ink_warden_defeated"], "facing": "left", "move": "look"}],
    "sprite": "fisher",
    "x": 30,
    "y": 44,

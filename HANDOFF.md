@@ -2,6 +2,8 @@
 
 ## Current status (2026-12-13)
 
+**2026-12-18 (branch `claude/story-stages`):** people now move and say new things as the story goes on (map `"stages"`, 147 new lines for 43 people, Hale visits the Route 1 pedestals). The world lore, the big world map and the Chapter 2 to 6 plan are in `docs/WORLD_AND_ROADMAP.md` and `docs/world_map.svg`. See `docs/STORY_STAGES.md`.
+
 **Later the same day (branch `claude/feel`):** Jun's and Goku's walk-up scenes have one smooth camera move and no step judder. Jun fades out while walking away. The partner stays during scenes, steps aside, and shows mood bubbles. Ground effects (run dust, hop puff, rain splashes, grass bits), a look-ahead camera, and echo in the cave. See IMPLEMENTATION_DECISIONS "Scene walks and map feel". Test: `tests/field_feel_test.gd`.
 
 **Then (branch `claude/ch1-feel`):** the opening and Hale's starter scene were filmed through. The first tip now matches your run setting. In Hale's lab, the chosen crystal goes dark. Doors sound like their kind and close behind you. A "Day N begins" note shows at midnight, and townsfolk show little mood bubbles. Your own sounds can now replace built-in ones: put them in `assets/sfx/gemini/` or `assets/ambience/gemini/`. The prompts are in `docs/GEMINI_SOUND_PROMPTS.txt`. See IMPLEMENTATION_DECISIONS "Chapter 1 small details". Kogane's houses are sharper, houses 1, 3 and 10 can be entered, and the white edges on cut-outs are gone. Pack 6 lanterns and cherry trees are in Kogane, the partner has its own bubbles, and pack 7's Stone burst opens battles. `docs/GEMINI_ASSET_PROMPTS_9.txt` asks for crisper Kogane houses. See IMPLEMENTATION_DECISIONS "Kogane houses, props and the summon burst".

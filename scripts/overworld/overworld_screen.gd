@@ -386,6 +386,9 @@ func _wild_cell_safe(c: Vector2i) -> bool:
 		for spot in group:
 			if c == Vector2i(spot.get("x", -1), spot.get("y", -1)):
 				return false
+			for st: Dictionary in spot.get("stages", []):
+				if st.has("x") and c == Vector2i(int(st["x"]), int(st.get("y", -1))):
+					return false
 			var alt: Array = spot.get("spawn_fallback", [])
 			if alt.size() >= 2 and c == Vector2i(alt[0], alt[1]):
 				return false
@@ -656,6 +659,31 @@ func _remember_spot(a: Actor) -> void:
 	(main.get("story_session") as Dictionary)["actor_spot"] = {"map": map.id, "id": a.actor_id, "cell": [a.cell.x, a.cell.y], "facing": a.facing}
 
 
+## A person's map entry for where the story is now. An entry may have "stages": a list of
+## {"if": [conditions], "x", "y", "facing", "move", "radius"} in story order. The LAST stage whose
+## conditions all hold (same rules as dialogue: "flag" or "!flag") replaces those keys, so people
+## move about the world as the story goes on. "move": "hidden" in a stage takes them off this map.
+## Without a matching stage the entry is used as it is. See docs/STORY_STAGES.md.
+static func npc_for_story(n: Dictionary, story_data: Dictionary) -> Dictionary:
+	var stages: Array = n.get("stages", [])
+	if stages.is_empty():
+		return n
+	var flags: Dictionary = story_data.get("flags", {})
+	var pick := -1
+	for i in stages.size():
+		if StoryText.conditions_met((stages[i] as Dictionary).get("if", []), flags):
+			pick = i
+	if pick < 0:
+		return n
+	var out := n.duplicate()
+	out.erase("after_flag")   # a stage is later in the story than the old single step aside
+	for k in stages[pick]:
+		if k != "if":
+			out[k] = stages[pick][k]
+	out["stage"] = pick
+	return out
+
+
 func _place_npcs_for_flags() -> void:
 	var story_session: Dictionary = main.get("story_session")
 	var spot: Dictionary = story_session.get("actor_spot", {})
@@ -664,7 +692,8 @@ func _place_npcs_for_flags() -> void:
 		spot = {}
 	if is_instance_valid(_route_gate_patch):
 		_route_gate_patch.visible = Story.has(story, "has_starter")
-	for n: Dictionary in map.npcs:
+	for base: Dictionary in map.npcs:
+		var n := npc_for_story(base, story)
 		var id := str(n["id"])
 		var visible_here := str(n.get("move", "")) != "hidden"
 		visible_here = visible_here and (not n.has("show_if") or Story.has(story, str(n["show_if"])))
@@ -713,6 +742,13 @@ func _place_npcs_for_flags() -> void:
 				a.place(c)
 				a.home = c
 				a.face(str(n.get("after_facing", n["facing"])))
+		a.data = n
+		if n.has("stage") and str(spot.get("id", "")) != id:
+			var c := Vector2i(int(n["x"]), int(n["y"]))
+			if a.cell != c and c != player.cell:
+				a.place(c)
+				a.home = c
+				a.face(str(n["facing"]))
 	WardenScenes.dress(main, self)
 	PagodaScenes.dress(main, self)
 
