@@ -1,5 +1,390 @@
 {
  "npcs": {
+  "haven_attendant": {
+   "name": "Station Hand Oru",
+   "talk": [
+    {
+     "event": "ropeway_ride",
+     "to": "windline_ridge",
+     "spawn": "from_ropeway",
+     "up": false,
+     "ask": "Ride the ropeway back down to Windline Ridge?",
+     "lines": [
+      "Welcome to the top of the world! Mind the gap, mind the wind, mind Pell's cat.",
+      "The car goes down whenever you want. Tetsu waves from the bottom. Every time. He thinks we can't see him. We can."
+     ]
+    }
+   ]
+  },
+  "haven_pell": {
+   "name": "Old Pell",
+   "talk": [
+    {
+     "if": ["rift_warden_defeated"],
+     "lines": [
+      "The Rift's shut and the islands have stopped drifting. My chains went slack for the first time in a week. Lovely sound, a slack chain.",
+      "Your Space Stone's awake now, isn't it? I can see it from here. Blue as a summer sky.",
+      "Now listen. There's an old clock tower up the north rail from Kogane, the Clockspire. My friend Tic-Tac Tamsin keeps it. She hasn't sent a single letter since the star split.",
+      "Tamsin always writes. Always. If you go north... look in on her for me."
+     ]
+    },
+    {
+     "if": ["skysteps_open"],
+     "lines": [
+      "The Rift Warden is in the stone ring on the top island. Every hour it pulls the Skysteps a little closer to that tear.",
+      "When it gathers power, brace. GUARD. I've watched it from the workshop window. It folds the air shut like a book.",
+      "Oona at the tent will patch you up between tries. Ade sells potions. Don't let him sell you a cloud in a jar. It's just a jar."
+     ]
+    },
+    {
+     "set": ["skysteps_open"],
+     "lines": [
+      "So YOU'RE the one who fixed my ropeway! Gear, brake, cable. In the right order, too. Tetsu said you had good hands. He didn't say they were this small.",
+      "I'm Pell. I built the ropeway, the Haven bridges and most of the things that squeak up here.",
+      "Long story short. When the star split, ink rained up here for a whole night. The Inkfall. It broke the big island into pieces. Those are the Skysteps.",
+      "The night the Pagoda lit, the sky above the old stone ring tore open. A Rift. And something came through it. A Warden, like the one in the cave.",
+      "Every hour it pulls the islands toward that tear. My anchor chains are all that's keeping the Haven where it is. They're creaking.",
+      "That gauntlet of yours. The blue Stone is dim, isn't it? The Space Stone. I'd bet my workshop that Warden is sitting on what wakes it.",
+      "Go on. Tell Nell at the north bridge I said you can pass. And come back in one piece. Ideally the same piece."
+     ]
+    }
+   ]
+  },
+  "haven_oona": {
+   "name": "Healer Oona",
+   "talk": [
+    {
+     "event": "nurse_heal",
+     "lines": [
+      "Wind-burn, rope-burn, Rift-burn. I've seen all three this week.",
+      "Sit. Breathe. Let me look at your team."
+     ]
+    }
+   ]
+  },
+  "haven_ade": {
+   "name": "Ade",
+   "talk": [
+    {
+     "lines": [
+      "Ade's Market! Everything carried up by ropeway, and since the ropeway was broken, everything is also very old.",
+      "Now that it runs again, I have fresh potions! And a cloud in a jar. Very rare. Very jar."
+     ]
+    }
+   ]
+  },
+  "haven_wren": {
+   "name": "Captain Wren",
+   "talk": [
+    {
+     "if": ["rift_warden_defeated"],
+     "lines": [
+      "I watched the whole thing through the scope. You, the Warden, the flash. Then the tear just... zipped shut.",
+      "Thirty years I've captained the Haven lookout. Best thing I've ever seen through that glass."
+     ]
+    },
+    {
+     "lines": [
+      "Captain Wren, Haven lookout. Have a look through the scope if you like. Top island. Stone ring.",
+      "There's something standing in that ring. Hooded. It hasn't moved in days. The islands move toward it instead.",
+      "I've stopped sleeping. Someone has to keep counting how close they get."
+     ]
+    }
+   ]
+  },
+  "haven_tic": {
+   "name": "Tic",
+   "talk": [
+    {
+     "if": ["rift_warden_defeated"],
+     "lines": [
+      "Toc says you beat the sky monster. I said I could too. Toc says I can't even beat Toc."
+     ]
+    },
+    {
+     "lines": [
+      "I'm Tic! That's Toc. We're twins. I'm the older one by four minutes. They were very important minutes."
+     ]
+    }
+   ]
+  },
+  "haven_toc": {
+   "name": "Toc",
+   "talk": [
+    {
+     "if": ["rift_warden_defeated"],
+     "lines": [
+      "You beat the sky monster! Tic says he could too. Tic can't even beat me at stairs."
+     ]
+    },
+    {
+     "lines": [
+      "I'm Toc! Don't believe anything Tic says about four minutes.",
+      "Want to know a secret? If you stand on the bridge and jump, the whole thing wobbles. Don't tell Nell."
+     ]
+    }
+   ]
+  },
+  "haven_nell": {
+   "name": "Nell",
+   "talk": [
+    {
+     "if": ["rift_warden_defeated"],
+     "lines": [
+      "Bridge is open for everyone now. I'm just guarding it out of habit.",
+      "And because I like the view. Mostly the view."
+     ]
+    },
+    {
+     "if": ["skysteps_open"],
+     "lines": [
+      "Pell says you can go? Then go. Rope's untied.",
+      "The Skysteps wobble. If you fall, fall toward the clouds. They're softer than they look. Probably."
+     ]
+    },
+    {
+     "lines": [
+      "Nope. Nobody goes out on the Skysteps until Pell says so.",
+      "Pell's workshop is the one with the chimney and the noise."
+     ]
+    }
+   ]
+  },
+  "haven_jun": {
+   "name": "Jun",
+   "talk": [
+    {
+     "if": ["skysteps_open"],
+     "lines": [
+      "Pell let you through? Fine. I'm going first anyway.",
+      "My crystal hums louder the closer I get to that tear. Like it's homesick.",
+      "If I don't come back, don't come looking. If I do come back, also don't look. Just... be around."
+     ]
+    },
+    {
+     "lines": [
+      "Took you long enough. I climbed up the cable towers. All three. Don't tell Tetsu.",
+      "The colourless crystal. It hums up here. It never hummed in Kogane.",
+      "Something up on those islands is calling it. I'm going to find out what."
+     ]
+    }
+   ]
+  },
+  "haven_lou": {
+   "name": "Big Lou",
+   "talk": [
+    {
+     "lines": [
+      "Big Lou, Skystep Lodge. Best beds above the clouds. Only beds above the clouds.",
+      "The lodge is shut while the islands drift. Can't have guests rolling out of bed and off the edge."
+     ]
+    }
+   ]
+  },
+  "skysteps_rook": {
+   "name": "Courier Rook",
+   "talk": [
+    {
+     "if": ["skysteps_rook_won"],
+     "lines": [
+      "You're fast. Faster than a letter, anyway. Go on up.",
+      "If you see a hooded thing in the ring, it hasn't signed for a single delivery. Rude."
+     ]
+    },
+    {
+     "lines": [
+      "Courier Rook, island to island, letter to letter! Nobody crosses my bridge without a race.",
+      "Three, two, one... battle!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Okay, okay! You win! That was quicker than my fastest delivery. And I once delivered a sneeze."
+   ]
+  },
+  "skysteps_ines": {
+   "name": "Ines the Cloud Diver",
+   "talk": [
+    {
+     "if": ["skysteps_ines_won"],
+     "lines": [
+      "You know what's better than winning? Jumping off the edge. Want to try? No? Suit yourself."
+     ]
+    },
+    {
+     "lines": [
+      "I dive off the Skysteps into the clouds for fun. The wind always throws me back.",
+      "You look like you've never fallen off anything. Let's fix that."
+     ]
+    }
+   ],
+   "after_battle": [
+    "Whoo! That felt like a dive with no bottom. Go on, the ring's straight up."
+   ]
+  },
+  "skysteps_rift_warden": {
+   "name": "Rift Warden",
+   "talk": [
+    {
+     "lines": [
+      "The hooded shape turns. Inside its chest, stars wheel past like they're falling the wrong way.",
+      "A voice like wind through a crack in a door: \"THE SKY WAS NEVER YOURS. EVERY ISLAND RETURNS TO THE TEAR.\""
+     ]
+    }
+   ],
+   "after_battle": [
+    "The Warden folds in on itself, like a letter being closed. The stones around it drop and roll to your feet.",
+    "Behind it, the Rift shrinks to a thin silver line. The wind stops. Every prayer flag on the island hangs still for one long breath."
+   ]
+  },
+  "skysteps_jun": {
+   "name": "Jun",
+   "talk": [
+    {
+     "lines": [
+      "You beat it. I was going to. You were just faster.",
+      "When the tear closed, my crystal went warm. For one second I saw a place. A whole other world, folded up behind the sky.",
+      "I think I came from there. I think that's why nobody in Kogane remembers me as a baby.",
+      "There's a clock tower up the north rail. Pell says it stopped writing. Clocks don't write. But I'm going anyway."
+     ]
+    }
+   ]
+  },
+  "cable_mina": {
+   "name": "Mina",
+   "talk": [
+    {
+     "if": ["ropeway_fixed"],
+     "lines": [
+      "Pell's going to cry when he sees the car come up. Happy crying. Mostly.",
+      "I'm staying down here a while. Somebody has to oil the Gearhouse every morning, and I like the quiet."
+     ]
+    },
+    {
+     "if": ["tower_windmill_fixed"],
+     "lines": [
+      "I can hear the sails from here. Whum, whum, whum. Best sound in the world.",
+      "Now the Anchor Cage. Dagny's out there. Tell her Mina says hello and also that she owes me a wrench."
+     ]
+    },
+    {
+     "if": ["tower_gear_fixed"],
+     "lines": [
+      "You got the gear back! I fitted it. It turns like butter. Inky butter, but butter.",
+      "Next is the windmill up the slope. Pip went up there to work the brake the night the wind came. He hasn't come down."
+     ]
+    },
+    {
+     "lines": [
+      "Careful! That blob ate the drive gear. Climbed in through the gear window, swallowed it, then sat on the doorstep and burped.",
+      "I hit it with a wrench. The wrench is in there now too.",
+      "I'm Pell's apprentice. I can fit a gear blindfolded. I just can't fit one I don't have."
+     ]
+    }
+   ]
+  },
+  "cable_gear_blot": {
+   "name": "Gear-Gulping Blot",
+   "talk": [
+    {
+     "lines": [
+      "The ink blob gurgles. Something brass glints inside it, turning slowly. So does a wrench.",
+      "It has no intention of moving."
+     ]
+    }
+   ],
+   "after_battle": [
+    "The blob bursts like a dropped inkwell. CLANG! A brass gear rolls out and spins to a stop at your feet.",
+    "Mina dashes over, scoops it up and fits it back into the Gearhouse. CLUNK. Somewhere inside, the drive shaft starts to turn."
+   ]
+  },
+  "cable_pip": {
+   "name": "Pip",
+   "talk": [
+    {
+     "if": ["tower_windmill_fixed"],
+     "lines": [
+      "Listen to it go! Gramps Pell says a happy windmill sounds like somebody humming.",
+      "I'm never going in a hatch again. Unless it's really interesting."
+     ]
+    },
+    {
+     "if": ["revealed_windmill_brake_ink"],
+     "set": ["tower_windmill_fixed"],
+     "lines": [
+      "You melted it! I've been stuck in here since the night the wind came. I ate all my biscuits on the first day.",
+      "Hang on, the brake! Gramps says pull it twice, then once more for luck.",
+      "Pip hauls on the brake lever. CLUNK. CLUNK. ...CLUNK.",
+      "Up above, the sails shiver, shake off the last of the ink and start to turn. The whole tower creaks happily.",
+      "There. Brake's set. Now the cable can't run away when you lift it. Go tell Dagny!"
+     ]
+    },
+    {
+     "lines": [
+      "Mmmf! Hello? Is somebody out there? The hatch is all sticky and it won't open!"
+     ]
+    }
+   ]
+  },
+  "cable_winch": {
+   "name": "Anchor Winch",
+   "talk": [
+    {
+     "if": ["tower_anchor_fixed"],
+     "lines": [
+      "The cable sits snug in the big sheave. The winch is locked with a pin as thick as your wrist."
+     ]
+    },
+    {
+     "if": ["tower_windmill_fixed", "kratos_joined"],
+     "set": ["tower_anchor_fixed"],
+     "lines": [
+      "The cable hangs slack beside the sheave, thick as a tree root. The brake holds it still now.",
+      "Kratos steps past you without a word. He wraps both arms round the cable and sets his feet.",
+      "\"Stand back.\"",
+      "The iron cage groans. The cable rises... rises... and drops into the sheave with a BOOM that echoes off the whole mountain.",
+      "Dagny slams the winch pin home. Far below, you hear Tetsu cheering."
+     ]
+    },
+    {
+     "if": ["!tower_windmill_fixed"],
+     "lines": [
+      "The cable is slack and twitching in the wind. Without the brake set, lifting it would be like grabbing a running horse."
+     ]
+    },
+    {
+     "lines": [
+      "The cable has jumped off the big sheave and hangs slack. It's far too heavy to lift by hand.",
+      "You'd need someone very, very strong."
+     ]
+    }
+   ]
+  },
+  "cable_dagny": {
+   "name": "Dagny",
+   "talk": [
+    {
+     "if": ["tower_anchor_fixed"],
+     "lines": [
+      "Twenty years I've worked this cage. Never seen anyone lift that cable with their arms.",
+      "I'm telling everybody. Nobody will believe me. That's fine. I'll tell them louder."
+     ]
+    },
+    {
+     "if": ["tower_windmill_fixed"],
+     "lines": [
+      "Brake's on! I felt it set. Now we only need to lift the cable back onto the sheave.",
+      "Normally that's four of us and a crane. The crane went off the mountain in the storm. So. Any ideas?"
+     ]
+    },
+    {
+     "lines": [
+      "Don't touch the cable. It's slack, but the wind keeps tugging it. Without the brake it'll take your arm off.",
+      "Get the windmill turning first. Then we talk about lifting."
+     ]
+    }
+   ]
+  },
   "kogane_gatekeeper": {
    "name": "Gatekeeper Saburo",
    "talk": [
@@ -278,14 +663,69 @@
   "windline_tetsu": {
    "name": "Tetsu",
    "talk": [
-    {
-     "if": ["pagoda_cleared"],
-     "lines": [
-      "The anchors passed! Every bolt, every cable, every flag.",
-      "Then this morning there's ink on the line. Thick as rope, coiled round the cable halfway up. It moved when I looked at it.",
-      "I'm not sending a single car up through that. Not until somebody who fights ink takes a look."
-     ]
-    },
+   {
+    "if": ["ropeway_fixed"],
+    "event": "ropeway_ride",
+    "to": "skystep_haven",
+    "spawn": "from_ropeway",
+    "up": true,
+    "ask": "Ride the ropeway up to Skystep Haven?",
+    "lines": [
+     "Car's ready, cable's singing. Up you go whenever you like.",
+     "Hold the rail on the third tower. She bumps a little there. Like an old horse."
+    ]
+   },
+   {
+    "if": ["tower_gear_fixed", "tower_windmill_fixed", "tower_anchor_fixed"],
+    "set": ["ropeway_fixed", "skystep_haven_open"],
+    "event": "ropeway_ride",
+    "to": "skystep_haven",
+    "spawn": "from_ropeway",
+    "up": true,
+    "ask": "Ride the ropeway up to Skystep Haven?",
+    "lines": [
+     "I felt it from here. The drive wheel shivered, the brake let go, and the whole cable went tight as a drum.",
+     "Forty years Pell's been telling me this ropeway is the best thing he ever built. Today I believe him.",
+     "No more ink on the line. No more waiting. Skystep Haven is up there in the clouds, and the car's yours.",
+     "Pell will want to thank you himself. He'll talk your ear off. Bring snacks."
+    ]
+   },
+   {
+    "if": ["ropeway_quest_started", "!tower_gear_fixed"],
+    "lines": [
+     "Gear first, Pell said. The Gearhouse is the stone tower along the Cable Trail. Mina's up there already.",
+     "The trail starts past the barrier, east along the cliff under the station."
+    ]
+   },
+   {
+    "if": ["ropeway_quest_started", "!tower_windmill_fixed"],
+    "lines": [
+     "The gear's back? I heard the drive shaft cough. Good.",
+     "Brake next. The windmill tower drives the cable brake. If the sails won't turn, the brake won't hold."
+    ]
+   },
+   {
+    "if": ["ropeway_quest_started", "!tower_anchor_fixed"],
+    "lines": [
+     "Sails are turning, I can see them from here. Lovely.",
+     "Last is the Anchor Cage at the far end of the trail. If the cable jumped its sheave, it needs lifting back on.",
+     "And I mean lifting. That cable weighs more than this station."
+    ]
+   },
+   {
+    "if": ["pagoda_cleared"],
+    "set": ["ropeway_quest_started"],
+    "lines": [
+     "You're the one who climbed the Pagoda. Good. I need someone who isn't scared of ink.",
+     "The night the lanterns lit, the sky over the Skysteps tore open. A Rift. A wind came out of it, and ink rode that wind straight down my cable.",
+     "Old Pell built this ropeway forty years ago. He's been stuck up in Skystep Haven since that night. This morning a kite came down with a letter tied to it.",
+     "Here, read it. Mind the cat hair.",
+     "\"Tetsu. Three towers hold the cable: the GEARHOUSE, the WINDMILL and the ANCHOR CAGE. The ink has fouled all three.\"",
+     "\"Gear first, brake second, cable last. Do it in that order or the cable runs away with you. And feed my cat. - Pell.\"",
+     "I can't leave the station. If the wind takes the car with nobody on the brake, we lose it off the mountain.",
+     "So you go. The Cable Trail starts past the barrier, east along the cliff. I've untied the rope for you."
+    ]
+   },
     {
      "if": ["sable_ink_warden_defeated"],
      "lines": [
@@ -1119,6 +1559,62 @@
   }
  },
  "signs": {
+  "haven_sign": [
+   "SKYSTEP HAVEN",
+   "Ropeway to the west. Skysteps to the north (ask Pell). Please do not lean on the anchor chains."
+  ],
+  "haven_station_sign": [
+   "WINDLINE ROPEWAY: HAVEN STATION",
+   "Cars run both ways. Hold the rail at the third tower."
+  ],
+  "haven_bell": [
+   "The Wind Bell. Its rope is tied off, but the wind rings it anyway, softly, whenever it changes direction.",
+   "A plaque: 'Rung for every island we lost in the Inkfall. Rung for every one we'll get back.'"
+  ],
+  "haven_scope": [
+   "You look through Captain Wren's telescope. The top island, the stone ring... and above it, a tear in the sky full of stars.",
+   "Something hooded stands in the ring. It doesn't move. The islands do."
+  ],
+  "haven_north_sign": [
+   "NORTH BRIDGE TO THE SKYSTEPS",
+   "Pell's rule: one at a time, no jumping, no ink."
+  ],
+  "skysteps_sign": [
+   "THE SKYSTEPS",
+   "Old island stepping stones. Bridges by P. Pell. Wild heroes nest in the long grass. Mind the edges."
+  ],
+  "skysteps_wind_sign": [
+   "A bent signpost. Someone has scratched an arrow pointing up and the words: \"IT'S UP THERE. DON'T.\"",
+   "Under it, in neater writing: \"Do. - Pell\""
+  ],
+  "skysteps_rift_sign": [
+   "THE STONE RING",
+   "Older than the Haven. Older than the Inkfall. The runes are worn too smooth to read."
+  ],
+  "windline_cable_sign": [
+   "CABLE TRAIL",
+   "Ropeway staff only. Three towers ahead: Gearhouse, Windmill, Anchor Cage."
+  ],
+  "cable_trail_sign": [
+   "WINDLINE CABLE TRAIL",
+   "Built by P. Pell and the Windline crew. Mind the drop. Mind the cable. Mind Pell's cat."
+  ],
+  "cable_trail_gear_sign": [
+   "TOWER ONE: THE GEARHOUSE",
+   "Drives the cable. If it stops, everything stops."
+  ],
+  "cable_trail_mill_sign": [
+   "TOWER TWO: THE WINDMILL",
+   "The sails drive the cable brake. Do not climb the sails. (Pip, this means you.)"
+  ],
+  "cable_trail_anchor_sign": [
+   "TOWER THREE: THE ANCHOR CAGE",
+   "Holds the cable tight against the mountain. Counterweight: 9 tonnes."
+  ],
+  "cable_trail_end": [
+   "The trail ends at a cliff. The cable climbs away from here, up and up, until it vanishes into the clouds.",
+   "Somewhere up there is Skystep Haven."
+  ],
   "kogane_gate_road_map": [
    "A painted road map, the colours faded where travellers keep touching it.",
    "Hopewell Town to the south. The Three-Way Fork in the middle. Kogane Crossing to the east, across the red bridge.",
@@ -1367,6 +1863,18 @@
   ]
  },
  "doors": {
+  "pell_workshop": [
+   "The workshop door is propped shut with a crate of springs. A note: 'Back soon. Out arguing with the wind. - P.'"
+  ],
+  "haven_house_1": [
+   "The door is locked. Through the window you see a wall covered in charts of the sky, all pinned with tiny red flags."
+  ],
+  "haven_house_2": [
+   "The door is locked. A small bell above it tinkles in the wind."
+  ],
+  "haven_lodge": [
+   "A sign on the door: 'CLOSED WHILE THE ISLANDS DRIFT. GUESTS WOULD ROLL AWAY. - Big Lou'"
+  ],
   "kogane_mill": [
    "The mill door is shut. Inside, the millstones rumble with the wheel."
   ],

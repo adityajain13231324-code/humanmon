@@ -713,3 +713,23 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   and says so when you walk into it, so nobody thinks it's a missing door.
 - **Check:** `run_tests.gd` (rooms and doors), `route1_travel_test.gd` walks Fork, Gatehouse, Approach, Kogane and back;
   `route1_destinations_live.gd` walks into the hut and the rockslide.
+
+## Chapter 2: the Windline Ropeway, Skystep Haven, the Skysteps and the Rift Warden (Claude, 2026-12-18, branch expansion)
+- **Owner's request:** build Chapter 2 for real, in the game's own style, with game feel; make fixing the ropeway a
+  story quest with lore and a full ride. Plan and lore: `docs/WORLD_AND_ROADMAP.md`; how it plays: `docs/CHAPTER2.md`.
+- **Quest flags:** `ropeway_quest_started` (Tetsu, after the Pagoda) -> `tower_gear_fixed` (beat the ink blob at the
+  Gearhouse), `tower_windmill_fixed` (REVEAL the windmill hatch, then talk to Pip), `tower_anchor_fixed` (the winch,
+  needs `kratos_joined` and the brake) -> `ropeway_fixed` + `skystep_haven_open` (Tetsu) -> `skysteps_open` (Pell) ->
+  `rift_warden_defeated` (wakes the Space Stone through `Story.WARDEN_STONES`).
+- **New talk event `ropeway_ride`:** asks, plays `scripts/story/ropeway_ride.gd` (drawn in code: the car, the three
+  towers passing with a bump, clouds, the Haven floating in) and warps to the other station. Z skips to the docking;
+  Reduced Motion shows a short still.
+- **Map overlays:** a map can list `"overlays"` (a picture with `show_if` / `hide_if` and an optional gentle pulse). Used
+  for the Rift over the Skysteps and the scar left after its Warden.
+- **Beaten ink creatures fade out:** a map person with `hide_if` that you just beat (the gear blob) bursts into ink
+  flakes after its lines instead of standing there until you leave.
+- **Boss music:** a map person's `"music"` is passed to the battle (the Rift Warden asks for `boss`).
+- **New data:** moves `rift_tear`, `fold_space`; enemy `rift_warden`; encounters `cable_gear_blot`, `skysteps_rook`,
+  `skysteps_ines`, `rift_warden`; shop `haven`; wild area `skysteps` (Boba Fett, Loki, Edward Elric, rare Thor)
+  with Hale's notes for Boba Fett and Loki (Gojo stays Arena-only, Spider-Man stays a trust hero).
+- **Check:** `tests/chapter2_test.gd` (in `tools/check_everything.py`).

@@ -1,6 +1,7 @@
 {
  "_about": "Mart stock and prices (G). Selling pays half the price. Items must exist in data/items/items.json. The clerk NPC opens a shop with \"event\": \"shop\" and \"shop\": <id> in its map entry.",
  "shops": {
+  "haven": {"name": "SKYSTEP HAVEN MARKET", "stock": [{"id": "small_potion", "price": 100}, {"id": "big_potion", "price": 350}, {"id": "ether", "price": 300}, {"id": "revive_shard", "price": 600}, {"id": "clear_charm", "price": 250}, {"id": "swift_tonic", "price": 200}]},
   "hopewell": {
    "name": "HOPEWELL MART",
    "stock": [

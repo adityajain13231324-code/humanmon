@@ -79,6 +79,25 @@
    "description": "Boss. Every 3rd turn it gathers power, then hits very hard.",
    "charge_move": "ink_flood",
    "charge_every": 3
+  },
+  {
+   "id": "rift_warden",
+   "sheet": "res://assets/battle/sheets/rift_warden.png",
+   "name": "Rift Warden",
+   "kind": "boss",
+   "stone": "space",
+   "hp": 300,
+   "atk": 14,
+   "def": 13,
+   "spd": 11,
+   "moves": [
+    "bump",
+    "rift_tear",
+    "ink_lash"
+   ],
+   "description": "Boss of the Skysteps. Every 3rd turn it gathers power, then folds space shut. GUARD that turn!",
+   "charge_move": "fold_space",
+   "charge_every": 3
   }
  ]
 }

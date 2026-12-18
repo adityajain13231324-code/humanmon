@@ -205,6 +205,57 @@
    "bag": {"small_potion": 1},
    "description": "Student Jo's sparring match in the Kogane dojo.",
    "story_only": true
+  },
+  {
+   "id": "cable_gear_blot",
+   "name": "The Gear-Gulping Blot",
+   "enemies": [
+    "bulk_blot"
+   ],
+   "description": "An ink blob that swallowed the Gearhouse's drive gear (Windline Cable Trail).",
+   "story_only": true
+  },
+  {
+   "id": "skysteps_rook",
+   "trainer": "Rook",
+   "name": "Courier Rook's Bridge Race",
+   "enemies": [
+    "flash",
+    "spider_man"
+   ],
+   "description": "Rook carries letters between the islands and won't let you past without a race.",
+   "story_only": true
+  },
+  {
+   "id": "skysteps_ines",
+   "trainer": "Ines",
+   "name": "Ines the Cloud Diver",
+   "enemies": [
+    "black_widow",
+    "thor"
+   ],
+   "description": "Ines dives off the Skysteps for fun and fights the same way.",
+   "story_only": true
+  },
+  {
+   "id": "rift_warden",
+   "phases": [
+    {
+     "at_hp": 50,
+     "text": "The Rift behind it tears wider! The stones around it spin faster!",
+     "effect": {
+      "stat": "spd",
+      "stages": 1,
+      "target": "self"
+     }
+    }
+   ],
+   "name": "BOSS: Rift Warden",
+   "enemies": [
+    "rift_warden"
+   ],
+   "description": "The Skysteps' Warden, guardian of the Space Stone. When it gathers power, GUARD next turn!",
+   "story_only": true
   }
  ]
 }

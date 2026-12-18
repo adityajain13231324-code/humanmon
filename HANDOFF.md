@@ -2,6 +2,8 @@
 
 ## Current status (2026-12-13)
 
+**2026-12-18 (branch `expansion`, not merged into main):** Chapter 2 is playable. After the Pagoda, Tetsu reads Pell's kite letter and sends you along the new Windline Cable Trail to fix three towers (a gear-gulping ink blob, REVEAL on the windmill hatch, Kratos lifting the cable). Then the ropeway ride (a full animation) takes you up to Skystep Haven, a town on floating islands, and Pell opens the Skysteps, where the Rift Warden guards the Space Stone. The Fork's door now opens into the Kogane Gatehouse and out along the Kogane Approach. The Route 1 cave is blocked by a rockslide and the survey hut says it's locked. See `docs/CHAPTER2.md`. Tests: `tests/chapter2_test.gd`.
+
 **2026-12-18 (branch `claude/story-stages`):** people now move and say new things as the story goes on (map `"stages"`, 147 new lines for 43 people, Hale visits the Route 1 pedestals). The world lore, the big world map and the Chapter 2 to 6 plan are in `docs/WORLD_AND_ROADMAP.md` and `docs/world_map.svg`. See `docs/STORY_STAGES.md`.
 
 **Later the same day (branch `claude/feel`):** Jun's and Goku's walk-up scenes have one smooth camera move and no step judder. Jun fades out while walking away. The partner stays during scenes, steps aside, and shows mood bubbles. Ground effects (run dust, hop puff, rain splashes, grass bits), a look-ahead camera, and echo in the cave. See IMPLEMENTATION_DECISIONS "Scene walks and map feel". Test: `tests/field_feel_test.gd`.

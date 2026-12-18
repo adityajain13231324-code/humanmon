@@ -167,7 +167,7 @@ func _run() -> void:
 	if dex == null:
 		quit(1)
 		return
-	check(dex.get("_catalog").size() == 16, "Journal uses the Story species (wild incl. the 5 Bamboo Grove heroes, starters, trust heroes, Minato from the Pagoda), not Arena picks")
+	check(dex.get("_catalog").size() == 18, "Journal uses the Story species (wild incl. the 5 Bamboo Grove heroes and the Skysteps' Boba Fett and Loki, starters, trust heroes, Minato from the Pagoda), not Arena picks")
 	check(dex.call("observed", "iron_man") == 2 and not story.has("caught"), "Legacy starter counts as linked without catch array")
 	check(dex.call("observed", "spider_man") == 0 and not dex.get("_catalog").has("gojo_satoru"), "Fresh species hidden and Arena-only fighters excluded")
 	var art := dex.get("_sprite") as Control

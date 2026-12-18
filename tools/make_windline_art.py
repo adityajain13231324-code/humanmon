@@ -35,6 +35,7 @@ STATION = (range(19, 27), range(3, 10))         # the ropeway station site (bloc
 PYLON = (12, 1)                                  # a lattice pylon out over the drop
 BARRIER = (18, 9)                                # "ropeway closed" sign cell: a striped barricade
 OVERLOOK_SIGN = (7, 2)
+CABLE_SIGN = (29, 9)                             # the Cable Trail signpost by the east gate
 SWITCHBACK_SIGN = (10, 13)
 WINDSOCK = (19, 5)
 CAMPFIRE = (12, 8)                               # the game draws a flickering fire here (route_life)
@@ -63,7 +64,7 @@ def build(m):
             c = (x, y)
             if c in walk:
                 continue
-            if c in (OVERLOOK_SIGN, SWITCHBACK_SIGN):
+            if c in (OVERLOOK_SIGN, SWITCHBACK_SIGN, CABLE_SIGN):
                 kind[c] = 'sign'
             elif c == BARRIER:
                 kind[c] = 'barrier'
@@ -87,7 +88,7 @@ def place(t, kind, walk, W, H):
     near = lambda c, r: any((c[0] + dx, c[1] + dy) in walk for dx in range(-r, r + 1) for dy in range(-r, r + 1))
     slope = {c for c, k in kind.items() if k == 'slope'}
     face = {c for c in slope if (c[0], c[1] + 1) not in slope}
-    for c in (OVERLOOK_SIGN, SWITCHBACK_SIGN):
+    for c in (OVERLOOK_SIGN, SWITCHBACK_SIGN, CABLE_SIGN):
         t.obj('sign', *c)
         used.add(c)
     island = {c for c, k in kind.items() if k == 'island'}
@@ -262,30 +263,31 @@ def paint_station(img, above):
 
 
 def paint_ropeway(above):
-    """The cable from the station out over the drop to the pylon and beyond, with a cable car parked on it."""
+    """The cable leaves the station's drive wheel and climbs north-east over the forest toward the Cable Trail
+    and its three towers (off the map), with the red cable car parked at the station."""
     a = ImageDraw.Draw(above)
-    px, py = PYLON[0] * T + T // 2, PYLON[1] * T + 24
-    sx, sy = 23 * T + 8, 2 * T + 4
     steel, steel_d, steel_l = hexc('5c6270'), hexc('3a3e48'), hexc('8a92a2')
-    # pylon: a tapering lattice tower
-    for k in range(0, 60, 6):
-        w = 6 + k // 5
-        a.line([(px - w, py + k), (px + w, py + k + 6)], fill=steel_d)
-        a.line([(px + w, py + k), (px - w, py + k + 6)], fill=steel_d)
-    a.line([(px - 6, py), (px - 18, py + 60)], fill=steel, width=2)
-    a.line([(px + 6, py), (px + 18, py + 60)], fill=steel, width=2)
-    rect(a, px - 16, py - 4, 32, 5, steel)
-    hline(a, px - 16, py - 4, 32, steel_l)
-    for off in (-12, 12):
-        a.line([(0, py - 30 + off // 3), (px + off, py - 2)], fill=steel_d)
-        a.line([(px + off, py - 2), (sx + off, sy)], fill=steel_d)
-    # the cable car, halfway along
-    cx, cy = (px + sx) // 2 - 10, (py + sy) // 2 + 2
-    a.line([(cx, cy - 12), (cx, cy)], fill=steel_d, width=2)
-    a.rounded_rectangle([cx - 15, cy, cx + 15, cy + 22], radius=4, fill=hexc('c84a3a'), outline=hexc('5a1e18'))
-    rect(a, cx - 11, cy + 4, 22, 8, hexc('cfe6f4'))
-    vline(a, cx, cy + 4, 8, hexc('5a1e18'))
-    rect(a, cx - 15, cy + 16, 30, 3, hexc('8a2a20'))
+    sx, sy = 25 * T + 4, 2 * T + 2                 # where the cable leaves the station frame
+    ex, ey = mt.W * T + 8, -26                     # and runs off the top-right corner
+    for off in (-5, 5):
+        pts = []
+        for k in range(21):
+            t = k / 20
+            x = sx + (ex - sx) * t
+            y = sy + (ey - sy) * t + math.sin(t * math.pi) * 10    # a little sag
+            pts.append((x, y + off))
+        a.line(pts, fill=steel_d, width=2)
+        a.line([(x, y - 1) for x, y in pts], fill=steel_l, width=1)
+    # the cable car, docked under the frame
+    cx, cy = 22 * T + 8, 2 * T + 30
+    a.line([(cx, cy - 14), (cx, cy)], fill=steel_d, width=2)
+    rect(a, cx - 6, cy - 16, 12, 4, steel)
+    a.rounded_rectangle([cx - 17, cy, cx + 17, cy + 24], radius=4, fill=hexc('c84a3a'), outline=hexc('5a1e18'))
+    rect(a, cx - 13, cy + 4, 26, 9, hexc('cfe6f4'))
+    vline(a, cx, cy + 4, 9, hexc('5a1e18'))
+    hline(a, cx - 13, cy + 5, 26, hexc('eaf6fc'))
+    rect(a, cx - 17, cy + 18, 34, 3, hexc('8a2a20'))
+    hline(a, cx - 15, cy + 2, 30, hexc('e27060'))
 
 
 def obj_barrier():
@@ -319,7 +321,7 @@ def main():
     ground = mt.draw_ground(t)
     r1.TALL.clear()
     r1.paint_meadow(ground, t)
-    slope = {c for c, k in kind.items() if k in ('slope', 'station', 'barrier') or (k == 'sign' and c == SWITCHBACK_SIGN)}
+    slope = {c for c, k in kind.items() if k in ('slope', 'station', 'barrier') or (k == 'sign' and c in (SWITCHBACK_SIGN, CABLE_SIGN))}
     fk.paint_cliffs(ground, slope, 'grass')
     paint_vista(ground, kind)
     paint_rails(ground, kind, walk)
@@ -344,7 +346,9 @@ def main():
             return obj_windsock()
         return r1.render(tt, o)
     kg.render = render
-    above = kg.draw_objects(ground, t, ('tree', 'small_pine', 'sign', 'windsock'))
+    kg.W, kg.H = W, H
+    kg.ABOVE = ('tree', 'small_pine', 'sign', 'windsock')
+    above = kg.draw_objects(ground, t)
     above0.alpha_composite(above)
     paint_ropeway(above0)
     ground.save(os.path.join(OUT, 'windline_ridge_ground.png'), optimize=True)

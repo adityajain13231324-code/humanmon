@@ -132,7 +132,7 @@ func rules(db: ContentDB) -> void:
 	check(ResourceLoader.exists(WORLD_MAP.PAINTED) and (load(WORLD_MAP.PAINTED) as Texture2D).get_size() == WORLD_MAP.BOARD.grow(-8).size, "the painted Town Map fills the board exactly")
 	# --- Hero Codex
 	var cat := HeroCodex.catalog(db)
-	check((cat["ids"] as Array).size() == 16, "the Humandex lists the 16 Story Humanmons (10 + the 5 Bamboo Grove heroes + Minato from the Pagoda)")
+	check((cat["ids"] as Array).size() == 18, "the Humandex lists the 18 Story Humanmons (10 + the 5 Bamboo Grove heroes + Minato from the Pagoda + Boba Fett and Loki on the Skysteps)")
 	for id: String in cat["ids"]:
 		check(HeroCodex.entry(id) != "", "%s has Prof. Hale's field notes" % db.get_character(id).name)
 	var c := Story.new_story("Di")

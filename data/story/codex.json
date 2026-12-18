@@ -16,7 +16,9 @@
   "rock_lee": "Can't use the glowing tricks the others do, so he trained his body until he didn't need them. Starts every day with a thousand kicks. Hale has never seen him sit down.",
   "sasuke": "Quiet and quick, with eyes that read a move before it lands. Answers a strike with a faster one. Keeps apart from the others in the grove, and seems to prefer it.",
   "kakashi": "Only seen at night, usually asleep in the tall grass with a book over his face. Copies what he sees and swaps places with a log when hit. Hale suspects he lets people find him.",
-  "itachi": "Very rarely seen, always near the stream, always gone before anyone gets close. Hale's only clear note: 'What you see may not be what is there.' The page is otherwise blank."
+  "itachi": "Very rarely seen, always near the stream, always gone before anyone gets close. Hale's only clear note: 'What you see may not be what is there.' The page is otherwise blank.",
+  "boba_fett": "Spotted riding the updrafts between the Skysteps on a jetpack older than I am. Collects bounties, apparently, though nobody up there can tell me who posted one. Says very little. Means all of it.",
+  "loki": "Turns up wherever the wind changes direction. I've counted three of him on one island, which should be impossible and is, I suspect, the point. Treat every promise as a riddle."
  },
  "rewards": [
   {"linked": 3, "flag": "codex_reward_3", "items": {"big_potion": 2}, "note": "Three already! Here are two Big Potions for the road."},

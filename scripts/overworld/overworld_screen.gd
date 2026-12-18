@@ -61,6 +61,7 @@ var _world: Node2D
 var _actors: Node2D
 var _anim: AnimLayer
 var _flash: ColorRect
+var _overlays: Array = []   # [Sprite2D, map entry] for the map's story overlays
 var _door_textures: Array[Texture2D] = []   # the town pictures a DoorOpening copies the door from
 var _banner: PanelContainer
 var _held_keys: Dictionary = {}       # physical input -> direction
@@ -92,6 +93,7 @@ const SPLASH := {
 	"route1_kratos": ["kratos", "Kratos", "Lv %d  ·  The Ghost of Sparta", Color("c8402e")],
 	"sable_ink_warden": ["ink_warden", "Ink Warden", "Lv %d  ·  Keeper of the Reality Stone", Color("7a5cc8")],
 	"pagoda_guardian_6": ["minato", "Minato", "Lv %d  ·  Final Guardian of the Pagoda", Color("3fae5a")],
+	"skysteps_rift_warden": ["rift_warden", "Rift Warden", "Lv %d  ·  Keeper of the Space Stone", Color("5aa0e0")],
 }
 var _step_alt := 0
 var hud: OverworldHud
@@ -198,6 +200,7 @@ func _build_world() -> void:
 		_route_gate_patch.centered = false
 		_route_gate_patch.position = Vector2(29 * T, 37)
 		_world.add_child(_route_gate_patch)
+	_build_overlays()
 	_depth = BuildingDepth.mount(_world, map)   # sun shadows and wall shading for the town's buildings
 	_build_comet_details()
 	_build_route_pickups()
@@ -751,6 +754,35 @@ func _place_npcs_for_flags() -> void:
 				a.face(str(n["facing"]))
 	WardenScenes.dress(main, self)
 	PagodaScenes.dress(main, self)
+	_refresh_overlays()
+
+
+## Pictures on the map that come and go with the story (a map's "overlays"): the Rift over the Skysteps shows until
+## its Warden is beaten, then a thin scar shows instead. "pulse" makes one breathe gently (not with Reduced Motion).
+func _build_overlays() -> void:
+	_overlays.clear()
+	for o: Dictionary in map.overlays:
+		var tex := load(str(o.get("texture", ""))) as Texture2D
+		if tex == null:
+			continue
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = false
+		sp.position = Vector2(float(o.get("x", 0)), float(o.get("y", 0)))
+		_world.add_child(sp)
+		if bool(o.get("pulse", false)) and not _reduced_motion():
+			var tw := sp.create_tween().set_loops()
+			tw.tween_property(sp, "modulate", Color(1.15, 1.15, 1.3, 0.88), 1.2).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(sp, "modulate", Color(1, 1, 1, 1), 1.2).set_trans(Tween.TRANS_SINE)
+		_overlays.append([sp, o])
+	_refresh_overlays()
+
+
+func _refresh_overlays() -> void:
+	for pair: Array in _overlays:
+		var o: Dictionary = pair[1]
+		var on := (not o.has("show_if") or Story.has(story, str(o["show_if"]))) and (not o.has("hide_if") or not Story.has(story, str(o["hide_if"])))
+		(pair[0] as Sprite2D).visible = on
 
 
 func _build_hud() -> void:
@@ -1527,6 +1559,9 @@ func _talk(a: Actor) -> void:
 			await _nurse_heal(a)
 		"inn_rest":
 			await _inn_rest(a, entry)
+		"ropeway_ride":
+			if await _ropeway_ride(a, entry):
+				return
 		"heal":
 			# Mom's rest, or a place's own (the Kogane bathhouse soak says its own "heal_lines").
 			if entry.has("heal_lines") and not _reduced_motion():
@@ -1552,6 +1587,32 @@ func _talk(a: Actor) -> void:
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
 	busy = false
+
+
+## The Windline Ropeway (Chapter 2): asks, plays the ride (scripts/story/ropeway_ride.gd) and arrives at the other
+## station. The talk entry gives "to", "spawn", "up" (true going up to Skystep Haven) and the question "ask".
+## True when you rode (the map has changed); false when you said not yet.
+func _ropeway_ride(a: Actor, entry: Dictionary) -> bool:
+	var choice := await dialog.choose(["YES", "NOT YET"], 1, str(entry.get("ask", "Ride the ropeway?")), text.npc_name(a.actor_id))
+	if choice != 0:
+		return false
+	_suspend_movement()
+	if hud != null:
+		hud.visible = false
+	var ride := RopewayRide.new()
+	ride.up = bool(entry.get("up", true))
+	ride.quick = _reduced_motion()
+	ride.main = main
+	ride.player_tex = player.sprite.texture
+	ride.dusk = WorldTime.night_amount(WorldTime.now(story, main.get("settings"))) > 0.3
+	add_child(ride)
+	move_child(ride, -1)
+	await ride.finished
+	_flash.color.a = 1.0
+	ride.queue_free()
+	Story.set_flag(story, "rode_ropeway")
+	await _warp({"to": str(entry.get("to", "")), "spawn": str(entry.get("spawn", "entrance")), "quiet": true})
+	return true
 
 
 ## After you beat someone on the map: they turn to you and say their piece (their "after_battle" lines,
@@ -1583,6 +1644,16 @@ func _after_battle_scene() -> void:
 		await get_tree().create_timer(0.5).timeout
 	if not lines.is_empty():
 		await dialog.say(StoryText.fill_all(lines, _vars()), text.npc_name(a.actor_id))
+	if hero == "" and a.data.has("hide_if") and Story.has(story, str(a.data["hide_if"])):
+		# an ink creature you beat (the Cable Trail's gear blob) bursts into flakes and is gone
+		_sfx("charge")
+		FieldPowers.melt_flakes(_world, a.position, _reduced_motion())
+		if not _reduced_motion():
+			var pop := a.create_tween().set_parallel()
+			pop.tween_property(a, "modulate", Color(0.6, 0.45, 1.0, 0.0), 0.5)
+			pop.tween_property(a, "scale", Vector2(1.3, 0.5), 0.5).set_trans(Tween.TRANS_SINE)
+			await pop.finished
+		_place_npcs_for_flags()
 	if hero != "":
 		var def: CharacterDef = (main.get("content") as ContentDB).get_character(hero)
 		var tint: Color = Stones.COLORS.get(def.stone if def != null else "", GauntletUI.GOLD)
@@ -1660,6 +1731,8 @@ func begin_route_trial(a: Actor, again := {}) -> void:
 		"prize": int(a.data.get("prize", 0 if trust else 12 * int(a.data.get("level", 6)) * (2 if boss else 1))),
 		"background": str(a.data["background"]) if a.data.has("background") else "sable_ink_cave" if boss else ("route1_stream_bridge" if a.actor_id == "route1_kenji" else "route1_shaded"),
 	}
+	if a.data.has("music"):
+		trial["music"] = str(a.data["music"])   # a Warden's map entry can ask for the boss music
 	if guardian:
 		# A Pagoda guardian (scripts/game/pagoda.gd): which floor, the Pagoda's own background and music.
 		var fi := Pagoda.floor_index(map.id)

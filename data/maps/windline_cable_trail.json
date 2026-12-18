@@ -1,0 +1,197 @@
+{
+ "id": "windline_cable_trail",
+ "name": "Windline Cable Trail",
+ "width": 40,
+ "height": 20,
+ "tile": 32,
+ "indoor": false,
+ "music": "windline_ridge",
+ "ambience": "ridge_wind",
+ "ground": "res://assets/overworld/route1_destinations/windline_cable_trail_ground.png",
+ "above": "res://assets/overworld/route1_destinations/windline_cable_trail_above.png",
+ "blocked": [
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################",
+  "#######################.################",
+  "#######################.################",
+  "##############.................#########",
+  "##############.................#########",
+  "##############...#.##########..#########",
+  "#######......#...############..#########",
+  "######.......#..#############...#......#",
+  "................#############...........",
+  "................#############...........",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "terrain": [
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  ".......................=................",
+  ".......................=................",
+  "..............=================.........",
+  "..............=================.........",
+  "..............===.=..........==.........",
+  ".......======.===............==.........",
+  "......=======.==.............===.======.",
+  "================.............===========",
+  "================.............===========",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................"
+ ],
+ "warps": [
+  {
+   "x": 0,
+   "y": 13,
+   "kind": "step",
+   "to": "windline_ridge",
+   "spawn": "from_cable_trail",
+   "quiet": true
+  },
+  {
+   "x": 0,
+   "y": 14,
+   "kind": "step",
+   "to": "windline_ridge",
+   "spawn": "from_cable_trail",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   1,
+   13,
+   "right"
+  ]
+ },
+ "signs": [
+  {
+   "id": "cable_trail_sign",
+   "cells": [
+    [
+     3,
+     12
+    ]
+   ]
+  },
+  {
+   "id": "cable_trail_gear_sign",
+   "cells": [
+    [
+     6,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "cable_trail_mill_sign",
+   "cells": [
+    [
+     19,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "cable_trail_anchor_sign",
+   "cells": [
+    [
+     32,
+     12
+    ]
+   ]
+  },
+  {
+   "id": "cable_trail_end",
+   "cells": [
+    [
+     39,
+     12
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "cable_mina",
+   "sprite": "kogane_student",
+   "x": 12,
+   "y": 12,
+   "facing": "left",
+   "move": "look"
+  },
+  {
+   "id": "cable_gear_blot",
+   "sprite_path": "res://assets/battle/sheets/bulk_blot.png",
+   "actor_kind": "hero",
+   "x": 9,
+   "y": 11,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "cable_gear_blot",
+   "level": 15,
+   "flag": "tower_gear_fixed",
+   "hide_if": "tower_gear_fixed",
+   "background": "windline_ridge"
+  },
+  {
+   "id": "cable_pip",
+   "sprite": "kid",
+   "x": 23,
+   "y": 6,
+   "facing": "down",
+   "move": "still",
+   "show_if": "revealed_windmill_brake_ink"
+  },
+  {
+   "id": "cable_winch",
+   "sprite_path": "res://assets/overworld/people/cable_winch.png",
+   "x": 35,
+   "y": 12,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "cable_dagny",
+   "sprite": "route1_worker",
+   "x": 33,
+   "y": 13,
+   "facing": "right",
+   "move": "look"
+  }
+ ],
+ "reveal_walls": [
+  {
+   "id": "windmill_brake_ink",
+   "x": 23,
+   "y": 7
+  }
+ ],
+ "pickups": [
+  {
+   "id": "cable_trail_potion",
+   "x": 38,
+   "y": 14,
+   "item": "big_potion",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Big Potion was tucked in a toolbox at the end of the trail."
+   ]
+  }
+ ]
+}

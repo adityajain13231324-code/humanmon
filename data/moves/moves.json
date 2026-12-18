@@ -357,6 +357,22 @@
   {"id":"lapse_blue", "effect":{"stat":"spd","stages":-1,"target":"foe","chance":20},"name":"Lapse Blue","stone":"space","power":44,"pp":15,"description":"Condenses Space around a blue orb."},
   {"id":"reversal_red","name":"Reversal Red","stone":"neutral","power":35,"pp":25,"description":"A red counterforce bursts forward."},
   {"id":"hollow_purple","name":"Purple Blast","stone":"space","power":77,"pp":5,"description":"Blue and Red converge into a rare purple blast."},
-  {"id":"unlimited_void","effect":{"status":"sleep","chance":20},"name":"Void Domain","stone":"time","power":49,"pp":10,"description":"A brief Time strike within a domain."}
+  {"id":"unlimited_void","effect":{"status":"sleep","chance":20},"name":"Void Domain","stone":"time","power":49,"pp":10,"description":"A brief Time strike within a domain."},
+  {
+   "id": "rift_tear",
+   "name": "Rift Tear",
+   "stone": "space",
+   "power": 50,
+   "pp": 30,
+   "description": "Rips a little hole in the air right next to you. Something on the other side pulls."
+  },
+  {
+   "id": "fold_space",
+   "name": "Fold Space",
+   "stone": "space",
+   "power": 95,
+   "pp": 30,
+   "description": "The Rift Warden's huge attack. It folds the sky shut on you. It gathers power the turn before."
+  }
  ]
 }

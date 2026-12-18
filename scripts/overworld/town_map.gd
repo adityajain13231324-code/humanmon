@@ -25,6 +25,7 @@ var sparkles: Array = []
 var warps: Array = []        # {x, y, kind: "door" (walk up into it) or "step" (walk onto it), to: map id, spawn}
 var pickups: Array = []     # optional one-time world items; flags live in Story
 var reveal_walls: Array = []   # ink-fake walls for the REVEAL field power (see FieldPowers)
+var overlays: Array = []       # pictures shown or hidden by story flags: {texture, x, y, show_if, hide_if, pulse}
 var music := ""
 var ambience := ""
 var grass_front := ""          # optional per-map "grass in front of your legs" picture (default: assets/overworld/grass_front.png)
@@ -75,6 +76,7 @@ func _from(d: Dictionary) -> void:
 	warps = d.get("warps", [])
 	pickups = d.get("pickups", [])
 	reveal_walls = d.get("reveal_walls", [])
+	overlays = d.get("overlays", [])
 	music = str(d.get("music", ""))
 	ambience = str(d.get("ambience", ""))
 	baked_depth = bool(d.get("baked_depth", false))

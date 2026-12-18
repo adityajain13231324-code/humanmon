@@ -129,11 +129,12 @@
     94
    ],
    "links": [
-    "skysteps"
+    "skystep_haven"
    ],
-   "blurb": "A windy ridge. The ropeway up is under repair.",
+   "blurb": "A windy ridge with the Windline Ropeway station. The Cable Trail runs east under the cable.",
    "spots": [
-    "Ropeway station"
+    "Ropeway station",
+    "Cable Trail"
    ]
   },
   {
@@ -141,28 +142,37 @@
    "name": "The Skysteps",
    "kind": "site",
    "pos": [
-    344,
-    88
+    372,
+    76
    ],
-   "links": [
-    "skystep_haven"
-   ],
+   "links": [],
    "locked": "skysteps_open",
-   "blurb": "Islands broken off by the Inkfall, floating above the clouds.",
-   "spots": []
+   "blurb": "Broken islands climbing to the Rift, a tear in the sky. The Rift Warden waits in the stone ring.",
+   "spots": [
+    "The stone ring",
+    "The Rift"
+   ]
   },
   {
    "id": "skystep_haven",
    "name": "Skystep Haven",
    "kind": "town",
    "pos": [
-    366,
-    76
+    322,
+    96
    ],
-   "links": [],
+   "links": [
+    "skysteps"
+   ],
    "locked": "skystep_haven_open",
    "blurb": "A town on the biggest floating island, held up by old ropeway anchors and stubbornness.",
-   "spots": []
+   "spots": [
+    "Pell's Workshop",
+    "Skystep Lodge",
+    "Wind Bell",
+    "Healer's tent",
+    "Market"
+   ]
   },
   {
    "id": "north_rail",
