@@ -602,6 +602,31 @@ def paint_hill(img, kind):
     for k in (-21, 17):                                          # boulders flanking the mouth
         ellipse(d, cx + k, yb - 10, 8, 10, rock_l)
         ellipse(d, cx + k + 1, yb - 7, 6, 6, rock)
+    paint_rockslide(d, cx, yb, hexc('9c9ba4'), hexc('686672'), hexc('c9c8d0'))   # grey fallen stone, like the loose boulders
+
+
+def paint_rockslide(d, cx, yb, rock, rock_d, rock_l):
+    """Fallen boulders that fill the Lower Hollow's mouth, so it reads as closed (owner, 2026-12-18).
+    Big stones at the back, smaller ones in front, a few pebbles spilled onto the trail."""
+    deep = hexc('3e3c48')
+    d.rounded_rectangle([cx - 17, yb - 33, cx + 17, yb + 2], radius=15, fill=deep)   # rubble packed to the roof
+    # (x offset, y offset from the cave floor, half width, half height), back to front
+    stones = [(-8, -24, 11, 9), (9, -23, 10, 9), (0, -30, 8, 5),
+              (-12, -10, 11, 10), (10, -10, 11, 10), (-1, -15, 9, 8),
+              (-3, -1, 12, 7), (14, 0, 7, 5), (-17, 0, 6, 5)]
+    def blob(x, y, rx, ry, c):
+        d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=c)
+    for ox, oy, rx, ry in stones:
+        x, y = cx + ox, yb + oy
+        blob(x, y + 1, rx + 1, ry + 1, deep)                   # dark outline and contact shadow
+        blob(x, y, rx, ry, rock)
+        blob(x - rx // 4, y + ry // 3, rx * 3 // 4, ry // 2, rock_d)   # shaded lower half
+        blob(x, y - 1, rx - 1, ry - 2, rock)
+        blob(x - rx // 3, y - ry // 3, max(2, rx // 2), max(1, ry // 3), rock_l)   # light from the upper left
+        d.point((x - rx // 2, y - ry // 2), fill=hexc('eeeef2'))  # one bright glint
+    for ox, oy in ((-11, 7), (-3, 9), (6, 8), (14, 6), (1, 12)):   # pebbles on the trail
+        ellipse(d, cx + ox - 1, yb + oy - 1, 3, 3, rock_d)
+        d.point((cx + ox - 1, yb + oy - 1), fill=rock_l)
 
 
 def paint_bridge(img):

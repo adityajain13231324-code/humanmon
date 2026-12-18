@@ -1,0 +1,140 @@
+{
+ "id": "kogane_gatehouse",
+ "name": "Kogane Gatehouse",
+ "width": 18,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "kogane_crossing",
+ "ground": "res://assets/overworld/route1_destinations/kogane_gatehouse_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_gatehouse_above.png",
+ "blocked": [
+  "##################",
+  "##################",
+  "##################",
+  "##################",
+  "##################",
+  "#####.......######",
+  "###.#...........##",
+  "#####...........##",
+  "##..............##",
+  "###...........####",
+  "########..########",
+  "########..########"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "route1_fork",
+   "spawn": "from_kogane"
+  },
+  {
+   "x": 9,
+   "y": 11,
+   "kind": "step",
+   "to": "route1_fork",
+   "spawn": "from_kogane"
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "kogane_approach",
+   "spawn": "entrance"
+  },
+  {
+   "x": 9,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "kogane_approach",
+   "spawn": "entrance"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   8,
+   10,
+   "up"
+  ],
+  "from_approach": [
+   8,
+   5,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "kogane_gate_road_map",
+   "cells": [
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kogane_gate_notices",
+   "cells": [
+    [
+     11,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "kogane_gatekeeper",
+   "sprite": "kogane_gate",
+   "x": 3,
+   "y": 6,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "gate_traveller",
+   "sprite": "kogane_farmer",
+   "x": 13,
+   "y": 6,
+   "facing": "down",
+   "move": "look"
+  },
+  {
+   "id": "gate_porter",
+   "sprite": "kogane_jogger",
+   "x": 12,
+   "y": 8,
+   "facing": "left",
+   "move": "wander",
+   "radius": 1
+  }
+ ],
+ "counters": [
+  [
+   3,
+   7
+  ]
+ ]
+}

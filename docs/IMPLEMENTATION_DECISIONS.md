@@ -700,3 +700,16 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   `north_rail_open`, not set by anything yet).
 - **Wild heroes** never appear on a tile where a stage puts someone.
 - **Check:** `tests/story_stages_test.gd`; `every_scene_test.gd` now sets stage flags for its late-story pass.
+
+## Kogane Gatehouse, the Approach, the Route 1 rockslide and locked doors (Claude, 2026-12-18, branch expansion)
+- **Owner's request:** the Fork's door dropped you straight into Kogane, which felt unreal. Now the door opens into the
+  Kogane Gatehouse (`kogane_gatehouse`, a room with a gatekeeper, a bench and a road map), its back curtain opens onto
+  the Kogane Approach (`kogane_approach`, a short path under a torii and over a red bridge) and the Approach runs into
+  Kogane's west gate. Going back works the same way. Kogane's west edge now leads to the Approach, not the Fork.
+- **Locked doors:** a map can list `"locked_doors": [{"id", "cells"}]`. Each cell must be blocked. Walking up into one
+  shows `doors[id]` from the dialogue (or "It's locked."), the same way a building's door does. Used for the Route 1
+  survey hut (its door also keeps the closure sign for Z) and the cave mouth.
+- **Route 1 cave:** the painted cave mouth is filled with a rockslide (`paint_rockslide` in `tools/make_route1_art.py`)
+  and says so when you walk into it, so nobody thinks it's a missing door.
+- **Check:** `run_tests.gd` (rooms and doors), `route1_travel_test.gd` walks Fork, Gatehouse, Approach, Kogane and back;
+  `route1_destinations_live.gd` walks into the hut and the rockslide.

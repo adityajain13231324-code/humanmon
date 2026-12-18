@@ -1,5 +1,114 @@
 {
  "npcs": {
+  "kogane_gatekeeper": {
+   "name": "Gatekeeper Saburo",
+   "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "Six lanterns on the Pagoda. I watched them from the booth all night.",
+      "Folks are asking about the ropeway now. If Tetsu gets it running, this book will need a second volume."
+     ]
+    },
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Ah, the one who quieted the cave. Sign here, please. No, the big line. You've earned the big line.",
+      "The river through the Approach runs clear again. Even the koi look relieved."
+     ]
+    },
+    {
+     "lines": [
+      "Welcome to the Kogane Gate. Name in the book, please. Everyone signs. Even heroes.",
+      "Straight through the curtain, under the torii and over the red bridge. You can't miss it.",
+      "Mind your manners in town. Kogane has a long memory and a short temper with litter."
+     ]
+    }
+   ]
+  },
+  "gate_traveller": {
+   "name": "Traveller Hina",
+   "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "They say the ropeway car is waiting at the ridge top, just sitting there in the wind.",
+      "I'd ride it. I'd also scream the whole way. Both can be true."
+     ]
+    },
+    {
+     "lines": [
+      "I walked all the way from the coast. My feet have opinions about it.",
+      "The gatekeeper made me sign twice. My handwriting was 'unworthy of the book'."
+     ]
+    }
+   ]
+  },
+  "gate_porter": {
+   "name": "Porter Goro",
+   "talk": [
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "Trunks, crates, a whole tea set once. If it goes to Kogane, it goes on my back.",
+      "Since the cave went quiet I can carry at night again. The dark doesn't follow me anymore."
+     ]
+    },
+    {
+     "lines": [
+      "Trunks, crates, a whole tea set once. If it goes to Kogane, it goes on my back.",
+      "Don't touch the green bundle. It's somebody's grandmother's kimono and she WILL know."
+     ]
+    }
+   ]
+  },
+  "approach_pilgrim": {
+   "name": "Pilgrim Sora",
+   "talk": [
+    {
+     "if": ["pagoda_cleared"],
+     "lines": [
+      "I ring the shrine bell on the Approach every morning. Since the Pagoda lit up, it rings back. Very softly.",
+      "Don't tell the monks. They'll want to charge for it."
+     ]
+    },
+    {
+     "lines": [
+      "Walk under the torii and leave the road behind you. That's what my grandmother said.",
+      "I think she meant it as advice. I take it literally. Twice a day."
+     ]
+    }
+   ]
+  },
+  "approach_sweeper": {
+   "name": "Old Fumi",
+   "talk": [
+    {
+     "lines": [
+      "Petals, petals, petals. I sweep the path and the trees laugh at me.",
+      "Every lantern on this road was paid for by a family in Kogane. That one there is mine. Don't lean on it."
+     ]
+    }
+   ]
+  },
+  "approach_angler": {
+   "name": "Daichi",
+   "talk": [
+    {
+     "if": ["sable_ink_warden_defeated"],
+     "lines": [
+      "The stream ran grey for a week. Now look. Clear enough to count the stones.",
+      "Still haven't caught anything. But now I can see them ignoring me."
+     ]
+    },
+    {
+     "lines": [
+      "Shh. The fish are thinking.",
+      "I've been fishing this stream for three summers. Caught one boot. Very proud of the boot."
+     ]
+    }
+   ]
+  },
   "kogane_jun": {
    "name": "Jun",
    "talk": [
@@ -1010,6 +1119,28 @@
   }
  },
  "signs": {
+  "kogane_gate_road_map": [
+   "A painted road map, the colours faded where travellers keep touching it.",
+   "Hopewell Town to the south. The Three-Way Fork in the middle. Kogane Crossing to the east, across the red bridge.",
+   "A red dot by the gate says: YOU ARE HERE. Somebody has added a tiny smiling face to it."
+  ],
+  "kogane_gate_notices": [
+   "NOTICES: Lost: one straw hat, slightly sat on.",
+   "WINDLINE ROPEWAY: closed until further notice. Ask Tetsu at the ridge. Do not climb the towers.",
+   "The north rail is still out. Travellers for the north, please be patient."
+  ],
+  "kogane_approach_sign": [
+   "KOGANE APPROACH",
+   "East: Kogane Crossing, over the red bridge. South: the Gatehouse and the Three-Way Fork."
+  ],
+  "kogane_approach_shrine": [
+   "A tiny roadside shrine with a bell and a dish of rice.",
+   "Someone has left a folded paper crane and a single coin. You leave them where they are."
+  ],
+  "kogane_approach_bench": [
+   "A stone bench under the cherry tree. The seat is warm from the sun.",
+   "Carved on the side: 'Rest here. Kogane will still be there.'"
+  ],
   "kogane_welcome": [
    "KOGANE CROSSING",
    "Center: red roof on the square. Mart: blue curtain. Shrine: up the east lane."

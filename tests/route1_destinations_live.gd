@@ -203,6 +203,27 @@ func cave_test() -> void:
 	check(Story.has(story, BOSS) and line.contains("lowers its head") and main.get("current") == w, "Victory saves the boss state and changes its repeat dialogue without restarting combat")
 
 
+func walk_into(w: OverworldScreen, point: Vector2i, dir: String) -> String:
+	w.player.place(point)
+	w.player.face("down" if dir != "down" else "up")
+	w.set("_blocked_direction", "")
+	w.call("_try_step", dir)
+	return await drive(w, 0)
+
+
+func route1_doors_test() -> void:
+	# Walking into the survey hut on Route 1, or the rockslide in the old cave mouth, says why you can't go in
+	# (owner, 2026-12-18). Pressing Z on the hut door still reads its closure notice.
+	var w := await setup("route1")
+	if w == null:
+		return
+	var hut := await walk_into(w, Vector2i(17, 21), "up")
+	check(hut.contains("locked"), "Walking into the Route 1 survey hut door says it's locked")
+	var cave := await walk_into(w, Vector2i(39, 13), "up")
+	check(cave.contains("rockslide"), "Walking into the Route 1 cave mouth says a rockslide blocks it")
+	check(w.map.is_blocked(Vector2i(39, 12)) and w.map.is_blocked(Vector2i(40, 12)), "The rockslide can't be walked through")
+
+
 func ridge_test() -> void:
 	var w := await setup("windline_ridge")
 	if w == null:
@@ -247,6 +268,7 @@ func run() -> void:
 	await town_test()
 	await cave_test()
 	await ridge_test()
+	await route1_doors_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

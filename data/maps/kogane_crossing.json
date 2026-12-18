@@ -136,7 +136,7 @@
    "x": 0,
    "y": 34,
    "kind": "step",
-   "to": "route1_fork",
+   "to": "kogane_approach",
    "spawn": "from_kogane",
    "quiet": true
   },
@@ -144,7 +144,7 @@
    "x": 0,
    "y": 35,
    "kind": "step",
-   "to": "route1_fork",
+   "to": "kogane_approach",
    "spawn": "from_kogane",
    "quiet": true
   },

@@ -97,6 +97,15 @@ func _from(d: Dictionary) -> void:
 	for b in buildings:
 		for dc in b["doors"]:
 			_door_index[Vector2i(int(dc[0]), int(dc[1]))] = b
+	# Shut doors and blocked openings outside towns (a closed hut, a rockslide): walking up into one says its
+	# "doors" text from the dialogue files, or "It's locked." Each is {"id", "cells": [[x, y], ...]}; the cells
+	# must already be blocked in the walk grid.
+	for l in d.get("locked_doors", []):
+		for c in l["cells"]:
+			var cell := Vector2i(int(c[0]), int(c[1]))
+			_door_index[cell] = l
+			if blocked[cell.y * width + cell.x] == 0:
+				errors.append("Map %s: locked door %s at %s must be a blocked cell." % [id, l["id"], cell])
 	for s in signs:
 		for c in s["cells"]:
 			_sign_index[Vector2i(int(c[0]), int(c[1]))] = str(s["id"])

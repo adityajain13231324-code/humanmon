@@ -1,0 +1,156 @@
+{
+ "id": "kogane_approach",
+ "name": "Kogane Approach",
+ "width": 30,
+ "height": 16,
+ "tile": 32,
+ "indoor": false,
+ "music": "kogane_crossing",
+ "ambience": "route1_stream_wind",
+ "ground": "res://assets/overworld/route1_destinations/kogane_approach_ground.png",
+ "above": "res://assets/overworld/route1_destinations/kogane_approach_above.png",
+ "spawns": {
+  "entrance": [
+   4,
+   14,
+   "up"
+  ],
+  "from_kogane": [
+   28,
+   7,
+   "left"
+  ]
+ },
+ "warps": [
+  {
+   "x": 4,
+   "y": 15,
+   "kind": "step",
+   "to": "kogane_gatehouse",
+   "spawn": "from_approach",
+   "quiet": true
+  },
+  {
+   "x": 5,
+   "y": 15,
+   "kind": "step",
+   "to": "kogane_gatehouse",
+   "spawn": "from_approach",
+   "quiet": true
+  },
+  {
+   "x": 29,
+   "y": 7,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "entrance",
+   "quiet": true
+  },
+  {
+   "x": 29,
+   "y": 8,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "entrance",
+   "quiet": true
+  }
+ ],
+ "npcs": [
+  {
+   "id": "approach_pilgrim",
+   "sprite": "kogane_traveller",
+   "x": 11,
+   "y": 11,
+   "facing": "left",
+   "move": "look"
+  },
+  {
+   "id": "approach_sweeper",
+   "sprite": "kogane_elder",
+   "x": 21,
+   "y": 5,
+   "facing": "down",
+   "move": "wander",
+   "radius": 1
+  },
+  {
+   "id": "approach_angler",
+   "sprite": "kogane_kid2",
+   "x": 13,
+   "y": 11,
+   "facing": "right",
+   "move": "still"
+  }
+ ],
+ "signs": [
+  {
+   "id": "kogane_approach_sign",
+   "cells": [
+    [
+     8,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "kogane_approach_shrine",
+   "cells": [
+    [
+     20,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kogane_approach_bench",
+   "cells": [
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     10
+    ]
+   ]
+  }
+ ],
+ "pickups": [],
+ "blots": [],
+ "blocked": [
+  "##############################",
+  "##############################",
+  "##############################",
+  "###..##.#####.##..##...###.#.#",
+  "#.......##....##....#...##...#",
+  "#.............##.............#",
+  "#......#....#.##..#.....#..#.#",
+  "#.............................",
+  "##............................",
+  "#......#....#.##..#.....#..#.#",
+  "#.......###...##.##..........#",
+  "#..#..#.......##.##..##......#",
+  "##........##..##.....##.....##",
+  "##....##.####.##......#....###",
+  "####..########################",
+  "####..########################"
+ ],
+ "terrain": [
+  "..............~~..............",
+  "..............~~..............",
+  "..............~~..............",
+  "..............~~..............",
+  "..*****.......~~..............",
+  "..*****.......~~..............",
+  "..............~~..............",
+  "....==========++==============",
+  "....==========++==============",
+  "....==........~~..............",
+  "....==........~~..............",
+  "....==........~~.........***..",
+  "....==........~~.........***..",
+  "....==........~~...***.*......",
+  "....==........~~..............",
+  "....==........~~.............."
+ ]
+}

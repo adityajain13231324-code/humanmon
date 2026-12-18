@@ -1,4 +1,8 @@
 {
+ "doors": {
+  "route1_survey_hut_door": ["The door is locked.", "A note on it says: \"Out surveying the east bank. Back when the shale settles. Mind the ledges!\""],
+  "route1_rockslide": ["A rockslide fills the cave mouth. Cold air whistles through the gaps.", "These boulders won't move for an ordinary push. Maybe someday, with enough strength..."]
+ },
  "npcs": {
   "route1_kratos": {
    "name": "Kratos",

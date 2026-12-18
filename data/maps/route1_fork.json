@@ -81,7 +81,7 @@
    "x": 41,
    "y": 8,
    "kind": "door",
-   "to": "kogane_crossing",
+   "to": "kogane_gatehouse",
    "spawn": "entrance",
    "quiet": true,
    "require_flag": "route1_spar_complete",
