@@ -3,6 +3,7 @@ extends SceneTree
 ## xvfb-run -a godot --path . -s tools/screenshot_tour.gd -- OUT_DIR SHOT [SHOT ...]
 ## A SHOT is name=map:x:y:facing[:flag,flag,...], for example
 ##   gate=kogane_gatehouse:8:8:up:route1_spar_complete
+## A battle: name=@battle:encounter:level:background, for example rift=@battle:rift_warden:20:skysteps
 ## Pictures are saved as OUT_DIR/name.png at the game's own 640x360 size.
 
 const MAIN := preload("res://scenes/boot/main.tscn")
@@ -46,6 +47,16 @@ func run() -> void:
 	for shot in args.slice(1):
 		var name := str(shot).get_slice("=", 0)
 		var parts := str(shot).get_slice("=", 1).split(":")
+		if parts[0] == "@battle":
+			var bs := Story.new_story("Tour")
+			Story.give_starter(bs, "iron_man")
+			(main.get("progress") as Dictionary)["story"] = bs
+			main.call("start_story_battle", parts[1], int(parts[2]), "tour", {"background": parts[3], "flag": "tour_won"})
+			for _i in range(150):
+				await process_frame
+			root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+			print("saved ", name)
+			continue
 		var story := Story.new_story("Tour")
 		for f in ["intro_done", "start_thought", "mom_welcomed_starter", "got_gift"]:
 			Story.set_flag(story, f)
