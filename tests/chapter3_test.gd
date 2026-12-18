@@ -197,6 +197,8 @@ func town_test() -> void:
 	if w == null or w.map.id != "clockspire":
 		check(false, "reached Clockspire")
 		return
+	check(Story.has(story, "cs_arrival_seen"), "arriving plays the Clockspire scene once")
+	check(str(ClockspireScenes.sign_lines("cs_street_clock", main, w)[0]).contains("4:17"), "the street clocks say 4:17")
 	check(overlay(w, "tower_hands_stopped").visible and not overlay(w, "tower_hand_minute").visible, "the tower clock is stuck at 4:17")
 	check(overlay(w, "fountain_frozen").visible and not overlay(w, "fountain_running").visible, "the fountain is frozen mid-splash")
 	var p1 := await talk_to(w, "cs_pippa")
@@ -217,6 +219,7 @@ func town_test() -> void:
 	if w == null:
 		return
 	check(w.npcs.has("cs_dio") and w.npcs["cs_dio"].cell == Vector2i(21, 13), "Dio stands in front of the tower door")
+	check(Story.has(story, "cs_dio_intro"), "Dio's entrance plays when you come out with the key")
 	Story.set_flag(story, "dio_trusted")   # as if you won his trust test
 	w.call("_place_npcs_for_flags")
 	await walk_into(w, Vector2i(21, 13), "up")
@@ -243,8 +246,44 @@ func tower_test() -> void:
 	check(not overlay(w, "tower_hands_stopped").visible and overlay(w, "tower_hand_minute").visible, "the tower clock is moving again")
 	check(overlay(w, "fountain_running").visible and not overlay(w, "fountain_frozen").visible, "the fountain flows")
 	check(w.npcs.has("cs_jun") and str(w.npcs["cs_jun"].data.get("encounter", "")) == "clockspire_jun", "Jun wants a rematch in the plaza")
+	check(Story.has(story, "cs_wake_seen"), "the town-wakes scene plays")
 	var m := await talk_to(w, "cs_ferris")
 	check(m.contains("bells"), "the mayor celebrates")
+	var lark := await talk_to(w, "cs_lark")
+	check(lark.contains("Pell") and Story.has(story, "cs_letter_given"), "Lark gives you Tamsin's letter for Pell")
+	var text := StoryText.load_file()
+	check(text.pick_talk("haven_pell", flags()).get("set", []).has("pell_letter_read"), "Pell reads the letter")
+
+
+func old_quarter_test() -> void:
+	var w := await setup("clockspire_old_quarter", "from_plaza")
+	if w == null:
+		return
+	check(Story.has(story, "oq_arrival_seen"), "the Old Quarter has its own arrival scene")
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH % "clockspire_old_quarter"))
+	var spots: Array = raw.get("hide_spots", [])
+	var hidden := 0
+	for n in 3:
+		var kid: Actor = w.npcs.get("oq_hide_%d" % (n + 1))
+		if kid != null and spots.any(func(sp: Array) -> bool: return Vector2i(int(sp[0]), int(sp[1])) == kid.cell):
+			hidden += 1
+	check(hidden == 3, "the three kids hide in the maze's dead ends")
+	var kip := await talk_to(w, "oq_seeker")
+	check(Story.has(story, "oq_hs_started"), "Kip starts hide-and-seek")
+	for n in 3:
+		await talk_to(w, "oq_hide_%d" % (n + 1))
+	check(Story.has(story, "oq_found_1") and Story.has(story, "oq_found_2") and Story.has(story, "oq_found_3"), "you can find all three")
+	var before := int((story.get("bag", {}) as Dictionary).get("swift_tonic", 0))
+	await talk_to(w, "oq_seeker")
+	check(Story.has(story, "oq_hs_won") and int(story["bag"].get("swift_tonic", 0)) == before + 2, "Kip gives the prize")
+	# STEP over the fallen Tinker's Bridge to Hob's yard
+	w.player.place(Vector2i(20, 22))
+	w.player.face("left")
+	w.call("_interact")
+	await drive(w, 0)
+	check(w.player.cell == Vector2i(17, 22), "STEP crosses the fallen Tinker's Bridge")
+	var hob := await talk_to(w, "oq_hob")
+	check(hob.contains("Tamsin") and Story.has(story, "oq_hob_told"), "Hob tells the truth about the night the clocks stopped")
 
 
 func run() -> void:
@@ -273,6 +312,7 @@ func run() -> void:
 	await rail_test()
 	await town_test()
 	await tower_test()
+	await old_quarter_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

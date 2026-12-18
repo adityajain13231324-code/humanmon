@@ -271,7 +271,8 @@ def write_room():
             {'id': 'tower_clock_warden', 'sprite_path': 'res://assets/battle/sheets/clock_warden.png', 'actor_kind': 'hero',
              'x': WARDEN[0], 'y': WARDEN[1], 'facing': 'down', 'move': 'still', 'event': 'route_battle',
              'encounter': 'clock_warden', 'level': 24, 'flag': 'clock_warden_defeated', 'hide_if': 'clock_warden_defeated',
-             'background': 'stopped_tower', 'music': 'clock_warden_battle', 'music_fallback': 'boss'},
+             'background': 'stopped_tower', 'music': 'clock_warden_battle', 'music_fallback': 'boss',
+             'after_scene': 'clock_warden'},
         ],
     }
     with open(path, 'w', encoding='utf-8') as f:

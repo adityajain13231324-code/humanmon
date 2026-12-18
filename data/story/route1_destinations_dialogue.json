@@ -133,6 +133,33 @@
    "talk": [
     {
      "if": [
+      "pell_letter_read"
+     ],
+     "lines": [
+      "I read Tamsin's letter again last night. And the night before. Don't tell her.",
+      "She says she's coming up on the first train in spring. I've told Fen to tidy the workshop. Fen has told me to tidy the workshop."
+     ]
+    },
+    {
+     "if": [
+      "cs_letter_given"
+     ],
+     "lines": [
+      "A letter? From... Tamsin. Her writing. I'd know it anywhere, all those tiny tidy letters.",
+      "(Pell reads it slowly. Then he reads it again. He has to take off his glasses at the end.)",
+      "She wrote it at 4:16 that night. 'Pell, I'm fitting Hob's new gear tonight. If it works, the tower will keep perfect time for another hundred years. Come and hear it.'",
+      "...A whole year that letter waited. Thank you. Here, take this. It's not much, but it was my lucky charm on the ropeway."
+     ],
+     "set": [
+      "pell_letter_read"
+     ],
+     "event": "give",
+     "items": {
+      "clear_charm": 2
+     }
+    },
+    {
+     "if": [
       "rift_warden_defeated"
      ],
      "lines": [

@@ -91,7 +91,8 @@
    "hide_if": "clock_warden_defeated",
    "background": "stopped_tower",
    "music": "clock_warden_battle",
-   "music_fallback": "boss"
+   "music_fallback": "boss",
+   "after_scene": "clock_warden"
   }
  ]
 }

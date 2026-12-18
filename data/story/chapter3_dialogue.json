@@ -257,11 +257,25 @@
    "talk": [
     {
      "if": [
+      "clock_warden_defeated",
+      "cs_letter_given"
+     ],
+     "lines": [
+      "Did Pell get Tamsin's letter? I hope he read the bit at the end. She underlined it three times."
+     ]
+    },
+    {
+     "if": [
       "clock_warden_defeated"
      ],
      "lines": [
       "A whole year of letters! Every bag in the post office is full!",
-      "One of these is addressed to Old Pell, from Tamsin. Fifty pages. I'd better start walking."
+      "Oh, this one. It's from Tamsin, to Old Pell at Skystep Haven. Written at 4:16, the minute before everything stopped.",
+      "I'll never get up to the floating islands this side of spring. Would you take it to him?",
+      "(You got Tamsin's letter for Pell.)"
+     ],
+     "set": [
+      "cs_letter_given"
      ]
     },
     {
@@ -425,7 +439,8 @@
      "lines": [
       "Welcome to Clockspire! Home of the finest clocks in the land and... currently... the stillest.",
       "Everything stopped at 4:17 the night the star split. Most people don't even notice. They just keep living the same minute.",
-      "If anyone knows what happened, it's Tamsin at the clock shop. West side of the plaza."
+      "If anyone knows what happened, it's Tamsin at the clock shop. West side of the plaza.",
+      "And mind the Old Quarter through the west gate. The children there have been playing hide-and-seek for a year. Nobody has found anybody."
      ]
     }
    ]
@@ -457,7 +472,9 @@
      "lines": [
       "Two for two. Okay, okay. I'll catch up.",
       "Listen. While I was crossing the Sable Ink Cave I saw a gap at the back I couldn't get past. A gap like the gorge on the rail.",
-      "Wind blows out of it. It smells like marsh water. You can STEP now, right? Bet there's another Warden down there."
+      "Wind blows out of it. It smells like marsh water. You can STEP now, right? Bet there's another Warden down there.",
+      "One more thing. In the cave, I saw someone. Hooded, no face, writing on the wall with ink. When I got closer, they just... weren't there.",
+      "My shard went ice cold. It's never done that before."
      ]
     },
     {
@@ -707,6 +724,440 @@
     "Somewhere below, a gear the size of a cart wheel goes CLUNK. Then the whole tower starts to tick.",
     "Outside, the bells ring five o'clock. Very late, and very loud."
    ]
+  },
+  "cs_tag_a": {
+   "name": "Ollie",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "TAG! You're it! ...Wait, no, you weren't even playing. Okay, you're it anyway!"
+     ]
+    },
+    {
+     "lines": [
+      "I'm about to tag Nell. I've been about to tag her for ages.",
+      "(His hand is a finger's width from her sleeve. It doesn't get any closer.)"
+     ]
+    }
+   ]
+  },
+  "cs_tag_b": {
+   "name": "Nell",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Ollie finally tagged me. A whole YEAR it took him. I'm telling everyone."
+     ]
+    },
+    {
+     "lines": [
+      "Ha! Can't catch me! Can't catch me! Can't...",
+      "...why is my foot not moving?"
+     ]
+    }
+   ]
+  },
+  "cs_painter": {
+   "name": "Painter Odile",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "The light's changing! Shadows, clouds, everything. I have to start all over.",
+      "I've never been so happy to ruin a painting."
+     ]
+    },
+    {
+     "if": [
+      "cs_painter_1"
+     ],
+     "lines": [
+      "It's the most accurate painting of Clockspire ever made. Same light, same shadows, same pigeons, for a year.",
+      "I've been finishing the last brushstroke on the tower for a very long time. My arm is tired in a way I can't explain."
+     ]
+    },
+    {
+     "lines": [
+      "Shh. I'm painting the tower at 4:17. The light is perfect.",
+      "It's always perfect. That's the strange part."
+     ],
+     "set": [
+      "cs_painter_1"
+     ]
+    }
+   ]
+  },
+  "cs_jogger": {
+   "name": "Jogger Tobias",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "I'm finally getting somewhere! Lap one of the plaza, done! Only a year late."
+     ]
+    },
+    {
+     "lines": [
+      "Morning run! Left foot, right foot, left foot...",
+      "(He's running on the spot. His shoes have worn two little hollows in the cobbles.)"
+     ]
+    }
+   ]
+  },
+  "cs_shopper": {
+   "name": "Mrs. Penhallow",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "I finally picked up the apple. It's gone a bit soft. Well. It IS a year old."
+     ]
+    },
+    {
+     "lines": [
+      "I'm deciding between the red apple and the green apple.",
+      "...I've been deciding for quite some time, haven't I? Don't rush me."
+     ]
+    }
+   ]
+  },
+  "cs_student": {
+   "name": "Student Rafe",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "I turned the page! Page 213! It was worth the wait. Mostly."
+     ]
+    },
+    {
+     "lines": [
+      "I'm reading 'A Short History of Clockspire'. I'm on page 212.",
+      "I've read page 212 so many times I could recite it. Want to hear? 'In the year of the first train...'",
+      "(He reads it to you. Twice.)"
+     ]
+    }
+   ]
+  },
+  "cs_florian": {
+   "name": "Bellringer Florian",
+   "talk": [
+    {
+     "lines": [
+      "I rang five o'clock! All five strokes! The whole town came out to listen.",
+      "I'm going to ring six o'clock next. And seven! I may never stop."
+     ]
+    }
+   ]
+  },
+  "cs_tamsin_out": {
+   "name": "Tic-Tac Tamsin",
+   "talk": [
+    {
+     "if": [
+      "oq_hob_told"
+     ],
+     "lines": [
+      "Hob told you, didn't he. About that night.",
+      "I climbed up to fit the new gear at 4:16. Then the ink came through the clock face, and everything stopped.",
+      "For a year I thought I'd broken the town. Thank you for showing me I didn't. The ink did that. You fixed it."
+     ]
+    },
+    {
+     "lines": [
+      "I had to come outside and listen. The whole town is ticking. Listen!",
+      "...Isn't it lovely? Like a heartbeat."
+     ]
+    }
+   ]
+  },
+  "oq_seeker": {
+   "name": "Kip",
+   "talk": [
+    {
+     "if": [
+      "oq_hs_won"
+     ],
+     "lines": [
+      "Best game of hide-and-seek EVER. Come back and play again some time!",
+      "(The others are already arguing about who hides first next round.)"
+     ]
+    },
+    {
+     "if": [
+      "oq_found_1",
+      "oq_found_2",
+      "oq_found_3"
+     ],
+     "lines": [
+      "You found ALL of them? Nobody's ever found all of them!",
+      "Here, this is the prize. I don't know what it is. It was in my grandpa's drawer."
+     ],
+     "set": [
+      "oq_hs_won"
+     ],
+     "event": "give",
+     "items": {
+      "swift_tonic": 2
+     }
+    },
+    {
+     "if": [
+      "oq_hs_started"
+     ],
+     "lines": [
+      "They're all still hiding in the Hedge Maze. Three of them. They move every time you come back, so don't try to remember!"
+     ]
+    },
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Hide-and-seek! The others are in the Hedge Maze across the bridge. Find all three and you win a prize!",
+      "Go! I'll count! One... two... I'll stop counting, actually. You're already doing it."
+     ],
+     "set": [
+      "oq_hs_started"
+     ]
+    },
+    {
+     "lines": [
+      "We're playing hide-and-seek! I counted to a hundred, a whole year ago, and I still haven't found anyone.",
+      "Will you find them for me? There are three, somewhere in the Hedge Maze across the bridge."
+     ],
+     "set": [
+      "oq_hs_started"
+     ]
+    }
+   ]
+  },
+  "oq_hide_1": {
+   "name": "Bo",
+   "talk": [
+    {
+     "if": [
+      "oq_found_1"
+     ],
+     "lines": [
+      "You already found me. Go find the others! Shoo!"
+     ]
+    },
+    {
+     "if": [
+      "oq_hs_started"
+     ],
+     "lines": [
+      "Aww! Found me! How did you see me? I was being a hedge!"
+     ],
+     "set": [
+      "oq_found_1"
+     ]
+    },
+    {
+     "lines": [
+      "Shh! I'm hiding! Go and talk to Kip by the bridge if you want to play."
+     ]
+    }
+   ]
+  },
+  "oq_hide_2": {
+   "name": "Wren",
+   "talk": [
+    {
+     "if": [
+      "oq_found_2"
+     ],
+     "lines": [
+      "Yes, yes, you found me. I'm sulking now."
+     ]
+    },
+    {
+     "if": [
+      "oq_hs_started"
+     ],
+     "lines": [
+      "NO! Not fair! I was hiding SO well. I was being a very quiet leaf."
+     ],
+     "set": [
+      "oq_found_2"
+     ]
+    },
+    {
+     "lines": [
+      "Shh! You'll give me away! Ask Kip if you want to play."
+     ]
+    }
+   ]
+  },
+  "oq_hide_3": {
+   "name": "Pip",
+   "talk": [
+    {
+     "if": [
+      "oq_found_3"
+     ],
+     "lines": [
+      "I'm still hiding. You just can't see me. ...Okay, you can."
+     ]
+    },
+    {
+     "if": [
+      "oq_hs_started"
+     ],
+     "lines": [
+      "Eep! You found me! I was ALMOST invisible."
+     ],
+     "set": [
+      "oq_found_3"
+     ]
+    },
+    {
+     "lines": [
+      "(A small girl is crouched in the hedge with both hands over her eyes. She thinks this makes her invisible.)"
+     ]
+    }
+   ]
+  },
+  "oq_painter": {
+   "name": "Painter Lio",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Odile in the plaza is my sister. She paints the tower. I paint the canal.",
+      "Now the water moves, it's MUCH harder. I've never been happier."
+     ]
+    },
+    {
+     "lines": [
+      "I'm painting the canal. Every ripple is exactly where it was yesterday.",
+      "That's handy, really. Saves on paint."
+     ]
+    }
+   ]
+  },
+  "oq_cat": {
+   "name": "Mittens",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Mittens rubs against your leg, purring like a little engine. Then she spots a pigeon and is gone."
+     ]
+    },
+    {
+     "lines": [
+      "A ginger cat sits on the back lane, mid-yawn. It has been mid-yawn for a very long time.",
+      "(You scratch her ears. Her tail twitches, just once.)"
+     ]
+    }
+   ]
+  },
+  "oq_lamplighter": {
+   "name": "Lamplighter Ambrose",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Dusk will come tonight! Real dusk! I'll light every lamp in the Quarter.",
+      "I've polished them all a thousand times while I waited. They've never been shinier."
+     ]
+    },
+    {
+     "lines": [
+      "Evening, traveller. Well, afternoon. Well, a quarter past four. It's always a quarter past four.",
+      "I'm the lamplighter, but it never gets dark any more. I just polish the lamps and wait.",
+      "If you're after a puzzle, the kids play in the Hedge Maze across my bridge. And old Hob lives over the broken one. Nobody can reach him."
+     ]
+    }
+   ]
+  },
+  "oq_hob": {
+   "name": "Old Hob",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated",
+      "oq_hob_told"
+     ],
+     "lines": [
+      "Listen to my tower go. Tick, tock, tick. Sweetest sound in the world.",
+      "Go and tell Tamsin it wasn't her fault. She'll listen to you. She's never listened to me in her life."
+     ]
+    },
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "You did it! I heard the bells from here. Forty years I've lived under that clock and I never loved it more.",
+      "Did Tamsin tell you? She thinks it was her fault. She climbed up to fit my new gear at 4:16 that night. Then the ink came through the clock face and swallowed the minute.",
+      "It wasn't her. The ink wanted a minute to keep, and it took the closest one. Tell her that."
+     ],
+     "set": [
+      "oq_hob_told"
+     ]
+    },
+    {
+     "if": [
+      "oq_hob_met"
+     ],
+     "lines": [
+      "The Warden is wearing my clockwork like a coat. Hit it hard between rewinds, and GUARD when it winds up.",
+      "And take that tin by the fence. My emergency shard. This counts as an emergency."
+     ]
+    },
+    {
+     "lines": [
+      "Well! A visitor! Nobody's crossed to my yard since the bridge fell in.",
+      "I'm Hob. I built the tower's clockwork, forty years ago. Every gear in it came off that bench.",
+      "The night the star split, I watched ink pour down the tower like rain going the wrong way. Then the clock stopped, and it never started again.",
+      "Something in the clock is keeping that minute. Holding it like a child holds a sweet. If you're going up there, be careful. It knows my clockwork better than I do now."
+     ],
+     "set": [
+      "oq_hob_met"
+     ]
+    }
+   ]
+  },
+  "oq_student": {
+   "name": "Bellmaker's Apprentice",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "The foundry's getting an order for six new bells! Six! I'm going to be busy for a year. A normal year."
+     ]
+    },
+    {
+     "lines": [
+      "I work at the Old Bell Foundry. Well, I did. Hard to cast a bell when the metal won't cool."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -776,6 +1227,40 @@
   "tower_room_face": [
    "The back of the great clock face. Light comes through the glass numbers in the shape of a twelve.",
    "From here, the town below looks like a picture of a town."
+  ],
+  "cs_street_clock": [
+   "A tall street clock."
+  ],
+  "cs_fountain": [
+   "The plaza fountain."
+  ],
+  "oq_sign": [
+   "THE OLD QUARTER",
+   "Lanes, the Old Canal, the Hedge Maze.",
+   "(Someone has added: 'PLEASE DO NOT FEED THE CAT. SHE LIES.')"
+  ],
+  "oq_sundial": [
+   "A stone sundial in the middle of the maze.",
+   "Carved round the edge: 'I COUNT ONLY THE SUNNY HOURS.'",
+   "(Its shadow points at 4:17. Even the sun has been stuck.)"
+  ],
+  "oq_maze_sign": [
+   "THE HEDGE MAZE",
+   "Planted for the tower's hundredth birthday. Average time to the sundial: 9 minutes.",
+   "(Underneath, in a child's writing: 'or a YEAR')"
+  ],
+  "oq_yard_note": [
+   "HOB'S YARD. CLOCKWORK MENDED, BELLS TUNED, NO QUESTIONS ASKED.",
+   "(The NO QUESTIONS part has been crossed out and replaced with LOTS OF QUESTIONS.)"
+  ],
+  "oq_canal_sign": [
+   "THE TINKER'S BRIDGE",
+   "Closed. Fell in the night the star split.",
+   "(The gap isn't very wide. With the right Stone, you could STEP it.)"
+  ],
+  "oq_well": [
+   "An old wishing well. Coins glint at the bottom.",
+   "(You lean over and shout HELLO. The echo comes back a moment late. Then, faintly, a second one comes back much later.)"
   ]
  },
  "doors": {
@@ -807,6 +1292,30 @@
   "cs_bakery": [
    "MATTEO'S BAKERY",
    "Fresh every minute!"
+  ],
+  "oq_house_1": [
+   "PENDULUM HOUSE",
+   "A brass plate: 'Please knock in time. 60 knocks a minute.'"
+  ],
+  "oq_foundry": [
+   "THE OLD BELL FOUNDRY",
+   "Through the window, a half-made bell hangs over a forge that glows but never cools."
+  ],
+  "oq_house_2": [
+   "WEATHERVANE HOUSE",
+   "The weathervane on the roof points straight down. Nobody knows why."
+  ],
+  "oq_house_3": [
+   "CUCKOO COTTAGE",
+   "A cuckoo clock hangs over the door with its little bird halfway out, beak open."
+  ],
+  "oq_workshop": [
+   "TAMSIN'S OLD WORKSHOP",
+   "Where Tamsin learned clockwork as a girl. The sign says 'APPRENTICE OF HOB'. It's locked."
+  ],
+  "oq_house_4": [
+   "LANTERN HOUSE",
+   "Every window has a lantern in it. Ambrose the lamplighter lives here, of course."
   ]
  }
 }

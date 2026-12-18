@@ -23,8 +23,8 @@
   "####..............########..............####",
   "####........#...############...#........####",
   "##................########................##",
-  "##................########................##",
-  "##...######......#......#.#......######...##",
+  "..................########................##",
+  ".....######......#......#.#......######...##",
   "##...######...#..........##..#...######...##",
   "####.######.....##...............######.####",
   "####.######......................######.####",
@@ -61,8 +61,8 @@
   ".....==================================.....",
   ".....==================================.....",
   ".....==================================.....",
-  ".....==================================.....",
-  ".....==================================.....",
+  "==...==================================.....",
+  "==...==================================.....",
   ".....==================================.....",
   ".....==================================.....",
   ".....==================================.....",
@@ -136,6 +136,22 @@
    "quiet": true
   },
   {
+   "x": 0,
+   "y": 12,
+   "kind": "step",
+   "to": "clockspire_old_quarter",
+   "spawn": "from_plaza",
+   "quiet": true
+  },
+  {
+   "x": 0,
+   "y": 13,
+   "kind": "step",
+   "to": "clockspire_old_quarter",
+   "spawn": "from_plaza",
+   "quiet": true
+  },
+  {
    "x": 21,
    "y": 12,
    "kind": "door",
@@ -187,6 +203,11 @@
    36,
    17,
    "down"
+  ],
+  "from_old_quarter": [
+   2,
+   12,
+   "right"
   ]
  },
  "signs": [
@@ -223,6 +244,64 @@
     [
      11,
      29
+    ]
+   ]
+  },
+  {
+   "id": "cs_street_clock",
+   "cells": [
+    [
+     14,
+     14
+    ],
+    [
+     29,
+     14
+    ],
+    [
+     14,
+     21
+    ],
+    [
+     29,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "cs_fountain",
+   "cells": [
+    [
+     20,
+     17
+    ],
+    [
+     20,
+     18
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     21,
+     18
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     22,
+     18
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     23,
+     18
     ]
    ]
   }
@@ -348,7 +427,17 @@
    "x": 11,
    "y": 27,
    "facing": "down",
-   "move": "still"
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "x": 10,
+     "y": 25,
+     "move": "wander"
+    }
+   ]
   },
   {
    "id": "cs_pippa",
@@ -356,7 +445,15 @@
    "x": 18,
    "y": 20,
    "facing": "right",
-   "move": "still"
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "wander"
+    }
+   ]
   },
   {
    "id": "cs_verity",
@@ -364,7 +461,15 @@
    "x": 26,
    "y": 17,
    "facing": "left",
-   "move": "still"
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "look"
+    }
+   ]
   },
   {
    "id": "cs_gus",
@@ -390,7 +495,18 @@
    "x": 19,
    "y": 32,
    "facing": "right",
-   "move": "still"
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "x": 18,
+     "y": 16,
+     "facing": "down",
+     "move": "look"
+    }
+   ]
   },
   {
    "id": "cs_dio",
@@ -431,6 +547,104 @@
    "y": 31,
    "facing": "left",
    "move": "still",
+   "show_if": "clock_warden_defeated"
+  },
+  {
+   "id": "cs_tag_a",
+   "sprite": "kid",
+   "x": 15,
+   "y": 17,
+   "facing": "right",
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "wander"
+    }
+   ]
+  },
+  {
+   "id": "cs_tag_b",
+   "sprite": "kogane_kid2",
+   "x": 17,
+   "y": 17,
+   "facing": "left",
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "wander"
+    }
+   ]
+  },
+  {
+   "id": "cs_painter",
+   "sprite": "kogane_painter",
+   "x": 31,
+   "y": 26,
+   "facing": "up",
+   "move": "still"
+  },
+  {
+   "id": "cs_jogger",
+   "sprite": "kogane_jogger",
+   "x": 27,
+   "y": 22,
+   "facing": "left",
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "wander"
+    }
+   ]
+  },
+  {
+   "id": "cs_shopper",
+   "sprite": "shopper",
+   "x": 27,
+   "y": 15,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "cs_student",
+   "sprite": "student",
+   "x": 6,
+   "y": 21,
+   "facing": "right",
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "look"
+    }
+   ]
+  },
+  {
+   "id": "cs_florian",
+   "sprite": "kogane_monk",
+   "x": 26,
+   "y": 12,
+   "facing": "down",
+   "move": "still",
+   "show_if": "clock_warden_defeated"
+  },
+  {
+   "id": "cs_tamsin_out",
+   "sprite": "librarian",
+   "x": 8,
+   "y": 18,
+   "facing": "down",
+   "move": "look",
    "show_if": "clock_warden_defeated"
   }
  ],

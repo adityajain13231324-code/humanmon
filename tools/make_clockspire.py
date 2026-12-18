@@ -39,6 +39,7 @@ OUT = os.path.join(ROOT, 'assets', 'overworld', 'route1_destinations')
 PREVIEW = os.path.join(ROOT, 'tools', 'preview', 'clockspire.png')
 KIT = 'res://assets/overworld/kit/chapter3/props/'
 
+WEST_GATE = (12, 13)                     # rows of the west gate to the Old Quarter
 TOWER = (18, 6, 8, 7)                    # x, y, w, h: the Stopped Tower (blocked)
 TOWER_DOOR = [(21, 12)]   # one door cell, so Dio (standing just below it) really blocks the way in
 PLAZA = (13, 13, 18, 10)                 # the cobbled plaza with its dark granite ring
@@ -88,6 +89,7 @@ def town_area():
     inside = {(x, y) for x in range(2, W - 2) for y in range(2, H - 2)}
     inside |= {(x, y) for x in range(AVENUE[0], AVENUE[0] + AVENUE[2]) for y in (H - 2, H - 1)}
     inside |= set(TRACK)
+    inside |= {(x, y) for x in (0, 1) for y in WEST_GATE}    # the west gate into the Old Quarter
     return inside
 
 
@@ -208,6 +210,13 @@ def paint_walls(img, above):
         for yy in range(2 * T, H * T, 20):
             rect(d, x0 + (8 if x0 == 0 else 20), yy, 36, 8, kit.SAND[3])
             hline(d, x0 + (8 if x0 == 0 else 20), yy, 36, kit.SAND[4])
+    # the west gate: a gap in the wall with an arch over it (you walk under it into the Old Quarter)
+    for y in WEST_GATE:
+        for x in (0, 1):
+            img.alpha_composite(kit.tile('cobble_dark'), (x * T, y * T))
+    gy = WEST_GATE[0] * T - 30
+    wall_block(a, 0, gy, 2 * T, 24)
+    a.arc([2, gy + 6, 2 * T - 2, gy + 50], 180, 360, fill=kit.SAND[0], width=3)
     # south wall with the gate
     gx0, gx1 = AVENUE[0] * T, (AVENUE[0] + AVENUE[2]) * T
     for (x0, x1) in ((0, gx0), (gx1 + 2 * T, W * T)):
@@ -373,6 +382,8 @@ def write_map(t, walk):
              for x in range(AVENUE[0], AVENUE[0] + AVENUE[2])]
     warps += [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'north_rail', 'spawn': 'from_clockspire', 'quiet': True}
               for x in (24, 25)]
+    warps += [{'x': 0, 'y': y, 'kind': 'step', 'to': 'clockspire_old_quarter', 'spawn': 'from_plaza', 'quiet': True}
+              for y in WEST_GATE]
     for (x, y) in TOWER_DOOR:
         warps.append({'x': x, 'y': y, 'kind': 'door', 'dir': 'up', 'to': 'stopped_tower', 'spawn': 'entrance',
                       'require_flag': 'tower_key',
@@ -395,8 +406,11 @@ def write_map(t, walk):
         'terrain': [''.join(r) for r in terrain],
         'warps': warps,
         'spawns': {'entrance': [21, 34, 'up'], 'from_rail': [21, 34, 'up'], 'from_tower': [21, 13, 'down'],
-                   'from_clockshop': [7, 17, 'down'], 'from_bakery': [36, 17, 'down']},
-        'signs': [{'id': k, 'cells': [list(v)]} for k, v in SIGNS.items()],
+                   'from_clockshop': [7, 17, 'down'], 'from_bakery': [36, 17, 'down'],
+                   'from_old_quarter': [2, 12, 'right']},
+        'signs': [{'id': k, 'cells': [list(v)]} for k, v in SIGNS.items()] +
+                 [{'id': 'cs_street_clock', 'cells': [list(c) for c in STREET_CLOCKS]},
+                  {'id': 'cs_fountain', 'cells': [list(c) for c in FOUNTAIN]}],
         'buildings': buildings,
         'npcs': default_npcs(),
         'overlays': list(OVERLAYS),
@@ -410,14 +424,19 @@ def write_map(t, walk):
 
 
 def default_npcs():
+    WAKE = 'clock_warden_defeated'
     return [
-        {'id': 'cs_lark', 'sprite': 'kogane_traveller', 'x': 11, 'y': 27, 'facing': 'down', 'move': 'still'},
-        {'id': 'cs_pippa', 'sprite': 'girl', 'x': 18, 'y': 20, 'facing': 'right', 'move': 'still'},
-        {'id': 'cs_verity', 'sprite': 'lady', 'x': 26, 'y': 17, 'facing': 'left', 'move': 'still'},
+        {'id': 'cs_lark', 'sprite': 'kogane_traveller', 'x': 11, 'y': 27, 'facing': 'down', 'move': 'still',
+         'stages': [{'if': [WAKE], 'x': 10, 'y': 25, 'move': 'wander'}]},
+        {'id': 'cs_pippa', 'sprite': 'girl', 'x': 18, 'y': 20, 'facing': 'right', 'move': 'still',
+         'stages': [{'if': [WAKE], 'move': 'wander'}]},
+        {'id': 'cs_verity', 'sprite': 'lady', 'x': 26, 'y': 17, 'facing': 'left', 'move': 'still',
+         'stages': [{'if': [WAKE], 'move': 'look'}]},
         {'id': 'cs_gus', 'sprite': 'kogane_vendor', 'x': 25, 'y': 15, 'facing': 'down', 'move': 'still', 'event': 'shop',
          'shop': 'clockspire'},
         {'id': 'cs_clementine', 'sprite': 'nurse', 'x': 36, 'y': 27, 'facing': 'down', 'move': 'still'},
-        {'id': 'cs_ferris', 'sprite': 'mayor', 'x': 19, 'y': 32, 'facing': 'right', 'move': 'still'},
+        {'id': 'cs_ferris', 'sprite': 'mayor', 'x': 19, 'y': 32, 'facing': 'right', 'move': 'still',
+         'stages': [{'if': [WAKE], 'x': 18, 'y': 16, 'facing': 'down', 'move': 'look'}]},
         {'id': 'cs_dio', 'sprite_path': 'res://assets/battle/sheets/dio_brando.png', 'actor_kind': 'hero',
          'x': 21, 'y': 13, 'facing': 'down', 'move': 'still', 'event': 'trust_battle', 'hero': 'dio_brando',
          'encounter': 'trust_dio_brando', 'level': 30, 'join_level': 23, 'victory_flag': 'dio_trusted',
@@ -427,6 +446,21 @@ def default_npcs():
          'show_if': 'clock_warden_defeated', 'event': 'route_battle', 'encounter': 'clockspire_jun', 'level': 23,
          'flag': 'rival_jun_2_won', 'background': 'clockspire'},
         {'id': 'cs_bram', 'sprite': 'ranger', 'x': 22, 'y': 31, 'facing': 'left', 'move': 'still',
+         'show_if': 'clock_warden_defeated'},
+        # more townsfolk: stuck mid-moment before the Warden falls, up and about after
+        {'id': 'cs_tag_a', 'sprite': 'kid', 'x': 15, 'y': 17, 'facing': 'right', 'move': 'still',
+         'stages': [{'if': [WAKE], 'move': 'wander'}]},
+        {'id': 'cs_tag_b', 'sprite': 'kogane_kid2', 'x': 17, 'y': 17, 'facing': 'left', 'move': 'still',
+         'stages': [{'if': [WAKE], 'move': 'wander'}]},
+        {'id': 'cs_painter', 'sprite': 'kogane_painter', 'x': 31, 'y': 26, 'facing': 'up', 'move': 'still'},
+        {'id': 'cs_jogger', 'sprite': 'kogane_jogger', 'x': 27, 'y': 22, 'facing': 'left', 'move': 'still',
+         'stages': [{'if': [WAKE], 'move': 'wander'}]},
+        {'id': 'cs_shopper', 'sprite': 'shopper', 'x': 27, 'y': 15, 'facing': 'left', 'move': 'still'},
+        {'id': 'cs_student', 'sprite': 'student', 'x': 6, 'y': 21, 'facing': 'right', 'move': 'still',
+         'stages': [{'if': [WAKE], 'move': 'look'}]},
+        {'id': 'cs_florian', 'sprite': 'kogane_monk', 'x': 26, 'y': 12, 'facing': 'down', 'move': 'still',
+         'show_if': 'clock_warden_defeated'},
+        {'id': 'cs_tamsin_out', 'sprite': 'librarian', 'x': 8, 'y': 18, 'facing': 'down', 'move': 'look',
          'show_if': 'clock_warden_defeated'},
     ]
 

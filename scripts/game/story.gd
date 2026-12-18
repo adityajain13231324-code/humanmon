@@ -26,10 +26,10 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"kogane_home_1", "kogane_home_3", "kogane_home_10", "kogane_inn", "kogane_dojo", "kogane_bathhouse", "kogane_shrine_hall",
 		"sable_ink_cave", "windline_ridge", "kogane_bamboo_grove", "kogane_gatehouse", "kogane_approach",
 		"windline_cable_trail", "skystep_haven", "skysteps",
-		"north_rail", "clockspire", "clockspire_clockshop", "clockspire_bakery", "stopped_tower", "stopped_tower_top", "haven_workshop", "haven_lodge",
+		"north_rail", "clockspire", "clockspire_clockshop", "clockspire_bakery", "stopped_tower", "stopped_tower_top", "clockspire_old_quarter", "haven_workshop", "haven_lodge",
 		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge",
-		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower"]
+		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower", "clockspire_old_quarter"]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]

@@ -486,6 +486,76 @@
     }
    ],
    "reward": "A gift from Ticker."
+  },
+  {
+   "id": "oq_hide_and_seek",
+   "title": "Hide-and-Seek",
+   "show": [
+    "oq_hs_started"
+   ],
+   "steps": [
+    {
+     "goal": "Kip's friends are hiding in the Old Quarter's Hedge Maze, in new places every visit. Find all three.",
+     "where": "clockspire",
+     "done": [
+      "oq_found_1",
+      "oq_found_2",
+      "oq_found_3"
+     ]
+    },
+    {
+     "goal": "Tell Kip you found everyone.",
+     "where": "clockspire",
+     "done": [
+      "oq_hs_won"
+     ]
+    }
+   ],
+   "reward": "Kip's prize."
+  },
+  {
+   "id": "tamsin_letter",
+   "title": "A Letter a Year Late",
+   "show": [
+    "cs_letter_given"
+   ],
+   "steps": [
+    {
+     "goal": "Take Tamsin's letter up to Old Pell in Skystep Haven.",
+     "where": "skystep_haven",
+     "done": [
+      "pell_letter_read"
+     ]
+    }
+   ],
+   "reward": "Pell's lucky charms."
+  },
+  {
+   "id": "hob_secret",
+   "title": "Hob's Yard",
+   "show": [
+    "oq_arrival_seen"
+   ],
+   "steps": [
+    {
+     "goal": "Someone lives across the fallen Tinker's Bridge in the Old Quarter. STEP over and say hello.",
+     "where": "clockspire",
+     "done": [
+      "oq_hob_met"
+     ]
+    },
+    {
+     "goal": "After the clocks start again, go back to Hob. He has something to tell Tamsin.",
+     "where": "clockspire",
+     "show": [
+      "clock_warden_defeated"
+     ],
+     "done": [
+      "oq_hob_told"
+     ]
+    }
+   ],
+   "reward": "The truth about the night the clocks stopped."
   }
  ]
 }

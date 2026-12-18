@@ -849,6 +849,8 @@ func _on_enter() -> void:
 	# After-battle scenes come before the prize / level lines, so the story beat lands first.
 	if WardenScenes.waiting(main):
 		await WardenScenes.after(main, self)
+	if ClockspireScenes.waiting(main):
+		await ClockspireScenes.after(main, self)
 	if RivalScenes.departing(main):
 		await RivalScenes.depart(main, self)
 	if session.has("after_battle"):
@@ -857,6 +859,9 @@ func _on_enter() -> void:
 	if not pending.is_empty():
 		session["pending"] = []
 		await dialog.say(StoryText.fill_all(pending, _vars()))
+	if await ClockspireScenes.on_enter(main, self):   # Chapter 3's arrivals, Dio, the town waking, plaza moments
+		busy = false
+		return
 	if Pagoda.is_inside(map.id):
 		await PagodaScenes.on_enter(main, self)
 		if Pagoda.is_roof(map.id) and Story.has(story, Pagoda.CLEARED_FLAG):
@@ -1795,6 +1800,9 @@ func _read_sign(id: String) -> void:
 	_queued_turn = ""
 	_sfx("menu_select")
 	var lines: Array = text.section("signs").get(id, ["..."])
+	var changing := ClockspireScenes.sign_lines(id, main, self)   # Clockspire's clocks and fountain change with the story
+	if not changing.is_empty():
+		lines = changing
 	if id == "haven_bell":
 		_sfx("ch2_wind_bell")   # the owner's bell sound, if it's in
 	if id == "west_trail" and not Story.has(story, "has_starter"):
