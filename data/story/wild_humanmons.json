@@ -1,7 +1,78 @@
 {
  "_about": "Wild Humanmons that wander the tall grass. Areas: where they appear (map + every tall-grass tile on it), how many at once, how long they stay, their level range and who can appear (weight = how often). Lines: what each one says when you walk up to them, when they break out of a Stone, and when they're caught. Humanmons already in your team never appear. Pool entries may add \"when\" (\"day\", \"night\" or \"rain\": only then) and \"mood\": \"shy\" (steps away if you walk straight at it), \"proud\" (walks up and challenges you) or \"sleepy\" (naps at night only and stays put). Rules: scripts/game/wild_rules.gd.",
  "areas": {
-  "skysteps": {"map": "skysteps", "name": "The Skysteps", "max_out": 2, "first_delay": 4, "respawn": [12, 24], "stay": [70, 120], "level": [13, 17], "min_distance": 5, "patches": [[4, 27, 4, 2], [18, 27, 3, 2], [20, 19, 3, 2], [5, 19, 3, 2], [5, 8, 2, 2]], "pool": [{"id": "boba_fett", "weight": 40}, {"id": "loki", "weight": 30, "mood": "shy"}, {"id": "edward_elric", "weight": 27, "mood": "proud"}, {"id": "thor", "weight": 3, "mood": "proud"}]},
+  "skysteps": {
+   "map": "skysteps",
+   "name": "The Skysteps",
+   "max_out": 2,
+   "first_delay": 4,
+   "respawn": [
+    12,
+    24
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    13,
+    17
+   ],
+   "min_distance": 5,
+   "patches": [
+    [
+     4,
+     27,
+     4,
+     2
+    ],
+    [
+     18,
+     27,
+     3,
+     2
+    ],
+    [
+     20,
+     19,
+     3,
+     2
+    ],
+    [
+     5,
+     19,
+     3,
+     2
+    ],
+    [
+     5,
+     8,
+     2,
+     2
+    ]
+   ],
+   "pool": [
+    {
+     "id": "boba_fett",
+     "weight": 40
+    },
+    {
+     "id": "loki",
+     "weight": 30,
+     "mood": "shy"
+    },
+    {
+     "id": "edward_elric",
+     "weight": 27,
+     "mood": "proud"
+    },
+    {
+     "id": "thor",
+     "weight": 3,
+     "mood": "proud"
+    }
+   ]
+  },
   "north_meadow": {
    "map": "hopewell_town",
    "name": "North Meadow",
@@ -303,11 +374,155 @@
      "mood": "shy"
     }
    ]
+  },
+  "north_rail": {
+   "map": "north_rail",
+   "name": "North Rail",
+   "max_out": 2,
+   "first_delay": 4,
+   "respawn": [
+    12,
+    24
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    18,
+    21
+   ],
+   "min_distance": 5,
+   "patches": [
+    [
+     4,
+     15,
+     5,
+     4
+    ],
+    [
+     25,
+     19,
+     6,
+     4
+    ],
+    [
+     5,
+     21,
+     4,
+     3
+    ]
+   ],
+   "pool": [
+    {
+     "id": "black_widow",
+     "weight": 30,
+     "mood": "shy"
+    },
+    {
+     "id": "flash",
+     "weight": 26
+    },
+    {
+     "id": "hulk",
+     "weight": 24,
+     "mood": "proud"
+    },
+    {
+     "id": "deadpool",
+     "weight": 17
+    },
+    {
+     "id": "darth_vader",
+     "weight": 3,
+     "when": "night"
+    }
+   ]
+  },
+  "clockspire": {
+   "map": "clockspire",
+   "name": "Clock Garden",
+   "max_out": 2,
+   "first_delay": 5,
+   "respawn": [
+    14,
+    26
+   ],
+   "stay": [
+    70,
+    120
+   ],
+   "level": [
+    20,
+    23
+   ],
+   "min_distance": 5,
+   "patches": [
+    [
+     3,
+     29,
+     6,
+     3
+    ]
+   ],
+   "pool": [
+    {
+     "id": "aerith_gainsborough",
+     "weight": 40,
+     "mood": "shy"
+    },
+    {
+     "id": "black_widow",
+     "weight": 26
+    },
+    {
+     "id": "loki",
+     "weight": 31,
+     "mood": "shy"
+    },
+    {
+     "id": "goku",
+     "weight": 3,
+     "mood": "proud"
+    }
+   ]
   }
  },
  "lines": {
-  "loki": {"appear": ["Loki: A mortal, up here? How delightfully lost you look.", "Loki: Kneel. Or don't. It's more fun if you don't."], "escape": ["Loki: Oh, that was never me. That was a copy.", "Loki: Ha! You'll have to do better than a shiny rock."], "caught": ["Loki: Very well. I'll come along. For now.", "Loki: You've earned a little of my glorious purpose."], "flee": ["Loki flickered like a mirage and vanished!"]},
-  "boba_fett": {"appear": ["Boba Fett: ...", "Boba Fett: You're not on my list. Yet."], "escape": ["Boba Fett: Jetpack. Obviously.", "Boba Fett: Nice try. I've been caught by better."], "caught": ["Boba Fett: Fine. I'll take the contract.", "Boba Fett: Don't make me regret this."], "flee": ["Boba Fett fired his jetpack and was gone!"]},
+  "loki": {
+   "appear": [
+    "Loki: A mortal, up here? How delightfully lost you look.",
+    "Loki: Kneel. Or don't. It's more fun if you don't."
+   ],
+   "escape": [
+    "Loki: Oh, that was never me. That was a copy.",
+    "Loki: Ha! You'll have to do better than a shiny rock."
+   ],
+   "caught": [
+    "Loki: Very well. I'll come along. For now.",
+    "Loki: You've earned a little of my glorious purpose."
+   ],
+   "flee": [
+    "Loki flickered like a mirage and vanished!"
+   ]
+  },
+  "boba_fett": {
+   "appear": [
+    "Boba Fett: ...",
+    "Boba Fett: You're not on my list. Yet."
+   ],
+   "escape": [
+    "Boba Fett: Jetpack. Obviously.",
+    "Boba Fett: Nice try. I've been caught by better."
+   ],
+   "caught": [
+    "Boba Fett: Fine. I'll take the contract.",
+    "Boba Fett: Don't make me regret this."
+   ],
+   "flee": [
+    "Boba Fett fired his jetpack and was gone!"
+   ]
+  },
   "spider_man": {
    "appear": [
     "Spider-Man: Whoa, hey! Didn't see you there. Nice glove, by the way!",
@@ -544,6 +759,74 @@
    ],
    "flee": [
     "Itachi dissolved into a scatter of black feathers."
+   ]
+  },
+  "hulk": {
+   "appear": [
+    "Hulk: HULK SMASH PUNY TRAIN!",
+    "Hulk: Hulk was here first. Hulk likes rocks."
+   ],
+   "escape": [
+    "Hulk: HA! Little stone not hold Hulk!",
+    "Hulk: Hulk stronger than shiny rock!"
+   ],
+   "caught": [
+    "Hulk: ...Fine. Hulk come. But Hulk sits by window.",
+    "Hulk: You strong. Hulk respects strong."
+   ],
+   "flee": [
+    "Hulk leapt clean over the signal box and was gone."
+   ]
+  },
+  "aerith_gainsborough": {
+   "appear": [
+    "Aerith: Oh! Hi! Sorry, I was talking to the flowers. They're the only things in town still growing.",
+    "Aerith: You can feel it too, right? Everything here is waiting for the next second."
+   ],
+   "escape": [
+    "Aerith: Not yet! I'm not done with this flowerbed.",
+    "Aerith: Nice try. Let's keep going!"
+   ],
+   "caught": [
+    "Aerith: Okay. I'll come with you. Somebody has to keep you out of trouble.",
+    "Aerith: Let's go see what's past the tower. Together."
+   ],
+   "flee": [
+    "Aerith waved and slipped away between the hedges."
+   ]
+  },
+  "darth_vader": {
+   "appear": [
+    "Darth Vader: (slow, heavy breathing)",
+    "Darth Vader: You have wandered far from your town, child."
+   ],
+   "escape": [
+    "Darth Vader: Your lack of faith in that stone is well placed.",
+    "Darth Vader: Impressive. Most impressive. But not enough."
+   ],
+   "caught": [
+    "Darth Vader: ...Very well. I will see where this path leads.",
+    "Darth Vader: You are stronger than you look."
+   ],
+   "flee": [
+    "Darth Vader turned without a word and walked into the dark."
+   ]
+  },
+  "goku": {
+   "appear": [
+    "Goku: Hey! You look strong! Wanna spar? Just a little bit?",
+    "Goku: Ooh, this town has the best bread. Fight first, then bread!"
+   ],
+   "escape": [
+    "Goku: Whoa! Almost got me there!",
+    "Goku: Ha ha! Again, again!"
+   ],
+   "caught": [
+    "Goku: Alright! Let's train together!",
+    "Goku: You really are strong. I'm in!"
+   ],
+   "flee": [
+    "Goku shot up into the sky, laughing."
    ]
   }
  }

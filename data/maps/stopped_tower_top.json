@@ -1,0 +1,97 @@
+{
+ "id": "stopped_tower_top",
+ "name": "The Clock Room",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "stopped_tower",
+ "music_fallback": "sable_ink_cave",
+ "ground": "res://assets/overworld/route1_destinations/stopped_tower_top_ground.png",
+ "above": "res://assets/overworld/route1_destinations/stopped_tower_top_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "################",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "stopped_tower",
+   "spawn": "from_top"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "stopped_tower",
+   "spawn": "from_top"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "tower_room_face",
+   "cells": [
+    [
+     3,
+     5
+    ],
+    [
+     12,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "tower_clock_warden",
+   "sprite_path": "res://assets/battle/sheets/clock_warden.png",
+   "actor_kind": "hero",
+   "x": 7,
+   "y": 6,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "clock_warden",
+   "level": 24,
+   "flag": "clock_warden_defeated",
+   "hide_if": "clock_warden_defeated",
+   "background": "stopped_tower",
+   "music": "clock_warden_battle",
+   "music_fallback": "boss"
+  }
+ ]
+}

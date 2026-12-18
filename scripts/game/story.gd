@@ -25,10 +25,11 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall", "kogane_mart",
 		"kogane_home_1", "kogane_home_3", "kogane_home_10", "kogane_inn", "kogane_dojo", "kogane_bathhouse", "kogane_shrine_hall",
 		"sable_ink_cave", "windline_ridge", "kogane_bamboo_grove", "kogane_gatehouse", "kogane_approach",
-		"windline_cable_trail", "skystep_haven", "skysteps", "haven_workshop", "haven_lodge",
+		"windline_cable_trail", "skystep_haven", "skysteps",
+		"north_rail", "clockspire", "clockspire_clockshop", "clockspire_bakery", "stopped_tower", "stopped_tower_top", "haven_workshop", "haven_lodge",
 		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge",
-		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps"]
+		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower"]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]
@@ -301,7 +302,7 @@ static func stones(story: Dictionary) -> Array:
 
 
 ## Stones start dim. Beating a Warden awakens one (docs/CHAPTER1_SIX_STONES.md). Victory flag -> Stone.
-const WARDEN_STONES := {"sable_ink_warden_defeated": "reality", "rift_warden_defeated": "space"}
+const WARDEN_STONES := {"sable_ink_warden_defeated": "reality", "rift_warden_defeated": "space", "clock_warden_defeated": "time"}
 
 
 static func stone_awake(story: Dictionary, stone: String) -> bool:

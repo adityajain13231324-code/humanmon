@@ -19,7 +19,7 @@ static func load_file(path: String = DEFAULT_PATH) -> StoryText:
 		return s
 	s.data = json.data
 	if path == DEFAULT_PATH:
-		for addon in ["route1_dialogue", "route1_destinations_dialogue"]:
+		for addon in ["route1_dialogue", "route1_destinations_dialogue", "chapter3_dialogue"]:
 			var extra_path := "res://data/story/%s.json" % addon
 			if not FileAccess.file_exists(extra_path):
 				continue

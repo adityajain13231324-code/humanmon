@@ -95,7 +95,12 @@ func rules(db: ContentDB) -> void:
 	check(Journal.next_step(s).get("id") == "kratos", "after the Warden and Spider-Man, Kratos waits")
 	Story.set_flag(s, "kratos_joined")
 	var last := Journal.next_step(s)
-	check(last.get("id") == "windline" and bool(last.get("end", false)), "the end of Chapter 1 points at Windline Ridge")
+	check(last.get("id") == "windline" and not bool(last.get("end", false)), "the last step of Chapter 1 points at Windline Ridge")
+	Story.set_flag(s, "pagoda_cleared")
+	check(Journal.chapter(s).get("id") == "chapter2" and Journal.next_step(s).get("id") == "letter", "clearing the Pagoda starts Chapter 2 at the ropeway")
+	Story.set_flag(s, "rift_warden_defeated")
+	check(Journal.chapter(s).get("id") == "chapter3" and Journal.next_step(s).get("id") == "kenta", "beating the Rift Warden starts Chapter 3 with Kenta")
+
 	# --- conditions
 	check(Journal.check(s, "awake:1") and not Journal.check(s, "awake:2"), "awake:<n> counts awakened Stones")
 	check(Journal.check(s, "nope|kratos_joined") and Journal.check(s, "!nope"), "'|' and '!' conditions")
@@ -132,7 +137,7 @@ func rules(db: ContentDB) -> void:
 	check(ResourceLoader.exists(WORLD_MAP.PAINTED) and (load(WORLD_MAP.PAINTED) as Texture2D).get_size() == WORLD_MAP.BOARD.grow(-8).size, "the painted Town Map fills the board exactly")
 	# --- Hero Codex
 	var cat := HeroCodex.catalog(db)
-	check((cat["ids"] as Array).size() == 18, "the Humandex lists the 18 Story Humanmons (10 + the 5 Bamboo Grove heroes + Minato from the Pagoda + Boba Fett and Loki on the Skysteps)")
+	check((cat["ids"] as Array).size() == 23, "the Humandex lists the 23 Story Humanmons (10 + the 5 Bamboo Grove heroes + Minato from the Pagoda + Boba Fett and Loki on the Skysteps + Dio, Hulk, Darth Vader, Aerith and Goku in Chapter 3)")
 	for id: String in cat["ids"]:
 		check(HeroCodex.entry(id) != "", "%s has Prof. Hale's field notes" % db.get_character(id).name)
 	var c := Story.new_story("Di")

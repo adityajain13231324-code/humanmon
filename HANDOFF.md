@@ -2,6 +2,8 @@
 
 ## Current status (2026-12-13)
 
+**2026-12-18, later (branch `expansion`, not merged into main):** Chapter 3 is playable. After the Rift Warden, Kenta opens Kogane's north road to the North Rail (three broken spans: the Plank-Eater Blot, STEP across Hollow Gorge, a runaway cart), up to Clockspire, a clock town stuck at 4:17. Tamsin gives you the tower key, Dio Brando tests you at the door and joins, and the Clock Warden (winds up every 4th turn, rewinds every 5th) wakes the Time Stone. The town wakes up and Jun gives the Chapter 4 hook. New: the STEP field power and the boss rewind rule. See `docs/CHAPTER3.md`. Tests: `tests/chapter3_test.gd`, `tests/chapter3_balance.gd`.
+
 **2026-12-18 (branch `expansion`, not merged into main):** Chapter 2 is playable. After the Pagoda, Tetsu reads Pell's kite letter and sends you along the new Windline Cable Trail to fix three towers (a gear-gulping ink blob, REVEAL on the windmill hatch, Kratos lifting the cable). Then the ropeway ride (a full animation) takes you up to Skystep Haven, a town on floating islands, and Pell opens the Skysteps, where the Rift Warden guards the Space Stone. The Fork's door now opens into the Kogane Gatehouse and out along the Kogane Approach. The Route 1 cave is blocked by a rockslide and the survey hut says it's locked. See `docs/CHAPTER2.md`. Tests: `tests/chapter2_test.gd`.
 
 **2026-12-18 (branch `claude/story-stages`):** people now move and say new things as the story goes on (map `"stages"`, 147 new lines for 43 people, Hale visits the Route 1 pedestals). The world lore, the big world map and the Chapter 2 to 6 plan are in `docs/WORLD_AND_ROADMAP.md` and `docs/world_map.svg`. See `docs/STORY_STAGES.md`.

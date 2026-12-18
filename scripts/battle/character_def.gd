@@ -25,6 +25,9 @@ var description := ""
 ## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
 var charge_move := ""
 var charge_every := 0
+## Boss only (the Clock Warden): every `rewind_every` turns, whatever damage it took that turn is wound back.
+## The turn before, the battle warns you, so you can GUARD, heal or power up instead of wasting a big hit.
+var rewind_every := 0
 ## Art (optional; a placeholder box is drawn when empty).
 ## `sheet`: a 384x256 sprite sheet from the Arcade Sprite Studio (6 columns x 4 rows of 64x64:
 ## idle, attack, hurt, defeat), facing right. `sheet_transform`: the same layout for the Transform look.
@@ -97,6 +100,7 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.description = str(d.get("description", ""))
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))
+	c.rewind_every = int(d.get("rewind_every", 0))
 	c.transform_name = str(d.get("transform_name", ""))
 	if c.transform_name != "" and c.kind != "humanmon":
 		errors.append("%s: only Humanmons can have a transform_name" % where)
@@ -135,4 +139,6 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 			errors.append("%s is a boss: it needs 'charge_move' and 'charge_every' of 2 or more" % where)
 	elif c.charge_move != "":
 		errors.append("%s: only bosses can have a charge_move" % where)
+	if c.rewind_every != 0 and (c.kind != "boss" or c.rewind_every < 2):
+		errors.append("%s: only bosses can rewind, and 'rewind_every' must be 2 or more" % where)
 	return c

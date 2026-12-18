@@ -1,7 +1,8 @@
 class_name FieldPowers
 extends RefCounted
 ## Field powers: each awakened Stone lets the gauntlet change the map (LORE_AND_OVERHAUL_PLAN.txt 1.4).
-## Only REVEAL exists so far: the Reality Stone (awake after the Ink Warden) melts "ink-fake" walls.
+## REVEAL: the Reality Stone (awake after the Ink Warden) melts "ink-fake" walls.
+## STEP: the Space Stone (awake after the Rift Warden) blinks you across a short gap (see the end of this file).
 ##
 ## A map lists its fake walls in "reveal_walls": [{"id": "...", "x": 0, "y": 0}]. The cell is walkable
 ## in the map file; the overworld blocks it while the wall stands and draws WALL_TEXTURE on it.
@@ -70,3 +71,61 @@ static func melt_flakes(parent: Node2D, at: Vector2, quick: bool) -> void:
 		tw.tween_property(flake, "position", flake.position + drift, rng.randf_range(0.6, 1.0)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tw.tween_property(flake, "modulate:a", 0.0, 0.5).set_delay(rng.randf_range(0.25, 0.5))
 		tw.chain().tween_callback(flake.queue_free)
+
+
+# ------------------------------------------------------------------ STEP (the Space Stone, Chapter 3)
+## A map lists its gaps in "step_gaps": [{"id": "...", "cells": [[x, y], ...], "bridged_if": "flag"}]. The cells are
+## walkable in the map file; the overworld blocks them (you can't walk on air) until "bridged_if" is set (someone
+## laid planks over it). Facing a gap with the Space Stone awake, you can STEP: you blink to the first solid cell past
+## it, at most MAX_STEP cells away. It works both ways and as often as you like.
+
+const STEP_STONE := "space"
+const MAX_STEP := 3
+const STEP_MARK := "res://assets/overworld/field/step_mark.png"
+const STEP_BLUE := Color("5aa0e0")
+
+## Said once, right after the Rift Warden wakes the Space Stone.
+const STEP_LEARNED := [
+	"The Space Stone hums against your wrist. For a moment the gap in the floor of the stone ring looks... shorter.",
+	"Your gauntlet learned STEP! Face a gap with blue sparks on its edge and press Z to blink across.",
+]
+
+
+static func can_step(story: Dictionary) -> bool:
+	return Story.awake_stones(story).has(STEP_STONE)
+
+
+## The gap cells that are still open air on a map: {Vector2i cell: gap id}.
+static func open_gaps(map: TownMap, story: Dictionary) -> Dictionary:
+	var out := {}
+	for g: Dictionary in map.step_gaps:
+		var bridged := str(g.get("bridged_if", ""))
+		if bridged != "" and Story.has(story, bridged):
+			continue
+		for c: Array in g.get("cells", []):
+			var cell := Vector2i(int(c[0]), int(c[1]))
+			if map.in_bounds(cell):
+				out[cell] = str(g.get("id", ""))
+	return out
+
+
+## Where a STEP from `from` facing `dir` lands: the first cell past the gap, or (-1, -1) if there's no safe landing.
+static func landing(map: TownMap, gaps: Dictionary, from: Vector2i, dir: Vector2i) -> Vector2i:
+	var c := from + dir
+	if not gaps.has(c):
+		return Vector2i(-1, -1)
+	for _i in MAX_STEP:
+		c += dir
+		if gaps.has(c):
+			continue
+		if not map.in_bounds(c) or map.is_blocked(c):
+			return Vector2i(-1, -1)
+		return c
+	return Vector2i(-1, -1)
+
+
+## Said once, right after the Clock Warden wakes the Time Stone (Chapter 3). Its field power (STILL) comes later.
+const TIME_WOKE := [
+	"Somewhere above you, a gear the size of a cart wheel clunks forward one tooth. Then another. Then all of them.",
+	"The Time Stone glows green against your wrist. For a heartbeat the dust in the air hangs perfectly still around you.",
+]

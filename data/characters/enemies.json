@@ -11,7 +11,9 @@
    "atk": 1,
    "def": 10,
    "spd": 1,
-   "moves": ["bump"],
+   "moves": [
+    "bump"
+   ],
    "description": "A practice target that neither fights back nor loses HP."
   },
   {
@@ -98,6 +100,26 @@
    "description": "Boss of the Skysteps. Every 3rd turn it gathers power, then folds space shut. GUARD that turn!",
    "charge_move": "fold_space",
    "charge_every": 3
+  },
+  {
+   "id": "clock_warden",
+   "sheet": "res://assets/battle/sheets/clock_warden.png",
+   "name": "Clock Warden",
+   "kind": "boss",
+   "stone": "time",
+   "hp": 270,
+   "atk": 13,
+   "def": 14,
+   "spd": 10,
+   "moves": [
+    "bump",
+    "hour_hand",
+    "tick_lash"
+   ],
+   "description": "Boss of the Stopped Tower. Every 4th turn it tolls midnight (GUARD that turn), and every 5th turn its hands spin backwards and undo the damage you just did. Hit hard on the turns in between.",
+   "charge_move": "midnight_toll",
+   "charge_every": 4,
+   "rewind_every": 5
   }
  ]
 }

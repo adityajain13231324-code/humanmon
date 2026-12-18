@@ -776,6 +776,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 				if not f.alive():
 					ev.append(_ev("ko", "%s was knocked out!" % f.def.name, {"side":side, "uid":f.uid}))
 		_check_phases(state, opposing, hp_before, ev)
+		_rewind(state, opposing, hp_before, ev)
 		_after_attacks(state, ev)
 		for team: Array in state.teams:
 			for f: Fighter in team:
@@ -1126,6 +1127,27 @@ static func _check_phases(state: BattleState, foe: Fighter, hp_before: int, ev: 
 		_change_stage(foe, str(phase["stat"]), int(phase["stages"]), ev)
 
 
+## A rewinding boss (the Clock Warden, `rewind_every`): on every Nth turn its HP winds back to what it had when the
+## turn began, so big hits are wasted. The turn before, it warns you. A knock-out still sticks: it can't rewind that.
+static func rewind_turn(state: BattleState) -> bool:
+	var foe := state.fighter(1)
+	return foe.def.rewind_every >= 2 and state.turn % foe.def.rewind_every == 0
+
+
+static func _rewind(state: BattleState, foe: Fighter, hp_before: int, ev: Array) -> void:
+	if foe.def.rewind_every < 2 or not foe.alive() or state.fighter(1) != foe or state.alive_count(0) == 0:
+		return
+	if state.turn % foe.def.rewind_every == 0:
+		if foe.hp < hp_before:
+			foe.hp = hp_before
+			ev.append(_ev("heal", "The %s's hands spin backwards! The last few seconds un-happen, and its wounds with them." % foe.def.name,
+				{"side": foe.side, "uid": foe.uid, "hp_after": foe.hp, "rewind": true}))
+		else:
+			ev.append(_ev("tip", "The %s's hands spin backwards... but there was nothing to undo." % foe.def.name, {}))
+	elif (state.turn + 1) % foe.def.rewind_every == 0:
+		ev.append(_ev("tip", "The %s's hands start to spin backwards! Damage you do next turn will be wound back. Tip: GUARD, heal or power up instead." % foe.def.name, {}))
+
+
 static func _change_stage(f: Fighter, stat_id: String, steps: int, ev: Array) -> void:
 	var old := f.stage_of(stat_id)
 	var stage := clampi(old + steps, -6, 6)
@@ -1220,6 +1242,8 @@ static func _ev(type: String, text: String, extra: Dictionary) -> Dictionary:
 static func auto_action(state: BattleState) -> Dictionary:
 	if state.fighter(1).charging and can_guard(state):
 		return {"kind": "guard"}
+	if rewind_turn(state) and can_guard(state):
+		return {"kind": "guard"}   # damage this turn would be wound back anyway
 	var best := ""
 	var best_dmg := -1
 	for o in move_options(state):

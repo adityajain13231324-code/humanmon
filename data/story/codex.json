@@ -18,11 +18,39 @@
   "kakashi": "Only seen at night, usually asleep in the tall grass with a book over his face. Copies what he sees and swaps places with a log when hit. Hale suspects he lets people find him.",
   "itachi": "Very rarely seen, always near the stream, always gone before anyone gets close. Hale's only clear note: 'What you see may not be what is there.' The page is otherwise blank.",
   "boba_fett": "Spotted riding the updrafts between the Skysteps on a jetpack older than I am. Collects bounties, apparently, though nobody up there can tell me who posted one. Says very little. Means all of it.",
-  "loki": "Turns up wherever the wind changes direction. I've counted three of him on one island, which should be impossible and is, I suspect, the point. Treat every promise as a riddle."
+  "loki": "Turns up wherever the wind changes direction. I've counted three of him on one island, which should be impossible and is, I suspect, the point. Treat every promise as a riddle.",
+  "dio_brando": "Found standing in front of the Stopped Tower's door like he owned it. He said he'd waited a hundred years for a worthy opponent and could wait a few more minutes. He tested you anyway, then joined because, in his words, the view from the top should be his.",
+  "hulk": "Found sitting on a pile of rail sleepers north of Kogane, guarding them from nobody. Very loud, very strong and surprisingly gentle with the rail camp's kid. Prefers rocks to conversation.",
+  "darth_vader": "Only seen on the North Rail after dark, walking the sleepers with slow, heavy breaths. Hale's notes just say: 'Do not startle. Do not mention his helmet.'",
+  "aerith_gainsborough": "Found in Clockspire's Clock Garden, the only person in town still tending something that grows. Cheerful, stubborn and far tougher than she looks.",
+  "goku": "Turned up in the Clock Garden asking where the bakery was, then asked for a fight. In that order. Hale's notes underline 'POWER' three times."
  },
  "rewards": [
-  {"linked": 3, "flag": "codex_reward_3", "items": {"big_potion": 2}, "note": "Three already! Here are two Big Potions for the road."},
-  {"linked": 6, "flag": "codex_reward_6", "items": {"ether": 2, "revive_shard": 1}, "note": "Six Humanmons linked. Take these Ethers and a Revive Shard."},
-  {"linked": "all", "flag": "codex_reward_all", "items": {"revive_shard": 2, "big_potion": 3}, "note": "Every Humanmon we know of! My best supplies are yours."}
+  {
+   "linked": 3,
+   "flag": "codex_reward_3",
+   "items": {
+    "big_potion": 2
+   },
+   "note": "Three already! Here are two Big Potions for the road."
+  },
+  {
+   "linked": 6,
+   "flag": "codex_reward_6",
+   "items": {
+    "ether": 2,
+    "revive_shard": 1
+   },
+   "note": "Six Humanmons linked. Take these Ethers and a Revive Shard."
+  },
+  {
+   "linked": "all",
+   "flag": "codex_reward_all",
+   "items": {
+    "revive_shard": 2,
+    "big_potion": 3
+   },
+   "note": "Every Humanmon we know of! My best supplies are yours."
+  }
  ]
 }

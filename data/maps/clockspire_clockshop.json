@@ -1,0 +1,129 @@
+{
+ "id": "clockspire_clockshop",
+ "name": "Tamsin's Clocks",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/clockspire_clockshop_ground.png",
+ "above": "res://assets/overworld/route1_destinations/clockspire_clockshop_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "##.##.........##",
+  "#.....###......#",
+  "#..............#",
+  "#..........##..#",
+  "#..............#",
+  "##...........###",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_clockshop"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_clockshop"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "cs_shop_grandfather",
+   "cells": [
+    [
+     1,
+     4
+    ],
+    [
+     14,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "cs_shop_music_box",
+   "cells": [
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "cs_shop_shelf",
+   "cells": [
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "cs_tamsin",
+   "sprite": "librarian",
+   "x": 7,
+   "y": 4,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "cs_ticker",
+   "sprite": "clockwork_bird",
+   "x": 3,
+   "y": 8,
+   "facing": "down",
+   "move": "wander",
+   "radius": 1
+  }
+ ],
+ "counters": [
+  [
+   7,
+   5
+  ]
+ ]
+}

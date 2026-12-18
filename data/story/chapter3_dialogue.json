@@ -1,0 +1,812 @@
+{
+ "_about": "Chapter 3: the North Rail, Clockspire and the Stopped Tower. Same rules as route1_destinations_dialogue.json: the first talk entry whose 'if' flags all hold is said; the last entry has no 'if'. 'team_has_<stone>' is true when a hero of that Stone is in your team.",
+ "npcs": {
+  "rail_bram": {
+   "name": "Foreman Bram",
+   "talk": [
+    {
+     "if": [
+      "rail_span3_fixed"
+     ],
+     "lines": [
+      "That's the line through to Clockspire. First train in a year, and it was you, walking.",
+      "Go on up. If Tamsin's still in that shop, tell her Bram says the tea's on him."
+     ]
+    },
+    {
+     "if": [
+      "rail_span2_fixed"
+     ],
+     "lines": [
+      "Gorge is bridged! Sumi's crew worked through the night.",
+      "Last thing: Pike says a runaway cart jammed itself in the cutting near the top. Give him a hand?"
+     ]
+    },
+    {
+     "if": [
+      "rail_span1_fixed"
+     ],
+     "lines": [
+      "Creek span's holding. Good work.",
+      "Next is Hollow Gorge. The bridge just... went. One night it was there, next morning, fog.",
+      "Sumi's on the far side with a guide line. Nobody can get it across to her.",
+      "Old Pell's letters said you can STEP over gaps now? Face the edge and try it. Sumi will do the rest."
+     ]
+    },
+    {
+     "if": [
+      "rail_quest_started"
+     ],
+     "lines": [
+      "Something keeps eating the fresh planks on the creek span. Ink, by the smell of it.",
+      "Chase it off and the first span's done."
+     ]
+    },
+    {
+     "lines": [
+      "You came up from Kogane? On foot? Ha! Kenta said someone might.",
+      "I'm Bram, foreman of what's left of the North Rail. Three spans between us and Clockspire, and every one of them is broken.",
+      "One: something eats the planks at the creek. Two: the gorge bridge is gone. Three: a cart ran away near the top and jammed the cutting.",
+      "Help us, and you'll be the first through to Clockspire in a year."
+     ],
+     "set": [
+      "rail_quest_started"
+     ]
+    }
+   ]
+  },
+  "rail_mags": {
+   "name": "Camp Cook Mags",
+   "talk": [
+    {
+     "lines": [
+      "Sit, sit. Stew's hot. Your heroes look half-starved.",
+      "There. Everyone's fed and fixed up. Off you go, love."
+     ],
+     "event": "nurse_heal"
+    }
+   ]
+  },
+  "rail_wim": {
+   "name": "Wim",
+   "talk": [
+    {
+     "if": [
+      "rail_span3_fixed"
+     ],
+     "lines": [
+      "I'm going to be the first to ride the line when the train comes back. Dibs. I said dibs."
+     ]
+    },
+    {
+     "lines": [
+      "My dad's on the crew. He says I'm too small to carry planks.",
+      "So I carry nails. Nails are important. Without nails, planks are just a pile."
+     ]
+    }
+   ]
+  },
+  "rail_plank_blot": {
+   "name": "Plank-Eater Blot",
+   "talk": [
+    {
+     "if": [
+      "rail_quest_started"
+     ],
+     "lines": [
+      "Two ink Blots are crouched on the creek span, chewing a fresh plank like it's toffee.",
+      "They notice you and puff up, splinters stuck in their teeth."
+     ]
+    },
+    {
+     "lines": [
+      "Ink Blots are chewing the new planks on the creek span.",
+      "(Maybe ask the crew at the camp what's going on first.)"
+     ]
+    }
+   ],
+   "after_battle": [
+    "The Blots burst into a spray of ink and sawdust.",
+    "Behind you the crew cheers. Two of them run up with fresh planks before the last drop hits the water."
+   ]
+  },
+  "rail_rosa": {
+   "name": "Jogger Rosa",
+   "talk": [
+    {
+     "if": [
+      "rail_rosa_won"
+     ],
+     "lines": [
+      "Sleepers are great for interval training. Step, step, step, step. Try it!"
+     ]
+    },
+    {
+     "lines": [
+      "Morning! I run this line every day. Gaps and all.",
+      "You look like you could keep up. Let's find out!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Phew! You've got good legs. Well, your heroes do."
+   ]
+  },
+  "rail_otto": {
+   "name": "Signalman Otto",
+   "talk": [
+    {
+     "if": [
+      "rail_otto_won"
+     ],
+     "lines": [
+      "Green light, all the way to the top. Mind the cutting."
+     ]
+    },
+    {
+     "lines": [
+      "Forty years I've kept this signal box. Forty years, and the signal's been red for one of them.",
+      "Nobody passes my box on a red. Prove you're worth a green."
+     ]
+    }
+   ],
+   "after_battle": [
+    "That's a green, then. Proper green. I haven't pulled this lever in a year."
+   ]
+  },
+  "rail_sumi": {
+   "name": "Surveyor Sumi",
+   "talk": [
+    {
+     "if": [
+      "rail_span2_fixed"
+     ],
+     "lines": [
+      "The crew crossed on the guide line before dawn. Bridge is holding.",
+      "Bram owes me a whole cake for this."
+     ]
+    },
+    {
+     "if": [
+      "rail_quest_started"
+     ],
+     "lines": [
+      "Whoa! You just... appeared! From over there! How did you get across?!",
+      "Never mind. Here, hold the guide line. Tie it to that post. Tight!",
+      "(You loop the rope around the post and pull it hard.)",
+      "That's it! The crew can come across on that. Give us a night and there'll be a bridge here."
+     ],
+     "set": [
+      "rail_span2_fixed"
+     ]
+    },
+    {
+     "lines": [
+      "You got across? Wow. Talk to Foreman Bram at the camp first, though. He'll want to know you're helping."
+     ]
+    }
+   ]
+  },
+  "rail_cart": {
+   "name": "Runaway Cart",
+   "talk": [
+    {
+     "if": [
+      "rail_span2_fixed",
+      "team_has_time"
+     ],
+     "lines": [
+      "A heavy work cart is wedged sideways in the cutting.",
+      "Your Time hero puts a hand on it. For one second the cart goes completely still, like a photo.",
+      "Pike yanks the wedge out from under it. The cart rolls back down the siding and stops with a clunk.",
+      "Pike: \"Ha! Never seen anyone stop a cart like THAT.\""
+     ],
+     "set": [
+      "rail_span3_fixed"
+     ]
+    },
+    {
+     "if": [
+      "rail_span2_fixed"
+     ],
+     "lines": [
+      "A heavy work cart is wedged sideways in the cutting.",
+      "Pike: \"On three! One, two... THREE!\"",
+      "You both push until your arms shake. The cart lurches, slides, and rolls back down the siding with a clunk.",
+      "Pike: \"Next time, bring a Time hero. Supposed to be able to hold a thing still while you work.\""
+     ],
+     "set": [
+      "rail_span3_fixed"
+     ]
+    },
+    {
+     "lines": [
+      "A heavy work cart is wedged sideways in the cutting. It won't budge on your own."
+     ]
+    }
+   ]
+  },
+  "rail_pike": {
+   "name": "Pike",
+   "talk": [
+    {
+     "if": [
+      "rail_span3_fixed"
+     ],
+     "lines": [
+      "Line's clear. Clockspire's just up the hill. Listen... can you hear it? No ticking. A whole town of clocks and not one tick."
+     ]
+    },
+    {
+     "if": [
+      "rail_span2_fixed"
+     ],
+     "lines": [
+      "That cart's jammed solid. Give me a hand? Talk to it. Well, not TO it. You know what I mean."
+     ]
+    },
+    {
+     "lines": [
+      "You're not crew. How'd you get up here? Never mind. Can't do anything about that cart till the gorge is bridged anyway."
+     ]
+    }
+   ]
+  },
+  "cs_lark": {
+   "name": "Postman Lark",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "A whole year of letters! Every bag in the post office is full!",
+      "One of these is addressed to Old Pell, from Tamsin. Fifty pages. I'd better start walking."
+     ]
+    },
+    {
+     "if": [
+      "cs_lark_1"
+     ],
+     "lines": [
+      "Right, I'll just pop this letter in the... in the...",
+      "Hang on. Didn't I just say that? I feel like I just said that.",
+      "Never mind. Right, I'll just pop this letter in the..."
+     ],
+     "set": [
+      "cs_lark_loop"
+     ]
+    },
+    {
+     "lines": [
+      "Right, I'll just pop this letter in the box and then it's lunch.",
+      "(The postbox is right there. He doesn't move.)"
+     ],
+     "set": [
+      "cs_lark_1"
+     ]
+    }
+   ]
+  },
+  "cs_pippa": {
+   "name": "Pippa",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "The pigeons came down! One landed on my head! Best day!"
+     ]
+    },
+    {
+     "if": [
+      "cs_pippa_1"
+     ],
+     "lines": [
+      "Look! The pigeons are about to land! Any second now!",
+      "...Why does it feel like I've been saying 'any second now' for a really long time?"
+     ],
+     "set": [
+      "cs_pippa_loop"
+     ]
+    },
+    {
+     "lines": [
+      "Look! The pigeons are about to land! Any second now!",
+      "(The pigeons hang in the air above the fountain. Not flapping. Not falling.)"
+     ],
+     "set": [
+      "cs_pippa_1"
+     ]
+    }
+   ]
+  },
+  "cs_verity": {
+   "name": "Verity",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "I finished my sentence! I'd been halfway through it for a year.",
+      "It was: 'Do you think it'll rain?' Honestly, not worth the wait."
+     ]
+    },
+    {
+     "if": [
+      "cs_verity_1"
+     ],
+     "lines": [
+      "Do you think it'll...",
+      "...",
+      "Sorry. I keep losing the end of that. Like it's stuck behind a door."
+     ],
+     "set": [
+      "cs_verity_loop"
+     ]
+    },
+    {
+     "lines": [
+      "Do you think it'll...",
+      "(She looks up at the sky. Then back at you. Then up at the sky again.)"
+     ],
+     "set": [
+      "cs_verity_1"
+     ]
+    }
+   ]
+  },
+  "cs_gus": {
+   "name": "Stall Keeper Gus",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Fresh stock! Well. Stock. It's been fresh for a year, it's just that nothing went off."
+     ]
+    },
+    {
+     "lines": [
+      "Prices haven't changed in a year. Nothing has. Have a look."
+     ]
+    }
+   ]
+  },
+  "cs_clementine": {
+   "name": "Nurse Clementine",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Hold still. There. Everyone's patched up.",
+      "Funny thing: nobody in town got a single cold all year. I'll miss that."
+     ],
+     "event": "nurse_heal"
+    },
+    {
+     "lines": [
+      "Bring them here, I'll fix them up. Healing still works, even if the clocks don't.",
+      "Going up the tower? Take someone with a Soul or Reality Stone. Time hits a Mind or Space hero very hard.",
+      "There. Good as new. Well, good as 4:17."
+     ],
+     "event": "nurse_heal"
+    }
+   ]
+  },
+  "cs_ferris": {
+   "name": "Mayor Ferris",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "The bells! The fountain! The bakery smells like bakery again!",
+      "Clockspire owes you, young traveller. I'll have a little statue made. A small one. Budgets.",
+      "The station's open again, too. Bram says the trains will run by spring."
+     ]
+    },
+    {
+     "if": [
+      "tower_key"
+     ],
+     "lines": [
+      "Tamsin gave you the key? Then she trusts you. That's rarer than a working clock round here.",
+      "But there's a stranger at the tower door. Golden hair, very dramatic. He's been standing there since you walked into town."
+     ]
+    },
+    {
+     "lines": [
+      "Welcome to Clockspire! Home of the finest clocks in the land and... currently... the stillest.",
+      "Everything stopped at 4:17 the night the star split. Most people don't even notice. They just keep living the same minute.",
+      "If anyone knows what happened, it's Tamsin at the clock shop. West side of the plaza."
+     ]
+    }
+   ]
+  },
+  "cs_dio": {
+   "name": "Dio Brando",
+   "talk": [
+    {
+     "lines": [
+      "So. The little traveller with the gauntlet finally arrives.",
+      "I have stood at this door for one entire minute. One minute, repeated for a year. Do you know how dull that is?",
+      "Whatever sits at the top of this tower stole MY favourite trick. Stopping time is mine.",
+      "Show me you're worth stepping aside for."
+     ]
+    }
+   ],
+   "after_battle": [
+    "Hmm. Not bad. Not bad at all.",
+    "Very well. I'll climb with you. Someone has to make sure the thing up there knows who it borrowed from."
+   ]
+  },
+  "cs_jun": {
+   "name": "Jun",
+   "talk": [
+    {
+     "if": [
+      "rival_jun_2_won"
+     ],
+     "lines": [
+      "Two for two. Okay, okay. I'll catch up.",
+      "Listen. While I was crossing the Sable Ink Cave I saw a gap at the back I couldn't get past. A gap like the gorge on the rail.",
+      "Wind blows out of it. It smells like marsh water. You can STEP now, right? Bet there's another Warden down there."
+     ]
+    },
+    {
+     "lines": [
+      "You did it! The clocks are moving! I heard the bells from halfway up the rail line.",
+      "I took the long way here. Got a new teammate and everything.",
+      "Rematch. Right here, in front of the fountain. Ready?"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Ugh. You're getting really good at this.",
+    "Fine. Next time I'm ready."
+   ]
+  },
+  "cs_bram": {
+   "name": "Foreman Bram",
+   "talk": [
+    {
+     "lines": [
+      "Came up for a look at the clocks. Haven't been up here since I was a lad.",
+      "Tamsin made me tea. In a cup she bought in 1962. The tea was fresh, though."
+     ]
+    }
+   ]
+  },
+  "cs_tamsin": {
+   "name": "Tic-Tac Tamsin",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "Listen to them! Every clock in the shop, all ticking at once. It's like a choir.",
+      "I'm writing to Pell tonight. Fifty pages. Maybe sixty. He'll pretend to complain about it.",
+      "Thank you, {name}. Really. Come back any time. I'll tell you which minute it is."
+     ]
+    },
+    {
+     "if": [
+      "tower_key"
+     ],
+     "lines": [
+      "The Clock Room is at the top of the Stopped Tower. Climb past the gears.",
+      "If it winds up, brace yourself. And if its hands start to spin backwards, don't waste your best hit. It'll just undo it.",
+      "One more thing. Time can't get much grip on Soul or Reality heroes. There's a girl talking to the flowers in the Clock Garden who might help, if you ask nicely."
+     ]
+    },
+    {
+     "lines": [
+      "A customer! A real one! With a face that's not stuck halfway through a sentence!",
+      "Pell sent you? Oh, the old goat. Of course he did.",
+      "I'm Tamsin. I keep the clocks. Or I did, until the night the star split. At 4:17 every clock in town stopped, and the town forgot how to move on.",
+      "I only noticed because I was inside, with all these clocks. A hundred of them all stopped at once. Loudest silence you ever heard.",
+      "Something lives in the tower clock now. It's holding the minute still. Here, take my key. The great door is the only way up."
+     ],
+     "set": [
+      "tower_key"
+     ],
+     "event": "give",
+     "items": {
+      "guard_tonic": 2
+     }
+    }
+   ]
+  },
+  "cs_ticker": {
+   "name": "Ticker",
+   "talk": [
+    {
+     "if": [
+      "ticker_3"
+     ],
+     "lines": [
+      "Ticker hops onto your shoulder, chirps once, and pretends to be asleep.",
+      "(Tamsin: \"Oh, Ticker likes you. That's never happened.\")"
+     ]
+    },
+    {
+     "if": [
+      "ticker_2"
+     ],
+     "lines": [
+      "You wind Ticker up a third time. Ticker flaps, does a little loop around the shop and lands on a shelf.",
+      "Ticker comes back with a tiny tin in its beak and drops it in your hand.",
+      "(It's a Power Tonic. Tamsin: \"So THAT's where those went.\")"
+     ],
+     "set": [
+      "ticker_3"
+     ],
+     "event": "give",
+     "items": {
+      "power_tonic": 1
+     }
+    },
+    {
+     "if": [
+      "ticker_1"
+     ],
+     "lines": [
+      "You wind Ticker up again. Tick-tick-tick-tick. It hops in a circle and chirps at the grandfather clock."
+     ],
+     "set": [
+      "ticker_2"
+     ]
+    },
+    {
+     "lines": [
+      "A little clockwork bird, frozen mid-hop. There's a brass key in its back.",
+      "You give the key a turn. Tick-tick-tick. The bird shakes its head, chirps and hops around your feet!",
+      "(Tamsin: \"That's Ticker. It's the only thing in town that still moves. I wind it every hour.\")"
+     ],
+     "set": [
+      "ticker_1"
+     ]
+    }
+   ]
+  },
+  "cs_matteo": {
+   "name": "Baker Matteo",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated",
+      "matteo_cake"
+     ],
+     "lines": [
+      "The bread is rising again! Do you know how long a year is for a loaf of dough? Neither does the dough!",
+      "Come back tomorrow. Tomorrow! What a word."
+     ]
+    },
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "The oven! It's hot again! I've been holding this tray for a year!",
+      "This is for you. My Midnight Cake. Well, 4:18 cake now.",
+      "(Matteo gives you a Big Potion, wrapped in a napkin with a cake crumb on it.)"
+     ],
+     "set": [
+      "matteo_cake"
+     ],
+     "event": "give",
+     "items": {
+      "big_potion": 2
+     }
+    },
+    {
+     "if": [
+      "cs_pippa_loop",
+      "cs_verity_loop",
+      "cs_lark_loop",
+      "!matteo_loop_gift"
+     ],
+     "lines": [
+      "You noticed it too? The same minute, over and over?",
+      "Pippa, Verity, Lark... you've heard them say the same thing twice. Then you're awake, like me and Tamsin.",
+      "Here. Take this for the climb. I can't bake anything new, but this was already in the oven at 4:16."
+     ],
+     "set": [
+      "matteo_loop_gift"
+     ],
+     "event": "give",
+     "items": {
+      "star_salve": 1
+     }
+    },
+    {
+     "lines": [
+      "Welcome! Fresh bread! Well. Bread. It was fresh at 4:17.",
+      "The oven is warm but nothing in it bakes. Not even a little. I check every minute. Which is always the same minute."
+     ]
+    }
+   ]
+  },
+  "cs_bess": {
+   "name": "Old Bess",
+   "talk": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "lines": [
+      "My tea went cold! Ha! Cold tea! I've never been so happy to have cold tea."
+     ]
+    },
+    {
+     "lines": [
+      "I sat down for a cup of tea at 4:15. Still waiting for it to cool.",
+      "Good tea, though. Can't complain. Well, I can. I'm doing it now."
+     ]
+    }
+   ]
+  },
+  "tower_florian": {
+   "name": "Bellringer Florian",
+   "talk": [
+    {
+     "if": [
+      "tower_florian_won"
+     ],
+     "lines": [
+      "Go on up. When the clock moves again, I want to ring the five o'clock bells. I've been ready for a year."
+     ]
+    },
+    {
+     "lines": [
+      "Dong... dong... dong... dong...",
+      "Oh! Sorry. I was about to ring the fifth stroke of five o'clock. I've been about to ring it for a year.",
+      "Nobody goes up to the Clock Room. Not without getting past me first."
+     ]
+    }
+   ],
+   "after_battle": [
+    "Ha! That rang a bell. Sorry. Bell joke. You've earned the stairs."
+   ]
+  },
+  "tower_tock_blot": {
+   "name": "Tick and Tock Blots",
+   "talk": [
+    {
+     "lines": [
+      "Three ink Blots bob up and down in time with the dead pendulum. Tick. Tock. Tick.",
+      "They stop ticking all at once and turn to look at you."
+     ]
+    }
+   ],
+   "after_battle": [
+    "The Blots burst on the same beat. The gear wall shudders, then goes still again."
+   ]
+  },
+  "tower_clock_warden": {
+   "name": "Clock Warden",
+   "talk": [
+    {
+     "lines": [
+      "Behind the great clock face, something tall and ink-black unfolds from the gears.",
+      "Its face is a clock with a cold green glow. The hands point to 4:17 and shiver there.",
+      "A voice like a hundred clocks ticking at once: \"EVERY MOMENT ENDS. I WILL KEEP THIS ONE. FOREVER.\""
+     ]
+    }
+   ],
+   "after_battle": [
+    "The Warden's face cracks down the middle. Its hands spin once, twice, then fly off and clatter across the floor.",
+    "Somewhere below, a gear the size of a cart wheel goes CLUNK. Then the whole tower starts to tick.",
+    "Outside, the bells ring five o'clock. Very late, and very loud."
+   ]
+  }
+ },
+ "signs": {
+  "north_rail_sign": [
+   "NORTH RAIL",
+   "Kogane Crossing to Clockspire.",
+   "(Someone has added, in chalk: 'NOT THIS YEAR.')"
+  ],
+  "north_rail_creek_sign": [
+   "CREEK SPAN",
+   "Planks replaced 14 times this month. (Crossed out: 15. 16.)"
+  ],
+  "north_rail_gorge_sign": [
+   "HOLLOW GORGE. BRIDGE OUT.",
+   "If you have a Space Stone, face the edge and STEP. If you don't, please don't try."
+  ],
+  "north_rail_mileboard": [
+   "CLOCKSPIRE 1 MILE",
+   "The arrow points up the cutting. Someone has drawn a little stopped clock next to it."
+  ],
+  "clockspire_sign": [
+   "CLOCKSPIRE",
+   "The Town That Always Knows the Time.",
+   "(Every clock on the gate says 4:17.)"
+  ],
+  "clockspire_tower_plaque": [
+   "THE CLOCKSPIRE TOWER",
+   "Built in the year of the first train. It has not lost a second in two hundred years.",
+   "(Someone has scratched a tally of marks into the brass. A lot of marks.)"
+  ],
+  "clockspire_garden_sign": [
+   "THE CLOCK GARDEN",
+   "Please don't stand on the sundial. It is doing its best."
+  ],
+  "clockspire_notice": [
+   "TOWN NOTICES",
+   "Bake sale: today, 4:30!",
+   "Bell practice: today, 5:00!",
+   "Lost: one minute. If found, return to the clock shop."
+  ],
+  "cs_shop_grandfather": [
+   "A tall grandfather clock. Its pendulum hangs dead still, a little to the left.",
+   "There's a tiny label on the door: 'TAMSIN'S FIRST CLOCK. AGE 9.'"
+  ],
+  "cs_shop_music_box": [
+   "A music box shaped like the town square. When you open the lid, the tiny dancer is stuck mid-spin."
+  ],
+  "cs_shop_shelf": [
+   "Shelves of clock parts: springs, gears, hands, tiny screws in tiny jars.",
+   "Every jar is labelled in very neat writing."
+  ],
+  "cs_bakery_oven": [
+   "The bakery oven. It's warm, but the loaves inside haven't changed colour at all."
+  ],
+  "cs_bakery_shelves": [
+   "Bread shelves. Rolls, plaits, a whole moon-shaped loaf.",
+   "All perfectly golden. All exactly as golden as they were a year ago."
+  ],
+  "tower_hall_plaque": [
+   "THE GEAR HALL",
+   "Mind the pit. Mind the pendulum. Mind the stairs.",
+   "(Below in pencil: 'Mind your own business. T. T.')"
+  ],
+  "tower_hall_gears": [
+   "A wall of gears, from coin-sized to cart-wheel-sized. Not one of them is turning."
+  ],
+  "tower_room_face": [
+   "The back of the great clock face. Light comes through the glass numbers in the shape of a twelve.",
+   "From here, the town below looks like a picture of a town."
+  ]
+ },
+ "doors": {
+  "cs_tower": [
+   "The great door of the Stopped Tower."
+  ],
+  "cs_post": [
+   "CLOCKSPIRE POST OFFICE",
+   "Closed for one minute. (It's been a year.)"
+  ],
+  "cs_mend": [
+   "MEND & SEW",
+   "A note on the door: 'Back at 4:18.'"
+  ],
+  "cs_house_a": [
+   "Through the window a family is sat at dinner, forks raised, not moving. A dog sits under the table, mid-beg."
+  ],
+  "cs_house_b": [
+   "The door is locked. A cat in the window blinks at you very, very slowly. Then doesn't blink again."
+  ],
+  "cs_station": [
+   "CLOCKSPIRE STATION",
+   "The timetable board shows one train: 4:17, ARRIVING."
+  ],
+  "cs_clockshop": [
+   "TAMSIN'S CLOCKS",
+   "Repairs, winding, and 'the right time, always'."
+  ],
+  "cs_bakery": [
+   "MATTEO'S BAKERY",
+   "Fresh every minute!"
+  ]
+ }
+}

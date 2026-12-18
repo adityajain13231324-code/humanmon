@@ -50,6 +50,9 @@ const MUSIC_ONE_SHOT := {"ropeway_ride": 16.0}
 ## Chapter 2 sounds the owner makes (prompts in the Chapter 2 Gemini prompts doc): assets/sfx/chapter2/<name>.wav,
 ## played as "ch2_<name>". Each is optional: until its file is in, nothing plays.
 const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_dock", "ch2_wind_bell"]
+## Chapter 3 sounds the owner makes (prompts in the Chapter 3 Gemini prompts doc): assets/sfx/chapter3/<name>.wav,
+## played as "ch3_<name>". Optional like Chapter 2's: until a file is in, nothing plays.
+const SFX_CHAPTER3 := ["ch3_step_blink", "ch3_cart_roll", "ch3_clock_restart"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -267,7 +270,7 @@ func _setup_sfx() -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
 			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
-		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
@@ -277,6 +280,8 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/shinobi/%s.wav" % n
 		if str(n).begins_with("ch2_"):
 			path = "res://assets/sfx/chapter2/%s.wav" % str(n).trim_prefix("ch2_")
+		if str(n).begins_with("ch3_"):
+			path = "res://assets/sfx/chapter3/%s.wav" % str(n).trim_prefix("ch3_")
 		if n == "sable_charge_warning":
 			path = "res://assets/sfx/route1/sable_charge_warning.wav"
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
@@ -1338,6 +1343,12 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				jingle("stone_awaken_jingle")   # the owner's jingle, if it's in assets/music
 				if woke == FieldPowers.REVEAL_STONE:
 					said.append_array(FieldPowers.REVEAL_LEARNED)
+				elif woke == FieldPowers.STEP_STONE:
+					said.append_array(FieldPowers.STEP_LEARNED)
+				elif woke == "time":
+					said.append_array(FieldPowers.TIME_WOKE)
+					sfx("clock_chime")
+					sfx("ch3_clock_restart")   # the owner's sound, if it's in
 			if scene != "":
 				story_session["after_scene"] = {"kind": scene, "lines": said, "stone": woke}
 			else:
@@ -1531,7 +1542,8 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 ## Areas with their own battle backdrop (Gemini pack 2 / the cave's own); others use the meadow.
 const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street",
 		"kogane_bamboo_grove": "bamboo_grove", "windline_cable_trail": "windline_ridge", "skystep_haven": "windline_ridge",
-		"skysteps": "skysteps"}
+		"skysteps": "skysteps", "north_rail": "north_rail", "clockspire": "clockspire", "stopped_tower": "stopped_tower",
+		"stopped_tower_top": "stopped_tower"}
 
 
 func story_background() -> String:

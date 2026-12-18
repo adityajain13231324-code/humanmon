@@ -1,0 +1,131 @@
+{
+ "id": "clockspire_bakery",
+ "name": "Matteo's Bakery",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/clockspire_bakery_ground.png",
+ "above": "res://assets/overworld/route1_destinations/clockspire_bakery_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "###...###....###",
+  "#..............#",
+  "#.....###......#",
+  "#..............#",
+  "#.##.......##..#",
+  "##............##",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_bakery"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_bakery"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "cs_bakery_oven",
+   "cells": [
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "cs_bakery_shelves",
+   "cells": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     14,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "cs_matteo",
+   "sprite": "route1_tea_master",
+   "x": 7,
+   "y": 5,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "cs_bess",
+   "sprite": "kogane_elder",
+   "x": 10,
+   "y": 7,
+   "facing": "up",
+   "move": "still"
+  }
+ ],
+ "counters": [
+  [
+   7,
+   6
+  ]
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/cake.png",
+   "x": 220,
+   "y": 152,
+   "show_if": "clock_warden_defeated"
+  }
+ ]
+}

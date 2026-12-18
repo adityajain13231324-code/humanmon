@@ -1,0 +1,190 @@
+{
+ "id": "stopped_tower",
+ "name": "The Stopped Tower",
+ "width": 20,
+ "height": 18,
+ "tile": 32,
+ "indoor": true,
+ "music": "stopped_tower",
+ "music_fallback": "sable_ink_cave",
+ "ground": "res://assets/overworld/route1_destinations/stopped_tower_ground.png",
+ "above": "res://assets/overworld/route1_destinations/stopped_tower_above.png",
+ "blocked": [
+  "####################",
+  "####################",
+  "####################",
+  "####################",
+  "####################",
+  "#..................#",
+  "###......##........#",
+  "##.......##........#",
+  "###................#",
+  "#..................#",
+  "#########..#########",
+  "#########..#########",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#########..#########"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 9,
+   "y": 17,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_tower"
+  },
+  {
+   "x": 10,
+   "y": 17,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_tower"
+  },
+  {
+   "x": 15,
+   "y": 5,
+   "kind": "step",
+   "to": "stopped_tower_top",
+   "spawn": "entrance"
+  },
+  {
+   "x": 16,
+   "y": 5,
+   "kind": "step",
+   "to": "stopped_tower_top",
+   "spawn": "entrance"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   9,
+   16,
+   "up"
+  ],
+  "from_top": [
+   15,
+   6,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "tower_hall_plaque",
+   "cells": [
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "tower_hall_gears",
+   "cells": [
+    [
+     12,
+     5
+    ],
+    [
+     13,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "tower_florian",
+   "sprite": "kogane_monk",
+   "x": 14,
+   "y": 14,
+   "facing": "left",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "tower_florian",
+   "level": 23,
+   "flag": "tower_florian_won",
+   "background": "stopped_tower"
+  },
+  {
+   "id": "tower_tock_blot",
+   "sprite_path": "res://assets/battle/sheets/scrawl_blot.png",
+   "actor_kind": "hero",
+   "x": 13,
+   "y": 7,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "tower_tock_blots",
+   "level": 23,
+   "flag": "tower_blots_won",
+   "hide_if": "tower_blots_won",
+   "background": "stopped_tower"
+  }
+ ],
+ "step_gaps": [
+  {
+   "id": "gear_pit",
+   "cells": [
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     11
+    ]
+   ]
+  }
+ ],
+ "reveal_walls": [
+  {
+   "id": "tower_alcove_ink",
+   "x": 3,
+   "y": 7
+  }
+ ],
+ "pickups": [
+  {
+   "id": "tower_alcove_shard",
+   "x": 2,
+   "y": 7,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_revive_shard_32x32.png",
+   "lines": [
+    "A Revive Shard, tucked in a niche behind the ink. A note in neat writing: \"For emergencies. T.\""
+   ]
+  }
+ ]
+}

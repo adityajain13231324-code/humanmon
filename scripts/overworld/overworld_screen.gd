@@ -26,6 +26,8 @@ var _route_gate_patch: Sprite2D
 var _route_pickup_nodes: Dictionary = {}
 var _route_pickup_index: Dictionary = {}
 var _depth: BuildingDepth
+var _step_gaps: Dictionary = {}       # Vector2i -> gap id: open air the STEP power blinks across (FieldPowers)
+var _step_marks: Array = []           # the blue sparks on gap edges
 var _reveal_walls: Dictionary = {}     # Vector2i -> {"id": wall id, "sprite": Sprite2D} (FieldPowers.REVEAL)
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
@@ -94,6 +96,8 @@ const SPLASH := {
 	"sable_ink_warden": ["ink_warden", "Ink Warden", "Lv %d  ·  Keeper of the Reality Stone", Color("7a5cc8")],
 	"pagoda_guardian_6": ["minato", "Minato", "Lv %d  ·  Final Guardian of the Pagoda", Color("3fae5a")],
 	"skysteps_rift_warden": ["rift_warden", "Rift Warden", "Lv %d  ·  Keeper of the Space Stone", Color("5aa0e0")],
+	"tower_clock_warden": ["clock_warden", "Clock Warden", "Lv %d  ·  Keeper of the Time Stone", Color("3fae5a")],
+	"cs_dio": ["dio_brando", "Dio Brando", "Lv %d  ·  The World Stands Still", Color("e8c040")],
 }
 var _step_alt := 0
 var hud: OverworldHud
@@ -214,6 +218,7 @@ func _build_world() -> void:
 	_actors.y_sort_enabled = true
 	_world.add_child(_actors)
 	_build_reveal_walls()
+	_refresh_step_gaps()
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
 		var above_tex := load(map.above_path) as Texture2D
 		_door_textures.append(above_tex)
@@ -789,6 +794,7 @@ func _build_overlays(front: bool) -> void:
 
 
 func _refresh_overlays() -> void:
+	_refresh_step_gaps()
 	for pair: Array in _overlays:
 		var o: Dictionary = pair[1]
 		var on := (not o.has("show_if") or Story.has(story, str(o["show_if"]))) and (not o.has("hide_if") or not Story.has(story, str(o["hide_if"])))
@@ -1442,6 +1448,8 @@ func _interact() -> void:
 		await _take_route_pickup(front)
 	elif who == null and _reveal_walls.has(front):
 		await _try_reveal(front)
+	elif who == null and _step_gaps.has(front):
+		await _step_power(front)
 	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == str(map.warp_at(front).get("dir", "up")):
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
@@ -1462,6 +1470,19 @@ func _interact() -> void:
 		busy = true
 		await dialog.say([str(text.section("world").get("water", ""))])
 		busy = false
+
+
+## The story flags a talk entry checks, plus a few worked out from your team: "team_has_<stone>" when a hero tied
+## to that Stone is in your team and "team_has_<hero id>" for each hero (the North Rail cart wants a Time hero).
+func _talk_flags() -> Dictionary:
+	var f: Dictionary = (story.get("flags", {}) as Dictionary).duplicate()
+	var db: ContentDB = main.get("content")
+	for id in story.get("party", []):
+		f["team_has_" + str(id)] = true
+		var c: CharacterDef = db.get_character(str(id)) if db != null else null
+		if c != null:
+			f["team_has_" + c.stone] = true
+	return f
 
 
 func _vars(hero_id := "") -> Dictionary:
@@ -1536,7 +1557,7 @@ func _talk(a: Actor) -> void:
 	if a.actor_id == WardenScenes.ACTOR and not Story.has(story, WardenScenes.FLAG) and not bool(session.get("warden_met", false)):
 		await WardenScenes.meet(main, self, true)
 		return
-	var entry := text.pick_talk(a.actor_id, story.get("flags", {}))
+	var entry := text.pick_talk(a.actor_id, _talk_flags())
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
 	var event_ready := not a.data.has("event_if") or Story.has(story, str(a.data["event_if"]))   # Kratos: a Stone must be awake
 	if event_ready and str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle", "pagoda_battle"]:
@@ -1562,6 +1583,10 @@ func _talk(a: Actor) -> void:
 			return
 	for f in entry.get("set", []):
 		Story.set_flag(story, str(f))
+	if not (entry.get("set", []) as Array).is_empty():
+		_place_npcs_for_flags()   # a talk that moves the story shows it at once (Kenta's posts, Sumi's bridge, the cart)
+		if (entry.get("set", []) as Array).has("rail_span3_fixed"):
+			_sfx("ch3_cart_roll")
 	match str(entry.get("event", "")):
 		"choose_starter":
 			await _choose_starter(a)
@@ -1648,7 +1673,7 @@ func _after_battle_scene() -> void:
 	var entry: Dictionary = text.section("npcs").get(a.actor_id, {})
 	var lines: Array = entry.get("after_battle", [])
 	if lines.is_empty():
-		lines = text.pick_talk(a.actor_id, story.get("flags", {})).get("lines", [])
+		lines = text.pick_talk(a.actor_id, _talk_flags()).get("lines", [])
 	if hero != "":
 		await cinema_bars(true)
 		await pan_camera((a.position + player.position) / 2.0 + Vector2(0, -16), 0.5)
@@ -1807,6 +1832,81 @@ func _route_gate_line(w: Dictionary) -> void:
 	busy = true
 	_suspend_movement()
 	await dialog.say([str(w.get("blocked_line", "Not this way yet."))])
+	busy = false
+
+
+## STEP gaps (the Space Stone): open air is blocked, bridged gaps are walkable again. Called whenever flags change.
+func _refresh_step_gaps() -> void:
+	if map == null or map.step_gaps.is_empty():
+		return
+	for c: Vector2i in _step_gaps:
+		map.set_blocked(c, false)
+	_step_gaps = FieldPowers.open_gaps(map, story)
+	for c: Vector2i in _step_gaps:
+		map.set_blocked(c, true)
+	for m in _step_marks:
+		if is_instance_valid(m):
+			m.queue_free()
+	_step_marks.clear()
+	if _world == null or not FieldPowers.can_step(story):
+		return
+	var tex := load(FieldPowers.STEP_MARK) as Texture2D
+	if tex == null:
+		return
+	for c: Vector2i in _step_gaps:
+		# a mark on every solid cell next to the gap, so you can see where a STEP starts
+		for d: Vector2i in TownMap.DIRS.values():
+			var edge: Vector2i = c + d
+			if _step_gaps.has(edge) or map.is_blocked(edge) or not map.in_bounds(edge):
+				continue
+			var mark := Sprite2D.new()
+			mark.texture = tex
+			mark.position = Vector2(edge * T) + Vector2(T * 0.5, T * 0.5) + Vector2(d) * 12.0
+			mark.z_index = 1
+			_world.add_child(mark)
+			_step_marks.append(mark)
+			if not _reduced_motion():
+				var tw := mark.create_tween().set_loops()
+				tw.tween_property(mark, "modulate:a", 0.35, 0.9).set_trans(Tween.TRANS_SINE)
+				tw.tween_property(mark, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+## Facing a gap: a hint until the Space Stone is awake, then a YES/NO to blink across it.
+func _step_power(cell: Vector2i) -> void:
+	busy = true
+	_suspend_movement()
+	var dir: Vector2i = TownMap.DIRS[player.facing]
+	if not FieldPowers.can_step(story):
+		await dialog.say(["The ground just stops. Far below, wind whistles through the gap.", "It's too wide to jump. If only you could just... be on the other side."])
+		busy = false
+		return
+	var land := FieldPowers.landing(map, _step_gaps, player.cell, dir)
+	if land.x < 0 or _occupant(land) != null:
+		await dialog.say(["Blue sparks flicker at the edge, but there's nowhere safe to land on the other side."])
+		busy = false
+		return
+	var choice := await dialog.choose(["YES", "NO"], 0, "Use STEP?")
+	if choice != 0:
+		busy = false
+		return
+	_sfx("charge")
+	var quick := _reduced_motion()
+	if not quick:
+		var out := player.create_tween()
+		out.tween_property(player, "modulate", Color(0.6, 0.85, 1.6, 0.0), 0.18)
+		await out.finished
+	player.place(land)
+	if partner != null:
+		partner.call("_restart")   # the partner blinks over with you
+	_sfx("ch3_step_blink")   # the owner's sound, if it's in (assets/sfx/chapter3/)
+	screen_flash(0.25, 0.2)
+	if not quick:
+		var back := player.create_tween()
+		back.tween_property(player, "modulate", Color.WHITE, 0.22)
+		await back.finished
+	else:
+		player.modulate = Color.WHITE
+	Story.set_flag(story, "used_step")
 	busy = false
 
 

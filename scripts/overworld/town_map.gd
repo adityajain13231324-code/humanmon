@@ -25,6 +25,7 @@ var sparkles: Array = []
 var warps: Array = []        # {x, y, kind: "door" (walk up into it) or "step" (walk onto it), to: map id, spawn}
 var pickups: Array = []     # optional one-time world items; flags live in Story
 var reveal_walls: Array = []   # ink-fake walls for the REVEAL field power (see FieldPowers)
+var step_gaps: Array = []      # gaps the STEP field power blinks across: {id, cells: [[x, y]...], bridged_if}
 var overlays: Array = []       # pictures shown or hidden by story flags: {texture, x, y, show_if, hide_if, pulse, spin}
 var music := ""
 var music_fallback := ""   # played when the map's own song file isn't in assets/music yet
@@ -78,6 +79,7 @@ func _from(d: Dictionary) -> void:
 	pickups = d.get("pickups", [])
 	reveal_walls = d.get("reveal_walls", [])
 	overlays = d.get("overlays", [])
+	step_gaps = d.get("step_gaps", [])
 	music = str(d.get("music", ""))
 	music_fallback = str(d.get("music_fallback", ""))
 	ambience = str(d.get("ambience", ""))

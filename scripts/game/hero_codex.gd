@@ -8,7 +8,7 @@ const FIELD_PATH := "res://data/story/wild_humanmons.json"
 ## Heroes who join by trust rather than in the grass (docs/CHAPTER1_SIX_STONES.md), and Minato, who joins
 ## when you clear the Pagoda Trial (scripts/game/pagoda.gd).
 const TRUST_HEROES := {"spider_man": "Kogane Shrine (trust test)", "kratos": "Route 1 Pedestals",
-		"minato": "Kogane Pagoda (the roof)"}
+		"minato": "Kogane Pagoda (the roof)", "dio_brando": "Clockspire plaza (trust test)"}
 
 static var _data: Dictionary = {}
 

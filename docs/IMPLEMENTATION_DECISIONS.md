@@ -764,3 +764,36 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   theme play their intro once. `MUSIC_ONE_SHOT` plays the ropeway cue once, starting 16 s in, so the 9 s ride hears the
   soaring part and the cue settles as the car docks. Checked by recording the engine's own output across every loop
   join (seamless, no gap or click); `tests/chapter2_test.gd` checks the songs, loop points and which song each map plays.
+
+## Chapter 3: the North Rail, Clockspire and the Stopped Tower (Claude, 2026-12-18, branch expansion)
+- **Owner's request:** "make the next chapter just like this one, do another expansion in every aspect". Built to
+  the Chapter 3 plan in `docs/WORLD_AND_ROADMAP.md`, at Chapter 2's size. How it plays: `docs/CHAPTER3.md`.
+- **STEP (Space Stone field power).** A map's `"step_gaps"` lists gaps (cells, optional `"bridged_if"`). Open gaps are
+  blocked; facing one with the Space Stone awake asks to STEP and lands on the first walkable tile within 3 tiles. The
+  plan said STEP crosses broken bridges, so Hollow Gorge is a gap until Sumi's crew bridges it, and the tower's gear
+  pit never closes. Marks pulse on the edges so players can see where STEP works.
+- **Clock Warden rewind.** The plan said "every third turn it rewinds the last turn". Every 3rd turn clashed with its
+  wind-up and made the fight a slog in simulation, so it rewinds every 5th turn (`"rewind_every": 5`) and winds up
+  every 4th (`"charge_every": 4`). Rewind sets its HP back to the start of that turn; a knock-out still counts. It warns
+  you a turn early, and the autopilot guards instead of attacking on rewind turns. Checked in
+  `tests/chapter3_balance.gd` (the warning comes on turn 4, turn 5 undoes the damage, the Rift Warden never rewinds).
+- **Dio's challenge** happens at the tower door after Tamsin's key, not after the Warden: the door is one tile wide
+  and Dio stands in front of it, so he is a real gate. He joins at Lv 23 so he doesn't outlevel the team.
+- **The runaway cart** checks `team_has_time` (a new derived talk flag). With a Time hero it's held still; without one
+  you push. Both fix the span, so there is no dead end.
+- **A talk that sets a flag refreshes the map** (`_place_npcs_for_flags()` after the flags), so story changes show at
+  once. Before, they showed only after re-entering the map.
+- **Static reachability test:** people with `"hide_if"` (they leave later) no longer count as walls in
+  `tests/run_tests.gd`, because the Plank-Eater Blot stands on the only creek crossing until you beat it.
+- **The Stopped Tower** is 20 x 18, bigger than the 448 px room rule, so it's in `LARGE_ROUTE_MAPS` like Sable Ink Cave.
+- **Journal:** Chapter 1 no longer ends on Windline; it hands over to Chapter 2 once the Pagoda is cleared. Chapter 2
+  (ropeway to the Rift Warden) and Chapter 3 (Kenta to Jun's rematch) are in, and a later boss marks its chapter's
+  earlier steps done for old saves.
+- **Balance (tests/chapter3_balance.gd, 40 seeds, autopilot + 3 Small Potions):** first pass had Clock Warden Lv 26,
+  HP 300: a usual Iron Man team won 43%. Signalman Otto (Batman + Captain America, Lv 21) beat a Thor team 100% of the
+  time, and Jun at Lv 25 beat Captain America and Thor teams 85%. Now: Warden Lv 24, HP 270 (usual teams 88%, 100%,
+  100%; rushed teams 53%, 100%, 85%), Otto has Boba Fett + Deadpool at Lv 19 (100%), Jun is Lv 23 (93% to 100%),
+  Dio's test is Lv 30. Time beats Mind, so the town's hints point Iron Man players to Aerith (Soul) in the Clock Garden.
+- **Music:** four placeholder songs written in code (`tools/make_ch3_music.py`), loops with notes wrapped round so
+  there's no seam, levelled to about -17 dB mean like the Chapter 2 songs. The owner's Gemini/Flow versions replace them
+  by file name. Three optional `ch3_` sounds load from `assets/sfx/chapter3/`.

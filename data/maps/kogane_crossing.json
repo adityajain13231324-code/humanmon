@@ -10,14 +10,30 @@
  "above": "res://assets/overworld/route1_destinations/kogane_crossing_above.png",
  "lights": "res://assets/overworld/route1_destinations/kogane_crossing_lights.png",
  "horizontal_rails": [
-  {"row": 12, "from": 45, "to": 49},
-  {"row": 14, "from": 45, "to": 49},
-  {"row": 46, "from": 35, "to": 39},
-  {"row": 48, "from": 35, "to": 39}
+  {
+   "row": 12,
+   "from": 45,
+   "to": 49
+  },
+  {
+   "row": 14,
+   "from": 45,
+   "to": 49
+  },
+  {
+   "row": 46,
+   "from": 35,
+   "to": 39
+  },
+  {
+   "row": 48,
+   "from": 35,
+   "to": 39
+  }
  ],
  "blocked": [
   "########################################################################",
-  "########################################################################",
+  "####################..##################################################",
   "####################..##################################################",
   "####################..##################################################",
   "###.............................................####.................###",
@@ -242,6 +258,26 @@
    "spawn": "entrance",
    "require_flag": "sable_ink_warden_defeated",
    "blocked_line": "The Pagoda doors are barred. A paper charm reads: \"Only those who have faced a Warden may climb.\""
+  },
+  {
+   "x": 20,
+   "y": 1,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "north_rail_open",
+   "blocked_line": "Two posts close the old north road. Rail Worker Kenta keeps an eye on it."
+  },
+  {
+   "x": 21,
+   "y": 1,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "north_rail_open",
+   "blocked_line": "Two posts close the old north road. Rail Worker Kenta keeps an eye on it."
   }
  ],
  "spawns": {
@@ -308,6 +344,11 @@
   "from_pagoda": [
    66,
    14,
+   "down"
+  ],
+  "from_north_rail": [
+   21,
+   3,
    "down"
   ]
  },
@@ -403,7 +444,29 @@
   }
  ],
  "npcs": [
-  {"id": "kogane_jun", "sprite": "rival_jun", "x": 23, "y": 4, "facing": "up", "move": "hidden", "stages": [{"if": ["sable_ink_warden_defeated", "rival_jun_1_done"], "move": "still"}, {"if": ["pagoda_cleared"], "move": "hidden"}]},
+  {
+   "id": "kogane_jun",
+   "sprite": "rival_jun",
+   "x": 23,
+   "y": 4,
+   "facing": "up",
+   "move": "hidden",
+   "stages": [
+    {
+     "if": [
+      "sable_ink_warden_defeated",
+      "rival_jun_1_done"
+     ],
+     "move": "still"
+    },
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "move": "hidden"
+    }
+   ]
+  },
   {
    "id": "kogane_ren",
    "sprite": "route1_caretaker",
@@ -446,7 +509,17 @@
   },
   {
    "id": "kogane_monk",
-   "stages": [{"if": ["pagoda_cleared"], "x": 64, "y": 14, "facing": "up", "move": "still"}],
+   "stages": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "x": 64,
+     "y": 14,
+     "facing": "up",
+     "move": "still"
+    }
+   ],
    "sprite": "kogane_monk",
    "x": 55,
    "y": 16,
@@ -479,7 +552,15 @@
   },
   {
    "id": "kogane_jogger",
-   "stages": [{"if": ["spider_man_trusted"], "move": "wander", "radius": 2}],
+   "stages": [
+    {
+     "if": [
+      "spider_man_trusted"
+     ],
+     "move": "wander",
+     "radius": 2
+    }
+   ],
    "sprite": "kogane_jogger",
    "x": 45,
    "y": 36,
@@ -496,7 +577,15 @@
   },
   {
    "id": "kogane_girl",
-   "stages": [{"if": ["spider_man_trusted"], "move": "wander", "radius": 1}],
+   "stages": [
+    {
+     "if": [
+      "spider_man_trusted"
+     ],
+     "move": "wander",
+     "radius": 1
+    }
+   ],
    "sprite": "kogane_girl",
    "x": 8,
    "y": 12,
@@ -505,7 +594,26 @@
   },
   {
    "id": "kogane_worker",
-   "stages": [{"if": ["pagoda_cleared"], "x": 20, "y": 3, "facing": "up", "move": "still"}],
+   "stages": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "x": 20,
+     "y": 3,
+     "facing": "up",
+     "move": "still"
+    },
+    {
+     "if": [
+      "rift_warden_defeated"
+     ],
+     "x": 22,
+     "y": 4,
+     "facing": "left",
+     "move": "still"
+    }
+   ],
    "sprite": "route1_worker",
    "x": 21,
    "y": 4,
@@ -554,7 +662,17 @@
   },
   {
    "id": "kogane_painter",
-   "stages": [{"if": ["pagoda_cleared"], "x": 61, "y": 17, "facing": "up", "move": "still"}],
+   "stages": [
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "x": 61,
+     "y": 17,
+     "facing": "up",
+     "move": "still"
+    }
+   ],
    "sprite": "kogane_painter",
    "x": 53,
    "y": 41,
@@ -579,7 +697,15 @@
   },
   {
    "id": "kogane_kid2",
-   "stages": [{"if": ["spider_man_trusted"], "move": "wander", "radius": 2}],
+   "stages": [
+    {
+     "if": [
+      "spider_man_trusted"
+     ],
+     "move": "wander",
+     "radius": 2
+    }
+   ],
    "sprite": "kogane_kid2",
    "x": 37,
    "y": 22,
@@ -588,7 +714,23 @@
   },
   {
    "id": "kogane_traveller",
-   "stages": [{"if": ["sable_ink_warden_defeated"], "x": 9, "y": 21, "facing": "down", "move": "look"}, {"if": ["pagoda_cleared"], "move": "hidden"}],
+   "stages": [
+    {
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
+     "x": 9,
+     "y": 21,
+     "facing": "down",
+     "move": "look"
+    },
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "move": "hidden"
+    }
+   ],
    "sprite": "kogane_traveller",
    "x": 6,
    "y": 25,
@@ -758,5 +900,13 @@
    "y": 4
   }
  ],
- "baked_depth": true
+ "baked_depth": true,
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/kogane_north_road_open.png",
+   "x": 638,
+   "y": 0,
+   "show_if": "north_rail_open"
+  }
+ ]
 }

@@ -128,6 +128,10 @@ A town on the biggest floating island, tied to the smaller islands with ropes an
 
 ## Chapter 3: Clockspire (Time)
 
+> **Built (2026-12-18, branch `expansion`):** see `docs/CHAPTER3.md` for what's in the game and where it differs from
+> this plan (Tamsin is the clockmaker, Dio tests you at the tower door, the Warden rewinds every 5th turn, STILL and
+> Jotaro come later).
+
 **The hook (already in the game):** Kenta's crew is rebuilding the north rail toward the old Clockspire road, and "every clock up there stopped at the same moment".
 
 ### Route: the North Rail

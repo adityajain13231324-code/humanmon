@@ -37,7 +37,17 @@
   },
   {
    "id": "boss",
-   "phases": [{"at_hp": 50, "text": "The ink thickens and the pale ring tightens!", "effect": {"stat": "def", "stages": 1, "target": "self"}}],
+   "phases": [
+    {
+     "at_hp": 50,
+     "text": "The ink thickens and the pale ring tightens!",
+     "effect": {
+      "stat": "def",
+      "stages": 1,
+      "target": "self"
+     }
+    }
+   ],
    "name": "BOSS: Ink Warden",
    "enemies": [
     "ink_warden"
@@ -61,7 +71,9 @@
    "enemies": [
     "flash"
    ],
-   "bag": {"small_potion": 1},
+   "bag": {
+    "small_potion": 1
+   },
    "description": "Kenji's optional spar at the bridge.",
    "story_only": true
   },
@@ -72,7 +84,9 @@
    "enemies": [
     "batman"
    ],
-   "bag": {"small_potion": 1},
+   "bag": {
+    "small_potion": 1
+   },
    "description": "Kaito's optional match in Kogane Crossing.",
    "story_only": true
   },
@@ -191,7 +205,9 @@
    "enemies": [
     "black_widow"
    ],
-   "bag": {"small_potion": 1},
+   "bag": {
+    "small_potion": 1
+   },
    "description": "Student Aki's sparring match in the Kogane dojo.",
    "story_only": true
   },
@@ -202,7 +218,9 @@
    "enemies": [
     "rock_lee"
    ],
-   "bag": {"small_potion": 1},
+   "bag": {
+    "small_potion": 1
+   },
    "description": "Student Jo's sparring match in the Kogane dojo.",
    "story_only": true
   },
@@ -255,6 +273,112 @@
     "rift_warden"
    ],
    "description": "The Skysteps' Warden, guardian of the Space Stone. When it gathers power, GUARD next turn!",
+   "story_only": true
+  },
+  {
+   "id": "rail_plank_blot",
+   "name": "The Plank-Eater Blot",
+   "enemies": [
+    "scrawl_blot",
+    "scrawl_blot"
+   ],
+   "description": "Two ink Blots chewing the fresh planks of the North Rail's first span.",
+   "story_only": true
+  },
+  {
+   "id": "rail_rosa",
+   "trainer": "Rosa",
+   "name": "Jogger Rosa",
+   "enemies": [
+    "black_widow",
+    "flash"
+   ],
+   "description": "Rosa runs the rail line every morning, sleepers and all.",
+   "story_only": true
+  },
+  {
+   "id": "rail_otto",
+   "trainer": "Otto",
+   "name": "Signalman Otto",
+   "enemies": [
+    "boba_fett",
+    "deadpool"
+   ],
+   "description": "Otto has kept the north signal box for forty years and wants to see if you're worth a green light.",
+   "story_only": true
+  },
+  {
+   "id": "tower_florian",
+   "trainer": "Florian",
+   "name": "Bellringer Florian",
+   "enemies": [
+    "edward_elric",
+    "boba_fett",
+    "loki"
+   ],
+   "description": "Florian rang the tower bells until the clock stopped. He's been stuck on the same stroke since.",
+   "story_only": true
+  },
+  {
+   "id": "tower_tock_blots",
+   "name": "Tick and Tock Blots",
+   "enemies": [
+    "scrawl_blot",
+    "scrawl_blot",
+    "scrawl_blot"
+   ],
+   "description": "Ink Blots ticking in step with the dead pendulum.",
+   "story_only": true
+  },
+  {
+   "id": "trust_dio_brando",
+   "trust": true,
+   "name": "Dio Brando's Trust Test",
+   "enemies": [
+    "dio_brando"
+   ],
+   "description": "Dio guards the Stopped Tower's door and won't step aside for anyone he hasn't measured himself. Win and he joins the party.",
+   "story_only": true
+  },
+  {
+   "id": "clockspire_jun",
+   "trainer": "Jun",
+   "name": "Rival Jun",
+   "enemies": [
+    "edward_elric",
+    "spider_man",
+    "flash"
+   ],
+   "description": "Jun's second battle, in the Clockspire plaza after the clocks start again.",
+   "story_only": true
+  },
+  {
+   "id": "clock_warden",
+   "name": "BOSS: Clock Warden",
+   "enemies": [
+    "clock_warden"
+   ],
+   "phases": [
+    {
+     "at_hp": 50,
+     "text": "The Warden's pendulum swings faster! Its ticking doubles!",
+     "effect": {
+      "stat": "spd",
+      "stages": 1,
+      "target": "self"
+     }
+    },
+    {
+     "at_hp": 25,
+     "text": "Cracks run across the Warden's face. Its hands sharpen into blades!",
+     "effect": {
+      "stat": "atk",
+      "stages": 1,
+      "target": "self"
+     }
+    }
+   ],
+   "description": "The Stopped Tower's Warden, guardian of the Time Stone. GUARD when it winds up, and don't waste big hits the turn before its hands spin backwards.",
    "story_only": true
   }
  ]

@@ -48,6 +48,7 @@ TESTS = [
     ("kogane_extras_test.gd", "the Inn sleep, the Pagoda door team check, daily Dojo spars", 3),
     ("story_stages_test.gd", "people move and say new things as the story goes on", 3),
     ("chapter2_test.gd", "Chapter 2: the ropeway repair, the ride, Skystep Haven and the Rift Warden", 8),
+    ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
     ("route1_travel_test.gd", "walking between Route 1 maps", 6),
     ("route1_ledges_test.gd", "Route 1 ledges", 5),
     ("route1_spar_regressions.gd", "Goku's spar", 6),
@@ -84,6 +85,7 @@ TESTS = [
     ("every_scene_test.gd", "THE WHOLE GAME: every map, person, sign, exit, battle and menu", 40),
     ("balance_check.gd", "how hard each Chapter 1 fight is", 15),
     ("chapter2_balance.gd", "how hard each Chapter 2 fight is", 10),
+    ("chapter3_balance.gd", "how hard each Chapter 3 fight is, and the Clock Warden's rewind", 10),
 ]
 SCENES = [
     ("overworld_regressions.tscn", "Story Mode input and visual settings", 8),

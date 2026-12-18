@@ -1437,7 +1437,8 @@ func t_interiors() -> void:
 		check(mats >= 1, "%s has a way out" % id)
 		var people := {}
 		for n in m.npcs:
-			people[Vector2i(int(n["x"]), int(n["y"]))] = true
+			if not n.has("hide_if"):   # someone who leaves later (a Blot you beat, a cart you move) isn't a wall for good
+				people[Vector2i(int(n["x"]), int(n["y"]))] = true
 		for n in m.npcs:
 			var c := Vector2i(int(n["x"]), int(n["y"]))
 			check(not m.is_blocked(c), "%s: %s stands on a walkable tile" % [id, n["id"]])

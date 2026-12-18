@@ -83,11 +83,226 @@
     },
     {
      "id": "windline",
-     "goal": "Windline Ridge lies north of the fork, but the ropeway to the sky is still being repaired.",
-     "log": "",
+     "goal": "Windline Ridge lies north of the fork. Clear the Pagoda in Kogane, then see the ropeway crew.",
+     "log": "The Pagoda is cleared. The ropeway crew on Windline Ridge needs a hand.",
      "where": "windline_ridge",
      "show": [
       "sable_ink_warden_defeated"
+     ],
+     "done": [
+      "pagoda_cleared"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chapter2",
+   "title": "Chapter 2: The Windline Ropeway",
+   "summary": "Ink rode the wind down the Windline Ropeway and fouled its towers. Above it, the sky over the Skysteps has torn open.",
+   "steps": [
+    {
+     "id": "letter",
+     "goal": "Talk to Tetsu at the Windline Ropeway station.",
+     "log": "Tetsu read you Old Pell's kite letter: gear first, brake second, cable last.",
+     "where": "windline_ridge",
+     "done": [
+      "ropeway_quest_started|ropeway_fixed|rift_warden_defeated"
+     ]
+    },
+    {
+     "id": "gear",
+     "goal": "Follow the Cable Trail east. An ink blob sits on the Gearhouse doorstep.",
+     "log": "Burst the blob on the Gearhouse and got the drive gear back.",
+     "where": "windline_ridge",
+     "show": [
+      "ropeway_quest_started|ropeway_fixed"
+     ],
+     "done": [
+      "tower_gear_fixed|ropeway_fixed|rift_warden_defeated"
+     ]
+    },
+    {
+     "id": "brake",
+     "goal": "Use REVEAL on the hard ink at the windmill, then talk to Pip.",
+     "log": "Freed Pip from the windmill. The brake is set.",
+     "where": "windline_ridge",
+     "show": [
+      "tower_gear_fixed|ropeway_fixed"
+     ],
+     "done": [
+      "tower_windmill_fixed|ropeway_fixed|rift_warden_defeated"
+     ]
+    },
+    {
+     "id": "cable",
+     "goal": "Lift the cable back onto its wheel at the Anchor Cage.",
+     "log": "Kratos lifted the cable back on at the Anchor Cage.",
+     "where": "windline_ridge",
+     "show": [
+      "tower_windmill_fixed|ropeway_fixed"
+     ],
+     "done": [
+      "tower_anchor_fixed|ropeway_fixed|rift_warden_defeated"
+     ]
+    },
+    {
+     "id": "ride",
+     "goal": "Go back to the station and ride the ropeway up.",
+     "log": "Rode the Windline Ropeway up to Skystep Haven.",
+     "where": "skystep_haven",
+     "show": [
+      "tower_anchor_fixed|ropeway_fixed"
+     ],
+     "done": [
+      "visited:skystep_haven|rift_warden_defeated"
+     ]
+    },
+    {
+     "id": "pell",
+     "goal": "Find Old Pell in his workshop in Skystep Haven.",
+     "log": "Pell told you about the Rift and opened the north bridge.",
+     "where": "skystep_haven",
+     "show": [
+      "visited:skystep_haven"
+     ],
+     "done": [
+      "skysteps_open|rift_warden_defeated"
+     ]
+    },
+    {
+     "id": "rift",
+     "goal": "Climb the Skysteps to the stone ring and face the Rift Warden.",
+     "log": "Beat the Rift Warden. The Space Stone woke up.",
+     "where": "skysteps",
+     "show": [
+      "skysteps_open"
+     ],
+     "done": [
+      "rift_warden_defeated"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chapter3",
+   "title": "Chapter 3: The Stopped Clock",
+   "summary": "Old Pell's friend Tamsin keeps the clocks in Clockspire, up the north rail. She hasn't written since the star split.",
+   "steps": [
+    {
+     "id": "kenta",
+     "goal": "Talk to Rail Worker Kenta at the north end of Kogane Crossing.",
+     "log": "Kenta opened the north road. Foreman Bram's crew is stuck at the broken spans.",
+     "where": "kogane_crossing",
+     "show": [
+      "rift_warden_defeated"
+     ],
+     "done": [
+      "north_rail_open|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "bram",
+     "goal": "Find Foreman Bram at the rail camp on the North Rail.",
+     "log": "Bram asked for help with three broken spans.",
+     "where": "north_rail",
+     "show": [
+      "north_rail_open"
+     ],
+     "done": [
+      "rail_quest_started|rail_span3_fixed|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "span1",
+     "goal": "Something is eating the new planks at the creek. Chase it off.",
+     "log": "Beat the Plank-Eater Blot. The creek span is fixed.",
+     "where": "north_rail",
+     "show": [
+      "rail_quest_started|rail_span1_fixed"
+     ],
+     "done": [
+      "rail_span1_fixed|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "span2",
+     "goal": "The gorge bridge is gone. Use STEP (Space Stone) to cross and tie Sumi's guide line.",
+     "log": "Stepped across Hollow Gorge. Sumi's crew bridged it.",
+     "where": "north_rail",
+     "show": [
+      "rail_span1_fixed"
+     ],
+     "done": [
+      "rail_span2_fixed|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "span3",
+     "goal": "A runaway cart blocks the last span. Help Pike move it.",
+     "log": "Moved the runaway cart. The North Rail reaches Clockspire.",
+     "where": "north_rail",
+     "show": [
+      "rail_span2_fixed"
+     ],
+     "done": [
+      "rail_span3_fixed|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "town",
+     "goal": "Walk up into Clockspire. Every clock there says 4:17.",
+     "log": "Reached Clockspire, where the same minute keeps happening.",
+     "where": "clockspire",
+     "show": [
+      "rail_span3_fixed"
+     ],
+     "done": [
+      "visited:clockspire|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "tamsin",
+     "goal": "Find Tamsin, Pell's friend. She keeps the clock shop.",
+     "log": "Tamsin gave you the key to the Stopped Tower.",
+     "where": "clockspire",
+     "show": [
+      "visited:clockspire"
+     ],
+     "done": [
+      "tower_key|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "dio",
+     "goal": "Someone is standing in front of the tower door. Earn his respect.",
+     "log": "Dio Brando tested you at the tower door and joined your gauntlet.",
+     "where": "clockspire",
+     "show": [
+      "tower_key"
+     ],
+     "done": [
+      "dio_trusted|clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "warden",
+     "goal": "Climb the Stopped Tower to the Clock Room and face the Clock Warden.",
+     "log": "Beat the Clock Warden. The Time Stone woke up and the clocks started again.",
+     "where": "clockspire",
+     "show": [
+      "dio_trusted"
+     ],
+     "done": [
+      "clock_warden_defeated"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "Jun is waiting in the plaza. Something about a marsh to the west...",
+     "log": "",
+     "where": "clockspire",
+     "show": [
+      "clock_warden_defeated"
      ],
      "end": true
     }
@@ -235,6 +450,42 @@
     }
    ],
    "reward": "Hidden items behind each wall."
+  },
+  {
+   "id": "clockspire_minute",
+   "title": "The Same Minute",
+   "show": [
+    "visited:clockspire"
+   ],
+   "steps": [
+    {
+     "goal": "Pippa, Verity and Lark keep living the same minute. Talk to each of them twice.",
+     "where": "clockspire",
+     "done": [
+      "cs_pippa_loop",
+      "cs_verity_loop",
+      "cs_lark_loop"
+     ]
+    }
+   ],
+   "reward": "Something from Matteo's oven."
+  },
+  {
+   "id": "ticker_bird",
+   "title": "Ticker",
+   "show": [
+    "visited:clockspire"
+   ],
+   "steps": [
+    {
+     "goal": "A little clockwork bird hops around Tamsin's shop. Wind it up three times.",
+     "where": "clockspire",
+     "done": [
+      "ticker_3"
+     ]
+    }
+   ],
+   "reward": "A gift from Ticker."
   }
  ]
 }

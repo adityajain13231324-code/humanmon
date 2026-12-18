@@ -1,0 +1,559 @@
+{
+ "id": "clockspire",
+ "name": "Clockspire",
+ "width": 44,
+ "height": 36,
+ "tile": 32,
+ "indoor": false,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ambience": "town",
+ "ground": "res://assets/overworld/route1_destinations/clockspire_ground.png",
+ "above": "res://assets/overworld/route1_destinations/clockspire_above.png",
+ "blocked": [
+  "############################################",
+  "############################################",
+  "##...........##..............##...........##",
+  "####.........##..............##.........####",
+  "####.#####........................#####.####",
+  "##...#####........................#####...##",
+  "##...#####........########........#####...##",
+  "##...#####........########........#####...##",
+  "##................########................##",
+  "####..............########..............####",
+  "####........#...############...#........####",
+  "##................########................##",
+  "##................########................##",
+  "##...######......#......#.#......######...##",
+  "##...######...#..........##..#...######...##",
+  "####.######.....##...............######.####",
+  "####.######......................######.####",
+  "##..#...............####........#......#..##",
+  "##..................####..................##",
+  "##..........#..................#..........##",
+  "##........................##..............##",
+  "####..........#..............#..........####",
+  "####.......#............................####",
+  "##...#####.......................#####....##",
+  "##...#####.........#....#........#####....##",
+  "##...#####..##...............##..#####....##",
+  "##...######.##...............##..#####....##",
+  "##.................###....................##",
+  "##.......#................................##",
+  "##.........#.######.....##.............#..##",
+  "##...........######...##......##...##.....##",
+  "##...........######.......................##",
+  "##........................................##",
+  "##.........#.......#........#.............##",
+  "####################......##################",
+  "####################......##################"
+ ],
+ "terrain": [
+  "............................................",
+  "............................................",
+  ".....=======.....==========.....=======.....",
+  ".....=======.....==========.....=======.....",
+  ".....=======.....==========.....=======.....",
+  ".....=======.....==========.....=======.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....==================================.....",
+  ".....=======......========......=======.....",
+  ".....=======......========......=======.....",
+  ".....=======......========......=======.....",
+  ".....=======......========......=======.....",
+  "..*.........===============..*..............",
+  "...,,,,,,*..===============.................",
+  "...,,,,,,...===============.................",
+  "...,,,,,,...===============............*....",
+  ".......*...*===============.....*......**...",
+  ".....*...*..===============.................",
+  "....................======..................",
+  "....................======.................."
+ ],
+ "warps": [
+  {
+   "x": 20,
+   "y": 35,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "from_clockspire",
+   "quiet": true
+  },
+  {
+   "x": 21,
+   "y": 35,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "from_clockspire",
+   "quiet": true
+  },
+  {
+   "x": 22,
+   "y": 35,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "from_clockspire",
+   "quiet": true
+  },
+  {
+   "x": 23,
+   "y": 35,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "from_clockspire",
+   "quiet": true
+  },
+  {
+   "x": 24,
+   "y": 35,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "from_clockspire",
+   "quiet": true
+  },
+  {
+   "x": 25,
+   "y": 35,
+   "kind": "step",
+   "to": "north_rail",
+   "spawn": "from_clockspire",
+   "quiet": true
+  },
+  {
+   "x": 21,
+   "y": 12,
+   "kind": "door",
+   "dir": "up",
+   "to": "stopped_tower",
+   "spawn": "entrance",
+   "require_flag": "tower_key",
+   "blocked_line": "The great door is locked. A brass plate says: 'KEEPER'S KEY ONLY. T. T.'"
+  },
+  {
+   "x": 7,
+   "y": 16,
+   "kind": "door",
+   "dir": "up",
+   "to": "clockspire_clockshop",
+   "spawn": "entrance"
+  },
+  {
+   "x": 36,
+   "y": 16,
+   "kind": "door",
+   "dir": "up",
+   "to": "clockspire_bakery",
+   "spawn": "entrance"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   21,
+   34,
+   "up"
+  ],
+  "from_rail": [
+   21,
+   34,
+   "up"
+  ],
+  "from_tower": [
+   21,
+   13,
+   "down"
+  ],
+  "from_clockshop": [
+   7,
+   17,
+   "down"
+  ],
+  "from_bakery": [
+   36,
+   17,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "clockspire_sign",
+   "cells": [
+    [
+     19,
+     33
+    ]
+   ]
+  },
+  {
+   "id": "clockspire_tower_plaque",
+   "cells": [
+    [
+     24,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "clockspire_garden_sign",
+   "cells": [
+    [
+     9,
+     28
+    ]
+   ]
+  },
+  {
+   "id": "clockspire_notice",
+   "cells": [
+    [
+     11,
+     29
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "id": "cs_tower",
+   "name": "The Stopped Tower",
+   "x": 18,
+   "y": 6,
+   "w": 8,
+   "h": 7,
+   "doors": [
+    [
+     21,
+     12
+    ]
+   ]
+  },
+  {
+   "id": "cs_clockshop",
+   "name": "Tamsin's Clocks",
+   "x": 5,
+   "y": 13,
+   "w": 6,
+   "h": 4,
+   "doors": [
+    [
+     7,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "cs_post",
+   "name": "Clockspire Post",
+   "x": 5,
+   "y": 23,
+   "w": 5,
+   "h": 4,
+   "doors": [
+    [
+     7,
+     26
+    ]
+   ]
+  },
+  {
+   "id": "cs_bakery",
+   "name": "Matteo's Bakery",
+   "x": 33,
+   "y": 13,
+   "w": 6,
+   "h": 4,
+   "doors": [
+    [
+     36,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "cs_mend",
+   "name": "The Mend House",
+   "x": 33,
+   "y": 23,
+   "w": 5,
+   "h": 4,
+   "doors": [
+    [
+     35,
+     26
+    ]
+   ]
+  },
+  {
+   "id": "cs_house_a",
+   "name": "Verity House",
+   "x": 5,
+   "y": 4,
+   "w": 5,
+   "h": 4,
+   "doors": [
+    [
+     6,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "cs_house_b",
+   "name": "Clock Lane House",
+   "x": 34,
+   "y": 4,
+   "w": 5,
+   "h": 4,
+   "doors": [
+    [
+     37,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "cs_station",
+   "name": "Clockspire Halt",
+   "x": 13,
+   "y": 29,
+   "w": 6,
+   "h": 3,
+   "doors": [
+    [
+     15,
+     31
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "cs_lark",
+   "sprite": "kogane_traveller",
+   "x": 11,
+   "y": 27,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "cs_pippa",
+   "sprite": "girl",
+   "x": 18,
+   "y": 20,
+   "facing": "right",
+   "move": "still"
+  },
+  {
+   "id": "cs_verity",
+   "sprite": "lady",
+   "x": 26,
+   "y": 17,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "cs_gus",
+   "sprite": "kogane_vendor",
+   "x": 25,
+   "y": 15,
+   "facing": "down",
+   "move": "still",
+   "event": "shop",
+   "shop": "clockspire"
+  },
+  {
+   "id": "cs_clementine",
+   "sprite": "nurse",
+   "x": 36,
+   "y": 27,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "cs_ferris",
+   "sprite": "mayor",
+   "x": 19,
+   "y": 32,
+   "facing": "right",
+   "move": "still"
+  },
+  {
+   "id": "cs_dio",
+   "sprite_path": "res://assets/battle/sheets/dio_brando.png",
+   "actor_kind": "hero",
+   "x": 21,
+   "y": 13,
+   "facing": "down",
+   "move": "still",
+   "event": "trust_battle",
+   "hero": "dio_brando",
+   "encounter": "trust_dio_brando",
+   "level": 30,
+   "join_level": 23,
+   "victory_flag": "dio_trusted",
+   "show_if": "tower_key",
+   "hide_if": "dio_trusted",
+   "background": "clockspire"
+  },
+  {
+   "id": "cs_jun",
+   "sprite": "rival_jun",
+   "x": 19,
+   "y": 15,
+   "facing": "down",
+   "move": "still",
+   "show_if": "clock_warden_defeated",
+   "event": "route_battle",
+   "encounter": "clockspire_jun",
+   "level": 23,
+   "flag": "rival_jun_2_won",
+   "background": "clockspire"
+  },
+  {
+   "id": "cs_bram",
+   "sprite": "ranger",
+   "x": 22,
+   "y": 31,
+   "facing": "left",
+   "move": "still",
+   "show_if": "clock_warden_defeated"
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/tower_hands_stopped.png",
+   "x": 664,
+   "y": 78,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/tower_hand_hour.png",
+   "x": 664,
+   "y": 78,
+   "show_if": "clock_warden_defeated",
+   "spin": 0.5,
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/tower_hand_minute.png",
+   "x": 664,
+   "y": 78,
+   "show_if": "clock_warden_defeated",
+   "spin": 6,
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/fountain_frozen.png",
+   "x": 648,
+   "y": 508,
+   "hide_if": "clock_warden_defeated"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/fountain_running.png",
+   "x": 648,
+   "y": 508,
+   "show_if": "clock_warden_defeated",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_frozen_0.png",
+   "x": 500,
+   "y": 470,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_frozen_1.png",
+   "x": 560,
+   "y": 430,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_frozen_0.png",
+   "x": 836,
+   "y": 452,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_frozen_1.png",
+   "x": 880,
+   "y": 520,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_frozen_0.png",
+   "x": 612,
+   "y": 560,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_frozen_1.png",
+   "x": 740,
+   "y": 410,
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_1.png",
+   "x": 470,
+   "y": 592,
+   "show_if": "clock_warden_defeated"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_0.png",
+   "x": 512,
+   "y": 660,
+   "show_if": "clock_warden_defeated"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_1.png",
+   "x": 860,
+   "y": 612,
+   "show_if": "clock_warden_defeated"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_0.png",
+   "x": 900,
+   "y": 690,
+   "show_if": "clock_warden_defeated"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/pigeon_1.png",
+   "x": 420,
+   "y": 700,
+   "show_if": "clock_warden_defeated"
+  }
+ ],
+ "pickups": [
+  {
+   "id": "clockspire_garden_salve",
+   "x": 3,
+   "y": 33,
+   "item": "star_salve",
+   "texture": "res://assets/overworld/route1/pickup_revive_shard_32x32.png",
+   "lines": [
+    "A Star Salve was buried under a sundial in the Clock Garden. Its shadow points at 4:17."
+   ]
+  }
+ ]
+}

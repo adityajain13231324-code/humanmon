@@ -179,13 +179,38 @@
    "name": "North Rail",
    "kind": "route",
    "pos": [
-    318,
-    128
+    330,
+    148
+   ],
+   "links": [
+    "clockspire"
+   ],
+   "locked": "north_rail_open",
+   "blurb": "The washed-out rail line north of Kogane. Three broken spans: a creek, a gorge and a runaway cart.",
+   "spots": [
+    "Rail camp",
+    "Hollow Gorge",
+    "Signal box"
+   ]
+  },
+  {
+   "id": "clockspire",
+   "name": "Clockspire",
+   "kind": "town",
+   "pos": [
+    366,
+    122
    ],
    "links": [],
-   "locked": "north_rail_open",
-   "blurb": "The washed-out rail line north of Kogane, toward the old Clockspire road.",
-   "spots": []
+   "locked": "rail_span3_fixed",
+   "blurb": "A clock town on the ridge. Every clock in it stopped at 4:17 on the night the star split.",
+   "spots": [
+    "The Stopped Tower",
+    "Clock shop",
+    "Bakery",
+    "Humanmon nurse",
+    "Clock Garden"
+   ]
   }
  ]
 }

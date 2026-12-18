@@ -1,0 +1,89 @@
+# Chapter 3: the North Rail, Clockspire and the Stopped Tower
+
+Built on the `expansion` branch (2026-12-18). The plan for the whole world is in `docs/WORLD_AND_ROADMAP.md`.
+
+## How it plays
+
+1. **Kogane, after the Rift Warden.** Rail Worker Kenta has stepped off the north road. Talk to him and he pulls the
+   posts away (`north_rail_open`); the road at the top of Kogane now runs north.
+2. **The North Rail** (`north_rail`, 36 x 40). Foreman Bram's camp (tents, Mags the cook heals your team, Wim the
+   nail carrier). Bram asks for help with three broken spans (`rail_quest_started`):
+   - **The creek span:** two Plank-Eater Blots chew the new planks (Lv 20). Beat them and the crew mends the span
+     (`rail_span1_fixed`).
+   - **Hollow Gorge:** the bridge is gone. With the Space Stone awake, face the edge and use **STEP**: you blink up to
+     3 tiles over open air onto the first safe tile. Sumi on the far side hands you the guide line and the crew
+     bridges the gorge (`rail_span2_fixed`). Pulsing marks show where you can STEP.
+   - **The runaway cart:** jammed in the cutting near the top. Talk to it with Pike: a Time hero in your team holds it
+     still, otherwise you both push (`rail_span3_fixed`). Never a dead end.
+   - Trainers: Jogger Rosa (Lv 20) and Signalman Otto (Lv 19). Wild heroes in the long grass: Black Widow, The Flash,
+     Hulk, Deadpool, and Darth Vader at night (rare). An Ether and a Guard Tonic lie on the ground.
+3. **Clockspire** (`clockspire`, 44 x 36). Every clock stopped at 4:17 the night the star split. Pigeons hang in the
+   air, the fountain is frozen mid-splash, and people live the same minute: talk to Pippa, Verity or Lark twice and
+   they almost notice. Gus's stall (shop `clockspire`), Nurse Clementine, Mayor Ferris, the Clock Garden (wild Aerith,
+   Black Widow, Loki and a rare Goku; a Star Salve under the sundial).
+   Inside: **Tamsin's Clocks** (`clockspire_clockshop`: Tic-Tac Tamsin, Old Pell's friend, and Ticker the clockwork
+   bird) and **Matteo's Bakery** (`clockspire_bakery`: Matteo and Old Bess).
+4. **Tamsin's key.** Tamsin gives you the key to the Stopped Tower (`tower_key`) and two Guard Tonics, and says what the
+   Warden does.
+5. **Dio Brando at the tower door.** With the key in hand, Dio stands in front of the door (it's one tile wide, so he
+   really is in the way). His trust test (Lv 30) earns his respect and he joins at Lv 23 (`dio_trusted`).
+6. **The Stopped Tower** (`stopped_tower`, the Gear Hall): a gear pit to STEP across, the dead pendulum, an inked alcove
+   to REVEAL (a Revive Shard), Bellringer Florian (Lv 23, three heroes) and three Tick-Tock Blots. Stairs lead up to
+   **the Clock Room** (`stopped_tower_top`).
+7. **The Clock Warden** (Lv 24, boss music): every 4th turn it winds up Midnight (GUARD that turn), and every 5th turn
+   its hands spin backwards and undo the damage you did that turn. The turn before, it warns you. Beating it wakes the
+   **Time Stone** (`clock_warden_defeated`).
+8. **The town wakes.** The tower hands turn (the minute hand goes round once a minute), the fountain flows and shimmers,
+   the pigeons land, everyone gets new lines, Matteo gives you two Big Potions from his first new bake, and Bram comes
+   up to see the clocks. **Jun** waits in the plaza for a rematch (Lv 23) and gives the Chapter 4 hook: a gap at the
+   back of Sable Ink Cave that smells of marsh water.
+
+Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, then see Matteo for a Star Salve) and
+"Ticker" (wind the clockwork bird three times for a Power Tonic). Both are in the Journal.
+
+## New rules
+
+- **STEP** (`scripts/overworld/field_powers.gd`, `overworld_screen.gd`): a map lists `"step_gaps"`, each a set of cells
+  and an optional `"bridged_if"` flag. While a gap is open its cells are blocked. Facing one with the Space Stone awake
+  asks "Use STEP?" and moves you to the first walkable tile past it, up to 3 tiles. Without the Stone you get a hint.
+- **Rewind** (`scripts/battle/battle_engine.gd`): a boss with `"rewind_every": N` (2 or more) sets its HP back to what
+  it had at the start of every Nth turn. A knock-out still sticks. The engine's autopilot guards the turn it rewinds.
+- **Team flags in talk** (`_talk_flags` in `overworld_screen.gd`): a talk entry can check `team_has_<stone>` and
+  `team_has_<hero id>` for the heroes in your team.
+- **A talk that sets a flag** now refreshes the map at once (people, overlays, STEP gaps), so Kenta's posts, Sumi's
+  bridge and the cart change in front of you.
+
+## Remaking the pictures and data
+
+    python tools/chapter3_kit.py          # first: every Chapter 3 tile and prop the makers place
+    python tools/make_north_rail.py
+    python tools/make_clockspire.py
+    python tools/make_clockspire_rooms.py
+    python tools/make_stopped_tower.py
+    python tools/make_clock_warden.py     # the boss sheet and three battle backgrounds
+    python tools/add_chapter3_data.py     # enemies, moves, encounters, wild heroes, shop, Town Map, Journal, Codex
+    python tools/make_ch3_music.py        # the placeholder songs
+
+North Rail, the rooms and the tower keep the people already in their map files; `make_clockspire.py` rewrites
+Clockspire's people from its own list.
+
+## Music and sounds
+
+Four new songs: `north_rail`, `clockspire`, `stopped_tower` and `clock_warden_battle`. The ones in `assets/music/` now
+are placeholders written in code by `tools/make_ch3_music.py` (original, seamless loops, levelled to the Chapter 2
+songs). The owner's own versions, made from the Chapter 3 Gemini prompts doc, replace them by dropping a file with the
+same name into `assets/music/`. Three optional sounds go in `assets/sfx/chapter3/`: `step_blink.wav`, `cart_roll.wav`
+and `clock_restart.wav` (silent until they're in). The Time Stone waking plays the existing `clock_chime`.
+
+## Balance
+
+`tests/chapter3_balance.gd` plays every Chapter 3 fight 40 times per starter (in `tools/check_everything.py`). A usual
+team at the Clock Warden (starter Lv 22, Kratos 24, Dio 23, two Lv 20s) wins 88% with Iron Man and 100% with Captain
+America and Thor. Time beats Mind and Space, so Tamsin and Clementine point Iron Man players to a Soul or Reality hero
+(Aerith in the Clock Garden): with her the Iron Man team wins 100%. See `docs/IMPLEMENTATION_DECISIONS.md`.
+
+## Not done yet (good next steps)
+
+- STILL, the Time Stone's field power (freeze pendulums and gears). The Gear Hall's pendulum is ready for it.
+- Jotaro Kujo (needs art), and Minato training on the tower roof.
+- Riding the rail: a work cart ride like the ropeway once the line is finished.

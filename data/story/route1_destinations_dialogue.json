@@ -4,7 +4,9 @@
    "name": "Fen",
    "talk": [
     {
-     "if": ["rift_warden_defeated"],
+     "if": [
+      "rift_warden_defeated"
+     ],
      "lines": [
       "Pell says the chains went slack last night. I didn't believe him, so I went out and twanged one. Slack!",
       "He's already drawing a new ropeway. North, to some clock tower. I'm the one who has to carve the little cars."
@@ -23,38 +25,50 @@
    "name": "Cog",
    "talk": [
     {
-     "if": ["cog_gift"],
+     "if": [
+      "cog_gift"
+     ],
      "lines": [
       "Cog is asleep on the rug again. One ear turns toward you, just in case you have more chin scratches."
      ]
     },
     {
-     "if": ["cog_pet_2"],
+     "if": [
+      "cog_pet_2"
+     ],
      "lines": [
       "You scratch Cog under the chin. Cog purrs like a tiny engine.",
       "Cog gets up, wanders under the workbench and comes back with something in its mouth. It drops it at your feet.",
       "(It's a Swift Tonic in a dented tin. Pell is going to wonder where that went.)"
      ],
-     "set": ["cog_gift"],
+     "set": [
+      "cog_gift"
+     ],
      "event": "give",
      "items": {
       "swift_tonic": 1
      }
     },
     {
-     "if": ["cog_pet_1"],
+     "if": [
+      "cog_pet_1"
+     ],
      "lines": [
       "Cog lets you scratch behind one ear. Then the other ear. Then it rolls over.",
       "Fen (from across the room): \"Careful. Last person who did that got adopted.\""
      ],
-     "set": ["cog_pet_2"]
+     "set": [
+      "cog_pet_2"
+     ]
     },
     {
      "lines": [
       "Mrrp.",
       "(The cat is called Cog. It has claimed the warmest rug on the islands and will not discuss it.)"
      ],
-     "set": ["cog_pet_1"]
+     "set": [
+      "cog_pet_1"
+     ]
     }
    ]
   },
@@ -118,7 +132,9 @@
    "name": "Old Pell",
    "talk": [
     {
-     "if": ["rift_warden_defeated"],
+     "if": [
+      "rift_warden_defeated"
+     ],
      "lines": [
       "The Rift's shut and the islands have stopped drifting. My chains went slack for the first time in a week. Lovely sound, a slack chain.",
       "Your Space Stone's awake now, isn't it? I can see it from here. Blue as a summer sky.",
@@ -127,7 +143,9 @@
      ]
     },
     {
-     "if": ["skysteps_open"],
+     "if": [
+      "skysteps_open"
+     ],
      "lines": [
       "The Rift Warden is in the stone ring on the top island. Every hour it pulls the Skysteps a little closer to that tear.",
       "When it gathers power, brace. GUARD. I've watched it from the workshop window. It folds the air shut like a book.",
@@ -136,7 +154,9 @@
      ]
     },
     {
-     "set": ["skysteps_open"],
+     "set": [
+      "skysteps_open"
+     ],
      "lines": [
       "So YOU'RE the one who fixed my ropeway! Gear, brake, cable. In the right order, too. Tetsu said you had good hands. He didn't say they were this small.",
       "I'm Pell. I built the ropeway, the Haven bridges and most of the things that squeak up here.",
@@ -175,26 +195,33 @@
   "haven_wren": {
    "name": "Captain Wren",
    "talk": [
-   {
-    "if": ["rift_warden_defeated", "wren_gift"],
-    "lines": [
-     "The scope's pointed north now. There's a glint on the horizon, right where the rail ends. Pell says it's a clock tower.",
-     "Clocks don't glint like that. Not unless they're stuck."
-    ]
-   },
-   {
-    "if": ["rift_warden_defeated"],
-    "lines": [
-     "I watched the whole thing through the scope. You, the Warden, the flash. Then the tear just... zipped shut.",
-     "Here. Lookout's ration. I've been saving it for someone who earned it, and you went and earned it.",
-     "Look through the scope again some time. Point it north."
-    ],
-    "set": ["wren_gift"],
-    "event": "give",
-    "items": {
-     "big_potion": 2
-    }
-   },
+    {
+     "if": [
+      "rift_warden_defeated",
+      "wren_gift"
+     ],
+     "lines": [
+      "The scope's pointed north now. There's a glint on the horizon, right where the rail ends. Pell says it's a clock tower.",
+      "Clocks don't glint like that. Not unless they're stuck."
+     ]
+    },
+    {
+     "if": [
+      "rift_warden_defeated"
+     ],
+     "lines": [
+      "I watched the whole thing through the scope. You, the Warden, the flash. Then the tear just... zipped shut.",
+      "Here. Lookout's ration. I've been saving it for someone who earned it, and you went and earned it.",
+      "Look through the scope again some time. Point it north."
+     ],
+     "set": [
+      "wren_gift"
+     ],
+     "event": "give",
+     "items": {
+      "big_potion": 2
+     }
+    },
     {
      "lines": [
       "Captain Wren, Haven lookout. Have a look through the scope if you like. Top island. Stone ring.",
@@ -208,7 +235,9 @@
    "name": "Tic",
    "talk": [
     {
-     "if": ["rift_warden_defeated"],
+     "if": [
+      "rift_warden_defeated"
+     ],
      "lines": [
       "Toc says you beat the sky monster. I said I could too. Toc says I can't even beat Toc."
      ]
@@ -224,7 +253,9 @@
    "name": "Toc",
    "talk": [
     {
-     "if": ["rift_warden_defeated"],
+     "if": [
+      "rift_warden_defeated"
+     ],
      "lines": [
       "You beat the sky monster! Tic says he could too. Tic can't even beat me at stairs."
      ]
@@ -241,14 +272,18 @@
    "name": "Nell",
    "talk": [
     {
-     "if": ["rift_warden_defeated"],
+     "if": [
+      "rift_warden_defeated"
+     ],
      "lines": [
       "Bridge is open for everyone now. I'm just guarding it out of habit.",
       "And because I like the view. Mostly the view."
      ]
     },
     {
-     "if": ["skysteps_open"],
+     "if": [
+      "skysteps_open"
+     ],
      "lines": [
       "Pell says you can go? Then go. Rope's untied.",
       "The Skysteps wobble. If you fall, fall toward the clouds. They're softer than they look. Probably."
@@ -266,7 +301,9 @@
    "name": "Jun",
    "talk": [
     {
-     "if": ["skysteps_open"],
+     "if": [
+      "skysteps_open"
+     ],
      "lines": [
       "Pell let you through? Fine. I'm going first anyway.",
       "My crystal hums louder the closer I get to that tear. Like it's homesick.",
@@ -297,7 +334,9 @@
    "name": "Courier Rook",
    "talk": [
     {
-     "if": ["skysteps_rook_won"],
+     "if": [
+      "skysteps_rook_won"
+     ],
      "lines": [
       "You're fast. Faster than a letter, anyway. Go on up.",
       "If you see a hooded thing in the ring, it hasn't signed for a single delivery. Rude."
@@ -318,7 +357,9 @@
    "name": "Ines the Cloud Diver",
    "talk": [
     {
-     "if": ["skysteps_ines_won"],
+     "if": [
+      "skysteps_ines_won"
+     ],
      "lines": [
       "You know what's better than winning? Jumping off the edge. Want to try? No? Suit yourself."
      ]
@@ -366,21 +407,27 @@
    "name": "Mina",
    "talk": [
     {
-     "if": ["ropeway_fixed"],
+     "if": [
+      "ropeway_fixed"
+     ],
      "lines": [
       "Pell's going to cry when he sees the car come up. Happy crying. Mostly.",
       "I'm staying down here a while. Somebody has to oil the Gearhouse every morning, and I like the quiet."
      ]
     },
     {
-     "if": ["tower_windmill_fixed"],
+     "if": [
+      "tower_windmill_fixed"
+     ],
      "lines": [
       "I can hear the sails from here. Whum, whum, whum. Best sound in the world.",
       "Now the Anchor Cage. Dagny's out there. Tell her Mina says hello and also that she owes me a wrench."
      ]
     },
     {
-     "if": ["tower_gear_fixed"],
+     "if": [
+      "tower_gear_fixed"
+     ],
      "lines": [
       "You got the gear back! I fitted it. It turns like butter. Inky butter, but butter.",
       "Next is the windmill up the slope. Pip went up there to work the brake the night the wind came. He hasn't come down."
@@ -414,15 +461,21 @@
    "name": "Pip",
    "talk": [
     {
-     "if": ["tower_windmill_fixed"],
+     "if": [
+      "tower_windmill_fixed"
+     ],
      "lines": [
       "Listen to it go! Gramps Pell says a happy windmill sounds like somebody humming.",
       "I'm never going in a hatch again. Unless it's really interesting."
      ]
     },
     {
-     "if": ["revealed_windmill_brake_ink"],
-     "set": ["tower_windmill_fixed"],
+     "if": [
+      "revealed_windmill_brake_ink"
+     ],
+     "set": [
+      "tower_windmill_fixed"
+     ],
      "lines": [
       "You melted it! I've been stuck in here since the night the wind came. I ate all my biscuits on the first day.",
       "Hang on, the brake! Gramps says pull it twice, then once more for luck.",
@@ -442,14 +495,21 @@
    "name": "Anchor Winch",
    "talk": [
     {
-     "if": ["tower_anchor_fixed"],
+     "if": [
+      "tower_anchor_fixed"
+     ],
      "lines": [
       "The cable sits snug in the big sheave. The winch is locked with a pin as thick as your wrist."
      ]
     },
     {
-     "if": ["tower_windmill_fixed", "kratos_joined"],
-     "set": ["tower_anchor_fixed"],
+     "if": [
+      "tower_windmill_fixed",
+      "kratos_joined"
+     ],
+     "set": [
+      "tower_anchor_fixed"
+     ],
      "lines": [
       "The cable hangs slack beside the sheave, thick as a tree root. The brake holds it still now.",
       "Kratos steps past you without a word. He wraps both arms round the cable and sets his feet.",
@@ -459,7 +519,9 @@
      ]
     },
     {
-     "if": ["!tower_windmill_fixed"],
+     "if": [
+      "!tower_windmill_fixed"
+     ],
      "lines": [
       "The cable is slack and twitching in the wind. Without the brake set, lifting it would be like grabbing a running horse."
      ]
@@ -476,14 +538,18 @@
    "name": "Dagny",
    "talk": [
     {
-     "if": ["tower_anchor_fixed"],
+     "if": [
+      "tower_anchor_fixed"
+     ],
      "lines": [
       "Twenty years I've worked this cage. Never seen anyone lift that cable with their arms.",
       "I'm telling everybody. Nobody will believe me. That's fine. I'll tell them louder."
      ]
     },
     {
-     "if": ["tower_windmill_fixed"],
+     "if": [
+      "tower_windmill_fixed"
+     ],
      "lines": [
       "Brake's on! I felt it set. Now we only need to lift the cable back onto the sheave.",
       "Normally that's four of us and a crane. The crane went off the mountain in the storm. So. Any ideas?"
@@ -501,14 +567,18 @@
    "name": "Gatekeeper Saburo",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "Six lanterns on the Pagoda. I watched them from the booth all night.",
       "Folks are asking about the ropeway now. If Tetsu gets it running, this book will need a second volume."
      ]
     },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "Ah, the one who quieted the cave. Sign here, please. No, the big line. You've earned the big line.",
       "The river through the Approach runs clear again. Even the koi look relieved."
@@ -527,7 +597,9 @@
    "name": "Traveller Hina",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "They say the ropeway car is waiting at the ridge top, just sitting there in the wind.",
       "I'd ride it. I'd also scream the whole way. Both can be true."
@@ -545,7 +617,9 @@
    "name": "Porter Goro",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "Trunks, crates, a whole tea set once. If it goes to Kogane, it goes on my back.",
       "Since the cave went quiet I can carry at night again. The dark doesn't follow me anymore."
@@ -563,7 +637,9 @@
    "name": "Pilgrim Sora",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "I ring the shrine bell on the Approach every morning. Since the Pagoda lit up, it rings back. Very softly.",
       "Don't tell the monks. They'll want to charge for it."
@@ -592,7 +668,9 @@
    "name": "Daichi",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The stream ran grey for a week. Now look. Clear enough to count the stones.",
       "Still haven't caught anything. But now I can see them ignoring me."
@@ -623,13 +701,17 @@
    "name": "Ren",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "Six lanterns on the Pagoda last night. The wheel skipped a knock. First time in years."
      ]
     },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The wheel is knocking steady again. The river ran dark for a week. Now look at it."
      ]
@@ -646,7 +728,9 @@
    "name": "Mio",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "You came back from the cave! Lay them all down, I'll do the rest."
      ],
@@ -664,7 +748,10 @@
    "name": "Ayame",
    "talk": [
     {
-     "if": ["pagoda_cleared", "kogane_rubbing_read"],
+     "if": [
+      "pagoda_cleared",
+      "kogane_rubbing_read"
+     ],
      "lines": [
       "The rubbing changed again. Since the lanterns lit, the notch looks deeper.",
       "I'm not imagining it. Probably. More tea?"
@@ -725,7 +812,9 @@
    "name": "Sora",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The big koi came out from under the bridge today! It hasn't done that since the river went dark."
      ]
@@ -742,7 +831,9 @@
    "name": "Haru",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "Still no ropeway, so the shelves are still thin. But everyone's buying lantern oil since the Pagoda lit up."
      ]
@@ -759,7 +850,9 @@
    "name": "Kiku",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The garden stones were cold all week. Today they're warm again. I swept them twice to celebrate."
      ]
@@ -775,71 +868,95 @@
   "windline_tetsu": {
    "name": "Tetsu",
    "talk": [
-   {
-    "if": ["ropeway_fixed"],
-    "event": "ropeway_ride",
-    "to": "skystep_haven",
-    "spawn": "from_ropeway",
-    "up": true,
-    "ask": "Ride the ropeway up to Skystep Haven?",
-    "lines": [
-     "Car's ready, cable's singing. Up you go whenever you like.",
-     "Hold the rail on the third tower. She bumps a little there. Like an old horse."
-    ]
-   },
-   {
-    "if": ["tower_gear_fixed", "tower_windmill_fixed", "tower_anchor_fixed"],
-    "set": ["ropeway_fixed", "skystep_haven_open"],
-    "event": "ropeway_ride",
-    "to": "skystep_haven",
-    "spawn": "from_ropeway",
-    "up": true,
-    "ask": "Ride the ropeway up to Skystep Haven?",
-    "lines": [
-     "I felt it from here. The drive wheel shivered, the brake let go, and the whole cable went tight as a drum.",
-     "Forty years Pell's been telling me this ropeway is the best thing he ever built. Today I believe him.",
-     "No more ink on the line. No more waiting. Skystep Haven is up there in the clouds, and the car's yours.",
-     "Pell will want to thank you himself. He'll talk your ear off. Bring snacks."
-    ]
-   },
-   {
-    "if": ["ropeway_quest_started", "!tower_gear_fixed"],
-    "lines": [
-     "Gear first, Pell said. The Gearhouse is the stone tower along the Cable Trail. Mina's up there already.",
-     "The trail starts past the barrier, east along the cliff under the station."
-    ]
-   },
-   {
-    "if": ["ropeway_quest_started", "!tower_windmill_fixed"],
-    "lines": [
-     "The gear's back? I heard the drive shaft cough. Good.",
-     "Brake next. The windmill tower drives the cable brake. If the sails won't turn, the brake won't hold."
-    ]
-   },
-   {
-    "if": ["ropeway_quest_started", "!tower_anchor_fixed"],
-    "lines": [
-     "Sails are turning, I can see them from here. Lovely.",
-     "Last is the Anchor Cage at the far end of the trail. If the cable jumped its sheave, it needs lifting back on.",
-     "And I mean lifting. That cable weighs more than this station."
-    ]
-   },
-   {
-    "if": ["pagoda_cleared"],
-    "set": ["ropeway_quest_started"],
-    "lines": [
-     "You're the one who climbed the Pagoda. Good. I need someone who isn't scared of ink.",
-     "The night the lanterns lit, the sky over the Skysteps tore open. A Rift. A wind came out of it, and ink rode that wind straight down my cable.",
-     "Old Pell built this ropeway forty years ago. He's been stuck up in Skystep Haven since that night. This morning a kite came down with a letter tied to it.",
-     "Here, read it. Mind the cat hair.",
-     "\"Tetsu. Three towers hold the cable: the GEARHOUSE, the WINDMILL and the ANCHOR CAGE. The ink has fouled all three.\"",
-     "\"Gear first, brake second, cable last. Do it in that order or the cable runs away with you. And feed my cat. - Pell.\"",
-     "I can't leave the station. If the wind takes the car with nobody on the brake, we lose it off the mountain.",
-     "So you go. The Cable Trail starts past the barrier, east along the cliff. I've untied the rope for you."
-    ]
-   },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "ropeway_fixed"
+     ],
+     "event": "ropeway_ride",
+     "to": "skystep_haven",
+     "spawn": "from_ropeway",
+     "up": true,
+     "ask": "Ride the ropeway up to Skystep Haven?",
+     "lines": [
+      "Car's ready, cable's singing. Up you go whenever you like.",
+      "Hold the rail on the third tower. She bumps a little there. Like an old horse."
+     ]
+    },
+    {
+     "if": [
+      "tower_gear_fixed",
+      "tower_windmill_fixed",
+      "tower_anchor_fixed"
+     ],
+     "set": [
+      "ropeway_fixed",
+      "skystep_haven_open"
+     ],
+     "event": "ropeway_ride",
+     "to": "skystep_haven",
+     "spawn": "from_ropeway",
+     "up": true,
+     "ask": "Ride the ropeway up to Skystep Haven?",
+     "lines": [
+      "I felt it from here. The drive wheel shivered, the brake let go, and the whole cable went tight as a drum.",
+      "Forty years Pell's been telling me this ropeway is the best thing he ever built. Today I believe him.",
+      "No more ink on the line. No more waiting. Skystep Haven is up there in the clouds, and the car's yours.",
+      "Pell will want to thank you himself. He'll talk your ear off. Bring snacks."
+     ]
+    },
+    {
+     "if": [
+      "ropeway_quest_started",
+      "!tower_gear_fixed"
+     ],
+     "lines": [
+      "Gear first, Pell said. The Gearhouse is the stone tower along the Cable Trail. Mina's up there already.",
+      "The trail starts past the barrier, east along the cliff under the station."
+     ]
+    },
+    {
+     "if": [
+      "ropeway_quest_started",
+      "!tower_windmill_fixed"
+     ],
+     "lines": [
+      "The gear's back? I heard the drive shaft cough. Good.",
+      "Brake next. The windmill tower drives the cable brake. If the sails won't turn, the brake won't hold."
+     ]
+    },
+    {
+     "if": [
+      "ropeway_quest_started",
+      "!tower_anchor_fixed"
+     ],
+     "lines": [
+      "Sails are turning, I can see them from here. Lovely.",
+      "Last is the Anchor Cage at the far end of the trail. If the cable jumped its sheave, it needs lifting back on.",
+      "And I mean lifting. That cable weighs more than this station."
+     ]
+    },
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "set": [
+      "ropeway_quest_started"
+     ],
+     "lines": [
+      "You're the one who climbed the Pagoda. Good. I need someone who isn't scared of ink.",
+      "The night the lanterns lit, the sky over the Skysteps tore open. A Rift. A wind came out of it, and ink rode that wind straight down my cable.",
+      "Old Pell built this ropeway forty years ago. He's been stuck up in Skystep Haven since that night. This morning a kite came down with a letter tied to it.",
+      "Here, read it. Mind the cat hair.",
+      "\"Tetsu. Three towers hold the cable: the GEARHOUSE, the WINDMILL and the ANCHOR CAGE. The ink has fouled all three.\"",
+      "\"Gear first, brake second, cable last. Do it in that order or the cable runs away with you. And feed my cat. - Pell.\"",
+      "I can't leave the station. If the wind takes the car with nobody on the brake, we lose it off the mountain.",
+      "So you go. The Cable Trail starts past the barrier, east along the cliff. I've untied the rope for you."
+     ]
+    },
+    {
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "Load test is half done. Two anchors green, one sulking.",
       "Funny thing. The wind dropped the same hour that cave went quiet. It hasn't picked up since."
@@ -857,13 +974,17 @@
    "name": "Gatekeeper Daichi",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "Travellers have started coming just to see the Pagoda lanterns. I'm going to need a bigger gate."
      ]
     },
     {
-     "if": ["spider_man_trusted"],
+     "if": [
+      "spider_man_trusted"
+     ],
      "lines": [
       "A boy in red and blue swung over my gate this morning. He waved! Nobody waves at the gatekeeper."
      ]
@@ -911,7 +1032,9 @@
    "name": "Fisher Gen",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The trout are biting again. The river ran ink-grey for a week and they wouldn't touch a thing."
      ]
@@ -928,7 +1051,9 @@
    "name": "Elder Fumiko",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "When I was small, my grandmother said the Pagoda lanterns would light for the one who carries the six.",
       "I thought it was a bedtime story. Bedtime stories are just history that got sleepy."
@@ -946,7 +1071,9 @@
    "name": "Student Yui",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "I checked the shrine carving again. One of the six circles looks filled in now. The red one. Reality!",
       "Teacher still says it's decoration. Teacher hasn't looked."
@@ -964,7 +1091,9 @@
    "name": "Runner Taro",
    "talk": [
     {
-     "if": ["spider_man_trusted"],
+     "if": [
+      "spider_man_trusted"
+     ],
      "lines": [
       "Someone swung across the whole town in under a minute. That's not fair.",
       "You can't lap a town from the rooftops! ...Can I?"
@@ -993,7 +1122,9 @@
    "name": "Hana",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "[happy] I counted a hundred knocks! I wished for the Pagoda lanterns to light.",
       "...Wait. Was that you? Thank you!"
@@ -1011,14 +1142,40 @@
    "name": "Rail Worker Kenta",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "north_rail_open"
+     ],
+     "lines": [
+      "North road's open. Bram's camp is just past the creek.",
+      "If you reach Clockspire, see if the station clock is still stuck. My grandad set that clock."
+     ]
+    },
+    {
+     "if": [
+      "rift_warden_defeated"
+     ],
+     "lines": [
+      "You've got the look of someone who's been up in the sky. The Skysteps settled down, didn't they?",
+      "Then here's my news. Bram's crew pushed the rail right up to the old gorge. They're stuck there now.",
+      "I've pulled the posts off the north road. Go on up. Tell Bram that Kenta sent you, and that I want my good hammer back."
+     ],
+     "set": [
+      "north_rail_open"
+     ]
+    },
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "Three spans left. But ink keeps eating the fresh planks overnight.",
       "Something up north doesn't want this rail finished. I'm starting to take it personally."
      ]
     },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "We're past the first gap. A few more spans and the north rail reaches the old Clockspire road.",
       "Nobody has been up that way since the flood. People say every clock up there stopped at the same moment."
@@ -1102,7 +1259,9 @@
    "name": "Farmer Goro",
    "talk": [
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The paddies drained back to normal the night the cave went quiet.",
       "The rice is still a hand taller, though. Not complaining."
@@ -1120,14 +1279,18 @@
    "name": "Painter Emi",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "I'm painting the Pagoda with all six lanterns lit. Best view in town is right here.",
       "I only own five colours of ink, so the sixth lantern is mostly imagination."
      ]
     },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "My ink stays on the page again! The smudges stopped crawling the night the cave went quiet."
      ]
@@ -1144,7 +1307,9 @@
    "name": "Stall Keeper Jiro",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "The roof guardian joined you? Then you won't need my potions. ...You'll still buy some, right?"
      ]
@@ -1161,13 +1326,17 @@
    "name": "Lantern Maker Suzu",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "All six Pagoda lanterns at once! I made those papers. I'm going to be unbearable about it for a year."
      ]
     },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "One of the shrine lantern faces turned bright by itself last night. The red one.",
       "Yui says red is the Reality Stone. I think my grandmother's grandmother knew exactly why she used six colours."
@@ -1185,7 +1354,9 @@
    "name": "Kenta",
    "talk": [
     {
-     "if": ["spider_man_trusted"],
+     "if": [
+      "spider_man_trusted"
+     ],
      "lines": [
       "I'm practising web swings! Without webs. So it's mostly jumping.",
       "Mom says jumping is still not a real job."
@@ -1203,14 +1374,18 @@
    "name": "Traveller Nao",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "I gave up waiting in Kogane. If the ropeway opens, I want to be on the first car.",
       "Tetsu says there's ink on the cable. I say I've waited this long already."
      ]
     },
     {
-     "if": ["sable_ink_warden_defeated"],
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
      "lines": [
       "The tea stall regulars say the cave went quiet. Maybe the north road will open next.",
       "Or the ropeway. I'm not fussy. I just want to see something that isn't cherry trees."
@@ -1251,7 +1426,9 @@
    "name": "Taro",
    "talk": [
     {
-     "if": ["spider_man_trusted"],
+     "if": [
+      "spider_man_trusted"
+     ],
      "lines": [
       "Spider-Man was on OUR roof! Mom says it was a cat.",
       "It was not a cat."
@@ -1269,7 +1446,9 @@
    "name": "Old Tomo",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "Six lanterns on the Pagoda. Mine are prettier, but I'll allow it."
      ]
@@ -1439,7 +1618,9 @@
    "name": "Hana",
    "talk": [
     {
-     "if": ["pagoda_cleared"],
+     "if": [
+      "pagoda_cleared"
+     ],
      "lines": [
       "They say Minato trained in this grove once. Faster than any hero out here.",
       "If he's in your gauntlet now... could I see? Just a peek!"
