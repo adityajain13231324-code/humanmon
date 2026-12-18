@@ -38,7 +38,13 @@ var _typing := false
 ## describe relative speed against the new slower baseline, not engine time.
 const COMBAT_SPEED_SCALE := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
 var _knock_tween: Array = [null, null]
-var _ult_hit_pending := false   # the next damage is an ultimate landing: a big shake, a longer freeze
+var _ult_hit_pending := false
+# Double battles (scripts/battle/double_battle.gd): two sprites per side. _sprite[side] is the one being shown or
+# acting right now; _slot_sp holds both, by place, and _slot_uid who stands in each place on screen.
+var _slot_sp: Array = [[], []]
+var _slot_uid: Array = [["", ""], ["", ""]]
+var _dbl_slot := 0                 # which of your two heroes is choosing
+var _dbl_actions: Array = [{}, {}]   # the next damage is an ultimate landing: a big shake, a longer freeze
 var _combat_speed: float = COMBAT_SPEED_SCALE[SaveGame.DEFAULT_BATTLE_SPEED]
 var _attack_side := -1
 var _attack_started_usec := 0
@@ -185,6 +191,8 @@ func _ready() -> void:
 		b.grab_focus()
 		return
 	state = r["state"]
+	if state.double:
+		_setup_double()
 	_sync_display()
 	var opening: Array = r["events"]
 	if _setup_intro():
@@ -369,11 +377,195 @@ func _badge_rect(side: int) -> Rect2:
 # ================================================================== state -> display
 
 func _sync_display() -> void:
+	if state.double:
+		_sync_double()
+		return
 	for side in 2:
 		_disp_uid[side] = state.fighter(side).uid
 		for f in state.teams[side]:
 			_disp_hp[(f as Fighter).uid] = (f as Fighter).hp
 	_draw_all()
+
+
+# ================================================================== double battles
+
+const DOUBLE_SIZE := 150.0
+
+
+## Two places a side: the front hero a little forward and lower, the second one behind it.
+func _setup_double() -> void:
+	var front := [Vector2(_player_home.x + 62, _ground_y - DOUBLE_SIZE + 10), Vector2(_enemy_home.x - 30, _ground_y - DOUBLE_SIZE + 8)]
+	var back := [Vector2(_player_home.x - 58, _ground_y - DOUBLE_SIZE - 18), Vector2(_enemy_home.x + 96, _ground_y - DOUBLE_SIZE - 20)]
+	for side in 2:
+		var sp: Dictionary = _sprite[side]
+		_resize_sprite(sp, front[side], DOUBLE_SIZE)
+		var second := _make_sprite(back[side], DOUBLE_SIZE)
+		move_child(second["root"], 0)   # behind the front hero
+		(second["tex"] as FighterSprite).authored_attack_changed.connect(_order_fighters.bind(side))
+		_slot_sp[side] = [sp, second]
+
+
+func _resize_sprite(sp: Dictionary, pos: Vector2, sz: float) -> void:
+	var root: Control = sp["root"]
+	root.position = pos
+	root.size = Vector2(sz, sz)
+	root.pivot_offset = Vector2(sz * 0.5, sz * 0.6)
+	(sp["tex"] as FighterSprite).size = Vector2(sz, sz)
+	(sp["initials"] as Label).size = Vector2(sz, sz * 0.6)
+	(sp["initials"] as Label).position = Vector2(0, sz * 0.25)
+	sp["home"] = pos
+	sp["size"] = sz
+	_fit_fighter_slot(sp)
+
+
+## Shows who stands in each place, then looks at the first of your heroes still standing.
+func _sync_double() -> void:
+	for side in 2:
+		for f in state.teams[side]:
+			_disp_hp[(f as Fighter).uid] = (f as Fighter).hp
+		for slot in 2:
+			var f := DoubleBattle.in_slot(state, side, slot)
+			if f == null:
+				continue
+			_slot_uid[side][slot] = f.uid
+			_sprite[side] = _slot_sp[side][slot]
+			_disp_uid[side] = f.uid
+			_draw_side(side)
+	for side in 2:
+		var live := DoubleBattle.live_slots(state, side)
+		_show_slot(side, int(live[0]) if not live.is_empty() else 0)
+
+
+## Points the card and the acting sprite at the hero in place `slot`.
+func _show_slot(side: int, slot: int) -> void:
+	if (_slot_sp[side] as Array).size() < 2:
+		return
+	_sprite[side] = _slot_sp[side][slot]
+	if str(_slot_uid[side][slot]) != "":
+		_disp_uid[side] = str(_slot_uid[side][slot])
+		_draw_side(side)
+
+
+## Before an event about a hero: show that hero's sprite and card (a send-out also fills its place).
+func _double_focus(e: Dictionary) -> void:
+	if not e.has("side") or not e.has("uid"):
+		return
+	var side := int(e["side"])
+	var uid := str(e["uid"])
+	if e.has("slot") and str(e.get("type", "")) in ["send_out", "switch"]:
+		var slot := int(e["slot"])
+		_slot_uid[side][slot] = uid
+		_sprite[side] = _slot_sp[side][slot]
+		return
+	var slot := (_slot_uid[side] as Array).find(uid)
+	if slot >= 0:
+		_show_slot(side, slot)
+
+
+## Your heroes pick one after the other; an attack then asks which foe it hits.
+func _double_choose(action: Dictionary) -> void:
+	var err := DoubleBattle.check_action(state, _dbl_slot, action)
+	if err != "":
+		await _say(err)
+		_show_main()
+		return
+	var kind := str(action.get("kind", ""))
+	var foes := DoubleBattle.live_slots(state, 1)
+	if kind in ["move", "special_move", "ultimate"] and not action.has("target"):
+		if foes.size() > 1:
+			_show_targets(action)
+			return
+		action["target"] = int(foes[0]) if not foes.is_empty() else 0
+	_dbl_actions[_dbl_slot] = action
+	for slot in DoubleBattle.live_slots(state, 0):
+		if slot > _dbl_slot:
+			_dbl_slot = slot
+			_double_ready_slot()
+			_show_main()
+			return
+	_busy = true
+	var ev := DoubleBattle.take_turn(state, _dbl_actions)
+	await _play(ev)
+	_after_events()
+
+
+## The hero whose turn it is to choose: the card, the sprite and the menus point at them.
+func _double_ready_slot() -> void:
+	var me := DoubleBattle.in_slot(state, 0, _dbl_slot)
+	if me != null:
+		state.active[0] = me.index
+	_show_slot(0, _dbl_slot)
+
+
+func _double_new_turn() -> void:
+	_dbl_actions = [{}, {}]
+	var live := DoubleBattle.live_slots(state, 0)
+	_dbl_slot = int(live[0]) if not live.is_empty() else 0
+	_double_ready_slot()
+
+
+func _show_targets(action: Dictionary) -> void:
+	mode = "target"
+	_clear_menu()
+	_msg.visible_ratio = 1.0
+	_msg.text = ""
+	_side_info.visible = true
+	_side_info.text = "[b]Which foe will %s hit?[/b]" % state.fighter(0).def.name
+	var buttons: Array = []
+	var i := 0
+	for slot in DoubleBattle.live_slots(state, 1):
+		var foe := DoubleBattle.in_slot(state, 1, slot)
+		var a := action.duplicate()
+		a["target"] = slot
+		var b := _button(foe.def.name, _slot(i).position, _slot(i).size, _double_choose.bind(a), true, "card",
+			Stones.color(foe.def.stone), "Lv%d" % foe.level)
+		b.focus_entered.connect(_show_slot.bind(1, slot))
+		_menu_area.add_child(b)
+		buttons.append(b)
+		i += 1
+	_grid(buttons, 2)
+	_add_menu_back(buttons, 2)
+	_focus_first(buttons)
+
+
+## Back from the second hero's menu: the first hero chooses again.
+func _double_back() -> bool:
+	var live := DoubleBattle.live_slots(state, 0)
+	if live.is_empty() or _dbl_slot == int(live[0]):
+		return false
+	_dbl_slot = int(live[0])
+	_dbl_actions = [{}, {}]
+	_double_ready_slot()
+	_show_main()
+	return true
+
+
+## The small card for the other hero out on each side (name, level and HP), under the big one.
+func _draw_double_cards(ci: CanvasItem) -> void:
+	for side in 2:
+		var shown := str(_disp_uid[side])
+		var other := ""
+		for uid in _slot_uid[side]:
+			if str(uid) != "" and str(uid) != shown:
+				other = str(uid)
+		var f := state.get_by_uid(other)
+		if f == null or (_slot_uid[side] as Array).find(other) < 0 or DoubleBattle.slot_of(state, f) < 0:
+			continue
+		var card: Rect2 = PLAYER_CARD if side == 0 else ENEMY_CARD
+		var r := Rect2(card.position.x + 10, card.end.y + 4, card.size.x - 20, 22)
+		if _neon:
+			_neon_box(ci, r, Color(Stones.color(f.def.stone), 0.7), 8, 0.2)
+		else:
+			GauntletUI.plate(ci, r)
+		var hp := int(_disp_hp.get(f.uid, f.hp))
+		GauntletUI.text(ci, r.position + Vector2(8, 15), f.def.name, 10, NEON_TEXT if _neon else GauntletUI.TEXT)
+		GauntletUI.text(ci, r.position + Vector2(r.size.x - 34, 15), "Lv%d" % f.level, 9, NEON_DIM if _neon else GauntletUI.GOLD)
+		var bar := Rect2(r.position + Vector2(96, 8), Vector2(r.size.x - 136, 5))
+		var k := clampf(float(hp) / float(maxi(1, f.max_hp)), 0.0, 1.0)
+		if _neon:
+			_neon_bar(ci, bar, k, k)
+		else:
+			GauntletUI.bar(ci, bar, k, k)
 
 
 func _draw_all() -> void:
@@ -464,6 +656,8 @@ func _play(events: Array) -> void:
 	for i in events.size():
 		var e: Dictionary = events[i]
 		var t := str(e["type"])
+		if state.double:
+			_double_focus(e)
 		var automatic_move := t == "move" and _combat_speed >= 1.0
 		var transform_tween: Tween
 		match t:
@@ -1398,6 +1592,8 @@ func _after_events() -> void:
 	elif state.phase == "replace":
 		_show_team(true)
 	else:
+		if state.double:
+			_double_new_turn()
 		_show_main()
 
 
@@ -2096,6 +2292,9 @@ func _leave(fled: bool) -> void:
 func _do_action(action: Dictionary) -> void:
 	if _busy:
 		return
+	if state.double:
+		await _double_choose(action)
+		return
 	var err := BattleEngine.check_action(state, action)
 	if err != "":
 		await _say(err)
@@ -2144,7 +2343,12 @@ func _cancel_menu() -> bool:
 	if _busy or _waiting:
 		return false
 	match mode:
-		"fight", "team", "confirm_quit", "special", "items", "guard":
+		"main":
+			if state != null and state.double and _double_back():
+				_sfx("menu_back")
+				return true
+			return false
+		"fight", "team", "confirm_quit", "special", "items", "guard", "target":
 			_sfx("menu_back")
 			_show_main()
 		"teamup":
@@ -2311,23 +2515,37 @@ func _draw() -> void:
 		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.02, 0.02, 0.09, 0.45))
 		for i in 8:
 			draw_rect(Rect2(off + Vector2(0, 200 + i * 14), Vector2(640, 160 - i * 14)), Color(0.03, 0.02, 0.12, 0.07))
-		_neon_platform(Vector2(_enemy_home.x + ENEMY_SIZE * 0.5, _ground_y - 4), 84.0, Stones.color(str(_info[1]["stone"])) if _info.size() > 1 else NEON_PINK)
-		_neon_platform(Vector2(_player_home.x + PLAYER_SIZE * 0.5, _ground_y - 4), 84.0, Stones.color(str(_info[0]["stone"])) if _info.size() > 0 else NEON_CYAN)
+		if state != null and state.double:
+			for side in 2:
+				for sp: Dictionary in _slot_sp[side]:
+					_neon_platform(_feet(sp), 66.0, Stones.color(str(sp["stone"])) if str(sp["stone"]) != "" else NEON_CYAN)
+		else:
+			_neon_platform(Vector2(_enemy_home.x + ENEMY_SIZE * 0.5, _ground_y - 4), 84.0, Stones.color(str(_info[1]["stone"])) if _info.size() > 1 else NEON_PINK)
+			_neon_platform(Vector2(_player_home.x + PLAYER_SIZE * 0.5, _ground_y - 4), 84.0, Stones.color(str(_info[0]["stone"])) if _info.size() > 0 else NEON_CYAN)
 	else:
 		# soft vignette and a darker band behind the bottom plate
 		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.05, 0.04, 0.12, 0.10))
 		for i in 6:
 			draw_rect(Rect2(off + Vector2(0, 230 + i * 8), Vector2(640, 130 - i * 8)), Color(0.04, 0.03, 0.10, 0.05))
-		_platform(Vector2(_enemy_home.x + ENEMY_SIZE * 0.5, _ground_y - 4), Vector2(100, 21))
-		_platform(Vector2(_player_home.x + PLAYER_SIZE * 0.5, _ground_y - 4), Vector2(100, 21))
-	for side in 2:
-		var sp: Dictionary = _sprite[side]
+		if state != null and state.double:
+			for side in 2:
+				for sp: Dictionary in _slot_sp[side]:
+					_platform(_feet(sp), Vector2(80, 17))
+		else:
+			_platform(Vector2(_enemy_home.x + ENEMY_SIZE * 0.5, _ground_y - 4), Vector2(100, 21))
+			_platform(Vector2(_player_home.x + PLAYER_SIZE * 0.5, _ground_y - 4), Vector2(100, 21))
+	for sp: Dictionary in (_slot_sp[0] + _slot_sp[1] if state != null and state.double else _sprite):
 		if bool(sp["fallback"]) and (sp["root"] as Control).modulate.a > 0.01:
 			var c: Vector2 = (sp["root"] as Control).position + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.55)
 			GauntletUI.gem(self, c, float(sp["size"]) * 0.28, Stones.color(str(sp["stone"])), 0.6, _t, (sp["root"] as Control).modulate.a)
 
 
 ## Neon theme: a glowing ring on the ground in the fighter's Stone colour.
+## Where a fighter's feet are (double battles draw a platform under each of the four).
+func _feet(sp: Dictionary) -> Vector2:
+	return (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) - 6.0)
+
+
 func _neon_platform(c: Vector2, rx: float, col: Color) -> void:
 	draw_set_transform(c, 0.0, Vector2(1.0, 0.22))
 	draw_circle(Vector2(0, 10), rx + 10, Color(0, 0, 0, 0.35))
@@ -2366,6 +2584,8 @@ func _draw_hud(ci: Control) -> void:
 	var drop := (1.0 - _intro) * 120.0
 	for side in 2:
 		_draw_card(ci, side)
+	if state != null and state.double:
+		_draw_double_cards(ci)
 	if state != null and state.training:
 		GauntletUI.ribbon(ci, Rect2(263, 8, 114, 22), "TRAINING", 11)
 	var right := Rect2(RIGHT.position + Vector2(0, drop), RIGHT.size)

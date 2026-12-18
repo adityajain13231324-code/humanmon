@@ -49,6 +49,7 @@ TESTS = [
     ("story_stages_test.gd", "people move and say new things as the story goes on", 3),
     ("chapter2_test.gd", "Chapter 2: the ropeway repair, the ride, Skystep Haven and the Rift Warden", 8),
     ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
+    ("double_battle_test.gd", "double battles: two heroes a side, targets, who steps in next", 6),
     ("route1_travel_test.gd", "walking between Route 1 maps", 6),
     ("route1_ledges_test.gd", "Route 1 ledges", 5),
     ("route1_spar_regressions.gd", "Goku's spar", 6),

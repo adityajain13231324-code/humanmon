@@ -342,6 +342,10 @@ def default_npcs():
         {'id': 'oq_hob', 'sprite': 'route1_caretaker', 'x': 9, 'y': 25, 'facing': 'down', 'move': 'still'},
         {'id': 'oq_student', 'sprite': 'student', 'x': 24, 'y': 20, 'facing': 'down', 'move': 'still',
          'stages': [{'if': ['clock_warden_defeated'], 'move': 'wander'}]},
+        # the lamplighter's twins: a double battle (encounter oq_twins)
+        {'id': 'oq_twin_nell', 'sprite': 'kogane_girl', 'x': 30, 'y': 10, 'facing': 'down', 'move': 'still',
+         'event': 'route_battle', 'encounter': 'oq_twins', 'level': 19, 'flag': 'oq_twins_won', 'background': 'clockspire'},
+        {'id': 'oq_twin_nate', 'sprite': 'kogane_kid2', 'x': 31, 'y': 10, 'facing': 'down', 'move': 'still'},
     ]
 
 

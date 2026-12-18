@@ -806,3 +806,15 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   cancels a running knockback so the fighter falls from where it stands.
 - **Your house redraw** keeps every warp, spawn and person where they were; only two decorative cells became solid
   (the side lamp table and the shoe rack), checked by `tests/run_tests.gd` and `every_scene`.
+- **Double battles reuse the single-battle rules.** `BattleState.slots` says who is out; `active` is pointed at the
+  hero acting and its target while each action is worked out, so damage, items, sleep, phases and the rewind behave
+  exactly as in a single battle. The other side picks the target its best move hurts most (with a little variety and
+  a preference for finishing someone off) and never switches. The player's next hero steps in automatically, in team
+  order, so a double battle never stops mid-turn for a menu. `BattleEngine.take_turn` on a double battle hands the
+  turn to `DoubleBattle` (the other hero uses the autopilot), so older callers keep working.
+- **Two bosses charge on the same turns** in the Warden Echoes fight (both charge every 3rd turn). That keeps the tell
+  readable: GUARD with both heroes on the turn after they gather power.
+- **Hit-stop and the ultimate thump:** an ordinary hit keeps its single impact sound (tests check this); only an
+  ultimate adds the thump.
+- **Doors:** the walk-in and walk-out happen only for real door warps (not scripted warps such as the world map),
+  and only when the room has a doorway below the arrival spot.

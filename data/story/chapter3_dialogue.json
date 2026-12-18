@@ -1161,6 +1161,67 @@
      ]
     }
    ]
+  },
+  "oq_twin_nell": {
+   "name": "Nell",
+   "talk": [
+    {
+     "if": [
+      "oq_twins_won"
+     ],
+     "lines": [
+      "Grandpa says we light lamps better than we battle. He's wrong, but only a little.",
+      "Come back when it's dark. Our lamps are the brightest in the Old Quarter."
+     ]
+    },
+    {
+     "lines": [
+      "Nate! A trainer!",
+      "We're the lamplighter's twins. We do everything together. Lamps, chores, battles.",
+      "Two of ours against two of yours. Ready?"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Two at once and you still won? Nate, we need a new plan.",
+    "...Nate says the plan was fine. Nate is wrong."
+   ]
+  },
+  "oq_twin_nate": {
+   "name": "Nate",
+   "talk": [
+    {
+     "if": [
+      "oq_twins_won"
+     ],
+     "lines": [
+      "The plan was fine. You were just better.",
+      "In a double battle, watch who the other side is aiming at. Then guard that one."
+     ]
+    },
+    {
+     "lines": [
+      "Talk to Nell. She does the talking. I do the winning.",
+      "...Usually."
+     ]
+    }
+   ]
+  },
+  "tower_echoes": {
+   "name": "The Warden Echoes",
+   "talk": [
+    {
+     "lines": [
+      "The ink pooled where the Warden fell. Now it stirs, and two shapes rise out of it.",
+      "The Ink Warden and the Rift Warden. Not real. Echoes, remembered by the ink.",
+      "They'll fight as one. Two at once."
+     ]
+    }
+   ],
+   "after_battle": [
+    "The echoes come apart like smoke in the bell tower's draught.",
+    "The Clock Room is quiet at last. Even the ink has nothing left to remember."
+   ]
   }
  },
  "signs": {

@@ -65,7 +65,7 @@ MOVES = [
 ]
 
 ENCOUNTERS = [
-    {"id": "rail_plank_blot", "name": "The Plank-Eater Blot",
+    {"id": "rail_plank_blot", "name": "The Plank-Eater Blot", "double": True,
      "enemies": ["scrawl_blot", "scrawl_blot"],
      "description": "Two ink Blots chewing the fresh planks of the North Rail's first span.", "story_only": True},
     {"id": "rail_rosa", "trainer": "Rosa", "name": "Jogger Rosa",
@@ -79,7 +79,7 @@ ENCOUNTERS = [
      "enemies": ["edward_elric", "boba_fett", "loki"],
      "description": "Florian rang the tower bells until the clock stopped. He's been stuck on the same stroke since.",
      "story_only": True},
-    {"id": "tower_tock_blots", "name": "Tick and Tock Blots",
+    {"id": "tower_tock_blots", "name": "Tick and Tock Blots", "double": True,
      "enemies": ["scrawl_blot", "scrawl_blot", "scrawl_blot"],
      "description": "Ink Blots ticking in step with the dead pendulum.", "story_only": True},
     {"id": "trust_dio_brando", "trust": True, "name": "Dio Brando's Trust Test",
@@ -89,6 +89,19 @@ ENCOUNTERS = [
     {"id": "clockspire_jun", "trainer": "Jun", "name": "Rival Jun",
      "enemies": ["edward_elric", "spider_man", "flash"],
      "description": "Jun's second battle, in the Clockspire plaza after the clocks start again.", "story_only": True},
+    {"id": "oq_twins", "trainer": "Nell and Nate", "name": "Lamplighter Twins Nell and Nate", "double": True,
+     "enemies": ["flash", "black_widow", "boba_fett", "loki"],
+     "description": "The lamplighter's grandchildren. They do everything together, battles included: a double battle.",
+     "story_only": True},
+    {"id": "warden_echoes", "name": "BOSS: The Warden Echoes", "double": True,
+     "enemies": ["ink_warden", "rift_warden"],
+     "phases": [
+         {"at_hp": 50, "text": "The echo flickers, then burns brighter. It isn't fading yet!",
+          "effect": {"stat": "atk", "stages": 1, "target": "self"}},
+     ],
+     "description": "An optional fight in the Clock Room after the Warden falls: the ink remembers the Ink Warden and "
+                    "the Rift Warden and sends both at once. A double battle. GUARD when they gather power.",
+     "story_only": True},
     {"id": "clock_warden", "name": "BOSS: Clock Warden", "enemies": ["clock_warden"],
      "phases": [
          {"at_hp": 50, "text": "The Warden's pendulum swings faster! Its ticking doubles!",

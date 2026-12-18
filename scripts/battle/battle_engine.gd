@@ -196,6 +196,8 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			warden.atk = warden.atk * 7 / 12
 		ev.append(_ev("send_out", _opponent_arrival(s), {"side": 1, "uid": s.fighter(1).uid}))
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
+	if not training and wild == "" and not route_spar and content.get_encounter(encounter_id).double:
+		DoubleBattle.setup(s, ev)
 	return {"state": s, "errors": errors, "events": ev}
 
 
@@ -651,6 +653,13 @@ static func _trainer_support(state: BattleState, actor: Fighter, target: Fighter
 
 ## Plays one whole turn. Returns the list of messages/events in order.
 static func take_turn(state: BattleState, action: Dictionary) -> Array:
+	if state.double:
+		# a double battle is played by DoubleBattle; one action here is for the hero acting now, the other
+		# hero takes the autopilot's best move
+		var acts: Array = [{}, {}]
+		var slot := maxi(0, (state.slots[0] as Array).find(state.active[0]))
+		acts[slot] = action
+		return DoubleBattle.take_turn(state, acts)
 	var ev: Array = []
 	var err := check_action(state, action)
 	if err != "":

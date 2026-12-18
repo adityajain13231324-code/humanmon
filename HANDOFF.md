@@ -2,6 +2,8 @@
 
 ## Current status (2026-12-13)
 
+**2026-12-18, night (branch `expansion`):** Rooms not made with Gemini polished (`tools/room_decor.py`), door animations for every house and stepping in and out of rooms, battle game feel (hit-stop, ultimate shake, popping numbers, catch jingle), and Pokemon-style double battles (`scripts/battle/double_battle.gd`): the Plank-Eater and Tock Blots, the new Lamplighter Twins and the optional Warden Echoes boss. See `docs/CHAPTER3.md`.
+
 **2026-12-18, latest (branch `expansion`):** Chapter 3 second pass: cutscenes (rail arrival, the frozen town, Dio, the Gear Hall, the town waking), random moments, the new Old Quarter (canal, hedge maze with hide-and-seek, Tinker's Yard over a fallen bridge), Tamsin's letter and Hob's secret side quests, a busier Clockspire. Polish: your house redrawn, Mrs. Hollis in the neighbor's house, the librarian moved, battle hit reactions (wind-up, knockback, sparks, rewind swirl) and STEP sparks. See `docs/CHAPTER3.md`.
 
 **2026-12-18, later (branch `expansion`, not merged into main):** Chapter 3 is playable. After the Rift Warden, Kenta opens Kogane's north road to the North Rail (three broken spans: the Plank-Eater Blot, STEP across Hollow Gorge, a runaway cart), up to Clockspire, a clock town stuck at 4:17. Tamsin gives you the tower key, Dio Brando tests you at the door and joins, and the Clock Warden (winds up every 4th turn, rewinds every 5th) wakes the Time Stone. The town wakes up and Jun gives the Chapter 4 hook. New: the STEP field power and the boss rewind rule. See `docs/CHAPTER3.md`. Tests: `tests/chapter3_test.gd`, `tests/chapter3_balance.gd`.

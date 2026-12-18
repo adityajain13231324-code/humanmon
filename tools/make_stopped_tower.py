@@ -273,6 +273,12 @@ def write_room():
              'encounter': 'clock_warden', 'level': 24, 'flag': 'clock_warden_defeated', 'hide_if': 'clock_warden_defeated',
              'background': 'stopped_tower', 'music': 'clock_warden_battle', 'music_fallback': 'boss',
              'after_scene': 'clock_warden'},
+            # after the Warden: an optional double boss, the ink's memory of the first two Wardens
+            {'id': 'tower_echoes', 'sprite_path': 'res://assets/battle/sheets/rift_warden.png', 'actor_kind': 'hero',
+             'x': WARDEN[0], 'y': WARDEN[1], 'facing': 'down', 'move': 'still', 'event': 'route_battle',
+             'encounter': 'warden_echoes', 'level': 29, 'flag': 'warden_echoes_won', 'show_if': 'clock_warden_defeated',
+             'hide_if': 'warden_echoes_won', 'background': 'stopped_tower', 'music': 'clock_warden_battle',
+             'music_fallback': 'boss'},
         ],
     }
     with open(path, 'w', encoding='utf-8') as f:

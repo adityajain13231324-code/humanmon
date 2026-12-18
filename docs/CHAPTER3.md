@@ -75,6 +75,33 @@ Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, th
   All of it is off with Reduced Motion.
 - **Field animation:** STEP leaves a ring of blue sparks where you vanish and where you land.
 
+## Third pass: rooms, doors, game feel and double battles
+
+- **Rooms not made with Gemini** (your house, Kogane Mart, Kogane Gatehouse, Pell's Workshop, Skystep Lodge,
+  Tamsin's Clocks, Matteo's Bakery) are polished. `tools/room_decor.py` draws about fifty small pieces in the kit
+  style (chairs, stools, lamps, sconces, baskets, flour sacks, chests, suitcases, plants, pictures, wall shelves,
+  display cases, a drafting table, a chalkboard). The room drawer (`tools/make_haven_rooms.py`, used by
+  `make_clockspire_rooms.py` too) adds wallpaper, daylight from each window, shade along the walls and woven runners.
+  The Gemini rooms are untouched.
+- **Doors:** every house door outside now opens before you walk in (`data/maps/door_frames.json` has the Chapter 2
+  and 3 doors and the Fork gatehouse). Inside, you step in over the threshold as the screen fades in, and walking out
+  carries you through the doorway as it fades out. Reduced Motion skips both. The Kogane tea stall is an open front
+  with no door, so it just fades.
+- **Game feel in battle:** a short freeze (hit-stop) on super-effective and critical hits, a bigger freeze, shake,
+  flash and thump when an ultimate lands, damage numbers that pop in and settle (grey for a weak hit), and a catch
+  that clicks shut with a GOTCHA, a ring of stars and a jingle (`assets/sfx/catch_sting.wav`, made by
+  `tools/make_sfx_feel.py`). All of it is off with Reduced Motion.
+- **Double battles** (`scripts/battle/double_battle.gd`): an encounter with `"double": true` puts two heroes out on
+  each side when both teams have two who can fight. You pick an action for each hero; an attack also asks which foe.
+  Everyone acts by move priority, then speed. A hero aiming at a foe who already fell hits the other one. When a hero
+  goes down, the next in the team steps into its place; a side with one left fights on alone. In a double battle you
+  can FIGHT, GUARD, use an ITEM or an ULTIMATE; switching, catching and team-ups stay single-battle only. Esc on the
+  second hero's menu goes back to the first hero.
+  Double battles in the game: the Plank-Eater Blots (North Rail), the Tick and Tock Blots (Stopped Tower), the
+  Lamplighter Twins Nell and Nate (Old Quarter, Lv 19, new) and, after the Clock Warden, the optional
+  **Warden Echoes** boss in the Clock Room (the Ink Warden and the Rift Warden at once, Lv 29). Tests:
+  `tests/double_battle_test.gd`; balance in `tests/chapter3_balance.gd`.
+
 ## New rules
 
 - **STEP** (`scripts/overworld/field_powers.gd`, `overworld_screen.gd`): a map lists `"step_gaps"`, each a set of cells

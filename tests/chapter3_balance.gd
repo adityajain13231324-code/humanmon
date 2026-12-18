@@ -27,6 +27,7 @@ const BANDS := {
 	"warden_rushed": [30, 100],  # the boss with a team that skipped everything: a real chance
 	"warden_usual": [65, 100],   # a team that fought on the way should usually win
 	"jun": [45, 100],
+	"echoes": [30, 98],          # the optional double boss after the Warden: hard, but a good team can do it
 }
 
 var _db: ContentDB
@@ -46,6 +47,7 @@ func _initialize() -> void:
 		_fight("plank_blot", "%s Lv19 + Kratos 22 + 2x Lv16 vs Plank Blots Lv20" % st, arrive, "rail_plank_blot", 20)
 		_fight("trainers", "%s team vs Rosa (2 heroes Lv20)" % st, arrive, "rail_rosa", 20)
 		_fight("trainers", "%s team vs Otto (2 heroes Lv19)" % st, arrive, "rail_otto", 19)
+		_fight("trainers", "%s team vs the Lamplighter Twins (double, 4 heroes Lv19)" % st, {st: 21, "kratos": 23, "spider_man": 18, "black_widow": 18}, "oq_twins", 19)
 		_fight("dio", "%s Lv20 + Kratos 23 + 2x Lv18 vs Dio Lv%d" % [st, DIO], {st: 20, "kratos": 23, "spider_man": 18, "black_widow": 18}, "trust_dio_brando", DIO)
 	for st: String in STARTERS:
 		var usual := {st: 22, "kratos": 24, "dio_brando": 23, "spider_man": 20, "black_widow": 20}
@@ -56,6 +58,7 @@ func _initialize() -> void:
 		_fight("", "%s Lv22 alone vs Clock Warden Lv%d" % [st, WARDEN], {st: 22}, "clock_warden", WARDEN)
 		_fight("", "HINTED %s usual team with Aerith 20 instead of Widow vs Warden" % st,
 				{st: 22, "kratos": 24, "dio_brando": 23, "spider_man": 20, "aerith_gainsborough": 20}, "clock_warden", WARDEN)
+		_fight("echoes", "%s usual team (after the Warden) vs the Warden Echoes (double boss Lv29)" % st, {st: 24, "kratos": 25, "dio_brando": 25, "spider_man": 22, "black_widow": 22}, "warden_echoes", 29)
 		_fight("jun", "%s usual team (after the Warden) vs Jun (3 heroes Lv%d)" % [st, JUN], {st: 24, "kratos": 25, "dio_brando": 25, "spider_man": 22, "black_widow": 22}, "clockspire_jun", JUN)
 	for hero: String in ["black_widow", "flash", "hulk", "deadpool", "darth_vader", "aerith_gainsborough", "loki", "goku"]:
 		_fight("", "iron_man Lv20 vs wild %s Lv21" % hero, {"iron_man": 20}, "wild", 21, {"wild": hero})
@@ -115,7 +118,9 @@ func _fight(band: String, name: String, levels: Dictionary, encounter: String, e
 		var guard := 0
 		while s.result == "" and guard < 400:
 			guard += 1
-			if s.phase == "replace":
+			if s.double:
+				DoubleBattle.take_turn(s, _double_actions(s))
+			elif s.phase == "replace":
 				BattleEngine.choose_replacement(s, BattleEngine.auto_replacement(s))
 			else:
 				BattleEngine.take_turn(s, _player_action(s))
@@ -128,6 +133,17 @@ func _fight(band: String, name: String, levels: Dictionary, encounter: String, e
 	_rows.append({"band": band, "name": name, "rate": rate, "turns": float(turns) / SEEDS, "ok": ok})
 	if not ok:
 		_fails.append("%s: %d%%" % [name, rate])
+
+
+## A double battle: the autopilot for each hero, with a Small Potion for whoever is below half HP.
+func _double_actions(s: BattleState) -> Array:
+	var acts := DoubleBattle.auto_actions(s)
+	for slot in DoubleBattle.live_slots(s, 0):
+		var me := DoubleBattle.in_slot(s, 0, slot)
+		if int(s.bag.get("small_potion", 0)) > 0 and me.hp < me.max_hp * POTION_BELOW:
+			acts[slot] = {"kind": "item", "item": "small_potion", "target": me.index}
+			break   # one potion a turn
+	return acts
 
 
 func _player_action(s: BattleState) -> Dictionary:

@@ -278,6 +278,7 @@
   {
    "id": "rail_plank_blot",
    "name": "The Plank-Eater Blot",
+   "double": true,
    "enemies": [
     "scrawl_blot",
     "scrawl_blot"
@@ -322,6 +323,7 @@
   {
    "id": "tower_tock_blots",
    "name": "Tick and Tock Blots",
+   "double": true,
    "enemies": [
     "scrawl_blot",
     "scrawl_blot",
@@ -379,6 +381,42 @@
     }
    ],
    "description": "The Stopped Tower's Warden, guardian of the Time Stone. GUARD when it winds up, and don't waste big hits the turn before its hands spin backwards.",
+   "story_only": true
+  },
+  {
+   "id": "oq_twins",
+   "trainer": "Nell and Nate",
+   "name": "Lamplighter Twins Nell and Nate",
+   "double": true,
+   "enemies": [
+    "flash",
+    "black_widow",
+    "boba_fett",
+    "loki"
+   ],
+   "description": "The lamplighter's grandchildren. They do everything together, battles included: a double battle.",
+   "story_only": true
+  },
+  {
+   "id": "warden_echoes",
+   "name": "BOSS: The Warden Echoes",
+   "double": true,
+   "enemies": [
+    "ink_warden",
+    "rift_warden"
+   ],
+   "phases": [
+    {
+     "at_hp": 50,
+     "text": "The echo flickers, then burns brighter. It isn't fading yet!",
+     "effect": {
+      "stat": "atk",
+      "stages": 1,
+      "target": "self"
+     }
+    }
+   ],
+   "description": "An optional fight in the Clock Room after the Warden falls: the ink remembers the Ink Warden and the Rift Warden and sends both at once. A double battle. GUARD when they gather power.",
    "story_only": true
   }
  ]

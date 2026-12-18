@@ -38,6 +38,11 @@ var guardian := false
 ## In a trust test, false means the hero never yields: you have to bring them to 0 HP (Kratos).
 var trust_yields := true
 var hits := 0                 # attacks so far: keeps each attack's roll different within a turn
+## A double battle (two heroes out on each side, scripts/battle/double_battle.gd). slots holds the team index of the
+## hero in each of the two places on each side (-1 = empty). In a double battle `active` is only who is acting or
+## being looked at right now; slots is the field.
+var double := false
+var slots: Array = [[0, -1], [0, -1]]
 
 
 func fighter(side: int) -> Fighter:
@@ -92,6 +97,8 @@ func clone() -> BattleState:
 	s.seed = seed
 	s.luck = luck
 	s.hits = hits
+	s.double = double
+	s.slots = [(slots[0] as Array).duplicate(), (slots[1] as Array).duplicate()]
 	return s
 
 
@@ -102,4 +109,4 @@ func snapshot() -> Dictionary:
 		for f in teams[side]:
 			var ff: Fighter = f
 			t[side].append({"uid": ff.uid, "hp": ff.hp, "pp": ff.pp.duplicate(), "guard": ff.last_guard_turn, "dodge": ff.last_dodge_turn, "charging": ff.charging, "transformed": ff.transformed, "level": ff.level})
-	return {"turn": turn, "teams": t, "active": active.duplicate(), "phase": phase, "result": result, "bag": bag.duplicate(), "stones_used": stones_used.duplicate()}
+	return {"turn": turn, "teams": t, "active": active.duplicate(), "slots": slots.duplicate(true), "phase": phase, "result": result, "bag": bag.duplicate(), "stones_used": stones_used.duplicate()}

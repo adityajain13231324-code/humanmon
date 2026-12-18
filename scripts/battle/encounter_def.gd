@@ -13,6 +13,8 @@ var yields := true
 var phases: Array[Dictionary] = []
 var bag: Dictionary = {}
 var enemy_ids: Array[String] = []
+## A double battle: two heroes out on each side at once (when both teams have two who can fight).
+var double := false
 
 
 static func from_dict(d: Dictionary, errors: Array[String], source: String) -> EncounterDef:
@@ -29,6 +31,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 	e.name = str(d["name"])
 	e.description = str(d.get("description", ""))
 	e.story_only = bool(d.get("story_only", false))
+	if d.has("double") and not d["double"] is bool:
+		errors.append("%s double must be a boolean" % where)
+	else:
+		e.double = d.get("double", false)
 	if d.has("trust") and not d["trust"] is bool:
 		errors.append("%s trust must be a boolean" % where)
 	else:

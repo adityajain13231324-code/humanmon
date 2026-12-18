@@ -419,6 +419,27 @@
      "move": "wander"
     }
    ]
+  },
+  {
+   "id": "oq_twin_nell",
+   "sprite": "kogane_girl",
+   "x": 30,
+   "y": 10,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "oq_twins",
+   "level": 19,
+   "flag": "oq_twins_won",
+   "background": "clockspire"
+  },
+  {
+   "id": "oq_twin_nate",
+   "sprite": "kogane_kid2",
+   "x": 31,
+   "y": 10,
+   "facing": "down",
+   "move": "still"
   }
  ],
  "overlays": [
