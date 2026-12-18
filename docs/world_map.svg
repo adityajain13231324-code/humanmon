@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="HUMANMON world map: built places and planned chapters"><style>.reg{font:700 26px "Pixelify Sans",system-ui,sans-serif;fill:#14200f}.nm{font:800 20px Nunito,system-ui,sans-serif;fill:#14200f}.nt{font:700 15px Nunito,system-ui,sans-serif;fill:#22301c}.halo{fill:#fffdf6;stroke:#fffdf6;stroke-width:6px;stroke-linejoin:round}.lg{font:700 17px Nunito,system-ui,sans-serif;fill:#14200f}</style>
+<defs><pattern id="waves" width="40" height="16" patternUnits="userSpaceOnUse"><path d="M0 8 q10 -6 20 0 t20 0" fill="none" stroke="#7fb6e0" stroke-width="2" opacity=".45"/></pattern><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="1000" fill="#3f86c4"/><rect width="1600" height="1000" fill="url(#waves)"/>
+<path d="M70 140 C240 40 560 70 760 150 C930 70 1180 60 1360 110 C1520 150 1570 260 1560 420 C1555 560 1500 700 1360 760 C1240 815 1120 900 960 915 C820 930 700 925 560 915 C400 905 220 880 120 790 C40 710 30 560 40 420 C45 300 30 210 70 140 Z" fill="#6fae4f" stroke="#2e5e2a" stroke-width="6"/>
+<path d="M120 790 C220 880 400 905 560 915 C700 925 820 930 960 915 C1120 900 1240 815 1360 760 L1380 790 C1250 860 1130 935 960 950 C800 965 600 960 420 945 C260 930 150 880 100 810Z" fill="#e8d38a" opacity=".9"/>
+<path d="M655 360 L700 295 L745 360Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M686 316 L700 295 L714 316Z" fill="#f4f1ea"/>
+<path d="M701.5 339.0 L760 254.5 L818.5 339.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M741.8 281.8 L760 254.5 L778.2 281.8Z" fill="#f4f1ea"/>
+<path d="M780.5 353.0 L830 281.5 L879.5 353.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M814.6 304.6 L830 281.5 L845.4 304.6Z" fill="#f4f1ea"/>
+<path d="M859.5 307.0 L900 248.5 L940.5 307.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M887.4 267.4 L900 248.5 L912.6 267.4Z" fill="#f4f1ea"/>
+<path d="M515 270 L560 205 L605 270Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M546 226 L560 205 L574 226Z" fill="#f4f1ea"/>
+<path d="M964.0 224.0 L1000 172.0 L1036.0 224.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M988.8 188.8 L1000 172.0 L1011.2 188.8Z" fill="#f4f1ea"/>
+<path d="M604.0 224.0 L640 172.0 L676.0 224.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M628.8 188.8 L640 172.0 L651.2 188.8Z" fill="#f4f1ea"/>
+<path d="M1379.5 547.0 L1420 488.5 L1460.5 547.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M1407.4 507.4 L1420 488.5 L1432.6 507.4Z" fill="#f4f1ea"/>
+<path d="M1464.0 494.0 L1500 442.0 L1536.0 494.0Z" fill="#8a7a62" stroke="#4d4234" stroke-width="3"/><path d="M1488.8 458.8 L1500 442.0 L1511.2 458.8Z" fill="#f4f1ea"/>
+<path d="M955 120 C990 260 930 380 1000 470 C1060 550 1010 640 1080 720 C1140 790 1120 860 1150 930" fill="none" stroke="#3f86c4" stroke-width="16" stroke-linecap="round"/>
+<g fill="#3f7f39" opacity=".85"><circle cx="156.0" cy="380" r="27.0"/><circle cx="180" cy="362.0" r="27.0"/><circle cx="204.0" cy="380" r="27.0"/><circle cx="180" cy="398.0" r="27.0"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="310.0" cy="470" r="22.5"/><circle cx="330" cy="455.0" r="22.5"/><circle cx="350.0" cy="470" r="22.5"/><circle cx="330" cy="485.0" r="22.5"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="1102.0" cy="720" r="20.25"/><circle cx="1120" cy="706.5" r="20.25"/><circle cx="1138.0" cy="720" r="20.25"/><circle cx="1120" cy="733.5" r="20.25"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="1268.0" cy="600" r="24.75"/><circle cx="1290" cy="583.5" r="24.75"/><circle cx="1312.0" cy="600" r="24.75"/><circle cx="1290" cy="616.5" r="24.75"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="634.0" cy="720" r="18.0"/><circle cx="650" cy="708.0" r="18.0"/><circle cx="666.0" cy="720" r="18.0"/><circle cx="650" cy="732.0" r="18.0"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="1430.0" cy="640" r="22.5"/><circle cx="1450" cy="625.0" r="22.5"/><circle cx="1470.0" cy="640" r="22.5"/><circle cx="1450" cy="655.0" r="22.5"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="442.0" cy="780" r="20.25"/><circle cx="460" cy="766.5" r="20.25"/><circle cx="478.0" cy="780" r="20.25"/><circle cx="460" cy="793.5" r="20.25"/></g>
+<g fill="#3f7f39" opacity=".85"><circle cx="544.0" cy="470" r="18.0"/><circle cx="560" cy="458.0" r="18.0"/><circle cx="576.0" cy="470" r="18.0"/><circle cx="560" cy="482.0" r="18.0"/></g>
+<ellipse cx="690" cy="70" rx="70" ry="28" fill="#f4f7fb" opacity=".9"/>
+<ellipse cx="910" cy="70" rx="70" ry="28" fill="#f4f7fb" opacity=".9"/>
+<ellipse cx="1420" cy="70" rx="70" ry="28" fill="#f4f7fb" opacity=".9"/>
+<ellipse cx="1540" cy="95" rx="70" ry="28" fill="#f4f7fb" opacity=".9"/>
+<ellipse cx="560" cy="60" rx="70" ry="28" fill="#f4f7fb" opacity=".9"/>
+<ellipse cx="905" cy="670" rx="360" ry="235" fill="#d23c3c" fill-opacity=".14" stroke="#d23c3c" stroke-width="3" stroke-dasharray=""/>
+<ellipse cx="1090" cy="255" rx="245" ry="150" fill="#3c78d8" fill-opacity=".14" stroke="#3c78d8" stroke-width="3" stroke-dasharray="10 8"/>
+<ellipse cx="1380" cy="410" rx="190" ry="150" fill="#3fae5a" fill-opacity=".14" stroke="#3fae5a" stroke-width="3" stroke-dasharray="10 8"/>
+<ellipse cx="270" cy="630" rx="230" ry="185" fill="#e8862a" fill-opacity=".14" stroke="#e8862a" stroke-width="3" stroke-dasharray="10 8"/>
+<ellipse cx="420" cy="280" rx="250" ry="180" fill="#8e4fc9" fill-opacity=".14" stroke="#8e4fc9" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="1095" y="790" text-anchor="middle" class="reg halo">Chapter 1: Reality</text><text x="1095" y="790" text-anchor="middle" class="reg">Chapter 1: Reality</text>
+<text x="1090" y="135" text-anchor="middle" class="reg halo">Chapter 2: Space</text><text x="1090" y="135" text-anchor="middle" class="reg">Chapter 2: Space</text>
+<text x="1440" y="585" text-anchor="middle" class="reg halo">Chapter 3: Time</text><text x="1440" y="585" text-anchor="middle" class="reg">Chapter 3: Time</text>
+<text x="270" y="470" text-anchor="middle" class="reg halo">Chapter 4: Soul</text><text x="270" y="470" text-anchor="middle" class="reg">Chapter 4: Soul</text>
+<text x="470" y="125" text-anchor="middle" class="reg halo">Chapter 5: Power</text><text x="470" y="125" text-anchor="middle" class="reg">Chapter 5: Power</text>
+<text x="800" y="44" text-anchor="middle" class="reg halo">Finale</text><text x="800" y="44" text-anchor="middle" class="reg">Finale</text>
+<line x1="800" y1="820" x2="590" y2="860" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="800" y1="820" x2="590" y2="860" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="800" y1="820" x2="800" y2="705" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="800" y1="820" x2="800" y2="705" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="800" y1="705" x2="800" y2="605" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="800" y1="705" x2="800" y2="605" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="800" y1="605" x2="585" y2="585" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="800" y1="605" x2="585" y2="585" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="800" y1="605" x2="1035" y2="605" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="800" y1="605" x2="1035" y2="605" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="800" y1="605" x2="800" y2="480" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="800" y1="605" x2="800" y2="480" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="1035" y1="605" x2="1225" y2="655" stroke="#5a3e1e" stroke-width="13" stroke-linecap="round"/><line x1="1035" y1="605" x2="1225" y2="655" stroke="#e9c77d" stroke-width="7" stroke-linecap="round"/>
+<line x1="800" y1="480" x2="945" y2="365" stroke="#2b2b2b" stroke-width="4"/>
+<line x1="800" y1="480" x2="945" y2="365" stroke="#3c78d8" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="945" y1="365" x2="1090" y2="255" stroke="#2b2b2b" stroke-width="4"/>
+<line x1="945" y1="365" x2="1090" y2="255" stroke="#3c78d8" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="1090" y1="255" x2="1290" y2="170" stroke="#2b2b2b" stroke-width="4"/>
+<line x1="1090" y1="255" x2="1290" y2="170" stroke="#3c78d8" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="1035" y1="605" x2="1215" y2="500" stroke="#3fae5a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="1215" y1="500" x2="1345" y2="410" stroke="#3fae5a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="1345" y1="410" x2="1475" y2="305" stroke="#3fae5a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="585" y1="585" x2="415" y2="610" stroke="#e8862a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="415" y1="610" x2="255" y2="715" stroke="#e8862a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="415" y1="610" x2="150" y2="560" stroke="#e8862a" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="800" y1="480" x2="610" y2="385" stroke="#8e4fc9" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="610" y1="385" x2="425" y2="285" stroke="#8e4fc9" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="425" y1="285" x2="250" y2="190" stroke="#8e4fc9" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="800" y1="820" x2="985" y2="860" stroke="#e6c229" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="1290" y1="170" x2="800" y2="120" stroke="#f4f1ea" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="250" y1="190" x2="800" y2="120" stroke="#f4f1ea" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<line x1="1475" y1="305" x2="800" y2="120" stroke="#f4f1ea" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+<rect x="783" y="803" width="34" height="34" rx="5" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="800" y="862" text-anchor="middle" class="nm halo">Hopewell Town</text><text x="800" y="862" text-anchor="middle" class="nm">Hopewell Town</text>
+<text x="800" y="882" text-anchor="middle" class="nt halo">Home, Hale&#x27;s Lab, Center, Mart</text><text x="800" y="882" text-anchor="middle" class="nt">Home, Hale&#x27;s Lab, Center, Mart</text>
+<circle cx="590" cy="860" r="14" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="590" y="902" text-anchor="middle" class="nm halo">Comet Hollow</text><text x="590" y="902" text-anchor="middle" class="nm">Comet Hollow</text>
+<text x="590" y="922" text-anchor="middle" class="nt halo">The brass device and its notch</text><text x="590" y="922" text-anchor="middle" class="nt">The brass device and its notch</text>
+<circle cx="800" cy="705" r="11" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="800" y="747" text-anchor="middle" class="nm halo">Route 1</text><text x="800" y="747" text-anchor="middle" class="nm">Route 1</text>
+<text x="800" y="767" text-anchor="middle" class="nt halo">Six Pedestals, Kratos</text><text x="800" y="767" text-anchor="middle" class="nt">Six Pedestals, Kratos</text>
+<circle cx="800" cy="605" r="11" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="800" y="647" text-anchor="middle" class="nm halo">Three-Way Fork</text><text x="800" y="647" text-anchor="middle" class="nm">Three-Way Fork</text>
+<text x="800" y="667" text-anchor="middle" class="nt halo">Goku, Rival Jun</text><text x="800" y="667" text-anchor="middle" class="nt">Goku, Rival Jun</text>
+<path d="M585 564 L606 585 L585 606 L564 585Z" fill="#d23c3c" stroke="#3a2410" stroke-width="5"/>
+<text x="585" y="627" text-anchor="middle" class="nm halo">Sable Ink Cave</text><text x="585" y="627" text-anchor="middle" class="nm">Sable Ink Cave</text>
+<text x="585" y="647" text-anchor="middle" class="nt halo">Ink Warden: Reality awake</text><text x="585" y="647" text-anchor="middle" class="nt">Ink Warden: Reality awake</text>
+<rect x="1018" y="588" width="34" height="34" rx="5" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="1035" y="647" text-anchor="middle" class="nm halo">Kogane Crossing</text><text x="1035" y="647" text-anchor="middle" class="nm">Kogane Crossing</text>
+<text x="1035" y="667" text-anchor="middle" class="nt halo">Shrine, Dojo, Inn, the Pagoda</text><text x="1035" y="667" text-anchor="middle" class="nt">Shrine, Dojo, Inn, the Pagoda</text>
+<circle cx="1225" cy="655" r="11" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="1225" y="697" text-anchor="middle" class="nm halo">Bamboo Grove</text><text x="1225" y="697" text-anchor="middle" class="nm">Bamboo Grove</text>
+<text x="1225" y="717" text-anchor="middle" class="nt halo">The Shinobi heroes</text><text x="1225" y="717" text-anchor="middle" class="nt">The Shinobi heroes</text>
+<circle cx="800" cy="480" r="11" fill="#f3c64b" stroke="#3a2410" stroke-width="5"/>
+<text x="800" y="522" text-anchor="middle" class="nm halo">Windline Ridge</text><text x="800" y="522" text-anchor="middle" class="nm">Windline Ridge</text>
+<text x="800" y="542" text-anchor="middle" class="nt halo">Ropeway station (shut)</text><text x="800" y="542" text-anchor="middle" class="nt">Ropeway station (shut)</text>
+<circle cx="945" cy="365" r="30" fill="#3c78d8" opacity=".28"/><circle cx="945" cy="365" r="11" fill="#ffffff" stroke="#3c78d8" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="945" y="407" text-anchor="middle" class="nm halo">Windline Ropeway</text><text x="945" y="407" text-anchor="middle" class="nm">Windline Ropeway</text>
+<text x="945" y="427" text-anchor="middle" class="nt halo">3 cable towers, War Machine</text><text x="945" y="427" text-anchor="middle" class="nt">3 cable towers, War Machine</text>
+<circle cx="1090" cy="255" r="30" fill="#3c78d8" opacity=".28"/><rect x="1073" y="238" width="34" height="34" rx="5" fill="#ffffff" stroke="#3c78d8" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="1090" y="297" text-anchor="middle" class="nm halo">Skystep Haven</text><text x="1090" y="297" text-anchor="middle" class="nm">Skystep Haven</text>
+<text x="1090" y="317" text-anchor="middle" class="nt halo">Town 3. Rival Jun, battle 2</text><text x="1090" y="317" text-anchor="middle" class="nt">Town 3. Rival Jun, battle 2</text>
+<circle cx="1290" cy="170" r="30" fill="#3c78d8" opacity=".28"/><path d="M1290 149 L1311 170 L1290 191 L1269 170Z" fill="#ffffff" stroke="#3c78d8" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="1290" y="212" text-anchor="middle" class="nm halo">The Skysteps</text><text x="1290" y="212" text-anchor="middle" class="nm">The Skysteps</text>
+<text x="1290" y="232" text-anchor="middle" class="nt halo">Rift Warden: Space wakes, STEP</text><text x="1290" y="232" text-anchor="middle" class="nt">Rift Warden: Space wakes, STEP</text>
+<circle cx="1215" cy="500" r="11" fill="#ffffff" stroke="#3fae5a" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="1215" y="542" text-anchor="middle" class="nm halo">North Rail</text><text x="1215" y="542" text-anchor="middle" class="nm">North Rail</text>
+<text x="1215" y="562" text-anchor="middle" class="nt halo">The washout, Kenta&#x27;s crew</text><text x="1215" y="562" text-anchor="middle" class="nt">The washout, Kenta&#x27;s crew</text>
+<rect x="1328" y="393" width="34" height="34" rx="5" fill="#ffffff" stroke="#3fae5a" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="1345" y="452" text-anchor="middle" class="nm halo">Clockspire</text><text x="1345" y="452" text-anchor="middle" class="nm">Clockspire</text>
+<text x="1345" y="472" text-anchor="middle" class="nt halo">Town 4, the stopped city</text><text x="1345" y="472" text-anchor="middle" class="nt">Town 4, the stopped city</text>
+<path d="M1475 284 L1496 305 L1475 326 L1454 305Z" fill="#ffffff" stroke="#3fae5a" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="1475" y="347" text-anchor="middle" class="nm halo">The Stopped Tower</text><text x="1475" y="347" text-anchor="middle" class="nm">The Stopped Tower</text>
+<text x="1475" y="367" text-anchor="middle" class="nt halo">Clock Warden: Time, STILL</text><text x="1475" y="367" text-anchor="middle" class="nt">Clock Warden: Time, STILL</text>
+<circle cx="415" cy="610" r="11" fill="#ffffff" stroke="#e8862a" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="415" y="652" text-anchor="middle" class="nm halo">Mire Path</text><text x="415" y="652" text-anchor="middle" class="nm">Mire Path</text>
+<text x="415" y="672" text-anchor="middle" class="nt halo">Lantern-lit boardwalks</text><text x="415" y="672" text-anchor="middle" class="nt">Lantern-lit boardwalks</text>
+<rect x="238" y="698" width="34" height="34" rx="5" fill="#ffffff" stroke="#e8862a" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="255" y="757" text-anchor="middle" class="nm halo">Lanternwick</text><text x="255" y="757" text-anchor="middle" class="nm">Lanternwick</text>
+<text x="255" y="777" text-anchor="middle" class="nt halo">Town 5, the ferry town</text><text x="255" y="777" text-anchor="middle" class="nt">Town 5, the ferry town</text>
+<path d="M150 539 L171 560 L150 581 L129 560Z" fill="#ffffff" stroke="#e8862a" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="150" y="602" text-anchor="middle" class="nm halo">Mirror Grove</text><text x="150" y="602" text-anchor="middle" class="nm">Mirror Grove</text>
+<text x="150" y="622" text-anchor="middle" class="nt halo">Lantern Warden: Soul, GLOW</text><text x="150" y="622" text-anchor="middle" class="nt">Lantern Warden: Soul, GLOW</text>
+<circle cx="610" cy="385" r="11" fill="#ffffff" stroke="#8e4fc9" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="610" y="427" text-anchor="middle" class="nm halo">Scrap Canyon</text><text x="610" y="427" text-anchor="middle" class="nm">Scrap Canyon</text>
+<text x="610" y="447" text-anchor="middle" class="nt halo">Starship graveyard</text><text x="610" y="447" text-anchor="middle" class="nt">Starship graveyard</text>
+<rect x="408" y="268" width="34" height="34" rx="5" fill="#ffffff" stroke="#8e4fc9" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="425" y="327" text-anchor="middle" class="nm halo">Ironmouth</text><text x="425" y="327" text-anchor="middle" class="nm">Ironmouth</text>
+<text x="425" y="347" text-anchor="middle" class="nt halo">Town 6, the rail yards</text><text x="425" y="347" text-anchor="middle" class="nt">Town 6, the rail yards</text>
+<path d="M250 169 L271 190 L250 211 L229 190Z" fill="#ffffff" stroke="#8e4fc9" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="250" y="232" text-anchor="middle" class="nm halo">Dead Foundry</text><text x="250" y="232" text-anchor="middle" class="nm">Dead Foundry</text>
+<text x="250" y="252" text-anchor="middle" class="nt halo">Iron Warden: Power, SMASH</text><text x="250" y="252" text-anchor="middle" class="nt">Iron Warden: Power, SMASH</text>
+<path d="M985 839 L1006 860 L985 881 L964 860Z" fill="#ffffff" stroke="#e6c229" stroke-width="5" stroke-dasharray="6 4"/>
+<text x="985" y="902" text-anchor="middle" class="nm halo">Echo Archive (Chapter 6: Mind)</text><text x="985" y="902" text-anchor="middle" class="nm">Echo Archive (Chapter 6: Mind)</text>
+<text x="985" y="922" text-anchor="middle" class="nt halo">Under the Library. Echo Warden: Mind, ECHO</text><text x="985" y="922" text-anchor="middle" class="nt">Under the Library. Echo Warden: Mind, ECHO</text>
+<circle cx="1478" cy="772" r="14" fill="#ffffff" stroke="#3c78d8" stroke-width="5"/>
+<text x="1478" y="814" text-anchor="middle" class="nm halo">Lighthouse Isle</text><text x="1478" y="814" text-anchor="middle" class="nm">Lighthouse Isle</text>
+<text x="1478" y="834" text-anchor="middle" class="nt halo">Secret. Needs STEP and GLOW</text><text x="1478" y="834" text-anchor="middle" class="nt">Secret. Needs STEP and GLOW</text>
+<circle cx="800" cy="120" r="34" fill="url(#glow)"/><circle cx="800" cy="120" r="17" fill="#fff" stroke="#14200f" stroke-width="4"/>
+<text x="800" y="162" text-anchor="middle" class="nm halo">The Blank</text><text x="800" y="162" text-anchor="middle" class="nm">The Blank</text>
+<text x="800" y="182" text-anchor="middle" class="nt halo">The Unwritten. Thanos comes first</text><text x="800" y="182" text-anchor="middle" class="nt">The Unwritten. Thanos comes first</text>
+<g transform="translate(24 858)"><rect width="300" height="132" rx="10" fill="#fffdf6" stroke="#2e5e2a" stroke-width="3"/><rect x="18" y="20" width="22" height="22" rx="4" fill="#f3c64b" stroke="#3a2410" stroke-width="4"/><text x="54" y="38" class="lg">Built and playable now</text><rect x="18" y="56" width="22" height="22" rx="4" fill="#fff" stroke="#3c78d8" stroke-width="4" stroke-dasharray="5 3"/><text x="54" y="74" class="lg">Next: Chapter 2</text><rect x="18" y="92" width="22" height="22" rx="4" fill="#fff" stroke="#777" stroke-width="4" stroke-dasharray="5 3"/><text x="54" y="110" class="lg">Planned: Chapters 3 to 6</text></g><g transform="translate(1270 870)"><rect width="300" height="100" rx="10" fill="#fffdf6" stroke="#2e5e2a" stroke-width="3"/><rect x="18" y="18" width="20" height="20" rx="3" fill="#fff" stroke="#333" stroke-width="3"/><text x="50" y="34" class="lg">Town</text><circle cx="168" cy="28" r="9" fill="#fff" stroke="#333" stroke-width="3"/><text x="186" y="34" class="lg">Route</text><path d="M28 52 L40 64 L28 76 L16 64Z" fill="#fff" stroke="#333" stroke-width="3"/><text x="50" y="70" class="lg">Warden</text><circle cx="168" cy="64" r="9" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="168" cy="64" r="3" fill="#333"/><text x="186" y="70" class="lg">Site</text></g>
+</svg>
