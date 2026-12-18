@@ -5,6 +5,7 @@ Writes data/maps/kogane_mart.json plus the ground/above pictures, and a preview 
 Run: python tools/make_kogane_mart.py
 """
 import json
+import room_decor
 import os
 import sys
 
@@ -33,6 +34,9 @@ SHELVES = [(7, 4), (10, 4)]       # 2 wide x 2 tall free-standing shelves
 CABINET = [(2, 7), (2, 8)]
 BASKET = (11, 8)
 PLANTS = [(5, 9), (8, 9)]
+# extra pieces: (name, centre x in cells, bottom row, solid cells)
+DECOR = [('crate_oranges', 10.5, 8), ('crate_apples', 9.2, 9), ('flour_sacks', 3.4, 9), ('umbrella_stand', 11.5, 9)]
+DECOR_SOLID = [(10, 8), (9, 9), (2, 9), (3, 9), (11, 9)]
 
 
 def floor(d):
@@ -259,6 +263,10 @@ def build():
     above.alpha_composite(c.crop((0, 0, c.width, 14)), (CABINET[0][0] * T, CABINET[0][1] * T - 14))
     for p in PLANTS:
         plant(ground, p)
+    # a woven runner up the aisle and a few more things to buy (tools/room_decor.py)
+    import make_haven_rooms as hr
+    hr.runner(ground, 6, 6, 7, 8, room_decor.NAVY)
+    room_decor.dress(ground, above, DECOR)
     return ground, above
 
 
@@ -307,10 +315,12 @@ def write_map():
 
 
 def main():
+    old = json.load(open(MAP, encoding='utf-8')) if os.path.exists(MAP) else {}
     ground, above = build()
     ground.save(os.path.join(OUT, 'kogane_mart_ground.png'), optimize=True)
     above.save(os.path.join(OUT, 'kogane_mart_above.png'), optimize=True)
     write_map()
+    room_decor.block_cells(MAP, DECOR_SOLID, old.get('npcs'))
     prev = ground.copy()
     prev.alpha_composite(above)
     prev.save(os.path.join(ROOT, 'tools', 'preview', 'kogane_mart.png'))

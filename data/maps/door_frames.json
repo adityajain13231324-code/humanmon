@@ -1,5 +1,5 @@
 {
-	"_about": "Where each outdoor door's opening is drawn in the town picture (map pixels: x, y, width, height), for the door-opening animation. style: swing (one door), double (two doors from the middle), slide (sliding or glass doors), curtain (an open shop front). Measured by hand from the town pictures; tests/door_frames_test.gd checks every door warp has one.",
+	"_about": "Where each outdoor door's opening is drawn in the town picture (map pixels: x, y, width, height), for the door-opening animation. style: swing (one door), double (two doors from the middle), slide (sliding or glass doors), curtain (an open shop front). Measured by hand from the town pictures; tests/door_frames_test.gd checks every door warp has one. Open-air fronts with no door (the Kogane tea stall) and cave mouths just fade.",
 	"hopewell_town": {
 		"8,18": {"rect": [260, 557, 24, 33], "style": "swing"},
 		"15,18": {"rect": [484, 566, 24, 32], "style": "swing"},
@@ -26,5 +26,17 @@
 		"46,33": {"rect": [1475, 1027, 43, 43], "style": "double"},
 		"58,13": {"rect": [1850, 356, 58, 30], "style": "curtain"},
 		"66,13": {"rect": [2116, 403, 24, 29], "style": "double"}
+	},
+	"clockspire": {
+		"7,16": {"rect": [226, 497, 27, 31], "style": "swing"},
+		"36,16": {"rect": [1154, 497, 28, 31], "style": "swing"},
+		"21,12": {"rect": [677, 350, 54, 58], "style": "double"}
+	},
+	"skystep_haven": {
+		"20,8": {"rect": [642, 240, 27, 31], "style": "swing"},
+		"32,22": {"rect": [1026, 688, 27, 31], "style": "swing"}
+	},
+	"route1_fork": {
+		"41,8": {"rect": [1318, 256, 20, 28], "style": "swing"}
 	}
 }

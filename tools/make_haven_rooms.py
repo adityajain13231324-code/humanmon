@@ -20,6 +20,7 @@ import os
 from PIL import Image, ImageDraw, ImageFilter
 
 import chapter2_kit as kit
+import room_decor
 from pixelart import hexc, shade, new, rect, hline, vline, ellipse, rng
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,17 +42,27 @@ ROOMS = {
         'name': "Pell's Workshop",
         'back_to': ('skystep_haven', 'from_workshop'),
         'floor': ('floor_wood_a', 'floor_wood_b'),
-        'wall_props': [('wall_window', 3.0), ('tool_wall', 7.5), ('wall_window', 11.0)],
+        # wall pieces: picture, centre x in cells, (optional) where its bottom sits in pixels
+        'wall_props': [('frame_ropeway', 5.35), ('tool_wall', 7.5), ('blueprint', 9.85, 90),
+                       ('wall_window', 11.3), ('wall_sconce', 5.35, 112), ('hanging_plant', 1.0, 80)],
         # kit picture, centre x in cells, bottom row, blocked cells
         'furniture': [
             ('bookshelf_a', 2.0, 4, [(1, 4), (2, 4)]),
+            ('bookshelf_b', 4.0, 4, [(3, 4), (4, 4)]),
             ('workbench', 7.5, 4, [(6, 4), (7, 4), (8, 4)]),
+            ('tool_chest', 10.0, 4, [(10, 4)]),
             ('fireplace', 13.25, 4, [(12, 4), (13, 4), (14, 4)]),
             ('ropeway_model', 7.5, 7, [(6, 6), (7, 6), (8, 6), (6, 7), (7, 7), (8, 7)]),
+            ('drafting_table', 2.75, 7, [(2, 7), (3, 7)]),
+            ('stool', 3.0, 8, []),
+            ('parts_bins', 1.75, 6, [(1, 6)]),
+            ('cat_bed', 13.0, 7, []),
+            ('sawhorse_planks', 10.9, 9, [(10, 9), (11, 9)]),
             ('crates', 13.5, 9, [(13, 9), (14, 9)]),
             ('barrel', 14.5, 8, [(14, 8)]),
+            ('trunk', 4.6, 9, [(4, 9)]),
             ('plant_pot', 1.5, 9, [(1, 9)]),
-            ('bookshelf_b', 4.0, 4, [(3, 4), (4, 4)]),
+            ('book_pile', 5.2, 4, []),
         ],
         'rug': [(x, y) for x in range(11, 14) for y in (6, 7)],
         'signs': {'haven_workshop_model': [(6, 7), (7, 7), (8, 7)], 'haven_workshop_bench': [(6, 4), (7, 4), (8, 4)],
@@ -66,16 +77,26 @@ ROOMS = {
         'name': 'Skystep Lodge',
         'back_to': ('skystep_haven', 'from_lodge'),
         'floor': ('floor_wood_b', 'floor_wood_a'),
-        'wall_props': [('wall_window', 2.5), ('wall_window', 6.0), ('wall_window', 12.5)],
+        'wallpaper': 'stripes',
+        'wall_props': [('bottle_shelf', 3.0, 100), ('key_rack', 1.45, 70), ('wall_window', 5.6),
+                       ('wall_sconce', 6.85, 108), ('wall_sconce', 10.15, 108), ('frame_sea', 12.25, 86),
+                       ('garland', 8.5, 66)],
         'furniture': [
             ('counter', 3.0, 5, [(2, 5), (3, 5), (4, 5)]),
             ('fireplace', 8.5, 4, [(7, 4), (8, 4), (9, 4)]),
-            ('bed_blue', 11.5, 5, [(11, 4), (11, 5)]),
+            ('bed_blue', 10.75, 5, [(10, 4), (11, 4), (10, 5), (11, 5)]),
+            ('nightstand', 12.25, 4, [(12, 4)]),
             ('bed_red', 13.75, 5, [(13, 4), (13, 5), (14, 4), (14, 5)]),
-            ('table_round', 6.0, 7, [(5, 7), (6, 7)]),
+            ('chair_down', 4.0, 6, []),
+            ('chair_down', 6.0, 6, []),
+            ('dining_table', 5.0, 7, [(4, 7), (5, 7), (6, 7)]),
+            ('chair_up', 5.0, 8, [(5, 8)]),
             ('table_round', 11.0, 8, [(10, 8), (11, 8)]),
+            ('coat_rack', 1.5, 7, [(1, 7)]),
+            ('suitcases', 14.5, 7, [(14, 7)]),
+            ('umbrella_stand', 6.3, 9, [(6, 9)]),
             ('plant_pot', 1.5, 9, [(1, 9)]),
-            ('plant_pot', 14.5, 9, [(14, 9)]),
+            ('fern_tall', 14.5, 9, [(14, 9)]),
             ('barrel', 4.5, 9, [(4, 9)]),
         ],
         'rug': [(x, y) for x in range(7, 10) for y in (6, 7)],
@@ -93,9 +114,34 @@ ROOMS = {
 def floor(img, names):
     for y in range(3, 10):
         for x in range(1, 15):
-            img.alpha_composite(kit.tile(names[(x * 3 + y) % 2] if (x + y) % 5 else names[0]), (x * T, y * T))
+            img.alpha_composite(get_tile(names[(x * 3 + y) % 2] if (x + y) % 5 else names[0]), (x * T, y * T))
     for x in DOOR:
-        img.alpha_composite(kit.tile(names[0]), (x * T, 10 * T))
+        img.alpha_composite(get_tile(names[0]), (x * T, 10 * T))
+
+
+def get_tile(name):
+    return room_decor.tile(name) or kit.tile(name)
+
+
+def wallpaper(img, kind):
+    """A pattern over the plaster between the beam and the wainscot."""
+    if not kind:
+        return
+    d = ImageDraw.Draw(img)
+    top, bot = WALL_TOP, FLOOR_TOP - 25
+    base, a, b = {'stripes': (room_decor.CREAM[3], room_decor.CREAM[2], None),
+                  'teal': (room_decor.k.TEAL[3], room_decor.k.TEAL[2], room_decor.OCHRE[4]),
+                  'lemon': (room_decor.k.ramp('8a7a3a', 'c0a850', 'e8d27c', 'f4e6a6', 'fff6d4')[3],
+                            room_decor.k.ramp('8a7a3a', 'c0a850', 'e8d27c', 'f4e6a6', 'fff6d4')[2], room_decor.NAVY[3]),
+                  'rose': (room_decor.k.ramp('6a3a3a', '9a5a56', 'c8847a', 'e4b0a4', 'f6dcd2')[3],
+                           room_decor.k.ramp('6a3a3a', '9a5a56', 'c8847a', 'e4b0a4', 'f6dcd2')[2], room_decor.CREAM[4])}[kind]
+    rect(d, LEFT, top, RIGHT - LEFT, bot - top, base)
+    for x in range(LEFT + 6, RIGHT, 16):
+        rect(d, x, top, 4, bot - top, a)
+        if b:
+            for y in range(top + 8, bot - 4, 16):
+                cx = x + 10
+                d.polygon([(cx, y - 2), (cx + 2, y), (cx, y + 2), (cx - 2, y)], fill=b)
 
 
 def back_wall(img):
@@ -103,6 +149,7 @@ def back_wall(img):
     for y in range(WALL_TOP, FLOOR_TOP, T):
         for x in range(LEFT, RIGHT, T):
             img.alpha_composite(kit.tile('plaster'), (x, y))
+    wallpaper(img, _CURRENT.get('wallpaper'))
     # a timber beam along the top, posts every few cells, and a plank wainscot along the bottom
     rect(d, LEFT, WALL_TOP - 8, RIGHT - LEFT, 10, kit.INK)
     rect(d, LEFT, WALL_TOP - 7, RIGHT - LEFT, 8, kit.TIMBER[2])
@@ -197,21 +244,76 @@ def light(img, at):
     img.alpha_composite(day.filter(ImageFilter.GaussianBlur(20)))
 
 
+_CURRENT = {}
+
+
 def draw(room):
+    _CURRENT.clear()
+    _CURRENT.update(room)
     img = Image.new('RGBA', (W * T, H * T), VOID + (255,) if len(VOID) == 3 else VOID)
     above = new(W * T, H * T)
     floor(img, room['floor'])
     back_wall(img)
-    for (name, cx) in room['wall_props']:
-        pic = kit.prop(name)
-        img.alpha_composite(pic, (int(cx * T - pic.width / 2), FLOOR_TOP - 30 - pic.height))
+    for wp in room['wall_props']:
+        name, cx = wp[0], wp[1]
+        bottom = wp[2] if len(wp) > 2 else FLOOR_TOP - 30      # an optional height: where the piece's bottom sits
+        pic = get_prop(name)
+        img.alpha_composite(pic, (int(cx * T - pic.width / 2), int(bottom - pic.height)))
+    for r in room.get('runners', []):
+        runner(img, *r)
     rug(img, room['rug'])
     for (name, cx, row, cells) in sorted(room['furniture'], key=lambda f: f[2]):
-        place(img, above, kit.prop(name), cx, row)
+        place(img, above, get_prop(name), cx, row)
     side_walls_and_frame(img)
     front_wall(img)
     light(img, room['light'])
+    windows_light(img, [wp[1] for wp in room['wall_props'] if wp[0] == 'wall_window'])
+    corners(img)
     return img, above
+
+
+def get_prop(name):
+    """A small piece drawn by tools/room_decor.py, or a kit picture."""
+    return room_decor.prop(name) or kit.prop(name)
+
+
+def runner(img, x0, y0, x1, y1, pal=None):
+    """A woven runner rug in pixels (cells x0..x1, y0..y1 inclusive), drawn in code so any size fits."""
+    pal = pal or room_decor.NAVY
+    d = ImageDraw.Draw(img)
+    X0, Y0, X1, Y1 = x0 * T + 4, y0 * T + 6, (x1 + 1) * T - 4, (y1 + 1) * T - 6
+    rect(d, X0, Y0, X1 - X0, Y1 - Y0, kit.INK)
+    rect(d, X0 + 1, Y0 + 1, X1 - X0 - 2, Y1 - Y0 - 2, pal[2])
+    d.rectangle([X0 + 4, Y0 + 4, X1 - 5, Y1 - 5], outline=pal[4])
+    d.rectangle([X0 + 7, Y0 + 7, X1 - 8, Y1 - 8], outline=pal[1])
+    for x in range(X0 + 12, X1 - 12, 12):
+        cy = (Y0 + Y1) // 2
+        d.polygon([(x, cy - 4), (x + 4, cy), (x, cy + 4), (x - 4, cy)], fill=room_decor.CREAM[3])
+    for x in range(X0 + 2, X1 - 1, 4):
+        vline(d, x, Y0 - 3, 3, room_decor.CREAM[2])
+        vline(d, x, Y1, 3, room_decor.CREAM[2])
+
+
+def windows_light(img, xs):
+    """Soft daylight falling from each window across the floor."""
+    lay = new(img.width, img.height)
+    d = ImageDraw.Draw(lay)
+    for cx in xs:
+        x = cx * T
+        d.polygon([(x - 18, FLOOR_TOP + 2), (x + 18, FLOOR_TOP + 2), (x + 56, FLOOR_TOP + 120), (x + 6, FLOOR_TOP + 120)],
+                  fill=(255, 246, 214, 34))
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(6)))
+
+
+def corners(img):
+    """A little shade along the side walls and in the front corners, so the room has depth."""
+    lay = new(img.width, img.height)
+    d = ImageDraw.Draw(lay)
+    for x0 in (LEFT, RIGHT - 18):
+        d.rectangle([x0, FLOOR_TOP, x0 + 18, FLOOR_BOT], fill=(20, 10, 6, 40))
+    for (x0, x1) in ((LEFT, LEFT + 90), (RIGHT - 90, RIGHT)):
+        d.ellipse([x0 - 40, FLOOR_BOT - 60, x1 + 40, FLOOR_BOT + 40], fill=(20, 10, 6, 34))
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10)))
 
 
 def grid(room):

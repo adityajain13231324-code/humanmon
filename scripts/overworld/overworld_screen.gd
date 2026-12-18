@@ -829,9 +829,17 @@ func _build_hud() -> void:
 func _on_enter() -> void:
 	busy = true
 	var exit_door := _exit_door()
+	var stepping_in := _door_enter_ready()
 	var tw := create_tween()
-	tw.tween_property(_flash, "color:a", 0.0, 0.35 if exit_door == null else 0.2)
+	tw.tween_property(_flash, "color:a", 0.0, 0.35 if exit_door == null else 0.2).set_ease(Tween.EASE_OUT)
+	if stepping_in:
+		_step_in_door(tw)
 	await tw.finished
+	if stepping_in:
+		player.position = Actor.feet(player.cell)
+		player.modulate = Color.WHITE
+		player.sprite.frame = int(Actor.ROWS.get(player.facing, 0)) * 3
+		main.call("sfx_pitched", "door_close", 1.0)
 	if exit_door != null:
 		await exit_door.play_exit(player, self)
 		main.call("sfx_pitched", "door_close", float(DoorOpening.SOUND_PITCH.get(exit_door.style, 1.0)))
@@ -1265,8 +1273,17 @@ func _warp(w: Dictionary) -> void:
 		player.face("up")
 		await door.play_enter(player, self)
 	session["door_exit"] = map.indoor and not target.indoor   # coming back out: step out of the doorway outside
+	# going in: step in over the threshold on the other side (see _step_in_door)
+	session["door_enter"] = target.indoor and not map.indoor and str(w.get("kind", "")) != "" and not bool(w.get("quiet", false))
 	var tw := create_tween()
-	tw.tween_property(_flash, "color:a", 1.0, 0.18)
+	if map.indoor and not target.indoor and not _reduced_motion() and str(w.get("kind", "")) == "step":
+		# leaving a room: keep walking out through the doorway into the daylight as the screen fades
+		tw.set_parallel(true)
+		tw.tween_property(player, "position:y", player.position.y + 14.0, 0.22)
+		tw.tween_property(player, "modulate:a", 0.0, 0.2)
+		tw.tween_property(_flash, "color:a", 1.0, 0.22).set_ease(Tween.EASE_IN)
+	else:
+		tw.tween_property(_flash, "color:a", 1.0, 0.18).set_ease(Tween.EASE_IN)
 	await tw.finished
 	story["map"] = target.id
 	Story.note_visit(story, target.id)
@@ -1308,6 +1325,34 @@ func _pagoda_door_ok(w: Dictionary) -> bool:
 	if not Pagoda.is_inside(map.id):
 		_save()   # saved outside the door: a reload during the climb starts here
 	return true
+
+
+## Just came in through a door: true when the player should be seen stepping in over the threshold (they stand on
+## the doormat and the cell below is the doorway).
+func _door_enter_ready() -> bool:
+	if not bool(session.get("door_enter", false)):
+		return false
+	session["door_enter"] = false
+	if player == null or not map.indoor or _reduced_motion():
+		return false
+	if map.warp_at(player.cell + Vector2i.DOWN).is_empty():
+		return false
+	player.face("up")
+	player.position = Actor.feet(player.cell) + Vector2(0, 22)
+	player.modulate = Color(0.35, 0.33, 0.38, 0.0)
+	return true
+
+
+## Steps the player up out of the doorway onto the mat while the screen fades in: walk frames, out of the shade.
+func _step_in_door(tw: Tween) -> void:
+	tw.set_parallel(true)
+	tw.tween_property(player, "position", Actor.feet(player.cell), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(player, "modulate", Color.WHITE, 0.26)
+	var row := int(Actor.ROWS.get("up", 0))
+	for i in 3:
+		get_tree().create_timer(0.1 * i).timeout.connect(func() -> void:
+			if is_instance_valid(player) and not player.moving:
+				player.sprite.frame = row * 3 + (1 + i % 2))
 
 
 ## Just came out of a building: the door the player stands in front of, ready to play its closing, or null.

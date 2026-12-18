@@ -15,6 +15,7 @@ Drawn in code to match the Kogane rooms: warm plank floor, cream plaster with da
 a near-black surround, a stone step at the door.
 """
 import json
+import room_decor
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -565,12 +566,19 @@ def preview(img, above):
     out.save(PREVIEW)
 
 
+# extra pieces from tools/room_decor.py: (name, centre x in cells, bottom row) and the cells they make solid
+DECOR = [('bench_long', 4.0, 9), ('suitcases', 14.5, 6), ('flower_pot', 2.5, 9)]
+DECOR_SOLID = [(3, 9), (4, 9), (14, 6)]
+
+
 def main():
     img, above = draw()
+    room_decor.dress(img, above, DECOR)
     os.makedirs(OUT, exist_ok=True)
     img.save(os.path.join(OUT, 'kogane_gatehouse_ground.png'))
     above.save(os.path.join(OUT, 'kogane_gatehouse_above.png'))
     write_map()
+    room_decor.block_cells(MAP, DECOR_SOLID)
     preview(img, above)
     print('wrote kogane_gatehouse')
 

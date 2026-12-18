@@ -38,6 +38,7 @@ var _typing := false
 ## describe relative speed against the new slower baseline, not engine time.
 const COMBAT_SPEED_SCALE := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
 var _knock_tween: Array = [null, null]
+var _ult_hit_pending := false   # the next damage is an ultimate landing: a big shake, a longer freeze
 var _combat_speed: float = COMBAT_SPEED_SCALE[SaveGame.DEFAULT_BATTLE_SPEED]
 var _attack_side := -1
 var _attack_started_usec := 0
@@ -499,8 +500,10 @@ func _play(events: Array) -> void:
 				if bool(e.get("ultimate", false)):
 					_sfx("charge")
 					_ultimate_backdrop(mid)
+					_ult_hit_pending = true
 					if not _reduced():
 						_flash = 0.42
+						_shake = maxf(_shake, 4.0)   # the ground rumbles as it charges
 				elif studio_contact < 0.0:
 					_sfx(str(MOVE_SFX.get(mid, "attack")))
 				var impact := Callable()
@@ -791,15 +794,20 @@ func _catch_shake() -> void:
 func _catch_done(e: Dictionary) -> void:
 	var col := Stones.color(str(e["stone"]))
 	_finish_gem_tw()
-	_sfx("item_get")
+	_sfx("catch_sting")
 	if _gem == null or not is_instance_valid(_gem):
 		return
 	if _reduced():
 		_gem.queue_free()
 		return
-	_burst(_gem.position, GauntletUI.GOLD_HI, 18, 140.0)
-	_burst(_gem.position, col, 10, 80.0)
-	_flash = 0.35
+	# the Stone clicks shut: a freeze, a ring of light, stars and a GOTCHA!
+	_hit_stop(0.1)
+	_burst(_gem.position, GauntletUI.GOLD_HI, 26, 170.0)
+	_burst(_gem.position, col, 14, 90.0)
+	_burst(_gem.position, Color.WHITE, 10, 220.0)
+	_popups.append({"text": "GOTCHA!", "pos": _gem.position + Vector2(0, -30), "t": 0.0, "big": true})
+	_shake = 5.0
+	_flash = 0.45
 	var g := _gem
 	var tw := _battle_tween()
 	tw.tween_property(g, "glow", 1.4, 0.2)
@@ -892,14 +900,25 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 			# Do not wash out a clip's own colored impact effects.
 			_flash = (0.24 if bool(e.get("_authored_fx", false)) else 0.55) if big else 0.0
 		var sp: Dictionary = _sprite[side]
+		var ult := _ult_hit_pending
+		_ult_hit_pending = false
+		if ult:
+			_shake = 13.0
+			_flash = maxf(_flash, 0.5)
+			_burst(_sprite_center(side), Color.WHITE, 16, 190.0)
+		if big or ult:
+			_hit_stop(0.12 if ult else 0.06)   # a tiny freeze on the hit so it lands with weight
+		if ult:
+			_sfx("heavy_hit")   # a deep thump under an ultimate (a normal hit keeps its one impact sound)
 		if not bool(e.get("_studio_fx", false)):
-			_knockback(side, big)
+			_knockback(side, big or ult)
 		if not bool(e.get("_studio_fx", false)) and not bool(e.get("_authored_fx", false)):
 			# a spray of sparks where the hit lands: gold when it's super effective, grey when it barely works
 			var col := Color("ffd54a") if str(e.get("effect", "")) == Stones.SUPER else (Color("9aa0b4") if str(e.get("effect", "")) == Stones.WEAK else Color("ffb070"))
 			_burst(_sprite_center(side), col, 12 if big else 7, 150.0 if big else 100.0)
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
-		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big})
+		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big or ult,
+			"weak": str(e.get("effect", "")) == Stones.WEAK})
 		if crit:
 			_flash = maxf(_flash, 0.5)   # a crit always flashes, even over a clip's own effects
 	if crit:
@@ -1224,6 +1243,22 @@ const KO_HIT_STOP := 0.12
 
 ## A knock-out lands harder: everything freezes for a beat, then a strong shake.
 ## Reduced Motion keeps the beat but skips the shake and flash.
+## Freezes both fighters' animation for a moment (hit-stop), so a big hit lands with weight. Off with Reduced Motion.
+func _hit_stop(seconds: float) -> void:
+	if _reduced():
+		return
+	var texs: Array = []
+	for sd in [0, 1]:
+		var t: FighterSprite = _sprite[sd]["tex"]
+		if t != null and t.is_processing():
+			t.set_process(false)
+			texs.append(t)
+	await get_tree().create_timer(seconds / maxf(_combat_speed, 0.25), true, false, true).timeout
+	for t in texs:
+		if is_instance_valid(t):
+			t.set_process(true)
+
+
 func _ko_hit_stop(side: int) -> void:
 	var tex: FighterSprite = _sprite[side]["tex"]
 	tex.set_process(false)
@@ -2379,7 +2414,11 @@ func _draw_hud(ci: Control) -> void:
 			pos += Vector2(0, -34.0 * k - 10.0 * sin(minf(k * 6.0, PI)))
 		var big := bool(p["big"])
 		var col := Color("7fe08f") if bool(p.get("heal", false)) else (Color("ffd23a") if big else Color.WHITE)
+		if bool(p.get("weak", false)):
+			col = Color("b8bccc")
 		var sz := 26 if big else 20
+		if not bool(p.get("still", false)):
+			sz = int(round(sz * (1.0 + 0.45 * clampf(1.0 - k * 7.0, 0.0, 1.0))))   # pops in big, then settles
 		if bool(p.get("crit", false)):
 			col = Color("ff7a3d")
 			sz = 14
