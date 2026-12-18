@@ -254,6 +254,8 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 func music_track() -> String:
 	if map.music != "" and bool(main.call("has_music", map.music)):
 		return map.music
+	if map.music_fallback != "" and bool(main.call("has_music", map.music_fallback)):
+		return map.music_fallback
 	if map.id == Story.COMET_HOLLOW and bool(main.call("has_music", "comet_hollow")):
 		return "comet_hollow"
 	var want := "town"

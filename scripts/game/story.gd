@@ -25,7 +25,7 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"route1", "route1_fork", "kogane_crossing", "kogane_clinic", "kogane_tea_stall", "kogane_mart",
 		"kogane_home_1", "kogane_home_3", "kogane_home_10", "kogane_inn", "kogane_dojo", "kogane_bathhouse", "kogane_shrine_hall",
 		"sable_ink_cave", "windline_ridge", "kogane_bamboo_grove", "kogane_gatehouse", "kogane_approach",
-		"windline_cable_trail", "skystep_haven", "skysteps",
+		"windline_cable_trail", "skystep_haven", "skysteps", "haven_workshop", "haven_lodge",
 		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge",
 		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps"]

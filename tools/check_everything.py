@@ -83,6 +83,7 @@ TESTS = [
     ("shinobi_studio_regressions.gd", "every Shinobi frame", 15),
     ("every_scene_test.gd", "THE WHOLE GAME: every map, person, sign, exit, battle and menu", 40),
     ("balance_check.gd", "how hard each Chapter 1 fight is", 15),
+    ("chapter2_balance.gd", "how hard each Chapter 2 fight is", 10),
 ]
 SCENES = [
     ("overworld_regressions.tscn", "Story Mode input and visual settings", 8),

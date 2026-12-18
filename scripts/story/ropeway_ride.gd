@@ -59,6 +59,7 @@ func _ready() -> void:
 		_birds.append([_rng.randf_range(0, 1), _rng.randf_range(60, 160), _rng.randf_range(0, TAU)])
 	_caption = "WINDLINE ROPEWAY" if up else "BACK DOWN TO WINDLINE RIDGE"
 	_sound("door_close")
+	_sound("ch2_ropeway_start")   # the owner's sound, if it's in (assets/sfx/chapter2/); silent otherwise
 	if quick:
 		t = LENGTH * 0.75
 
@@ -88,6 +89,7 @@ func _process(delta: float) -> void:
 			if not quick:
 				_shake = 1.0
 			_sound("bump")
+			_sound("ch2_ropeway_tower")
 	var tl := t / LENGTH
 	_caption_a = clampf(minf(t / 0.6, (0.3 - tl) / 0.1), 0.0, 1.0) if tl < 0.4 else clampf(minf((tl - 0.78) / 0.06, (1.02 - tl) / 0.06), 0.0, 1.0)
 	if tl >= 0.78 and _caption != _arrival():
@@ -114,6 +116,7 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
+	_sound("ch2_ropeway_dock")
 	finished.emit()
 
 

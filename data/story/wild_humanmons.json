@@ -1,7 +1,7 @@
 {
  "_about": "Wild Humanmons that wander the tall grass. Areas: where they appear (map + every tall-grass tile on it), how many at once, how long they stay, their level range and who can appear (weight = how often). Lines: what each one says when you walk up to them, when they break out of a Stone, and when they're caught. Humanmons already in your team never appear. Pool entries may add \"when\" (\"day\", \"night\" or \"rain\": only then) and \"mood\": \"shy\" (steps away if you walk straight at it), \"proud\" (walks up and challenges you) or \"sleepy\" (naps at night only and stays put). Rules: scripts/game/wild_rules.gd.",
  "areas": {
-  "skysteps": {"map": "skysteps", "name": "The Skysteps", "max_out": 2, "first_delay": 4, "respawn": [12, 24], "stay": [70, 120], "level": [14, 18], "min_distance": 5, "patches": [[4, 27, 4, 2], [18, 27, 3, 2], [18, 18, 3, 2], [6, 14, 4, 2], [7, 6, 2, 2]], "pool": [{"id": "boba_fett", "weight": 40}, {"id": "loki", "weight": 30, "mood": "shy"}, {"id": "edward_elric", "weight": 27, "mood": "proud"}, {"id": "thor", "weight": 3, "mood": "proud"}]},
+  "skysteps": {"map": "skysteps", "name": "The Skysteps", "max_out": 2, "first_delay": 4, "respawn": [12, 24], "stay": [70, 120], "level": [13, 17], "min_distance": 5, "patches": [[4, 27, 4, 2], [18, 27, 3, 2], [20, 19, 3, 2], [5, 19, 3, 2], [5, 8, 2, 2]], "pool": [{"id": "boba_fett", "weight": 40}, {"id": "loki", "weight": 30, "mood": "shy"}, {"id": "edward_elric", "weight": 27, "mood": "proud"}, {"id": "thor", "weight": 3, "mood": "proud"}]},
   "north_meadow": {
    "map": "hopewell_town",
    "name": "North Meadow",

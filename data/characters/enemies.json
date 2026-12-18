@@ -86,8 +86,8 @@
    "name": "Rift Warden",
    "kind": "boss",
    "stone": "space",
-   "hp": 300,
-   "atk": 14,
+   "hp": 260,
+   "atk": 12,
    "def": 13,
    "spd": 11,
    "moves": [

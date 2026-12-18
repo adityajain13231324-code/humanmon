@@ -98,59 +98,129 @@ def apply_sky(ground, islands, sky_img, W, H):
 
 
 def undersides(img, islands, W, H, seed=3):
-    """A rocky underside hanging below every island, and a rock lip along every edge where the grass ends."""
+    """The rock that hangs under every island, drawn from the island's own outline: a soil band with roots under the
+    grass, then layered rock strata that taper to a rounded point, lit from the left, outlined against the sky, with
+    moss, vines and a few blue crystal glints. Also gives the grass a clean edge where it meets the sky."""
+    m = np.zeros((H, W), bool)
+    for (x, y) in islands:
+        m[y, x] = True
+    mask = mt.to_px(m, 6)
+    PH, PW = mask.shape
+    arr = np.array(img)
+    rock = np.zeros((PH, PW), bool)
+    shade_map = np.zeros((PH, PW), np.float32)
+    band = np.full((PH, PW), -1, np.int32)
+    # split into islands (connected groups of cells) so each gets its own taper
+    from collections import deque
+    seen, groups = set(), []
+    for c in islands:
+        if c in seen:
+            continue
+        g, q = [], deque([c])
+        seen.add(c)
+        while q:
+            a = q.popleft()
+            g.append(a)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (a[0] + dx, a[1] + dy)
+                if n in islands and n not in seen:
+                    seen.add(n)
+                    q.append(n)
+        groups.append(g)
+    for gi, g in enumerate(groups):
+        xs = [c[0] for c in g]
+        ys = [c[1] for c in g]
+        gm = np.zeros((H, W), bool)
+        for (x, y) in g:
+            gm[y, x] = True
+        gmask = mt.to_px(gm, 6)
+        px0, px1 = min(xs) * T - 6, (max(xs) + 1) * T + 6
+        cx, hw = (px0 + px1) / 2, max(8, (px1 - px0) / 2)
+        maxd = min(5.2 * T, 1.6 * T + (max(ys) - min(ys) + 1) * T * 0.45 + hw * 0.2)
+        r = rng('und', seed, gi)
+        ph = [r.uniform(0, 6.28) for _ in range(4)]
+        for x in range(max(0, int(px0)), min(PW, int(px1))):
+            col = np.nonzero(gmask[:, x])[0]       # this island's own pixels only
+            if len(col) == 0:
+                continue
+            bot = col.max()
+            t = (x - cx) / hw
+            prof = max(0.0, 1 - t * t) ** 0.65
+            wob = 0.82 + 0.1 * math.sin(x / 13 + ph[0]) + 0.06 * math.sin(x / 5.3 + ph[1]) + 0.04 * math.sin(x / 2.1 + ph[2])
+            depth = int(10 + maxd * prof * wob)
+            for y in range(bot + 1, min(PH, bot + depth)):
+                if mask[y, x]:
+                    break
+                rock[y, x] = True
+                k = y - bot
+                band[y, x] = k
+                shade_map[y, x] = t
+    # colour the rock: soil, then strata bands that follow the island's bottom edge
+    ramp_c = [np.array(c[:3]) for c in ROCK_RAMP]
+    soil = np.array(hexc('4a3424')[:3])
+    soil_d = np.array(hexc('2e2016')[:3])
+    ys_, xs_ = np.nonzero(rock)
+    for y, x in zip(ys_, xs_):
+        k = band[y, x]
+        t = shade_map[y, x]
+        if k <= 3:
+            c = soil if k <= 2 else soil_d
+        else:
+            sb = int((k + 3 * math.sin(x / 9.0)) // 9)
+            base = 3 if sb % 3 == 0 else (2 if sb % 3 == 1 else 2)
+            if (k + int(3 * math.sin(x / 9.0))) % 9 == 0:
+                base = 1
+            light = -t * 1.3 - k / 120.0
+            idx = int(round(min(4, max(0, base + light))))
+            c = ramp_c[idx]
+        arr[y, x, :3] = c
+        arr[y, x, 3] = 255
+    # outline the rock against the sky
+    edge = rock & ~(np.roll(rock, 1, 0) & np.roll(rock, -1, 0) & np.roll(rock, 1, 1) & np.roll(rock, -1, 1))
+    edge &= ~mask
+    arr[edge, :3] = np.array(INK_ROCK[:3])
+    # a dark rim round the grass where it meets the sky (sides and back), the bottom gets the soil band
+    grass_edge = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
+    arr[grass_edge & ~rock, :3] = np.array(hexc('2f5a2a')[:3])
+    img.paste(Image.fromarray(arr, 'RGBA'))
     d = ImageDraw.Draw(img)
-    isl = set(islands)
-    # undersides: for each column, from the lowest island cell down a few tiles, tapering
-    cols = {}
-    for (x, y) in isl:
-        if (x, y + 1) not in isl:
-            cols.setdefault(x, []).append(y)
-    shadow = new(W * T, H * T)
-    sd = ImageDraw.Draw(shadow)
-    for x, ys in cols.items():
-        for y in ys:
-            r = rng('under', seed, x, y)
-            # how deep the rock hangs: deeper under the middle of the island (count cells above)
-            depth_cells = sum(1 for yy in range(y, -1, -1) if (x, yy) in isl)
-            depth = int(min(4.5, 1.2 + depth_cells * 0.28) * T) + r.randint(-8, 8)
-            x0, y0 = x * T, (y + 1) * T - 6
-            pts = [(x0 - 2, y0), (x0 + T + 2, y0)]
-            k = 0
-            while k <= T:
-                pts.append((x0 + T - k, y0 + depth - abs(k - T // 2) // 2 + r.randint(-6, 4)))
-                k += 8
-            d.polygon(pts, fill=ROCK_D)
-            d.polygon([(x0 + 4, y0), (x0 + T - 4, y0), (x0 + T // 2, y0 + depth - 10)], fill=ROCK)
-            for s in range(3):
-                yy = y0 + 6 + s * (depth // 4)
-                hline(d, x0 + 6 + s * 2, yy, T - 14 - s * 4, ROCK_L if s == 0 else ROCK_DD)
-            sd.rectangle([x0, y0 + depth - 10, x0 + T, y0 + depth + 30], fill=(40, 60, 90, 30))
-    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)))
-    d = ImageDraw.Draw(img)
-    # the rock lip: where the island meets sky on the bottom and sides
-    for (x, y) in sorted(isl):
-        x0, y0 = x * T, y * T
-        if (x, y + 1) not in isl:
-            for kk in range(-4, T, 7):
-                r = rng('ulip', x, y, kk)
-                w, h = r.randint(9, 13), r.randint(8, 14)
-                ellipse(d, x0 + kk, y0 + T - h + 2, w, h + 4, ROCK_D)
-                ellipse(d, x0 + kk, y0 + T - h, w, h + 2, ROCK)
-                ellipse(d, x0 + kk + 2, y0 + T - h + 1, w // 2, 3, ROCK_L)
-        for side in (-1, 1):
-            if (x + side, y) not in isl:
-                ex = x0 + (T - 10 if side == 1 else -2)
-                for kk in range(-2, T, 7):
-                    r = rng('slip', x, y, kk, side)
-                    w, h = r.randint(8, 12), r.randint(9, 13)
-                    ellipse(d, ex + 2, y0 + kk, w, h, ROCK_D)
-                    ellipse(d, ex, y0 + kk, w, h, ROCK)
-        if (x, y - 1) not in isl:
-            for kk in range(0, T, 6):
-                r = rng('tlip', x, y, kk)
-                ellipse(d, x0 + kk - 1, y0 - 3, r.randint(7, 10), 6, hexc('4f9a3c'))
-                ellipse(d, x0 + kk, y0 - 4, r.randint(6, 9), 5, hexc('6fbf54'))
+    # vertical cracks, moss, roots, vines and crystal glints
+    r = rng('underdeco', seed)
+    pts = list(zip(ys_, xs_))
+    for _ in range(len(pts) // 260):
+        y, x = pts[r.randrange(len(pts))]
+        k = band[y, x]
+        if k < 8:
+            continue
+        roll = r.random()
+        if roll < 0.35:
+            d.line([(x, y), (x + r.randint(-2, 2), y + r.randint(4, 10))], fill=ROCK_RAMP[1])
+        elif roll < 0.6:
+            ellipse(d, x - 2, y - 1, r.randint(4, 7), 3, MOSS_C[r.randint(0, 1)])
+        elif roll < 0.68:
+            d.polygon([(x, y), (x + 2, y - 5), (x + 4, y)], fill=hexc('6ab4f0'))
+            d.point((x + 2, y - 3), fill=hexc('dff4ff'))
+    # roots and vines hanging out of the soil band under the grass
+    for x in range(0, PW, 3):
+        col = np.nonzero(rock[:, x])[0]
+        if len(col) == 0 or r.random() > 0.22:
+            continue
+        top = col.min()
+        L = r.randint(4, 16)
+        if r.random() < 0.6:
+            d.line([(x, top + 2), (x + r.randint(-2, 2), top + L)], fill=hexc('5a3e26'))
+        else:
+            y = top + 2
+            for _ in range(L // 3):
+                ellipse(d, x - 1 + r.randint(-1, 1), y, 3, 3, LEAF_C[r.randint(0, 1)])
+                y += 3
+    return mask
+
+
+INK_ROCK = hexc('2a2230')
+ROCK_RAMP = [hexc('4a4034'), hexc('6a5c48'), hexc('8a7a5e'), hexc('a8977a'), hexc('c6b694')]   # dark to light
+MOSS_C = [hexc('5a8a3c'), hexc('76a84a')]
+LEAF_C = [hexc('3f8a3c'), hexc('5ab84c')]
 
 
 def chains(img, anchors):
@@ -168,46 +238,62 @@ def chains(img, anchors):
 
 
 def rope_bridge(img, above, cells, horizontal=True):
-    """A plank bridge with rope rails over open sky. cells: the walkable bridge cells."""
+    """A plank bridge over open sky, assembled from the kit: deck tiles (planks with sky showing between them), a
+    mooring post at each corner and two hand ropes with hangers down to the deck. cells: the walkable bridge cells."""
+    import chapter2_kit as kit
     d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
     xs = [c[0] for c in cells]
     ys = [c[1] for c in cells]
     x0, x1 = min(xs) * T, (max(xs) + 1) * T
     y0, y1 = min(ys) * T, (max(ys) + 1) * T
+    post = kit.prop('mooring_post')
+    rope, rope_d = hexc('d8c08a'), hexc('7a6238')
     if horizontal:
-        rect(d, x0 - 6, y0 + 4, x1 - x0 + 12, y1 - y0 - 4, PLANK_D)
-        for px in range(x0 - 4, x1 + 4, 8):
-            r = rng('plank', px, y0)
-            rect(d, px, y0 + 6, 7, y1 - y0 - 10, PLANK if r.random() < 0.7 else PLANK_L)
-            vline(d, px + 6, y0 + 6, y1 - y0 - 10, PLANK_D)
-            d.point((px + 3, y0 + 8), fill=PLANK_D)
-        rect(d, x0 - 6, y1 - 4, x1 - x0 + 12, 6, (30, 40, 60, 60))       # shadow under the deck
-        for yy, layer in ((y0 + 2, a), (y1 - 6, d)):
-            pts = []
-            for k in range(0, x1 - x0 + 13, 4):
-                sag = math.sin(k / (x1 - x0 + 12) * math.pi) * 5
-                pts.append((x0 - 6 + k, yy + sag))
-            layer.line(pts, fill=ROPE_D, width=3)
-            layer.line([(p[0], p[1] - 1) for p in pts], fill=ROPE, width=1)
-        for px in (x0 - 8, x1 + 2):
-            for yy, layer in ((y0 - 10, a), (y1 - 14, d)):
-                rect(layer, px, yy, 6, 16, hexc('6e4626'))
-                vline(layer, px + 1, yy, 16, hexc('b07a48'))
+        dy0, dy1 = y0 + 8, y1 - 6                       # the deck, a little narrower than the two walking rows
+        # shadow on the sky below the deck
+        sh = new(img.width, img.height)
+        ImageDraw.Draw(sh).rectangle([x0 - 4, dy1 + 2, x1 + 4, dy1 + 12], fill=(30, 50, 90, 70))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
+        d = ImageDraw.Draw(img)
+        deck = new(x1 - x0 + 16, dy1 - dy0)
+        for k, xx in enumerate(range(0, deck.width, T)):
+            t = kit.tile('deck_h_a' if k % 2 == 0 else 'deck_h_b')
+            deck.alpha_composite(t.crop((0, 0, T, deck.height)), (xx, 0))
+        img.alpha_composite(deck, (x0 - 8, dy0))
+        rect(d, x0 - 8, dy0 - 2, x1 - x0 + 16, 3, rope_d)       # the stringers along both edges
+        rect(d, x0 - 8, dy1 - 1, x1 - x0 + 16, 3, rope_d)
+        hline(d, x0 - 8, dy0 - 2, x1 - x0 + 16, rope)
+        for (yy, layer) in ((dy0 - 14, d), (dy1 - 12, a)):       # back rope behind you, front rope in front
+            n = (x1 - x0 + 16) // 4
+            pts = [(x0 - 8 + i * 4, yy + math.sin(i / n * math.pi) * 6) for i in range(n + 1)]
+            for (px, py) in pts[::4]:
+                layer.line([(px, py), (px, py + 13)], fill=rope_d)
+            layer.line(pts, fill=INK_ROCK, width=3)
+            layer.line(pts, fill=rope, width=1)
+        for (px, py, layer) in ((x0 - 14, dy0 - 26, img), (x1 + 2, dy0 - 26, img), (x0 - 14, dy1 - 24, above), (x1 + 2, dy1 - 24, above)):
+            layer.alpha_composite(post, (px, py))
     else:
-        rect(d, x0 + 4, y0 - 6, x1 - x0 - 8, y1 - y0 + 12, PLANK_D)
-        for py in range(y0 - 4, y1 + 4, 8):
-            r = rng('plankv', x0, py)
-            rect(d, x0 + 6, py, x1 - x0 - 12, 7, PLANK if r.random() < 0.7 else PLANK_L)
-            hline(d, x0 + 6, py + 6, x1 - x0 - 12, PLANK_D)
-        for xx in (x0 + 2, x1 - 6):
-            pts = [(xx + math.sin(k / (y1 - y0 + 12) * math.pi) * (3 if xx < x0 + 10 else -3), y0 - 6 + k)
-                   for k in range(0, y1 - y0 + 13, 4)]
-            d.line(pts, fill=ROPE_D, width=3)
-            d.line([(p[0] + 1, p[1]) for p in pts], fill=ROPE, width=1)
-        for py in (y0 - 12, y1 - 2):
-            for xx in (x0 + 1, x1 - 7):
-                rect(d, xx, py, 6, 14, hexc('6e4626'))
-                vline(d, xx + 1, py, 14, hexc('b07a48'))
+        dx0, dx1 = x0 + 8, x1 - 8
+        sh = new(img.width, img.height)
+        ImageDraw.Draw(sh).rectangle([dx0 + 6, y0, dx1 + 8, y1], fill=(30, 50, 90, 60))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
+        d = ImageDraw.Draw(img)
+        deck = new(dx1 - dx0, y1 - y0 + 16)
+        for k, yy in enumerate(range(0, deck.height, T)):
+            t = kit.tile('deck_v_a' if k % 2 == 0 else 'deck_v_b')
+            deck.alpha_composite(t.crop((0, 0, deck.width, T)), (0, yy))
+        img.alpha_composite(deck, (dx0, y0 - 8))
+        rect(d, dx0 - 2, y0 - 8, 3, y1 - y0 + 16, rope_d)
+        rect(d, dx1 - 1, y0 - 8, 3, y1 - y0 + 16, rope_d)
+        for xx in (dx0 - 4, dx1 + 2):
+            n = (y1 - y0 + 16) // 4
+            pts = [(xx + math.sin(i / n * math.pi) * (2 if xx < dx0 else -2), y0 - 8 + i * 4 - 10) for i in range(n + 1)]
+            for (px, py) in pts[::4]:
+                d.line([(px, py), (px + (3 if xx < dx0 else -3), py + 10)], fill=rope_d)
+            d.line(pts, fill=INK_ROCK, width=3)
+            d.line(pts, fill=rope, width=1)
+        for (px, py, layer) in ((dx0 - 12, y0 - 34, img), (dx1 - 4, y0 - 34, img), (dx0 - 12, y1 - 18, above), (dx1 - 4, y1 - 18, above)):
+            layer.alpha_composite(post, (px, py))
 
 
 def flag_line(layer, p0, p1, seed=0, sag=10):

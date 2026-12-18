@@ -154,6 +154,8 @@ Every image, sound, font or music file in the game is listed here with where it 
 | `assets/overworld/route1_destinations/skystep_haven_{ground,above}.png`, `tools/preview/skystep_haven.png` | Drawn by `tools/make_skystep_haven.py` with the town kit and `tools/sky_islands.py` | This project | Original, no outside material | Chapter 2: Skystep Haven |
 | `assets/overworld/route1_destinations/skysteps_{ground,above,rift,rift_scar}.png`, `tools/preview/skysteps.png` | Drawn by `tools/make_skysteps.py` with `tools/sky_islands.py` | This project | Original, no outside material | Chapter 2: the Skysteps and the Rift |
 | `assets/battle/sheets/rift_warden.png`, `assets/battle/backgrounds/skysteps_background.png` | Drawn by `tools/make_rift_warden.py` | This project | Original, no outside material | Chapter 2 boss and its battle background |
+| `assets/overworld/kit/chapter2/tiles/*.png`, `assets/overworld/kit/chapter2/props/*.png`, `assets/overworld/people/haven_cat.png`, `tools/preview/chapter2_kit.png` | Drawn by `tools/chapter2_kit.py` | This project | Original, no outside material | Chapter 2 tiles, buildings, towers, island pieces and furniture, placed by the map makers |
+| `assets/overworld/route1_destinations/haven_workshop_{ground,above}.png`, `haven_lodge_{ground,above}.png`, `tools/preview/haven_workshop.png`, `tools/preview/haven_lodge.png` | Drawn by `tools/make_haven_rooms.py` from the Chapter 2 kit | This project | Original, no outside material | Chapter 2: Pell's Workshop and the Skystep Lodge |
 
 No third-party asset packs (Kenney, Ninja Adventure, LimeZu and so on) are used. The sound pack above is the owner's own.
 

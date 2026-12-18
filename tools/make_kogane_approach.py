@@ -85,7 +85,7 @@ def make_map():
         'id': 'kogane_approach',
         'name': 'Kogane Approach',
         'width': W, 'height': H, 'tile': T, 'indoor': False,
-        'music': 'kogane_crossing', 'ambience': 'route1_stream_wind',
+        'music': 'kogane_approach', 'music_fallback': 'kogane_crossing', 'ambience': 'route1_stream_wind',
         'ground': 'res://assets/overworld/route1_destinations/kogane_approach_ground.png',
         'above': 'res://assets/overworld/route1_destinations/kogane_approach_above.png',
         'spawns': {'entrance': [4, 14, 'up'], 'from_kogane': [28, 7, 'left']},

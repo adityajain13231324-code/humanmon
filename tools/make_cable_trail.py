@@ -27,6 +27,8 @@ import make_route1_art as r1
 import make_fork_art as fk
 import make_kogane_art as kg
 import make_windline_art as wl
+import chapter2_kit as kit
+from PIL import ImageFilter
 from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
 
 ROOT = r1.ROOT
@@ -184,151 +186,91 @@ def stone_block(d, x, y, w, h):
         row += 1
 
 
+OVERLAYS = []                         # story pictures: the fixed gear, the clean sails (filled by the painters)
+KIT_DIR = 'res://assets/overworld/kit/chapter2/props/'
+
+
+def stand(img, above, pic, x, bottom, above_from):
+    """Put a kit picture with its bottom-left at (x, bottom), a soft shadow under it, and the part higher than
+    above_from on the above layer so people walking behind it are hidden."""
+    y = bottom - pic.height
+    sh = new(img.width, img.height)
+    ImageDraw.Draw(sh).ellipse([x + 8, bottom - 12, x + pic.width + 10, bottom + 10], fill=(20, 50, 30, 70))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
+    img.alpha_composite(pic, (x, y))
+    if above_from > y:
+        above.alpha_composite(pic.crop((0, 0, pic.width, above_from - y)), (x, y))
+    return y
+
+
 def paint_gearhouse(img, above):
-    """A squat stone tower house with a blue roof, a big gear window (empty: the gear is gone) and the cable
-    pulley on top, the cable running over it."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
+    """Tower one (kit picture): a stone tower house with a slate roof. The round gear window shows an empty hole
+    with ink running down until the gear is fixed (a story overlay swaps in the brass gear), and the cable pulley
+    sits on the roof ridge."""
     x, y, w, h = GEARHOUSE
-    px, py, pw = x * T + 6, y * T + 18, w * T - 12
-    bottom = (y + h) * T
-    rect(d, px + 4, bottom - 4, pw, 8, (20, 50, 30, 70))          # shadow
-    stone_block(d, px, py + 22, pw, bottom - py - 22)
-    # the door
-    dx = (x + 2) * T + 4
-    rect(d, dx - 1, bottom - 40, 26, 40, STONE_D)
-    rect(d, dx + 1, bottom - 38, 22, 38, hexc('6a4428'))
-    for k in range(3):
-        vline(d, dx + 6 + k * 6, bottom - 36, 34, hexc('553519'))
-    rect(d, dx + 17, bottom - 20, 3, 3, hexc('d8b060'))
-    # the gear window, empty, ink stains running down the stone
-    gx, gy = px + 22, py + 42
-    ellipse(d, gx - 14, gy - 14, 28, 28, STONE_D)
-    ellipse(d, gx - 12, gy - 12, 24, 24, hexc('2c2a28'))
-    vline(d, gx, gy - 12, 24, hexc('3c3a36'))
-    hline(d, gx - 12, gy, 24, hexc('3c3a36'))
-    for k in range(4):
-        r = rng('gearink', k)
-        sx = gx - 8 + k * 5
-        vline(d, sx, gy + 12, r.randint(6, 16), INK)
-    gx2 = px + pw - 26
-    for k in range(3):                                              # a second, small window with a lamp
-        rect(d, gx2 - 7, gy - 10, 14, 18, STONE_D)
-        rect(d, gx2 - 5, gy - 8, 10, 14, hexc('f2d690'))
-        vline(d, gx2, gy - 8, 14, STONE_D)
-    # roof (on the above layer: it rises over people standing at the door)
-    ry = py
-    pts = [(px - 6, ry + 26), (px + pw // 2, ry - 6), (px + pw + 6, ry + 26)]
-    a.polygon(pts, fill=ROOF, outline=ROOF_D)
-    for k in range(1, 6):
-        yy = ry - 6 + k * 6
-        half = (yy - (ry - 6)) * (pw + 12) / 2 / 32
-        a.line([(px + pw // 2 - half, yy), (px + pw // 2 + half, yy)], fill=ROOF_L if k % 2 else ROOF_D)
-    # the pulley on the roof ridge, where the cable runs
-    cx, cy = px + pw // 2, ry - 14
-    rect(a, cx - 3, cy, 6, 10, STEEL_D)
-    a.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], outline=STEEL_D, width=3)
-    ellipse(a, cx - 3, cy - 3, 6, 6, STEEL_L)
-    CABLE_TOPS.append((cx, cy - 8))
+    pic = kit.prop('gearhouse')
+    px, bottom = x * T - 6, (y + h) * T
+    top = stand(img, above, pic, px, bottom, (y + 1) * T)
+    # the gear window on the wall, left of the door
+    gw = kit.prop('gear_window_broken')
+    wx, wy = px + 6 + 16, bottom - 52
+    img.alpha_composite(gw, (wx, wy))
+    OVERLAYS.append({'texture': KIT_DIR + 'gear_window_fixed.png', 'x': wx, 'y': wy, 'show_if': 'tower_gear_fixed'})
+    # the pulley on the ridge, where the cable runs
+    a = ImageDraw.Draw(above)
+    cx, cy = px + pic.width // 2, top - 4
+    rect(a, cx - 3, cy, 6, 12, kit.IRON[1])
+    a.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], outline=kit.INK, width=5)
+    a.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], outline=kit.IRON[2], width=3)
+    ellipse(a, cx - 3, cy - 3, 6, 6, kit.BRASS[3])
+    CABLE_TOPS.append((cx, cy - 9))
 
 
 def paint_windmill(img, above):
-    """A timber tower with a four-sailed windmill that drives the cable's brake. The brake hatch at its foot is
-    sealed with hard ink (the REVEAL wall in front of it)."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
+    """Tower two (kit picture): a timber windmill on a stone plinth. Its sails are their own picture: inked and still
+    until the brake is fixed, then a clean set turns slowly (a story overlay). The brake hatch at its foot is sealed
+    with hard ink, the reveal wall in front of it."""
     x, y, w, h = WINDMILL
-    bx0, bx1 = x * T + 12, (x + w) * T - 12
-    top, bottom = y * T + 4, (y + h) * T
-    rect(d, bx0 + 4, bottom - 4, bx1 - bx0, 8, (20, 50, 30, 70))
-    # a stone plinth
-    stone_block(d, bx0 - 6, bottom - 34, bx1 - bx0 + 12, 34)
+    pic = kit.prop('windmill_low')
+    px, bottom = x * T, (y + h) * T
+    top = stand(img, above, pic, px, bottom, (y + 1) * T)
+    mid = px + pic.width // 2
     # the brake hatch on the plinth, right above the ink wall cell
+    d = ImageDraw.Draw(img)
     hx = INK_WALL[0] * T + 4
-    rect(d, hx, bottom - 30, 24, 28, STEEL_D)
-    rect(d, hx + 2, bottom - 28, 20, 26, hexc('6e5a3a'))
-    hline(d, hx + 2, bottom - 18, 20, STEEL_D)
-    # timber legs tapering up, with cross braces (ground: they're behind you when you stand at the hatch)
-    mid = (bx0 + bx1) // 2
-    for (x0, x1) in ((bx0 + 6, mid - 14), (bx1 - 6, mid + 14)):
-        d.line([(x0, bottom - 34), (x1, top + 20)], fill=WOOD_D, width=7)
-        d.line([(x0, bottom - 34), (x1, top + 20)], fill=WOOD, width=4)
-    for k in range(4):
-        yy = bottom - 50 - k * 26
-        t0 = (bottom - 34 - yy) / (bottom - 34 - top - 20)
-        lx = bx0 + 6 + (mid - 14 - bx0 - 6) * t0
-        rx = bx1 - 6 + (mid + 14 - bx1 + 6) * t0
-        d.line([(lx, yy), (rx, yy)], fill=WOOD_D, width=4)
-        d.line([(lx, yy - 1), (rx, yy - 1)], fill=WOOD_L, width=1)
-    # the head house and the sails on the above layer
-    hx0, hy0 = mid - 20, top
-    a.rounded_rectangle([hx0, hy0, hx0 + 40, hy0 + 30], radius=3, fill=WOOD, outline=WOOD_D)
-    a.polygon([(hx0 - 4, hy0 + 2), (mid, hy0 - 16), (hx0 + 44, hy0 + 2)], fill=ROOF, outline=ROOF_D)
-    rect(a, hx0 + 14, hy0 + 10, 12, 12, hexc('f2d690'))
-    hub = (mid, hy0 + 16)
-    for k in range(4):
-        ang = math.radians(20 + k * 90)
-        ex, ey = hub[0] + math.cos(ang) * 58, hub[1] + math.sin(ang) * 58
-        a.line([hub, (ex, ey)], fill=WOOD_D, width=3)
-        nx, ny = -math.sin(ang), math.cos(ang)
-        p1 = (hub[0] + math.cos(ang) * 12, hub[1] + math.sin(ang) * 12)
-        quad = [p1, (ex, ey), (ex + nx * 15, ey + ny * 15), (p1[0] + nx * 9, p1[1] + ny * 9)]
-        a.polygon(quad, fill=hexc('f2ead4'), outline=WOOD_D)
-        for s in range(1, 4):
-            f = s / 4
-            qx, qy = p1[0] + (ex - p1[0]) * f, p1[1] + (ey - p1[1]) * f
-            a.line([(qx, qy), (qx + nx * (9 + 6 * f), qy + ny * (9 + 6 * f))], fill=hexc('c8b890'))
-    # ink smeared across two sails
-    for k in range(10):
-        r = rng('millink', k)
-        ellipse(a, hub[0] + r.randint(-30, 30), hub[1] + r.randint(-26, 30), r.randint(4, 8), r.randint(3, 6), INK)
-    ellipse(a, hub[0] - 5, hub[1] - 5, 10, 10, STEEL_D)
-    ellipse(a, hub[0] - 2, hub[1] - 2, 4, 4, STEEL_L)
-    # the cable sheave on top of the head house
-    rect(a, mid - 3, hy0 - 26, 6, 12, STEEL_D)
-    a.ellipse([mid - 8, hy0 - 34, mid + 8, hy0 - 18], outline=STEEL_D, width=3)
-    CABLE_TOPS.append((mid, hy0 - 33))
+    rect(d, hx - 1, bottom - 33, 26, 31, kit.INK)
+    rect(d, hx, bottom - 32, 24, 29, kit.IRON[1])
+    rect(d, hx + 2, bottom - 30, 20, 25, kit.PLANK[1])
+    for k in range(3):
+        vline(d, hx + 6 + k * 6, bottom - 29, 23, kit.PLANK[0])
+    hline(d, hx + 2, bottom - 20, 20, kit.IRON[1])
+    ellipse(d, hx + 16, bottom - 18, 4, 4, kit.BRASS[3])
+    # the sails are story overlays: inked and still until the brake is fixed, then clean and turning
+    hub = (mid, top + 50 + 18)
+    clean = kit.prop('windmill_sails_clean')
+    OVERLAYS.append({'texture': KIT_DIR + 'windmill_sails_inked.png', 'x': hub[0] - clean.width // 2,
+                     'y': hub[1] - clean.height // 2, 'hide_if': 'tower_windmill_fixed', 'front': True})
+    OVERLAYS.append({'texture': KIT_DIR + 'windmill_sails_clean.png', 'x': hub[0] - clean.width // 2,
+                     'y': hub[1] - clean.height // 2, 'show_if': 'tower_windmill_fixed', 'spin': 24, 'front': True})
+    CABLE_TOPS.append((mid, top + 50 - 46))
 
 
 def paint_anchor(img, above):
-    """The Anchor Cage: an iron cage of girders holding a huge counterweight, a big sheave on top, and the cable
-    hanging slack beside it where it jumped off."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
+    """Tower three (kit picture): an iron girder cage over the nine-tonne counterweight, the big sheave on top, and
+    the cable hanging slack down its side where it jumped off."""
     x, y, w, h = ANCHOR
-    x0, x1 = x * T + 8, (x + w) * T - 8
-    top, bottom = y * T - 40, (y + h) * T
-    rect(d, x0 + 4, bottom - 4, x1 - x0, 8, (20, 50, 30, 70))
-    stone_block(d, x0 - 4, bottom - 22, x1 - x0 + 8, 22)
-    # the counterweight inside the cage
-    cw0, cw1 = x0 + 34, x1 - 34
-    rect(d, cw0, bottom - 74, cw1 - cw0, 50, STEEL_D)
-    rect(d, cw0 + 2, bottom - 72, cw1 - cw0 - 4, 46, hexc('4a4e58'))
-    for k in range(3):
-        hline(d, cw0 + 2, bottom - 62 + k * 14, cw1 - cw0 - 4, STEEL_D)
-    hline(d, cw0 + 2, bottom - 72, cw1 - cw0 - 4, STEEL_L)
-    # girders: four posts and X braces (ground layer)
-    for px in (x0 + 4, x0 + 26, x1 - 26, x1 - 4):
-        rect(d, px - 3, top + 30, 6, bottom - 22 - top - 30, hexc('7a4636'))
-        vline(d, px - 3, top + 30, bottom - 22 - top - 30, hexc('a35a42'))
-    for yy in range(top + 34, bottom - 30, 22):
-        d.line([(x0 + 4, yy), (x0 + 26, yy + 22)], fill=hexc('5a3426'), width=2)
-        d.line([(x1 - 4, yy), (x1 - 26, yy + 22)], fill=hexc('5a3426'), width=2)
-    # top beam and the big sheave (above layer)
-    rect(a, x0 - 6, top + 24, x1 - x0 + 12, 9, hexc('7a4636'))
-    hline(a, x0 - 6, top + 24, x1 - x0 + 12, hexc('b86a4e'))
-    hline(a, x0 - 6, top + 32, x1 - x0 + 12, hexc('4a2a1e'))
-    cx, cy = (x0 + x1) // 2, top + 8
-    a.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], outline=STEEL_D, width=5)
-    for ang in range(0, 360, 45):
-        r = math.radians(ang)
-        a.line([(cx, cy), (cx + math.cos(r) * 19, cy + math.sin(r) * 19)], fill=STEEL, width=2)
-    ellipse(a, cx - 5, cy - 5, 10, 10, STEEL_L)
-    rect(a, cx - 4, cy + 18, 8, 10, STEEL_D)
-    CABLE_TOPS.append((cx, cy - 20))
-    # the slipped cable: a slack loop hanging down the cage's side (ground layer, behind the winch)
-    pts = [(cx + 20, cy - 4)]
+    pic = kit.prop('anchor_cage')
+    px, bottom = x * T, (y + h) * T
+    top = stand(img, above, pic, px, bottom, (y + 1) * T)
+    cx, cy = px + pic.width // 2, top + 42
+    CABLE_TOPS.append((cx, cy - 26))
+    d = ImageDraw.Draw(img)
+    pts = [(cx + 24, cy - 4)]
     for k in range(1, 12):
         t = k / 11
-        pts.append((cx + 26 + t * 14, cy + t * 86 + math.sin(t * math.pi) * 10))
-    d.line(pts, fill=STEEL_D, width=3)
+        pts.append((cx + 30 + t * 14, cy + t * 96 + math.sin(t * math.pi) * 10))
+    d.line(pts, fill=kit.INK, width=5)
+    d.line(pts, fill=kit.IRON[2], width=3)
 
 
 def paint_cable(above):
@@ -394,7 +336,7 @@ def write_map():
         'id': 'windline_cable_trail',
         'name': 'Windline Cable Trail',
         'width': W, 'height': H, 'tile': T, 'indoor': False,
-        'music': old.get('music', 'windline_ridge'),
+        'music': old.get('music', 'cable_trail'), 'music_fallback': old.get('music_fallback', 'windline_ridge'),
         'ambience': old.get('ambience', 'ridge_wind'),
         'ground': 'res://assets/overworld/route1_destinations/windline_cable_trail_ground.png',
         'above': 'res://assets/overworld/route1_destinations/windline_cable_trail_above.png',
@@ -406,6 +348,7 @@ def write_map():
         'signs': [{'id': k, 'cells': [list(v)]} for k, v in SIGNS.items()],
         'npcs': npcs,
         'reveal_walls': [{'id': 'windmill_brake_ink', 'x': INK_WALL[0], 'y': INK_WALL[1]}],
+        'overlays': list(OVERLAYS),
         'pickups': [{'id': 'cable_trail_potion', 'x': POTION[0], 'y': POTION[1], 'item': 'big_potion',
                      'texture': 'res://assets/overworld/route1/pickup_small_potion_32x32.png',
                      'lines': ['A Big Potion was tucked in a toolbox at the end of the trail.']}],
@@ -420,7 +363,6 @@ def write_map():
 
 
 def main():
-    data = write_map()
     t, kind, walk = build()
     place(t, kind, walk)
     ground = mt.draw_ground(t)
@@ -434,9 +376,11 @@ def main():
     wl.paint_rails(ground, kind, walk)
     above0 = new(W * T, H * T)
     CABLE_TOPS.clear()
+    OVERLAYS.clear()
     paint_gearhouse(ground, above0)
     paint_windmill(ground, above0)
     paint_anchor(ground, above0)
+    write_map()
 
     def render(tt, o):
         if o['kind'] == 'bench':

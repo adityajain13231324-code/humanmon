@@ -1,5 +1,103 @@
 {
  "npcs": {
+  "haven_fen": {
+   "name": "Fen",
+   "talk": [
+    {
+     "if": ["rift_warden_defeated"],
+     "lines": [
+      "Pell says the chains went slack last night. I didn't believe him, so I went out and twanged one. Slack!",
+      "He's already drawing a new ropeway. North, to some clock tower. I'm the one who has to carve the little cars."
+     ]
+    },
+    {
+     "lines": [
+      "I'm Fen. Pell's apprentice. Mostly that means I sweep up springs and get blamed for the wind.",
+      "See the model on the table? That's the whole Windline, every tower, every cable. Pell built it before he built the real one.",
+      "When the car got stuck he made me crank the model for a whole night so he could watch where it jammed."
+     ]
+    }
+   ]
+  },
+  "haven_pell_cat": {
+   "name": "Cog",
+   "talk": [
+    {
+     "if": ["cog_gift"],
+     "lines": [
+      "Cog is asleep on the rug again. One ear turns toward you, just in case you have more chin scratches."
+     ]
+    },
+    {
+     "if": ["cog_pet_2"],
+     "lines": [
+      "You scratch Cog under the chin. Cog purrs like a tiny engine.",
+      "Cog gets up, wanders under the workbench and comes back with something in its mouth. It drops it at your feet.",
+      "(It's a Swift Tonic in a dented tin. Pell is going to wonder where that went.)"
+     ],
+     "set": ["cog_gift"],
+     "event": "give",
+     "items": {
+      "swift_tonic": 1
+     }
+    },
+    {
+     "if": ["cog_pet_1"],
+     "lines": [
+      "Cog lets you scratch behind one ear. Then the other ear. Then it rolls over.",
+      "Fen (from across the room): \"Careful. Last person who did that got adopted.\""
+     ],
+     "set": ["cog_pet_2"]
+    },
+    {
+     "lines": [
+      "Mrrp.",
+      "(The cat is called Cog. It has claimed the warmest rug on the islands and will not discuss it.)"
+     ],
+     "set": ["cog_pet_1"]
+    }
+   ]
+  },
+  "haven_lou_inside": {
+   "name": "Big Lou",
+   "talk": [
+    {
+     "lines": [
+      "Doors are open! The islands stopped drifting, so my guests stopped rolling out of bed.",
+      "Best beds above the clouds. Only beds above the clouds. Want a rest?"
+     ],
+     "event": "inn_rest",
+     "rest_lines": {
+      "night": [
+       "(Your team slept until nightfall. Everyone is fully rested!)",
+       "Big Lou: Night already. The lamps on the plaza look like a second sky, don't they?"
+      ],
+      "morning": [
+       "(Your team slept through the night. Everyone is fully rested!)",
+       "Big Lou: Morning! The wind bell rang at dawn. Means good weather, or means a bird hit it."
+      ],
+      "rest": [
+       "(Your team rested by the fire. Everyone is fully rested!)",
+       "Big Lou: Come back any time. The fire's always on. Pell says it helps the islands float. It doesn't."
+      ]
+     },
+     "decline_lines": [
+      "Big Lou: Bed'll keep. It's nailed down now."
+     ]
+    }
+   ]
+  },
+  "haven_lodge_guest": {
+   "name": "Traveller",
+   "talk": [
+    {
+     "lines": [
+      "I rode the ropeway up just to see the clouds from above. Nobody told me there'd be a hole in the sky.",
+      "Then you went and shut it. I'm writing that in my diary. Under 'things I saw', next to 'a goat on a bridge'."
+     ]
+    }
+   ]
+  },
   "haven_attendant": {
    "name": "Station Hand Oru",
    "talk": [
@@ -33,6 +131,7 @@
      "lines": [
       "The Rift Warden is in the stone ring on the top island. Every hour it pulls the Skysteps a little closer to that tear.",
       "When it gathers power, brace. GUARD. I've watched it from the workshop window. It folds the air shut like a book.",
+      "And mind your Stones. Power heroes just get folded up there. A Mind hero sees the folds coming, and a full team gives you room to breathe.",
       "Oona at the tent will patch you up between tries. Ade sells potions. Don't let him sell you a cloud in a jar. It's just a jar."
      ]
     },
@@ -76,13 +175,26 @@
   "haven_wren": {
    "name": "Captain Wren",
    "talk": [
-    {
-     "if": ["rift_warden_defeated"],
-     "lines": [
-      "I watched the whole thing through the scope. You, the Warden, the flash. Then the tear just... zipped shut.",
-      "Thirty years I've captained the Haven lookout. Best thing I've ever seen through that glass."
-     ]
-    },
+   {
+    "if": ["rift_warden_defeated", "wren_gift"],
+    "lines": [
+     "The scope's pointed north now. There's a glint on the horizon, right where the rail ends. Pell says it's a clock tower.",
+     "Clocks don't glint like that. Not unless they're stuck."
+    ]
+   },
+   {
+    "if": ["rift_warden_defeated"],
+    "lines": [
+     "I watched the whole thing through the scope. You, the Warden, the flash. Then the tear just... zipped shut.",
+     "Here. Lookout's ration. I've been saving it for someone who earned it, and you went and earned it.",
+     "Look through the scope again some time. Point it north."
+    ],
+    "set": ["wren_gift"],
+    "event": "give",
+    "items": {
+     "big_potion": 2
+    }
+   },
     {
      "lines": [
       "Captain Wren, Haven lookout. Have a look through the scope if you like. Top island. Stone ring.",
@@ -1559,6 +1671,20 @@
   }
  },
  "signs": {
+  "haven_workshop_model": [
+   "A model of the whole Windline Ropeway on a long table. Tiny towers, tiny gears, a cable of thread.",
+   "The little windmill's sails really turn. Someone has drawn a smiley face on the anchor cage."
+  ],
+  "haven_workshop_bench": [
+   "Pell's workbench. Half-built pulleys, a jar of brass springs, and a note: 'DO NOT TOUCH. THIS MEANS YOU, FEN.'"
+  ],
+  "haven_workshop_shelf": [
+   "Shelves of books about wind, rope and sky-iron. One is called 'Why Islands Float (Probably)'."
+  ],
+  "haven_lodge_book": [
+   "The Lodge guest book. Most pages say 'Great view!' One says 'Rolled out of bed. Caught by a goat.'",
+   "You add a line at the bottom: '{name} was here. Shut the sky. 10/10.'"
+  ],
   "haven_sign": [
    "SKYSTEP HAVEN",
    "Ropeway to the west. Skysteps to the north (ask Pell). Please do not lean on the anchor chains."

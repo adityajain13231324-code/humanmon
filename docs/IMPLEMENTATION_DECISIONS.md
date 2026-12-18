@@ -733,3 +733,29 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   `skysteps_ines`, `rift_warden`; shop `haven`; wild area `skysteps` (Boba Fett, Loki, Edward Elric, rare Thor)
   with Hale's notes for Boba Fett and Loki (Gojo stays Arena-only, Spider-Man stays a trust hero).
 - **Check:** `tests/chapter2_test.gd` (in `tools/check_everything.py`).
+
+## Chapter 2 visual pass, rooms and balance (Claude, 2026-12-18, branch expansion)
+- **Owner's request:** more visual clarity and detail, proper spacing, better buildings, insides and bridges, with
+  textures made separately and placed. Then: run the tests, run the numbers so a normal player can win, add fun bits.
+- **Chapter 2 kit:** `tools/chapter2_kit.py` draws every tile and prop as its own picture in
+  `assets/overworld/kit/chapter2/` (14 tiles, 52 props: four Haven buildings, the ropeway station, the three towers,
+  plaza pieces, island stones and crystals, room furniture). The map makers only place them. `tools/preview/chapter2_kit.png`
+  is the contact sheet.
+- **Layouts:** Skystep Haven is now 48 x 31 with a flagstone plaza, a lane in front of the south houses and a cell of
+  grass around every building. Every island hangs rock from its own outline (`sky_islands.undersides` works per island,
+  so a high island no longer loses its rock to the one below). Bridges are built from kit deck tiles and posts.
+- **Rooms:** `tools/make_haven_rooms.py` adds `haven_workshop` (Fen, Cog the cat, the ropeway model) and `haven_lodge`
+  (Big Lou rests your team). The Lodge door opens with `rift_warden_defeated`; until then Lou waits outside.
+- **Overlays:** `"spin"` turns an overlay about its middle (degrees per second) and `"front"` draws it over the above
+  layer. The Gearhouse window shows the brass gear once `tower_gear_fixed`; the windmill's inked sails swap for clean,
+  turning ones once `tower_windmill_fixed`. Neither moves with Reduced Motion.
+- **Balance (tests/chapter2_balance.gd, 40 seeds, autopilot + 3 Small Potions):** Kratos always joins at Lv 20 before
+  the Anchor Cage, and Kratos is Power, which Space beats. At Rift Warden Lv 20 (HP 300, ATK 14) a usual team led by
+  Thor won 0% and a rushed Captain America team 0%. Now the Warden is Lv 19 with HP 260, ATK 12: usual teams win 100%
+  for all three starters, rushed teams 90% (Iron Man) and 40% (Captain America). A rushed Thor + Kratos team (two Power
+  heroes only) still loses on purpose; Pell now says so in plain words. Rook went from Lv 16 to 15 (Iron Man + Kratos
+  won 5%, now 73%). Skysteps wild heroes went from Lv 14-18 to 13-17 so they don't outclass the team. The ink blob,
+  Ines and the Chapter 1 fights were already fair and are unchanged.
+- **Secrets:** pet Cog three times for a Swift Tonic, Captain Wren gives two Big Potions after the Rift closes and
+  points the telescope north at the Clockspire, a Power Tonic hides under the south lookout, and you can sign the
+  Lodge guest book.

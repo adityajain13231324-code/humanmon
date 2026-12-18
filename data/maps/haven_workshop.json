@@ -1,0 +1,139 @@
+{
+ "id": "haven_workshop",
+ "name": "Pell's Workshop",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "skystep_haven",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/haven_workshop_ground.png",
+ "above": "res://assets/overworld/route1_destinations/haven_workshop_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "#####.###...####",
+  "#..............#",
+  "#.....###......#",
+  "#.....###......#",
+  "#.............##",
+  "##...........###",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "skystep_haven",
+   "spawn": "from_workshop"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "skystep_haven",
+   "spawn": "from_workshop"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "haven_workshop_model",
+   "cells": [
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "haven_workshop_bench",
+   "cells": [
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "haven_workshop_shelf",
+   "cells": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "haven_fen",
+   "sprite": "kogane_student",
+   "x": 10,
+   "y": 5,
+   "facing": "left",
+   "move": "look"
+  },
+  {
+   "id": "haven_pell_cat",
+   "sprite": "haven_cat",
+   "x": 12,
+   "y": 7,
+   "facing": "down",
+   "move": "wander",
+   "radius": 1
+  }
+ ]
+}

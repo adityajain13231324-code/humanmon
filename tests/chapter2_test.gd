@@ -117,6 +117,20 @@ func data_test() -> void:
 		check(Story.MAPS.has(id) and Story.LARGE_ROUTE_MAPS.has(id), "%s is a Story map" % id)
 		var m := TownMap.load_file(PATH % id)
 		check(m.errors.is_empty() and text.check_map(m).is_empty(), "%s loads and everyone on it has lines" % id)
+	for id in ["haven_workshop", "haven_lodge"]:
+		check(Story.MAPS.has(id), "%s is a Story map" % id)
+		var room := TownMap.load_file(PATH % id)
+		check(room.errors.is_empty() and text.check_map(room).is_empty() and room.width * 32 <= 640 and room.height * 32 <= 448,
+				"%s loads, fits the screen and everyone in it has lines" % id)
+	var haven := TownMap.load_file(PATH % "skystep_haven")
+	var lodge_door := haven.warp_at(Vector2i(32, 22))
+	check(str(lodge_door.get("to", "")) == "haven_lodge" and str(lodge_door.get("require_flag", "")) == "rift_warden_defeated",
+			"the Lodge stays shut until the islands stop drifting")
+	check(str(haven.warp_at(Vector2i(20, 8)).get("to", "")) == "haven_workshop", "Pell's Workshop door leads inside")
+	check(haven.music == "skystep_haven" and haven.music_fallback == "town", "the Haven asks for its own song and falls back to the town's")
+	var trail := TownMap.load_file(PATH % "windline_cable_trail")
+	var spins := trail.overlays.filter(func(o: Dictionary) -> bool: return o.has("spin"))
+	check(spins.size() == 1 and str(spins[0].get("show_if", "")) == "tower_windmill_fixed", "the clean sails turn once the brake is fixed")
 	var db: ContentDB = main.get("content")
 	check(db.get_character("rift_warden") != null and db.get_character("rift_warden").kind == "boss", "the Rift Warden is a boss")
 	for e in ["cable_gear_blot", "skysteps_rook", "skysteps_ines", "rift_warden"]:
@@ -170,12 +184,12 @@ func ride_test() -> void:
 	check(w != null and Story.has(story, "rode_ropeway"), "riding the ropeway arrives at Skystep Haven")
 	if w == null:
 		return
-	await walk_into(w, Vector2i(24, 1), "up")
+	await walk_into(w, Vector2i(25, 1), "up")
 	w = main.get("current") as OverworldScreen
 	check(w.map.id == "skystep_haven", "Nell won't let you onto the Skysteps before Pell says so")
 	var pell := await talk_to(w, "haven_pell")
 	check(pell.contains("Rift") and Story.has(story, "skysteps_open"), "Pell explains the Rift and opens the Skysteps")
-	await walk_into(w, Vector2i(24, 1), "up")
+	await walk_into(w, Vector2i(25, 1), "up")
 	w = await ready_at("skysteps")
 	if w == null:
 		return

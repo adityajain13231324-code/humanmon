@@ -200,7 +200,8 @@ func _build_world() -> void:
 		_route_gate_patch.centered = false
 		_route_gate_patch.position = Vector2(29 * T, 37)
 		_world.add_child(_route_gate_patch)
-	_build_overlays()
+	_overlays.clear()
+	_build_overlays(false)
 	_depth = BuildingDepth.mount(_world, map)   # sun shadows and wall shading for the town's buildings
 	_build_comet_details()
 	_build_route_pickups()
@@ -223,6 +224,7 @@ func _build_world() -> void:
 			above.texture = above_tex
 			above.centered = false
 			_world.add_child(above)
+	_build_overlays(true)   # overlays marked "front" go over the map's above layer (windmill sails)
 	for r: Array in map.foreground_regions:
 		var foreground := Sprite2D.new()
 		foreground.texture = ground.texture
@@ -758,10 +760,12 @@ func _place_npcs_for_flags() -> void:
 
 
 ## Pictures on the map that come and go with the story (a map's "overlays"): the Rift over the Skysteps shows until
-## its Warden is beaten, then a thin scar shows instead. "pulse" makes one breathe gently (not with Reduced Motion).
-func _build_overlays() -> void:
-	_overlays.clear()
+## its Warden is beaten, then a thin scar shows instead. "pulse" makes one breathe gently and "spin" turns one about
+## its middle (degrees per second); neither moves with Reduced Motion. "front" draws one over the map's above layer.
+func _build_overlays(front: bool) -> void:
 	for o: Dictionary in map.overlays:
+		if bool(o.get("front", false)) != front:
+			continue
 		var tex := load(str(o.get("texture", ""))) as Texture2D
 		if tex == null:
 			continue
@@ -770,6 +774,12 @@ func _build_overlays() -> void:
 		sp.centered = false
 		sp.position = Vector2(float(o.get("x", 0)), float(o.get("y", 0)))
 		_world.add_child(sp)
+		if o.has("spin"):   # turns about its middle, degrees per second (windmill sails); still with Reduced Motion
+			sp.centered = true
+			sp.position += tex.get_size() / 2.0
+			if not _reduced_motion():
+				var sw := sp.create_tween().set_loops()
+				sw.tween_property(sp, "rotation", TAU, 360.0 / maxf(1.0, absf(float(o["spin"])))).as_relative()
 		if bool(o.get("pulse", false)) and not _reduced_motion():
 			var tw := sp.create_tween().set_loops()
 			tw.tween_property(sp, "modulate", Color(1.15, 1.15, 1.3, 0.88), 1.2).set_trans(Tween.TRANS_SINE)
@@ -1605,6 +1615,8 @@ func _ropeway_ride(a: Actor, entry: Dictionary) -> bool:
 	ride.main = main
 	ride.player_tex = player.sprite.texture
 	ride.dusk = WorldTime.night_amount(WorldTime.now(story, main.get("settings"))) > 0.3
+	if bool(main.call("has_music", "ropeway_ride")):   # the owner's ride cue, if it's in; the map's song comes back on arrival
+		main.call("music", "ropeway_ride", 0.6)
 	add_child(ride)
 	move_child(ride, -1)
 	await ride.finished
@@ -1733,6 +1745,7 @@ func begin_route_trial(a: Actor, again := {}) -> void:
 	}
 	if a.data.has("music"):
 		trial["music"] = str(a.data["music"])   # a Warden's map entry can ask for the boss music
+		trial["music_fallback"] = str(a.data.get("music_fallback", ""))
 	if guardian:
 		# A Pagoda guardian (scripts/game/pagoda.gd): which floor, the Pagoda's own background and music.
 		var fi := Pagoda.floor_index(map.id)
@@ -1757,6 +1770,8 @@ func _read_sign(id: String) -> void:
 	_queued_turn = ""
 	_sfx("menu_select")
 	var lines: Array = text.section("signs").get(id, ["..."])
+	if id == "haven_bell":
+		_sfx("ch2_wind_bell")   # the owner's bell sound, if it's in
 	if id == "west_trail" and not Story.has(story, "has_starter"):
 		lines = ["West Trail: " + str(text.lines("comet_gate")[0])]
 	if id == "route1_pedestals":

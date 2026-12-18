@@ -13,12 +13,15 @@ import json
 import math
 import os
 
+import numpy as np
+
 from PIL import Image, ImageDraw, ImageFilter
 
 import make_town as mt
 import make_route1_art as r1
 import make_kogane_art as kg
 import sky_islands as sk
+import chapter2_kit as kit
 from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
 
 ROOT = r1.ROOT
@@ -54,6 +57,8 @@ GRASS = [[4, 27, 4, 2], [18, 27, 3, 2], [20, 19, 3, 2], [5, 19, 3, 2], [5, 8, 2,
 PRIZE = (32, 18)
 RIFT_AT = [0, 0]                  # where the Rift picture sits (set when drawn)
 POLES = [(10, 26, 0), (22, 20, 2), (10, 6, 3)]   # prayer-flag poles (blocked)
+ARCH = [(23, 3), (24, 3), (25, 3)]   # the ruined arch behind the Warden (blocked)
+CRYSTALS = [(29, 4), (19, 4), (33, 18), (30, 19)]   # sky crystals growing out of the rock (blocked)
 
 
 def all_islands():
@@ -74,7 +79,7 @@ def walk_grid():
                 n = (x + dx, y + dy)
                 if n in isl:
                     walk.add(n)
-    walk -= set(SIGNS.values()) | set(STONES_RING) | {(x, y) for x, y, _s in POLES}
+    walk -= set(SIGNS.values()) | set(STONES_RING) | {(x, y) for x, y, _s in POLES} | set(ARCH) | set(CRYSTALS)
     return walk, isl
 
 
@@ -101,7 +106,7 @@ def town():
             t.t[y][x] = '*'
     for sid, c in SIGNS.items():
         t.obj('sign', *c)
-    for (x, y) in sorted(isl - walk - set(SIGNS.values()) - set(STONES_RING)):
+    for (x, y) in sorted(isl - walk - set(SIGNS.values()) - set(STONES_RING) - set(ARCH) - set(CRYSTALS)):
         r = rng('stree', x, y).random()
         if r < 0.10:
             t.objs.append(dict(kind='small_pine', x=x, y=y, w=1, h=1, blocks=True))
@@ -123,31 +128,57 @@ def paint_tufts(img, patches):
                         d.line([(bx + j * 2, by), (bx + j * 2 + 3, by - 7 - j)], fill=hexc('3f8a3c') if j % 2 else hexc('6fbf54'))
 
 
+def stand(img, above, pic, cx, bottom, above_from, shadow=True):
+    x, y = int(cx - pic.width / 2), int(bottom - pic.height)
+    if shadow:
+        sh = new(img.width, img.height)
+        ImageDraw.Draw(sh).ellipse([x + 3, bottom - 7, x + pic.width - 1, bottom + 5], fill=(20, 50, 30, 80))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2)))
+    img.alpha_composite(pic, (x, y))
+    if above_from is not None and above_from > y:
+        above.alpha_composite(pic.crop((0, 0, pic.width, int(above_from) - y)), (x, y))
+
+
 def paint_ring(img, above):
-    """The ruined stone ring on the top island: six standing stones, a cracked stone floor, and above it the Rift,
-    a tear in the sky with the stars of somewhere else showing through."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
-    cx, cy = RING[0] * T + 16, RING[1] * T + 20
-    # cracked stone floor
-    ellipse(d, cx - 92, cy - 40, 184, 92, hexc('8e8c88'))
-    ellipse(d, cx - 88, cy - 37, 176, 84, hexc('a8a49c'))
-    for k in range(9):
+    """The ruined stone ring on the top island: a round floor of old flagstones with blue runes, six standing stones
+    from the kit, and a broken arch behind the place where the Warden waits."""
+    cx, cy = RING[0] * T + 16, RING[1] * T + 24
+    rx, ry = 96, 46
+    floor = new(img.width, img.height)
+    names = ['flagstone_a', 'flagstone_b', 'flagstone_c', 'flagstone_d']
+    for yy in range((cy - ry) // T, (cy + ry) // T + 1):
+        for xx in range((cx - rx) // T, (cx + rx) // T + 1):
+            floor.alpha_composite(kit.tile(names[(xx * 5 + yy * 3) % 4]), (xx * T, yy * T))
+    m = new(img.width, img.height)
+    ImageDraw.Draw(m).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(255, 255, 255, 255))
+    a = np.array(floor)
+    a[..., 3] = np.minimum(a[..., 3], np.array(m)[..., 3])
+    from PIL import Image as _I
+    floor = _I.fromarray(a, 'RGBA')
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - rx - 3, cy - ry - 2, cx + rx + 3, cy + ry + 4], fill=kit.STONE[0])
+    d.ellipse([cx - rx - 2, cy - ry - 1, cx + rx + 2, cy + ry + 2], fill=kit.STONE[1])
+    img.alpha_composite(floor)
+    d = ImageDraw.Draw(img)
+    for k in range(8):
         r = rng('ringcrack', k)
-        x0, y0 = cx + r.randint(-70, 70), cy + r.randint(-28, 36)
-        d.line([(x0, y0), (x0 + r.randint(-18, 18), y0 + r.randint(-10, 10)), (x0 + r.randint(-26, 26), y0 + r.randint(-14, 14))],
-               fill=hexc('6a6862'), width=1)
-    for ang in range(0, 360, 30):
+        x0, y0 = cx + r.randint(-70, 70), cy + r.randint(-28, 30)
+        d.line([(x0, y0), (x0 + r.randint(-16, 16), y0 + r.randint(-8, 8)), (x0 + r.randint(-24, 24), y0 + r.randint(-12, 12))],
+               fill=kit.STONE[0], width=1)
+    # an inner ring of glowing blue runes
+    for ang in range(0, 360, 20):
         rr = math.radians(ang)
-        ellipse(d, cx + math.cos(rr) * 64 - 3, cy + math.sin(rr) * 26 - 2, 6, 4, hexc('5aa0e0'))
-    # the standing stones
-    for (x, y) in STONES_RING:
-        sx, sy = x * T + 6, y * T - 18
-        rect(d, sx + 2, sy + 44, 22, 6, (30, 40, 60, 70))
-        d.polygon([(sx, sy + 46), (sx + 2, sy + 6), (sx + 10, sy), (sx + 20, sy + 4), (sx + 22, sy + 46)], fill=hexc('8e8c88'))
-        d.polygon([(sx + 2, sy + 6), (sx + 10, sy), (sx + 12, sy + 46), (sx, sy + 46)], fill=hexc('aeaca6'))
-        for k in range(3):
-            hline(d, sx + 5, sy + 14 + k * 9, 10, hexc('5aa0e0'))      # rune grooves, faint blue
-        a.polygon([(sx + 2, sy + 6), (sx + 10, sy), (sx + 20, sy + 4), (sx + 22, sy + 12), (sx + 1, sy + 12)], fill=hexc('9c9a94'))
+        px, py = cx + math.cos(rr) * 70, cy + math.sin(rr) * 32
+        ellipse(d, px - 3, py - 2, 6, 4, hexc('2a5a9a'))
+        ellipse(d, px - 2, py - 1, 4, 2, hexc('8ad0ff'))
+    # broken arch behind the Warden, then the standing stones, back to front
+    items = [((ARCH[0][1] + 1) * T, kit.prop('ruin_arch'), ARCH[1][0] * T + 16, (ARCH[0][1] + 1) * T, ARCH[0][1] * T + 8)]
+    for i, (x, y) in enumerate(STONES_RING):
+        items.append(((y + 1) * T, kit.prop('standing_stone_%d' % (i % 3)), x * T + 16, (y + 1) * T, y * T + 8))
+    for i, (x, y) in enumerate(CRYSTALS):
+        items.append(((y + 1) * T, kit.prop('crystal_a' if i % 2 == 0 else 'crystal_b'), x * T + 16, (y + 1) * T, y * T + 4))
+    for (_, pic, px, bottom, af) in sorted(items, key=lambda it: it[0]):
+        stand(img, above, pic, px, bottom, af)
 
 
 def paint_rift(img):
@@ -215,7 +246,8 @@ def main():
     above.alpha_composite(kg.draw_objects(ground, t))
     # prayer flags on poles along the climb
     for (x, y, seed) in POLES:
-        top = sk.flag_pole(ground, above, x, y, 74, seed)
+        stand(ground, above, kit.prop('flag_pole_%d' % (seed % 5)), x * T + 16, (y + 1) * T, y * T + 4)
+        top = (x * T + 16, (y + 1) * T - 96 + 10)
         sk.flag_line(above, top, (top[0] + 70, top[1] + 30), seed=seed, sag=10)
     os.makedirs(OUT, exist_ok=True)
     ground.save(os.path.join(OUT, 'skysteps_ground.png'), optimize=True)
@@ -234,6 +266,8 @@ def write_map(t, walk):
         blocked[y][x] = '.'
     for (x, y, _s) in POLES:            # the flag poles stand on the ground
         blocked[y][x] = '#'
+    for (x, y) in ARCH + CRYSTALS:
+        blocked[y][x] = '#'
     for y in range(H):
         for x in range(W):
             ch = t.t[y][x]
@@ -246,7 +280,7 @@ def write_map(t, walk):
         'id': 'skysteps',
         'name': 'The Skysteps',
         'width': W, 'height': H, 'tile': T, 'indoor': False,
-        'music': old.get('music', 'windline_ridge'),
+        'music': old.get('music', 'skysteps'), 'music_fallback': old.get('music_fallback', 'windline_ridge'),
         'ambience': old.get('ambience', 'wind'),
         'ground': 'res://assets/overworld/route1_destinations/skysteps_ground.png',
         'above': 'res://assets/overworld/route1_destinations/skysteps_above.png',
@@ -272,12 +306,12 @@ def write_map(t, walk):
 def default_npcs():
     return [
         {'id': 'skysteps_rook', 'sprite': 'route1_kenji', 'x': 20, 'y': 21, 'facing': 'down', 'move': 'still',
-         'event': 'route_battle', 'encounter': 'skysteps_rook', 'level': 16, 'flag': 'skysteps_rook_won', 'background': 'skysteps'},
+         'event': 'route_battle', 'encounter': 'skysteps_rook', 'level': 15, 'flag': 'skysteps_rook_won', 'background': 'skysteps'},
         {'id': 'skysteps_ines', 'sprite': 'route1_mara', 'x': 9, 'y': 17, 'facing': 'right', 'move': 'still',
          'event': 'route_battle', 'encounter': 'skysteps_ines', 'level': 17, 'flag': 'skysteps_ines_won', 'background': 'skysteps'},
         {'id': 'skysteps_rift_warden', 'sprite_path': 'res://assets/battle/sheets/rift_warden.png', 'actor_kind': 'hero',
          'x': WARDEN[0], 'y': WARDEN[1], 'facing': 'down', 'move': 'still', 'event': 'route_battle', 'encounter': 'rift_warden',
-         'level': 20, 'flag': 'rift_warden_defeated', 'hide_if': 'rift_warden_defeated', 'background': 'skysteps', 'music': 'boss'},
+         'level': 19, 'flag': 'rift_warden_defeated', 'hide_if': 'rift_warden_defeated', 'background': 'skysteps', 'music': 'rift_warden_battle', 'music_fallback': 'boss'},
         {'id': 'skysteps_jun', 'sprite': 'rival_jun', 'x': 22, 'y': 7, 'facing': 'up', 'move': 'still',
          'show_if': 'rift_warden_defeated'},
     ]

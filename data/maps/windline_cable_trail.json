@@ -5,7 +5,8 @@
  "height": 20,
  "tile": 32,
  "indoor": false,
- "music": "windline_ridge",
+ "music": "cable_trail",
+ "music_fallback": "windline_ridge",
  "ambience": "ridge_wind",
  "ground": "res://assets/overworld/route1_destinations/windline_cable_trail_ground.png",
  "above": "res://assets/overworld/route1_destinations/windline_cable_trail_above.png",
@@ -180,6 +181,29 @@
    "id": "windmill_brake_ink",
    "x": 23,
    "y": 7
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter2/props/gear_window_fixed.png",
+   "x": 240,
+   "y": 300,
+   "show_if": "tower_gear_fixed"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter2/props/windmill_sails_inked.png",
+   "x": 670,
+   "y": 2,
+   "hide_if": "tower_windmill_fixed",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter2/props/windmill_sails_clean.png",
+   "x": 670,
+   "y": 2,
+   "show_if": "tower_windmill_fixed",
+   "spin": 24,
+   "front": true
   }
  ],
  "pickups": [

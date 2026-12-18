@@ -1,0 +1,99 @@
+{
+ "id": "haven_lodge",
+ "name": "Skystep Lodge",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "skystep_haven",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/haven_lodge_ground.png",
+ "above": "res://assets/overworld/route1_destinations/haven_lodge_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "#......###.#.###",
+  "#.###......#.###",
+  "#..............#",
+  "#....##........#",
+  "#.........##...#",
+  "##..#.........##",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "skystep_haven",
+   "spawn": "from_lodge"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "skystep_haven",
+   "spawn": "from_lodge"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "haven_lodge_book",
+   "cells": [
+    [
+     2,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "haven_lou_inside",
+   "sprite": "mayor",
+   "x": 3,
+   "y": 4,
+   "facing": "down",
+   "move": "still",
+   "event": "inn_rest"
+  },
+  {
+   "id": "haven_lodge_guest",
+   "sprite": "kogane_traveller",
+   "x": 10,
+   "y": 7,
+   "facing": "down",
+   "move": "look"
+  }
+ ],
+ "counters": [
+  [
+   3,
+   5
+  ]
+ ]
+}

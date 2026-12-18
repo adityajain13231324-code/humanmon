@@ -1,91 +1,73 @@
 """Skystep Haven: the town on floating islands at the top of the Windline Ropeway (Chapter 2).
 
-Three islands joined by rope bridges, held in place by old ropeway anchor chains that hang down into the clouds:
-  west    the ropeway's top station, where the car docks
-  middle  the town: Pell's Workshop, the Lodge, two houses, a stone plaza with the Wind Bell pole and prayer flags,
-          the healer's tent and a market stall; a rope bridge north leads out to the Skysteps
-  east    Captain Wren's lookout with its big brass telescope
+Three islands joined by rope bridges and held in place by old anchor chains:
+  west    the ropeway's Haven Station, where the car docks
+  middle  the town: a flagstone plaza with the Wind Bell, Pell's Workshop and Wren House to the north, the Bell House
+          and the Skystep Lodge to the south, the healer's tent and Ade's market stall; a rope bridge north leads out
+          to the Skysteps
+  east    Captain Wren's lookout deck with the brass telescope
 
+    python tools/chapter2_kit.py      # first, if a kit piece changed
     python tools/make_skystep_haven.py
 
-Writes data/maps/skystep_haven.json (keeps hand edits to people), the ground and above pictures in
-assets/overworld/route1_destinations/, and tools/preview/skystep_haven.png. Uses the town kit for grass, paths and
-houses (tools/make_town.py) and tools/sky_islands.py for the sky, rock and bridges.
+Every building, prop, deck and paving stone is a separate picture from the Chapter 2 kit
+(assets/overworld/kit/chapter2/, made by tools/chapter2_kit.py), placed here on a grid with room around each one.
+Grass and paths come from the town kit (tools/make_town.py) so the Haven matches the rest of the game.
+
+Writes data/maps/skystep_haven.json (keeps the people already in it), the ground and above pictures in
+assets/overworld/route1_destinations/, and tools/preview/skystep_haven.png.
 """
 import json
 import math
 import os
 
-from PIL import Image, ImageDraw
+from PIL import ImageDraw, ImageFilter
 
 import make_town as mt
 import make_route1_art as r1
-import make_kogane_art as kg
 import sky_islands as sk
-from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
+import chapter2_kit as kit
+from pixelart import hexc, shade, new, rect, hline, vline, ellipse, rng
 
 ROOT = r1.ROOT
 T = 32
-W, H = 44, 30
+W, H = 48, 31
 MAP = os.path.join(ROOT, 'data', 'maps', 'skystep_haven.json')
 OUT = os.path.join(ROOT, 'assets', 'overworld', 'route1_destinations')
 PREVIEW = os.path.join(ROOT, 'tools', 'preview', 'skystep_haven.png')
 
-WEST = sk.oval(7.0, 16.0, 6.0, 5.2, W, H, 0.10, 'west')
-MID = sk.oval(24.5, 15.0, 11.4, 12.0, W, H, 0.07, 'middle')
-EAST = sk.oval(39.5, 17.0, 4.2, 3.8, W, H, 0.12, 'east')
-BRIDGE_W = [(x, y) for x in range(13, 15) for y in (16, 17)]
-BRIDGE_E = [(x, y) for x in range(35, 36) for y in (16, 17)]
-BRIDGE_N = [(x, y) for x in (24, 25) for y in range(0, 4)]
+WEST = sk.oval(6.0, 15.5, 5.3, 5.2, W, H, 0.08, 'west')
+MID = sk.oval(26.0, 15.0, 11.6, 13.2, W, H, 0.05, 'middle')
+EAST = sk.oval(43.5, 16.5, 3.9, 3.7, W, H, 0.10, 'east')
+ROAD_Y = (16, 17)                    # the main road, west to east
+NS_X = (25, 26)                      # the north road out to the Skysteps
+BRIDGE_W = [(x, y) for x in range(11, 15) for y in ROAD_Y]
+BRIDGE_E = [(x, y) for x in range(37, 40) for y in ROAD_Y]
+BRIDGE_N = [(x, y) for x in NS_X for y in range(0, 3)]
 
-HOUSE = dict(w=5, h=4, roof='gable', wall='plain', doors=[2], windows=[1, 3], flowerbox=True, pots=True, over=14)
+# buildings: map id, name, kit picture, footprint x, y, w, h, door column, the room the door leads to (or None)
 BUILDINGS = [
-    ('pell_workshop', "Pell's Workshop", 16, 6, dict(HOUSE, w=6, roof_c=hexc('4a62b0'), wall_c=hexc('f2e8d4'), doors=[2],
-                                                      windows=[1, 4], door_c=hexc('7a4a2a'), curtains=hexc('f2d690'),
-                                                      sign='WORKSHOP', sign_c=hexc('2e3e78'), chimney=True)),
-    ('haven_house_1', 'Wren House', 28, 6, dict(HOUSE, roof_c=hexc('3e8ab0'), wall_c=hexc('f6f2e8'), door_c=hexc('5a7a3a'),
-                                                curtains=hexc('c8e0f4'), shutters=hexc('3e8ab0'))),
-    ('haven_lodge', 'Skystep Lodge', 27, 19, dict(HOUSE, w=6, roof_c=hexc('4a62b0'), wall_c=hexc('efe2c8'), doors=[3],
-                                                  windows=[1, 4.6], door_c=hexc('8a4a3a'), curtains=hexc('f8d0c0'),
-                                                  sign='LODGE', sign_c=hexc('8a4a3a'))),
-    ('haven_house_2', 'Bell House', 16, 19, dict(HOUSE, roof_c=hexc('5a7ad0'), wall_c=hexc('fbf6ea'), door_c=hexc('3a5a8a'),
-                                                 curtains=hexc('f4c0c8'), gable=True)),
+    ('pell_workshop', "Pell's Workshop", 'haven_workshop', 18, 5, 6, 4, 2, 'haven_workshop'),
+    ('haven_house_1', 'Wren House', 'haven_house_wren', 29, 5, 5, 4, 2, None),
+    ('haven_house_2', 'Bell House', 'haven_house_bell', 18, 19, 5, 4, 1, None),
+    ('haven_lodge', 'Skystep Lodge', 'haven_lodge', 29, 19, 6, 4, 3, 'haven_lodge'),
 ]
-PLAZA = [(x, y) for x in range(21, 29) for y in range(11, 16)]
-BELL = (24, 12)                       # the Wind Bell pole in the middle of the plaza (2 wide)
-STATION = (2, 11, 9, 3)               # the ropeway top station on the west island
-TENT = (31, 12, 2, 2)                 # the healer's tent
-STALL = (19, 13, 2, 1)                # the market stall
-SCOPE = (40, 15)                      # Captain Wren's telescope
-SIGNS = {'haven_sign': (23, 5), 'haven_station_sign': (10, 14), 'haven_bell': (24, 12), 'haven_scope': (40, 15),
-         'haven_north_sign': (26, 5)}
-BENCHES = [(21, 18), (36, 19)]
-PLANTERS = [(21, 10), (28, 10), (22, 18), (27, 18)]
-
-
-def paths():
-    p = set()
-    for x in range(3, 37):
-        for y in (16, 17):
-            p.add((x, y))
-    for y in range(0, 17):
-        for x in (24, 25):
-            p.add((x, y))
-    for x, y, w, h in ((18, 10, 1, 6), (30, 10, 1, 6)):
-        for xx in range(x, x + w):
-            for yy in range(y, y + h):
-                p.add((xx, yy))
-    for y in range(18, 24):                  # down between the lower houses to the lower lane
-        p.add((24, y))
-        p.add((25, y))
-    for x in range(17, 32):                  # the lower lane in front of the Bell House and the Lodge
-        p.add((x, 23))
-    for x in range(36, 42):
-        p.add((x, 18))
-    for y in (14, 15):
-        for x in range(4, 10):
-            p.add((x, y))
-    return p
+STATION = (1, 11, 9, 3)              # the Haven Station footprint on the west island
+PLAZA = (20, 10, 12, 6)              # x, y, w, h of the flagstones
+BELL = [(25, 11), (26, 11)]          # the Wind Bell pavilion
+TENT = (33, 11, 2, 2)
+STALL = (18, 12, 2, 1)
+SCOPE = (44, 15)
+LAMPS = [(19, 10), (32, 10), (19, 15), (32, 15), (10, 15), (36, 15)]
+BENCHES = [(28, 10), (25, 26)]
+PLANTERS = [(21, 15), (29, 15), (22, 26), (28, 26), (23, 21)]
+BARRELS = [(17, 8), (35, 22)]
+CRATES = [(24, 8)]
+BOLLARDS = [(3, 19), (20, 26), (31, 26), (44, 19)]
+FLAGPOLES = [(46, 16)]
+SIGNS = {'haven_sign': (16, 15), 'haven_station_sign': (11, 14), 'haven_bell': BELL, 'haven_scope': SCOPE,
+         'haven_north_sign': (24, 4)}
+DECK = [(x, y) for x in range(41, 47) for y in (14, 15)]   # the lookout's plank deck
 
 
 def islands():
@@ -97,23 +79,41 @@ def cells_of(box):
     return {(xx, yy) for xx in range(x, x + w) for yy in range(y, y + h)}
 
 
+def paths():
+    p = set()
+    for x in range(1, 47):
+        for y in ROAD_Y:
+            p.add((x, y))
+    for y in range(0, 25):
+        for x in NS_X:
+            p.add((x, y))
+    for x in range(18, 34):           # the lower lane in front of the Bell House and the Lodge
+        p.add((x, 24))
+    for y in range(14, 16):           # from the station door down to the road
+        p.add((5, y))
+        p.add((6, y))
+    return p
+
+
 def walk_grid():
     isl = islands()
     rim = {c for c in isl if any((c[0] + dx, c[1] + dy) not in isl for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
     walk = (isl - rim) | set(BRIDGE_W) | set(BRIDGE_E) | set(BRIDGE_N)
-    for c in BRIDGE_W + BRIDGE_E:          # the bridge heads cross the rim
+    for c in BRIDGE_W + BRIDGE_E:
         for dx in (-1, 1):
-            n = (c[0] + dx, c[1])
-            if n in isl:
-                walk.add(n)
+            if (c[0] + dx, c[1]) in isl:
+                walk.add((c[0] + dx, c[1]))
     for c in BRIDGE_N:
         if (c[0], c[1] + 1) in isl:
             walk.add((c[0], c[1] + 1))
     blocked = set()
-    for bid, name, x, y, spec in BUILDINGS:
-        blocked |= cells_of((x, y, spec['w'], spec['h']))
-    blocked |= cells_of(STATION) | cells_of(TENT) | cells_of(STALL) | {SCOPE, BELL, (BELL[0] + 1, BELL[1])}
-    blocked |= set(SIGNS.values()) | set(BENCHES) | set(PLANTERS)
+    for (bid, name, spr, x, y, w, h, dc, to) in BUILDINGS:
+        blocked |= cells_of((x, y, w, h))
+    blocked |= cells_of(STATION) | cells_of(TENT) | cells_of(STALL) | {SCOPE} | set(BELL)
+    blocked |= set(LAMPS) | set(BOLLARDS) | set(FLAGPOLES) | set(BARRELS) | set(CRATES)
+    blocked |= {c for b in BENCHES for c in (b, (b[0] + 1, b[1]))}
+    blocked |= {c for b in PLANTERS for c in (b, (b[0] + 1, b[1]))}
+    blocked |= {v for k, v in SIGNS.items() if isinstance(v, tuple)}
     return walk - blocked, isl
 
 
@@ -122,181 +122,121 @@ def town():
     mt.W, mt.H, mt.PW, mt.PH = W, H, W * T, H * T
     t = mt.Town()
     p = paths()
+    plaza = cells_of(PLAZA)
     for y in range(H):
         for x in range(W):
             c = (x, y)
-            if c in PLAZA:
-                t.t[y][x] = '#'
-            elif c in p and c in isl:
-                t.t[y][x] = '='
-            else:
-                t.t[y][x] = '.'
-    for (x, y) in [(20, 8), (31, 9), (21, 21), (28, 22), (35, 15), (6, 19), (9, 20), (38, 20), (41, 17), (17, 13), (22, 24), (27, 24)]:
-        if (x, y) in walk and t.t[y][x] == '.':
-            t.t[y][x] = '*'
-    for bid, name, x, y, spec in BUILDINGS:
-        t.building(bid, name, x, y, spec)
-    for c in BENCHES:
-        t.objs.append(dict(kind='bench', x=c[0], y=c[1], w=1, h=1, blocks=True))
-    for c in PLANTERS:
-        t.objs.append(dict(kind='planter', x=c[0], y=c[1], w=1, h=1, blocks=True))
-    for sid, c in SIGNS.items():
-        if sid not in ('haven_bell', 'haven_scope'):
-            t.obj('sign', *c)
-    # a few trees and bushes on the island edges, away from paths and doors
-    used = set()
-    for bid, name, x, y, spec in BUILDINGS:
-        used |= cells_of((x - 1, y - 1, spec['w'] + 2, spec['h'] + 3))
-    free = {c for c in isl if c not in walk and c not in used and c not in cells_of(STATION) and c not in cells_of(TENT)}
-    for (x, y) in sorted(free):
-        r = rng('hvtree', x, y).random()
-        if r < 0.10 and (x, y + 1) in isl:
-            t.objs.append(dict(kind='small_pine', x=x, y=y, w=1, h=1, blocks=True))
-        elif r < 0.2:
-            t.obj('bush', x, y)
+            t.t[y][x] = '=' if (c in p and c in isl and c not in plaza) else '.'
+    r = rng('hvflowers')
+    for c in sorted(walk - p - plaza):
+        if r.random() < 0.07:
+            t.t[c[1]][c[0]] = '*'
     return t, walk, isl
 
 
-def render(t, o):
-    if o['kind'] == 'bench':
-        return mt.obj_bench()
-    if o['kind'] == 'planter':
-        return mt.obj_planter()
-    if o['kind'] == 'building':
-        return mt.draw_building(o['spec'])
-    return r1.render(t, o)
+def soft_shadow(img, box, alpha=80, blur=2):
+    sh = new(img.width, img.height)
+    ImageDraw.Draw(sh).ellipse(box, fill=(20, 50, 30, alpha))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
 
 
-# ---------------------------------------------------------------- landmarks
-
-def paint_station(img, above):
-    """The ropeway's top station: a plank deck on the west island's edge, a blue-roofed frame, the drive wheel, the
-    cable coming up out of the clouds and the red car docked in its berth."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
-    x, y, w, h = STATION
-    x0, x1 = x * T + 4, (x + w) * T - 4
-    y0, y1 = y * T - 10, (y + h) * T
-    rect(d, x0 - 2, y1 - 4, x1 - x0 + 4, 8, (20, 50, 30, 70))
-    rect(d, x0, y0 + 20, x1 - x0, y1 - y0 - 20, sk.PLANK)
-    for yy in range(y0 + 20, y1, 8):
-        hline(d, x0, yy, x1 - x0, sk.PLANK_D)
-        hline(d, x0, yy + 1, x1 - x0, sk.PLANK_L)
-    for px in range(x0 + 8, x1, 44):
-        rect(d, px, y0 - 22, 7, y1 - y0 + 10, hexc('7a4422'))
-        vline(d, px + 1, y0 - 22, y1 - y0 + 10, hexc('c07840'))
-    # roof
-    a.polygon([(x0 - 12, y0 - 8), (x0 + 20, y0 - 34), (x1 - 20, y0 - 34), (x1 + 12, y0 - 8)], fill=hexc('4a62b0'), outline=hexc('2e3e78'))
-    for k in range(4):
-        a.line([(x0 - 12 + k * 6, y0 - 8 - k * 7), (x1 + 12 - k * 6, y0 - 8 - k * 7)], fill=hexc('7a92d8') if k % 2 else hexc('3a52a0'))
-    sk.flag_line(above, (x0 - 10, y0 - 6), (x1 + 10, y0 - 6), seed=1, sag=8)
-    # drive wheel
-    cx, cy = x0 + 36, y0 + 4
-    d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], outline=hexc('3c3c44'), width=4)
-    for ang in range(0, 360, 60):
-        r = math.radians(ang)
-        d.line([(cx, cy), (cx + math.cos(r) * 18, cy + math.sin(r) * 18)], fill=hexc('5c5c66'), width=2)
-    ellipse(d, cx - 4, cy - 4, 8, 8, hexc('8a8a96'))
-    # the cable comes up from the clouds at the bottom left and over the wheel
-    for off in (-3, 3):
-        a.line([(-10, 26 * T), (cx - 18, cy + off)], fill=hexc('3a3e48'), width=2)
-        a.line([(-10, 26 * T - 1), (cx - 18, cy + off - 1)], fill=hexc('8a92a2'), width=1)
-    # the docked car
-    kx, ky = x0 + 100, y0 + 4
-    a.line([(kx, ky - 16), (kx, ky)], fill=hexc('3a3e48'), width=2)
-    a.rounded_rectangle([kx - 18, ky, kx + 18, ky + 26], radius=4, fill=hexc('c84a3a'), outline=hexc('5a1e18'))
-    rect(a, kx - 14, ky + 4, 28, 10, hexc('cfe6f4'))
-    hline(a, kx - 14, ky + 5, 28, hexc('eaf6fc'))
-    vline(a, kx, ky + 4, 10, hexc('5a1e18'))
-    rect(a, kx - 18, ky + 20, 36, 3, hexc('8a2a20'))
-    # a sign board with the station name
-    rect(d, x1 - 70, y0 + 26, 56, 14, hexc('f4e8c8'))
-    rect(d, x1 - 70, y0 + 26, 56, 2, hexc('7a5430'))
-    rect(d, x1 - 66, y0 + 31, 48, 3, hexc('4a62b0'))
-    rect(d, x1 - 66, y0 + 35, 34, 2, hexc('7a5430'))
+def place(img, pic, cx, bottom, above=None, above_from=None):
+    """Put a kit picture with its bottom centre at (cx, bottom). If above is given, the part of it higher than
+    above_from is also drawn on the above layer, so people walking behind it are hidden by its top."""
+    x, y = int(cx - pic.width / 2), int(bottom - pic.height)
+    img.alpha_composite(pic, (x, y))
+    if above is not None and above_from is not None and above_from > y:
+        above.alpha_composite(pic.crop((0, 0, pic.width, int(above_from) - y)), (x, y))
+    return x, y
 
 
-def paint_bell(img, above):
-    """The Wind Bell: a tall red-lacquered post in the plaza with a bronze bell, and prayer flags strung from its
-    top out to the houses."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
-    bx, by = BELL[0] * T + 32, BELL[1] * T + 28
-    ellipse(d, bx - 20, by - 6, 40, 12, (30, 40, 30, 70))
-    rect(d, bx - 14, by - 10, 28, 10, hexc('8e8c88'))
-    hline(d, bx - 14, by - 10, 28, hexc('aeaca6'))
-    top = by - 118
-    for layer, y0, y1 in ((d, by - 40, by - 10), (a, top, by - 40)):
-        rect(layer, bx - 4, y0, 8, y1 - y0, hexc('b8402e'))
-        vline(layer, bx - 3, y0, y1 - y0, hexc('e06a50'))
-        vline(layer, bx + 3, y0, y1 - y0, hexc('7a2618'))
-    rect(a, bx - 26, top + 10, 52, 6, hexc('6e4626'))
-    hline(a, bx - 26, top + 10, 52, hexc('b07a48'))
-    a.polygon([(bx - 30, top + 12), (bx, top - 6), (bx + 30, top + 12)], fill=hexc('4a62b0'), outline=hexc('2e3e78'))
-    # the bell
-    ellipse(a, bx - 9, top + 14, 18, 12, hexc('c8902c'))
-    a.polygon([(bx - 9, top + 20), (bx + 9, top + 20), (bx + 15, top + 46), (bx - 15, top + 46)], fill=hexc('c8902c'), outline=hexc('6a4a18'))
-    rect(a, bx - 16, top + 44, 32, 4, hexc('a87420'))
-    hline(a, bx - 14, top + 40, 28, hexc('e8b850'))
-    hline(a, bx - 11, top + 28, 22, hexc('a87420'))
-    vline(a, bx - 6, top + 18, 24, hexc('f2d080'))
-    vline(a, bx - 5, top + 18, 20, hexc('fbe8b0'))
-    ellipse(a, bx - 4, top + 47, 8, 6, hexc('6a4a18'))
-    sk.chime(above, bx - 22, top + 18)
-    sk.chime(above, bx + 22, top + 18)
-    return (bx, top + 12)
+def plaza_stones(img):
+    """Flagstones from the kit, a kerb of long stones around them, and a brass compass rose in front of the bell."""
+    x0, y0, w, h = PLAZA
+    names = ['flagstone_a', 'flagstone_b', 'flagstone_c', 'flagstone_d']
+    for yy in range(y0, y0 + h):
+        for xx in range(x0, x0 + w):
+            img.alpha_composite(kit.tile(names[(xx * 7 + yy * 3) % 4]), (xx * T, yy * T))
+    d = ImageDraw.Draw(img)
+    px0, py0, px1, py1 = x0 * T, y0 * T, (x0 + w) * T, (y0 + h) * T
+    for (ax, ay, bx, by) in ((px0 - 4, py0 - 4, px1 + 4, py0), (px0 - 4, py1, px1 + 4, py1 + 4)):
+        rect(d, ax, ay, bx - ax, by - ay, kit.STONE[2])
+        hline(d, ax, ay, bx - ax, kit.STONE[3])
+        hline(d, ax, by - 1, bx - ax, kit.STONE[0])
+        for k in range(ax + 12, bx, 18):
+            vline(d, k, ay, 4, kit.STONE[1])
+    for (ax, ay, bx, by) in ((px0 - 4, py0, px0, py1), (px1, py0, px1 + 4, py1)):
+        rect(d, ax, ay, bx - ax, by - ay, kit.STONE[2])
+        vline(d, ax, ay, by - ay, kit.STONE[3])
+        vline(d, bx - 1, ay, by - ay, kit.STONE[0])
+    # where the roads meet the plaza the kerb opens
+    for xx in NS_X:
+        rect(d, xx * T, py0 - 4, T, 4, mt.P['path'])
+        rect(d, xx * T, py1, T, 4, mt.P['path'])
+    for yy in ROAD_Y:
+        if y0 <= yy < y0 + h:
+            rect(d, px0 - 4, yy * T, 4, T, mt.P['path'])
+            rect(d, px1, yy * T, 4, T, mt.P['path'])
+    # a compass rose inlaid in front of the bell
+    cx, cy = 26 * T, 13 * T + 18
+    for a in range(0, 360, 45):
+        rr = math.radians(a)
+        ln = 24 if a % 90 == 0 else 13
+        d.polygon([(cx + math.cos(rr) * ln, cy + math.sin(rr) * ln * 0.55),
+                   (cx + math.cos(rr + 1.3) * 4, cy + math.sin(rr + 1.3) * 3),
+                   (cx + math.cos(rr - 1.3) * 4, cy + math.sin(rr - 1.3) * 3)],
+                  fill=kit.BRASS[2] if a % 90 == 0 else kit.STONE[1], outline=kit.INK)
+    ellipse(d, cx - 5, cy - 3, 10, 6, kit.BRASS[3])
 
 
-def paint_tent(img, above):
-    """The healer's tent: white canvas with a green leaf mark, a red pennant and a bench of jars."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
-    x, y, w, h = TENT
-    x0, x1 = x * T + 2, (x + w) * T - 2
-    y1 = (y + h) * T
-    ellipse(d, x0 - 4, y1 - 8, x1 - x0 + 8, 12, (30, 50, 30, 70))
-    rect(d, x0, y1 - 34, x1 - x0, 32, hexc('f4f0e4'))
-    for k in range(0, x1 - x0, 8):
-        vline(d, x0 + k, y1 - 34, 32, hexc('dcd6c4'))
-    rect(d, (x0 + x1) // 2 - 9, y1 - 30, 18, 28, hexc('3a5a3a'))      # the open flap
-    rect(d, (x0 + x1) // 2 - 7, y1 - 28, 14, 26, hexc('2a3a2a'))
-    a.polygon([(x0 - 8, y1 - 30), ((x0 + x1) // 2, y1 - 66), (x1 + 8, y1 - 30)], fill=hexc('f8f4ea'), outline=hexc('a8a294'))
-    a.line([((x0 + x1) // 2, y1 - 66), (x0 - 8, y1 - 30)], fill=hexc('dcd6c4'))
-    # a green leaf mark on the canvas
-    lx, ly = (x0 + x1) // 2, y1 - 46
-    a.polygon([(lx, ly - 8), (lx + 7, ly), (lx, ly + 8), (lx - 7, ly)], fill=hexc('5ab85a'), outline=hexc('2e7a3a'))
-    vline(a, lx, ly - 6, 12, hexc('2e7a3a'))
-    vline(a, (x0 + x1) // 2, y1 - 84, 18, hexc('7a5028'))
-    a.polygon([((x0 + x1) // 2 + 1, y1 - 84), ((x0 + x1) // 2 + 16, y1 - 80), ((x0 + x1) // 2 + 1, y1 - 76)], fill=hexc('e84a3a'))
+def lookout_deck(img):
+    xs = [c[0] for c in DECK]
+    ys = [c[1] for c in DECK]
+    x0, y0, x1, y1 = min(xs) * T, min(ys) * T, (max(xs) + 1) * T, (max(ys) + 1) * T
+    d = ImageDraw.Draw(img)
+    rect(d, x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 8, kit.INK)
+    for xx in range(x0, x1, T):
+        for yy in range(y0, y1, T):
+            img.alpha_composite(kit.tile('station_deck'), (xx, yy))
+    rect(d, x0, y1, x1 - x0, 5, kit.PLANK[0])
+    for xx in range(x0 + 4, x1, 16):
+        vline(d, xx, y1, 5, kit.INK)
 
 
-def paint_stall(img, above):
-    """A market stall with a striped awning and crates of sky-fruit."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
-    x, y, w, h = STALL
-    x0, x1 = x * T + 2, (x + w) * T - 2
-    y1 = (y + h) * T
-    rect(d, x0, y1 - 22, x1 - x0, 20, hexc('9a6236'))
-    hline(d, x0, y1 - 22, x1 - x0, hexc('c08a50'))
-    for k, c in enumerate((hexc('f2c84a'), hexc('e84a3a'), hexc('8ad866'), hexc('f6a04a'))):
-        for j in range(3):
-            ellipse(d, x0 + 4 + k * 14 + j * 3, y1 - 28 + (j % 2) * 2, 6, 6, c)
-    for px in (x0 + 2, x1 - 6):
-        rect(d, px, y1 - 56, 4, 36, hexc('6e4626'))
-    for k in range(0, x1 - x0 + 8, 8):
-        rect(a, x0 - 4 + k, y1 - 62, 4, 12, hexc('4a9ae8'))
-        rect(a, x0 + k, y1 - 62, 4, 12, hexc('f6f2e8'))
-    hline(a, x0 - 4, y1 - 62, x1 - x0 + 8, hexc('2e6aa8'))
+def door_steps():
+    """The cells between each door and the plaza or lane: paved with flagstones, not sand, so a one-cell walk looks
+    laid rather than worn."""
+    out = set()
+    for (bid, name, spr, x, y, w, h, dc, to) in BUILDINGS:
+        for yy in range(y + h, PLAZA[1] if y < PLAZA[1] else 24):
+            out.add((x + dc, yy))
+    return out
 
 
-def paint_scope(img, above):
-    """Captain Wren's lookout: a brass telescope on a tripod, pointed at the Skysteps."""
-    d, a = ImageDraw.Draw(img), ImageDraw.Draw(above)
-    sx, sy = SCOPE[0] * T + 16, SCOPE[1] * T + 28
-    for dx in (-10, 0, 10):
-        d.line([(sx, sy - 22), (sx + dx, sy)], fill=hexc('5a3a22'), width=3)
-    a.line([(sx - 14, sy - 16), (sx + 12, sy - 34)], fill=hexc('8a5a20'), width=7)
-    a.line([(sx - 14, sy - 16), (sx + 12, sy - 34)], fill=hexc('d8a845'), width=5)
-    a.line([(sx - 12, sy - 19), (sx + 10, sy - 34)], fill=hexc('f2d080'), width=1)
-    ellipse(a, sx + 8, sy - 39, 9, 9, hexc('6a4a18'))
-    ellipse(a, sx + 10, sy - 37, 5, 5, hexc('cfe6f4'))
+def door_mats(img):
+    for (cx, cy) in sorted(door_steps()):
+        img.alpha_composite(kit.tile('flagstone_%s' % 'abcd'[(cx + cy) % 4]), (cx * T, cy * T))
+    d = ImageDraw.Draw(img)
+    for (cx, cy) in door_steps():
+        rect(d, cx * T, cy * T, 1, T, kit.STONE[0])
+        rect(d, cx * T + T - 1, cy * T, 1, T, kit.STONE[0])
+    for (bid, name, spr, x, y, w, h, dc, to) in BUILDINGS:
+        mx, my = (x + dc) * T + 4, (y + h) * T + 2
+        col = hexc('b0503c') if to else hexc('8a7a5a')
+        rect(d, mx, my, 24, 10, kit.INK)
+        rect(d, mx + 1, my + 1, 22, 8, col)
+        for k in range(mx + 3, mx + 22, 3):
+            vline(d, k, my + 2, 6, shade(col, 0.8))
+
+
+def chain_anchors(isl):
+    """One anchor chain under each bollard, hanging from the bottom of the island's rock."""
+    out = []
+    for (bx, by) in BOLLARDS:
+        col = [y for (x, y) in isl if x == bx]
+        bottom = (max(col) + 1) * T
+        out.append((bx * T + 16, bottom + 40, 220))
+    return out
 
 
 def main():
@@ -309,25 +249,60 @@ def main():
     sk.puffs(sky, W, H, seed=7, n=12)
     sk.apply_sky(ground, isl, sky, W, H)
     sk.undersides(ground, isl, W, H, seed=7)
-    sk.chains(ground, [(6 * T, 22 * T + 10, 150), (20 * T, 28 * T, 80), (30 * T, 28 * T + 4, 90), (39 * T + 8, 21 * T, 140)])
+    sk.chains(ground, chain_anchors(isl))
     sk.rope_bridge(ground, above, BRIDGE_W)
     sk.rope_bridge(ground, above, BRIDGE_E)
     sk.rope_bridge(ground, above, BRIDGE_N, horizontal=False)
-    paint_station(ground, above)
-    paint_tent(ground, above)
-    paint_stall(ground, above)
-    paint_scope(ground, above)
-    kg.render = render
-    kg.W, kg.H = W, H
-    kg.ABOVE = ('building', 'small_pine', 'sign', 'tree')
-    objs = kg.draw_objects(ground, t)
-    above.alpha_composite(objs)
-    bell_top = paint_bell(ground, above)
-    # prayer flags from the Wind Bell to the four buildings' roofs
-    for i, (bid, name, x, y, spec) in enumerate(BUILDINGS):
-        rx = x * T + spec['w'] * T // 2
-        ry = y * T + 10 if y < BELL[1] else y * T + 6
-        sk.flag_line(above, bell_top, (rx, ry), seed=i, sag=12)
+    plaza_stones(ground)
+    lookout_deck(ground)
+    door_mats(ground)
+    # everything standing up, drawn back to front so nearer things overlap farther ones
+    items = []   # (sort row, picture, centre x, bottom y, kind, above-from y)
+    for (bid, name, spr, x, y, w, h, dc, to) in BUILDINGS:
+        items.append(((y + h) * T, kit.prop(spr), x * T + w * T / 2, (y + h) * T, 'building', (y + 1) * T))
+    sx, sy, sw, sh_ = STATION
+    items.append(((sy + sh_) * T, kit.prop('ropeway_station_haven'), sx * T + sw * T / 2, (sy + sh_) * T, 'building', (sy + 1) * T))
+    by = BELL[0][1]
+    items.append(((by + 1) * T, kit.prop('wind_bell'), 26 * T, (by + 1) * T + 6, 'prop', by * T + 8))
+    items.append(((TENT[1] + TENT[3]) * T, kit.prop('healer_tent'), (TENT[0] + 1) * T, (TENT[1] + TENT[3]) * T, 'prop', (TENT[1] + 1) * T))
+    items.append(((STALL[1] + 1) * T, kit.prop('market_stall'), (STALL[0] + 1) * T, (STALL[1] + 1) * T, 'prop', STALL[1] * T + 4))
+    items.append(((SCOPE[1] + 1) * T, kit.prop('telescope'), SCOPE[0] * T + 16, (SCOPE[1] + 1) * T, 'prop', SCOPE[1] * T))
+    for c in LAMPS:
+        items.append(((c[1] + 1) * T, kit.prop('lamp_post'), c[0] * T + 16, (c[1] + 1) * T, 'prop', c[1] * T + 4))
+    for i, c in enumerate(FLAGPOLES):
+        items.append(((c[1] + 1) * T, kit.prop('flag_pole_%d' % (i + 2)), c[0] * T + 16, (c[1] + 1) * T, 'prop', c[1] * T + 4))
+    for c in BENCHES:
+        items.append(((c[1] + 1) * T, kit.prop('bench'), c[0] * T + T, (c[1] + 1) * T, 'small', None))
+    for i, c in enumerate(PLANTERS):
+        items.append(((c[1] + 1) * T, kit.prop('planter_a' if i % 2 == 0 else 'planter_b'), c[0] * T + T, (c[1] + 1) * T, 'small', None))
+    for c in BARRELS:
+        items.append(((c[1] + 1) * T, kit.prop('barrel'), c[0] * T + 16, (c[1] + 1) * T, 'small', c[1] * T + 4))
+    for c in CRATES:
+        items.append(((c[1] + 1) * T, kit.prop('crates'), c[0] * T + 16, (c[1] + 1) * T, 'small', c[1] * T + 4))
+    for c in BOLLARDS:
+        items.append(((c[1] + 1) * T, kit.prop('anchor_bollard'), c[0] * T + 16, (c[1] + 1) * T, 'small', None))
+    sign = kit.prop('signpost')
+    for k, c in SIGNS.items():
+        if k in ('haven_bell', 'haven_scope'):
+            continue
+        items.append(((c[1] + 1) * T, sign, c[0] * T + 16, (c[1] + 1) * T, 'small', c[1] * T))
+    items.sort(key=lambda it: it[0])
+    for (_, pic, cx, bottom, kind, above_from) in items:
+        x0 = int(cx - pic.width / 2)
+        if kind == 'building':
+            # the shadow falls down and to the right, onto the grass beside the wall
+            soft_shadow(ground, [x0 + 10, bottom - 14, x0 + pic.width + 14, bottom + 12], alpha=70, blur=4)
+        else:
+            soft_shadow(ground, [x0 + 3, bottom - 8, x0 + pic.width - 1, bottom + 5])
+        place(ground, pic, cx, bottom, above=above, above_from=above_from)
+    # prayer flags: from the plaza's north lamps up to the Wind Bell's roof, and across the front of the plaza
+    lamp_top = lambda c: (c[0] * T + 16, (c[1] + 1) * T - 80 + 12)
+    bell_top = (26 * T, (by + 1) * T + 6 - 112 + 6)
+    sk.flag_line(above, lamp_top(LAMPS[0]), bell_top, seed=0, sag=10)
+    sk.flag_line(above, bell_top, lamp_top(LAMPS[1]), seed=2, sag=10)
+    sk.flag_line(above, lamp_top(LAMPS[2]), lamp_top(LAMPS[3]), seed=4, sag=16)
+    pole_top = (FLAGPOLES[0][0] * T + 16, (FLAGPOLES[0][1] + 1) * T - 96 + 8)
+    sk.flag_line(above, (DECK[0][0] * T, DECK[0][1] * T - 8), pole_top, seed=1, sag=8)
     os.makedirs(OUT, exist_ok=True)
     ground.save(os.path.join(OUT, 'skystep_haven_ground.png'), optimize=True)
     above.save(os.path.join(OUT, 'skystep_haven_above.png'), optimize=True)
@@ -336,7 +311,7 @@ def main():
     os.makedirs(os.path.dirname(PREVIEW), exist_ok=True)
     prev.save(PREVIEW)
     write_map(t, walk)
-    print('skystep haven drawn:', len(t.objs), 'objects,', len(walk), 'walkable cells')
+    print('skystep haven drawn:', len(walk), 'walkable cells')
 
 
 def write_map(t, walk):
@@ -344,50 +319,72 @@ def write_map(t, walk):
     terrain = [['.'] * W for _ in range(H)]
     for (x, y) in walk:
         blocked[y][x] = '.'
+    plaza = cells_of(PLAZA)
     for y in range(H):
         for x in range(W):
             ch = t.t[y][x]
-            terrain[y][x] = '=' if ch in '=#' else ('*' if ch == '*' else '.')
-    for c in BRIDGE_W + BRIDGE_E + BRIDGE_N:
+            terrain[y][x] = '=' if (ch == '=' or (x, y) in plaza or (x, y) in door_steps()) else ('*' if ch == '*' else '.')
+    for c in BRIDGE_W + BRIDGE_E + BRIDGE_N + DECK:
         terrain[c[1]][c[0]] = '+'
     old = json.load(open(MAP, encoding='utf-8')) if os.path.exists(MAP) else {}
-    data = {
-        'id': 'skystep_haven',
-        'name': 'Skystep Haven',
-        'width': W, 'height': H, 'tile': T, 'indoor': False,
-        'music': old.get('music', 'town'),
-        'ambience': old.get('ambience', 'wind'),
-        'ground': 'res://assets/overworld/route1_destinations/skystep_haven_ground.png',
-        'above': 'res://assets/overworld/route1_destinations/skystep_haven_above.png',
+    warps = [{'x': x, 'y': 0, 'kind': 'step', 'to': 'skysteps', 'spawn': 'entrance', 'quiet': True,
+              'require_flag': 'skysteps_open',
+              'blocked_line': "A girl with a rope over her shoulder blocks the bridge. \"Nope. Nobody goes out on the Skysteps until Pell says so.\""}
+             for x in NS_X]
+    for w in old.get('warps', []):            # keep the west exit to the ropeway exactly as it was
+        if w.get('to') not in ('skysteps', 'haven_workshop', 'haven_lodge'):
+            warps.append(w)
+    buildings = []
+    for (bid, name, spr, x, y, w, h, dc, to) in BUILDINGS:
+        door = [x + dc, y + h - 1]
+        buildings.append(dict(id=bid, name=name, x=x, y=y, w=w, h=h, doors=[door]))
+        if to == 'haven_lodge':        # the Lodge opens once the islands stop drifting
+            warps.append({'x': door[0], 'y': door[1], 'kind': 'door', 'dir': 'up', 'to': to, 'spawn': 'entrance',
+                          'require_flag': 'rift_warden_defeated',
+                          'blocked_line': "A sign on the door: 'CLOSED WHILE THE ISLANDS DRIFT. GUESTS WOULD ROLL AWAY. - Big Lou'"})
+        elif to:
+            warps.append({'x': door[0], 'y': door[1], 'kind': 'door', 'dir': 'up', 'to': to, 'spawn': 'entrance'})
+    data = dict(old)
+    data.update({
+        'id': 'skystep_haven', 'name': old.get('name', 'Skystep Haven'),
+        'width': W, 'height': H,
         'blocked': [''.join(r) for r in blocked],
         'terrain': [''.join(r) for r in terrain],
-        'warps': [{'x': x, 'y': 0, 'kind': 'step', 'to': 'skysteps', 'spawn': 'entrance', 'quiet': True,
-                   'require_flag': 'skysteps_open',
-                   'blocked_line': "A girl with a rope over her shoulder blocks the bridge. \"Nope. Nobody goes out on the Skysteps until Pell says so.\""}
-                  for x in (24, 25)],
-        'spawns': {'entrance': [6, 15, 'down'], 'from_ropeway': [6, 15, 'down'], 'from_skysteps': [24, 1, 'down']},
-        'signs': [{'id': k, 'cells': [list(v)] if k != 'haven_bell' else [list(v), [v[0] + 1, v[1]]]} for k, v in SIGNS.items()],
-        'buildings': [dict(id=b['id'], name=b['name'], x=b['x'], y=b['y'], w=b['w'], h=b['h'], doors=b['doors']) for b in t.buildings],
-        'npcs': old.get('npcs') or default_npcs(),
-    }
+        'warps': warps,
+        'spawns': {'entrance': [6, 15, 'down'], 'from_ropeway': [6, 15, 'down'], 'from_skysteps': [NS_X[0], 1, 'down'],
+                   'from_workshop': [20, 9, 'down'], 'from_lodge': [32, 23, 'down']},
+        'signs': [{'id': k, 'cells': [list(v)] if isinstance(v, tuple) else [list(c) for c in v]} for k, v in SIGNS.items()],
+        'buildings': buildings,
+        'npcs': place_npcs(old.get('npcs', [])),
+        # a small secret: a sightseer's tonic left under the south lookout, past the end of the lane
+        'pickups': [{'id': 'haven_lookout_tonic', 'x': 30, 'y': 26, 'item': 'power_tonic',
+                     'texture': 'res://assets/overworld/route1/pickup_small_potion_32x32.png',
+                     'lines': ['A Power Tonic was wedged under the lookout rail. Someone dropped it admiring the view.']}],
+    })
     with open(MAP, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=1)
         f.write('\n')
 
 
-def default_npcs():
-    return [
-        {'id': 'haven_attendant', 'sprite': 'route1_worker', 'x': 8, 'y': 15, 'facing': 'left', 'move': 'still'},
-        {'id': 'haven_pell', 'sprite': 'grandpa', 'x': 19, 'y': 11, 'facing': 'down', 'move': 'look'},
-        {'id': 'haven_oona', 'sprite': 'nurse', 'x': 31, 'y': 14, 'facing': 'down', 'move': 'still'},
-        {'id': 'haven_ade', 'sprite': 'kogane_vendor', 'x': 19, 'y': 14, 'facing': 'down', 'move': 'still', 'event': 'shop', 'shop': 'haven'},
-        {'id': 'haven_wren', 'sprite': 'ranger', 'x': 39, 'y': 16, 'facing': 'left', 'move': 'look'},
-        {'id': 'haven_tic', 'sprite': 'kid', 'x': 22, 'y': 13, 'facing': 'right', 'move': 'wander', 'radius': 2},
-        {'id': 'haven_toc', 'sprite': 'kogane_kid2', 'x': 27, 'y': 14, 'facing': 'left', 'move': 'wander', 'radius': 2},
-        {'id': 'haven_nell', 'sprite': 'kogane_girl', 'x': 25, 'y': 4, 'facing': 'down', 'move': 'still'},
-        {'id': 'haven_jun', 'sprite': 'rival_jun', 'x': 26, 'y': 9, 'facing': 'up', 'move': 'look', 'hide_if': 'rift_warden_defeated'},
-        {'id': 'haven_lou', 'sprite': 'mayor', 'x': 32, 'y': 23, 'facing': 'left', 'move': 'still'},
-    ]
+# where each person stands in the new layout; everything else about them (lines, flags, events) is kept
+SPOTS = {
+    'haven_attendant': (8, 15, 'left'), 'haven_pell': (22, 10, 'down'), 'haven_oona': (34, 13, 'down'),
+    'haven_ade': (19, 13, 'down'), 'haven_wren': (43, 15, 'right'), 'haven_tic': (22, 13, 'right'),
+    'haven_toc': (29, 13, 'left'), 'haven_nell': (27, 3, 'left'), 'haven_jun': (23, 9, 'up'),
+    'haven_lou': (31, 23, 'right'),
+}
+
+
+def place_npcs(old_npcs):
+    out = []
+    for n in old_npcs:
+        if n['id'] == 'haven_lou':          # Big Lou waits outside his shut Lodge, then goes in once it opens
+            n = dict(n, hide_if='rift_warden_defeated')
+        if n['id'] in SPOTS:
+            x, y, f = SPOTS[n['id']]
+            n = dict(n, x=x, y=y, facing=f)
+        out.append(n)
+    return out
 
 
 if __name__ == '__main__':

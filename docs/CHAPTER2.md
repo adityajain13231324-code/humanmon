@@ -20,14 +20,19 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
    the Wind Bell and its prayer flags, Healer Oona (heals your team), Ade's market (shop `haven`), Captain Wren's
    telescope, the twins Tic and Toc, and Jun, who climbed up the cable towers. Pell explains the Rift and opens the
    north bridge (Nell guards it). Oru at the station rides you back down any time.
+   Inside: **Pell's Workshop** (`haven_workshop`: Fen the apprentice, Cog the cat, the ropeway model) and the
+   **Skystep Lodge** (`haven_lodge`: Big Lou rests your team; it opens after the Rift Warden). Secrets: pet Cog three
+   times, see Captain Wren after the Rift closes, look under the south lookout, sign the Lodge guest book.
 5. **The Skysteps** (`skysteps`): broken islands joined by plank bridges, wild heroes in the long grass (Boba
    Fett, Loki, Edward Elric, and Thor very rarely), two sky trainers (Courier Rook, Ines the Cloud Diver), a Star
-   Salve on the side island, and at the top the stone ring with the **Rift Warden** (Lv 20, boss music, gathers
+   Salve on the side island, and at the top the stone ring with the **Rift Warden** (Lv 19, boss music, gathers
    power every third turn for Fold Space: GUARD that turn). Beating it closes the Rift to a thin scar and wakes the
    **Space Stone**. Jun is waiting afterwards with the Chapter 3 hook (the Clockspire up the north rail).
 
 ## Remaking the pictures
 
+    python tools/chapter2_kit.py        # first: every tile, building and prop the makers below place
+    python tools/make_haven_rooms.py
     python tools/make_cable_trail.py
     python tools/make_windline_art.py
     python tools/make_skystep_haven.py
@@ -40,8 +45,13 @@ Each keeps the people already in its map file, so you can move people by hand an
 Screenshots of any map from the real game: `tools/screenshot_tour.gd` (see its header). Stills of the ride:
 `tools/ride_frames.gd`.
 
+## Balance
+
+`tests/chapter2_balance.gd` plays every Chapter 2 fight 40 times per starter (in `tools/check_everything.py`). Kratos
+always joins at Lv 20 before the Anchor Cage. A usual team at the Rift Warden (starter Lv 17, Kratos 21, two Lv 14s)
+wins 100% with every starter. See `docs/IMPLEMENTATION_DECISIONS.md` for the numbers before and after the changes.
+
 ## Not done yet (good next steps)
 
 - The STEP field power for the Space Stone (the plan has it crossing broken bridges).
-- Rooms inside Pell's Workshop and the Lodge (their doors say why they're shut).
 - Its own music for the Haven and the Skysteps (they use the town and ridge music for now).

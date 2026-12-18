@@ -44,6 +44,11 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	"pagoda_gong", "stairs_wood", "rope_drop", "tea_pour", "lantern_light"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
+## Songs with an intro that plays once: after the end they loop back to this many seconds in, not to the start.
+const MUSIC_LOOP_START := {"rift_warden_battle": 4.0}
+## Chapter 2 sounds the owner makes (prompts in the Chapter 2 Gemini prompts doc): assets/sfx/chapter2/<name>.wav,
+## played as "ch2_<name>". Each is optional: until its file is in, nothing plays.
+const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_dock", "ch2_wind_bell"]
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
 const SFX_PACK := {
 	"menu_move": "ui/ui_cursor", "menu_select": "ui/ui_confirm", "menu_back": "ui/ui_cancel", "error": "ui/ui_error",
@@ -259,7 +264,7 @@ func _setup_sfx() -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
 			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
-		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"]
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
@@ -267,6 +272,8 @@ func _setup_sfx() -> void:
 		var path := "res://assets/sfx/%s.wav" % n
 		if str(n).begins_with("shinobi_"):
 			path = "res://assets/sfx/shinobi/%s.wav" % n
+		if str(n).begins_with("ch2_"):
+			path = "res://assets/sfx/chapter2/%s.wav" % str(n).trim_prefix("ch2_")
 		if n == "sable_charge_warning":
 			path = "res://assets/sfx/route1/sable_charge_warning.wav"
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
@@ -310,8 +317,10 @@ func music_stream(track: String, looping := true) -> AudioStream:
 			w.loop_end = int(w.get_length() * w.mix_rate)
 		elif st is AudioStreamOggVorbis:
 			(st as AudioStreamOggVorbis).loop = looping
+			(st as AudioStreamOggVorbis).loop_offset = float(MUSIC_LOOP_START.get(track, 0.0))
 		elif st is AudioStreamMP3:
 			(st as AudioStreamMP3).loop = looping
+			(st as AudioStreamMP3).loop_offset = float(MUSIC_LOOP_START.get(track, 0.0))
 		return st
 	return null
 
@@ -928,6 +937,8 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	var track := "boss" if encounter_id == "boss" and has_music("boss") else "battle"
 	if str(route_trial.get("music", "")) != "" and has_music(str(route_trial["music"])):
 		track = str(route_trial["music"])
+	elif str(route_trial.get("music_fallback", "")) != "" and has_music(str(route_trial["music_fallback"])):
+		track = str(route_trial["music_fallback"])   # the boss's own song isn't in yet: use the shared one
 	music(track)
 	ambience_stop()
 	var story: Dictionary = progress["story"]
@@ -1321,6 +1332,7 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 			var woke := Story.awaken_for_flag(story, flag)
 			if woke != "":
 				said.append("The %s Stone on your gauntlet flares with light! It is awake now. (%d/6 awakened)" % [woke.capitalize(), Story.awake_stones(story).size()])
+				jingle("stone_awaken_jingle")   # the owner's jingle, if it's in assets/music
 				if woke == FieldPowers.REVEAL_STONE:
 					said.append_array(FieldPowers.REVEAL_LEARNED)
 			if scene != "":
