@@ -7,7 +7,7 @@ const FRAME := Vector2i(384, 128)
 const COLUMNS := 8
 const NATIVE_SQUARE_FRAME := Vector2i(128, 128)
 const NATIVE_SQUARE_COLUMNS := 6
-const BASE_ONLY_SQUARE_ACTORS := {}
+const BASE_ONLY_SQUARE_ACTORS := {"luffy": true, "saitama": true, "wonder_woman": true, "sukuna": true, "levi_ackerman": true, "geralt": true, "master_chief": true, "tanjiro": true, "sung_jinwoo": true, "cloud_strife": true, "ryu": true, "dante": true, "wesker": true, "kazuya": true}
 const CONTACT_SEC := 0.3
 const MOVES := {
 	"iron_man": {
@@ -128,6 +128,21 @@ const MOVES := {
 		"grapple_kick": Vector2i(18, 9),
 		"punch": Vector2i(16, 8),
 	},
+	# the 14 new heroes and villains (Gemini art, docs/CHAPTER3.md "New heroes"): ultimates only
+	"luffy": {"jet_gatling": Vector2i(24, 12)},
+	"saitama": {"serious_punch": Vector2i(24, 12)},
+	"wonder_woman": {"bracer_blast": Vector2i(24, 12)},
+	"sukuna": {"malevolent_shrine": Vector2i(24, 12)},
+	"levi_ackerman": {"captains_fury": Vector2i(24, 12)},
+	"geralt": {"witcher_whirl": Vector2i(24, 12)},
+	"master_chief": {"spartan_laser": Vector2i(24, 12)},
+	"tanjiro": {"sun_halo_dragon": Vector2i(24, 12)},
+	"sung_jinwoo": {"arise": Vector2i(24, 12)},
+	"cloud_strife": {"omnislash": Vector2i(24, 12)},
+	"ryu": {"shinku_hadoken": Vector2i(24, 12)},
+	"dante": {"devil_trigger": Vector2i(24, 12)},
+	"wesker": {"phantom_rush": Vector2i(24, 12)},
+	"kazuya": {"electric_wind_god_fist": Vector2i(24, 12)},
 }
 
 

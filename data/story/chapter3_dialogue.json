@@ -1222,6 +1222,31 @@
     "The echoes come apart like smoke in the bell tower's draught.",
     "The Clock Room is quiet at last. Even the ink has nothing left to remember."
    ]
+  },
+  "cs_viktor": {
+   "name": "Collector Viktor",
+   "talk": [
+    {
+     "if": [
+      "cs_viktor_won"
+     ],
+     "lines": [
+      "My villains lost to your heroes. I'll write that down. It's going in the big book.",
+      "If you meet the others like them in the wild, they're yours to catch. I'm told they don't like cages much."
+     ]
+    },
+    {
+     "lines": [
+      "Ah, a trainer. I collect the rare ones. The dangerous ones.",
+      "Kazuya, Wesker, Sukuna. Villains, every one, and very good at it.",
+      "Two of them at once against two of yours. Shall we?"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Remarkable. My collection has never lost two at a time before.",
+    "Take the win. I'll take notes."
+   ]
   }
  },
  "signs": {

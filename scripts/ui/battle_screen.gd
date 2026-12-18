@@ -92,6 +92,17 @@ var _bg: Texture2D
 var _gem_tw: Tween
 var _gem: CatchGem                     # the Infinity Stone while it's being thrown
 var _sparks: Array = []                # {pos, vel, t, life, col, size}
+## Staged attacks (see AttackStaging): travelling shots, cast rings, and the move being staged.
+var _shots: Array = []                 # {from, to, t, dur, col, kind, big, hold, lob}
+var _casts: Array = []                 # {at, t, dur, col}
+var _stage_move := ""
+var _stage_ultimate := false
+var _stage_target_uid := ""
+var _staged_contact := -1.0
+var _stage_tween: Array = [null, null]
+var _stage_fx: Dictionary = {}         # what the staged hit looks like where it lands
+var _rings: Array = []                 # {at, t, dur, col, r0, r1, w, squash}
+var _slashes: Array = []               # {a, b, t, dur, col}
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
 var _opponent_fled := false
@@ -688,7 +699,15 @@ func _play(events: Array) -> void:
 				if side == 1:
 					_warden_charge = false
 				var mid := str(e.get("move", ""))
+				var stage_di := _damage_for_move(events, i)
+				_stage_move = mid
+				_stage_ultimate = bool(e.get("ultimate", false))
+				_stage_target_uid = str(events[stage_di].get("uid", "")) if stage_di >= 0 else ""
+				_staged_contact = -1.0
+				_stage_fx = {}
 				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
+				if stage_di >= 0 and not _stage_fx.is_empty():
+					(events[stage_di] as Dictionary)["_stage_fx"] = _stage_fx
 				var styled_attack: FighterSprite = _move_sprite(side)["tex"]
 				var studio_contact := styled_attack.authored_studio_contact_seconds()
 				if bool(e.get("ultimate", false)):
@@ -1110,6 +1129,8 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 			# a spray of sparks where the hit lands: gold when it's super effective, grey when it barely works
 			var col := Color("ffd54a") if str(e.get("effect", "")) == Stones.SUPER else (Color("9aa0b4") if str(e.get("effect", "")) == Stones.WEAK else Color("ffb070"))
 			_burst(_sprite_center(side), col, 12 if big else 7, 150.0 if big else 100.0)
+		if e.has("_stage_fx"):
+			_impact_fx(side, e["_stage_fx"], big or ult)
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
 		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big or ult,
 			"weak": str(e.get("effect", "")) == Stones.WEAK})
@@ -1187,12 +1208,297 @@ func _play_move_animation(side: int, uid: String, move_id: String) -> float:
 
 
 func _generic_attack(side: int) -> float:
+	if not _reduced() and _stage_move != "":
+		var staged := _staged_attack(side)
+		if staged >= 0.0:
+			return staged
 	_lunge(side)
 	_anim(side, "attack")
 	if _has_sheet(side):
 		var tex: FighterSprite = _sprite[side]["tex"]
 		return tex.attack_seconds()
 	return 0.0 if _reduced() else 0.22 / _attack_rate()
+
+
+## A move with no authored clip gets staged instead of a small lunge (AttackStaging):
+## melee dashes across, strikes and comes home; ranged winds up and fires a shot that
+## travels to the target; cast gathers power and drops it on the target; an ultimate
+## does a longer version of either. Sets _staged_contact so the hit lands on contact.
+## Returns -1 when the move should keep the plain lunge.
+func _staged_attack(side: int) -> float:
+	var md := state.content.get_move(_stage_move) if state != null and state.content != null else null
+	if md == null:
+		return -1.0
+	var kind := AttackStaging.style(_stage_move, md.power)
+	if kind == "none":
+		return -1.0
+	var att: Dictionary = _sprite[side]
+	var tgt := _stage_target(side)
+	if tgt.is_empty() or att.is_empty():
+		return -1.0
+	var col := Stones.color(md.stone).lerp(Color.WHITE, 0.15)
+	match kind:
+		"melee":
+			return _stage_melee(side, att, tgt, col)
+		"ranged":
+			return _stage_ranged(side, att, tgt, col, AttackStaging.shot(_stage_move))
+		"cast":
+			return _stage_cast(side, att, tgt, col)
+	return -1.0
+
+
+## Which sprite the move is aimed at (in doubles, the foe named by the damage event).
+func _stage_target(side: int) -> Dictionary:
+	var foe := 1 - side
+	if foe < 0 or foe >= _sprite.size():
+		return {}
+	if state != null and state.double and _stage_target_uid != "" and foe < _slot_uid.size():
+		var slot := (_slot_uid[foe] as Array).find(_stage_target_uid)
+		if slot >= 0 and slot < (_slot_sp[foe] as Array).size():
+			return _slot_sp[foe][slot]
+	return _sprite[foe]
+
+
+func _sp_center(sp: Dictionary) -> Vector2:
+	return (sp["root"] as Control).position + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.55)
+
+
+## What a staged hit leaves where it lands: slash marks for blades, a shock ring and dust for
+## blunt blows, a burst ring for shots and beams, an inward-then-out ring for casts.
+func _impact_fx(side: int, fx: Dictionary, big: bool) -> void:
+	if _reduced():
+		return
+	var at := _sprite_center(side)
+	var col: Color = fx.get("col", Color.WHITE)
+	var feet := _feet(_sprite[side])
+	match str(fx.get("kind", "")):
+		"blade":
+			var n := 3 if big else 2
+			for i in n:
+				var ang := randf_range(-0.9, -0.4) + float(i) * 1.2
+				var off := Vector2.from_angle(ang) * (44.0 if big else 34.0)
+				_slashes.append({"a": at - off, "b": at + off, "t": -0.04 * i, "dur": 0.34, "col": col})
+			_rings.append({"at": at, "t": 0.0, "dur": 0.25, "col": Color.WHITE, "r0": 6.0, "r1": 34.0, "w": 2.0})
+		"blunt", "wave":
+			_rings.append({"at": at, "t": 0.0, "dur": 0.32, "col": col.lerp(Color.WHITE, 0.4), "r0": 10.0, "r1": 62.0 if big else 46.0, "w": 5.0})
+			_rings.append({"at": feet, "t": 0.0, "dur": 0.4, "col": Color("d8cbb4"), "r0": 10.0, "r1": 70.0, "w": 3.0, "squash": 0.3})
+			_burst(feet, Color("d8cbb4"), 8, 110.0)
+			_shake = maxf(_shake, 5.0)
+		"beam":
+			_rings.append({"at": at, "t": 0.0, "dur": 0.36, "col": col, "r0": 16.0, "r1": 80.0 if big else 56.0, "w": 7.0})
+			_burst(at, col, 14, 170.0)
+			_flash = maxf(_flash, 0.25)
+		"cast":
+			_rings.append({"at": at, "t": 0.0, "dur": 0.3, "col": col, "r0": 70.0, "r1": 6.0, "w": 4.0})
+			_rings.append({"at": at, "t": 0.0, "dur": 0.45, "col": col.lerp(Color.WHITE, 0.3), "r0": 6.0, "r1": 60.0, "w": 3.0})
+		_:
+			_rings.append({"at": at, "t": 0.0, "dur": 0.28, "col": col, "r0": 8.0, "r1": 50.0 if big else 38.0, "w": 4.0})
+			_burst(at, col, 10, 140.0)
+
+
+func _stop_stage(side: int) -> void:
+	var rec = _stage_tween[side]
+	if rec is Dictionary:
+		var tw: Tween = rec["tw"]
+		if tw != null and tw.is_valid():
+			tw.kill()
+		var root: Control = rec["root"]
+		if is_instance_valid(root):
+			root.position = rec["home"]
+			root.scale = Vector2.ONE
+			root.rotation = 0.0
+			root.modulate.a = 1.0
+	_stage_tween[side] = null
+
+
+## Seconds of the sheet's attack swing at the current rate, and when its hit frame comes.
+func _swing_times(att: Dictionary) -> Vector2:
+	var r := _attack_rate()
+	var tex: FighterSprite = att["tex"]
+	if tex.visible and tex.has_sheet():
+		var d := FighterSprite.duration("attack") / r
+		return Vector2(d, d * 0.5)
+	return Vector2(0.22 / r, 0.1 / r)
+
+
+func _swing(att: Dictionary) -> void:
+	var tex: FighterSprite = att["tex"]
+	if tex.visible and tex.has_sheet():
+		tex.play("attack", _attack_rate())
+
+
+## Fading streaks left behind a dashing fighter.
+func _dash_streak(att: Dictionary, col: Color) -> void:
+	var c := _sp_center(att)
+	for i in 2:
+		_sparks.append({"pos": c + Vector2(randf_range(-18, 18), randf_range(-30, 30)), "vel": Vector2.ZERO, "t": 0.0,
+			"life": 0.22, "col": col.lerp(Color.WHITE, 0.6), "size": randf_range(3.0, 5.0)})
+
+
+func _stage_melee(side: int, att: Dictionary, tgt: Dictionary, col: Color) -> float:
+	_stop_stage(side)
+	var r := _attack_rate()
+	var root: Control = att["root"]
+	var home: Vector2 = att["home"]
+	var ac := _sp_center(att)
+	var tc := _sp_center(tgt)
+	var dir := (tc - ac).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2(1, 0) if side == 0 else Vector2(-1, 0)
+	var gap := float(tgt["size"]) * 0.34 + float(att["size"]) * 0.2
+	var dest := home + (tc - dir * gap - ac)
+	# Further back on screen reads smaller; coming forward reads bigger.
+	var depth := clampf(lerpf(1.0, float(tgt["size"]) / maxf(float(att["size"]), 1.0), 0.6), 0.78, 1.22)
+	var sw := _swing_times(att)
+	var troot: Control = tgt["root"]
+	if root.get_parent() == troot.get_parent() and root.get_index() < troot.get_index():
+		move_child(root, troot.get_index())   # the attacker is drawn over the one it runs into
+	var hits := 3 if _stage_ultimate else 1
+	var wind := 0.11 if _stage_ultimate else 0.07
+	var dash := 0.15
+	var tw := create_tween().set_speed_scale(r)
+	_stage_tween[side] = {"tw": tw, "root": root, "home": home}
+	var motion := AttackStaging.motion(_stage_move)
+	var start := home - dir * 12.0
+	# anticipation: crouch back before going
+	tw.tween_property(root, "position", start, wind).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(_burst.bind(_feet(att), Color("d8cbb4"), 6, 80.0))
+	match motion:
+		"blink":
+			# vanish in a puff, reappear beside the target
+			dash = 0.12
+			tw.tween_property(root, "modulate:a", 0.0, 0.05)
+			tw.tween_callback(func():
+				_burst(_sp_center(att), col, 10, 120.0)
+				_rings.append({"at": _sp_center(att), "t": 0.0, "dur": 0.25, "col": col, "r0": 8.0, "r1": 46.0, "w": 3.0, "squash": 1.0})
+				root.position = dest
+				root.scale = Vector2.ONE * depth)
+			tw.tween_interval(0.02)
+			tw.tween_property(root, "modulate:a", 1.0, 0.05)
+			tw.tween_callback(func(): _burst(_sp_center(att), col, 10, 120.0))
+		"leap":
+			# an arc up and over, landing hard
+			dash = 0.22
+			tw.tween_method(func(k: float):
+				root.position = start.lerp(dest, k) + Vector2(0, -sin(k * PI) * 70.0)
+				root.scale = Vector2.ONE.lerp(Vector2.ONE * depth, k)
+				_dash_streak(att, col), 0.0, 1.0, dash).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_callback(func():
+				_burst(_feet(att) + (dest - home), Color("d8cbb4"), 10, 120.0)
+				_shake = maxf(_shake, 2.5))
+		"spin":
+			dash = 0.18
+			tw.tween_method(func(k: float):
+				root.position = start.lerp(dest, k)
+				root.scale = Vector2.ONE.lerp(Vector2.ONE * depth, k)
+				root.rotation = k * TAU * (1.0 if side == 0 else -1.0)
+				_dash_streak(att, col), 0.0, 1.0, dash).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(func(): root.rotation = 0.0)
+		_:
+			tw.tween_method(func(k: float):
+				root.position = start.lerp(dest, k)
+				root.scale = Vector2.ONE.lerp(Vector2.ONE * depth, k)
+				_dash_streak(att, col), 0.0, 1.0, dash).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var lead := (wind + dash) / r
+	# An ultimate lands a flurry of quick blows before the final swing.
+	for h in hits - 1:
+		tw.tween_property(root, "position", dest + dir * 10.0, 0.045)
+		tw.tween_callback(func():
+			_burst(tc + Vector2(randf_range(-16, 16), randf_range(-20, 10)), col, 8, 150.0)
+			_shake = maxf(_shake, 3.0)
+			_sfx("attack"))
+		tw.tween_property(root, "position", dest - dir * 6.0, 0.05)
+		lead += 0.095 / r
+	tw.tween_callback(_swing.bind(att))
+	tw.tween_property(root, "position", dest + dir * 8.0, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var hold := maxf(sw.y * r - 0.06, 0.0) + 0.12
+	tw.tween_interval(hold)
+	if motion == "blink":
+		tw.tween_property(root, "modulate:a", 0.0, 0.05)
+		tw.tween_callback(func():
+			root.position = home
+			root.scale = Vector2.ONE)
+		tw.tween_property(root, "modulate:a", 1.0, 0.15)
+	else:
+		# hop back home (a small bounce reads as recovery)
+		tw.tween_method(func(k: float):
+			root.position = (dest + dir * 8.0).lerp(home, k) + Vector2(0, -sin(k * PI) * 16.0)
+			root.scale = (Vector2.ONE * depth).lerp(Vector2.ONE, k), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func(): _stage_tween[side] = null)
+	_stage_fx = {"kind": AttackStaging.impact(_stage_move, 1), "col": col}
+	_staged_contact = lead + sw.y
+	return maxf(lead + sw.x, lead + (0.06 + hold + 0.2) / r)
+
+
+func _stage_ranged(side: int, att: Dictionary, tgt: Dictionary, col: Color, shape: String) -> float:
+	_stop_stage(side)
+	var r := _attack_rate()
+	var root: Control = att["root"]
+	var home: Vector2 = att["home"]
+	var ac := _sp_center(att)
+	var tc := _sp_center(tgt)
+	var dir := (tc - ac).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2(1, 0) if side == 0 else Vector2(-1, 0)
+	var sw := _swing_times(att)
+	var charge := 0.0
+	if _stage_ultimate:
+		charge = 0.32
+	var tw := create_tween().set_speed_scale(r)
+	_stage_tween[side] = {"tw": tw, "root": root, "home": home}
+	if charge > 0.0:
+		# power gathers around the fighter before the big shot
+		for j in 4:
+			tw.tween_callback(_burst.bind(ac + Vector2(randf_range(-20, 20), randf_range(-30, 10)), col, 7, 60.0))
+			tw.tween_interval(charge / 4.0)
+	tw.tween_property(root, "position", home - dir * 9.0, 0.07).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(_swing.bind(att))
+	var release := (charge + 0.07) / r + sw.y
+	var travel := clampf(ac.distance_to(tc) / 900.0, 0.14, 0.3) / r
+	if shape == "beam":
+		travel *= 0.6
+	var origin := ac + dir * float(att["size"]) * 0.28 + Vector2(0, -float(att["size"]) * 0.08)
+	# power gathers in the hand while the swing winds up
+	tw.tween_callback(func():
+		_shots.append({"from": origin, "to": origin, "t": 0.0, "dur": sw.y, "col": col, "kind": "charge",
+			"big": _stage_ultimate, "hold": 0.0}))
+	tw.tween_interval(sw.y * r)
+	tw.tween_callback(func():
+		_shots.append({"from": origin, "to": tc, "t": 0.0, "dur": travel, "col": col, "kind": shape,
+			"big": _stage_ultimate, "hold": 0.28 if shape == "beam" else 0.06,
+			"lob": _stage_move.contains("boulder") or _stage_move.contains("grenade")})
+		_burst(origin, col, 6, 90.0))
+	# recoil as it fires, then settle home
+	tw.tween_property(root, "position", home - dir * 16.0, 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "position", home, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func(): _stage_tween[side] = null)
+	_stage_fx = {"kind": shape, "col": col}
+	_staged_contact = release + travel
+	return maxf((charge + 0.07) / r + sw.x, release + travel + 0.1 / r)
+
+
+func _stage_cast(side: int, att: Dictionary, tgt: Dictionary, col: Color) -> float:
+	_stop_stage(side)
+	var r := _attack_rate()
+	var root: Control = att["root"]
+	var home: Vector2 = att["home"]
+	var ac := _sp_center(att)
+	var tc := _sp_center(tgt)
+	var sw := _swing_times(att)
+	var gather := (0.4 if _stage_ultimate else 0.22)
+	var tw := create_tween().set_speed_scale(r)
+	_stage_tween[side] = {"tw": tw, "root": root, "home": home}
+	tw.tween_callback(_swing.bind(att))
+	tw.tween_property(root, "position", home + Vector2(0, -10), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		_burst(ac, col, 10, 70.0)
+		_casts.append({"at": tc, "t": 0.0, "dur": gather / r, "col": col}))
+	tw.tween_interval(gather)
+	tw.tween_property(root, "position", home, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func(): _stage_tween[side] = null)
+	_stage_fx = {"kind": "cast", "col": col}
+	_staged_contact = maxf((0.1 + gather) / r, sw.y)
+	return maxf(sw.x, (0.1 + gather + 0.16) / r)
 
 
 ## The same battle-local sequence drives contact and recovery. A tap can still
@@ -1203,8 +1509,11 @@ func _pace_attack(side: int, seconds: float, impact: Callable = Callable(), stud
 	if impact.is_valid():
 		if studio_contact >= 0.0:
 			contact = studio_contact
+		elif _staged_contact >= 0.0:
+			contact = _staged_contact
 		elif not _reduced():
 			contact = HIT_DELAY / _attack_rate()
+	_staged_contact = -1.0
 	var finish := maxf(seconds, contact)
 	if finish <= 0.0 and not impact.is_valid():
 		return
@@ -1467,6 +1776,7 @@ func _ko_hit_stop(side: int) -> void:
 func _faint(side: int) -> void:
 	if _knock_tween[side] != null and (_knock_tween[side] as Tween).is_valid():
 		(_knock_tween[side] as Tween).kill()
+	_stop_stage(side)
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
 	if _has_sheet(side):
@@ -2462,6 +2772,18 @@ func _process(delta: float) -> void:
 		sp["vel"] = (sp["vel"] as Vector2) * maxf(0.0, 1.0 - fx_delta * 2.2) + Vector2(0, 60.0 * fx_delta)
 		sp["pos"] = (sp["pos"] as Vector2) + (sp["vel"] as Vector2) * fx_delta
 	_sparks = _sparks.filter(func(sp): return float(sp["t"]) < float(sp["life"]))
+	for sh in _shots:
+		sh["t"] = float(sh["t"]) + delta
+	_shots = _shots.filter(func(sh): return float(sh["t"]) < float(sh["dur"]) + float(sh.get("hold", 0.15)))
+	for rg in _rings:
+		rg["t"] = float(rg["t"]) + fx_delta
+	_rings = _rings.filter(func(rg): return float(rg["t"]) < float(rg["dur"]))
+	for sl in _slashes:
+		sl["t"] = float(sl["t"]) + fx_delta
+	_slashes = _slashes.filter(func(sl): return float(sl["t"]) < float(sl["dur"]))
+	for c in _casts:
+		c["t"] = float(c["t"]) + delta
+	_casts = _casts.filter(func(c): return float(c["t"]) < float(c["dur"]) + 0.2)
 	_flash = maxf(0.0, _flash - fx_delta * 2.5)
 	var camera_shift := _shinobi_fx.camera_offset() if _shinobi_fx != null else Vector2.ZERO
 	if _shake > 0.0:
@@ -2645,6 +2967,14 @@ func _draw_hud(ci: Control) -> void:
 		for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 			ci.draw_string(GauntletUI.font(), pos + o + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(0.1, 0.05, 0.1, a))
 		ci.draw_string(GauntletUI.font(), pos + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(col, a))
+	for c in _casts:
+		AttackStaging.draw_cast(ci, c)
+	for rg in _rings:
+		AttackStaging.draw_ring(ci, rg)
+	for sl in _slashes:
+		AttackStaging.draw_slash(ci, sl)
+	for sh in _shots:
+		AttackStaging.draw_shot(ci, sh)
 	for sp in _sparks:
 		var a2 := clampf(1.0 - float(sp["t"]) / float(sp["life"]), 0.0, 1.0)
 		var p2: Vector2 = sp["pos"]

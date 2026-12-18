@@ -462,6 +462,10 @@ def default_npcs():
          'show_if': 'clock_warden_defeated'},
         {'id': 'cs_tamsin_out', 'sprite': 'librarian', 'x': 8, 'y': 18, 'facing': 'down', 'move': 'look',
          'show_if': 'clock_warden_defeated'},
+        # Collector Viktor and his three villains (tools/add_new_heroes.py): a double battle after the wake
+        {'id': 'cs_viktor', 'sprite': 'mayor', 'x': 38, 'y': 20, 'facing': 'left', 'move': 'look',
+         'event': 'route_battle', 'encounter': 'cs_viktor', 'level': 26, 'flag': 'cs_viktor_won',
+         'show_if': 'clock_warden_defeated', 'background': 'clockspire'},
     ]
 
 

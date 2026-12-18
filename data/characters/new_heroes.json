@@ -1,0 +1,354 @@
+{
+ "characters": [
+  {
+   "id": "luffy",
+   "name": "Monkey D. Luffy",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 112,
+   "atk": 13,
+   "def": 11,
+   "spd": 12,
+   "moves": [
+    "gum_gum_pistol",
+    "gum_gum_whip",
+    "gum_gum_bazooka",
+    "jet_gatling"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A rubber brawler who keeps swinging long after others tire.",
+   "ultimate": "jet_gatling",
+   "sheet": "res://assets/battle/sheets/luffy.png"
+  },
+  {
+   "id": "saitama",
+   "name": "Saitama",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 108,
+   "atk": 14,
+   "def": 11,
+   "spd": 11,
+   "moves": [
+    "normal_punch",
+    "consecutive_punches",
+    "serious_side_hops",
+    "serious_punch"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A calm hero whose plain punches hit far too hard.",
+   "ultimate": "serious_punch",
+   "sheet": "res://assets/battle/sheets/saitama.png"
+  },
+  {
+   "id": "wonder_woman",
+   "name": "Wonder Woman",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 116,
+   "atk": 12,
+   "def": 13,
+   "spd": 11,
+   "moves": [
+    "amazon_strike",
+    "lasso_of_truth",
+    "shield_charge",
+    "bracer_blast"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A guardian warrior with lasso, shield and bracers.",
+   "ultimate": "bracer_blast",
+   "sheet": "res://assets/battle/sheets/wonder_woman.png"
+  },
+  {
+   "id": "sukuna",
+   "name": "Ryomen Sukuna",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 98,
+   "atk": 14,
+   "def": 10,
+   "spd": 13,
+   "moves": [
+    "dismantle",
+    "cleave",
+    "fuga_flame_arrow",
+    "malevolent_shrine"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "The King of Curses. Fast, cruel and hard to stop.",
+   "ultimate": "malevolent_shrine",
+   "sheet": "res://assets/battle/sheets/sukuna.png"
+  },
+  {
+   "id": "levi_ackerman",
+   "name": "Levi Ackerman",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 92,
+   "atk": 13,
+   "def": 9,
+   "spd": 16,
+   "moves": [
+    "blade_slash",
+    "odm_spin",
+    "thunder_spear",
+    "captains_fury"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "Humanity's strongest soldier. Very fast, a little fragile.",
+   "ultimate": "captains_fury",
+   "sheet": "res://assets/battle/sheets/levi_ackerman.png"
+  },
+  {
+   "id": "geralt",
+   "name": "Geralt of Rivia",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 110,
+   "atk": 13,
+   "def": 12,
+   "spd": 10,
+   "moves": [
+    "silver_sword",
+    "igni",
+    "aard",
+    "witcher_whirl"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A monster hunter with two swords and magic Signs.",
+   "ultimate": "witcher_whirl",
+   "sheet": "res://assets/battle/sheets/geralt.png"
+  },
+  {
+   "id": "master_chief",
+   "name": "Master Chief",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 118,
+   "atk": 12,
+   "def": 14,
+   "spd": 9,
+   "moves": [
+    "rifle_burst",
+    "plasma_grenade",
+    "energy_sword",
+    "spartan_laser"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "An armoured super soldier who soaks up hits.",
+   "ultimate": "spartan_laser",
+   "sheet": "res://assets/battle/sheets/master_chief.png"
+  },
+  {
+   "id": "tanjiro",
+   "name": "Tanjiro Kamado",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 104,
+   "atk": 12,
+   "def": 11,
+   "spd": 13,
+   "moves": [
+    "water_surface_slash",
+    "water_wheel",
+    "hinokami_dance",
+    "sun_halo_dragon"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A kind demon slayer with Water and Sun Breathing forms.",
+   "ultimate": "sun_halo_dragon",
+   "sheet": "res://assets/battle/sheets/tanjiro.png"
+  },
+  {
+   "id": "sung_jinwoo",
+   "name": "Sung Jinwoo",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 100,
+   "atk": 13,
+   "def": 10,
+   "spd": 14,
+   "moves": [
+    "dagger_combo",
+    "shadow_step",
+    "rulers_authority",
+    "arise"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "The Shadow Monarch. Calls up an army of shadows.",
+   "ultimate": "arise",
+   "sheet": "res://assets/battle/sheets/sung_jinwoo.png"
+  },
+  {
+   "id": "cloud_strife",
+   "name": "Cloud Strife",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 108,
+   "atk": 14,
+   "def": 11,
+   "spd": 11,
+   "moves": [
+    "buster_slash",
+    "braver",
+    "cross_slash",
+    "omnislash"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A former soldier with a huge sword and heavy hits.",
+   "ultimate": "omnislash",
+   "sheet": "res://assets/battle/sheets/cloud_strife.png"
+  },
+  {
+   "id": "ryu",
+   "name": "Ryu",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 110,
+   "atk": 13,
+   "def": 12,
+   "spd": 11,
+   "moves": [
+    "focus_punch",
+    "hadoken",
+    "shoryuken",
+    "shinku_hadoken"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A wandering martial artist with clean, honest attacks.",
+   "ultimate": "shinku_hadoken",
+   "sheet": "res://assets/battle/sheets/ryu.png"
+  },
+  {
+   "id": "dante",
+   "name": "Dante",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 100,
+   "atk": 13,
+   "def": 10,
+   "spd": 14,
+   "moves": [
+    "rebellion_slash",
+    "ebony_and_ivory",
+    "stinger",
+    "devil_trigger"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A stylish fighter who mixes sword and pistols.",
+   "ultimate": "devil_trigger",
+   "sheet": "res://assets/battle/sheets/dante.png"
+  },
+  {
+   "id": "wesker",
+   "name": "Albert Wesker",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 102,
+   "atk": 13,
+   "def": 11,
+   "spd": 14,
+   "moves": [
+    "wesker_jab",
+    "samurai_edge",
+    "ghost_butterfly",
+    "phantom_rush"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A cold, super fast villain who never takes off his sunglasses.",
+   "ultimate": "phantom_rush",
+   "sheet": "res://assets/battle/sheets/wesker.png"
+  },
+  {
+   "id": "kazuya",
+   "name": "Kazuya Mishima",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 112,
+   "atk": 14,
+   "def": 11,
+   "spd": 10,
+   "moves": [
+    "demon_god_fist",
+    "hell_sweep",
+    "twin_pistons",
+    "electric_wind_god_fist"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A ruthless karate master crackling with purple lightning.",
+   "ultimate": "electric_wind_god_fist",
+   "sheet": "res://assets/battle/sheets/kazuya.png"
+  }
+ ]
+}

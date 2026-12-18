@@ -1,0 +1,574 @@
+{
+ "moves": [
+  {
+   "id": "gum_gum_pistol",
+   "name": "Gum Pistol",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A stretching punch from range.",
+   "full_name": "Gum-Gum Pistol"
+  },
+  {
+   "id": "gum_gum_whip",
+   "name": "Gum Whip",
+   "stone": "power",
+   "power": 46,
+   "pp": 15,
+   "description": "A long sweeping kick that can slow the foe.",
+   "full_name": "Gum-Gum Whip",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   }
+  },
+  {
+   "id": "gum_gum_bazooka",
+   "name": "Gum Bazooka",
+   "stone": "power",
+   "power": 56,
+   "pp": 10,
+   "description": "A two-palm shove that can stun.",
+   "full_name": "Gum-Gum Bazooka",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   }
+  },
+  {
+   "id": "jet_gatling",
+   "name": "Jet Gatling",
+   "stone": "power",
+   "power": 78,
+   "pp": 5,
+   "description": "Gear Second: a blur of steaming punches. Few uses."
+  },
+  {
+   "id": "normal_punch",
+   "name": "Normal Punch",
+   "stone": "neutral",
+   "power": 40,
+   "pp": 25,
+   "description": "Just a normal punch."
+  },
+  {
+   "id": "consecutive_punches",
+   "name": "Punch Flurry",
+   "stone": "reality",
+   "power": 48,
+   "pp": 15,
+   "description": "Hundreds of normal punches at once.",
+   "full_name": "Consecutive Normal Punches"
+  },
+  {
+   "id": "serious_side_hops",
+   "name": "Side Hops",
+   "stone": "space",
+   "power": 40,
+   "pp": 10,
+   "description": "Hops side to side so fast he leaves after-images, then strikes. Raises SPD.",
+   "full_name": "Serious Side Hops",
+   "effect": {
+    "stat": "spd",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "serious_punch",
+   "name": "Serious Hit",
+   "stone": "reality",
+   "power": 82,
+   "pp": 5,
+   "description": "One serious punch. The shockwave splits the sky. Few uses.",
+   "full_name": "Serious Punch",
+   "accuracy": 90
+  },
+  {
+   "id": "amazon_strike",
+   "name": "Amazon Blow",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A trained warrior's strike.",
+   "full_name": "Amazon Strike"
+  },
+  {
+   "id": "lasso_of_truth",
+   "name": "Lasso Truth",
+   "stone": "soul",
+   "power": 46,
+   "pp": 15,
+   "description": "The golden lasso binds the foe and can lower DEF.",
+   "full_name": "Lasso of Truth",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "shield_charge",
+   "name": "Shield Rush",
+   "stone": "time",
+   "power": 52,
+   "pp": 10,
+   "description": "Rushes in behind her shield.",
+   "full_name": "Shield Charge"
+  },
+  {
+   "id": "bracer_blast",
+   "name": "Bracer Blast",
+   "stone": "soul",
+   "power": 78,
+   "pp": 5,
+   "description": "Crossed bracers release a shockwave. Few uses.",
+   "effect": {
+    "status": "stun",
+    "chance": 20
+   }
+  },
+  {
+   "id": "dismantle",
+   "name": "Dismantle",
+   "stone": "mind",
+   "power": 44,
+   "pp": 20,
+   "description": "An invisible slash that cuts from afar."
+  },
+  {
+   "id": "cleave",
+   "name": "Cleave",
+   "stone": "neutral",
+   "power": 40,
+   "pp": 20,
+   "description": "A slash that adjusts itself to the target."
+  },
+  {
+   "id": "fuga_flame_arrow",
+   "name": "Fuga",
+   "stone": "power",
+   "power": 58,
+   "pp": 10,
+   "description": "A flaming arrow of cursed fire.",
+   "effect": {
+    "status": "burn",
+    "chance": 25
+   }
+  },
+  {
+   "id": "malevolent_shrine",
+   "name": "Shrine",
+   "stone": "mind",
+   "power": 80,
+   "pp": 5,
+   "description": "Domain Expansion. Endless slashes fill the field. Few uses.",
+   "full_name": "Malevolent Shrine"
+  },
+  {
+   "id": "blade_slash",
+   "name": "Blade Slash",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A clean cut with twin blades."
+  },
+  {
+   "id": "odm_spin",
+   "name": "ODM Spin",
+   "stone": "time",
+   "power": 46,
+   "pp": 15,
+   "description": "Swings in on his gear and spins. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "thunder_spear",
+   "name": "Thunder Pike",
+   "stone": "power",
+   "power": 56,
+   "pp": 10,
+   "description": "An exploding spear.",
+   "full_name": "Thunder Spear",
+   "effect": {
+    "status": "burn",
+    "chance": 15
+   }
+  },
+  {
+   "id": "captains_fury",
+   "name": "Captain Fury",
+   "stone": "time",
+   "power": 78,
+   "pp": 5,
+   "description": "A spinning blade storm from every angle. Few uses.",
+   "full_name": "Captain's Fury"
+  },
+  {
+   "id": "silver_sword",
+   "name": "Silver Sword",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A precise cut with his silver sword."
+  },
+  {
+   "id": "igni",
+   "name": "Igni",
+   "stone": "power",
+   "power": 48,
+   "pp": 15,
+   "description": "A burst of flame from his hand.",
+   "effect": {
+    "status": "burn",
+    "chance": 25
+   }
+  },
+  {
+   "id": "aard",
+   "name": "Aard",
+   "stone": "space",
+   "power": 46,
+   "pp": 10,
+   "description": "A telekinetic blast that knocks the foe off balance.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "witcher_whirl",
+   "name": "Whirl",
+   "stone": "mind",
+   "power": 76,
+   "pp": 5,
+   "description": "A spinning sword dance with Axii focus. Few uses."
+  },
+  {
+   "id": "rifle_burst",
+   "name": "Rifle Burst",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A short burst from his assault rifle."
+  },
+  {
+   "id": "plasma_grenade",
+   "name": "Plasma Nade",
+   "stone": "space",
+   "power": 50,
+   "pp": 15,
+   "description": "A sticky grenade that bursts in blue fire.",
+   "full_name": "Plasma Grenade",
+   "effect": {
+    "status": "burn",
+    "chance": 10
+   }
+  },
+  {
+   "id": "energy_sword",
+   "name": "Energy Sword",
+   "stone": "soul",
+   "power": 52,
+   "pp": 10,
+   "description": "A lunge with a glowing energy blade."
+  },
+  {
+   "id": "spartan_laser",
+   "name": "Laser Cannon",
+   "stone": "space",
+   "power": 82,
+   "pp": 5,
+   "description": "Charges, then fires a huge red beam. Few uses.",
+   "full_name": "Spartan Laser",
+   "accuracy": 90
+  },
+  {
+   "id": "water_surface_slash",
+   "name": "Water Slash",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A flat slash like still water.",
+   "full_name": "Water Surface Slash"
+  },
+  {
+   "id": "water_wheel",
+   "name": "Water Wheel",
+   "stone": "time",
+   "power": 46,
+   "pp": 15,
+   "description": "A forward flip with a wheel of water."
+  },
+  {
+   "id": "hinokami_dance",
+   "name": "Hinokami",
+   "stone": "soul",
+   "power": 56,
+   "pp": 10,
+   "description": "A burning sun dance.",
+   "full_name": "Hinokami Kagura",
+   "effect": {
+    "status": "burn",
+    "chance": 20
+   }
+  },
+  {
+   "id": "sun_halo_dragon",
+   "name": "Sun Dragon",
+   "stone": "soul",
+   "power": 78,
+   "pp": 5,
+   "description": "A fiery dragon spirals from his blade. Few uses.",
+   "full_name": "Sun Halo Dragon"
+  },
+  {
+   "id": "dagger_combo",
+   "name": "Dagger Combo",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "Twin dagger slashes."
+  },
+  {
+   "id": "shadow_step",
+   "name": "Shadow Step",
+   "stone": "space",
+   "power": 46,
+   "pp": 15,
+   "description": "Melts into shadow and strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "rulers_authority",
+   "name": "Ruler Force",
+   "stone": "mind",
+   "power": 52,
+   "pp": 10,
+   "description": "An unseen force slams the foe down.",
+   "full_name": "Ruler's Authority",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   }
+  },
+  {
+   "id": "arise",
+   "name": "Arise",
+   "stone": "mind",
+   "power": 78,
+   "pp": 5,
+   "description": "Shadow soldiers rise and attack together. Few uses."
+  },
+  {
+   "id": "buster_slash",
+   "name": "Buster Slash",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A wide swing of the Buster Sword."
+  },
+  {
+   "id": "braver",
+   "name": "Braver",
+   "stone": "power",
+   "power": 50,
+   "pp": 15,
+   "description": "Leaps up and brings the sword straight down."
+  },
+  {
+   "id": "cross_slash",
+   "name": "Cross-Slash",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Three fast cuts in a cross. Can lower DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   }
+  },
+  {
+   "id": "omnislash",
+   "name": "Omnislash",
+   "stone": "power",
+   "power": 80,
+   "pp": 5,
+   "description": "A storm of glowing blue sword strikes. Few uses."
+  },
+  {
+   "id": "focus_punch",
+   "name": "Focus Punch",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A solid straight punch."
+  },
+  {
+   "id": "hadoken",
+   "name": "Hadoken",
+   "stone": "space",
+   "power": 46,
+   "pp": 15,
+   "description": "A ball of blue energy thrown from both palms."
+  },
+  {
+   "id": "shoryuken",
+   "name": "Shoryuken",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "A rising uppercut. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   }
+  },
+  {
+   "id": "shinku_hadoken",
+   "name": "Shinku Wave",
+   "stone": "reality",
+   "power": 78,
+   "pp": 5,
+   "description": "A huge blue energy wave. Few uses.",
+   "full_name": "Shinku Hadoken"
+  },
+  {
+   "id": "rebellion_slash",
+   "name": "Rebel Slash",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A quick sword combo.",
+   "full_name": "Rebellion Slash"
+  },
+  {
+   "id": "ebony_and_ivory",
+   "name": "Twin Pistols",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Rapid twin pistol shots. Strikes first.",
+   "full_name": "Ebony and Ivory",
+   "priority": 1
+  },
+  {
+   "id": "stinger",
+   "name": "Stinger",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "A lightning-fast dashing thrust."
+  },
+  {
+   "id": "devil_trigger",
+   "name": "Red Trigger",
+   "stone": "time",
+   "power": 78,
+   "pp": 5,
+   "description": "Red power bursts out, then a huge thrust. Can raise ATK. Few uses.",
+   "full_name": "Devil Trigger",
+   "effect": {
+    "stat": "atk",
+    "stages": 1,
+    "target": "self",
+    "chance": 30
+   }
+  },
+  {
+   "id": "wesker_jab",
+   "name": "Phantom Jab",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A blink-fast jab. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "samurai_edge",
+   "name": "Pistol Shot",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "A precise pistol shot.",
+   "full_name": "Samurai Edge"
+  },
+  {
+   "id": "ghost_butterfly",
+   "name": "Ghost Dash",
+   "stone": "space",
+   "power": 52,
+   "pp": 10,
+   "description": "A blurred dash that knocks the foe off balance.",
+   "full_name": "Ghost Butterfly",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   }
+  },
+  {
+   "id": "phantom_rush",
+   "name": "Phantom Rush",
+   "stone": "space",
+   "power": 80,
+   "pp": 5,
+   "description": "After-images close in, then a crushing palm strike. Few uses."
+  },
+  {
+   "id": "demon_god_fist",
+   "name": "Demon Fist",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A heavy overhead punch.",
+   "full_name": "Demon God Fist"
+  },
+  {
+   "id": "hell_sweep",
+   "name": "Hell Sweep",
+   "stone": "time",
+   "power": 46,
+   "pp": 15,
+   "description": "A low sweeping kick that can slow the foe.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "twin_pistons",
+   "name": "Twin Pistons",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "Two rising punches. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   }
+  },
+  {
+   "id": "electric_wind_god_fist",
+   "name": "EWGF",
+   "stone": "power",
+   "power": 80,
+   "pp": 5,
+   "description": "A rising uppercut wrapped in purple lightning. Few uses.",
+   "full_name": "Electric Wind God Fist"
+  }
+ ]
+}

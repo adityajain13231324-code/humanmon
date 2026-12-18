@@ -167,7 +167,7 @@ func _run() -> void:
 	if dex == null:
 		quit(1)
 		return
-	check(dex.get("_catalog").size() == 23, "Journal uses the Story species (wild incl. the 5 Bamboo Grove heroes, the Skysteps' Boba Fett and Loki and Chapter 3's Hulk, Darth Vader, Aerith and Goku, starters, trust heroes incl. Dio, Minato from the Pagoda), not Arena picks")
+	check(dex.get("_catalog").size() == 37, "Journal uses the Story species (wild incl. the 5 Bamboo Grove heroes, the Skysteps' Boba Fett and Loki, Chapter 3's Hulk, Darth Vader, Aerith and Goku and the 14 new heroes and villains, starters, trust heroes incl. Dio, Minato from the Pagoda), not Arena picks")
 	check(dex.call("observed", "iron_man") == 2 and not story.has("caught"), "Legacy starter counts as linked without catch array")
 	check(dex.call("observed", "spider_man") == 0 and not dex.get("_catalog").has("gojo_satoru"), "Fresh species hidden and Arena-only fighters excluded")
 	var art := dex.get("_sprite") as Control

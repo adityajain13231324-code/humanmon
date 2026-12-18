@@ -102,6 +102,27 @@ Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, th
   **Warden Echoes** boss in the Clock Room (the Ink Warden and the Rift Warden at once, Lv 29). Tests:
   `tests/double_battle_test.gd`; balance in `tests/chapter3_balance.gd`.
 
+## New heroes and staged attacks
+
+- **14 new heroes and villains** (none owned by Marvel or Disney): Monkey D. Luffy, Saitama, Wonder Woman, Ryomen
+  Sukuna, Levi Ackerman, Geralt of Rivia, Master Chief, Tanjiro Kamado, Sung Jinwoo, Cloud Strife, Ryu, Dante,
+  Albert Wesker and Kazuya Mishima. Data in `data/characters/new_heroes.json` and `data/moves/new_heroes_moves.json`;
+  battle sheets in `assets/battle/sheets/`, one ultimate clip each in `assets/battle/move_strips/`.
+  `tools/add_new_heroes.py` (rerunnable) puts them in the wild pools, the Humandex and the dialogue:
+  Windbreak Trail (Luffy, Tanjiro), the Fork (Ryu, Levi), Windline Ridge (Saitama, rare), the bamboo grove
+  (Kazuya, Sung Jinwoo), the Skysteps (Wonder Woman, Cloud, Geralt), the North Rail (Master Chief, Dante) and
+  Clockspire (Wesker, Sukuna). After the Clock Warden, **Viktor** waits in Clockspire's square with a double battle
+  (Kazuya, Wesker, Sukuna, Lv 26). Hopewell stays original-cast only.
+- **Staged attacks** (`scripts/ui/attack_staging.gd`, `_staged_attack` in `battle_screen.gd`): any move without its
+  own authored clip is now staged instead of a small lunge. Melee moves dash across to the target (smaller going
+  back, bigger coming forward, streaks behind), strike on the sheet's hit frame, then dash home. Ranged moves wind
+  up, fire a shot that travels to the target (orb, bullets, beam or wave, in the move's stone colour; grenades and
+  boulders arc) and land on arrival. Mind and reality moves (Tsukuyomi, Force Choke, Arise...) gather power and
+  close in rings on the target. An ultimate without its own clip does a three-hit flurry or a charged big shot.
+  The damage lands exactly when the blow or shot arrives. It works in double battles (it aims at the foe the move
+  hits). Authored clips keep playing as before. Reduced Motion keeps the old small lunge.
+  `tools/attack_capture.gd` saves frames of one turn to look at.
+
 ## New rules
 
 - **STEP** (`scripts/overworld/field_powers.gd`, `overworld_screen.gd`): a map lists `"step_gaps"`, each a set of cells

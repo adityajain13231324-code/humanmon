@@ -818,3 +818,9 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   ultimate adds the thump.
 - **Doors:** the walk-in and walk-out happen only for real door warps (not scripted warps such as the world map),
   and only when the room has a doorway below the arrival spot.
+- **Staged attacks are picked from the move id** (`AttackStaging.style`): keywords decide melee, ranged (and the
+  shot shape) or cast; a few names that sound ranged but are close-in (Raikiri, Chidori, Rasengan, Energy Sword) are
+  listed as melee. Power-0 moves keep the in-place lunge. The hit lands at the staged contact time (dash time plus the
+  sheet's hit frame, or the shot's arrival), so `tests/combat_speed_regressions.gd` now reads the contact and finish
+  times from the battle instead of assuming the old fixed 0.3 s contact.
+- **New heroes' other three moves** use the generic sheet row with staging; only their ultimates have clips.

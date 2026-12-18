@@ -70,6 +70,18 @@
      "id": "thor",
      "weight": 3,
      "mood": "proud"
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 8
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 6
+    },
+    {
+     "id": "geralt",
+     "weight": 6
     }
    ]
   },
@@ -221,6 +233,24 @@
      "id": "captain_america",
      "weight": 3,
      "mood": "proud"
+    },
+    {
+     "id": "ryu",
+     "weight": 8
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 6,
+     "mood": "shy"
+    },
+    {
+     "id": "luffy",
+     "weight": 8
+    },
+    {
+     "id": "tanjiro",
+     "weight": 4,
+     "mood": "shy"
     }
    ]
   },
@@ -326,6 +356,10 @@
     {
      "id": "thor",
      "weight": 3
+    },
+    {
+     "id": "saitama",
+     "weight": 3
     }
    ]
   },
@@ -371,6 +405,16 @@
     {
      "id": "itachi",
      "weight": 3,
+     "mood": "shy"
+    },
+    {
+     "id": "kazuya",
+     "weight": 6,
+     "mood": "proud"
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 6,
      "mood": "shy"
     }
    ]
@@ -436,6 +480,15 @@
      "id": "darth_vader",
      "weight": 3,
      "when": "night"
+    },
+    {
+     "id": "master_chief",
+     "weight": 8
+    },
+    {
+     "id": "dante",
+     "weight": 8,
+     "mood": "proud"
     }
    ]
   },
@@ -483,6 +536,15 @@
     {
      "id": "goku",
      "weight": 3,
+     "mood": "proud"
+    },
+    {
+     "id": "wesker",
+     "weight": 5
+    },
+    {
+     "id": "sukuna",
+     "weight": 4,
      "mood": "proud"
     }
    ]
@@ -827,6 +889,217 @@
    ],
    "flee": [
     "Goku shot up into the sky, laughing."
+   ]
+  },
+  "luffy": {
+   "appear": [
+    "Luffy: Hey! You look strong. Wanna fight? Then let's eat!",
+    "Luffy: Is there meat around here? No? Then fight me!"
+   ],
+   "escape": [
+    "Luffy: Shishi! That tickled. I stretch, remember?"
+   ],
+   "caught": [
+    "Luffy: Okay, I'll come! But you're buying the food.",
+    "Luffy: Your crew looks fun. I'm in!"
+   ],
+   "flee": [
+    "Luffy stretched an arm to a far branch and pinged away."
+   ]
+  },
+  "saitama": {
+   "appear": [
+    "Saitama: Oh. Hi. Is this going to take long? There's a sale on cabbage."
+   ],
+   "escape": [
+    "Saitama: Huh. That almost worked. Almost."
+   ],
+   "caught": [
+    "Saitama: Fine. Maybe you'll find me a real fight.",
+    "Saitama: Sure. I was bored anyway."
+   ],
+   "flee": [
+    "Saitama remembered the cabbage sale and walked off."
+   ]
+  },
+  "wonder_woman": {
+   "appear": [
+    "Wonder Woman: Stand where you are. Show me your heart, not just your fists."
+   ],
+   "escape": [
+    "Wonder Woman: A bracer turns that light aside. Try again, honestly."
+   ],
+   "caught": [
+    "Wonder Woman: You fight with purpose. I'll stand with you.",
+    "Wonder Woman: Very well. Lead, and I'll guard."
+   ],
+   "flee": [
+    "Wonder Woman leapt from the cliff edge and was gone on the wind."
+   ]
+  },
+  "sukuna": {
+   "appear": [
+    "Sukuna: Hm. A brat with a shiny rock. Entertain me before I get bored."
+   ],
+   "escape": [
+    "Sukuna: That cage? Cute. Try one with teeth."
+   ],
+   "caught": [
+    "Sukuna: ...I'll go with you. For now. Don't forget who let you win.",
+    "Sukuna: Interesting. Fine. Amuse me."
+   ],
+   "flee": [
+    "Sukuna laughed and dissolved into the crowd like smoke."
+   ]
+  },
+  "levi_ackerman": {
+   "appear": [
+    "Levi: Tch. Filthy grass. Let's make this quick and clean."
+   ],
+   "escape": [
+    "Levi: Too slow. Clean your form and try again."
+   ],
+   "caught": [
+    "Levi: Fine. But your bag is a mess. We're fixing that.",
+    "Levi: Don't waste my time and I won't waste yours."
+   ],
+   "flee": [
+    "Levi was a blur between the trees, and then nothing."
+   ]
+  },
+  "geralt": {
+   "appear": [
+    "Geralt: Hm. Wind's wrong today. You. You're the trouble, then?"
+   ],
+   "escape": [
+    "Geralt: Hm. Seen stronger spells on a tavern wall."
+   ],
+   "caught": [
+    "Geralt: Fine. Pay's terrible, I'll bet. Let's go.",
+    "Geralt: Hm. You'll do."
+   ],
+   "flee": [
+    "Geralt walked off into the mist without a word."
+   ]
+  },
+  "master_chief": {
+   "appear": [
+    "Master Chief: Contact. Hold position. Let's see what you've got."
+   ],
+   "escape": [
+    "Master Chief: Shields held. Try another approach."
+   ],
+   "caught": [
+    "Master Chief: Understood. I'll follow your lead.",
+    "Master Chief: Ready when you are."
+   ],
+   "flee": [
+    "Master Chief dropped off the embankment and was out of sight."
+   ]
+  },
+  "tanjiro": {
+   "appear": [
+    "Tanjiro: Oh! Sorry, I smelled something strong here. Was it you? Then let's spar!"
+   ],
+   "escape": [
+    "Tanjiro: I won't give up that easily! Breathe... and again!"
+   ],
+   "caught": [
+    "Tanjiro: You smell kind. I'll come with you.",
+    "Tanjiro: Thank you! I'll do my very best!"
+   ],
+   "flee": [
+    "Tanjiro bowed politely and hurried off down the meadow."
+   ]
+  },
+  "sung_jinwoo": {
+   "appear": [
+    "Sung Jinwoo: ...You're at a higher level than I expected. Good."
+   ],
+   "escape": [
+    "Sung Jinwoo: Not enough. Level up and come back."
+   ],
+   "caught": [
+    "Sung Jinwoo: Fine. I'll keep getting stronger with you.",
+    "Sung Jinwoo: ...Arise. Let's go."
+   ],
+   "flee": [
+    "Sung Jinwoo stepped into a shadow and wasn't there anymore."
+   ]
+  },
+  "cloud_strife": {
+   "appear": [
+    "Cloud: ...Not interested. Unless you're looking for a fight."
+   ],
+   "escape": [
+    "Cloud: ...Not happening."
+   ],
+   "caught": [
+    "Cloud: ...Fine. I'll stick around.",
+    "Cloud: Let's mosey."
+   ],
+   "flee": [
+    "Cloud shouldered his sword and walked off along the cloud bridge."
+   ]
+  },
+  "ryu": {
+   "appear": [
+    "Ryu: The answer lies in the heart of battle. Show me yours."
+   ],
+   "escape": [
+    "Ryu: A good try. Train, and meet me again."
+   ],
+   "caught": [
+    "Ryu: I'll walk this road with you for a while.",
+    "Ryu: There is always a stronger opponent. Let's find them together."
+   ],
+   "flee": [
+    "Ryu tightened his headband and walked on down the road."
+   ]
+  },
+  "dante": {
+   "appear": [
+    "Dante: Well, well. Party on the rails? Count me in."
+   ],
+   "escape": [
+    "Dante: Nice try, kid. Gotta be more stylish than that."
+   ],
+   "caught": [
+    "Dante: Okay, you got me. Just keep the pizza coming.",
+    "Dante: Fine. This should be a blast."
+   ],
+   "flee": [
+    "Dante flipped backwards off the rail cart, laughing."
+   ]
+  },
+  "wesker": {
+   "appear": [
+    "Wesker: How predictable. You came straight to me."
+   ],
+   "escape": [
+    "Wesker: Seven seconds. That's all you had. Disappointing."
+   ],
+   "caught": [
+    "Wesker: Interesting. I'll observe you... from the inside.",
+    "Wesker: Very well. For now."
+   ],
+   "flee": [
+    "Wesker was simply gone. There wasn't even a blur."
+   ]
+  },
+  "kazuya": {
+   "appear": [
+    "Kazuya: You dare stand in my way? Then fall."
+   ],
+   "escape": [
+    "Kazuya: Pathetic. Power is everything, and you have too little."
+   ],
+   "caught": [
+    "Kazuya: Hmph. Use my power, then. Don't waste it.",
+    "Kazuya: I'll go. Prove you're worth it."
+   ],
+   "flee": [
+    "Kazuya turned his back and walked into the bamboo without a sound."
    ]
   }
  }

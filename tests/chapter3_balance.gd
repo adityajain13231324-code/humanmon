@@ -59,6 +59,7 @@ func _initialize() -> void:
 		_fight("", "HINTED %s usual team with Aerith 20 instead of Widow vs Warden" % st,
 				{st: 22, "kratos": 24, "dio_brando": 23, "spider_man": 20, "aerith_gainsborough": 20}, "clock_warden", WARDEN)
 		_fight("echoes", "%s usual team (after the Warden) vs the Warden Echoes (double boss Lv29)" % st, {st: 24, "kratos": 25, "dio_brando": 25, "spider_man": 22, "black_widow": 22}, "warden_echoes", 29)
+		_fight("trainers", "%s usual team (after the Warden) vs Collector Viktor (double, 3 villains Lv26)" % st, {st: 24, "kratos": 25, "dio_brando": 25, "spider_man": 22, "black_widow": 22}, "cs_viktor", 26)
 		_fight("jun", "%s usual team (after the Warden) vs Jun (3 heroes Lv%d)" % [st, JUN], {st: 24, "kratos": 25, "dio_brando": 25, "spider_man": 22, "black_widow": 22}, "clockspire_jun", JUN)
 	for hero: String in ["black_widow", "flash", "hulk", "deadpool", "darth_vader", "aerith_gainsborough", "loki", "goku"]:
 		_fight("", "iron_man Lv20 vs wild %s Lv21" % hero, {"iron_man": 20}, "wild", 21, {"wild": hero})

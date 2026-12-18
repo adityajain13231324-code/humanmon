@@ -418,6 +418,19 @@
    ],
    "description": "An optional fight in the Clock Room after the Warden falls: the ink remembers the Ink Warden and the Rift Warden and sends both at once. A double battle. GUARD when they gather power.",
    "story_only": true
+  },
+  {
+   "id": "cs_viktor",
+   "trainer": "Viktor",
+   "name": "Collector Viktor",
+   "double": true,
+   "enemies": [
+    "kazuya",
+    "wesker",
+    "sukuna"
+   ],
+   "description": "A collector of dangerous heroes, in Clockspire for the clocks. His team is three villains, and he battles two at a time.",
+   "story_only": true
   }
  ]
 }

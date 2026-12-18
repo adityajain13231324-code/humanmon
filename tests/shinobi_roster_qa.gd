@@ -102,7 +102,7 @@ func _exercise() -> void:
 	main.call("show_training_picker")
 	await _frames()
 	var picker: Control = main.get("current")
-	check(int(picker.call("_page_count")) == 4, "31 entries fit four pages")
+	check(int(picker.call("_page_count")) == 5, "45 entries fit five pages")
 	picker.call("_set_roster_page", 3, true)
 	var rows: Array = picker.get("_rows")
 	var gaara: Button

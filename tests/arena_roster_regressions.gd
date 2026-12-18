@@ -149,12 +149,15 @@ func _third_arena_page(main: Control, arena: Control) -> void:
 	await _key(KEY_PAGEDOWN)
 	await _click(arena, arena.get("_page_next"))
 	_check(arena.get("_roster_page") == 2 and _visible_ids(arena) == ContentDB.ROSTER.slice(18, 27), "page 3 keeps earlier variants and adds four Shinobi")
-	_check((arena.get("_page_label") as Label).text == "Page 3 / 4" and not (arena.get("_page_next") as Button).disabled, "page 3 can advance to the remaining Shinobi")
+	_check((arena.get("_page_label") as Label).text == "Page 3 / 5" and not (arena.get("_page_next") as Button).disabled, "page 3 can advance to the remaining Shinobi")
 	_check_layout(arena)
 	var focus := root.gui_get_focus_owner() as Button
 	_check(focus != null and str(focus.get_meta("id", "")) == BAT_VARIANTS[0], "page 3 focuses Arkham Batman")
 	await _key(KEY_PAGEDOWN)
-	_check(arena.get("_roster_page") == 3 and _visible_ids(arena) == ContentDB.ROSTER.slice(27, 31) and (arena.get("_page_next") as Button).disabled, "page 4 displays its remaining four fighters and stops at the end")
+	_check(arena.get("_roster_page") == 3 and _visible_ids(arena) == ContentDB.ROSTER.slice(27, 36) and not (arena.get("_page_next") as Button).disabled, "page 4 shows the last four Shinobi and the first new heroes")
+	await _key(KEY_PAGEDOWN)
+	_check(arena.get("_roster_page") == 4 and _visible_ids(arena) == ContentDB.ROSTER.slice(36, 45) and (arena.get("_page_next") as Button).disabled, "page 5 shows the rest of the new heroes and stops at the end")
+	await _key(KEY_PAGEUP)
 	await _key(KEY_PAGEUP)
 	for i in range(18, rows.size()):
 		var row_btn: Button = rows[i]["main"]

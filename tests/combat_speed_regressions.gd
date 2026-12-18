@@ -83,7 +83,11 @@ func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 	var pressed := false
 	var stayed_in_line := true
 	var sync := false
-	var expected_ms := tex.attack_seconds() * 1000.0
+	# Staged attacks (dash in / shot travel) set their own contact and finish times.
+	var expected_ms := float(battle.get("_attack_finish_time")) * 1000.0
+	var contact_ms := float(battle.get("_attack_contact_time")) * 1000.0
+	budget = int(expected_ms) + 1500
+	check(contact_ms >= 600.0 / float(PRESETS[speed]) - 1.0, "a staged attack never lands before the sheet's own hit frame")
 	while Time.get_ticks_msec() - waiting_time < budget:
 		await process_frame
 		if hit_at < 0:
@@ -102,8 +106,8 @@ func attack_window(battle: Control, side: int, speed: String) -> Dictionary:
 		pressed = not pressed
 		send_key(KEY_Z, pressed)
 	send_key(KEY_Z, false)
-	check(hit_at >= 600.0 / float(PRESETS[speed]) - 90.0, "rapid input did not advance damage ahead of contact")
-	check(hit_at <= 600.0 / float(PRESETS[speed]) + 100.0, "the visual damage still landed at contact")
+	check(hit_at >= contact_ms - 90.0, "rapid input did not advance damage ahead of contact")
+	check(hit_at <= contact_ms + 100.0, "the visual damage still landed at contact")
 	check(sync, "the impact cue, number, HP text and bar change share one frame")
 	check(stayed_in_line and release_at >= expected_ms - 90.0 and release_at <= expected_ms + 150.0 and tex.anim == "idle", "rapid input held the line until the complete recovery and returned to idle")
 	var impacts := 0

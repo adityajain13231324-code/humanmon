@@ -328,3 +328,4 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 ## Notes
 - Balance is a placeholder. Example: the boss knocks out Iron Man in 2 turns, because Soul beats Mind.
 - No Windows .exe: Godot's export templates aren't installed.
+- Chapter 3 third pass: 14 new heroes (see docs/CHAPTER3.md, "New heroes and staged attacks") and staged attacks for every move without an authored clip.
