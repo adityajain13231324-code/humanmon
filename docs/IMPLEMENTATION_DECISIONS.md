@@ -797,3 +797,12 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Music:** four placeholder songs written in code (`tools/make_ch3_music.py`), loops with notes wrapped round so
   there's no seam, levelled to about -17 dB mean like the Chapter 2 songs. The owner's Gemini/Flow versions replace them
   by file name. Three optional `ch3_` sounds load from `assets/sfx/chapter3/`.
+- **Chapter 3 cutscenes** live in `scripts/story/clockspire_scenes.gd` and each runs once by its own flag, so an old save
+  that already beat the Warden still gets the town-waking scene the first time it walks into Clockspire.
+- **Hide-and-seek spots** are read from the map's own `hide_spots` list (maze dead ends) and shuffled each visit; the
+  kids are placed in code, and one found kid sets its flag so it stays found.
+- **Hit reactions:** knockback and impact sparks are skipped for fighters whose attack clip already draws its own
+  contact effect (`_studio_fx`, and sparks also skip `_authored_fx`), so the clip's colours aren't covered. A faint
+  cancels a running knockback so the fighter falls from where it stands.
+- **Your house redraw** keeps every warp, spawn and person where they were; only two decorative cells became solid
+  (the side lamp table and the shoe rack), checked by `tests/run_tests.gd` and `every_scene`.

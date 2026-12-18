@@ -100,7 +100,7 @@ ROOMS = {
                'library_globe': cells((9, 5), (10, 5), (11, 5), (10, 4)),
                'library_reading': rect(5, 6, 7, 7),
                'library_kids': cells((1, 9), (2, 9), (3, 9), (1, 10))},
-        npcs=[dict(id='librarian', sprite='librarian', x=4, y=5, facing='down', move='still')]),
+        npcs=[dict(id='librarian', sprite='librarian', x=6, y=4, facing='down', move='still')]),
     'school': dict(
         pic='04_hopewell_school_classroom', name='Hopewell School', building='school',
         grid=['##############',
@@ -161,7 +161,7 @@ ROOMS = {
                'neighbor_tv': cells((8, 4)),
                'neighbor_sofa': cells((7, 5), (8, 5), (9, 5)),
                'neighbor_table': cells((2, 4), (3, 4), (4, 4), (3, 5), (4, 5), (5, 5), (3, 6))},
-        npcs=[]),
+        npcs=[dict(id='neighbor_hollis', sprite='lady', x=4, y=6, facing='left', move='look')]),
     'lab': dict(
         pic='10_professor_hales_lab', name="Prof. Hale's Lab", building='lab',
         grid=['################',

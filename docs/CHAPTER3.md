@@ -41,6 +41,40 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
 Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, then see Matteo for a Star Salve) and
 "Ticker" (wind the clockwork bird three times for a Power Tonic). Both are in the Journal.
 
+## Second pass: cutscenes, the Old Quarter and a livelier town
+
+- **Cutscenes** (`scripts/story/clockspire_scenes.gd`, run from `overworld_screen._on_enter`, each once by its flag):
+  the camera pans across the North Rail when you first arrive (`rail_arrival_seen`); the frozen town on arrival
+  (`cs_arrival_seen`); Dio steps out of a grey, frozen moment (`cs_dio_intro`); the Gear Hall (`tower_hall_seen`); after
+  the Warden, a green Time Stone light and a flash; back in town, bells ring and people react as Clockspire wakes
+  (`cs_wake_seen`), and Jun walks up to you. Cinema bars, camera pans and flashes; Reduced Motion keeps them short.
+- **Random moments** in Clockspire once it wakes (about one visit in three): a pigeon lands on your head, Pippa chases
+  pigeons, the quarter-hour chime, Gus throws you an orange (a Small Potion).
+- **The Old Quarter** (`clockspire_old_quarter`, 40 x 30, through the new west gate in Clockspire): a canal with the
+  Lamplighter's Bridge, a hedge maze with a sundial (a seeded maze with dead ends; an Ether in one), Tinker's Yard over
+  the fallen Tinker's Bridge (STEP across), six houses and a back lane behind crates with an ink wall to REVEAL (a Power
+  Tonic). Hide-and-seek: the three kids hide in random maze dead ends each visit (`hide_spots` in the map), find all
+  three for two Swift Tonics.
+- **Story depth:** Hob the tinker remembers fitting a gear with Tamsin at 4:16 (`hob_secret`); Lark gives you Tamsin's
+  letter for Old Pell in Haven, who reads it and gives two Clear Charms (`tamsin_letter`); Jun has seen a hooded
+  stranger at the edge of Sable Ink Cave. Talking clocks and the fountain (street clocks show 4:17 before the wake and
+  the game's own time after; the fountain gives one 50 G wish).
+- **A livelier town:** kids playing tag, a painter, a jogger, a shopper, a student, Florian and Tamsin out in the plaza
+  after the wake, and townsfolk who change where they stand once time moves again.
+
+## Polish pass (all chapters)
+
+- **Your house** (`house_1f`) is redrawn by `tools/make_player_house.py`: wallpaper, curtains, photos, a tiled
+  kitchen, the fridge with a drawing on it, stairs with a banister, a rug, sofa, side lamp, a laid table and plants.
+  The layout is the same; the side table and shoe rack are now solid.
+- **People:** Mrs. Hollis now lives in the neighbor's house (she talks about her cat Biscuit, and her lines change with
+  the story); the Hopewell librarian stands by her desk instead of in the walkway.
+- **Battle animation:** a short wind-up before every lunge, the fighter who is hit is pushed back and springs home
+  (further on a big hit), sparks where the hit lands (gold when it's super effective, grey when it barely works), and
+  the Clock Warden's rewind shows a green swirl. Fighters with their own authored attack clips keep their own effects.
+  All of it is off with Reduced Motion.
+- **Field animation:** STEP leaves a ring of blue sparks where you vanish and where you land.
+
 ## New rules
 
 - **STEP** (`scripts/overworld/field_powers.gd`, `overworld_screen.gd`): a map lists `"step_gaps"`, each a set of cells

@@ -14,9 +14,9 @@
   "............",
   "........##..",
   ".......####.",
-  "..####......",
+  ".#####......",
   "#..........#",
-  ".......#...."
+  ".......#.#.."
  ],
  "terrain": [
   "iiiiiiiiiiii",
@@ -90,7 +90,26 @@
  "npcs": [
   {
    "id": "mom",
-   "stages": [{"if": ["sable_ink_warden_defeated"], "x": 2, "y": 3, "facing": "up", "move": "still"}, {"if": ["pagoda_cleared"], "x": 5, "y": 4, "facing": "down", "move": "look"}],
+   "stages": [
+    {
+     "if": [
+      "sable_ink_warden_defeated"
+     ],
+     "x": 2,
+     "y": 3,
+     "facing": "up",
+     "move": "still"
+    },
+    {
+     "if": [
+      "pagoda_cleared"
+     ],
+     "x": 5,
+     "y": 4,
+     "facing": "down",
+     "move": "look"
+    }
+   ],
    "sprite": "mom",
    "x": 7,
    "y": 3,

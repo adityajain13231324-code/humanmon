@@ -5,10 +5,11 @@ extends Node2D
 ##   "land"   a wider puff when you land a ledge hop
 ##   "splash" a ring and two drops when you step in the rain (outdoors)
 ##   "leaves" a few blades flicking up when you step into tall grass
+##   "blink"  a ring of blue sparks where STEP (the Space Stone) takes you out and puts you down
 ## Sits on the ground layer (under the y-sorted people). Reduced motion turns it off.
 ## Hook: overworld_screen._field_step() after each tile and after a hop lands.
 
-const LIFE := {"dust": 0.36, "land": 0.42, "splash": 0.5, "leaves": 0.4}
+const LIFE := {"dust": 0.36, "land": 0.42, "splash": 0.5, "leaves": 0.4, "blink": 0.55}
 const MAX_FX := 24
 
 var _fx: Array[Dictionary] = []   # {kind, at, t, dir, seed}
@@ -71,6 +72,13 @@ func _draw() -> void:
 				for s in [-1.0, 1.0]:
 					var h := -sin(PI * minf(1.0, k * 1.6)) * 8.0
 					_dot(at + Vector2(s * (2.0 + k * 7.0), -3.0 + h), 1.0, Color(0.9, 0.96, 1.0, 0.8 * fade))
+			"blink":
+				_ring(at + Vector2(0, -2), roundf(4.0 + k * 14.0), Color(0.55, 0.8, 1.0, 0.75 * fade))
+				var sd2 := int(f["seed"])
+				for i in 6:
+					var ang := TAU * float(i) / 6.0 + float(sd2 % 7) * 0.1
+					var p := at + Vector2(cos(ang) * (5.0 + k * 12.0), -10.0 + sin(ang) * (3.0 + k * 5.0) - k * 14.0)
+					_dot(p, 1.0, Color(0.75, 0.92, 1.0, 0.9 * fade))
 			"leaves":
 				var sd := int(f["seed"])
 				for i in 4:

@@ -277,7 +277,8 @@
      19,
      23
     ]
-   ]
+   ],
+   "bridged_if": "oq_hob_met"
   }
  ],
  "hide_spots": [
@@ -418,6 +419,14 @@
      "move": "wander"
     }
    ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/route1_destinations/clockspire_old_quarter_planks.png",
+   "x": 576,
+   "y": 704,
+   "show_if": "oq_hob_met"
   }
  ]
 }

@@ -1113,10 +1113,12 @@
      "lines": [
       "You did it! I heard the bells from here. Forty years I've lived under that clock and I never loved it more.",
       "Did Tamsin tell you? She thinks it was her fault. She climbed up to fit my new gear at 4:16 that night. Then the ink came through the clock face and swallowed the minute.",
-      "It wasn't her. The ink wanted a minute to keep, and it took the closest one. Tell her that."
+      "It wasn't her. The ink wanted a minute to keep, and it took the closest one. Tell her that.",
+      "You came the hard way, didn't you? I'll put planks over the gap so you can walk back like a normal person."
      ],
      "set": [
-      "oq_hob_told"
+      "oq_hob_told",
+      "oq_hob_met"
      ]
     },
     {
@@ -1133,7 +1135,8 @@
       "Well! A visitor! Nobody's crossed to my yard since the bridge fell in.",
       "I'm Hob. I built the tower's clockwork, forty years ago. Every gear in it came off that bench.",
       "The night the star split, I watched ink pour down the tower like rain going the wrong way. Then the clock stopped, and it never started again.",
-      "Something in the clock is keeping that minute. Holding it like a child holds a sweet. If you're going up there, be careful. It knows my clockwork better than I do now."
+      "Something in the clock is keeping that minute. Holding it like a child holds a sweet. If you're going up there, be careful. It knows my clockwork better than I do now.",
+      "Oh, and you won't want to blink back every time. I'll throw some planks over the gap for you. There. Mind the third one."
      ],
      "set": [
       "oq_hob_met"

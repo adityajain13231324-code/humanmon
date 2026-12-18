@@ -256,6 +256,17 @@ def main():
     d.polygon([(sx + 16, sy + 4), (sx + 16, sy + 18), (sx + 24, sy + 18)], fill=kit.BRASS[2] if hasattr(kit, 'BRASS') else hexc('c89a3a'))
     os.makedirs(OUT, exist_ok=True)
     ground.save(os.path.join(OUT, ID + '_ground.png'), optimize=True)
+    # Hob's plank bridge over the gap, shown once you've met him (he lays it so you needn't STEP back)
+    pl = Image.new('RGBA', (2 * T, 2 * T), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pl)
+    for i in range(0, 2 * T, 8):
+        r = rng('oqplank', i)
+        shade = hexc('9a6a3e') if (i // 8) % 2 == 0 else hexc('86592f')
+        pd.rectangle([i, 6 + r.randint(0, 2), i + 6, 2 * T - 7 - r.randint(0, 2)], fill=shade)
+        pd.line([i, 8, i, 2 * T - 9], fill=hexc('5e3c1e'))
+    for yy in (4, 2 * T - 6):
+        pd.rectangle([0, yy, 2 * T - 1, yy + 1], fill=hexc('d8c49a'))   # rope rails
+    pl.save(os.path.join(OUT, ID + '_planks.png'), optimize=True)
     above.save(os.path.join(OUT, ID + '_above.png'), optimize=True)
     write_map(walk, corridors, dead)
     prev = ground.copy()
@@ -296,7 +307,9 @@ def write_map(walk, corridors, dead):
                  [{'id': 'oq_well', 'cells': [list(c) for c in WELL]}],
         'buildings': buildings,
         'reveal_walls': [{'id': 'oq_backlane_ink', 'x': REVEAL[0], 'y': REVEAL[1]}],
-        'step_gaps': [{'id': 'tinkers_bridge', 'cells': gap}],
+        'step_gaps': [{'id': 'tinkers_bridge', 'cells': gap, 'bridged_if': 'oq_hob_met'}],
+        'overlays': [{'texture': 'res://assets/overworld/route1_destinations/%s_planks.png' % ID,
+                      'x': CANAL_X[0] * T, 'y': GAP_ROWS[0] * T, 'show_if': 'oq_hob_met'}],
         'hide_spots': [list(c) for c in dead[1:]],   # the first dead end holds the Ether
         'pickups': [
             {'id': 'oq_backlane_tonic', 'x': 36, 'y': 2, 'item': 'power_tonic',

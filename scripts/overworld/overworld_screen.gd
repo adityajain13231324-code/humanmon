@@ -1899,6 +1899,8 @@ func _step_power(cell: Vector2i) -> void:
 		return
 	_sfx("charge")
 	var quick := _reduced_motion()
+	if not quick and field_fx != null:
+		field_fx.puff("blink", Actor.feet(player.cell), dir)   # blue sparks where you vanish
 	if not quick:
 		var out := player.create_tween()
 		out.tween_property(player, "modulate", Color(0.6, 0.85, 1.6, 0.0), 0.18)
@@ -1907,6 +1909,8 @@ func _step_power(cell: Vector2i) -> void:
 	if partner != null:
 		partner.call("_restart")   # the partner blinks over with you
 	_sfx("ch3_step_blink")   # the owner's sound, if it's in (assets/sfx/chapter3/)
+	if not quick and field_fx != null:
+		field_fx.puff("blink", Actor.feet(land), dir)   # and where you land
 	screen_flash(0.25, 0.2)
 	if not quick:
 		var back := player.create_tween()

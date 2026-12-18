@@ -284,6 +284,7 @@ func old_quarter_test() -> void:
 	check(w.player.cell == Vector2i(17, 22), "STEP crosses the fallen Tinker's Bridge")
 	var hob := await talk_to(w, "oq_hob")
 	check(hob.contains("Tamsin") and Story.has(story, "oq_hob_told"), "Hob tells the truth about the night the clocks stopped")
+	check(not w.map.is_blocked(Vector2i(18, 22)) and not w.map.is_blocked(Vector2i(19, 23)), "Hob's planks bridge the gap so you can walk back")
 
 
 func run() -> void:

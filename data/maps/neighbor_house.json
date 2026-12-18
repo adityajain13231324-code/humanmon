@@ -149,7 +149,16 @@
    ]
   }
  ],
- "npcs": [],
+ "npcs": [
+  {
+   "id": "neighbor_hollis",
+   "sprite": "lady",
+   "x": 4,
+   "y": 6,
+   "facing": "left",
+   "move": "look"
+  }
+ ],
  "blots": [],
  "spawns": {
   "entrance": [

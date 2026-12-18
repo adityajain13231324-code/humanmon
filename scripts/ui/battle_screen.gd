@@ -37,6 +37,7 @@ var _typing := false
 ## Local FX rate relative to the previous 1x (the new 2x). The setting labels
 ## describe relative speed against the new slower baseline, not engine time.
 const COMBAT_SPEED_SCALE := {"1x": 0.5, "2x": 1.0, "3x": 1.5, "4x": 2.0}
+var _knock_tween: Array = [null, null]
 var _combat_speed: float = COMBAT_SPEED_SCALE[SaveGame.DEFAULT_BATTLE_SPEED]
 var _attack_side := -1
 var _attack_started_usec := 0
@@ -891,6 +892,12 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 			# Do not wash out a clip's own colored impact effects.
 			_flash = (0.24 if bool(e.get("_authored_fx", false)) else 0.55) if big else 0.0
 		var sp: Dictionary = _sprite[side]
+		if not bool(e.get("_studio_fx", false)):
+			_knockback(side, big)
+		if not bool(e.get("_studio_fx", false)) and not bool(e.get("_authored_fx", false)):
+			# a spray of sparks where the hit lands: gold when it's super effective, grey when it barely works
+			var col := Color("ffd54a") if str(e.get("effect", "")) == Stones.SUPER else (Color("9aa0b4") if str(e.get("effect", "")) == Stones.WEAK else Color("ffb070"))
+			_burst(_sprite_center(side), col, 12 if big else 7, 150.0 if big else 100.0)
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
 		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big})
 		if crit:
@@ -1074,6 +1081,13 @@ func _show_heal(e: Dictionary) -> void:
 	if not _reduced():
 		var sp: Dictionary = _sprite[side]
 		_popups.append({"text": "+%d" % maxi(0, int(e["hp_after"]) - from), "pos": (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2), "t": 0.0, "big": false, "heal": true})
+		if bool(e.get("rewind", false)):
+			# the Clock Warden winds time back: a green swirl and a shimmer as its wounds un-happen
+			_burst(_sprite_center(side), Color("7cf0b0"), 16, 120.0)
+			var root: Control = sp["root"]
+			var gt := _battle_tween()
+			gt.tween_property(root, "modulate", Color(0.7, 1.5, 1.0, root.modulate.a), 0.12)
+			gt.tween_property(root, "modulate", Color(1, 1, 1, root.modulate.a), 0.35)
 	if _reduced():
 		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return
@@ -1165,8 +1179,26 @@ func _lunge(side: int) -> void:
 	var home: Vector2 = _sprite[side]["home"]
 	var dir := Vector2(24, -4) if side == 0 else Vector2(-24, -4)
 	var tw := create_tween().set_speed_scale(_attack_rate())
-	tw.tween_property(root, "position", home + dir, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# a quick wind-up (lean back), then the strike, then settle home
+	tw.tween_property(root, "position", home - dir * 0.25, 0.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "position", home + dir, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(root, "position", home, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+## The fighter who takes a hit is pushed back a little and springs home (further on a big hit).
+## Off with Reduced Motion.
+func _knockback(side: int, big: bool) -> void:
+	if _reduced():
+		return
+	var root: Control = _sprite[side]["root"]
+	var home: Vector2 = _sprite[side]["home"]
+	var push := Vector2(-1.0 if side == 0 else 1.0, 0.0) * (14.0 if big else 7.0)
+	if _knock_tween[side] != null and (_knock_tween[side] as Tween).is_valid():
+		(_knock_tween[side] as Tween).kill()
+	var tw := _battle_tween()
+	_knock_tween[side] = tw
+	tw.tween_property(root, "position", home + push, 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _hit(side: int, to: int) -> void:
@@ -1204,6 +1236,8 @@ func _ko_hit_stop(side: int) -> void:
 
 
 func _faint(side: int) -> void:
+	if _knock_tween[side] != null and (_knock_tween[side] as Tween).is_valid():
+		(_knock_tween[side] as Tween).kill()
 	var root: Control = _sprite[side]["root"]
 	var home: Vector2 = _sprite[side]["home"]
 	if _has_sheet(side):
