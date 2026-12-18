@@ -126,6 +126,14 @@ Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, th
   hits). Authored clips keep playing as before. Reduced Motion keeps the old small lunge.
   `tools/attack_capture.gd` saves frames of one turn to look at.
 
+## Kogane's Pagoda moved to the middle of town
+
+The Pagoda Trial building now stands in the middle of Kogane Crossing, just south of the main street by the red
+bridge, half again as big as before, with a red PAGODA plate over its door, a stone forecourt down to the south lane,
+and a board on the square ("THE KOGANE PAGODA: five floors, one Trial."). The two market stalls moved to the west
+side of the market lane, house 12 (a closed house) made room, and cherry trees fill the old corner by the shrine.
+`tools/make_kogane_art.py` draws it; the door, its door-opening frame and `Pagoda.DOOR_POS` follow it.
+
 ## New rules
 
 - **STEP** (`scripts/overworld/field_powers.gd`, `overworld_screen.gd`): a map lists `"step_gaps"`, each a set of cells

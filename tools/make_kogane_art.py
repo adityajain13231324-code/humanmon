@@ -67,6 +67,7 @@ ROADS = [
     (51, 14, 52, 48, '='),           # the east lane
     (58, 19, 59, 33, '#'),           # the shrine walk
     (53, 14, 66, 18, '#'),           # the shrine court
+    (29, 46, 36, 46, '#'),           # the Pagoda's stone forecourt, down to the south lane
 ]
 OPEN = [(3, 4, 68, 51)]              # the walkable town area; everything outside is forest
 EXTRA_OPEN = [(0, 34, 2, 35), (20, 2, 21, 3), (69, 34, 71, 35)]
@@ -105,13 +106,13 @@ BUILDINGS = [
     ('kogane_house_10', 62, 27, 6, 6, 'machiya', dict(doors=[3], windows=[0.5, 4.5], balcony=True), ('kogane_home_10', 'entrance')),
     ('kogane_house_11', 44, 23, 6, 5, 'machiya', dict(doors=[3], windows=[0.5, 4.5], roof_c=BROWN_ROOF,
                                                        plaster=WARM_PLASTER, plants=True), None),
-    ('kogane_house_12', 33, 39, 4, 5, 'machiya', dict(doors=[2], windows=[0.5, 2.5], roof_c=GREEN_ROOF), None),
     ('kogane_bathhouse', 44, 29, 6, 5, 'machiya', dict(doors=[3], noren=hexc('3a7ab8'), sign='BATH', sign_c=hexc('3a7ab8'),
                                                        windows=[0.5, 4.5], plaster=WARM_PLASTER, lattice=DARK_WOOD),
      ('kogane_bathhouse', 'entrance')),
     ('kogane_shrine', 54, 6, 9, 8, 'shrine', dict(doors=[4], over=40), ('kogane_shrine_hall', 'entrance')),
     # The Pagoda Trial (scripts/game/pagoda.gd): its door opens once the Ink Warden in the Sable Ink Cave is beaten.
-    ('kogane_pagoda', 64, 5, 4, 9, 'pagoda', dict(doors=[2], over=60),
+    # It stands in the middle of town, just south of the main street, so it rises over Kogane-dori as you walk in.
+    ('kogane_pagoda', 30, 36, 6, 10, 'pagoda', dict(doors=[3], over=70, sign='PAGODA', sign_c=hexc('b8483a')),
      ('pagoda_floor_1', 'entrance', dict(require_flag='sable_ink_warden_defeated', blocked_line=
          'The Pagoda doors are barred. A paper charm reads: "Only those who have faced a Warden may climb."'))),
 ]
@@ -144,11 +145,12 @@ for _i, (_bid, _x, _y, _w, _h, _rend, _spec, _warp) in enumerate(BUILDINGS):
 # 2x2 cherry trees around the shrine walk and the koi garden
 SAKURA = [(54, 20), (54, 23), (54, 27), (54, 30), (61, 20), (61, 23), (3, 24),
           (53, 45), (65, 40), (65, 45), (36, 9), (17, 9), (36, 26), (66, 21), (64, 49), (44, 45),
-          (48, 18), (42, 32), (14, 49), (24, 49), (41, 49), (56, 36), (8, 24), (3, 16)]
+          (48, 18), (42, 32), (14, 49), (24, 49), (41, 49), (56, 36), (8, 24), (3, 16),
+          (64, 6), (66, 9), (64, 11)]                    # where the Pagoda used to stand by the shrine
 TORII = [(57, 31), (57, 25), (57, 19)]                      # 4-wide gates over the shrine walk (posts at x and x+3)
 LANTERNS = [(57, 22), (60, 22), (57, 28), (60, 28), (53, 17), (66, 17), (55, 15), (64, 15)]
-LANTERN_POSTS = [(9, 31), (19, 31), (30, 36), (37, 33), (50, 36), (8, 46), (33, 46), (50, 46), (17, 12), (44, 12)]
-STALLS = [(30, 37, hexc('d84a3a')), (30, 41, hexc('3a8a5a')), (24, 37, hexc('d89a2a'))]
+LANTERN_POSTS = [(9, 31), (19, 31), (29, 45), (37, 33), (50, 36), (8, 46), (50, 46), (17, 12), (44, 12)]
+STALLS = [(24, 37, hexc('d89a2a')), (24, 43, hexc('d84a3a'))]   # the market lane's west side; the Pagoda took the east
 BAMBOO = [(x, y) for x in range(3, 9) for y in (49, 50, 51) if (x + y) % 3 != 0]
 PADDIES = (range(4, 12), range(38, 45))
 POND = [(x, y) for y in range(40, 47) for x in range(56, 64)
@@ -168,10 +170,11 @@ SIGNS = [
     ('kogane_dojo_sign', [(41, 43)], 'sign'),
     ('kogane_notices', [(34, 32), (35, 32)], 'notice'),
     ('kogane_paddies', [(12, 36)], 'sign'),
+    ('kogane_pagoda_board', [(28, 33), (29, 33)], 'board'),   # on the square, facing the Pagoda across the street
 ]
 NPCS = [
     dict(id='kogane_ren', sprite='route1_caretaker', x=42, y=12, facing='down', move='still'),
-    dict(id='kogane_haru', sprite='clerk', x=29, y=38, facing='right', move='still'),
+    dict(id='kogane_haru', sprite='clerk', x=26, y=38, facing='left', move='still'),
     dict(id='kogane_sora', sprite='kid', x=55, y=43, facing='right', move='still'),
     dict(id='kogane_kiku', sprite='lady', x=62, y=48, facing='down', move='look'),
     dict(id='kogane_gate', sprite='ranger', x=5, y=33, facing='right', move='still'),
@@ -180,7 +183,7 @@ NPCS = [
     dict(id='kogane_elder', sprite='mayor', x=17, y=33, facing='down', move='look'),
     dict(id='kogane_student', sprite='student', x=26, y=33, facing='left', move='look'),
     dict(id='kogane_jogger', sprite='jogger', x=45, y=36, facing='left', move='look'),
-    dict(id='kogane_shopper', sprite='shopper', x=29, y=44, facing='up', move='look'),
+    dict(id='kogane_shopper', sprite='shopper', x=29, y=47, facing='up', move='look'),
     dict(id='kogane_girl', sprite='girl', x=8, y=12, facing='down', move='look'),
     dict(id='kogane_worker', sprite='route1_worker', x=21, y=4, facing='up', move='still'),
     dict(id='kogane_kaito', sprite='student', x=47, y=45, facing='left', move='still',
@@ -384,6 +387,25 @@ def write_map(walk, ter, objs):
                 for x in range(bx, bx + bw):
                     grid[y][x] = m['blocked'][y][x]
         old['blocked'] = [''.join(r) for r in grid]
+        # The Pagoda moved to the middle of town: refresh the old shrine-corner plot, the market block, the stalls,
+        # the forecourt and the new board from the plan too, and the signs by id.
+        ter = [list(r) for r in old['terrain']]
+        for (x0, y0, x1, y1) in [(62, 4, 68, 14), (22, 35, 37, 47), (28, 33, 29, 33)]:
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    grid[y][x] = m['blocked'][y][x]
+                    ter[y][x] = m['terrain'][y][x]
+        old['blocked'] = [''.join(r) for r in grid]
+        old['terrain'] = [''.join(r) for r in ter]
+        plan_signs = {sg['id']: sg for sg in m['signs']}
+        kept = [sg for sg in old.get('signs', []) if sg['id'] not in plan_signs]
+        old['signs'] = [plan_signs[k] for k in plan_signs] + kept
+        moved = {n['id']: n for n in NPCS if n['id'] in ('kogane_haru', 'kogane_shopper')}
+        for n in old.get('npcs', []):
+            if n['id'] in moved:
+                n['x'], n['y'], n['facing'] = moved[n['id']]['x'], moved[n['id']]['y'], moved[n['id']]['facing']
+            if n['id'] == 'kogane_vendor':
+                n['x'], n['y'] = 26, 41
         m = old
     with open(MAP, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(m, f, indent=1, ensure_ascii=False)

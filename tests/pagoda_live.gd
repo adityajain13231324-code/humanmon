@@ -165,7 +165,7 @@ func run() -> void:
 	main.set("wild_spawns", false)
 
 	# --- before the Ink Warden: the door is barred
-	var w := await setup("kogane_crossing", Vector2i(66, 14), "up")
+	var w := await setup("kogane_crossing", Vector2i(33, 46), "up")
 	await shot("pagoda_01_outside")
 	var door := warp_to(w, Pagoda.MAPS[0])
 	var said := await use_warp(w, door, [])

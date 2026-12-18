@@ -53,7 +53,7 @@ LOOK = {
     'kg_tea_stall': dict(door=0.40, sign=(0.30, 0.36), windows=[(0.10, 0.42, 0.50, 0.60)]),
     'kg_shrine': dict(door=0.50, windows=[(0.42, 0.50, 0.58, 0.70)]),
     'kg_pagoda': dict(door=0.50),
-    'kg10_pagoda': dict(door=0.50, lamps=[(0.20, 0.88), (0.80, 0.88)]),
+    'kg10_pagoda': dict(door=0.50, sign=(0.50, 0.78), lamps=[(0.20, 0.88), (0.80, 0.88)]),
     # Gemini pack 9 (tools/use_gemini_pack_9.py): one big building per picture, so they stay sharp on the map.
     'kg9_house_slate': dict(door=0.36, lamps=[(0.09, 0.72), (0.80, 0.72)],
                             windows=[(0.24, 0.41, 0.69, 0.51), (0.57, 0.71, 0.74, 0.82)]),

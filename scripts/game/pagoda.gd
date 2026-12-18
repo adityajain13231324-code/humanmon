@@ -15,7 +15,7 @@ const CLIMB := "pagoda_climb_"
 const HEALED_FLAG := "pagoda_climb_healed"
 const TOWN := "kogane_crossing"
 const DOOR_SPAWN := "from_pagoda"
-const DOOR_POS := [66, 14]                       # the tile in front of the Pagoda door, outside
+const DOOR_POS := [33, 46]                       # the tile in front of the Pagoda door, outside
 const HEAL_AFTER := 4                            # floor index (0-based) after which the keeper pours tea
 ## Move uses left during a climb: story["pagoda_pp"] = {hero id: {move id: uses left}}. Battles elsewhere
 ## start every move full; in the Pagoda they carry over from floor to floor until the keeper's tea
