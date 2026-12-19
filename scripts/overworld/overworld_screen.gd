@@ -901,6 +901,8 @@ func _on_enter() -> void:
 			return   # walking back down to Kogane
 	if bool(main.get("route1_spar_departing")):
 		await main.call("finish_route1_spar_arrival", self)
+	if await StormLesson.arrival(main, self):   # after Valgrim's lesson: the rest of the ropeway ride
+		return
 	if goku_should_approach():
 		main.call("route1_goku_cutscene", self)
 		return
@@ -1717,6 +1719,11 @@ func _ropeway_ride(a: Actor, entry: Dictionary) -> bool:
 	_suspend_movement()
 	if hud != null:
 		hud.visible = false
+	if StormLesson.should_ambush(main, entry):
+		story["pos"] = [player.cell.x, player.cell.y]
+		story["facing"] = player.facing
+		await StormLesson.ride_up(main, self, entry)   # the storm, Valgrim, then his battle
+		return true
 	var ride := RopewayRide.new()
 	ride.up = bool(entry.get("up", true))
 	ride.quick = _reduced_motion()

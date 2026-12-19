@@ -6,8 +6,14 @@ extends Control
 ##
 ## var ride := RopewayRide.new(); ride.up = true; ride.player_tex = ...; overworld.add_child(ride); await ride.finished
 ## Z or Esc skips to the arrival after the first second. Reduced motion shows a short still instead.
+##
+## Valgrim's lesson (StormLesson): `storm = "ambush"` stops the car halfway up in a storm, Valgrim flies past, your
+## partner hits him and he turns on you (`beat` "spotted", "hit", then "battle" = start the fight). `storm = "after"`
+## starts halfway, stopped, with him beside the car: "talk", "heal", then he leaves, the sky clears and the ride
+## finishes. At every beat the ride holds still (the car, not the clouds) until `resume()`.
 
 signal finished
+signal beat(name: String)
 
 const BASE := Vector2(640, 360)
 const LENGTH := 9.0                     # seconds for the whole ride
@@ -44,6 +50,19 @@ var _rng := RandomNumberGenerator.new()
 var _clouds: Array = []                  # [x, y, w, speed, layer]
 var _birds: Array = []
 var main: Node                           # for sounds (optional)
+var storm := ""                          # "", "ambush" or "after" (see above)
+var valgrim_poses: Texture2D             # Valgrim's special poses (flying / calling the storm / dive / mercy)
+var partner_color := Color("ffd54a")     # your partner's Stone colour: the blast from the car window
+const STORM_STOP := 3.6                  # ride seconds where the car stops for the storm (about 40% of the way)
+var _ride_t := 0.0                       # the car's own clock (stops while held); `t` keeps the sky moving
+var hold := false
+var _st := 0.0                           # time since the storm scene began
+var _sk := 0.0                           # how stormy the sky is (0..1)
+var _beats: Dictionary = {}
+var _flash := 0.0
+var _rock := 0.0                         # extra swing of the car
+var _bolts: Array = []                   # {a, b, t, seed}
+var _sparks: Array = []
 
 
 func _ready() -> void:
@@ -58,10 +77,15 @@ func _ready() -> void:
 	for i in 5:
 		_birds.append([_rng.randf_range(0, 1), _rng.randf_range(60, 160), _rng.randf_range(0, TAU)])
 	_caption = "WINDLINE ROPEWAY" if up else "BACK DOWN TO WINDLINE RIDGE"
+	if storm == "after":
+		_ride_t = STORM_STOP
+		_sk = 1.0
+		_caption_a = 0.0
+		return
 	_sound("door_close")
 	_sound("ch2_ropeway_start")   # the owner's sound, if it's in (assets/sfx/chapter2/); silent otherwise
-	if quick:
-		t = LENGTH * 0.75
+	if quick and storm == "":
+		_ride_t = LENGTH * 0.75
 
 
 func _sound(n: String) -> void:
@@ -71,7 +95,7 @@ func _sound(n: String) -> void:
 
 ## 0 at the ridge station, 1 at the Haven (whichever way you ride).
 func progress() -> float:
-	var p := clampf(t / LENGTH, 0.0, 1.0)
+	var p := clampf(_ride_t / LENGTH, 0.0, 1.0)
 	# gentle start and stop, like a real car leaving and docking
 	p = p * p * (3.0 - 2.0 * p)
 	return p if up else 1.0 - p
@@ -81,6 +105,18 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	t += delta
+	_flash = maxf(0.0, _flash - delta * 2.0)
+	for b in _bolts:
+		b["t"] = float(b["t"]) + delta
+	_bolts = _bolts.filter(func(b): return float(b["t"]) < 0.35)
+	for sp in _sparks:
+		sp["t"] = float(sp["t"]) + delta
+		sp["p"] = (sp["p"] as Vector2) + (sp["v"] as Vector2) * delta
+	_sparks = _sparks.filter(func(sp): return float(sp["t"]) < 0.9)
+	if storm != "":
+		_storm_process(delta)
+	elif not hold:
+		_ride_t += delta
 	_shake = maxf(0.0, _shake - delta * 3.0)
 	var p := progress()
 	for i in TOWERS.size():
@@ -90,11 +126,13 @@ func _process(delta: float) -> void:
 				_shake = 1.0
 			_sound("bump")
 			_sound("ch2_ropeway_tower")
-	var tl := t / LENGTH
-	_caption_a = clampf(minf(t / 0.6, (0.3 - tl) / 0.1), 0.0, 1.0) if tl < 0.4 else clampf(minf((tl - 0.78) / 0.06, (1.02 - tl) / 0.06), 0.0, 1.0)
+	var tl := _ride_t / LENGTH
+	_caption_a = clampf(minf(_ride_t / 0.6, (0.3 - tl) / 0.1), 0.0, 1.0) if tl < 0.4 else clampf(minf((tl - 0.78) / 0.06, (1.02 - tl) / 0.06), 0.0, 1.0)
+	if storm == "after" and _ride_t <= STORM_STOP + 0.01:
+		_caption_a = 0.0
 	if tl >= 0.78 and _caption != _arrival():
 		_caption = _arrival()
-	if t >= LENGTH + 0.6:
+	if _ride_t >= LENGTH + 0.6:
 		_finish()
 	queue_redraw()
 
@@ -108,8 +146,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if t > 1.0 and t < LENGTH - 0.8:
-			t = LENGTH - 0.8   # skip to the docking
+		if storm == "ambush" or (storm == "after" and _ride_t <= STORM_STOP + 0.01):
+			return   # the storm scenes can't be skipped (their lines move on with the text box)
+		if _ride_t > 1.0 and _ride_t < LENGTH - 0.8:
+			_ride_t = LENGTH - 0.8   # skip to the docking
 
 
 func _finish() -> void:
@@ -128,6 +168,8 @@ func _draw() -> void:
 	var p := progress()
 	var rise := p * 260.0                       # how far the view has climbed
 	_draw_sky(p)
+	if _sk > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, BASE), Color(0.05, 0.06, 0.16, 0.68 * _sk))
 	_draw_mountains(rise)
 	_draw_clouds(rise, 0)
 	_draw_haven(p, rise)
@@ -136,11 +178,14 @@ func _draw() -> void:
 	_draw_stations(p)
 	_draw_cable()
 	_draw_birds(p)
+	if _sk > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, BASE), Color(0.06, 0.08, 0.2, 0.55 * _sk))   # the storm dims the world, not the car
 	_draw_car(p)
 	_draw_clouds(rise, 2)
 	_draw_wind(p)
 	_draw_caption()
-	var fade := clampf(1.0 - t / 0.35, 0.0, 1.0) + clampf((t - LENGTH) / 0.5, 0.0, 1.0)
+	_draw_storm_over(p)
+	var fade := clampf(1.0 - t / 0.35, 0.0, 1.0) + clampf((_ride_t - LENGTH) / 0.5, 0.0, 1.0)
 	if fade > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, BASE), Color(0, 0, 0, clampf(fade, 0.0, 1.0)))
 	draw_set_transform(Vector2.ZERO)
@@ -356,7 +401,7 @@ func _draw_birds(p: float) -> void:
 
 func _draw_car(p: float) -> void:
 	var hang := Vector2(320, _cable_y(320))
-	var sway := sin(t * 1.7) * 0.05 + (sin(t * 23.0) * 0.06 * _shake if not quick else 0.0)
+	var sway := sin(t * 1.7) * (0.05 + 0.1 * _sk) + (sin(t * 23.0) * 0.06 * _shake if not quick else 0.0) + (sin(t * 3.1) * 0.18 * _rock if not quick else 0.0)
 	var jolt := Vector2(0, -_shake * 3.0)
 	draw_set_transform(hang * (size / BASE) + jolt * (size / BASE), sway, size / BASE * 1.4)
 	# the hanger (two wheels on the cable and the arm down to the car)
@@ -408,3 +453,192 @@ func _draw_caption() -> void:
 	draw_rect(box, Color(0.957, 0.91, 0.784, _caption_a))
 	draw_rect(box, Color(0.478, 0.329, 0.188, _caption_a), false, 3.0)
 	draw_string(font, Vector2(320 - w / 2, 320), _caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.24, 0.16, 0.08, _caption_a))
+
+
+# ------------------------------------------------------------------ Valgrim's storm (see the top)
+
+func resume() -> void:
+	hold = false
+
+
+func _beat(name: String, at: float) -> bool:
+	if _st < at or _beats.has(name):
+		return false
+	_beats[name] = true
+	hold = true
+	beat.emit(name)
+	return true
+
+
+func _bolt(a: Vector2, b: Vector2) -> void:
+	_bolts.append({"a": a, "b": b, "t": 0.0, "seed": _rng.randi()})
+
+
+func _flash_on(v: float) -> void:
+	if not quick:
+		_flash = maxf(_flash, v)
+
+
+func _car_pos() -> Vector2:
+	return Vector2(320, _cable_y(320)) + Vector2(0, 64)
+
+
+func _storm_process(delta: float) -> void:
+	if storm == "ambush":
+		if _ride_t < STORM_STOP:
+			_ride_t = minf(STORM_STOP, _ride_t + delta)
+			_sk = clampf((_ride_t - 1.6) / 2.0, 0.0, 1.0)
+			if _ride_t >= STORM_STOP:
+				_shake = 1.0          # the car jolts to a stop
+				_sound("bump")
+				_sound("storm_rumble")
+			return
+		if not hold:
+			_st += delta
+		if _beat("spotted", 1.3):
+			return
+		if _st >= 2.0 and _st < 2.05 and not _beats.has("blast"):
+			_beats["blast"] = true
+			_sound("laser")
+		if _st >= 2.35 and not _beats.has("struck"):
+			_beats["struck"] = true
+			_sound("hit_super")
+			_sound("storm_thunder")
+			_flash_on(0.6)
+			for i in 16:
+				var ang := _rng.randf_range(0, TAU)
+				_sparks.append({"p": _valgrim_at(), "v": Vector2(cos(ang), sin(ang)) * _rng.randf_range(40, 160), "t": 0.0, "c": partner_color})
+		if _beat("hit", 3.1):
+			return
+		if _st > 3.4 and _st < 5.2 and _rng.randf() < 0.12:
+			_bolt(Vector2(_rng.randf_range(40, 600), -10), Vector2(_rng.randf_range(100, 540), _rng.randf_range(160, 330)))
+		if _st >= 3.6:
+			_rock = minf(1.0, _rock + delta * 0.8)
+		if _st >= 4.4 and not _beats.has("cable"):
+			_beats["cable"] = true
+			_bolt(_valgrim_at() + Vector2(-10, -70), Vector2(330, _cable_y(330)))
+			_flash_on(0.7)
+			_shake = 1.0
+			_sound("storm_crack")
+		if _st >= 5.3:
+			_flash = minf(1.0, _flash + delta * 2.5) if not quick else 1.0
+		_beat("battle", 5.8)
+	elif storm == "after":
+		if _ride_t > STORM_STOP:
+			_ride_t += delta
+			_sk = maxf(0.0, _sk - delta * 0.9)
+			return
+		if not hold:
+			_st += delta
+		if _beat("talk", 1.0):
+			return
+		if _st > 1.0 and _st < 3.2:
+			for i in 2:
+				var c := _car_pos() + Vector2(_rng.randf_range(-50, 50), _rng.randf_range(-40, 40))
+				_sparks.append({"p": c, "v": Vector2(0, -_rng.randf_range(10, 30)), "t": 0.0, "c": Color("cfeaff")})
+		if _st >= 1.3 and not _beats.has("glow"):
+			_beats["glow"] = true
+			_sound("heal")
+		if _beat("heal", 2.6):
+			return
+		if _st >= 3.4 and not _beats.has("leave"):
+			_beats["leave"] = true
+			_sound("storm_whoosh")
+		if _st >= 4.4 and not _beats.has("gone"):
+			_beats["gone"] = true
+			_sound("storm_thunder")
+			_flash_on(0.45)
+		if _st >= 5.0:
+			_ride_t = STORM_STOP + 0.001   # the car moves on
+			_sk = maxf(0.0, _sk - delta)
+
+
+## Where Valgrim is now (in the scene's 640x360 frame).
+func _valgrim_at() -> Vector2:
+	var car := _car_pos()
+	if storm == "ambush":
+		if _st < 2.35:
+			# he flies past from the left, high and fast, bobbing
+			var u := clampf(_st / 2.35, 0.0, 1.0)
+			return Vector2(lerpf(-90, 470, u), 118 + sin(_st * 5.0) * 6.0)
+		# struck: he jerks back, then hangs in the air facing the car
+		var k := clampf((_st - 2.35) / 0.5, 0.0, 1.0)
+		return Vector2(470 + sin(k * PI) * 30.0, 118 - k * 10.0 + sin(_st * 2.0) * 4.0)
+	# after: beside the car, then up and away
+	var base := car + Vector2(170, 10 + sin(t * 1.6) * 4.0)
+	if _st >= 3.6:
+		var u := clampf((_st - 3.6) / 0.9, 0.0, 1.0)
+		return base + Vector2(u * 120.0, -u * u * 420.0)
+	return base
+
+
+func _draw_storm_over(_p: float) -> void:
+	if storm == "":
+		return
+	# rain over everything while it storms
+	if _sk > 0.0:
+		for i in 90:
+			var y := fposmod(i * 41.0 + t * 330.0, 400.0) - 20.0
+			var x := fposmod(i * 97.0 - t * 90.0 + y * 0.3, 700.0) - 30.0
+			draw_line(Vector2(x, y), Vector2(x - 3, y + 10), Color(0.75, 0.85, 1.0, 0.35 * _sk), 1.0)
+	var show := valgrim_poses != null and ((storm == "ambush" and _ride_t >= STORM_STOP) or (storm == "after" and _st < 4.6 and _ride_t <= STORM_STOP + 0.001))
+	if show:
+		var at := _valgrim_at()
+		var row := 0
+		var frame := int(t * 8.0) % 6
+		var face_left := false
+		if storm == "ambush":
+			if _st >= 2.35:
+				face_left = true
+				row = 1 if _st >= 3.6 else 0
+				frame = mini(5, int((_st - 3.6) * 5.0)) if _st >= 3.6 else 5
+		else:
+			face_left = true
+			row = 3
+			frame = 0 if _st < 0.6 else (mini(4, 1 + int((_st - 0.6) * 3.0)) if _st < 3.4 else 5)
+			if _st >= 3.6:
+				row = 0
+				frame = int(t * 8.0) % 6
+		for i in 4:
+			draw_circle(at + Vector2(0, -36), 46.0 - i * 9.0, Color(0.6, 0.9, 1.0, 0.05 + 0.03 * i))
+		var sc := 0.9
+		draw_set_transform(at + Vector2(0, 30), -0.5 if (storm == "after" and _st >= 3.6) else 0.0, Vector2(-sc if face_left else sc, sc))
+		draw_texture_rect_region(valgrim_poses, Rect2(-62, -120, 128, 128), Rect2(frame * 128, row * 128, 128, 128))
+		draw_set_transform(Vector2.ZERO)
+		# your partner's blast from the car window
+		if storm == "ambush" and _st >= 2.0 and _st < 2.5:
+			var from := _car_pos() + Vector2(10, -20)
+			var k := clampf((_st - 2.0) / 0.35, 0.0, 1.0)
+			var to := from.lerp(at + Vector2(0, -10), k)
+			draw_line(from, to, Color(partner_color, 0.4), 12.0)
+			draw_line(from, to, Color(1, 1, 1, 0.9), 3.0)
+			draw_circle(to, 8.0, Color(partner_color, 0.8))
+		# the healing light: from his palm into the car
+		if storm == "after" and _st >= 1.2 and _st < 3.4:
+			var k := clampf(minf((_st - 1.2) / 0.4, (3.4 - _st) / 0.4), 0.0, 1.0)
+			var car := _car_pos()
+			for i in 5:
+				draw_circle(car, 70.0 - i * 12.0, Color(0.8, 0.95, 1.0, 0.07 * k * (i + 1)))
+			draw_line(at + Vector2(-24, -18), car, Color(0.85, 0.97, 1.0, 0.5 * k), 4.0)
+	# the bolts
+	for b in _bolts:
+		var a := 1.0 - float(b["t"]) / 0.35
+		var pts := _bolt_pts(b["a"], b["b"], int(b["seed"]))
+		draw_polyline(pts, Color(0.6, 0.9, 1.0, 0.35 * a), 7.0)
+		draw_polyline(pts, Color(0.95, 1.0, 1.0, a), 2.0)
+	for sp in _sparks:
+		var a := 1.0 - float(sp["t"]) / 0.9
+		draw_rect(Rect2((sp["p"] as Vector2) - Vector2(1.5, 1.5), Vector2(3, 3)), Color(sp["c"], a))
+	if _flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, BASE), Color(1, 1, 1, clampf(_flash, 0.0, 1.0)))
+
+
+func _bolt_pts(a: Vector2, b: Vector2, seed: int) -> PackedVector2Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed
+	var pts := PackedVector2Array([a])
+	for i in range(1, 9):
+		var k := i / 9.0
+		pts.append(a.lerp(b, k) + (b - a).orthogonal().normalized() * r.randf_range(-14, 14))
+	pts.append(b)
+	return pts
