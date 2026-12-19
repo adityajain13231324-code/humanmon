@@ -24,6 +24,7 @@ RESIZE = ('"canvasResizePolicy":((new URLSearchParams(location.search).get("touc
           '(matchMedia("(pointer: coarse)").matches && new URLSearchParams(location.search).get("touch") !== "0")) ? 0 : 2)')
 
 steps = [
+    ("initial-scale=1.0\">", "initial-scale=1.0, viewport-fit=cover\">"),
     ("<title>HUMANMON</title>", META),
     ("</head>", '\t<link rel="stylesheet" href="touch.css" data-hm-touch>\n<link rel="stylesheet" href="fullscreen.css">\n</head>'),
     ('"canvasResizePolicy":2', RESIZE),
