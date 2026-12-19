@@ -1,0 +1,22 @@
+# HUMANMON online room server on Render (free plan).
+# In Render: New > Blueprint > pick this repo, then deploy. Render reads this file.
+# Only changes inside tools/online_server/ redeploy it, so other game commits
+# don't restart the server and drop rooms.
+services:
+  - type: web
+    name: humanmon-online
+    runtime: node
+    plan: free
+    region: singapore
+    branch: expansion
+    rootDir: tools/online_server
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - tools/online_server/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

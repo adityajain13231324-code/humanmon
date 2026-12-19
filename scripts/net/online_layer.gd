@@ -17,6 +17,7 @@ var ow: Node                       # the OverworldScreen
 var net: OnlineClient
 var ghosts: Dictionary = {}        # peer id -> {"actor": Actor, "queue": Array, "tag": Label, "busy": Label}
 var _actors: Node2D
+var _tags: Node2D                  # name tags drawn over the map's top layer (roofs, signs), under menus
 var _last_cell := Vector2i(-9999, -9999)
 var _sent_cell := Vector2i(-9999, -9999)
 var _last_busy := false
@@ -34,6 +35,13 @@ static func mount(ow_: Node, actors: Node2D) -> OnlineLayer:
 
 
 func _ready() -> void:
+	_tags = Node2D.new()
+	_tags.name = "OnlineNameTags"
+	var w: Variant = ow.get("_world")
+	if w is Node2D:
+		(w as Node2D).add_child(_tags)
+	else:
+		_actors.add_child(_tags)
 	net = OnlineClient.shared()
 	net.joined.connect(_on_joined)
 	net.peer_joined.connect(_on_peer)
@@ -103,9 +111,13 @@ func _process(delta: float) -> void:
 	if b != _last_busy or (not p.moving and p.cell != _sent_cell and _state_t >= STATE_EVERY):
 		_state_t = 0.0
 		_send_state()
-	# your friends' steps
+	# your friends' steps, and their name tags following them
 	for id in ghosts.keys():
-		_advance_ghost(ghosts[id])
+		var g: Dictionary = ghosts[id]
+		_advance_ghost(g)
+		var a: Actor = g["actor"]
+		(g["tag"] as Label).position = a.position + Vector2(-48, -66)
+		(g["busy"] as Label).position = a.position + Vector2(-16, -80)
 
 
 # ---------------------------------------------------------------- friends
@@ -205,8 +217,8 @@ func _make_ghost(id: String, cell: Vector2i, facing: String) -> Dictionary:
 	tag.add_theme_constant_override("outline_size", 4)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.size = Vector2(96, 14)
-	tag.position = Vector2(-48, -66)
-	a.add_child(tag)
+	tag.position = a.position + Vector2(-48, -66)
+	_tags.add_child(tag)
 	var dots := Label.new()
 	dots.text = "..."
 	dots.add_theme_font_override("font", GauntletUI.font())
@@ -215,9 +227,9 @@ func _make_ghost(id: String, cell: Vector2i, facing: String) -> Dictionary:
 	dots.add_theme_constant_override("outline_size", 4)
 	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dots.size = Vector2(32, 14)
-	dots.position = Vector2(-16, -80)
+	dots.position = a.position + Vector2(-16, -80)
 	dots.visible = false
-	a.add_child(dots)
+	_tags.add_child(dots)
 	var g := {"actor": a, "queue": [], "tag": tag, "busy": dots}
 	ghosts[id] = g
 	return g
@@ -228,9 +240,9 @@ func _remove(id: String) -> void:
 	if g.is_empty():
 		return
 	ghosts.erase(id)
-	var a: Actor = g["actor"]
-	if is_instance_valid(a):
-		a.queue_free()
+	for k in ["actor", "tag", "busy"]:
+		if is_instance_valid(g[k]):
+			(g[k] as Node).queue_free()
 	if not net.peers.has(id):
 		_colour.erase(id)
 
