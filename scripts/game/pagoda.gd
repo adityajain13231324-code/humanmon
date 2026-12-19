@@ -117,9 +117,15 @@ static func team_warning_lines(warnings: Array) -> Array:
 	return lines
 
 
-## Forgets the climb (the lasting "cleared" flag stays).
+## Forgets the climb (the lasting "cleared" flag stays). A hero knocked out on the way stands back up with 1 HP,
+## as everywhere outside the Pagoda (HP 0 only exists during a climb; a reload did this already, so a save made
+## right after the roof and the game you play on now no longer disagree).
 static func reset(story: Dictionary) -> void:
 	story.erase(PP_KEY)
+	var hp: Dictionary = story.get("hp", {})
+	for id in hp:
+		if int(hp[id]) <= 0:
+			hp[id] = 1
 	var flags: Dictionary = story.get("flags", {})
 	for k in flags.keys():
 		if str(k).begins_with(CLIMB):
