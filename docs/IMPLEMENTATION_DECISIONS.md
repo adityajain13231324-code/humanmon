@@ -829,3 +829,6 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   you stand on is never blocked under you. Toggling from a puzzle fades one state out and the other in.
 - **Key pickups** (`"key": true`): a story pickup sets `pickup_<id>` and says its lines; it puts nothing in the bag.
 - **Clock Lane House became the Grand Library**: its closed-door line was removed from the Chapter 3 dialogue.
+- **Valgrim's lesson fight is lost on purpose**: his damage to you is a share of max HP (halved by GUARD), your
+  damage to him stops at 55% of his HP, and the last hero standing is held at 1 HP until his sixth move, Storm's End,
+  which knocks out the whole team. A loss there goes back to the ride (no trip home, no money lost) and he heals you.

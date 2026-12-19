@@ -191,6 +191,7 @@ func ride_test() -> void:
 	check(haven_song != null and haven_song.loop and is_equal_approx(haven_song.loop_offset, 10.44), "the Haven song plays its intro once, then loops")
 	var boss_song := main.call("music_stream", "rift_warden_battle", true) as AudioStreamOggVorbis
 	check(boss_song != null and is_equal_approx(boss_song.loop_offset, 4.51), "the Rift Warden theme loops after its opening hit")
+	Story.set_flag(story, StormLesson.FLAG)   # the plain ride: Valgrim's storm has its own test (storm_lesson_test)
 	var w := await setup("windline_ridge", "from_ropeway")
 	if w == null:
 		return

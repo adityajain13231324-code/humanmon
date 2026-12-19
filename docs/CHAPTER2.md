@@ -29,6 +29,25 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
    power every third turn for Fold Space: GUARD that turn). Beating it closes the Rift to a thin scar and wakes the
    **Space Stone**. Jun is waiting afterwards with the Chapter 3 hook (the Clockspire up the north rail).
 
+## Valgrim's lesson on the ropeway
+
+The first ride up after the ropeway is fixed is ambushed (`scripts/story/storm_lesson.gd`). Halfway up a storm stops
+the car, a flying figure crosses the clouds, your partner blasts him from the window, and **Valgrim, the Storm
+Unbound** (Lv 50, an original Norse storm god with a rune axe: no cape, no helmet, no hammer) calls lightning down on
+the cable. Then a scripted fight you cannot win (encounter `ropeway_storm_lesson`, background `ropeway_storm`):
+
+- He uses one long cinematic move a turn, always in this order: Storm Cleave, Sky Splitter, Thunder Rain, Godfall,
+  Wolfwind Axe, Storm's End (2 to 8 seconds each, drawn in code by `scripts/ui/storm_god_fx.gd`, short calm versions
+  with Reduced Motion).
+- He never drops below 55% HP. His supers can knock heroes out, but the last one standing holds at 1 HP until Storm's
+  End, which knocks out the whole team. GUARD halves his hits; dodge, catching and YIELD don't work.
+- Losing costs nothing: back on the ride he explains the lesson (GUARD, wait, run), heals the team, flies off, and the
+  ride finishes at Skystep Haven. Flag `valgrim_lesson_done`; later rides are normal.
+
+Music: `valgrim_battle` if it exists, otherwise the Rift Warden song. Sounds: `tools/make_storm_sfx.py`. Background:
+`tools/make_storm_bg.py assets/battle/backgrounds/ropeway_storm_background.png`. Clips of every move:
+`tools/storm_capture.gd` and `tools/storm_ride_capture.gd` (see their headers). Test: `tests/storm_lesson_test.gd`.
+
 ## Remaking the pictures
 
     python tools/chapter2_kit.py        # first: every tile, building and prop the makers below place
