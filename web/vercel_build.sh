@@ -43,9 +43,24 @@ PY
 
 rm -rf "$DIST" && mkdir -p "$DIST"
 cd "$ROOT"
+# Split most songs into index.music.pck (loaded in the background by scripts/web/web_music_loader.gd).
+# The preset change is for this build only: the original export_presets.cfg comes back on exit.
+cp export_presets.cfg "$TOOLS/export_presets.cfg.orig"
+trap 'cp "$TOOLS/export_presets.cfg.orig" "$ROOT/export_presets.cfg"' EXIT
+python3 "$ROOT/web/split_presets.py" "$ROOT"
 "$TOOLS/godot" --headless --path "$ROOT" --export-release "Web" "$DIST/index.html"
-test -s "$DIST/index.pck" && test -s "$DIST/index.wasm"
+"$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Music" "$DIST/index.music.pck"
+test -s "$DIST/index.pck" && test -s "$DIST/index.wasm" && test -s "$DIST/index.music.pck"
 
 python3 "$ROOT/web/patch_index.py" "$DIST/index.html"
 cp "$ROOT"/web/shell/* "$DIST/"
+# The engine and game files go out gzipped (vercel.json sends Content-Encoding: gzip for them):
+# the engine shrinks from about 40 MB to 10 MB.
+python3 - "$DIST/index.wasm" "$DIST/index.pck" <<'PY'
+import gzip, os, shutil, sys
+for path in sys.argv[1:]:
+    with open(path, "rb") as src, gzip.GzipFile(path + ".gz", "wb", 9, mtime=0) as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
+    os.replace(path + ".gz", path)
+PY
 ls -la "$DIST"
