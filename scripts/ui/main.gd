@@ -43,7 +43,10 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	# the Pagoda Trial's sounds (the owner's Gemini sound pack 10; levels in data/audio/sfx_levels.json)
 	"pagoda_gong", "stairs_wood", "rope_drop", "tea_pour", "lantern_light"]
 ## Songs with an intro that plays once: after the end they loop back to this many seconds in, not to the start.
-const MUSIC_LOOP_START := {"rift_warden_battle": 4.51, "skystep_haven": 10.44}
+const MUSIC_LOOP_START := {"rift_warden_battle": 4.51, "skystep_haven": 10.44,
+	# Chapter 3 (tools/make_ch3_flow_music.py): each plays its opening once, then loops from here
+	"clockspire": 4.5, "clockspire_awake": 0.75, "north_rail": 2.25, "clockspire_old_quarter": 1.1,
+	"grand_library": 1.55, "stopped_tower": 1.7, "clock_warden_battle": 3.5, "clockspire_battle": 1.1}
 ## Cues that play once and stop instead of looping, and where in the file they start. The ropeway ride is 9 s, so
 ## its 28 s cue starts at 16 s: the soaring part plays over the clouds and it settles just as the car docks.
 const MUSIC_ONE_SHOT := {"ropeway_ride": 16.0}

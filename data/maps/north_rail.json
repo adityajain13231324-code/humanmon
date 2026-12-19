@@ -218,7 +218,9 @@
    "flag": "rail_span1_fixed",
    "hide_if": "rail_span1_fixed",
    "background": "north_rail",
-   "event_if": "rail_quest_started"
+   "event_if": "rail_quest_started",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "rail_rosa",
@@ -231,7 +233,9 @@
    "encounter": "rail_rosa",
    "level": 20,
    "flag": "rail_rosa_won",
-   "background": "north_rail"
+   "background": "north_rail",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "rail_otto",
@@ -244,7 +248,9 @@
    "encounter": "rail_otto",
    "level": 19,
    "flag": "rail_otto_won",
-   "background": "north_rail"
+   "background": "north_rail",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "rail_sumi",

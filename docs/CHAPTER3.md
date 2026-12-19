@@ -186,17 +186,31 @@ a bag item). Story data: `tools/add_library_data.py`. Test: `tests/grand_library
     python tools/make_stopped_tower.py
     python tools/make_clock_warden.py     # the boss sheet and three battle backgrounds
     python tools/add_chapter3_data.py     # enemies, moves, encounters, wild heroes, shop, Town Map, Journal, Codex
-    python tools/make_ch3_music.py        # the placeholder songs
+    python tools/make_ch3_flow_music.py <folder>   # the owner's Flow songs (the old code placeholders need --force)
 
 North Rail, the rooms and the tower keep the people already in their map files; `make_clockspire.py` rewrites
 Clockspire's people from its own list.
 
 ## Music and sounds
 
-Four new songs: `north_rail`, `clockspire`, `stopped_tower` and `clock_warden_battle`. The ones in `assets/music/` now
-are placeholders written in code by `tools/make_ch3_music.py` (original, seamless loops, levelled to the Chapter 2
-songs). The owner's own versions, made from the Chapter 3 Gemini prompts doc, replace them by dropping a file with the
-same name into `assets/music/`. Three optional sounds go in `assets/sfx/chapter3/`: `step_blink.wav`, `cart_roll.wav`
+Eight songs, made in Google Flow, all built on one hook so the chapter sounds like one place: the **Clockspire
+Chime**, five clock-bell notes (G C B G E in C major, moved into each song's key).
+
+| Song | Where it plays | Flow take |
+|---|---|---|
+| `clockspire` | Clockspire, the clock shop and the bakery while the town is frozen at 4:17: a music-box waltz with one bar that skips like a record | "Clockspire (Frozen)" |
+| `clockspire_awake` | the same three places after the Clock Warden falls (`music_after` in their map files): the hook as a festival waltz with brass and bells | "Clockspire (Awake)" take 2 |
+| `north_rail` | the North Rail: banjo, harmonica and a train-wheel rhythm | "The North Rail" |
+| `clockspire_old_quarter` | the Old Quarter: sneaky harpsichord and bassoon, one bar where only the ticking is left | "The Old Quarter" |
+| `grand_library` | all four Grand Library rooms: harp, glass harmonica and cello | "The Grand Library" |
+| `stopped_tower` | both floors of the Stopped Tower: tubular bells, gears and a music box winding down | "The Stopped Tower" take 2 |
+| `clock_warden_battle` | the Clock Warden and its Echoes: the hook turned into a villain theme, with a rewind bar | "Clock Warden" take 2 |
+| `clockspire_battle` | every Chapter 3 trainer fight (Rosa, Otto, the plank Blots, Jun, Dio's trust test, Viktor, the twins, Florian, the Tock Blots, Wren) | "Clockwork Duel" |
+
+`tools/make_ch3_flow_music.py` cuts each one at a loop point, levels it to the Chapter 2 songs and writes the `.ogg`;
+each plays its opening once and then loops from `MUSIC_LOOP_START` in `scripts/ui/main.gd`. A map's `music_after`
+(`{"flag": ..., "music": ...}`) swaps its song once that story flag is set. The old code placeholders
+(`tools/make_ch3_music.py`) only run with `--force` now so they can't overwrite the owner's songs. Three optional sounds go in `assets/sfx/chapter3/`: `step_blink.wav`, `cart_roll.wav`
 and `clock_restart.wav` (silent until they're in). The Time Stone waking plays the existing `clock_chime`.
 
 ## Balance

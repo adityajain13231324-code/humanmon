@@ -5,8 +5,8 @@
  "height": 12,
  "tile": 32,
  "indoor": true,
- "music": "clockspire",
- "music_fallback": "town",
+ "music": "grand_library",
+ "music_fallback": "clockspire",
  "ground": "res://assets/overworld/route1_destinations/library_hidden_ground.png",
  "above": "res://assets/overworld/route1_destinations/library_hidden_above.png",
  "blocked": [

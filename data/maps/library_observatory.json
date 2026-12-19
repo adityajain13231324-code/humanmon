@@ -5,8 +5,8 @@
  "height": 12,
  "tile": 32,
  "indoor": true,
- "music": "clockspire",
- "music_fallback": "town",
+ "music": "grand_library",
+ "music_fallback": "clockspire",
  "ground": "res://assets/overworld/route1_destinations/library_observatory_ground.png",
  "above": "res://assets/overworld/route1_destinations/library_observatory_above.png",
  "blocked": [
@@ -114,7 +114,9 @@
    "level": 24,
    "victory_flag": "library_apprentices_won",
    "prize": 900,
-   "background": "clockspire"
+   "background": "clockspire",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "library_folio",

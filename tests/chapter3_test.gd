@@ -287,6 +287,42 @@ func old_quarter_test() -> void:
 	check(not w.map.is_blocked(Vector2i(18, 22)) and not w.map.is_blocked(Vector2i(19, 23)), "Hob's planks bridge the gap so you can walk back")
 
 
+func music_test() -> void:
+	# the owner's Flow songs: every Chapter 3 place and fight has its own, and each loops after its opening
+	var loops: Dictionary = main.get("MUSIC_LOOP_START")
+	for t in ["clockspire", "clockspire_awake", "north_rail", "clockspire_old_quarter", "grand_library", "stopped_tower",
+			"clock_warden_battle", "clockspire_battle"]:
+		var st := main.call("music_stream", t, true) as AudioStreamOggVorbis
+		check(st != null and st.loop and is_equal_approx(st.loop_offset, float(loops.get(t, -1.0)))
+				and st.get_length() > st.loop_offset + 40.0, "the %s song is in and loops after its opening" % t)
+	for pair in [["north_rail", ["rail_plank_blot", "rail_rosa", "rail_otto"]], ["clockspire", ["cs_dio", "cs_jun", "cs_viktor"]],
+			["clockspire_old_quarter", ["oq_twin_nell"]], ["stopped_tower", ["tower_florian", "tower_tock_blot"]],
+			["library_observatory", ["library_wren"]]]:
+		var m := TownMap.load_file(PATH % str(pair[0]))
+		for n: Dictionary in m.npcs:
+			if (pair[1] as Array).has(str(n.get("id", ""))):
+				check(str(n.get("music", "")) == "clockspire_battle", "%s fights to the Clockwork Duel" % str(n["id"]))
+	for pair in [["north_rail", "north_rail"], ["clockspire_old_quarter", "clockspire_old_quarter"], ["library_atrium", "grand_library"],
+			["library_observatory", "grand_library"], ["stopped_tower", "stopped_tower"]]:
+		var w := await setup(str(pair[0]))
+		for _i in range(10):
+			await process_frame   # the map's sound settles a frame or two after it opens
+		check(w != null and str(main.get("music_now")) == str(pair[1]), "%s plays %s (heard %s)" % [pair[0], pair[1], str(main.get("music_now"))])
+	var had := Story.has(story, "clock_warden_defeated")
+	Story.set_flag(story, "clock_warden_defeated", false)
+	var w2 := await setup("clockspire")
+	for _i in range(10):
+		await process_frame
+	check(w2 != null and str(main.get("music_now")) == "clockspire", "frozen Clockspire plays the music-box waltz")
+	Story.set_flag(story, "clock_warden_defeated")
+	for id in ["clockspire", "clockspire_bakery"]:
+		w2 = await setup(id)
+		for _i in range(10):
+			await process_frame
+		check(w2 != null and str(main.get("music_now")) == "clockspire_awake", "%s plays the festival waltz once the clocks run again" % id)
+	Story.set_flag(story, "clock_warden_defeated", had)
+
+
 func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	Engine.time_scale = 6.0
@@ -314,6 +350,7 @@ func run() -> void:
 	await town_test()
 	await tower_test()
 	await old_quarter_test()
+	await music_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

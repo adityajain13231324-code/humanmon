@@ -127,7 +127,9 @@
    "encounter": "tower_florian",
    "level": 23,
    "flag": "tower_florian_won",
-   "background": "stopped_tower"
+   "background": "stopped_tower",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "tower_tock_blot",
@@ -142,7 +144,9 @@
    "level": 23,
    "flag": "tower_blots_won",
    "hide_if": "tower_blots_won",
-   "background": "stopped_tower"
+   "background": "stopped_tower",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   }
  ],
  "step_gaps": [

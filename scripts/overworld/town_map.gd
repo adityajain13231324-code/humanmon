@@ -29,6 +29,8 @@ var step_gaps: Array = []      # gaps the STEP field power blinks across: {id, c
 var overlays: Array = []       # pictures shown or hidden by story flags: {texture, x, y, show_if, hide_if, pulse, spin}
 var music := ""
 var music_fallback := ""   # played when the map's own song file isn't in assets/music yet
+## {"flag": ..., "music": ...}: once that story flag is set, this song plays here instead (Clockspire after it wakes).
+var music_after := {}
 var ambience := ""
 var grass_front := ""          # optional per-map "grass in front of your legs" picture (default: assets/overworld/grass_front.png)
 var indoor := false
@@ -82,6 +84,7 @@ func _from(d: Dictionary) -> void:
 	step_gaps = d.get("step_gaps", [])
 	music = str(d.get("music", ""))
 	music_fallback = str(d.get("music_fallback", ""))
+	music_after = d.get("music_after", {})
 	ambience = str(d.get("ambience", ""))
 	baked_depth = bool(d.get("baked_depth", false))
 	grass_front = str(d.get("grass_front", ""))

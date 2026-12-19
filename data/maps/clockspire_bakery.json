@@ -127,5 +127,9 @@
    "y": 152,
    "show_if": "clock_warden_defeated"
   }
- ]
+ ],
+ "music_after": {
+  "flag": "clock_warden_defeated",
+  "music": "clockspire_awake"
+ }
 }

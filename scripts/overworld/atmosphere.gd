@@ -252,6 +252,9 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 
 
 func music_track() -> String:
+	var after := str(map.music_after.get("music", ""))
+	if after != "" and Story.has(story, str(map.music_after.get("flag", ""))) and bool(main.call("has_music", after)):
+		return after
 	if map.music != "" and bool(main.call("has_music", map.music)):
 		return map.music
 	if map.music_fallback != "" and bool(main.call("has_music", map.music_fallback)):

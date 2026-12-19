@@ -5,8 +5,8 @@
  "height": 30,
  "tile": 32,
  "indoor": false,
- "music": "clockspire",
- "music_fallback": "town",
+ "music": "clockspire_old_quarter",
+ "music_fallback": "clockspire",
  "ambience": "town",
  "ground": "res://assets/overworld/route1_destinations/clockspire_old_quarter_ground.png",
  "above": "res://assets/overworld/route1_destinations/clockspire_old_quarter_above.png",
@@ -431,7 +431,9 @@
    "encounter": "oq_twins",
    "level": 19,
    "flag": "oq_twins_won",
-   "background": "clockspire"
+   "background": "clockspire",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "oq_twin_nate",

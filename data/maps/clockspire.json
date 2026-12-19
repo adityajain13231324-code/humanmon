@@ -537,7 +537,9 @@
    "victory_flag": "dio_trusted",
    "show_if": "tower_key",
    "hide_if": "dio_trusted",
-   "background": "clockspire"
+   "background": "clockspire",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "cs_jun",
@@ -551,7 +553,9 @@
    "encounter": "clockspire_jun",
    "level": 23,
    "flag": "rival_jun_2_won",
-   "background": "clockspire"
+   "background": "clockspire",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   },
   {
    "id": "cs_bram",
@@ -672,7 +676,9 @@
    "level": 26,
    "flag": "cs_viktor_won",
    "show_if": "clock_warden_defeated",
-   "background": "clockspire"
+   "background": "clockspire",
+   "music": "clockspire_battle",
+   "music_fallback": "battle"
   }
  ],
  "overlays": [
@@ -796,5 +802,9 @@
     "A Star Salve was buried under a sundial in the Clock Garden. Its shadow points at 4:17."
    ]
   }
- ]
+ ],
+ "music_after": {
+  "flag": "clock_warden_defeated",
+  "music": "clockspire_awake"
+ }
 }

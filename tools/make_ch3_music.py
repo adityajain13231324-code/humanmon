@@ -3,7 +3,8 @@
     python tools/make_ch3_music.py   -> assets/music/north_rail.ogg, clockspire.ogg, stopped_tower.ogg,
                                         clock_warden_battle.ogg (44.1 kHz stereo Vorbis, every one loops seamlessly)
 
-These stand in until the owner makes the real songs from the Chapter 3 Gemini prompts doc. Drop a file with the
+The owner's Google Flow songs have replaced these (tools/make_ch3_flow_music.py), so this script now only
+runs with --force, to keep it from overwriting them. They stood in until the owner made the real songs. Drop a file with the
 same name into assets/music/ and it replaces the placeholder (the game prefers .ogg, then .mp3, then .wav).
 
 Each song is bars of chords plus a melody written as "note:beats" ("E5:.5" is E in octave 5 for half a beat,
@@ -299,6 +300,9 @@ def clock_warden_battle():
 
 
 if __name__ == '__main__':
+    import sys
+    if '--force' not in sys.argv:
+        sys.exit('The owner\'s Flow songs are in assets/music now; run with --force to overwrite them with placeholders.')
     os.makedirs(OUT, exist_ok=True)
     north_rail()
     clockspire()

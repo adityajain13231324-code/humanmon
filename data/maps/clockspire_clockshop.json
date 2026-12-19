@@ -125,5 +125,9 @@
    7,
    5
   ]
- ]
+ ],
+ "music_after": {
+  "flag": "clock_warden_defeated",
+  "music": "clockspire_awake"
+ }
 }
