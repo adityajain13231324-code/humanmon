@@ -928,7 +928,8 @@ func t_transform() -> void:
 	check(s3.fighter(0).transformed, "still transformed after switching back in")
 	check(not s3.teams[0][1].transformed, "Spider-Man did not transform")
 	var opts := BattleEngine.special_options(s3)
-	eq(opts.size(), 1, "SPECIAL menu has Transform")
+	eq(opts.size(), 2, "SPECIAL menu has Transform and SPECIAL MOVES")
+	eq(str(opts[1]["id"]), "arts", "SPECIAL MOVES comes after Transform")
 	check(not bool(opts[0]["enabled"]) and str(opts[0]["reason"]).contains("already"), "menu shows why Transform is off")
 
 

@@ -484,7 +484,7 @@ func _double_choose(action: Dictionary) -> void:
 		return
 	var kind := str(action.get("kind", ""))
 	var foes := DoubleBattle.live_slots(state, 1)
-	if kind in ["move", "special_move", "ultimate"] and not action.has("target"):
+	if kind in ["move", "special_move", "art", "ultimate"] and not action.has("target"):
 		if foes.size() > 1:
 			_show_targets(action)
 			return
@@ -699,6 +699,8 @@ func _play(events: Array) -> void:
 			"move":
 				if int(e["side"]) == 1 and StormGodFX.TIMING.has(str(e.get("move", "")).trim_prefix("valgrim_")) and str(e.get("move", "")).begins_with("valgrim_"):
 					await _storm_super(str(e["move"]), events, i, early)
+				elif BattleEngine.is_art(str(e.get("move", ""))) and state.content.art_recipes.has(str(e.get("move", ""))):
+					await _art_super(str(e["move"]), int(e["side"]), events, i, early)
 				else:
 					var side := int(e["side"])
 					if side == 1:
@@ -2301,6 +2303,8 @@ func _show_special(focus_id: String = "") -> void:
 			cb = _show_scan
 		elif id == "teamup":
 			cb = _show_teamup
+		elif id == "arts":
+			cb = _show_arts
 		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
@@ -2373,6 +2377,42 @@ func _show_extra_moves(group: String) -> void:
 	var back := _add_menu_back(buttons, 2)
 	if _focus_first(buttons) == null:
 		back.grab_focus()
+
+
+## SPECIAL -> SPECIAL MOVES: the hero's deadly signature attacks, once each per battle.
+func _show_arts() -> void:
+	mode = "arts"
+	_clear_menu()
+	_msg.text = ""
+	_side_info.visible = true
+	_side_info.text = "Deadly signature attacks.\nEach one works once per battle."
+	var buttons: Array = []
+	var opts := BattleEngine.art_options(state)
+	for i in opts.size():
+		var o: Dictionary = opts[i]
+		var m: MoveDef = o["move"]
+		var r := _slot(i)
+		var status := "UNL." if state.training else (("%d/%d PP" % [int(o["pp"]), m.pp]) if bool(o["unlocked"]) else "Lv%d" % int(o["level"]))
+		var b := _button(m.name, r.position, r.size, _do_action.bind({"kind": "art", "move": m.id}), bool(o["enabled"]), "card", Stones.color(m.stone), status)
+		b.set_meta("move_id", m.id)
+		b.tooltip_text = m.full_name + "\n" + m.description
+		b.focus_entered.connect(_show_art_info.bind(o))
+		b.mouse_entered.connect(_show_art_info.bind(o))
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 2)
+	var back := _add_menu_back(buttons, 2)
+	if _focus_first(buttons) == null:
+		back.grab_focus()
+
+
+func _show_art_info(o: Dictionary) -> void:
+	var m: MoveDef = o["move"]
+	var head := "%s  ·  %d power  ·  %s\n" % [m.full_name, m.power, Stones.display_name(m.stone)]
+	if not str(o["reason"]).is_empty():
+		_side_info.text = head + "[color=#ff8a7a]%s[/color]" % o["reason"]
+	else:
+		_side_info.text = head + m.description
 
 
 func _show_extra_move_info(o: Dictionary) -> void:
@@ -2717,7 +2757,7 @@ func _cancel_menu() -> bool:
 		"teamup":
 			_sfx("menu_back")
 			_show_special("teamup")
-		"batmobile", "jutsu":
+		"batmobile", "jutsu", "arts":
 			_sfx("menu_back")
 			_show_special(mode)
 		"item_move":
@@ -3530,6 +3570,49 @@ func _draw_stat_box(ci: CanvasItem) -> void:
 
 ## One of Valgrim's moves: a long set piece (StormGodFX) instead of the usual attack. The hit lands at the
 ## climax of the set piece; the HP cards fade out while it plays and come back just before the hit.
+## A hero's SPECIAL MOVE: the long cinematic from scripts/ui/special_art_fx.gd, then the hit lands at its impact.
+func _art_super(mid: String, side: int, events: Array, i: int, early: Dictionary) -> void:
+	var m := state.content.get_move(mid)
+	var di := _damage_for_move(events, i)
+	var actor := state.fighter(side)
+	var fx := SpecialArtFX.new()
+	fx.art = state.content.art_recipes[mid]
+	fx.title = m.full_name.to_upper()
+	fx.hero_name = actor.def.name if actor != null else ""
+	fx.quick = _reduced()
+	fx.host = self
+	var tex: FighterSprite = _sprite[0]["tex"]
+	if tex.has_sheet():
+		fx.sheet = tex.sheet_texture()
+	fx.hero_feet = _feet(_sprite[0]) + Vector2(0, 6)
+	fx.foe_feet = _feet(_sprite[1]) + Vector2(0, 6)
+	fx.hero_size = float(_sprite[0]["size"])
+	add_child(fx)
+	move_child(fx, 0)                      # behind the fighters
+	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fx.front)                    # over everything
+	fx.front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var hud_tw := _battle_tween()
+	hud_tw.tween_property(_hud, "modulate:a", 0.0, 0.25)
+	_clear_menu()
+	_msg.visible_ratio = 1.0
+	_msg.text = "%s unleashes %s!" % [fx.hero_name, m.full_name.to_upper()]
+	if di >= 0:
+		early[di] = false
+		(events[di] as Dictionary)["_authored_fx"] = true
+		_ult_hit_pending = true
+	fx.impact.connect(func():
+		var back := _battle_tween()
+		back.tween_property(_hud, "modulate:a", 1.0, 0.2)
+		if di >= 0:
+			_apply_damage(events[di], early, di))
+	await fx.play()
+	_hud.modulate.a = 1.0
+	(_sprite[0]["root"] as Control).modulate.a = 1.0
+	fx.front.queue_free()
+	fx.queue_free()
+
+
 func _storm_super(mid: String, events: Array, i: int, early: Dictionary) -> void:
 	var kind := mid.trim_prefix("valgrim_")
 	var di := _damage_for_move(events, i)
