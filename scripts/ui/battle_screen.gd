@@ -114,6 +114,8 @@ var _item_return_focus := ""
 var _item_refill_id := ""
 
 const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
+const STORM_BG := "ropeway_storm"   # Valgrim's lesson: the storm around the ropeway (the background rocks)
+const STORM_POSES := "res://assets/battle/sheets/valgrim_poses.png"
 const NEON_ARENA := "res://assets/battle/backgrounds/neon_arena_background.png"
 # Face to face, like a fighting game: both health cards along the top, both fighters on one ground line.
 const ENEMY_SIZE := 176.0
@@ -695,53 +697,56 @@ func _play(events: Array) -> void:
 			"teamup_done":
 				await _hide_assist()
 			"move":
-				var side := int(e["side"])
-				if side == 1:
-					_warden_charge = false
-				var mid := str(e.get("move", ""))
-				var stage_di := _damage_for_move(events, i)
-				_stage_move = mid
-				_stage_ultimate = bool(e.get("ultimate", false))
-				_stage_target_uid = str(events[stage_di].get("uid", "")) if stage_di >= 0 else ""
-				_staged_contact = -1.0
-				_stage_fx = {}
-				var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
-				if stage_di >= 0 and not _stage_fx.is_empty():
-					(events[stage_di] as Dictionary)["_stage_fx"] = _stage_fx
-					# a spread move's second hit lands with the same look
-					for j in range(stage_di + 1, events.size()):
-						var later: Dictionary = events[j]
-						if str(later["type"]) == "move":
-							break
-						if str(later["type"]) == "damage" and bool(later.get("spread", false)):
-							later["_stage_fx"] = _stage_fx
-				var styled_attack: FighterSprite = _move_sprite(side)["tex"]
-				var studio_contact := styled_attack.authored_studio_contact_seconds()
-				if bool(e.get("ultimate", false)):
-					_sfx("charge")
-					_ultimate_backdrop(mid)
-					_ult_hit_pending = true
-					if not _reduced():
-						_flash = 0.42
-						_shake = maxf(_shake, 4.0)   # the ground rumbles as it charges
-				elif studio_contact < 0.0:
-					_sfx(str(MOVE_SFX.get(mid, "attack")))
-				var impact := Callable()
-				# Like FireRed: the target gets hit while "X used Y!" is on screen.
-				var di := _damage_for_move(events, i)
-				if di >= 0:
-					(events[di] as Dictionary)["_move"] = mid
-					(events[di] as Dictionary)["_authored_fx"] = styled_attack.is_authored_attack()
-					(events[di] as Dictionary)["_studio_fx"] = studio_contact >= 0.0
-					early[di] = false
-					var result := ""
-					if automatic_move:
-						merged_through = di
-						result = str(events[di]["text"])
-						if di > i + 1 and events[di - 1]["type"] == "effect":
-							result += "\n" + str(events[di - 1]["text"])
-					impact = _apply_damage.bind(events[di], early, di, result)
-				_pace_attack(side, attack_time, impact, studio_contact)
+				if int(e["side"]) == 1 and StormGodFX.TIMING.has(str(e.get("move", "")).trim_prefix("valgrim_")) and str(e.get("move", "")).begins_with("valgrim_"):
+					await _storm_super(str(e["move"]), events, i, early)
+				else:
+					var side := int(e["side"])
+					if side == 1:
+						_warden_charge = false
+					var mid := str(e.get("move", ""))
+					var stage_di := _damage_for_move(events, i)
+					_stage_move = mid
+					_stage_ultimate = bool(e.get("ultimate", false))
+					_stage_target_uid = str(events[stage_di].get("uid", "")) if stage_di >= 0 else ""
+					_staged_contact = -1.0
+					_stage_fx = {}
+					var attack_time := _play_move_animation(side, str(e.get("uid", "")), mid)
+					if stage_di >= 0 and not _stage_fx.is_empty():
+						(events[stage_di] as Dictionary)["_stage_fx"] = _stage_fx
+						# a spread move's second hit lands with the same look
+						for j in range(stage_di + 1, events.size()):
+							var later: Dictionary = events[j]
+							if str(later["type"]) == "move":
+								break
+							if str(later["type"]) == "damage" and bool(later.get("spread", false)):
+								later["_stage_fx"] = _stage_fx
+					var styled_attack: FighterSprite = _move_sprite(side)["tex"]
+					var studio_contact := styled_attack.authored_studio_contact_seconds()
+					if bool(e.get("ultimate", false)):
+						_sfx("charge")
+						_ultimate_backdrop(mid)
+						_ult_hit_pending = true
+						if not _reduced():
+							_flash = 0.42
+							_shake = maxf(_shake, 4.0)   # the ground rumbles as it charges
+					elif studio_contact < 0.0:
+						_sfx(str(MOVE_SFX.get(mid, "attack")))
+					var impact := Callable()
+					# Like FireRed: the target gets hit while "X used Y!" is on screen.
+					var di := _damage_for_move(events, i)
+					if di >= 0:
+						(events[di] as Dictionary)["_move"] = mid
+						(events[di] as Dictionary)["_authored_fx"] = styled_attack.is_authored_attack()
+						(events[di] as Dictionary)["_studio_fx"] = studio_contact >= 0.0
+						early[di] = false
+						var result := ""
+						if automatic_move:
+							merged_through = di
+							result = str(events[di]["text"])
+							if di > i + 1 and events[di - 1]["type"] == "effect":
+								result += "\n" + str(events[di - 1]["text"])
+						impact = _apply_damage.bind(events[di], early, di, result)
+					_pace_attack(side, attack_time, impact, studio_contact)
 			"status":
 				var side := int(e["side"])
 				_set_status(side, str(e["status"]))
@@ -1141,8 +1146,9 @@ func _apply_damage(e: Dictionary, early: Dictionary, idx: int, result := "") -> 
 		if e.has("_stage_fx"):
 			_impact_fx(side, e["_stage_fx"], big or ult)
 		var p: Vector2 = (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.2)
-		_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big or ult,
-			"weak": str(e.get("effect", "")) == Stones.WEAK})
+		if int(e.get("hp_lost", 1)) > 0 or from != int(e["hp_after"]):
+			_popups.append({"text": "-%d" % int(e.get("hp_lost", maxi(0, from - int(e["hp_after"])))), "pos": p, "t": 0.0, "big": big or ult,
+				"weak": str(e.get("effect", "")) == Stones.WEAK})
 		if crit:
 			_flash = maxf(_flash, 0.5)   # a crit always flashes, even over a clip's own effects
 	if crit:
@@ -2562,6 +2568,10 @@ func _show_team(forced: bool) -> void:
 
 
 func _training_or_yield() -> void:
+	if BattleEngine.is_storm_lesson(state):
+		_sfx("error")
+		_msg.text = "Nowhere to run. The car is hanging in the sky!"
+		return
 	if state.training:
 		_leave(false)
 	else:
@@ -2589,7 +2599,9 @@ func _show_end() -> void:
 	_msg.text = {"victory": "YOU WON!", "defeat": "You lost this time.", "draw": "It's a draw.", "caught": "CAUGHT!", "wild_fled": "The wild Humanmon fled."}.get(state.result, state.result)
 	if BattleEngine.is_route1_spar(state):
 		_msg.text = "You won the spar!" if state.result == "victory" else "Spar complete."
-	var spar := BattleEngine.is_route1_spar(state)
+	var spar := BattleEngine.is_route1_spar(state) or BattleEngine.is_storm_lesson(state)
+	if BattleEngine.is_storm_lesson(state):
+		_msg.text = "The storm has passed."
 	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if spar or state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
 	_msg.add_theme_font_size_override("font_size", 22)
 	_end_lock_until = Time.get_ticks_msec() + END_LOCK_MS
@@ -2866,7 +2878,15 @@ func _process(delta: float) -> void:
 ## Behind the sprites: the painted background and the two platforms.
 func _draw() -> void:
 	var off := -position
-	if _bg != null:
+	if _bg != null and background == STORM_BG and not _reduced():
+		# the ropeway car swings in the storm: the whole sky rocks gently behind the fighters
+		draw_set_transform(off + Vector2(320, 180), sin(_t * 1.1) * 0.014 + sin(_t * 2.7) * 0.004, Vector2(1.07, 1.07))
+		draw_texture_rect(_bg, Rect2(Vector2(-324, -184), Vector2(648, 368)), false)
+		draw_set_transform(Vector2.ZERO)
+		var fl := fposmod(_t, 7.3)
+		if fl < 0.12 or (fl > 0.22 and fl < 0.3):
+			draw_rect(Rect2(off, Vector2(640, 360)), Color(0.75, 0.9, 1.0, 0.12))   # far lightning behind the clouds
+	elif _bg != null:
 		draw_texture_rect(_bg, Rect2(off + Vector2(-4, -4), Vector2(648, 368)), false)
 	else:
 		draw_rect(Rect2(off, Vector2(640, 360)), Color("6a9ad0"))
@@ -3504,3 +3524,50 @@ func _draw_stat_box(ci: CanvasItem) -> void:
 		GauntletUI.text(ci, Vector2(r.position.x + 16, y), k, 12, NEON_CYAN if _neon else GauntletUI.GOLD)
 		GauntletUI.text(ci, Vector2(r.position.x + 16, y), val, 12, col, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 32)
 		y += 20.0
+
+
+# ================================================================== Valgrim's supers (the ropeway storm lesson)
+
+## One of Valgrim's moves: a long set piece (StormGodFX) instead of the usual attack. The hit lands at the
+## climax of the set piece; the HP cards fade out while it plays and come back just before the hit.
+func _storm_super(mid: String, events: Array, i: int, early: Dictionary) -> void:
+	var kind := mid.trim_prefix("valgrim_")
+	var di := _damage_for_move(events, i)
+	var fx := StormGodFX.new()
+	fx.kind = kind
+	fx.quick = _reduced()
+	fx.host = self
+	if ResourceLoader.exists(STORM_POSES):
+		fx.poses = load(STORM_POSES)
+	var foe := state.fighter(1)
+	if foe != null and foe.def.sheet != "" and ResourceLoader.exists(foe.def.sheet):
+		fx.model = load(foe.def.sheet)
+	fx.foe_feet = _feet(_sprite[1]) + Vector2(0, 6)
+	fx.hero_feet = _feet(_sprite[0]) + Vector2(0, 6)
+	fx.foe_scale = ENEMY_SIZE / StormGodFX.CELL
+	add_child(fx)
+	move_child(fx, 0)                      # behind the fighters
+	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fx.front)                    # over everything
+	fx.front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var hud_tw := _battle_tween()
+	hud_tw.tween_property(_hud, "modulate:a", 0.0, 0.25)
+	_clear_menu()
+	_msg.visible_ratio = 1.0
+	_msg.text = "%s unleashes %s!" % [foe.def.name if foe != null else "Valgrim", StormGodFX.TITLES.get(kind, kind).to_upper()]
+	if kind == "storm_cleave":
+		_anim(1, "attack")
+	if di >= 0:
+		early[di] = false
+		(events[di] as Dictionary)["_authored_fx"] = true
+		_ult_hit_pending = kind != "storm_cleave"
+	fx.impact.connect(func():
+		var back := _battle_tween()
+		back.tween_property(_hud, "modulate:a", 1.0, 0.2)
+		if di >= 0:
+			_apply_damage(events[di], early, di))
+	await fx.play()
+	_hud.modulate.a = 1.0
+	(_sprite[1]["root"] as Control).modulate.a = 1.0
+	fx.front.queue_free()
+	fx.queue_free()

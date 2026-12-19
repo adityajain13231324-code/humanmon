@@ -59,6 +59,9 @@ const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_do
 const SFX_CHAPTER3 := ["ch3_step_blink", "ch3_cart_roll", "ch3_clock_restart"]
 ## Game-feel sounds made by tools/make_sfx_feel.py.
 const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll"]
+## Valgrim's storm (assets/sfx/storm/, made by tools/make_storm_sfx.py).
+const SFX_STORM := ["storm_thunder", "storm_rumble", "storm_charge", "storm_crack", "storm_zap", "storm_whoosh",
+	"storm_impact", "storm_howl"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -278,7 +281,7 @@ func _setup_sfx() -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
 			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
-		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL + SFX_STORM
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
@@ -288,6 +291,8 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/shinobi/%s.wav" % n
 		if str(n).begins_with("ch2_"):
 			path = "res://assets/sfx/chapter2/%s.wav" % str(n).trim_prefix("ch2_")
+		if str(n).begins_with("storm_"):
+			path = "res://assets/sfx/storm/%s.wav" % n
 		if str(n).begins_with("ch3_"):
 			path = "res://assets/sfx/chapter3/%s.wav" % str(n).trim_prefix("ch3_")
 		if n == "sable_charge_warning":
@@ -1009,6 +1014,35 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	_set_screen(b, true)
 
 
+## Valgrim's lesson on the ropeway (StormLesson.ride_up has played the first half of the ride).
+func start_storm_lesson() -> void:
+	var story: Dictionary = progress["story"]
+	var party: Array = story.get("party", [])
+	var o := Progression.battle_options(story, party)
+	o["story"] = true
+	o["specials"].append_array(["scan", "ultimate", "teamup"])
+	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
+	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
+	o["enemy_level"] = BattleEngine.STORM_LESSON_LEVEL
+	o["seed"] = int(Time.get_ticks_usec() % 1000000)
+	for track in ["valgrim_battle", "rift_warden_battle", "boss", "battle"]:
+		if has_music(track):
+			music(track, 0.3)
+			break
+	ambience_stop()
+	save_now()
+	battle_context = "story"
+	_story_blot = ""
+	var b: Control = BATTLE_SCENE.instantiate()
+	b.set("main", self)
+	b.set("party_ids", party.duplicate())
+	b.set("encounter_id", BattleEngine.STORM_LESSON)
+	b.set("options", o)
+	b.set("story", true)
+	b.set("background", "ropeway_storm")
+	_set_screen(b, true)
+
+
 ## Goku's one-shot Route 1 lesson. The map holds input while the player talks.
 func offer_route1_spar(overworld: Control, _actor: Actor = null) -> bool:
 	return await route1_goku_cutscene(overworld)
@@ -1320,6 +1354,13 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 			var pp: Dictionary = story.get_or_add(Pagoda.PP_KEY, {})
 			for f: Fighter in state.teams[0]:
 				pp[f.def.id] = f.pp.duplicate()
+	if state != null and BattleEngine.is_storm_lesson(state):
+		# Valgrim's lesson: win or lose, the story moves on; the ropeway scene after it heals the team
+		StormLesson.finish(self)
+		_story_blot = ""
+		save_now()
+		show_overworld()
+		return
 	if state != null and BattleEngine.is_route1_spar(state):
 		_finish_route1_spar(story, state, fled)
 		return
