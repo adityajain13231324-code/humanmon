@@ -3,9 +3,9 @@
     python tools/make_ch3_flow_music.py <folder with the Flow .m4a files>
 
 The folder must hold the Flow downloads under these names: frozen.m4a ("Clockspire (Frozen)"),
-awake2.m4a ("Clockspire (Awake)", take 2), rail.m4a ("The North Rail"), oldquarter.m4a ("The Old Quarter"),
-library.m4a ("The Grand Library"), tower2.m4a ("The Stopped Tower", take 2), warden2.m4a ("Clock Warden",
-take 2) and duel.m4a ("Clockwork Duel"). Needs ffmpeg and numpy. Writes assets/music/<name>.ogg (44.1 kHz Vorbis).
+awake2.m4a ("Clockspire (Awake)", take 2), rail.m4a ("The North Rail"), oldquarter2b.m4a ("The Old Quarter", take 2, second version),
+library2.m4a ("The Grand Library", take 2), tower2.m4a ("The Stopped Tower", take 2), warden2.m4a ("Clock Warden",
+take 2) duel.m4a ("Clockwork Duel") and wild.m4a ("Wild Gears"). Needs ffmpeg and numpy. Writes assets/music/<name>.ogg (44.1 kHz Vorbis).
 
 Every song shares the Clockspire Chime, a five-note clock-bell hook (G C B G E in C major, moved into each
 song's key), so the chapter sounds like one place.
@@ -31,11 +31,12 @@ CUTS = {
     "clockspire": ("frozen", "body", 4.50, 60.0783, 40),             # music-box waltz, 55.6 s loop
     "clockspire_awake": ("awake2", "body", 0.75, 51.2750, 40),       # festival waltz, 50.5 s loop
     "north_rail": ("rail", "body", 2.25, 50.2500, 40),               # banjo and train rhythm, 48.0 s loop
-    "clockspire_old_quarter": ("oldquarter", "body", 1.10, 52.5582, 120),  # sneaky harpsichord, 51.5 s loop
-    "grand_library": ("library", "body", 1.55, 59.7368, 150),       # harp and glass harmonica, 58.2 s loop
+    "clockspire_old_quarter": ("oldquarter2b", "body", 2.20, 62.2000, 40),  # sneaky harpsichord, 60.0 s loop
+    "grand_library": ("library2", "body", 1.55, 59.7323, 40),       # harp and glass harmonica, 58.2 s loop
     "stopped_tower": ("tower2", "body", 1.70, 52.9000, 40),          # bells and gears, 51.2 s loop
     "clock_warden_battle": ("warden2", "body", 3.50, 64.9979, 40),   # boss, 61.5 s loop
     "clockspire_battle": ("duel", "body", 1.10, 61.7311, 80),        # trainer battles, 60.6 s loop
+    "clockspire_wild_battle": ("wild", "body", 1.55, 58.3927, 60),   # wild heroes on Chapter 3 maps, 56.8 s loop
 }
 
 

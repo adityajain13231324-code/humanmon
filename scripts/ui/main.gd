@@ -45,8 +45,9 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 ## Songs with an intro that plays once: after the end they loop back to this many seconds in, not to the start.
 const MUSIC_LOOP_START := {"rift_warden_battle": 4.51, "skystep_haven": 10.44,
 	# Chapter 3 (tools/make_ch3_flow_music.py): each plays its opening once, then loops from here
-	"clockspire": 4.5, "clockspire_awake": 0.75, "north_rail": 2.25, "clockspire_old_quarter": 1.1,
-	"grand_library": 1.55, "stopped_tower": 1.7, "clock_warden_battle": 3.5, "clockspire_battle": 1.1}
+	"clockspire": 4.5, "clockspire_awake": 0.75, "north_rail": 2.25,
+	"grand_library": 1.55, "stopped_tower": 1.7, "clock_warden_battle": 3.5, "clockspire_battle": 1.1,
+	"clockspire_old_quarter": 2.2, "clockspire_wild_battle": 1.55}
 ## Cues that play once and stop instead of looping, and where in the file they start. The ropeway ride is 9 s, so
 ## its 28 s cue starts at 16 s: the soaring part plays over the clouds and it settles just as the car docks.
 const MUSIC_ONE_SHOT := {"ropeway_ride": 16.0}
@@ -1245,7 +1246,7 @@ func _spar_fx(at: Node2D, name: String, frames: int, offset: Vector2, duration: 
 ## A wild Humanmon from the grass (see OverworldScreen and data/story/wild_humanmons.json).
 ## Same as a Blot battle, plus the Infinity Stones so it can be caught. `key` is its id on the map.
 func start_wild_battle(wild_id: String, level: int, key: String, mood := "") -> void:
-	music("battle")
+	music(wild_battle_track())
 	ambience_stop()
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
@@ -1549,6 +1550,16 @@ const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave"
 		"kogane_bamboo_grove": "bamboo_grove", "windline_cable_trail": "windline_ridge", "skystep_haven": "windline_ridge",
 		"skysteps": "skysteps", "north_rail": "north_rail", "clockspire": "clockspire", "stopped_tower": "stopped_tower",
 		"stopped_tower_top": "stopped_tower"}
+
+
+## Maps whose wild heroes fight to their own song (the owner's Flow "Wild Gears" in Chapter 3). Others use "battle".
+const WILD_MUSIC := {"north_rail": "clockspire_wild_battle", "clockspire": "clockspire_wild_battle"}
+
+
+## The song for a wild battle on the map you are on: the map's own wild theme if it has one and the file is in.
+func wild_battle_track() -> String:
+	var t := str(WILD_MUSIC.get(str((progress.get("story", {}) as Dictionary).get("map", "")), ""))
+	return t if t != "" and has_music(t) else "battle"
 
 
 func story_background() -> String:

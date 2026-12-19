@@ -193,7 +193,7 @@ Clockspire's people from its own list.
 
 ## Music and sounds
 
-Eight songs, made in Google Flow, all built on one hook so the chapter sounds like one place: the **Clockspire
+Nine songs, made in Google Flow, all built on one hook so the chapter sounds like one place: the **Clockspire
 Chime**, five clock-bell notes (G C B G E in C major, moved into each song's key).
 
 | Song | Where it plays | Flow take |
@@ -201,11 +201,12 @@ Chime**, five clock-bell notes (G C B G E in C major, moved into each song's key
 | `clockspire` | Clockspire, the clock shop and the bakery while the town is frozen at 4:17: a music-box waltz with one bar that skips like a record | "Clockspire (Frozen)" |
 | `clockspire_awake` | the same three places after the Clock Warden falls (`music_after` in their map files): the hook as a festival waltz with brass and bells | "Clockspire (Awake)" take 2 |
 | `north_rail` | the North Rail: banjo, harmonica and a train-wheel rhythm | "The North Rail" |
-| `clockspire_old_quarter` | the Old Quarter: sneaky harpsichord and bassoon, one bar where only the ticking is left | "The Old Quarter" |
-| `grand_library` | all four Grand Library rooms: harp, glass harmonica and cello | "The Grand Library" |
+| `clockspire_old_quarter` | the Old Quarter: sneaky harpsichord and bassoon, a short beat where only the ticking is left | "The Old Quarter" take 2 |
+| `grand_library` | all four Grand Library rooms: harp, glass harmonica and cello | "The Grand Library" take 2 |
 | `stopped_tower` | both floors of the Stopped Tower: tubular bells, gears and a music box winding down | "The Stopped Tower" take 2 |
 | `clock_warden_battle` | the Clock Warden and its Echoes: the hook turned into a villain theme, with a rewind bar | "Clock Warden" take 2 |
 | `clockspire_battle` | every Chapter 3 trainer fight (Rosa, Otto, the plank Blots, Jun, Dio's trust test, Viktor, the twins, Florian, the Tock Blots, Wren) | "Clockwork Duel" |
+| `clockspire_wild_battle` | wild heroes on the North Rail and in Clockspire (`WILD_MUSIC` in main.gd; other maps keep `battle`) | "Wild Gears" |
 
 `tools/make_ch3_flow_music.py` cuts each one at a loop point, levels it to the Chapter 2 songs and writes the `.ogg`;
 each plays its opening once and then loops from `MUSIC_LOOP_START` in `scripts/ui/main.gd`. A map's `music_after`

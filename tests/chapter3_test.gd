@@ -291,7 +291,7 @@ func music_test() -> void:
 	# the owner's Flow songs: every Chapter 3 place and fight has its own, and each loops after its opening
 	var loops: Dictionary = main.get("MUSIC_LOOP_START")
 	for t in ["clockspire", "clockspire_awake", "north_rail", "clockspire_old_quarter", "grand_library", "stopped_tower",
-			"clock_warden_battle", "clockspire_battle"]:
+			"clock_warden_battle", "clockspire_battle", "clockspire_wild_battle"]:
 		var st := main.call("music_stream", t, true) as AudioStreamOggVorbis
 		check(st != null and st.loop and is_equal_approx(st.loop_offset, float(loops.get(t, -1.0)))
 				and st.get_length() > st.loop_offset + 40.0, "the %s song is in and loops after its opening" % t)
@@ -308,6 +308,11 @@ func music_test() -> void:
 		for _i in range(10):
 			await process_frame   # the map's sound settles a frame or two after it opens
 		check(w != null and str(main.get("music_now")) == str(pair[1]), "%s plays %s (heard %s)" % [pair[0], pair[1], str(main.get("music_now"))])
+	for m in ["north_rail", "clockspire"]:
+		story["map"] = m
+		check(str(main.call("wild_battle_track")) == "clockspire_wild_battle", "wild heroes on %s fight to Wild Gears" % m)
+	story["map"] = "route1"
+	check(str(main.call("wild_battle_track")) == "battle", "wild heroes elsewhere keep the usual battle song")
 	var had := Story.has(story, "clock_warden_defeated")
 	Story.set_flag(story, "clock_warden_defeated", false)
 	var w2 := await setup("clockspire")
