@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Builds the HUMANMON browser playtest on Vercel's build machine.
+# Downloads the official Godot 4.7.2 editor and export templates (checked against
+# Godot's published SHA-512 sums), exports the "Web" preset, then adds the
+# playtest page extras from web/shell.
+set -euo pipefail
+
+GODOT_VER="4.7.2"
+BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VER}-stable"
+EDITOR_ZIP="Godot_v${GODOT_VER}-stable_linux.x86_64.zip"
+EDITOR_SHA="9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+TPZ="Godot_v${GODOT_VER}-stable_export_templates.tpz"
+TPZ_SHA="ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TOOLS="${TMPDIR:-/tmp}/humanmon-godot"
+DIST="$ROOT/web/dist"
+TEMPLATES="$HOME/.local/share/godot/export_templates/${GODOT_VER}.stable"
+mkdir -p "$TOOLS" "$TEMPLATES"
+
+fetch() { # url file sha512
+  if [ ! -f "$TOOLS/$2" ] || ! echo "$3  $TOOLS/$2" | sha512sum -c --status; then
+    curl -fsSL --retry 3 -o "$TOOLS/$2" "$1"
+  fi
+  echo "$3  $TOOLS/$2" | sha512sum -c -
+}
+fetch "$BASE/$EDITOR_ZIP" "$EDITOR_ZIP" "$EDITOR_SHA"
+fetch "$BASE/$TPZ" "$TPZ" "$TPZ_SHA"
+
+python3 - "$TOOLS/$EDITOR_ZIP" "$TOOLS/$TPZ" "$TOOLS" "$TEMPLATES" <<'PY'
+import os, sys, zipfile
+editor_zip, tpz, tools, templates = sys.argv[1:]
+with zipfile.ZipFile(editor_zip) as z:
+    name = z.namelist()[0]
+    z.extract(name, tools)
+    os.chmod(os.path.join(tools, name), 0o755)
+    os.replace(os.path.join(tools, name), os.path.join(tools, "godot"))
+with zipfile.ZipFile(tpz) as z:
+    for want in ("web_nothreads_release.zip", "web_nothreads_debug.zip", "version.txt"):
+        with open(os.path.join(templates, want), "wb") as out:
+            out.write(z.read("templates/" + want))
+PY
+
+rm -rf "$DIST" && mkdir -p "$DIST"
+cd "$ROOT"
+"$TOOLS/godot" --headless --path "$ROOT" --export-release "Web" "$DIST/index.html"
+test -s "$DIST/index.pck" && test -s "$DIST/index.wasm"
+
+python3 "$ROOT/web/patch_index.py" "$DIST/index.html"
+cp "$ROOT"/web/shell/* "$DIST/"
+ls -la "$DIST"

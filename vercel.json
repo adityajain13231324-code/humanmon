@@ -1,0 +1,16 @@
+{
+  "framework": null,
+  "installCommand": "echo no install needed",
+  "buildCommand": "bash web/vercel_build.sh",
+  "outputDirectory": "web/dist",
+  "headers": [
+    {
+      "source": "/index\\.(wasm|pck)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
+  ]
+}
