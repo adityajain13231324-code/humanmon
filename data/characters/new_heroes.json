@@ -33,7 +33,7 @@
    "stone": "reality",
    "hp": 108,
    "atk": 14,
-   "def": 11,
+   "def": 12,
    "spd": 11,
    "moves": [
     "normal_punch",
@@ -84,7 +84,7 @@
    "kind": "humanmon",
    "stone": "mind",
    "hp": 98,
-   "atk": 14,
+   "atk": 13,
    "def": 10,
    "spd": 13,
    "moves": [
@@ -188,7 +188,7 @@
    "kind": "humanmon",
    "stone": "soul",
    "hp": 104,
-   "atk": 12,
+   "atk": 13,
    "def": 11,
    "spd": 13,
    "moves": [
@@ -370,7 +370,7 @@
    "kind": "humanmon",
    "stone": "power",
    "hp": 106,
-   "atk": 13,
+   "atk": 14,
    "def": 11,
    "spd": 12,
    "moves": [
@@ -604,7 +604,7 @@
    "kind": "humanmon",
    "stone": "time",
    "hp": 104,
-   "atk": 13,
+   "atk": 12,
    "def": 11,
    "spd": 13,
    "moves": [
@@ -814,7 +814,7 @@
    "hp": 102,
    "atk": 12,
    "def": 11,
-   "spd": 14,
+   "spd": 12,
    "moves": [
     "dual_pistols",
     "climbing_axe",
@@ -865,7 +865,7 @@
    "stone": "reality",
    "hp": 100,
    "atk": 15,
-   "def": 10,
+   "def": 11,
    "spd": 13,
    "moves": [
     "demon_punch",
