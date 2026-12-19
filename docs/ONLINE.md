@@ -12,6 +12,8 @@ with friends come later (see the plan doc "HUMANMON multiplayer plan").
 4. When you're on the same map you see each other walk, with the name over their head. A friend never blocks
    your way and never starts anything in your story. "..." over a friend means they're in a menu, talking or
    in a battle.
+5. Face a friend and press Z to wave. They see it over your head too. (A person or sign from your own story
+   in that spot comes first.) While you're in a room the corner shows `ONLINE  SUZY  2 players`.
 
 The first connection of the day can take up to a minute while the free server wakes up. The screen says so.
 
@@ -66,7 +68,7 @@ All need Node.js.
 - `cd tools/online_server && npm install && npm test`: the server (9 tests).
 - `"$G" --headless --path . -s res://tests/online_test.gd`: two connections through the real server, including a
   pretend college network that blocks WebSockets, a sleeping server and a wifi drop (25 checks).
-- `"$G" --headless --path . -s res://tests/online_overworld_test.gd`: a friend on the real town map (24 checks).
+- `"$G" --headless --path . -s res://tests/online_overworld_test.gd`: a friend on the real town map (31 checks).
   Without `--headless` it saves a picture to `user://online_friend.png`.
 - `GODOT="$G" bash tools/online_server/test/two_games.sh`: two separate copies of the game, one on "home wifi"
   and one behind the pretend strict network, each checking the other ends up where they really are.

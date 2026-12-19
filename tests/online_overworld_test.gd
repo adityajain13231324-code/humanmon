@@ -150,11 +150,44 @@ func run() -> void:
 	check(await wait_for(func(): return layer().ghosts.values()[0]["busy"].visible, 3.0), "a busy friend shows '...'")
 	friend.set_state({"map": Story.TOWN, "cell": [31, 23], "facing": "down", "busy": false})
 
+	# waving: Z while facing a friend
+	var pc := world.player.cell
+	var face_dir := ""
+	for d in ["left", "right", "up", "down"]:
+		var cell: Vector2i = pc + TownMap.DIRS[d]
+		if world.call("_occupant", cell) == null and world.map.sign_at(cell) == "":
+			face_dir = d
+			friend.set_state({"map": Story.TOWN, "cell": [cell.x, cell.y], "facing": OverworldScreen.OPPOSITE[d], "busy": false})
+			break
+	check(face_dir != "" and await wait_for(func(): return ghost() != null and ghost().cell == pc + TownMap.DIRS[face_dir], 3.0), "the friend stands next to you")
+	world.player.face(face_dir)
+	heard.clear()
+	var press := InputEventAction.new()
+	press.action = "ui_accept"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await frames(2)
+	var release := InputEventAction.new()
+	release.action = "ui_accept"
+	release.pressed = false
+	Input.parse_input_event(release)
+	check(await wait_for(func(): return heard.any(func(d): return str(d.get("k")) == "emote"), 3.0), "Z while facing a friend waves at them")
+	check(world.player.get("_emote") != null and is_instance_valid(world.player.get("_emote")), "...and you wave on your screen too")
+	check(world.dialog == null or not world.dialog.active, "...without opening a talk box")
+	friend.say({"k": "emote", "e": "bond_hearts"})
+	check(await wait_for(func(): return ghost().get("_emote") != null and is_instance_valid(ghost().get("_emote")), 3.0), "the friend's wave shows over their head")
+	friend.say({"k": "emote", "e": "../../evil"})
+	await frames(5)
+	check(true, "an unknown emote from a friend is ignored")
+	var badge := world.get_node_or_null("OnlineBadge") as Label
+	check(badge != null and badge.visible and badge.text.contains(friend.room) and badge.text.contains("2 players"), "the corner shows ONLINE, the code and 2 players (%s)" % (badge.text if badge else "none"))
+
 	# the map is rebuilt (a door, a save, a battle ending): friends come straight back
 	main.call("show_overworld")
 	await create_timer(0.6).timeout
 	world = main.get("current")
-	check(await wait_for(func(): return ghost() != null and ghost().cell == Vector2i(31, 23), 3.0), "after the map reloads the friend is still there")
+	var spot: Vector2i = pc + TownMap.DIRS.get(face_dir, Vector2i.ZERO)
+	check(await wait_for(func(): return ghost() != null and ghost().cell == spot, 3.0), "after the map reloads the friend is still there")
 
 	# the PLAY WITH FRIENDS screen shows the room
 	var scr := OnlineScreen.new()

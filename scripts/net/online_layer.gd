@@ -9,6 +9,7 @@ extends Node
 
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const MAX_QUEUE := 4               # a ghost this far behind skips ahead to where the friend is now
+const EMOTES := ["bond_smile", "bond_hearts", "exclaim", "question", "music", "bond_flex"]   # what a friend may show over their head
 const STATE_EVERY := 0.6           # at most this often, your resting spot is sent (for friends who join later)
 ## Friends get a tint so two players in the same clothes can be told apart (until the character creator lands).
 const TINTS := [Color(0.72, 0.88, 1.3), Color(1.3, 0.8, 0.78), Color(0.82, 1.28, 0.82), Color(1.25, 1.12, 0.7)]
@@ -23,6 +24,7 @@ var _sent_cell := Vector2i(-9999, -9999)
 var _last_busy := false
 var _state_t := 0.0
 var _colour := {}                  # peer id -> tint index, stable while they stay in the room
+var _badge: Label                  # "ONLINE  SUZY  2 players" in the corner while you're in a room
 
 
 static func mount(ow_: Node, actors: Node2D) -> OnlineLayer:
@@ -42,6 +44,18 @@ func _ready() -> void:
 		(w as Node2D).add_child(_tags)
 	else:
 		_actors.add_child(_tags)
+	_badge = Label.new()
+	_badge.name = "OnlineBadge"
+	_badge.add_theme_font_override("font", GauntletUI.font())
+	_badge.add_theme_font_size_override("font_size", 11)
+	_badge.add_theme_color_override("font_color", GauntletUI.GOOD)
+	_badge.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.08))
+	_badge.add_theme_constant_override("outline_size", 4)
+	_badge.position = Vector2(8, 340)
+	_badge.size = Vector2(300, 16)
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge.visible = false
+	ow.add_child(_badge)
 	net = OnlineClient.shared()
 	net.joined.connect(_on_joined)
 	net.peer_joined.connect(_on_peer)
@@ -87,6 +101,7 @@ func _send_state() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_badge()
 	if net == null or not net.in_room():
 		if not ghosts.is_empty():
 			for id in ghosts.keys():
@@ -151,6 +166,12 @@ func _on_state(id: String, s: Dictionary) -> void:
 
 
 func _on_said(from: String, d: Dictionary) -> void:
+	if str(d.get("k", "")) == "emote":
+		var e := str(d.get("e", ""))
+		var friend: Dictionary = ghosts.get(from, {})
+		if EMOTES.has(e) and not friend.is_empty():
+			(friend["actor"] as Actor).show_emote(e, 1.2)
+		return
 	if str(d.get("k", "")) != "step":
 		return
 	if str(d.get("m", "")) != _map_id():
@@ -199,6 +220,48 @@ func _advance_ghost(g: Dictionary) -> void:
 	else:
 		a.place(to)
 		a.face(dir)
+
+
+## Z while facing a friend (and nobody from your story in the way): wave hello. They see it over your head too.
+func _unhandled_input(event: InputEvent) -> void:
+	if net == null or not net.in_room() or ghosts.is_empty():
+		return
+	if not event.is_action_pressed("ui_accept") or event.is_echo():
+		return
+	var p := _player()
+	if p == null or p.moving or not bool(ow.call("_movement_allowed")):
+		return
+	var front: Vector2i = p.cell + TownMap.DIRS.get(p.facing, Vector2i.ZERO)
+	if ow.call("_occupant", front) != null or (ow.get("map") as TownMap).sign_at(front) != "":
+		return   # a person or sign from your own story comes first
+	for id in ghosts.keys():
+		if (ghosts[id]["actor"] as Actor).cell == front:
+			get_viewport().set_input_as_handled()
+			wave(id)
+			return
+
+
+func wave(id := "") -> void:
+	var p := _player()
+	if p != null:
+		p.show_emote("bond_smile", 1.2)
+	net.say({"k": "emote", "e": "bond_smile", "at": id})
+
+
+func _update_badge() -> void:
+	if _badge == null:
+		return
+	var show := net != null and (net.in_room() or net.status == "reconnecting") and not _busy()
+	_badge.visible = show
+	if not show:
+		return
+	if net.status == "reconnecting":
+		_badge.text = "ONLINE  reconnecting..."
+		_badge.add_theme_color_override("font_color", GauntletUI.WARN)
+	else:
+		var n := net.peers.size() + 1
+		_badge.text = "ONLINE  %s  %d player%s" % [net.room, n, "" if n == 1 else "s"]
+		_badge.add_theme_color_override("font_color", GauntletUI.GOOD)
 
 
 func _make_ghost(id: String, cell: Vector2i, facing: String) -> Dictionary:
