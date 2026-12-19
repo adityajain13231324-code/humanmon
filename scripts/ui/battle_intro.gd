@@ -51,8 +51,7 @@ func setup(trainer: String, feet: Vector2, player_spot: Vector2, speed_scale: fl
 	var path := TRAINER_DIR % trainer.to_lower()
 	if trainer != "" and ResourceLoader.exists(path):
 		trainer_tex = load(path)
-	if ResourceLoader.exists(PLAYER_STRIP):
-		player_tex = load(PLAYER_STRIP)
+	player_tex = AvatarPainter.player_summon()   # PLAYER_STRIP, or the Custom Hero's own strip
 	if ResourceLoader.exists(BURST) and ResourceLoader.exists(BURST_CORE):
 		burst_tex = load(BURST)
 		burst_core_tex = load(BURST_CORE)

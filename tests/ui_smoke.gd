@@ -134,6 +134,7 @@ func run() -> void:
 	await shot("01_launch")
 	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Story Mode", "the start screen focuses Story Mode first")
 	await key(KEY_DOWN)
+	await key(KEY_DOWN)   # past Custom Hero
 	await key(KEY_ENTER)
 	check(screen().name == "Arena", "Down + Enter on the start screen opens the arena")
 	var enc_desc: Label = screen().get("_enc_desc")

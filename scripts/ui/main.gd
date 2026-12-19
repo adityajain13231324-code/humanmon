@@ -140,6 +140,8 @@ var _help: Control
 var _options_box: Control
 var _toast_overlay := preload("res://scripts/ui/ui_toast.gd").new()
 var _story_slots_panel: SaveSlotsScreen
+## The Custom Hero picked in the creator, waiting for the new story to begin ({} = the usual hero).
+var pending_avatar: Dictionary = {}
 var _last_focus: Control
 var _help_rich: RichTextLabel
 
@@ -741,6 +743,8 @@ func show_errors(errors: Array) -> void:
 
 func show_launch() -> void:
 	_reset_story_session()
+	pending_avatar = {}
+	AvatarPainter.set_active({})
 	music("title")
 	ambience_stop()
 	battle_context = ""
@@ -776,6 +780,10 @@ func show_launch() -> void:
 		b_load.text = "Load Game"
 		b_load.pressed.connect(func(): open_story_slots("load", b_load))
 		story_buttons.insert(1, b_load)
+	var b_custom := Button.new()
+	b_custom.text = "Custom Hero"
+	b_custom.pressed.connect(show_character_creator)
+	story_buttons.append(b_custom)
 	var b_arena := Button.new()
 	b_arena.text = "Test Arena"
 	b_arena.pressed.connect(show_arena)
@@ -853,10 +861,39 @@ func show_story_intro() -> void:
 	_set_screen(s, true)
 
 
+## The Custom Hero screen (scripts/ui/character_creator.gd). Its START STORY button begins a new story,
+## name entry and opening included, as that hero. The look is all that changes.
+func show_character_creator() -> void:
+	music("menu" if has_music("menu") else "title")
+	ambience_stop()
+	var c := CharacterCreator.new()
+	c.main = self
+	c.name = "CharacterCreator"
+	c.finished.connect(func(look: Dictionary):
+		if has_active_story():
+			_confirm("Start a new story as this hero? Your current game moves to Previous Story. Manual slots stay untouched.",
+					func(): start_custom_story(look), c.bottom[-1])
+		else:
+			start_custom_story(look))
+	c.cancelled.connect(show_launch)
+	_set_screen(c, true)
+	GauntletUI.menu_enter(c, self)
+
+
+## Name entry and the opening, then the story, as a Custom Hero.
+func start_custom_story(look: Dictionary) -> void:
+	pending_avatar = AvatarLook.clean(look)
+	AvatarPainter.set_active(pending_avatar)
+	show_story_intro()
+
+
 ## Starts a fresh story only after safely stashing the current story, if present.
 func begin_story(player_name: String) -> void:
 	var story := Story.new_story(player_name)
 	Story.set_flag(story, "intro_done")
+	if not pending_avatar.is_empty():
+		story["avatar"] = pending_avatar.duplicate(true)
+		pending_avatar = {}
 	var err := _activate_story(story)
 	if not err.is_empty():
 		save_warning = "Couldn't start a new story. Your current game was kept."
@@ -971,6 +1008,7 @@ func show_overworld() -> void:
 	# the overworld picks its own music and background sounds (town, night, rain, rooms): see Atmosphere
 	battle_context = ""
 	ambience_hushed = false
+	AvatarPainter.set_active((progress.get("story", {}) as Dictionary).get("avatar"))
 	var o: Control = OVERWORLD_SCRIPT.new()
 	o.set("main", self)
 	_set_screen(o, true)

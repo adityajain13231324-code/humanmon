@@ -832,3 +832,14 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Valgrim's lesson fight is lost on purpose**: his damage to you is a share of max HP (halved by GUARD), your
   damage to him stops at 55% of his HP, and the last hero standing is held at 1 HP until his sixth move, Storm's End,
   which knocks out the whole team. A loss there goes back to the ride (no trip home, no money lost) and he heals you.
+
+## Custom Hero: the character creator (Claude, 2026-12-19, branch expansion)
+- The owner asked for "crazy" customization as its own menu option that "only changes the character". So the
+  creator starts a new story (the same name entry and opening) and the only thing it changes is which pictures
+  the player uses. A story without `story["avatar"]` is byte-for-byte the same as before.
+- Parts are drawn in code in color channels and recolored at run time, instead of one picture per color, so any
+  color works and the whole set is under 2 MB. Outlines are added per part at paint time, like make_people.py.
+- The look is plain strings so a future multiplayer mode can send it as is; `AvatarLook.clean` guards every load.
+- Custom Hero is a title button after the story buttons. With 8 buttons the title rows are 24 px apart (was 27/26)
+  so the last one still ends above y=322.
+- Details: `docs/CUSTOM_HERO.md`. Test: `tests/avatar_test.gd`.
