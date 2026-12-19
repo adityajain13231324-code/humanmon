@@ -116,6 +116,15 @@ Secrets and side quests: "The Same Minute" (hear Pippa, Verity and Lark loop, th
   (Kazuya, Sung Jinwoo), the Skysteps (Wonder Woman, Cloud, Geralt), the North Rail (Master Chief, Dante) and
   Clockspire (Wesker, Sukuna). After the Clock Warden, **Viktor** waits in Clockspire's square with a double battle
   (Kazuya, Wesker, Sukuna, Lv 26). Hopewell stays original-cast only.
+- **20 more heroes and villains** (Dec 19): Gon, Killua, Deku, All Might, Asta, Bane, Harley Quinn, Vergil,
+  Heihachi, Scorpion, Green Lantern, Black Adam, Lex Luthor, Sub-Zero, Jotaro, Raiden, Chun-Li, Lara Croft, Shao Kahn
+  and Akuma, each with a battle sheet, an ultimate clip and a walking map sprite
+  (`assets/overworld/people/new_heroes/`, also for the first 14). Wild spots: the Fork (Gon, Killua), the Sable Ink
+  Cave (Scorpion, Sub-Zero), Windline Ridge (Deku, Chun-Li, All Might rare), the bamboo grove (Heihachi, Raiden), the
+  Skysteps (Asta, Green Lantern, Lara Croft), the North Rail (Bane, Jotaro, Black Adam, Lex Luthor, Shao Kahn rare) and
+  Clockspire (Harley Quinn, Vergil, Akuma rare). A wild hero with a walking sprite now walks about the map on it (with
+  its Stone glow); the others still stand on their battle sheet. All Might's side views were scaled up 8% to match
+  his front and back.
 - **Staged attacks** (`scripts/ui/attack_staging.gd`, `_staged_attack` in `battle_screen.gd`): any move without its
   own authored clip is now staged instead of a small lunge. Melee moves dash across to the target (smaller going
   back, bigger coming forward, streaks behind), strike on the sheet's hit frame, then dash home. Ranged moves wind

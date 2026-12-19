@@ -569,6 +569,841 @@
    "pp": 5,
    "description": "A rising uppercut wrapped in purple lightning. Few uses.",
    "full_name": "Electric Wind God Fist"
+  },
+  {
+   "id": "fishing_rod",
+   "name": "Fishing Rod",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "Swings his fishing rod like a whip."
+  },
+  {
+   "id": "jajanken_paper",
+   "name": "Jajan Paper",
+   "stone": "space",
+   "power": 46,
+   "pp": 15,
+   "description": "A ball of Nen thrown from his open palm.",
+   "full_name": "Jajanken Paper"
+  },
+  {
+   "id": "jajanken_scissors",
+   "name": "Jajan Blade",
+   "stone": "mind",
+   "power": 52,
+   "pp": 10,
+   "description": "Nen shaped into a blade. Can lower DEF.",
+   "full_name": "Jajanken Scissors",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   }
+  },
+  {
+   "id": "jajanken_rock",
+   "name": "Jajan Rock",
+   "stone": "power",
+   "power": 80,
+   "pp": 5,
+   "description": "Charges all his Nen into one huge punch. Few uses.",
+   "full_name": "Jajanken Rock",
+   "accuracy": 95
+  },
+  {
+   "id": "assassin_claw",
+   "name": "Killer Claw",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A quick claw strike. Strikes first.",
+   "full_name": "Assassin Claw",
+   "priority": 1
+  },
+  {
+   "id": "lightning_palm",
+   "name": "Thunder Palm",
+   "stone": "power",
+   "power": 46,
+   "pp": 15,
+   "description": "An electric palm strike. Can stun.",
+   "full_name": "Lightning Palm",
+   "effect": {
+    "status": "stun",
+    "chance": 20
+   }
+  },
+  {
+   "id": "rhythm_echo",
+   "name": "Rhythm Echo",
+   "stone": "space",
+   "power": 44,
+   "pp": 10,
+   "description": "Moves in a rhythm that leaves after-images. Raises SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "godspeed",
+   "name": "Godspeed",
+   "stone": "time",
+   "power": 78,
+   "pp": 5,
+   "description": "Lightning wraps his body and he strikes too fast to see. Few uses."
+  },
+  {
+   "id": "smash_kick",
+   "name": "Smash Kick",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A spinning kick charged with power.",
+   "full_name": "St. Louis Smash"
+  },
+  {
+   "id": "full_cowl",
+   "name": "Full Cowl",
+   "stone": "time",
+   "power": 40,
+   "pp": 10,
+   "description": "Green sparks cover him as he powers up. Raises SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "delaware_smash",
+   "name": "Air Flick",
+   "stone": "space",
+   "power": 52,
+   "pp": 10,
+   "description": "A finger flick that fires an air blast.",
+   "full_name": "Delaware Smash",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   }
+  },
+  {
+   "id": "detroit_smash",
+   "name": "Detroit",
+   "stone": "soul",
+   "power": 80,
+   "pp": 5,
+   "description": "A full power punch that blows the clouds away. Few uses.",
+   "full_name": "Detroit Smash"
+  },
+  {
+   "id": "texas_smash",
+   "name": "Texas Smash",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A straight punch that sends a gust of wind."
+  },
+  {
+   "id": "carolina_smash",
+   "name": "Carolina",
+   "stone": "power",
+   "power": 50,
+   "pp": 15,
+   "description": "A crossed chop from above.",
+   "full_name": "Carolina Smash"
+  },
+  {
+   "id": "oklahoma_smash",
+   "name": "Oklahoma",
+   "stone": "time",
+   "power": 46,
+   "pp": 10,
+   "description": "Spins to make a whirlwind shield. Raises DEF.",
+   "full_name": "Oklahoma Smash",
+   "effect": {
+    "stat": "def",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "plus_ultra_smash",
+   "name": "Plus Ultra",
+   "stone": "reality",
+   "power": 82,
+   "pp": 5,
+   "description": "A final blow with everything he has. Few uses.",
+   "full_name": "Plus Ultra Smash",
+   "accuracy": 90
+  },
+  {
+   "id": "demon_slasher",
+   "name": "Demon Slash",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A heavy swing of his giant black sword.",
+   "full_name": "Demon Slasher"
+  },
+  {
+   "id": "anti_magic",
+   "name": "Anti-Magic",
+   "stone": "mind",
+   "power": 46,
+   "pp": 15,
+   "description": "A cut that drains power. Can lower ATK.",
+   "full_name": "Anti-Magic Cut",
+   "effect": {
+    "stat": "atk",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "bull_thrust",
+   "name": "Bull Thrust",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "A charging thrust with his sword."
+  },
+  {
+   "id": "black_divider",
+   "name": "Black Divide",
+   "stone": "space",
+   "power": 80,
+   "pp": 5,
+   "description": "Black anti-magic swirls around his sword and he cuts through everything. Few uses.",
+   "full_name": "Black Divider"
+  },
+  {
+   "id": "heavy_haymaker",
+   "name": "Haymaker",
+   "stone": "neutral",
+   "power": 40,
+   "pp": 25,
+   "description": "A huge swinging punch."
+  },
+  {
+   "id": "venom_boost",
+   "name": "Venom Boost",
+   "stone": "power",
+   "power": 36,
+   "pp": 10,
+   "description": "Pumps Venom into his body and charges in. Raises ATK.",
+   "effect": {
+    "stat": "atk",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "back_breaker",
+   "name": "Back Breaker",
+   "stone": "reality",
+   "power": 56,
+   "pp": 10,
+   "description": "Lifts the foe and drops them on his knee. Can lower DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "venom_slam",
+   "name": "Venom Slam",
+   "stone": "reality",
+   "power": 84,
+   "pp": 5,
+   "description": "Leaps and slams down both fists. Few uses.",
+   "accuracy": 85
+  },
+  {
+   "id": "bat_swing",
+   "name": "Bat Swing",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A swing of her baseball bat."
+  },
+  {
+   "id": "cartwheel_kick",
+   "name": "Cartwheel",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "A cartwheel into a kick. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "pop_gun",
+   "name": "Pop Gun",
+   "stone": "mind",
+   "power": 48,
+   "pp": 10,
+   "description": "A toy gun that fires a boxing glove. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 25
+   }
+  },
+  {
+   "id": "big_mallet_swing",
+   "name": "Mallet Smash",
+   "stone": "mind",
+   "power": 78,
+   "pp": 5,
+   "description": "A huge mallet smash with stars and confetti. Few uses.",
+   "full_name": "Big Mallet Swing"
+  },
+  {
+   "id": "yamato_slash",
+   "name": "Yamato Slash",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A clean katana cut."
+  },
+  {
+   "id": "summoned_swords",
+   "name": "Spirit Blade",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Blue spectral swords fly at the foe. Strikes first.",
+   "full_name": "Summoned Swords",
+   "priority": 1
+  },
+  {
+   "id": "rapid_slash",
+   "name": "Rapid Slash",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Dashes through the foe with a drawn blade."
+  },
+  {
+   "id": "judgment_cut_end",
+   "name": "Judgment Cut",
+   "stone": "soul",
+   "power": 82,
+   "pp": 5,
+   "description": "Space itself is cut to pieces. Few uses.",
+   "full_name": "Judgment Cut End",
+   "accuracy": 90
+  },
+  {
+   "id": "demon_slayer",
+   "name": "Hell Hammer",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A heavy downward punch."
+  },
+  {
+   "id": "wind_godfist",
+   "name": "Wind Fist",
+   "stone": "power",
+   "power": 48,
+   "pp": 15,
+   "description": "A rising uppercut. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   }
+  },
+  {
+   "id": "demon_scissors",
+   "name": "Demon Kick",
+   "stone": "time",
+   "power": 52,
+   "pp": 10,
+   "description": "A flipping kick that lands on the foe.",
+   "full_name": "Demon Scissors"
+  },
+  {
+   "id": "thunder_god_fist",
+   "name": "Thunder Fist",
+   "stone": "space",
+   "power": 80,
+   "pp": 5,
+   "description": "A lightning-charged uppercut. Few uses.",
+   "full_name": "Thunder God Fist"
+  },
+  {
+   "id": "ninja_strike",
+   "name": "Ninja Strike",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A sharp ninja punch."
+  },
+  {
+   "id": "teleport_punch",
+   "name": "Teleport Hit",
+   "stone": "space",
+   "power": 46,
+   "pp": 15,
+   "description": "Vanishes in fire and hits from behind. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "hellfire_breath",
+   "name": "Hellfire",
+   "stone": "power",
+   "power": 52,
+   "pp": 10,
+   "description": "Breathes a blast of fire. Can burn.",
+   "effect": {
+    "status": "burn",
+    "chance": 30
+   }
+  },
+  {
+   "id": "hellfire_spear",
+   "name": "Hell Spear",
+   "stone": "time",
+   "power": 78,
+   "pp": 5,
+   "description": "Spears the foe and drags them into fire. Few uses.",
+   "full_name": "Hellfire Spear",
+   "effect": {
+    "status": "burn",
+    "chance": 20
+   }
+  },
+  {
+   "id": "ring_blast",
+   "name": "Ring Blast",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A bolt of green light from his ring."
+  },
+  {
+   "id": "lantern_shield",
+   "name": "Light Shield",
+   "stone": "space",
+   "power": 36,
+   "pp": 10,
+   "description": "A wall of green light. Raises DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "green_mallet",
+   "name": "Green Mallet",
+   "stone": "power",
+   "power": 52,
+   "pp": 15,
+   "description": "Builds a giant hammer and swings it. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   }
+  },
+  {
+   "id": "ring_construct",
+   "name": "Ring Fist",
+   "stone": "mind",
+   "power": 80,
+   "pp": 5,
+   "description": "A giant fist of green light hits the foe. Few uses.",
+   "full_name": "Ring Construct"
+  },
+  {
+   "id": "god_punch",
+   "name": "God Punch",
+   "stone": "neutral",
+   "power": 40,
+   "pp": 25,
+   "description": "A punch with the strength of the gods."
+  },
+  {
+   "id": "sky_dive",
+   "name": "Sky Dive",
+   "stone": "time",
+   "power": 48,
+   "pp": 15,
+   "description": "Drops from the sky onto the foe. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "lightning_call",
+   "name": "Lightning",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "Calls down a bolt of lightning. Can stun.",
+   "full_name": "Lightning Call",
+   "effect": {
+    "status": "stun",
+    "chance": 20
+   }
+  },
+  {
+   "id": "shazam_strike",
+   "name": "Shazam Bolt",
+   "stone": "power",
+   "power": 82,
+   "pp": 5,
+   "description": "Catches a huge lightning bolt and throws it back. Few uses.",
+   "full_name": "Shazam Strike",
+   "accuracy": 90
+  },
+  {
+   "id": "suit_punch",
+   "name": "Suit Punch",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A heavy armoured punch."
+  },
+  {
+   "id": "missile_pod",
+   "name": "Missile Pod",
+   "stone": "power",
+   "power": 48,
+   "pp": 15,
+   "description": "A volley of small missiles. Can burn.",
+   "effect": {
+    "status": "burn",
+    "chance": 20
+   }
+  },
+  {
+   "id": "force_field",
+   "name": "Force Field",
+   "stone": "mind",
+   "power": 36,
+   "pp": 10,
+   "description": "Raises an energy shield. Raises DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "kryptonite_cannon",
+   "name": "Kryptonite",
+   "stone": "space",
+   "power": 82,
+   "pp": 5,
+   "description": "A thick green beam from his gauntlet. Few uses.",
+   "full_name": "Kryptonite Cannon",
+   "accuracy": 90
+  },
+  {
+   "id": "frost_jab",
+   "name": "Frost Jab",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A cold, quick punch."
+  },
+  {
+   "id": "ice_slide",
+   "name": "Ice Slide",
+   "stone": "space",
+   "power": 46,
+   "pp": 15,
+   "description": "Slides along the ground on ice. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "ice_ball",
+   "name": "Ice Ball",
+   "stone": "time",
+   "power": 48,
+   "pp": 10,
+   "description": "A ball of ice that can freeze the foe in place.",
+   "effect": {
+    "stat": "spd",
+    "stages": -2,
+    "target": "foe",
+    "chance": 40
+   }
+  },
+  {
+   "id": "ice_klone_blast",
+   "name": "Ice Klone",
+   "stone": "time",
+   "power": 78,
+   "pp": 5,
+   "description": "A huge ice burst. Few uses.",
+   "full_name": "Ice Klone Blast",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "star_finger",
+   "name": "Star Finger",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "Star Platinum's finger shoots out. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "star_punch",
+   "name": "Star Punch",
+   "stone": "power",
+   "power": 50,
+   "pp": 15,
+   "description": "One very hard punch from his spirit."
+  },
+  {
+   "id": "star_breath",
+   "name": "Star Breath",
+   "stone": "mind",
+   "power": 40,
+   "pp": 10,
+   "description": "Takes a deep breath and focuses. Raises SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "ora_rush",
+   "name": "Ora Rush",
+   "stone": "reality",
+   "power": 80,
+   "pp": 5,
+   "description": "A blur of punches from Star Platinum. Few uses."
+  },
+  {
+   "id": "thunder_palm",
+   "name": "Thunder Hit",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A palm strike crackling with lightning.",
+   "full_name": "Thunder Strike"
+  },
+  {
+   "id": "torpedo_dive",
+   "name": "Torpedo",
+   "stone": "time",
+   "power": 48,
+   "pp": 15,
+   "description": "Flies straight at the foe like a torpedo. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "electric_fly",
+   "name": "Shock Grab",
+   "stone": "space",
+   "power": 50,
+   "pp": 10,
+   "description": "Grabs the foe and shocks them. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 25
+   }
+  },
+  {
+   "id": "lightning_storm",
+   "name": "Thunderstorm",
+   "stone": "soul",
+   "power": 80,
+   "pp": 5,
+   "description": "Calls a storm of lightning down on the foe. Few uses.",
+   "full_name": "Lightning Storm"
+  },
+  {
+   "id": "palm_strike",
+   "name": "Palm Strike",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "A quick open-hand strike."
+  },
+  {
+   "id": "lightning_legs",
+   "name": "Hundred Kick",
+   "stone": "time",
+   "power": 48,
+   "pp": 15,
+   "description": "A flurry of rapid kicks. Strikes first.",
+   "full_name": "Lightning Legs",
+   "priority": 1
+  },
+  {
+   "id": "spinning_bird",
+   "name": "Bird Kick",
+   "stone": "power",
+   "power": 52,
+   "pp": 10,
+   "description": "Spins upside down with legs out like a helicopter.",
+   "full_name": "Spin Bird Kick"
+  },
+  {
+   "id": "kikoken",
+   "name": "Kikoken",
+   "stone": "space",
+   "power": 78,
+   "pp": 5,
+   "description": "A big blue energy wave from both palms. Few uses.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   }
+  },
+  {
+   "id": "dual_pistols",
+   "name": "Dual Pistols",
+   "stone": "neutral",
+   "power": 36,
+   "pp": 25,
+   "description": "Quick shots from both pistols. Strikes first.",
+   "priority": 1
+  },
+  {
+   "id": "climbing_axe",
+   "name": "Climbing Axe",
+   "stone": "power",
+   "power": 48,
+   "pp": 15,
+   "description": "A swing of her climbing axe."
+  },
+  {
+   "id": "rope_arrow",
+   "name": "Rope Arrow",
+   "stone": "time",
+   "power": 44,
+   "pp": 10,
+   "description": "Pins the foe with a rope arrow. Can slow them.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 40
+   }
+  },
+  {
+   "id": "explosive_arrow",
+   "name": "Fire Volley",
+   "stone": "mind",
+   "power": 78,
+   "pp": 5,
+   "description": "Three exploding arrows in a row. Few uses.",
+   "full_name": "Fire Arrow Volley",
+   "effect": {
+    "status": "burn",
+    "chance": 25
+   }
+  },
+  {
+   "id": "emperor_punch",
+   "name": "Emperor Fist",
+   "stone": "neutral",
+   "power": 40,
+   "pp": 25,
+   "description": "A huge armoured punch.",
+   "full_name": "Emperor Punch"
+  },
+  {
+   "id": "emperor_taunt",
+   "name": "Taunt",
+   "stone": "mind",
+   "power": 36,
+   "pp": 10,
+   "description": "Laughs at the foe and swings. Raises ATK.",
+   "effect": {
+    "stat": "atk",
+    "stages": 1,
+    "target": "self",
+    "chance": 100
+   }
+  },
+  {
+   "id": "wrath_shoulder",
+   "name": "Shoulder Ram",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Charges in shoulder first. Can stun.",
+   "full_name": "Shoulder Charge",
+   "effect": {
+    "status": "stun",
+    "chance": 20
+   }
+  },
+  {
+   "id": "wrath_hammer",
+   "name": "Wrath Hammer",
+   "stone": "power",
+   "power": 86,
+   "pp": 5,
+   "description": "Smashes down his giant war hammer. Few uses.",
+   "accuracy": 85
+  },
+  {
+   "id": "demon_punch",
+   "name": "Dark Punch",
+   "stone": "neutral",
+   "power": 38,
+   "pp": 25,
+   "description": "A heavy dark-fist punch."
+  },
+  {
+   "id": "gou_hadoken",
+   "name": "Gou Hadoken",
+   "stone": "space",
+   "power": 48,
+   "pp": 15,
+   "description": "A dark red energy ball."
+  },
+  {
+   "id": "gou_shoryuken",
+   "name": "Gou Shoryu",
+   "stone": "power",
+   "power": 56,
+   "pp": 10,
+   "description": "A rising uppercut. Can stun.",
+   "full_name": "Gou Shoryuken",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   }
+  },
+  {
+   "id": "raging_demon",
+   "name": "Raging Demon",
+   "stone": "reality",
+   "power": 84,
+   "pp": 5,
+   "description": "Glides in, then a flash of countless hits. Few uses.",
+   "accuracy": 85
   }
  ]
 }

@@ -11,19 +11,25 @@ extends RefCounted
 ## Decided from the move id alone, so it is data-free and easy to test.
 
 const BULLETS := ["pistol", "rifle", "ee3", "samurai_edge", "ebony", "vulcan", "knife", "kunai_flick",
-	"shuriken", "ki_blast", "web_storm", "missiles", "daggers", "batarang", "sand_volley", "sting_shot"]
+	"shuriken", "ki_blast", "web_storm", "missiles", "daggers", "batarang", "sand_volley", "sting_shot",
+	"summoned_swords", "missile_pod", "rope_arrow", "explosive_arrow"]
 const BEAMS := ["laser", "beam", "kamehameha", "ward", "flamethrower", "hollow_purple", "kirin",
-	"lightning", "thunderstorm", "fuga", "space_ripper", "amaterasu", "scepter_blast"]
+	"lightning", "thunderstorm", "fuga", "space_ripper", "amaterasu", "scepter_blast",
+	"hellfire_breath", "kryptonite_cannon", "shazam_strike"]
 const WAVES := ["aard", "wave", "quicksand", "ink_flood", "stone_spike", "shockwave", "thunderclap",
-	"dismantle", "majestic_destroyer", "desert_burial", "storm"]
+	"dismantle", "majestic_destroyer", "desert_burial", "storm",
+	"texas_smash", "delaware_smash"]
 const ORBS := ["hadoken", "blast", "fireball", "grenade", "rocket", "jetpack_missile", "rasenshuriken",
 	"web_shot", "_throw", "boulder", "ink_dart", "ink_splash", "tempest_orb", "lapse_blue", "reversal_red",
 	"igni", "gum_gum_pistol", "widows_bite", "sand_shuriken", "sand_coffin", "fireball_sweep", "guiding_thunder",
-	"meteor_descent", "lasso"]
-const MELEE := ["lightning_blade", "chidori", "rasengan", "energy_sword"]
+	"meteor_descent", "lasso",
+	"jajanken_paper", "pop_gun", "ice_ball", "kikoken"]
+const MELEE := ["lightning_blade", "chidori", "rasengan", "energy_sword",
+	"lightning_legs", "lightning_palm"]
 const CASTS := ["force_choke", "tsukuyomi", "sharingan", "rulers_authority", "unlimited_void",
 	"malevolent_shrine", "za_warudo", "kamui", "arise", "fold_space", "rift_tear", "time_stop", "midnight_toll",
-	"mischief_storm", "great_gospel"]
+	"mischief_storm", "great_gospel",
+	"judgment_cut"]
 
 
 static func style(move_id: String, power: int) -> String:
@@ -41,13 +47,17 @@ static func style(move_id: String, power: int) -> String:
 
 
 const LEAPS := ["kick", "slam", "smash", "drop", "stomp", "meteor", "dragon", "shoryuken", "quake", "bazooka",
-	"giant_fist", "seismic", "hammer", "peacock", "lotus", "gates", "serious_punch", "demon_god_fist", "devil_trigger"]
+	"giant_fist", "seismic", "hammer", "peacock", "lotus", "gates", "serious_punch", "demon_god_fist", "devil_trigger",
+	"jajanken_rock", "mallet", "demon_scissors", "godfist", "god_fist", "sky_dive", "shoryu", "back_breaker"]
 const BLINKS := ["shadow_step", "instant_transmission", "ghost", "flash_intercept", "warp", "speed", "phantom",
-	"blur", "raijin", "side_hops", "wesker_jab", "substitution", "crow_feint", "mirror", "clone_feint"]
-const SPINS := ["whirl", "spin", "wheel", "cyclone", "odm", "hell_sweep", "witcher"]
+	"blur", "raijin", "side_hops", "wesker_jab", "substitution", "crow_feint", "mirror", "clone_feint",
+	"godspeed", "teleport", "rapid_slash", "raging_demon"]
+const SPINS := ["whirl", "spin", "wheel", "cyclone", "odm", "hell_sweep", "witcher",
+	"cartwheel", "spinning_bird"]
 const BLADES := ["slash", "sword", "blade", "cut", "cleave", "katana", "kusanagi", "stinger", "omnislash", "braver",
 	"dagger", "dismantle", "saber", "captains_fury", "whirl", "odm", "hinokami", "sun_halo", "water_wheel", "rebellion",
-	"buster", "kunai", "gunbai", "chaos", "lightning_blade", "energy_sword", "silver_sword", "widows_bite"]
+	"buster", "kunai", "gunbai", "chaos", "lightning_blade", "energy_sword", "silver_sword", "widows_bite",
+	"anti_magic", "bull_thrust", "divider", "axe", "spear", "yamato"]
 
 
 ## How a melee attacker gets there: run, leap (arcs up and lands hard), blink (vanishes and

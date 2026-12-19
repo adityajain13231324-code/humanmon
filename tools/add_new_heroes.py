@@ -18,13 +18,18 @@ from add_chapter3_data import load, save, upsert
 
 # area -> [(hero, weight, mood or None)]
 WILD = {
+    "clockspire": [("wesker", 5, None), ("sukuna", 4, "proud"), ("harley_quinn", 5, None), ("vergil", 3, "proud"),
+                   ("akuma", 2, "proud")],
     # Hopewell and Route 1's Windbreak Trail keep the owner's original cast, so the new heroes start at the Fork.
-    "route1_fork": [("ryu", 8, None), ("levi_ackerman", 6, "shy"), ("luffy", 8, None), ("tanjiro", 4, "shy")],
-    "windline_ridge": [("saitama", 3, None)],
-    "kogane_bamboo_grove": [("kazuya", 6, "proud"), ("sung_jinwoo", 6, "shy")],
-    "skysteps": [("wonder_woman", 8, None), ("cloud_strife", 6, None), ("geralt", 6, None)],
-    "north_rail": [("master_chief", 8, None), ("dante", 8, "proud")],
-    "clockspire": [("wesker", 5, None), ("sukuna", 4, "proud")],
+    "route1_fork": [("ryu", 8, None), ("levi_ackerman", 6, "shy"), ("luffy", 8, None), ("tanjiro", 4, "shy"),
+                    ("gon", 6, None), ("killua", 4, "shy")],
+    "sable_ink_cave": [("scorpion", 5, "proud"), ("sub_zero", 5, None)],
+    "windline_ridge": [("saitama", 3, None), ("deku", 6, None), ("chun_li", 5, None), ("all_might", 2, "proud")],
+    "kogane_bamboo_grove": [("kazuya", 6, "proud"), ("sung_jinwoo", 6, "shy"), ("heihachi", 4, "proud"), ("raiden", 5, None)],
+    "skysteps": [("wonder_woman", 8, None), ("cloud_strife", 6, None), ("geralt", 6, None), ("asta", 6, None),
+                 ("green_lantern", 5, None), ("lara_croft", 6, "shy")],
+    "north_rail": [("master_chief", 8, None), ("dante", 8, "proud"), ("bane", 4, "proud"), ("jotaro", 5, None),
+                   ("black_adam", 3, "proud"), ("lex_luthor", 3, "proud"), ("shao_kahn", 2, "proud")],
 }
 
 LINES = {
@@ -120,6 +125,53 @@ VIKTOR_LINES = {"name": "Collector Viktor", "talk": [
         "Two of them at once against two of yours. Shall we?"]}],
     "after_battle": ["Remarkable. My collection has never lost two at a time before.",
                      "Take the win. I'll take notes."]}
+
+
+# the second wave of twenty
+LINES.update({
+    'gon': {"appear": ["Gon: Whoa, you've got heroes too? Let's see who's stronger!", 'Gon: I smelled you coming from the river. Want to fight?'], "escape": ['Gon: Ha! Missed me!'], "caught": ["Gon: Okay! I'll come along. Where are we going next?"], "flee": ['Gon scrambled up a tree and swung away on a branch.']},
+    'killua': {"appear": ["Killua: Huh. You don't look like much. Prove me wrong.", 'Killua: I was bored anyway.'], "escape": ['Killua: Too slow.'], "caught": ["Killua: Fine. But I'm only staying because it's interesting."], "flee": ['Killua vanished in a crackle of blue sparks.']},
+    'deku': {"appear": ['Deku: A-a real trainer! Can I see your heroes? Then... can we fight?', "Deku: I've been taking notes on you. Let's test them!"], "escape": ['Deku: Full Cowl! I can still move!'], "caught": ["Deku: I'll do my best! Plus Ultra!"], "flee": ['Deku leapt off in a flash of green lightning.']},
+    'all_might': {"appear": ['All Might: Fear not! Why? Because I am here!', 'All Might: HA HA HA! A worthy challenger!'], "escape": ['All Might: Is that all? Then I shall stand a little longer!'], "caught": ['All Might: Very well! Let us go beyond, together!'], "flee": ['All Might gave a thumbs-up and bounded away over the ridge.']},
+    'asta': {"appear": ["Asta: I'm gonna be the strongest! Starting with you!", "Asta: I don't have magic, but I've got muscles!"], "escape": ["Asta: I'm not giving up! Not ever!"], "caught": ["Asta: Yes! A new squad! I won't let you down!"], "flee": ['Asta ran off yelling about training.']},
+    'bane': {"appear": ["Bane: You've walked into the wrong rail yard, little trainer.", "Bane: Let's see how long you last."], "escape": ['Bane: Pain only makes me stronger.'], "caught": ['Bane: Interesting. You may keep me... for now.'], "flee": ['Bane snapped a rusted chain and stalked off into the dark.']},
+    'harley_quinn': {"appear": ["Harley Quinn: Ooh, a new friend! Let's play!", 'Harley Quinn: Hiya! Wanna see my mallet?'], "escape": ["Harley Quinn: Ha! Nice try, puddin'!"], "caught": ['Harley Quinn: Aw, you got me. I like you, kid.'], "flee": ['Harley Quinn cartwheeled away, laughing.']},
+    'vergil': {"appear": ['Vergil: You are not worthy. Show me otherwise.', 'Vergil: Power. Show me yours.'], "escape": ['Vergil: Weak.'], "caught": ['Vergil: Very well. I will see where your strength leads.'], "flee": ['Vergil sheathed his blade, and was gone.']},
+    'heihachi': {"appear": ['Heihachi: Ha! A young upstart! Let me teach you some manners!', 'Heihachi: The King of Iron Fist does not hold back!'], "escape": ["Heihachi: Hmph! You'll need more than that!"], "caught": ["Heihachi: You've earned my respect. A little."], "flee": ['Heihachi walked off, laughing like thunder.']},
+    'scorpion': {"appear": ['Scorpion: Get over here!', 'Scorpion: You walk where the dead are restless.'], "escape": ['Scorpion: Flames cannot hold me.'], "caught": ['Scorpion: My vengeance can wait. I will follow you.'], "flee": ['Scorpion burst into flame and was gone.']},
+    'green_lantern': {"appear": ["Green Lantern: In brightest day... hey, you've got a Stone glow on you. Let's test it.", "Green Lantern: The ring says you're brave. Show me."], "escape": ['Green Lantern: Light shield! Close one.'], "caught": ['Green Lantern: Okay. The ring says I should stick with you.'], "flee": ['Green Lantern shot into the sky in a streak of green light.']},
+    'black_adam': {"appear": ["Black Adam: Kneel, or fight. I don't mind which.", 'Black Adam: You have my attention. That is rarely good.'], "escape": ["Black Adam: Lightning doesn't miss twice."], "caught": ['Black Adam: Hm. You are stronger than you look. I will come.'], "flee": ['Black Adam rose into the clouds with a crack of thunder.']},
+    'lex_luthor': {"appear": ["Lex Luthor: Ah, the Stone-bearer. I've read about you.", 'Lex Luthor: Let me show you what real power costs.'], "escape": ['Lex Luthor: My suit was designed for exactly that.'], "caught": ['Lex Luthor: A clever trap. I respect clever.'], "flee": ["Lex Luthor's suit thrummed and lifted him away."]},
+    'sub_zero': {"appear": ['Sub-Zero: The cold keeps me calm. Do not test it.', "Sub-Zero: You've found the Lin Kuei's training ground."], "escape": ['Sub-Zero: Ice Klone! You struck my shadow.'], "caught": ['Sub-Zero: You fight with honour. I will go with you.'], "flee": ['Sub-Zero slid away on a ramp of ice.']},
+    'jotaro': {"appear": ['Jotaro: Yare yare. Another one.', 'Jotaro: You want a fight? Fine.'], "escape": ['Jotaro: Star Platinum caught that.'], "caught": ["Jotaro: ...Fine. Don't make it a hassle."], "flee": ['Jotaro tipped his cap and walked off.']},
+    'raiden': {"appear": ['Raiden: The thunder told me you were coming.', 'Raiden: Show me the strength of your realm.'], "escape": ['Raiden: You will need more than that against a god.'], "caught": ['Raiden: Earthrealm needs champions. Lead on.'], "flee": ['Raiden became a bolt of lightning and was gone.']},
+    'chun_li': {"appear": ["Chun-Li: I'm the strongest woman in the world. Want to try?", 'Chun-Li: Your stance is wide open. Let me show you.'], "escape": ['Chun-Li: Yatta! Not that easy!'], "caught": ["Chun-Li: Okay! Let's train together."], "flee": ['Chun-Li spun up into the air and away.']},
+    'lara_croft': {"appear": ["Lara Croft: I came here for a tomb, but I'll take a fight.", 'Lara Croft: These steps hide something old. Who are you?'], "escape": ['Lara Croft: Rope arrow! Almost had me.'], "caught": ["Lara Croft: Fine. I've always wanted a team for the big digs."], "flee": ['Lara Croft fired a rope arrow and swung off into the mist.']},
+    'shao_kahn': {"appear": ['Shao Kahn: You will kneel before the Emperor!', 'Shao Kahn: Your soul is mine!'], "escape": ['Shao Kahn: Pathetic!'], "caught": ['Shao Kahn: Hmph. You are worthy to serve me. For now.'], "flee": ['Shao Kahn laughed and strode off, dragging his hammer.']},
+    'akuma': {"appear": ['Akuma: I seek the ultimate fight. Are you it?', 'Akuma: Show me your power. All of it.'], "escape": ['Akuma: Is that your strongest?'], "caught": ['Akuma: You have shown me something. I will watch you.'], "flee": ['Akuma flickered away in a red haze.']},
+})
+CODEX.update({
+    'gon': "Found him fishing in the Fork's stream with his bare hands. Loves animals, hates being told no. POWER.",
+    'killua': "Wouldn't stand still for the scan. Kept snacking. When he finally did, the machine buzzed. TIME, and very fast.",
+    'deku': 'Took notes on ME while I took notes on him. Breaks his own records every week. SOUL.',
+    'all_might': 'The scanner needed a bigger frame. He laughed for a full minute before he let me measure. REALITY.',
+    'asta': 'No magic at all, and he cut straight through my test field. Very loud. SPACE.',
+    'bane': 'Calm voice, enormous arms. Asked if the lab door was load-bearing. REALITY.',
+    'harley_quinn': "Stole my good pen, gave back a rubber chicken. Swings a mallet like it's a dance. MIND.",
+    'vergil': "Spoke three words to me: 'Show me power.' Then cut a falling leaf in half before it landed. SOUL.",
+    'heihachi': 'Old, loud and stronger than anyone has a right to be. Challenged my coffee machine to a duel. SPACE.',
+    'scorpion': 'Fire follows him around the cave. Never warms the air. TIME.',
+    'green_lantern': 'Built a green chair out of light and sat in it for the scan. Will-power you can see. MIND.',
+    'black_adam': 'Refused to be measured. The scanner measured anyway, and then smoked. POWER.',
+    'lex_luthor': 'Offered to buy the lab. Then the town. His suit has a suit. SPACE.',
+    'sub_zero': 'Froze my water glass solid by looking at it. Polite, though. TIME.',
+    'jotaro': "Said 'yare yare' when I asked his name. A second figure stood behind him for the scan. REALITY.",
+    'raiden': 'A god of thunder, very patient with my questions. The lab lights flickered the whole time. SOUL.',
+    'chun_li': 'Kicked a falling cup back onto the table without spilling it. Kept a diary of my stance faults. SPACE.',
+    'lara_croft': 'Found her mapping the Skysteps ruins with a pencil and a pickaxe. Knows more about the old builders than I do. MIND.',
+    'shao_kahn': "Called my lab his 'new throne room'. I did not argue. POWER.",
+    'akuma': 'The air goes red where he stands. Said he was looking for the ultimate fight. REALITY.',
+})
 
 
 def main():

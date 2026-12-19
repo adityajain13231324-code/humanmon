@@ -7,7 +7,7 @@ const FRAME := Vector2i(384, 128)
 const COLUMNS := 8
 const NATIVE_SQUARE_FRAME := Vector2i(128, 128)
 const NATIVE_SQUARE_COLUMNS := 6
-const BASE_ONLY_SQUARE_ACTORS := {"luffy": true, "saitama": true, "wonder_woman": true, "sukuna": true, "levi_ackerman": true, "geralt": true, "master_chief": true, "tanjiro": true, "sung_jinwoo": true, "cloud_strife": true, "ryu": true, "dante": true, "wesker": true, "kazuya": true}
+const BASE_ONLY_SQUARE_ACTORS := {"luffy": true, "saitama": true, "wonder_woman": true, "sukuna": true, "levi_ackerman": true, "geralt": true, "master_chief": true, "tanjiro": true, "sung_jinwoo": true, "cloud_strife": true, "ryu": true, "dante": true, "wesker": true, "kazuya": true, "gon": true, "killua": true, "deku": true, "all_might": true, "asta": true, "bane": true, "harley_quinn": true, "vergil": true, "heihachi": true, "scorpion": true, "green_lantern": true, "black_adam": true, "lex_luthor": true, "sub_zero": true, "jotaro": true, "raiden": true, "chun_li": true, "lara_croft": true, "shao_kahn": true, "akuma": true}
 const CONTACT_SEC := 0.3
 const MOVES := {
 	"iron_man": {
@@ -143,6 +143,26 @@ const MOVES := {
 	"dante": {"devil_trigger": Vector2i(24, 12)},
 	"wesker": {"phantom_rush": Vector2i(24, 12)},
 	"kazuya": {"electric_wind_god_fist": Vector2i(24, 12)},
+	"gon": {"jajanken_rock": Vector2i(24, 12)},
+	"killua": {"godspeed": Vector2i(24, 12)},
+	"deku": {"detroit_smash": Vector2i(24, 12)},
+	"all_might": {"plus_ultra_smash": Vector2i(24, 12)},
+	"asta": {"black_divider": Vector2i(24, 12)},
+	"bane": {"venom_slam": Vector2i(24, 12)},
+	"harley_quinn": {"big_mallet_swing": Vector2i(24, 12)},
+	"vergil": {"judgment_cut_end": Vector2i(24, 12)},
+	"heihachi": {"thunder_god_fist": Vector2i(24, 12)},
+	"scorpion": {"hellfire_spear": Vector2i(24, 12)},
+	"green_lantern": {"ring_construct": Vector2i(24, 12)},
+	"black_adam": {"shazam_strike": Vector2i(24, 12)},
+	"lex_luthor": {"kryptonite_cannon": Vector2i(24, 12)},
+	"sub_zero": {"ice_klone_blast": Vector2i(24, 12)},
+	"jotaro": {"ora_rush": Vector2i(24, 12)},
+	"raiden": {"lightning_storm": Vector2i(24, 12)},
+	"chun_li": {"kikoken": Vector2i(24, 12)},
+	"lara_croft": {"explosive_arrow": Vector2i(24, 12)},
+	"shao_kahn": {"wrath_hammer": Vector2i(24, 12)},
+	"akuma": {"raging_demon": Vector2i(24, 12)},
 }
 
 

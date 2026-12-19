@@ -23,7 +23,8 @@
    ],
    "description": "A rubber brawler who keeps swinging long after others tire.",
    "ultimate": "jet_gatling",
-   "sheet": "res://assets/battle/sheets/luffy.png"
+   "sheet": "res://assets/battle/sheets/luffy.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/luffy.png"
   },
   {
    "id": "saitama",
@@ -48,7 +49,8 @@
    ],
    "description": "A calm hero whose plain punches hit far too hard.",
    "ultimate": "serious_punch",
-   "sheet": "res://assets/battle/sheets/saitama.png"
+   "sheet": "res://assets/battle/sheets/saitama.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/saitama.png"
   },
   {
    "id": "wonder_woman",
@@ -73,7 +75,8 @@
    ],
    "description": "A guardian warrior with lasso, shield and bracers.",
    "ultimate": "bracer_blast",
-   "sheet": "res://assets/battle/sheets/wonder_woman.png"
+   "sheet": "res://assets/battle/sheets/wonder_woman.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/wonder_woman.png"
   },
   {
    "id": "sukuna",
@@ -98,7 +101,8 @@
    ],
    "description": "The King of Curses. Fast, cruel and hard to stop.",
    "ultimate": "malevolent_shrine",
-   "sheet": "res://assets/battle/sheets/sukuna.png"
+   "sheet": "res://assets/battle/sheets/sukuna.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/sukuna.png"
   },
   {
    "id": "levi_ackerman",
@@ -123,7 +127,8 @@
    ],
    "description": "Humanity's strongest soldier. Very fast, a little fragile.",
    "ultimate": "captains_fury",
-   "sheet": "res://assets/battle/sheets/levi_ackerman.png"
+   "sheet": "res://assets/battle/sheets/levi_ackerman.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/levi_ackerman.png"
   },
   {
    "id": "geralt",
@@ -148,7 +153,8 @@
    ],
    "description": "A monster hunter with two swords and magic Signs.",
    "ultimate": "witcher_whirl",
-   "sheet": "res://assets/battle/sheets/geralt.png"
+   "sheet": "res://assets/battle/sheets/geralt.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/geralt.png"
   },
   {
    "id": "master_chief",
@@ -173,7 +179,8 @@
    ],
    "description": "An armoured super soldier who soaks up hits.",
    "ultimate": "spartan_laser",
-   "sheet": "res://assets/battle/sheets/master_chief.png"
+   "sheet": "res://assets/battle/sheets/master_chief.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/master_chief.png"
   },
   {
    "id": "tanjiro",
@@ -198,7 +205,8 @@
    ],
    "description": "A kind demon slayer with Water and Sun Breathing forms.",
    "ultimate": "sun_halo_dragon",
-   "sheet": "res://assets/battle/sheets/tanjiro.png"
+   "sheet": "res://assets/battle/sheets/tanjiro.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/tanjiro.png"
   },
   {
    "id": "sung_jinwoo",
@@ -223,7 +231,8 @@
    ],
    "description": "The Shadow Monarch. Calls up an army of shadows.",
    "ultimate": "arise",
-   "sheet": "res://assets/battle/sheets/sung_jinwoo.png"
+   "sheet": "res://assets/battle/sheets/sung_jinwoo.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/sung_jinwoo.png"
   },
   {
    "id": "cloud_strife",
@@ -248,7 +257,8 @@
    ],
    "description": "A former soldier with a huge sword and heavy hits.",
    "ultimate": "omnislash",
-   "sheet": "res://assets/battle/sheets/cloud_strife.png"
+   "sheet": "res://assets/battle/sheets/cloud_strife.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/cloud_strife.png"
   },
   {
    "id": "ryu",
@@ -273,7 +283,8 @@
    ],
    "description": "A wandering martial artist with clean, honest attacks.",
    "ultimate": "shinku_hadoken",
-   "sheet": "res://assets/battle/sheets/ryu.png"
+   "sheet": "res://assets/battle/sheets/ryu.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/ryu.png"
   },
   {
    "id": "dante",
@@ -298,7 +309,8 @@
    ],
    "description": "A stylish fighter who mixes sword and pistols.",
    "ultimate": "devil_trigger",
-   "sheet": "res://assets/battle/sheets/dante.png"
+   "sheet": "res://assets/battle/sheets/dante.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/dante.png"
   },
   {
    "id": "wesker",
@@ -323,7 +335,8 @@
    ],
    "description": "A cold, super fast villain who never takes off his sunglasses.",
    "ultimate": "phantom_rush",
-   "sheet": "res://assets/battle/sheets/wesker.png"
+   "sheet": "res://assets/battle/sheets/wesker.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/wesker.png"
   },
   {
    "id": "kazuya",
@@ -348,7 +361,528 @@
    ],
    "description": "A ruthless karate master crackling with purple lightning.",
    "ultimate": "electric_wind_god_fist",
-   "sheet": "res://assets/battle/sheets/kazuya.png"
+   "sheet": "res://assets/battle/sheets/kazuya.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/kazuya.png"
+  },
+  {
+   "id": "gon",
+   "name": "Gon Freecss",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 106,
+   "atk": 13,
+   "def": 11,
+   "spd": 12,
+   "moves": [
+    "fishing_rod",
+    "jajanken_paper",
+    "jajanken_scissors",
+    "jajanken_rock"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A cheerful young hunter whose Nen fist hits like a cannon.",
+   "ultimate": "jajanken_rock",
+   "sheet": "res://assets/battle/sheets/gon.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/gon.png"
+  },
+  {
+   "id": "killua",
+   "name": "Killua Zoldyck",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 96,
+   "atk": 13,
+   "def": 9,
+   "spd": 16,
+   "moves": [
+    "assassin_claw",
+    "lightning_palm",
+    "rhythm_echo",
+    "godspeed"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A trained assassin who turns his Nen into lightning.",
+   "ultimate": "godspeed",
+   "sheet": "res://assets/battle/sheets/killua.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/killua.png"
+  },
+  {
+   "id": "deku",
+   "name": "Izuku Midoriya",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 104,
+   "atk": 13,
+   "def": 11,
+   "spd": 13,
+   "moves": [
+    "smash_kick",
+    "full_cowl",
+    "delaware_smash",
+    "detroit_smash"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A determined young hero learning to control huge power.",
+   "ultimate": "detroit_smash",
+   "sheet": "res://assets/battle/sheets/deku.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/deku.png"
+  },
+  {
+   "id": "all_might",
+   "name": "All Might",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 118,
+   "atk": 14,
+   "def": 12,
+   "spd": 9,
+   "moves": [
+    "texas_smash",
+    "carolina_smash",
+    "oklahoma_smash",
+    "plus_ultra_smash"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "The Symbol of Peace. Huge, smiling and very strong.",
+   "ultimate": "plus_ultra_smash",
+   "sheet": "res://assets/battle/sheets/all_might.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/all_might.png"
+  },
+  {
+   "id": "asta",
+   "name": "Asta",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 108,
+   "atk": 14,
+   "def": 12,
+   "spd": 9,
+   "moves": [
+    "demon_slasher",
+    "anti_magic",
+    "bull_thrust",
+    "black_divider"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A loud, tireless knight with no magic and swords that cut it.",
+   "ultimate": "black_divider",
+   "sheet": "res://assets/battle/sheets/asta.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/asta.png"
+  },
+  {
+   "id": "bane",
+   "name": "Bane",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 122,
+   "atk": 14,
+   "def": 13,
+   "spd": 7,
+   "moves": [
+    "heavy_haymaker",
+    "venom_boost",
+    "back_breaker",
+    "venom_slam"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A brilliant brute whose Venom makes him huge and very hard to stop.",
+   "ultimate": "venom_slam",
+   "sheet": "res://assets/battle/sheets/bane.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/bane.png"
+  },
+  {
+   "id": "harley_quinn",
+   "name": "Harley Quinn",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 98,
+   "atk": 12,
+   "def": 10,
+   "spd": 15,
+   "moves": [
+    "bat_swing",
+    "cartwheel_kick",
+    "pop_gun",
+    "big_mallet_swing"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A wild, giggling acrobat with a giant mallet and no plan at all.",
+   "ultimate": "big_mallet_swing",
+   "sheet": "res://assets/battle/sheets/harley_quinn.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/harley_quinn.png"
+  },
+  {
+   "id": "vergil",
+   "name": "Vergil",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 100,
+   "atk": 14,
+   "def": 10,
+   "spd": 14,
+   "moves": [
+    "yamato_slash",
+    "summoned_swords",
+    "rapid_slash",
+    "judgment_cut_end"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "Dante's cold twin brother. Calm, precise and hungry for power.",
+   "ultimate": "judgment_cut_end",
+   "sheet": "res://assets/battle/sheets/vergil.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/vergil.png"
+  },
+  {
+   "id": "heihachi",
+   "name": "Heihachi Mishima",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 116,
+   "atk": 14,
+   "def": 12,
+   "spd": 9,
+   "moves": [
+    "demon_slayer",
+    "wind_godfist",
+    "demon_scissors",
+    "thunder_god_fist"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "An old but iron-hard martial arts master who trusts no one.",
+   "ultimate": "thunder_god_fist",
+   "sheet": "res://assets/battle/sheets/heihachi.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/heihachi.png"
+  },
+  {
+   "id": "scorpion",
+   "name": "Scorpion",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 104,
+   "atk": 13,
+   "def": 11,
+   "spd": 13,
+   "moves": [
+    "ninja_strike",
+    "teleport_punch",
+    "hellfire_breath",
+    "hellfire_spear"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A vengeful ninja spirit who pulls foes in with his spear.",
+   "ultimate": "hellfire_spear",
+   "sheet": "res://assets/battle/sheets/scorpion.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/scorpion.png"
+  },
+  {
+   "id": "green_lantern",
+   "name": "Green Lantern",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 106,
+   "atk": 12,
+   "def": 12,
+   "spd": 12,
+   "moves": [
+    "ring_blast",
+    "lantern_shield",
+    "green_mallet",
+    "ring_construct"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A test pilot whose ring makes anything he can imagine out of green light.",
+   "ultimate": "ring_construct",
+   "sheet": "res://assets/battle/sheets/green_lantern.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/green_lantern.png"
+  },
+  {
+   "id": "black_adam",
+   "name": "Black Adam",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 114,
+   "atk": 14,
+   "def": 12,
+   "spd": 11,
+   "moves": [
+    "god_punch",
+    "sky_dive",
+    "lightning_call",
+    "shazam_strike"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "An ancient champion with the power of the gods and no patience.",
+   "ultimate": "shazam_strike",
+   "sheet": "res://assets/battle/sheets/black_adam.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/black_adam.png"
+  },
+  {
+   "id": "lex_luthor",
+   "name": "Lex Luthor",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 112,
+   "atk": 13,
+   "def": 14,
+   "spd": 8,
+   "moves": [
+    "suit_punch",
+    "missile_pod",
+    "force_field",
+    "kryptonite_cannon"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A genius billionaire in a powerful armoured war suit.",
+   "ultimate": "kryptonite_cannon",
+   "sheet": "res://assets/battle/sheets/lex_luthor.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/lex_luthor.png"
+  },
+  {
+   "id": "sub_zero",
+   "name": "Sub-Zero",
+   "kind": "humanmon",
+   "stone": "time",
+   "hp": 106,
+   "atk": 13,
+   "def": 12,
+   "spd": 11,
+   "moves": [
+    "frost_jab",
+    "ice_slide",
+    "ice_ball",
+    "ice_klone_blast"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A calm ninja who freezes his foes solid.",
+   "ultimate": "ice_klone_blast",
+   "sheet": "res://assets/battle/sheets/sub_zero.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/sub_zero.png"
+  },
+  {
+   "id": "jotaro",
+   "name": "Jotaro Kujo",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 110,
+   "atk": 14,
+   "def": 12,
+   "spd": 10,
+   "moves": [
+    "star_finger",
+    "star_punch",
+    "star_breath",
+    "ora_rush"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A cool, quiet student with the spirit Star Platinum.",
+   "ultimate": "ora_rush",
+   "sheet": "res://assets/battle/sheets/jotaro.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/jotaro.png"
+  },
+  {
+   "id": "raiden",
+   "name": "Raiden",
+   "kind": "humanmon",
+   "stone": "soul",
+   "hp": 104,
+   "atk": 13,
+   "def": 11,
+   "spd": 13,
+   "moves": [
+    "thunder_palm",
+    "torpedo_dive",
+    "electric_fly",
+    "lightning_storm"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "The thunder god who protects Earthrealm with lightning.",
+   "ultimate": "lightning_storm",
+   "sheet": "res://assets/battle/sheets/raiden.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/raiden.png"
+  },
+  {
+   "id": "chun_li",
+   "name": "Chun-Li",
+   "kind": "humanmon",
+   "stone": "space",
+   "hp": 100,
+   "atk": 12,
+   "def": 11,
+   "spd": 15,
+   "moves": [
+    "palm_strike",
+    "lightning_legs",
+    "spinning_bird",
+    "kikoken"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "The strongest woman in the world, with the fastest kicks.",
+   "ultimate": "kikoken",
+   "sheet": "res://assets/battle/sheets/chun_li.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/chun_li.png"
+  },
+  {
+   "id": "lara_croft",
+   "name": "Lara Croft",
+   "kind": "humanmon",
+   "stone": "mind",
+   "hp": 102,
+   "atk": 12,
+   "def": 11,
+   "spd": 14,
+   "moves": [
+    "dual_pistols",
+    "climbing_axe",
+    "rope_arrow",
+    "explosive_arrow"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A fearless explorer with twin pistols and a climbing axe.",
+   "ultimate": "explosive_arrow",
+   "sheet": "res://assets/battle/sheets/lara_croft.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/lara_croft.png"
+  },
+  {
+   "id": "shao_kahn",
+   "name": "Shao Kahn",
+   "kind": "humanmon",
+   "stone": "power",
+   "hp": 124,
+   "atk": 15,
+   "def": 12,
+   "spd": 7,
+   "moves": [
+    "emperor_punch",
+    "emperor_taunt",
+    "wrath_shoulder",
+    "wrath_hammer"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "The giant Outworld emperor with a skull helmet and a war hammer.",
+   "ultimate": "wrath_hammer",
+   "sheet": "res://assets/battle/sheets/shao_kahn.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/shao_kahn.png"
+  },
+  {
+   "id": "akuma",
+   "name": "Akuma",
+   "kind": "humanmon",
+   "stone": "reality",
+   "hp": 100,
+   "atk": 15,
+   "def": 10,
+   "spd": 13,
+   "moves": [
+    "demon_punch",
+    "gou_hadoken",
+    "gou_shoryuken",
+    "raging_demon"
+   ],
+   "move_levels": [
+    1,
+    1,
+    5,
+    12
+   ],
+   "description": "A master of the dark fist who holds nothing back.",
+   "ultimate": "raging_demon",
+   "sheet": "res://assets/battle/sheets/akuma.png",
+   "field_sheet": "res://assets/overworld/people/new_heroes/akuma.png"
   }
  ]
 }

@@ -16,6 +16,8 @@ var facing := "down"
 var moving := false
 var kind := "person"        # person | blot | wild | hero (a map person drawn with their battle sheet)
 var glow := Color.WHITE     # wild: its Stone's colour
+## Drawn from a 3 x 4 walking sheet (people, and wild heroes that have a map sheet of their own).
+var walker := false
 var _t := 0.0
 var actor_id := ""
 var data: Dictionary = {}   # the map entry (npc or blot)
@@ -34,7 +36,9 @@ func setup(tex: Texture2D, kind_: String, c: Vector2i, f: String, map_: TownMap)
 	map = map_
 	sprite = Sprite2D.new()
 	sprite.texture = tex
-	if kind == "person":
+	# A wild hero with a 96 x 192 map sheet walks like a person (and still glows); others show their battle sheet.
+	walker = kind == "person" or (kind == "wild" and tex != null and tex.get_width() == 96 and tex.get_height() == 192)
+	if walker:
 		sprite.hframes = 3
 		sprite.vframes = 4
 		sprite.offset = Vector2(0, -22)
@@ -84,9 +88,9 @@ func face(f: String) -> void:
 	if not ROWS.has(f):
 		return
 	facing = f
-	if kind == "person":
+	if walker:
 		sprite.frame = ROWS[f] * 3
-	elif (kind == "wild" or kind == "hero") and (f == "left" or f == "right"):
+	elif (kind == "wild" or kind == "hero") and not walker and (f == "left" or f == "right"):
 		sprite.flip_h = f == "left"   # battle sheets face right
 
 
@@ -145,7 +149,7 @@ func begin_step(dir: String, ticks: int) -> void:
 	_walk_ticks = maxi(1, ticks)
 	_walk_row = int(ROWS.get(dir, 0))
 	frame_walk = true
-	if kind == "person":
+	if walker:
 		_step_toggle = not _step_toggle
 		sprite.frame = _walk_row * 3 + (1 if _step_toggle else 2)
 
@@ -165,7 +169,7 @@ func begin_hop(dir: String, ticks: int) -> void:
 	_walk_ticks = maxi(1, ticks)
 	_walk_row = int(ROWS.get(dir, 0))
 	frame_walk = true
-	if kind == "person":
+	if walker:
 		_step_toggle = not _step_toggle
 		sprite.frame = _walk_row * 3 + (1 if _step_toggle else 2)
 	queue_redraw()
@@ -180,7 +184,7 @@ func advance_ticks(n: int) -> int:
 	if hopping:
 		sprite.position.y = -roundf(sin(PI * k) * HOP_HEIGHT)
 		queue_redraw()
-	if kind == "person" and _walk_tick * 2 >= _walk_ticks:
+	if walker and _walk_tick * 2 >= _walk_ticks:
 		sprite.frame = _walk_row * 3
 	if _walk_tick < _walk_ticks:
 		return -1
@@ -246,6 +250,9 @@ func _process(delta: float) -> void:
 		sprite.frame = int(_wobble / 0.35) % 2
 	elif kind == "wild" or kind == "hero":
 		_t += delta
+		if walker:
+			queue_redraw()
+			return
 		sprite.frame = int(_t * 8.0) % 6
 		queue_redraw()
 

@@ -24,7 +24,8 @@ const SPREAD := ["aard", "gaara_quicksand_wave", "gaara_desert_burial", "ink_flo
 	"thunderclap", "thunderstorm", "sith_storm", "web_storm", "worldbreaker_smash", "madara_majestic_destroyer_flame",
 	"hell_sweep", "witcher_whirl", "odm_spin", "blades_of_chaos_cyclone", "jotun_mischief_storm", "missiles",
 	"malevolent_shrine", "unlimited_void", "rock_lee_leaf_whirlwind", "ki_blast_volley", "naruto_clone_barrage",
-	"madara_meteor_descent", "knife_barrage", "batmobile_vulcan_barrage"]
+	"madara_meteor_descent", "knife_barrage", "batmobile_vulcan_barrage", "lightning_storm", "explosive_arrow",
+	"missile_pod", "ice_klone_blast"]
 
 
 static func is_spread(mid: String) -> bool:

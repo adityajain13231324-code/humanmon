@@ -419,7 +419,9 @@ func _make_wild(w: Dictionary, c: Vector2i) -> Actor:
 	var d: CharacterDef = content.get_character(str(w["id"]))
 	if d == null or d.sheet == "" or not ResourceLoader.exists(d.sheet):
 		return null
-	var a := _make_actor(str(w["key"]), "wild", load(d.sheet), c, ["left", "right"][_rng.randi() % 2])
+	# a hero with a map sheet of its own walks about on it; the rest stand on their battle sheet's idle row
+	var look := d.field_sheet if d.field_sheet != "" and ResourceLoader.exists(d.field_sheet) else d.sheet
+	var a := _make_actor(str(w["key"]), "wild", load(look), c, ["left", "right"][_rng.randi() % 2])
 	a.glow = Stones.color(d.stone)
 	a.data = w
 	wilds[a.actor_id] = a

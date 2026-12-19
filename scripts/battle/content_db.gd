@@ -28,7 +28,7 @@ const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_el
 	"batman_arkham", "miles_morales", "spider_man_2099", "joker", "superman",
 	"naruto", "sasuke", "kakashi", "itachi", "madara", "minato", "rock_lee", "gaara",
 	"luffy", "saitama", "wonder_woman", "sukuna", "levi_ackerman", "geralt", "master_chief", "tanjiro", "sung_jinwoo",
-	"cloud_strife", "ryu", "dante", "wesker", "kazuya"]
+	"cloud_strife", "ryu", "dante", "wesker", "kazuya", "gon", "killua", "deku", "all_might", "asta", "bane", "harley_quinn", "vergil", "heihachi", "scorpion", "green_lantern", "black_adam", "lex_luthor", "sub_zero", "jotaro", "raiden", "chun_li", "lara_croft", "shao_kahn", "akuma"]
 
 var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef
