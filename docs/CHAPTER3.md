@@ -232,6 +232,21 @@ America and Thor. Time beats Mind and Space, so Tamsin and Clementine point Iron
   behind the counter and you fade into the light (door style `counter` in `data/maps/door_frames.json`).
 - `tools/playthrough.gd` captures real-game frames of wild walkers and a wild battle start for checking by eye.
 
+## Feel and slow machines (Dec 19)
+
+- Every button gives the same small answer when pressed: a quick squash-and-back and the confirm sound, unless the
+  screen played its own sound for that press (`Main._press_feedback`). Reduced motion keeps the sound only.
+- Text is about 30% quicker at each Text speed (conversations 34/70/150 letters a second, battle 45/95/200).
+- Cutscenes you've watched (in any save) show a Skip button (or Esc) the next time. Skipping runs the whole scene at
+  ten times speed under a dark screen with no sounds, so flags and positions end up exactly as if watched; a question
+  in the middle stops the skip. Scenes are named by their map and first line (`progress.seen_scenes`).
+  Test: `tests/scene_skip_test.gd`.
+- Options > Display > Low effects: no drifting cloud shadows, chimney smoke, fireflies, rain streaks or lightning
+  flashes, fewer route birds and leaves, half the battle sparks. Light and weather colour stay.
+- `tools/perf_probe.gd` measures each busy place. Game logic is 1 to 2 ms a frame; drawing is the cost. The screen
+  fade and the lightning flash were drawn over the whole screen every frame even when clear; they are now hidden
+  when clear (about 4 ms a frame on this software renderer).
+
 ## Not done yet (good next steps)
 
 - STILL, the Time Stone's field power (freeze pendulums and gears). The Gear Hall's pendulum is ready for it.

@@ -91,7 +91,7 @@ func _set_in_options(t: TitleMenu, name: String, key: Key, capture: String = "")
 		return
 	await _key(KEY_E)
 	await _key(KEY_E)
-	for i in 3:
+	for i in 2:   # Clock, Weather, Title look
 		await _key(KEY_DOWN)
 	_check(options.index == title_row and options.tab == 2, "Title look is reachable in the Display tab")
 	var back_rect: Rect2 = options.call("_row_rect", SettingsScreen.ROWS.size() - 1)

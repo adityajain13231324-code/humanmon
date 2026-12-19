@@ -163,10 +163,13 @@ func tick(delta: float, player_cell: Vector2i) -> void:
 
 
 func _apply() -> void:
-	var reduced := bool(_settings().get("reduced_motion", false))
+	# Low effects (for slow laptops and phones) keeps the light and the weather's colour but drops what moves:
+	# drifting cloud shadows, smoke, fireflies, rain streaks and lightning flashes.
+	var low := bool(_settings().get("low_effects", false))
+	var reduced := bool(_settings().get("reduced_motion", false)) or low
 	_shade.reduced = reduced
 	_shade.tint = _tint
-	_shade.cloud_amount = 0.0 if not outdoors else (1.0 - night) * (1.0 - rain) * (1.6 if weather == "cloudy" else 1.0)
+	_shade.cloud_amount = 0.0 if not outdoors or low else (1.0 - night) * (1.0 - rain) * (1.6 if weather == "cloudy" else 1.0)
 	_shade.wind = 1.0 + rain * 2.0
 	if _lights != null:
 		var lit := maxf(night, rain * 0.45)
@@ -181,6 +184,7 @@ func _apply() -> void:
 	_screen.reduced = reduced
 	if reduced or not outdoors or weather != "storm":
 		_clear_lightning()
+	_bolt.visible = _bolt.color.a > 0.002   # an unseen full-screen rect still costs a full-screen draw
 
 
 func _clear_lightning() -> void:
@@ -192,7 +196,8 @@ func _clear_lightning() -> void:
 
 func _lightning() -> void:
 	_clear_lightning()
-	if not bool(_settings().get("reduced_motion", false)):
+	if not bool(_settings().get("reduced_motion", false)) and not bool(_settings().get("low_effects", false)):
+		_bolt.visible = true
 		_bolt_tween = _bolt.create_tween()
 		_bolt_tween.tween_property(_bolt, "color:a", 0.75, 0.04)
 		_bolt_tween.tween_property(_bolt, "color:a", 0.1, 0.08)

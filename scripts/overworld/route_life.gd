@@ -89,7 +89,7 @@ func _place(actors: Node2D, map: TownMap, spot: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	var settings: Dictionary = _main.get("settings")
-	var reduced := bool(settings.get("reduced_motion", false))
+	var reduced := bool(settings.get("reduced_motion", false)) or bool(settings.get("low_effects", false))
 	var night := WorldTime.night_amount(WorldTime.now(_story, settings))
 	var weather := WorldTime.weather(_story, settings)
 	var dry := weather != "rain" and weather != "storm"

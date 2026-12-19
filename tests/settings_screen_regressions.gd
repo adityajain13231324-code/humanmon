@@ -170,7 +170,7 @@ func _run() -> void:
 	await _key(KEY_RIGHT)
 	_check(_opts.tab == 2 and _opts.get("_tabs_focused"), "Left/Right on the focused tab row switches pages")
 	await _key(KEY_DOWN)
-	for i in 3:
+	for i in 2:   # Clock, Weather, Title look (Clock on screen lives on the Text page)
 		await _key(KEY_DOWN)
 	_check(_selected() == "title_theme", "Display includes the title look before Reduced Motion")
 	await _axis(JOY_AXIS_LEFT_Y, 0.88)

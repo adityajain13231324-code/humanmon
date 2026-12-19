@@ -16,7 +16,7 @@ var content: ContentDB
 ## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
 	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "partner": false, "partner_v2": true, "fullscreen": false,
-	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle"}
+	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle", "low_effects": false}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -107,6 +107,7 @@ var music_now := ""
 var _music: AudioStreamPlayer
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
+var muted_for_skip := false   # a seen cutscene is being skipped: no sounds while it races through
 ## Remembered arena choices so "Back to Arena" keeps the setup.
 var training_choice := {"fighter": "iron_man", "roster_page": 0}
 var arena_choice := {
@@ -143,6 +144,7 @@ var _help_rich: RichTextLabel
 func _ready() -> void:
 	theme = UIKit.make_theme()
 	_setup_sfx()
+	get_tree().node_added.connect(_on_node_added)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_DB
 	add_child(_music)
@@ -654,10 +656,34 @@ func sfx(sound_name: String) -> void:
 	sfx_pitched(sound_name, 1.0)
 
 
+## Every button in the game gives the same small answer when pressed: a quick squash-and-back, and the confirm
+## sound unless the screen already played a sound of its own for that press (checked at the end of the frame).
+func _on_node_added(n: Node) -> void:
+	if n is BaseButton and not n.has_meta("no_press_feedback"):
+		var cb := _press_feedback.bind(n)
+		if not (n as BaseButton).pressed.is_connected(cb):   # a button moved to a new parent is added again
+			(n as BaseButton).pressed.connect(cb)
+
+
+func _press_feedback(b: BaseButton) -> void:
+	_check_press_sound.call_deferred(sfx_log.size())
+	if bool(settings.get("reduced_motion", false)) or not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	b.pivot_offset = b.size * 0.5
+	var tw := b.create_tween()
+	tw.tween_property(b, "scale", Vector2(0.94, 0.94), 0.04)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _check_press_sound(before: int) -> void:
+	if sfx_log.size() == before:
+		sfx("menu_select")
+
+
 ## Plays a sound a little higher or lower (1.0 = as recorded). The log keeps the plain name.
 func sfx_pitched(sound_name: String, pitch: float) -> void:
 	sfx_log.append(sound_name)
-	if not bool(settings.get("sound", true)) or not _sfx.has(sound_name):
+	if muted_for_skip or not bool(settings.get("sound", true)) or not _sfx.has(sound_name):
 		return
 	var p: AudioStreamPlayer = _sfx[sound_name]
 	p.pitch_scale = clampf(pitch, 0.5, 2.0)

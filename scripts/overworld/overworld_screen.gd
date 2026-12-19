@@ -926,6 +926,10 @@ func _show_banner() -> void:
 # ================================================================== every frame
 
 func _process(delta: float) -> void:
+	if _skipping and Time.get_ticks_msec() - _skip_started > 15000:
+		_stop_skip()   # something waits on the player (a walk or a pick): stop racing and let them see it
+	if _flash != null:
+		_flash.visible = _flash.color.a > 0.002   # an unseen full-screen rect still costs a full-screen draw
 	if player == null:
 		return
 	for dir: String in _suppressed_dirs.keys():
@@ -1023,6 +1027,10 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _skip_btn != null and _skip_btn.visible and event.is_action_pressed("ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_start_skip()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _movement_allowed() and not player.moving and _near_west_sign():
 		var local: Vector2 = _world.get_global_transform_with_canvas().affine_inverse() * event.position
 		if WestTrail.SIGN_HIT.has_point(local):
@@ -2521,8 +2529,105 @@ func release_camera(seconds: float) -> void:
 	cam_follow = true
 
 
+# ------------------------------------------------------------------ skipping scenes you've seen
+# A cutscene runs between its film bars. Its first spoken line names it; once you've watched it (in any save) a
+# Skip button shows the next time it plays. Skipping still runs every step of the scene (so the story moves on the
+# same way) but very fast, under a dark screen and with no sounds; a question in the middle stops the skip.
+const SKIP_SPEED := 10.0
+var _scene_on := false
+var _scene_key := ""
+var _skipping := false
+var _skip_btn: Button
+var _skip_shade: ColorRect
+var _skip_started := 0
+
+
+func _scene_mark(on: bool) -> void:
+	if on and not _scene_on:
+		_scene_on = true
+		_scene_key = ""
+		if dialog != null and not dialog.line_started.is_connected(_scene_line):
+			dialog.line_started.connect(_scene_line)
+			dialog.choice_started.connect(_stop_skip)
+	elif not on and _scene_on:
+		_scene_on = false
+		if _scene_key != "":
+			var seen: Array = (main.get("progress") as Dictionary).get("seen_scenes", [])
+			if not seen.has(_scene_key):
+				seen.append(_scene_key)
+				(main.get("progress") as Dictionary)["seen_scenes"] = seen
+		_stop_skip()
+		if _skip_btn != null:
+			_skip_btn.visible = false
+
+
+func _scene_line(text: String) -> void:
+	if not _scene_on or _scene_key != "":
+		return
+	_scene_key = (map.id + "|" + text).md5_text().substr(0, 16)
+	var seen: Array = (main.get("progress") as Dictionary).get("seen_scenes", [])
+	if seen.has(_scene_key) and not _skipping:
+		_show_skip()
+
+
+func _show_skip() -> void:
+	if _skip_btn == null:
+		_skip_btn = Button.new()
+		_skip_btn.text = "Skip  (Esc)"
+		_skip_btn.focus_mode = Control.FOCUS_NONE
+		_skip_btn.add_theme_font_size_override("font_size", 12)
+		_skip_btn.position = Vector2(VIEW.x - 96, 6)
+		_skip_btn.size = Vector2(88, 22)
+		_skip_btn.pressed.connect(_start_skip)
+		add_child(_skip_btn)
+	move_child(_skip_btn, -1)
+	_skip_btn.visible = true
+
+
+func _start_skip() -> void:
+	if _skipping or not _scene_on:
+		return
+	_skipping = true
+	_skip_started = Time.get_ticks_msec()
+	if _skip_btn != null:
+		_skip_btn.visible = false
+	if _skip_shade == null:
+		_skip_shade = ColorRect.new()
+		_skip_shade.color = Color(0, 0, 0, 0.88)
+		_skip_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_skip_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var l := Label.new()
+		l.text = "Skipping..."
+		l.position = Vector2(VIEW.x - 110, VIEW.y - 30)
+		l.add_theme_font_size_override("font_size", 14)
+		_skip_shade.add_child(l)
+		add_child(_skip_shade)
+	move_child(_skip_shade, -1)
+	_skip_shade.visible = true
+	dialog.fast_forward = true
+	main.set("muted_for_skip", true)
+	Engine.time_scale = SKIP_SPEED
+
+
+func _stop_skip() -> void:
+	if not _skipping:
+		return
+	_skipping = false
+	Engine.time_scale = 1.0
+	main.set("muted_for_skip", false)
+	if dialog != null:
+		dialog.fast_forward = false
+	if _skip_shade != null:
+		_skip_shade.visible = false
+
+
+func _exit_tree() -> void:
+	_stop_skip()
+
+
 ## Black film bars slide in from the top and bottom (or out again).
 func cinema_bars(on: bool, seconds := 0.45) -> void:
+	_scene_mark(on)
 	if _cinema_bars.is_empty():
 		for i in 2:
 			var bar := ColorRect.new()

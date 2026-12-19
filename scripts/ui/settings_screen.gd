@@ -15,7 +15,7 @@ const INFO := Rect2(87, 313, 466, 24)
 const FONT_SIZE := 14
 const HELP_SIZE := 12
 const TABS := ["SOUND", "TEXT", "DISPLAY", "BATTLE", "CONTROLS"]
-const TAB_ROWS := [[0, 1, 2, 3, 4], [5], [6, 7, 8, 9, 12, 13], [10, 11], [14, 15]]
+const TAB_ROWS := [[0, 1, 2, 3, 4], [5, 8], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15]]
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -37,6 +37,7 @@ const ROWS := [
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
 	["run_style", "Running", "choice", [["toggle", "Toggle"], ["hold", "Hold"]], "Toggle: tap Shift to switch. Hold: run while Shift is held."],
 	["partner", "Partner follows", "bool", [], "Your lead hero walks behind you outdoors. Face them and press Z to talk."],
+	["low_effects", "Low effects", "bool", [], "Smoother on slow laptops and phones: fewer particles and moving effects."],
 	["", "Back", "back", [], "Close the options."],
 ]
 

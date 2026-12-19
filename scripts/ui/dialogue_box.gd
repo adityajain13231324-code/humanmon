@@ -16,8 +16,8 @@ signal _picked(index: int)
 const BOX_RECT := Rect2(8, 262, 624, 92)
 const TEXT_COLOR := Color("343444")
 const SHADOW_COLOR := Color("d4d4dc")
-const CHARS_PER_SEC := 55.0
-const SPEEDS := {"slow": 30.0, "normal": 55.0, "fast": 110.0, "instant": 100000.0}
+const CHARS_PER_SEC := 70.0
+const SPEEDS := {"slow": 34.0, "normal": 70.0, "fast": 150.0, "instant": 100000.0}
 ## Holding Z / Enter / Space or the left mouse button speeds through talk: after HOLD_AFTER seconds the
 ## letters type HOLD_SPEED times faster, and a finished line moves on by itself after HOLD_PAUSE seconds.
 ## A quick tap works exactly as before, and a choice (YES/NO, a list) always waits for a fresh press.
@@ -159,6 +159,12 @@ func _hide_all() -> void:
 
 
 ## Shows each line in turn. A line starting with "Name: " shows Name in the tag instead of `speaker`.
+## A cutscene being skipped: every line shows at once and moves on by itself (a choice still waits for you).
+var fast_forward := false
+signal line_started(text: String)
+signal choice_started
+
+
 func say(lines: Array, speaker := "") -> void:
 	active = true
 	visible = true
@@ -179,6 +185,7 @@ func say(lines: Array, speaker := "") -> void:
 		_name_panel.visible = who != ""
 		_show_face(_face_id(who), tag)
 		_label.text = line
+		line_started.emit(line)
 		_label.visible_characters = 0
 		_shown = 0.0
 		if who != last_speaker and _face_frame.visible:
@@ -200,6 +207,7 @@ func say(lines: Array, speaker := "") -> void:
 func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at := Vector2(-1, -1), gold := false) -> int:
 	active = true
 	visible = true
+	choice_started.emit()
 	if gold:
 		_panel.add_theme_stylebox_override("panel", gold_style())
 		_choice_panel.add_theme_stylebox_override("panel", gold_style(true))
@@ -276,6 +284,13 @@ func _process(delta: float) -> void:
 		return
 	_hold_t = _hold_t + delta if _advance_held() else 0.0
 	var holding := _hold_t >= HOLD_AFTER
+	if fast_forward and not _choosing:
+		if _typing:
+			_label.visible_characters = -1
+			_typing = false
+		elif _panel.visible and Engine.get_process_frames() != _wait_frame:
+			_next.emit()
+		return
 	if _typing:
 		var speed := _speed() * (HOLD_SPEED if holding else 1.0)
 		_shown += delta * speed

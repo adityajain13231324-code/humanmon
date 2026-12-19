@@ -43,6 +43,13 @@ static func clean(data: Dictionary, content: ContentDB) -> Dictionary:
 				out["flags"][str(key)] = data["flags"][key]
 	if typeof(data.get("settings")) == TYPE_DICTIONARY:
 		out["settings"] = _clean_settings(data["settings"])
+	# cutscenes you've watched (any save), so a later playthrough can skip them: short text keys only
+	if typeof(data.get("seen_scenes")) == TYPE_ARRAY:
+		var seen: Array[String] = []
+		for k in data["seen_scenes"]:
+			if typeof(k) == TYPE_STRING and str(k).length() <= 40 and not seen.has(str(k)) and seen.size() < 500:
+				seen.append(str(k))
+		out["seen_scenes"] = seen
 	var story := Story.clean(data.get("story"), content)
 	if not story.is_empty():
 		out["story"] = story
@@ -51,7 +58,7 @@ static func clean(data: Dictionary, content: ContentDB) -> Dictionary:
 
 static func _clean_settings(data: Dictionary) -> Dictionary:
 	var out := {}
-	for key in ["reduced_motion", "sound", "music", "weather", "hud", "partner", "partner_v2", "fullscreen"]:
+	for key in ["reduced_motion", "sound", "music", "weather", "hud", "partner", "partner_v2", "fullscreen", "low_effects"]:
 		if typeof(data.get(key)) == TYPE_BOOL:
 			out[key] = data[key]
 	for key in ["music_vol", "sfx_vol", "ambience_vol"]:

@@ -889,6 +889,8 @@ func _sprite_center(side: int) -> Vector2:
 func _burst(at: Vector2, col: Color, n: int, speed: float) -> void:
 	if _reduced():
 		return
+	if _low_effects():
+		n = maxi(3, int(n * 0.5))   # Low effects: half the sparks
 	for i in n:
 		var ang := TAU * float(i) / float(n) + randf_range(-0.2, 0.2)
 		_sparks.append({"pos": at, "vel": Vector2.from_angle(ang) * speed * randf_range(0.6, 1.2), "t": 0.0,
@@ -1704,7 +1706,7 @@ func _say(txt: String, automatic := false) -> void:
 
 func _chars_per_sec() -> float:
 	var st: Dictionary = main.get("settings")
-	return float({"slow": 40.0, "normal": 75.0, "fast": 150.0, "instant": 100000.0}.get(str(st.get("text_speed", "normal")), 75.0))
+	return float({"slow": 45.0, "normal": 95.0, "fast": 200.0, "instant": 100000.0}.get(str(st.get("text_speed", "normal")), 95.0))
 
 
 func _do_advance() -> void:
@@ -1723,6 +1725,10 @@ func _do_advance() -> void:
 	_waiting = false
 	_auto_advance_left = -1.0
 	advance.emit()
+
+
+func _low_effects() -> bool:
+	return main != null and bool((main.get("settings") as Dictionary).get("low_effects", false))
 
 
 func _reduced() -> bool:
