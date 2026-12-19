@@ -25,16 +25,18 @@ func _initialize() -> void:
 			var cell := Vector2i(int(w["x"]), int(w["y"]))
 			var f := DoorOpening.frame_at(id, cell)
 			if str(w.get("to", "")) == "kogane_tea_stall":
-				check(f.is_empty(), "the open tea stall counter has no door to open")
-				continue
+				# an open counter: no door, its lamp warms up as you step up to it
+				check(str(f.get("style", "")) == "counter", "the open tea stall counter lights up as you step in")
 			check(not f.is_empty(), "%s door %s has an opening" % [id, cell])
 			if f.is_empty():
 				continue
 			var d := DoorOpening.make(f, [])
 			check(Rect2(Vector2.ZERO, size).encloses(d.rect) and d.rect.size.x >= 20 and d.rect.size.y >= 28, "%s door %s opening is a sensible size inside the map" % [id, cell])
 			var near := Rect2(Vector2(cell) * map.tile - Vector2(40, 60), Vector2(map.tile + 80, map.tile + 70))
+			if d.style == "counter":
+				near = near.grow_side(SIDE_TOP, 20.0)   # the lit space is behind the counter, a little higher
 			check(near.encloses(d.rect), "%s door %s opening sits over its warp" % [id, cell])
-			check(d.style in ["swing", "double", "slide", "curtain"], "%s door %s has a known style" % [id, cell])
+			check(d.style in ["swing", "double", "slide", "curtain", "counter"], "%s door %s has a known style" % [id, cell])
 			d.free()
 	# --- dark maps
 	var cave := CaveLight.settings_for("sable_ink_cave")

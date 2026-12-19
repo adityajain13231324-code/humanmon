@@ -8,7 +8,9 @@ extends Node2D
 
 ## How each kind of door sounds (pitch of the door / door_close sounds): heavy double doors lower, paper slides and
 ## cloth curtains lighter.
-const SOUND_PITCH := {"swing": 1.0, "double": 0.86, "slide": 1.3, "curtain": 1.55}
+const SOUND_PITCH := {"swing": 1.0, "double": 0.86, "slide": 1.3, "curtain": 1.55, "counter": 1.7}
+## An open shop counter (the Kogane tea stall) has no door: its lamp warms up and you step up into the light.
+const WARM := Color(1.0, 0.76, 0.42)
 const FRAMES_PATH := "res://data/maps/door_frames.json"
 const VOID := Color(0.02, 0.02, 0.035)
 const OPEN_TIME := 0.16
@@ -56,6 +58,12 @@ func _draw() -> void:
 	if style == "curtain":
 		draw_rect(rect, Color(VOID, 0.92 * k))
 		return
+	if style == "counter":
+		# the stall's lamp warms the space behind the counter, soft at the edges
+		var top := Rect2(rect.position, Vector2(rect.size.x, rect.size.y * 0.62))
+		for i in 4:
+			draw_rect(top.grow(-3.0 * i), Color(WARM, 0.13 * k))
+		return
 	draw_rect(rect, VOID)
 	# a faint floor line, so the doorway reads as a room and not a hole
 	draw_rect(Rect2(rect.position.x, rect.end.y - 2, rect.size.x, 2), Color(0.16, 0.13, 0.12, 0.8))
@@ -97,12 +105,17 @@ func play_enter(who: Actor, host: Node) -> void:
 	await _walk(who, host, Vector2(roundf(rect.get_center().x), rect.end.y - STEP_IN), true)
 
 
+## Where a hidden hero fades to and from: the dark of a room, or the lamplight of an open counter.
+func _gone() -> Color:
+	return Color(WARM, 0.0) if style == "counter" else Color(0.15, 0.15, 0.2, 0.0)
+
+
 ## Leaving: starts open with `who` hidden in the doorway, walks them out to where they stand, then closes the door.
 func play_exit(who: Actor, host: Node) -> void:
 	k = 1.0
 	var home := who.position
 	who.position = Vector2(roundf(rect.get_center().x), rect.end.y - STEP_IN)
-	who.modulate = Color(0.15, 0.15, 0.2, 0.0)
+	who.modulate = _gone()
 	await _walk(who, host, home, false)
 	who.position = home
 	who.z_index = 0
@@ -119,7 +132,7 @@ func _walk(who: Actor, host: Node, to: Vector2, into_dark: bool) -> void:
 	tw.tween_property(who, "position", to, time)
 	# fade into the dark over the last part of the walk in (or out of it over the first part of the walk out)
 	if into_dark:
-		tw.tween_property(who, "modulate", Color(0.15, 0.15, 0.2, 0.0), time * 0.45).set_delay(time * 0.55)
+		tw.tween_property(who, "modulate", _gone(), time * 0.45).set_delay(time * 0.55)
 	else:
 		tw.tween_property(who, "modulate", Color.WHITE, time * 0.45)
 	var steps := maxi(2, int(round(time / 0.1)))

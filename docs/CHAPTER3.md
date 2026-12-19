@@ -206,6 +206,17 @@ team at the Clock Warden (starter Lv 22, Kratos 24, Dio 23, two Lv 20s) wins 88%
 America and Thor. Time beats Mind and Space, so Tamsin and Clementine point Iron Man players to a Soul or Reality hero
 (Aerith in the Clock Garden): with her the Iron Man team wins 100%. See `docs/IMPLEMENTATION_DECISIONS.md`.
 
+## Polish pass (Dec 19)
+
+- 2v2 attack strips: a wide move strip's effect half is stretched about the hero's front edge so it lands on the
+  foe it hits (the middle of both foes for a spread move). Single battles draw strips as before. See
+  `FighterSprite.reach` and `BattleScreen._strip_reach`.
+- Big effects that touched the top or far edge of their frame (Hulk's gamma pillars, Aerith's light column and 59
+  more) now fade out instead of stopping in a straight line: `tools/soften_strip_edges.py`, safe to run again.
+- The Kogane tea stall is an open counter, so it has no door: as you step up, the stall's lamp warms the space
+  behind the counter and you fade into the light (door style `counter` in `data/maps/door_frames.json`).
+- `tools/playthrough.gd` captures real-game frames of wild walkers and a wild battle start for checking by eye.
+
 ## Not done yet (good next steps)
 
 - STILL, the Time Stone's field power (freeze pendulums and gears). The Gear Hall's pendulum is ready for it.

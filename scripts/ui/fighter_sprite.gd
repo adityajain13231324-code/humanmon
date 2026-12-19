@@ -52,6 +52,11 @@ var _move_base_position := Vector2.ZERO
 var _studio_clip: Dictionary
 var _studio_starts: PackedFloat64Array
 var _studio_offset := Vector2.ZERO
+## How far a wide move strip's effect part is stretched (1 = as drawn). In doubles the heroes stand
+## closer or further than the strip was drawn for, so the effect half is stretched to land on its foe.
+var reach := 1.0
+var _ext: TextureRect
+var _ext_atlas := AtlasTexture.new()
 
 
 func _init() -> void:
@@ -168,8 +173,35 @@ func fit_battle_slot(slot: Vector2, canvas_scale: float) -> void:
 
 func _fit_move() -> void:
 	var extended_width := _move_base_size.x * (float(_move_frame_size.x) / float(_move_frame_size.y) - 1.0)
+	if _split():
+		# the hero keeps its square; the effect part is drawn beside it, stretched by `reach`
+		size = _move_base_size
+		position = _move_base_position + _studio_offset
+		var w := extended_width * reach
+		_ext.size = Vector2(w, _move_base_size.y)
+		_ext.position = Vector2(-w if flip_h else _move_base_size.x, 0.0)
+		_ext.flip_h = flip_h
+		_ext.visible = true
+		return
+	if _ext != null:
+		_ext.visible = false
 	size = Vector2(_move_base_size.x + extended_width, _move_base_size.y)
 	position = _move_base_position + _studio_offset - Vector2(extended_width if flip_h else 0.0, 0.0)
+
+
+func _split() -> bool:
+	if _move_count == 0 or is_equal_approx(reach, 1.0) or _move_repair != null or not _studio_clip.is_empty() or _move_frame_size.x <= _move_frame_size.y:
+		return false
+	if _ext == null:
+		_ext = TextureRect.new()
+		_ext.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ext.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_ext.stretch_mode = TextureRect.STRETCH_SCALE
+		_ext.texture = _ext_atlas
+		_ext.texture_filter = texture_filter
+		_ext.use_parent_material = true
+		add_child(_ext)
+	return true
 
 
 func _stop_move() -> void:
@@ -181,6 +213,10 @@ func _stop_move() -> void:
 		_previous_material = null
 		_move_repair = null
 	_move_atlas.atlas = null
+	_ext_atlas.atlas = null
+	if _ext != null:
+		_ext.visible = false
+	reach = 1.0
 	_move_count = 0
 	_studio_clip = {}
 	_studio_starts = PackedFloat64Array()
@@ -297,6 +333,11 @@ func _show_frame() -> void:
 		@warning_ignore("integer_division")
 		var row_idx := frame / _move_columns
 		_move_atlas.region = Rect2(Vector2(col * _move_frame_size.x, row_idx * _move_frame_size.y), Vector2(_move_frame_size))
+		if _ext != null and _ext.visible:
+			var sq := float(_move_frame_size.y)
+			_ext_atlas.atlas = _move_atlas.atlas
+			_ext_atlas.region = Rect2(_move_atlas.region.position + Vector2(sq, 0), Vector2(_move_frame_size.x - sq, sq))
+			_move_atlas.region.size.x = sq
 		if _move_repair != null:
 			PoseRepair.update_frame(_move_repair, frame, _move_atlas.region.position)
 		return

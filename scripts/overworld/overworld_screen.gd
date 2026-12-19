@@ -1393,7 +1393,7 @@ func _exit_door() -> DoorOpening:
 	var door := DoorOpening.make(frame, _door_textures)
 	door.k = 1.0
 	_world.add_child(door)
-	player.modulate = Color(0.15, 0.15, 0.2, 0.0)   # hidden in the dark doorway until play_exit walks them out
+	player.modulate = door._gone()   # hidden in the doorway until play_exit walks them out
 	return door
 
 

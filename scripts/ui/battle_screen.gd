@@ -1206,12 +1206,40 @@ func _play_move_animation(side: int, uid: String, move_id: String) -> float:
 	var transformed := str(sp["uid"]).ends_with("|T")
 	if f != null and tex.visible and tex.has_sheet():
 		var play_authored := not _reduced() or ShinobiStudio.has_move(f.def.id, move_id, transformed)
+		tex.reach = _strip_reach(side, sp) if state != null and state.double and sp != _assist else 1.0
 		if play_authored and tex.play_move(f.def.id, move_id, transformed, _attack_rate(), _combat_speed):
 			return tex.attack_seconds()
 	if sp == _assist and tex.visible and tex.has_sheet():
 		tex.play("attack", _attack_rate())
 		return tex.attack_seconds()
 	return _generic_attack(side)
+
+
+## In a single battle a wide move strip's effect lands on the foe as drawn. Doubles stand the heroes
+## smaller and at other places, so the effect half is stretched (or squeezed) about the hero's front
+## edge until the point that lands on the foe in a single battle lands on this target instead
+## (the middle of both foes for a move that hits them both).
+func _strip_reach(side: int, sp: Dictionary) -> float:
+	var foe := 1 - side
+	var target := _stage_target(side)
+	if target.is_empty():
+		return 1.0
+	var aim := _sp_center(target).x
+	if DoubleBattle.is_spread(_stage_move) and foe < _slot_sp.size():
+		var xs: Array = []
+		for slot in DoubleBattle.live_slots(state, foe):
+			if int(slot) < (_slot_sp[foe] as Array).size():
+				xs.append(_sp_center(_slot_sp[foe][int(slot)]).x)
+		if xs.size() == 2:
+			aim = (float(xs[0]) + float(xs[1])) * 0.5
+	var sz := float(sp["size"])
+	var home: Vector2 = sp["home"]
+	var front := home.x + sz if side == 0 else home.x
+	# single battle: the foe's centre sits this far into the effect half, as a share of it
+	var single_front := _player_home.x + PLAYER_SIZE
+	var single_share := (_enemy_home.x + ENEMY_SIZE * 0.5 - single_front) / (PLAYER_SIZE * 2.0)
+	var want := absf(aim - front) / maxf(single_share, 0.1)
+	return clampf(want / (sz * 2.0), 0.6, 2.4)
 
 
 func _generic_attack(side: int) -> float:
