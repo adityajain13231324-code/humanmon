@@ -1,0 +1,125 @@
+{
+ "id": "library_hidden",
+ "name": "Grand Library - Hidden Reading Room",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/library_hidden_ground.png",
+ "above": "res://assets/overworld/route1_destinations/library_hidden_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "####........####",
+  "#.....##.#.....#",
+  "#.............##",
+  "#..............#",
+  "#.###........#.#",
+  "#..............#",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "library_stacks",
+   "spawn": "from_hidden"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "library_stacks",
+   "spawn": "from_hidden"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "library_forbidden_chronicle",
+   "cells": [
+    [
+     7,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "library_hidden_trunk",
+   "cells": [
+    [
+     13,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "library_hidden_desk",
+   "cells": [
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  }
+ ],
+ "npcs": [],
+ "pickups": [
+  {
+   "id": "library_page_3",
+   "x": 11,
+   "y": 6,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found the last lost page of the Chronicle of the Stopped Hour!",
+    "'...the Keeper of the Hour sealed the green light in the tower's heart, and the town stood still to hold it.'"
+   ]
+  },
+  {
+   "id": "library_hidden_shard",
+   "x": 1,
+   "y": 6,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_revive_shard_32x32.png",
+   "lines": [
+    "A Revive Shard was tucked inside a hollowed-out dictionary."
+   ]
+  }
+ ],
+ "overlays": []
+}

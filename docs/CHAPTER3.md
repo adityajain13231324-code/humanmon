@@ -134,6 +134,28 @@ and a board on the square ("THE KOGANE PAGODA: five floors, one Trial."). The tw
 side of the market lane, house 12 (a closed house) made room, and cherry trees fill the old corner by the shrine.
 `tools/make_kogane_art.py` draws it; the door, its door-opening frame and `Pagoda.DOOR_POS` follow it.
 
+## The Clockspire Grand Library
+
+Clock Lane House on the square's north-east corner is now the **Grand Library** (a two-storey front with a clock
+stopped at 4:17 and a LIBRARY sign; `cs_library` in `tools/chapter3_kit.py`). Inside are four rooms drawn by
+`tools/make_grand_library.py` with furniture from `tools/library_decor.py`:
+
+- **Atrium:** Archivist Odile at her desk, the card catalog (with a hint drawer labelled HOURS), a globe, reading
+  tables, the founding plaque and carpeted stairs up.
+- **The Stacks:** a great clock with a brass crank. Each turn moves the hour on (3, 6, 9, 12) and the free-standing
+  shelves roll along brass rails to match: at 6 the west nook opens, at 9 the east nook, at 12 the low shelf in front
+  of the red books rolls back. Pull the red book and a narrow bookcase swings in to show a hidden doorway.
+- **Hidden reading room:** the Forbidden Chronicle (what Clockspire is holding at 4:17), the last lost page and a
+  Revive Shard in a hollow dictionary.
+- **Observatory:** a telescope (there's a new green star over the Stopped Tower), a star chart and Odile's
+  apprentices Wren and Folio, who want a double battle (Lv 24).
+
+Odile's quest: find the three lost pages of the Chronicle of the Stopped Hour. Bring them back for two Big Potions and
+an Ether, and the velvet rope on the Observatory stairs comes down. The puzzles are in
+`scripts/game/grand_library.gd`; the hour is one story flag (`library_hour_6/9/12`), and the moving shelves are map
+overlays with `"blocks"` cells (solid only while they show). Pages are pickups with `"key": true` (a story flag, not
+a bag item). Story data: `tools/add_library_data.py`. Test: `tests/grand_library_test.gd`.
+
 ## New rules
 
 - **STEP** (`scripts/overworld/field_powers.gd`, `overworld_screen.gd`): a map lists `"step_gaps"`, each a set of cells

@@ -824,3 +824,8 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   sheet's hit frame, or the shot's arrival), so `tests/combat_speed_regressions.gd` now reads the contact and finish
   times from the battle instead of assuming the old fixed 0.3 s contact.
 - **New heroes' other three moves** use the generic sheet row with staging; only their ultimates have clips.
+- **Overlays that block** (`"blocks"` on a map overlay): the cells are walkable in the map file and blocked only while
+  the overlay shows, after every overlay's cells are first freed, so two states of one shelf can share a cell. The cell
+  you stand on is never blocked under you. Toggling from a puzzle fades one state out and the other in.
+- **Key pickups** (`"key": true`): a story pickup sets `pickup_<id>` and says its lines; it puts nothing in the bag.
+- **Clock Lane House became the Grand Library**: its closed-door line was removed from the Chapter 3 dialogue.

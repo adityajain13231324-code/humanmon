@@ -1,0 +1,130 @@
+{
+ "id": "library_observatory",
+ "name": "Grand Library - Observatory",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/library_observatory_ground.png",
+ "above": "res://assets/overworld/route1_destinations/library_observatory_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "###..........###",
+  "#...#..........#",
+  "#......##.....##",
+  "#..............#",
+  "#.#........###.#",
+  "#..............#",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "library_stacks",
+   "spawn": "from_observatory"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "library_stacks",
+   "spawn": "from_observatory"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "library_telescope",
+   "cells": [
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "library_star_globe",
+   "cells": [
+    [
+     4,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "library_observatory_notes",
+   "cells": [
+    [
+     11,
+     8
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     13,
+     8
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "library_wren",
+   "sprite": "kogane_student",
+   "x": 6,
+   "y": 8,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "library_apprentices",
+   "level": 24,
+   "victory_flag": "library_apprentices_won",
+   "prize": 900,
+   "background": "clockspire"
+  },
+  {
+   "id": "library_folio",
+   "sprite": "kid",
+   "x": 9,
+   "y": 8,
+   "facing": "down",
+   "move": "still"
+  }
+ ],
+ "pickups": [],
+ "overlays": []
+}

@@ -52,7 +52,7 @@ BUILDINGS = [
     ('cs_bakery', "Matteo's Bakery", 'cs_bakery', 33, 13, 6, 4, 3, 'clockspire_bakery'),
     ('cs_mend', 'The Mend House', 'cs_mend', 33, 23, 5, 4, 2, None),
     ('cs_house_a', 'Verity House', 'cs_house_a', 5, 4, 5, 4, 1, None),
-    ('cs_house_b', 'Clock Lane House', 'cs_house_b', 34, 4, 5, 4, 3, None),
+    ('cs_library', 'Grand Library', 'cs_library', 33, 4, 6, 4, 3, 'library_atrium'),   # tools/make_grand_library.py
     ('cs_station', 'Clockspire Halt', 'cs_station', 13, 29, 6, 3, 2, None),
 ]
 AVENUE = (20, 23, 4, 13)                 # x, y, w, h: from the plaza down to the south gate
@@ -406,7 +406,7 @@ def write_map(t, walk):
         'terrain': [''.join(r) for r in terrain],
         'warps': warps,
         'spawns': {'entrance': [21, 34, 'up'], 'from_rail': [21, 34, 'up'], 'from_tower': [21, 13, 'down'],
-                   'from_clockshop': [7, 17, 'down'], 'from_bakery': [36, 17, 'down'],
+                   'from_clockshop': [7, 17, 'down'], 'from_bakery': [36, 17, 'down'], 'from_library': [36, 8, 'down'],
                    'from_old_quarter': [2, 12, 'right']},
         'signs': [{'id': k, 'cells': [list(v)]} for k, v in SIGNS.items()] +
                  [{'id': 'cs_street_clock', 'cells': [list(c) for c in STREET_CLOCKS]},

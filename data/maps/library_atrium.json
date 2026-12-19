@@ -1,0 +1,183 @@
+{
+ "id": "library_atrium",
+ "name": "Grand Library",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/library_atrium_ground.png",
+ "above": "res://assets/overworld/route1_destinations/library_atrium_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "######...####..#",
+  "#..............#",
+  "##....###......#",
+  "#.##.......###.#",
+  "#....#...#.....#",
+  "##............##",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_library"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_library"
+  },
+  {
+   "x": 13,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "library_stacks",
+   "spawn": "entrance",
+   "quiet": true
+  },
+  {
+   "x": 14,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "library_stacks",
+   "spawn": "entrance",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ],
+  "from_stacks": [
+   13,
+   5,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "library_founding",
+   "cells": [
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "library_globe",
+   "cells": [
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "library_catalog",
+   "cells": [
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "library_atrium_clock",
+   "cells": [
+    [
+     9,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "library_atrium_shelves",
+   "cells": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "library_odile",
+   "sprite": "aide",
+   "x": 7,
+   "y": 5,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "library_reader",
+   "sprite": "grandpa",
+   "x": 12,
+   "y": 8,
+   "facing": "up",
+   "move": "still"
+  }
+ ],
+ "counters": [
+  [
+   7,
+   6
+  ]
+ ],
+ "pickups": [],
+ "overlays": []
+}

@@ -793,12 +793,35 @@ func _build_overlays(front: bool) -> void:
 	_refresh_overlays()
 
 
-func _refresh_overlays() -> void:
+func _refresh_overlays(animate := false) -> void:
 	_refresh_step_gaps()
+	# An overlay with "blocks" is solid furniture while it shows (the Grand Library's moving shelves): its cells
+	# are walkable in the map file and blocked here. Cells first come free, then the shown ones are blocked, so two
+	# overlays can share a cell.
+	for pair: Array in _overlays:
+		for c in (pair[1] as Dictionary).get("blocks", []):
+			map.set_blocked(Vector2i(int(c[0]), int(c[1])), false)
 	for pair: Array in _overlays:
 		var o: Dictionary = pair[1]
+		var sp := pair[0] as Sprite2D
 		var on := (not o.has("show_if") or Story.has(story, str(o["show_if"]))) and (not o.has("hide_if") or not Story.has(story, str(o["hide_if"])))
-		(pair[0] as Sprite2D).visible = on
+		if on:
+			for c in o.get("blocks", []):
+				var cell := Vector2i(int(c[0]), int(c[1]))
+				if player == null or player.cell != cell:
+					map.set_blocked(cell, true)
+		if animate and sp.visible != on and not _reduced_motion():
+			# a shelf rolling to its new place: one fades out as the other fades in
+			sp.visible = true
+			sp.modulate.a = 0.0 if on else 1.0
+			var tw := sp.create_tween()
+			tw.tween_property(sp, "modulate:a", 1.0 if on else 0.0, 0.35)
+			if not on:
+				tw.tween_callback(sp.hide)
+				tw.tween_callback(func(): sp.modulate.a = 1.0)
+		else:
+			sp.visible = on
+			sp.modulate.a = 1.0
 
 
 func _build_hud() -> void:
@@ -1844,6 +1867,10 @@ func _read_sign(id: String) -> void:
 	busy = true
 	_queued_turn = ""
 	_sfx("menu_select")
+	if GrandLibrary.handles(id):
+		await GrandLibrary.use(id, main, self)
+		busy = false
+		return
 	var lines: Array = text.section("signs").get(id, ["..."])
 	var changing := ClockspireScenes.sign_lines(id, main, self)   # Clockspire's clocks and fountain change with the story
 	if not changing.is_empty():
@@ -2050,6 +2077,9 @@ func _take_route_pickup(cell: Vector2i) -> void:
 	var id := str(item.get("id", ""))
 	var key := str(item.get("item", ""))
 	var db: ContentDB = main.get("content")
+	if bool(item.get("key", false)):
+		await _take_key_pickup(cell, item)
+		return
 	var def := db.get_item(key)
 	if def == null or id == "" or Story.has(story, "pickup_" + id):
 		return
@@ -2081,6 +2111,33 @@ func _take_route_pickup(cell: Vector2i) -> void:
 		var lines: Array = item.get("lines", [])
 		if not lines.is_empty():
 			await dialog.say(StoryText.fill_all(lines, _vars()))
+	busy = false
+
+
+## A story pickup ("key": true), like a lost page of the Grand Library's Chronicle: no bag item, only the
+## flag "pickup_<id>" and its lines.
+func _take_key_pickup(cell: Vector2i, item: Dictionary) -> void:
+	var id := str(item.get("id", ""))
+	if id == "" or Story.has(story, "pickup_" + id):
+		return
+	busy = true
+	_suspend_movement()
+	Story.set_flag(story, "pickup_" + id)
+	if _save() != "":
+		Story.set_flag(story, "pickup_" + id, false)
+		await dialog.say(["Could not save. It is still here."])
+		busy = false
+		return
+	var icon: Sprite2D = _route_pickup_nodes.get(cell)
+	if is_instance_valid(icon):
+		icon.queue_free()
+	_route_pickup_nodes.erase(cell)
+	_route_pickup_index.erase(cell)
+	if not bool(main.call("jingle", "item_jingle")):
+		_sfx("item_get")
+	var lines: Array = item.get("lines", [])
+	if not lines.is_empty():
+		await dialog.say(StoryText.fill_all(lines, _vars()))
 	busy = false
 
 

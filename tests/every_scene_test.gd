@@ -58,6 +58,9 @@ func _flags_from_maps() -> Array[String]:
 		for w: Dictionary in (d as Dictionary).get("warps", []):
 			if w.has("require_flag") and not out.has(str(w["require_flag"])):
 				out.append(str(w["require_flag"]))
+		for o: Dictionary in (d as Dictionary).get("overlays", []):
+			if o.has("blocks") and o.has("show_if") and not out.has(str(o["show_if"])):
+				out.append(str(o["show_if"]))   # late in the story, moving furniture (the library's shelves) has moved
 		for g: Dictionary in (d as Dictionary).get("step_gaps", []):
 			if g.has("bridged_if") and not out.has(str(g["bridged_if"])):
 				out.append(str(g["bridged_if"]))   # late in the story, mended bridges are down

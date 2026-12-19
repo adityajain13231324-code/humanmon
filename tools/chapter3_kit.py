@@ -886,6 +886,10 @@ HOUSES = {
                        curtains=hexc('f4c0c8'), balcony=True),
     'cs_house_b': dict(w=5, h=4, storeys=1, roof=COPPER, wall=CREAM, frame=TIMBER, door_col=3,
                        windows=(1, 2.1), chimney=1.0, seed=15, curtains=hexc('f2d690'), gable=1.5),
+    # the Grand Library (tools/make_grand_library.py): a tall stone front, a clock in the gable
+    'cs_library': dict(w=6, h=4, storeys=2, roof=TEAL, wall=SAND, frame=TIMBER, door_col=3,
+                       windows=((1, 0), (5, 0), (1, 1), (5, 1)), sign='LIBRARY', half_timber=False, seed=18,
+                       curtains=hexc('f2d690'), awning=hexc('2e4a6e'), vane=True),
     'cs_mend': dict(w=5, h=4, storeys=1, roof=TEAL, wall=CREAM, frame=TIMBER, door_col=2, windows=(1, 4),
                     sign='MEND', seed=16, awning=hexc('4aa85a'), curtains=hexc('e8f4e0')),
     # the Old Quarter (tools/make_clockspire_old_quarter.py): taller, older houses, no shop signs
@@ -912,6 +916,9 @@ HOUSES = {
 def building(name):
     spec = dict(HOUSES[name])
     img, rise = k2.building(name, **spec)
+    if name == 'cs_library':
+        # a library clock between the upper windows, stopped at 4:17 like every clock in town
+        clock_face(img, img.width // 2, int(img.height * 0.56), 13, 4, 17)
     return img
 
 

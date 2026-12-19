@@ -431,6 +431,20 @@
    ],
    "description": "A collector of dangerous heroes, in Clockspire for the clocks. His team is three villains, and he battles two at a time.",
    "story_only": true
+  },
+  {
+   "id": "library_apprentices",
+   "trainer": "Wren and Folio",
+   "name": "Apprentices Wren and Folio",
+   "double": true,
+   "enemies": [
+    "edward_elric",
+    "geralt",
+    "itachi",
+    "sung_jinwoo"
+   ],
+   "description": "The Archivist's two apprentices, who study battle tactics between the stars. They fight two at a time.",
+   "story_only": true
   }
  ]
 }

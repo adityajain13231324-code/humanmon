@@ -54,7 +54,7 @@ const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_do
 ## played as "ch3_<name>". Optional like Chapter 2's: until a file is in, nothing plays.
 const SFX_CHAPTER3 := ["ch3_step_blink", "ch3_cart_roll", "ch3_clock_restart"]
 ## Game-feel sounds made by tools/make_sfx_feel.py.
-const SFX_FEEL := ["catch_sting", "heavy_hit"]
+const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"

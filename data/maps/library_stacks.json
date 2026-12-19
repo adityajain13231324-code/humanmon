@@ -1,0 +1,310 @@
+{
+ "id": "library_stacks",
+ "name": "Grand Library - The Stacks",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "clockspire",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/route1_destinations/library_stacks_ground.png",
+ "above": "res://assets/overworld/route1_destinations/library_stacks_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "####...#########",
+  "#..............#",
+  "#..............#",
+  "###..........###",
+  "#....####.#....#",
+  "#..............#",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "library_atrium",
+   "spawn": "from_stacks"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "library_atrium",
+   "spawn": "from_stacks"
+  },
+  {
+   "x": 4,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "library_observatory",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "library_pages_returned",
+   "blocked_line": "A velvet rope hangs across the stairs. A card on it reads: 'Observatory. By the Archivist's leave only.'"
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "library_observatory",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "library_pages_returned",
+   "blocked_line": "A velvet rope hangs across the stairs. A card on it reads: 'Observatory. By the Archivist's leave only.'"
+  },
+  {
+   "x": 6,
+   "y": 4,
+   "kind": "door",
+   "dir": "up",
+   "to": "library_hidden",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "library_secret_open",
+   "blocked_line": "A narrow bookcase. Its books are glued in place."
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ],
+  "from_observatory": [
+   4,
+   5,
+   "down"
+  ],
+  "from_hidden": [
+   6,
+   5,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "library_dial",
+   "cells": [
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "library_red_book",
+   "cells": [
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "library_stacks_note",
+   "cells": [
+    [
+     10,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "library_stacks_shelves",
+   "cells": [
+    [
+     9,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     14,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [],
+ "pickups": [
+  {
+   "id": "library_page_1",
+   "x": 1,
+   "y": 5,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of the Chronicle of the Stopped Hour!",
+    "'...and at the sixth hour the west wing opened, and the reader found the first of the seven bells...'"
+   ]
+  },
+  {
+   "id": "library_page_2",
+   "x": 14,
+   "y": 5,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of the Chronicle of the Stopped Hour!",
+    "'...the star broke over Clockspire at seventeen past four, and a green light went into the tower...'"
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_shelf_v.png",
+   "x": 96,
+   "y": 104,
+   "blocks": [
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "hide_if": "library_hour_6",
+   "shelf": "west"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_shelf_v.png",
+   "x": 96,
+   "y": 168,
+   "blocks": [
+    [
+     3,
+     7
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "show_if": "library_hour_6",
+   "shelf": "west"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_shelf_v.png",
+   "x": 384,
+   "y": 104,
+   "blocks": [
+    [
+     12,
+     5
+    ],
+    [
+     12,
+     6
+    ]
+   ],
+   "hide_if": "library_hour_9",
+   "shelf": "east"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_shelf_v.png",
+   "x": 384,
+   "y": 168,
+   "blocks": [
+    [
+     12,
+     7
+    ],
+    [
+     12,
+     8
+    ]
+   ],
+   "show_if": "library_hour_9",
+   "shelf": "east"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_shelf_h.png",
+   "x": 320,
+   "y": 132,
+   "blocks": [
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
+   ],
+   "hide_if": "library_hour_12",
+   "shelf": "red"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_shelf_h.png",
+   "x": 320,
+   "y": 164,
+   "blocks": [
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ]
+   ],
+   "show_if": "library_hour_12",
+   "shelf": "red"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_secret_closed.png",
+   "x": 192,
+   "y": 56,
+   "blocks": [
+    [
+     6,
+     4
+    ]
+   ],
+   "hide_if": "library_secret_open",
+   "shelf": "secret"
+  }
+ ]
+}

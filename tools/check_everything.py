@@ -51,6 +51,7 @@ TESTS = [
     ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
     ("double_battle_test.gd", "double battles: two heroes a side, targets, who steps in next", 6),
     ("attack_staging_test.gd", "staged attacks: dash in and hit, shots that fly to the target", 6),
+    ("grand_library_test.gd", "the Grand Library: the clock crank, moving shelves, the red book, the pages", 8),
     ("route1_travel_test.gd", "walking between Route 1 maps", 6),
     ("route1_ledges_test.gd", "Route 1 ledges", 5),
     ("route1_spar_regressions.gd", "Goku's spar", 6),
