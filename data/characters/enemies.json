@@ -120,6 +120,26 @@
    "charge_move": "midnight_toll",
    "charge_every": 4,
    "rewind_every": 5
+  },
+  {
+   "id": "valgrim",
+   "sheet": "res://assets/battle/sheets/valgrim.png",
+   "name": "Valgrim",
+   "kind": "boss",
+   "stone": "power",
+   "hp": 340,
+   "atk": 17,
+   "def": 16,
+   "spd": 13,
+   "moves": [
+    "valgrim_storm_cleave",
+    "valgrim_sky_splitter",
+    "valgrim_thunder_rain",
+    "valgrim_wolfwind_axe"
+   ],
+   "description": "The Storm Unbound, an old storm god of the high north. He meets the Stone bearers on the Windline Ropeway to teach them what a real storm is.",
+   "charge_move": "valgrim_storms_end",
+   "charge_every": 6
   }
  ]
 }

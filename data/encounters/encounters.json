@@ -445,6 +445,15 @@
    ],
    "description": "The Archivist's two apprentices, who study battle tactics between the stars. They fight two at a time.",
    "story_only": true
+  },
+  {
+   "id": "ropeway_storm_lesson",
+   "name": "Valgrim, the Storm Unbound",
+   "enemies": [
+    "valgrim"
+   ],
+   "description": "The storm god's lesson on the Windline Ropeway. You are not meant to win this one.",
+   "story_only": true
   }
  ]
 }

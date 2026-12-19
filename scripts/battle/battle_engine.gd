@@ -36,6 +36,19 @@ const ROUTE1_SPAR := "route1_goku_spar"
 const ROUTE1_SPARRING_FIGHTER := "goku"
 const ROUTE1_SPAR_LEVEL := 20
 const ROUTE1_SPAR_MOVES := ["instant_transmission_strike", "ki_blast_volley", "kamehameha", "meteor_rush"]
+## Chapter 2: Valgrim's lesson on the Windline Ropeway. A fight you are meant to lose: one move a turn (an opener,
+## his four supers, then Storm's End takes the whole team). His supers can knock heroes out, but the last one
+## standing always holds on until Storm's End, so every lesson shows all of them. He never drops below
+## STORM_HP_FLOOR % of his HP. Your GUARD halves what his hits take.
+const STORM_LESSON := "ropeway_storm_lesson"
+const STORM_GOD := "valgrim"
+const STORM_LESSON_LEVEL := 50
+const STORM_LESSON_MOVES := ["valgrim_storm_cleave", "valgrim_sky_splitter", "valgrim_thunder_rain", "valgrim_godfall",
+	"valgrim_wolfwind_axe", "valgrim_storms_end"]
+const STORM_FINALE := "valgrim_storms_end"
+const STORM_HP_FLOOR := 55
+const STORM_OPENER_HIT := 45     # % of the target's max HP
+const STORM_SUPER_HIT := 70
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
@@ -395,6 +408,15 @@ static func is_route1_spar(state: BattleState) -> bool:
 	return state.encounter_id == ROUTE1_SPAR and not state.training
 
 
+static func is_storm_lesson(state: BattleState) -> bool:
+	return state != null and state.encounter_id == STORM_LESSON and not state.training
+
+
+## Valgrim's move for this turn in the lesson.
+static func storm_lesson_move(turn: int) -> String:
+	return STORM_LESSON_MOVES[clampi(turn - 1, 0, STORM_LESSON_MOVES.size() - 1)]
+
+
 ## The ITEMS menu: [{"item": ItemDef, "count": int}] for everything left in the bag (data order).
 static func item_options(state: BattleState) -> Array:
 	var out: Array = []
@@ -566,6 +588,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 ## a boss alternates normal attacks with "gather power" + big attack; otherwise use the move that hurts most.
 static func enemy_action(state: BattleState) -> Dictionary:
 	var e := state.fighter(1)
+	if is_storm_lesson(state):
+		return {"kind": "move", "move": storm_lesson_move(state.turn)}
 	if is_route1_spar(state):
 		# Start with a measured opener, teach the charge tell, then fight normally.
 		if e.charging:
@@ -839,6 +863,8 @@ static func catch_problem(state: BattleState, stone: String) -> String:
 	var spar := is_route1_spar(state)
 	if state.guardian:
 		return Pagoda.NO_CATCH
+	if is_storm_lesson(state):
+		return "Valgrim swats the Stone aside. A god of storms is not caught today."
 	if state.wild == "" and not spar:
 		return "Only wild Humanmons can be caught."
 	if not Stones.is_stone(stone):
@@ -1044,7 +1070,10 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		ev.append(_ev("move", "%s unleashes %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
 	else:
 		ev.append(_ev("move", "%s used %s!" % [actor.def.name, m.full_name], {"side": actor.side, "uid": actor.uid, "move": mid}))
-	if target.dodging:
+	var storm := is_storm_lesson(state)
+	if target.dodging and storm and actor.side == 1:
+		ev.append(_ev("effect", "The storm is too big to dodge!", {}))
+	elif target.dodging:
 		ev.append(_ev("dodged", "%s dodged it!" % target.def.name, {"side": target.side, "uid": target.uid}))
 		return
 	if state.luck and not ultimate and not chance_roll(state, actor, mid + ":accuracy", m.accuracy):
@@ -1059,6 +1088,8 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		# A level-20 instructor pulls his normal punches (at most 45% of your HP, 60% on the opener so
 		# the lesson starts with a real hit). Only the warned, charged Kamehameha lands at full power.
 		dmg = mini(dmg, maxi(1, target.max_hp * (60 if state.turn == 1 else 45) / 100))
+	if storm:
+		dmg = _storm_lesson_damage(state, actor, mid, target, dmg)
 	if state.trust and actor.side == 1:
 		# A trust test: a far stronger hero holds back (at most TRUST_HIT % of your HP per hit).
 		dmg = mini(dmg, maxi(1, target.max_hp * TRUST_HIT / 100))
@@ -1078,9 +1109,15 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	var txt := "%s took %d damage." % [target.def.name, hp_lost]
 	if target.guarding:
 		txt = "%s guarded and took only %d damage." % [target.def.name, hp_lost]
+	if storm and hp_lost == 0:
+		txt = "%s shrugs it off!" % target.def.name if target.side == 1 else "%s refuses to fall!" % target.def.name
+	elif storm and target.side == 0 and target.hp == 1 and mid != STORM_FINALE:
+		txt = "%s took %d damage... and is still standing!" % [target.def.name, hp_lost]
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
 	_charge_ultimate(state, actor, target, hp_lost, ev, ultimate)
-	if target.alive() and target.status.is_empty() and not m.status.is_empty() and chance_roll(state, actor, mid + ":status", m.chance):
+	if storm and mid == STORM_FINALE and actor.side == 1:
+		_storm_wipe(state, target, ev)
+	if target.alive() and target.status.is_empty() and not m.status.is_empty() and not (storm and target.side == 1) and chance_roll(state, actor, mid + ":status", m.chance):
 		target.status = m.status
 		if m.status == "sleep":
 			target.sleep_turns = _sleep_duration(state, actor, mid + ":sleep")
@@ -1097,12 +1134,41 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	elif target.countering:
 		var back := maxi(1, (dmg + 1) / 2)   # half, rounded up
 		var counter_loss := mini(back, actor.hp)
+		if storm and actor.side == 1:
+			counter_loss = mini(counter_loss, maxi(0, actor.hp - actor.max_hp * STORM_HP_FLOOR / 100))
 		actor.hp -= counter_loss
 		ev.append(_ev("counter", "%s hits back for %d damage!" % [target.def.name, counter_loss],
 			{"side": actor.side, "uid": actor.uid, "by": target.uid, "by_side": target.side, "amount": back, "hp_lost": counter_loss, "hp_after": actor.hp}))
 		_charge_ultimate(state, target, actor, counter_loss, ev)
 		if actor.hp == 0:
 			ev.append(_ev("ko", "%s was knocked out!" % actor.def.name, {"side": actor.side, "uid": actor.uid}))
+
+
+## How much a hit takes in Valgrim's lesson. His supers take a fixed share of the target's max HP (halved by GUARD)
+## but leave at least 1 HP until Storm's End; your hits can't push him under STORM_HP_FLOOR %.
+static func _storm_lesson_damage(state: BattleState, actor: Fighter, mid: String, target: Fighter, dmg: int) -> int:
+	if actor.side == 1:
+		if mid == STORM_FINALE:
+			return target.hp
+		var pct := STORM_OPENER_HIT if mid == STORM_LESSON_MOVES[0] else STORM_SUPER_HIT
+		if target.guarding:
+			pct /= 2
+		var hit := target.max_hp * pct / 100
+		if state.alive_count(0) <= 1:
+			hit = mini(hit, maxi(0, target.hp - 1))   # the last one standing holds on until Storm's End
+		return hit
+	return mini(dmg, maxi(0, target.hp - target.max_hp * STORM_HP_FLOOR / 100))
+
+
+## Storm's End: everyone still standing on your side goes down with the one it hit.
+static func _storm_wipe(state: BattleState, hit: Fighter, ev: Array) -> void:
+	var others := 0
+	for f: Fighter in state.teams[0]:
+		if f != hit and f.alive():
+			f.hp = 0
+			others += 1
+	if others > 0:
+		ev.append(_ev("effect", "The storm swallows the whole team!", {"storm_wipe": true}))
 
 
 static func _charge_ultimate(state: BattleState, source: Fighter, target: Fighter, lost: int, ev: Array, ultimate := false) -> void:
@@ -1183,6 +1249,8 @@ static func _trust_surrender(state: BattleState, target: Fighter, ev: Array) -> 
 
 static func _opponent_arrival(state: BattleState) -> String:
 	var foe := state.fighter(1)
+	if foe.def.id == STORM_GOD:
+		return "Valgrim, the Storm Unbound, lands on the cable!"
 	if foe.def.kind == "boss":
 		return "The %s rises to fight!" % foe.def.name
 	if state.trust:
@@ -1197,6 +1265,8 @@ static func _after_attacks(state: BattleState, ev: Array) -> void:
 		state.result = "defeat"
 		state.phase = "over"
 		var line := "Goku calls the spar. Your team can rest now." if is_route1_spar(state) else "All your Humanmons are knocked out... You lost."
+		if is_storm_lesson(state):
+			line = "The storm has passed over your team..."
 		ev.append(_ev("defeat", line, {}))
 		return
 	if not state.fighter(1).alive():

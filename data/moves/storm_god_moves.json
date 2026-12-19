@@ -1,0 +1,16 @@
+{
+ "moves": [
+  {"id": "valgrim_storm_cleave", "name": "Storm Cleave", "full_name": "Storm Cleave", "stone": "power", "power": 70, "pp": 30,
+   "description": "Valgrim brings his rune axe down with a bolt riding the blade."},
+  {"id": "valgrim_sky_splitter", "name": "Sky Splitter", "full_name": "Sky Splitter", "stone": "power", "power": 140, "pp": 5,
+   "description": "He raises the axe to a spinning storm, the sky cracks open and a pillar of lightning crushes the target."},
+  {"id": "valgrim_thunder_rain", "name": "Thunder Rain", "full_name": "Thunder Rain", "stone": "space", "power": 130, "pp": 5,
+   "description": "Bolts rain down over the whole field, faster and faster, until twelve of them land at once."},
+  {"id": "valgrim_godfall", "name": "Godfall", "full_name": "Godfall", "stone": "power", "power": 150, "pp": 5,
+   "description": "He leaps out of sight, locks a rune circle on the target and falls back down like a comet. The ground breaks."},
+  {"id": "valgrim_wolfwind_axe", "name": "Wolfwind Axe", "full_name": "Wolfwind Axe", "stone": "time", "power": 120, "pp": 5,
+   "description": "A wolf of lightning howls, and the thrown axe circles the whole field twice before it comes home."},
+  {"id": "valgrim_storms_end", "name": "Storm's End", "full_name": "Storm's End", "stone": "power", "power": 200, "pp": 1,
+   "description": "Valgrim rises into the eye of the storm and brings all of it down at once. It hits the whole team."}
+ ]
+}

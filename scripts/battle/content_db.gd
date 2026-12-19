@@ -9,6 +9,7 @@ const DEFAULT_FILES := [
 	"res://data/moves/batmobile_arena_moves.json",
 	"res://data/moves/shinobi_jutsu.json",
 	"res://data/moves/new_heroes_moves.json",
+	"res://data/moves/storm_god_moves.json",
 	"res://data/characters/humanmons.json",
 	"res://data/characters/batman_arena_variants.json",
 	"res://data/characters/arena_alternate_looks.json",
