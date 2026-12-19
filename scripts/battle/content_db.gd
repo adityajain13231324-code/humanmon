@@ -10,6 +10,7 @@ const DEFAULT_FILES := [
 	"res://data/moves/shinobi_jutsu.json",
 	"res://data/moves/new_heroes_moves.json",
 	"res://data/moves/storm_god_moves.json",
+	"res://data/moves/hero_specials.json",
 	"res://data/characters/humanmons.json",
 	"res://data/characters/batman_arena_variants.json",
 	"res://data/characters/arena_alternate_looks.json",
@@ -31,12 +32,20 @@ const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_el
 	"luffy", "saitama", "wonder_woman", "sukuna", "levi_ackerman", "geralt", "master_chief", "tanjiro", "sung_jinwoo",
 	"cloud_strife", "ryu", "dante", "wesker", "kazuya", "gon", "killua", "deku", "all_might", "asta", "bane", "harley_quinn", "vergil", "heihachi", "scorpion", "green_lantern", "black_adam", "lex_luthor", "sub_zero", "jotaro", "raiden", "chun_li", "lara_croft", "shao_kahn", "akuma"]
 
+## The levels at which a hero's first, second and third SPECIAL MOVE unlock.
+const ART_LEVELS := [12, 24, 36]
+const SpecialArtStyles := preload("res://scripts/battle/special_art_styles.gd")
+
 var moves: Dictionary = {}        # id -> MoveDef
 var characters: Dictionary = {}   # id -> CharacterDef
 var team_ups: Dictionary = {}
 var encounters: Dictionary = {}   # id -> EncounterDef
 var encounter_order: Array[String] = []
 var items: Dictionary = {}        # id -> ItemDef
+## SPECIAL MOVES (1 PP each, data/moves/hero_specials.json): hero id -> [move ids], unlocked at ART_LEVELS in order.
+var hero_specials: Dictionary = {}
+## The look of each special (style, colours, motif): move id -> Dictionary. See scripts/ui/special_art_fx.gd.
+var art_recipes: Dictionary = {}
 ## The bag the Test Arena gives you: item id -> how many.
 var test_bag: Dictionary = {}
 var errors: Array[String] = []
@@ -109,6 +118,20 @@ func _ingest(blob: Dictionary, source: String) -> void:
 			errors.append("%s: duplicate move id '%s'" % [source, m.id])
 		else:
 			moves[m.id] = m
+			if d.has("art"):
+				art_recipes[m.id] = (d["art"] as Dictionary).duplicate(true) if d["art"] is Dictionary else {}
+	if blob.has("hero_specials"):
+		var hs: Variant = blob["hero_specials"]
+		if not hs is Dictionary:
+			errors.append("%s: hero_specials must be an object" % source)
+		else:
+			for hid in hs:
+				var ids: Array[String] = []
+				for mid in hs[hid]:
+					ids.append(str(mid))
+				if hero_specials.has(hid):
+					errors.append("%s: hero_specials lists '%s' twice" % [source, hid])
+				hero_specials[str(hid)] = ids
 	for d in blob.get("characters", []):
 		var c := CharacterDef.from_dict(d, errors, source)
 		if c == null:
@@ -153,6 +176,21 @@ func _cross_check() -> void:
 			errors.append("character '%s' ultimate needs to deal damage" % cid)
 		if c.charge_move != "" and not moves.has(c.charge_move):
 			errors.append("boss '%s' has unknown charge_move '%s'" % [cid, c.charge_move])
+	for hid in hero_specials:
+		var ids: Array = hero_specials[hid]
+		if not characters.has(hid) or (characters[hid] as CharacterDef).kind != "humanmon":
+			errors.append("hero_specials uses unknown hero '%s'" % hid)
+		if ids.size() > ART_LEVELS.size():
+			errors.append("hero '%s' has more than %d SPECIAL MOVES" % [hid, ART_LEVELS.size()])
+		for mid in ids:
+			if not moves.has(mid):
+				errors.append("hero '%s' SPECIAL MOVE '%s' is unknown" % [hid, mid])
+			elif (moves[mid] as MoveDef).pp != 1:
+				errors.append("SPECIAL MOVE '%s' must have pp 1" % mid)
+			elif not art_recipes.has(mid):
+				errors.append("SPECIAL MOVE '%s' needs an art recipe" % mid)
+			elif not str((art_recipes[mid] as Dictionary).get("style", "")) in SpecialArtStyles.STYLES:
+				errors.append("SPECIAL MOVE '%s' has an unknown style" % mid)
 	for iid in test_bag:
 		if not items.has(iid):
 			errors.append("test_bag uses unknown item '%s'" % iid)
@@ -202,3 +240,12 @@ func get_encounter(id: String) -> EncounterDef:
 		push_error("ContentDB: unknown encounter '%s'" % id)
 		return null
 	return encounters[id]
+
+
+## A hero's SPECIAL MOVES (may be empty).
+func specials_of(hero_id: String) -> Array:
+	return hero_specials.get(hero_id, [])
+
+
+static func art_level(i: int) -> int:
+	return int(ART_LEVELS[clampi(i, 0, ART_LEVELS.size() - 1)])

@@ -378,6 +378,13 @@ static func special_options(state: BattleState) -> Array:
 			if f.def.transform_name == "" or f.def.sheet_transform == "":
 				info += " %s has no alternate form." % f.def.name
 			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": info})
+	if not state.content.specials_of(f.def.id).is_empty():
+		var n := state.content.specials_of(f.def.id).size()
+		var left := 0
+		for mid in f.arts:
+			left += 1 if state.training or int(f.pp.get(mid, 0)) > 0 else 0
+		out.append({"id": "arts", "name": "SPECIAL MOVES", "enabled": true, "reason": "",
+			"info": "%s's %d deadly signature attacks. Each one can be used once per battle (%d ready now)." % [f.def.name, n, left]})
 	if state.specials.has("scan") and not state.training:
 		var reason := scan_problem(state, 0)
 		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
@@ -402,6 +409,23 @@ static func special_move_options(state: BattleState) -> Array:
 		var reason := check_action(state, {"kind": "special_move", "move": mid})
 		out.append({"move": state.content.get_move(mid), "pp": int(f.pp.get(mid, 0)), "level": f.def.special_move_level(i), "unlocked": f.special_moves.has(mid), "enabled": reason.is_empty(), "reason": reason})
 	return out
+
+
+## SPECIAL MOVES: [{"move", "pp", "level", "unlocked", "enabled", "reason"}] for the hero out now.
+static func art_options(state: BattleState) -> Array:
+	var out: Array = []
+	var f := state.fighter(0)
+	var ids: Array = state.content.specials_of(f.def.id)
+	for i in ids.size():
+		var mid := str(ids[i])
+		var reason := check_action(state, {"kind": "art", "move": mid})
+		out.append({"move": state.content.get_move(mid), "pp": int(f.pp.get(mid, 0)), "level": ContentDB.art_level(i),
+			"unlocked": f.arts.has(mid), "enabled": reason.is_empty(), "reason": reason})
+	return out
+
+
+static func is_art(mid: String) -> bool:
+	return mid.begins_with("art_")
 
 
 static func is_route1_spar(state: BattleState) -> bool:
@@ -464,7 +488,7 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 				return "not out now"
 			var any_used := false
 			for mid in f.pp:
-				if int(f.pp[mid]) < state.content.get_move(mid).pp:
+				if not is_art(mid) and int(f.pp[mid]) < state.content.get_move(mid).pp:
 					any_used = true
 			if not any_used:
 				return "uses are full"
@@ -510,6 +534,18 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "%s unlocks at level %d." % [m.name, f.def.special_move_level(i)]
 			if not state.training and int(f.pp[mid]) <= 0:
 				return "%s has no uses left." % m.name
+			return ""
+		"art":
+			var mid := str(action.get("move", ""))
+			var ids: Array = state.content.specials_of(f.def.id)
+			var i := ids.find(mid)
+			if i < 0:
+				return "%s doesn't have that SPECIAL MOVE." % f.def.name
+			var m := state.content.get_move(mid)
+			if not f.arts.has(mid):
+				return "%s unlocks at level %d." % [m.name, ContentDB.art_level(i)]
+			if not state.training and int(f.pp.get(mid, 0)) <= 0:
+				return "%s is used up for this battle." % m.name
 			return ""
 		"guard":
 			var style := str(action.get("style", "block"))
@@ -565,7 +601,7 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "Can't use %s on %s (%s)." % [it.name, tf.def.name, problem]
 			if it.kind == "restore_uses":
 				var mid := str(action.get("move", ""))
-				if not tf.pp.has(mid):
+				if not tf.pp.has(mid) or is_art(mid):
 					return "Pick one of %s's moves." % tf.def.name
 				if int(tf.pp[mid]) >= state.content.get_move(mid).pp:
 					return "%s still has all its uses." % state.content.get_move(mid).name
@@ -764,7 +800,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 
 	# 3. Attacks, faster first.
 	var order: Array = []
-	if kind in ["move", "special_move", "ultimate", "teamup"]:
+	if kind in ["move", "special_move", "art", "ultimate", "teamup"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
 	if not state.training and str(enemy_plan.get("kind")) in ["move", "charge"]:
 		order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
