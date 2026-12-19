@@ -2059,6 +2059,7 @@ func _try_reveal(cell: Vector2i) -> void:
 			sprite.queue_free()
 	map.set_blocked(cell, false)
 	_reveal_walls.erase(cell)
+	_place_npcs_for_flags()   # whoever the wall hid (Pip in the windmill) is there now, not only after a reload
 	await dialog.say(["The ink-fake wall melted away! A hidden path lies beyond it."])
 	busy = false
 

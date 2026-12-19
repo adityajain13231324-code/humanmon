@@ -163,7 +163,15 @@ func trail_test() -> void:
 	w.call("_place_npcs_for_flags")
 	check(not w.npcs.has("cable_gear_blot"), "the blob is gone once the gear is back")
 	check(not Story.has(story, "tower_windmill_fixed"), "the windmill brake is still stuck behind the ink")
-	Story.set_flag(story, FieldPowers.flag("windmill_brake_ink"))   # as if you used REVEAL on the hatch
+	# REVEAL on the hatch for real: Pip must be there straight away, without leaving the map
+	# (found by tests/bot_playthrough.gd: he only appeared after walking out and back in).
+	Story.awaken_stone(story, FieldPowers.REVEAL_STONE)
+	w.player.place(Vector2i(23, 8))
+	w.player.face("up")
+	w.call("_interact")
+	await drive(w, 0)
+	check(Story.has(story, FieldPowers.flag("windmill_brake_ink")), "REVEAL melts the hard ink on the windmill hatch")
+	check(w.npcs.has("cable_pip"), "Pip is there as soon as the ink melts, without leaving the Cable Trail")
 	w = await setup("windline_cable_trail")
 	if w == null:
 		return
