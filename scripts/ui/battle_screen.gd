@@ -2631,7 +2631,7 @@ func _show_item_move_type(item_id: String, target: int) -> void:
 	for i in 2:
 		var deploy := i == 1
 		var ids: Array[String] = f.special_moves if deploy else f.moves
-		var available := ids.any(func(mid: String) -> bool: return int(f.pp[mid]) < content.get_move(mid).pp)
+		var available := ids.any(func(mid: String) -> bool: return BattleEngine.ether_can_refill(f, mid) and int(f.pp[mid]) < content.get_move(mid).pp)
 		var r := _slot(i * 2)
 		var label := ("BATMOBILE" if f.def.special_group == "batmobile" else "JUTSU") if deploy else "REGULAR MOVES"
 		var b := _button(label, r.position, r.size, _show_item_move.bind(item_id, target, deploy), available)
@@ -2658,7 +2658,7 @@ func _show_item_move(item_id: String, target: int, deploy: bool = false) -> void
 		var left := int(f.pp[m.id])
 		var r := _slot(i)
 		var b := _button(m.name, r.position, r.size,
-			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp, "card", Stones.color(m.stone), "%d/%d" % [left, m.pp])
+			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp and BattleEngine.ether_can_refill(f, m.id), "card", Stones.color(m.stone), "%d/%d" % [left, m.pp])
 		b.set_meta("label", m.name)
 		_menu_area.add_child(b)
 		buttons.append(b)

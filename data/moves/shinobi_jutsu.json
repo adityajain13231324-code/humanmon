@@ -42,7 +42,7 @@
    "full_name": "Wind Style: Rasenshuriken",
    "stone": "soul",
    "power": 113,
-   "pp": 2,
+   "pp": 1,
    "description": "A wind blade with a delayed, explosive bloom."
   },
   {
@@ -88,7 +88,7 @@
    "full_name": "Kirin",
    "stone": "space",
    "power": 113,
-   "pp": 2,
+   "pp": 1,
    "description": "One bolt falls from the sky."
   },
   {
@@ -135,7 +135,7 @@
    "full_name": "Kamui",
    "stone": "mind",
    "power": 108,
-   "pp": 2,
+   "pp": 1,
    "description": "A localized spiral folds around the target."
   },
   {
@@ -180,7 +180,7 @@
    "full_name": "Tsukuyomi",
    "stone": "mind",
    "power": 112,
-   "pp": 2,
+   "pp": 1,
    "description": "An ink-red illusion closes around the target."
   },
   {
@@ -272,7 +272,7 @@
    "full_name": "Flying Raijin Lv.2 Rasengan",
    "stone": "time",
    "power": 112,
-   "pp": 2,
+   "pp": 1,
    "description": "A teleport brings the spiraling strike to its mark."
   },
   {
@@ -317,7 +317,7 @@
    "full_name": "Morning Peacock",
    "stone": "power",
    "power": 117,
-   "pp": 2,
+   "pp": 1,
    "description": "A flurry finishes with a ring of heated air."
   },
   {
@@ -363,7 +363,7 @@
    "full_name": "Desert Burial",
    "stone": "reality",
    "power": 111,
-   "pp": 2,
+   "pp": 1,
    "description": "A heavy compression ends in an expanding dust ring."
   }
  ]

@@ -537,6 +537,12 @@ static func is_art(mid: String) -> bool:
 	return mid.begins_with("art_")
 
 
+## Can an Ether refill this move? Not SPECIAL MOVES or a shinobi's signature JUTSU: those 1-use moves only come
+## back when the team is healed (owner, 2026-12-20).
+static func ether_can_refill(f: Fighter, mid: String) -> bool:
+	return not is_art(mid) and not (f.def.special_group == "jutsu" and f.def.special_moves.has(mid))
+
+
 static func is_route1_spar(state: BattleState) -> bool:
 	return state.encounter_id == ROUTE1_SPAR and not state.training
 
@@ -597,7 +603,7 @@ static func _item_target_problem(state: BattleState, it: ItemDef, f: Fighter) ->
 				return "not out now"
 			var any_used := false
 			for mid in f.pp:
-				if not is_art(mid) and int(f.pp[mid]) < state.content.get_move(mid).pp:
+				if ether_can_refill(f, mid) and int(f.pp[mid]) < state.content.get_move(mid).pp:
 					any_used = true
 			if not any_used:
 				return "uses are full"
@@ -712,7 +718,7 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "Can't use %s on %s (%s)." % [it.name, tf.def.name, problem]
 			if it.kind == "restore_uses":
 				var mid := str(action.get("move", ""))
-				if not tf.pp.has(mid) or is_art(mid):
+				if not tf.pp.has(mid) or not ether_can_refill(tf, mid):
 					return "Pick one of %s's moves." % tf.def.name
 				if int(tf.pp[mid]) >= state.content.get_move(mid).pp:
 					return "%s still has all its uses." % state.content.get_move(mid).name

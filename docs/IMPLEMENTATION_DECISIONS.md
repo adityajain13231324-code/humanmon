@@ -936,3 +936,8 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - The Rift Warden and Valgrim's ropeway lesson shared one song (`valgrim_battle` didn't exist, so the lesson fell
   back to the Rift Warden's). That first Flow song is now `valgrim_battle.ogg`, and the Rift Warden has a new Flow
   theme (`tools/make_rift_warden_theme.py`).
+- Owner: "make the specials have 1 pp, resets when they are healed". Every SPECIAL MOVE was already 1 PP (ContentDB
+  enforces it). The shinobi signature JUTSU (Rasenshuriken, Kirin, Kamui, Tsukuyomi, Raijin Rasengan, Morning
+  Peacock, Desert Burial) went from 2 PP to 1. An Ether can't refill a SPECIAL MOVE or a signature JUTSU
+  (`BattleEngine.ether_can_refill`); only healing does. The arena-only Batmobile moves keep their PP and Ether.
+  TRANSFORM, ULTIMATE, TEAM-UP, SCAN and REWIND are not PP moves; they stay once per battle.
