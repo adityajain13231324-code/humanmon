@@ -866,6 +866,12 @@ func _play(events: Array) -> void:
 		var creator_cue := CreatorVoice.battle_cue(state, e, _creator_mem)
 		if creator_cue != "":
 			await _creator_line(creator_cue)
+		# Valgrim's last word when your team falls in his lesson (his recording if it's in)
+		if t == "defeat" and state.encounter_id == BattleEngine.STORM_LESSON:
+			ValgrimVoice.play(main, "valgrim_win")
+			var vq := "VALGRIM: \"%s\"" % ValgrimVoice.text("valgrim_win")
+			log_lines.append(vq)
+			await _say(vq)
 		# Quick text advance must not leave a pending sprite swap that can
 		# reset the next attack to idle or change its form mid-animation.
 		if transform_tween != null and transform_tween.is_running():
@@ -3708,6 +3714,13 @@ func _storm_super(mid: String, events: Array, i: int, early: Dictionary) -> void
 	_clear_menu()
 	_msg.visible_ratio = 1.0
 	_msg.text = "%s unleashes %s!" % [foe.def.name if foe != null else "Valgrim", StormGodFX.TITLES.get(kind, kind).to_upper()]
+	# his line for this super (the owner's recording when it's in; the words always show)
+	var vline := str(ValgrimVoice.MOVE_LINES.get(mid, ""))
+	if vline != "" and state.encounter_id == BattleEngine.STORM_LESSON:
+		ValgrimVoice.play(main, vline)
+		var quote := "VALGRIM: \"%s\"" % ValgrimVoice.text(vline)
+		log_lines.append(quote)
+		_msg.text = quote
 	if kind == "storm_cleave":
 		_anim(1, "attack")
 	if di >= 0:

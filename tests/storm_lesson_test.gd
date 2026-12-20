@@ -56,6 +56,20 @@ func play(s: BattleState, guard := false) -> Dictionary:
 	return {"events": all, "used": used}
 
 
+func voice_test() -> void:
+	var lines := ValgrimVoice.lines()
+	check(lines.size() == 10, "Valgrim has 10 voice lines (%d)" % lines.size())
+	var short := true
+	for id: String in lines:
+		var words := ValgrimVoice.text(id).split(" ").size()
+		short = short and words >= 2 and words <= 7 and id.begins_with("valgrim_")
+	check(short, "every line is short enough for 1 to 3 seconds of voice")
+	for mid: String in ValgrimVoice.MOVE_LINES:
+		check(lines.has(ValgrimVoice.MOVE_LINES[mid]), "%s has a line" % mid)
+	check(ValgrimVoice.stream("valgrim_intro") == null or ValgrimVoice.stream("valgrim_intro") is AudioStream, "a missing recording is simply skipped")
+	check(ValgrimVoice.dialog_line("valgrim_intro").begins_with("Valgrim: [stern] "), "his lines use his stern portrait")
+
+
 func rules_test() -> void:
 	var content := ContentDB.load_default()
 	check(content.is_valid(), "the content loads: %s" % str(content.errors.slice(0, 3)))
@@ -201,6 +215,8 @@ func screens_test() -> void:
 	talk_to(w, "windline_tetsu")
 	var said := await drive(0)
 	check(said.contains("Flying") and said.contains("Valgrim"), "the storm stops the car, your partner spots him and he answers")
+	check(ValgrimVoice.played.slice(0, 3) == ["valgrim_ambush", "valgrim_intro", "valgrim_brace"], "his three ambush lines are voiced in order (%s)" % str(ValgrimVoice.played))
+	check(said.contains(ValgrimVoice.text("valgrim_ambush")) and said.contains(ValgrimVoice.text("valgrim_brace")), "his words show on screen before the recordings are in")
 	var b: Control = null
 	for _i in 2400:
 		var cur: Control = main.get("current")
@@ -229,6 +245,12 @@ func screens_test() -> void:
 			b.call("_do_advance")
 		await process_frame
 	check(st.result == "defeat", "the battle screen plays the whole lesson to Storm's End")
+	for id: String in ["valgrim_sky_splitter", "valgrim_thunder_rain", "valgrim_godfall", "valgrim_storms_end", "valgrim_win"]:
+		check(id in ValgrimVoice.played, "his battle line %s plays" % id)
+	var vlog := false
+	for l: String in (b.get("log_lines") as Array):
+		vlog = vlog or l.contains(ValgrimVoice.text("valgrim_storms_end"))
+	check(vlog, "his Storm's End line shows in the battle text")
 	b.call("_leave", false)
 	check(Story.has(story, StormLesson.FLAG), "the lesson is marked done")
 	check((story.get("hp", {}) as Dictionary).is_empty(), "the team is healed right away in the save")
@@ -247,6 +269,7 @@ func screens_test() -> void:
 				break
 		await process_frame
 	check(heard.contains("GUARD") and heard.contains("healed"), "back on the ropeway he explains the lesson and heals your team")
+	check("valgrim_mercy" in ValgrimVoice.played and "valgrim_farewell" in ValgrimVoice.played, "his mercy and farewell lines are voiced")
 	check(w != null and Story.has(story, "rode_ropeway"), "after his lesson the ride goes on to Skystep Haven")
 	# the next ride up is a normal one
 	check(not StormLesson.should_ambush(main, {"up": true}), "the storm only comes once")
@@ -255,6 +278,7 @@ func screens_test() -> void:
 func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	Engine.time_scale = 6.0
+	voice_test()
 	rules_test()
 	await screens_test()
 	if main != null:
