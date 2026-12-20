@@ -860,3 +860,14 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   (`res://assets/voice/creator/` or `user://voice/creator/`), so nothing waits on the recordings. He unlocks after
   every story boss (`CreatorScenes.UNLOCK_FLAGS`); a new chapter's final boss should be added to that list so he
   stays the last challenge. His level (34) was picked from `tests/creator_boss_test.gd`'s win rates.
+
+## Place sounds (Dec 20 2026)
+- A third background slot, `"place"`, sits next to `"bed"` (weather: birds, wind, rain) and `"sea"`. Each map can
+  name one place loop in `data/audio/place_ambience.json` (day / night loop, loudness, and an `after` block that
+  swaps loops once a story flag is set, used for Clockspire: one stuck tick while frozen, every clock ticking after
+  the Clock Warden). Rain and storms lower a place loop by 6 dB. `PlaceAmbience` (scripts/overworld/place_ambience.gd)
+  reads the table; `Atmosphere.update_sound` plays it. The ropeway ride plays its wind in its own `"ride"` slot.
+- `main.ambience_path()` now also finds `.ogg` loops in `assets/ambience/` (track `"places/<name>"`); the owner's
+  `assets/ambience/gemini/` files still win.
+- Heroes have no spoken battle shouts: the owner wants only the characters' real voices or none, and real voices
+  can't be used, so none were added.

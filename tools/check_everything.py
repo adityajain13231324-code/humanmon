@@ -73,6 +73,7 @@ TESTS = [
     ("dialogue_hold_test.gd", "holding Z through dialogue", 3),
     ("overworld_movement_test.gd", "walking and running", 5),
     ("grass_audio_test.gd", "grass and footstep sounds", 5),
+    ("place_ambience_test.gd", "place sounds: town crowds, Clockspire clocks, ropeway wind, temple and library", 5),
     ("input_audio_qa.gd", "keyboard and controller everywhere", 6),
     ("world_atmosphere_qa.gd", "day, night and weather", 5),
     ("settings_screen_regressions.gd", "OPTIONS", 5),
