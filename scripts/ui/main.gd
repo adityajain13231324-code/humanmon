@@ -496,11 +496,20 @@ func _music_db() -> float:
 static func music_vol_db(vol: int) -> float:
 	if vol <= 0:
 		return -80.0
-	return MUSIC_DB - MUSIC_RANGE_DB * (1.0 - clampf(float(vol), 0.0, 100.0) / 100.0)
+	return MUSIC_DB + vol_slider_db(vol)
 
 
+## The gain of a sound slider ("sfx_vol" also sets the voices, "ambience_vol" the world sounds), on the same even
+## decibel scale as the music (owner, Dec 20 2026: "have that scale for all those sounds aswell"): 100 = full,
+## each point MUSIC_RANGE_DB / 100 quieter, 0 = silent. 80 = -8.4 dB, 50 = -21 dB, 10 = -37.8 dB.
 func _vol_db(key: String) -> float:
-	return linear_to_db(maxf(float(settings.get(key, 80)) / 100.0, 0.001))
+	return vol_slider_db(int(settings.get(key, 80)))
+
+
+static func vol_slider_db(vol: int) -> float:
+	if vol <= 0:
+		return -80.0
+	return -MUSIC_RANGE_DB * (1.0 - clampf(float(vol), 0.0, 100.0) / 100.0)
 
 
 ## Sets volumes from `settings` (call after changing them). Full screen is apply_window_mode().

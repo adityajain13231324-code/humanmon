@@ -129,7 +129,7 @@ func audio_qa() -> void:
 	var next: Tween = main.get("_amb_tweens")["qa"]
 	check(not stopping.is_valid() and p.playing and p.stream.resource_path.ends_with("route1_stream_wind.wav"), "Warping back cancels the stale stop and starts the correct stream")
 	await create_timer(1.55).timeout
-	check(p.playing and is_equal_approx(p.volume_db, -18.0 + linear_to_db(float(st["ambience_vol"]) / 100.0)), "Replacement fades to the requested gain and stays playing")
+	check(p.playing and is_equal_approx(p.volume_db, -18.0 + float(main.call("vol_slider_db", int(st["ambience_vol"])))), "Replacement fades to the requested gain and stays playing")
 	st["ambience_vol"] = 40
 	main.call("apply_settings")
 	check(not next.is_valid() and float(main.get("_amb_targets")["qa"]) < -25.0, "Slider supersedes the original gain target")

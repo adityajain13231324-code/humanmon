@@ -1040,4 +1040,7 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - Owner: "music is too loud even when its at 10". The slider was a plain linear gain from -7 dB, so 10 of 100 was only
   20 dB down and 50 only 6 dB down. Now it is even in decibels: 100 = -9 dB, each point 0.42 dB quieter, 0 = silent
   (`main.music_vol_db()`): 80 = -17.4 dB, 50 = -30 dB, 10 = -46.8 dB. Saved values (0-100) are kept as they are, so a
-  save at 10 is now properly quiet. Sound and world-sound sliders are unchanged.
+  save at 10 is now properly quiet.
+- Owner: "have that scale for all those sounds aswell": the Sound slider (sound effects and voices) and the World
+  sounds slider use the same even scale (`main.vol_slider_db()`: 100 = full, 0.42 dB per point, 0 = silent; 80 = -8.4
+  dB, 10 = -37.8 dB). Each sound's own level (`SFX_DB`, the place loops) is unchanged on top of it.

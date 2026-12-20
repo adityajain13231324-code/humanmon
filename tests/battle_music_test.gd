@@ -130,6 +130,14 @@ func run() -> void:
 	check(db100 <= -8.0 and db10 <= db100 - 35.0, "music at 10 is at least 35 dB under full (%.1f vs %.1f dB)" % [db10, db100])
 	check(is_equal_approx(db100 - db80, db80 - float(main.call("music_vol_db", 60))), "every step on the music slider is the same change in dB")
 	check(db50 < db80 and db10 < db50 and float(main.call("music_vol_db", 0)) <= -80.0, "lower is always quieter, and 0 is silent")
+	for key in ["sfx_vol", "ambience_vol"]:
+		check(is_equal_approx(float(main.call("vol_slider_db", 100)) - float(main.call("vol_slider_db", 80)),
+				float(main.call("vol_slider_db", 80)) - float(main.call("vol_slider_db", 60))), "%s uses the same even steps" % key)
+		settings[key] = 10
+		check(float(main.call("_vol_db", key)) <= -35.0, "%s at 10 is really quiet (%.1f dB)" % [key, float(main.call("_vol_db", key))])
+		settings[key] = 0
+		check(float(main.call("_vol_db", key)) <= -80.0, "%s at 0 is silent" % key)
+		settings[key] = 80
 	settings["music_vol"] = 10
 	main.call("apply_settings")
 	check(is_equal_approx(player().volume_db, db10), "the music player follows the slider (%.1f dB at 10)" % player().volume_db)
