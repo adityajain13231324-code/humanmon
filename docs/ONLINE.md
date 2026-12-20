@@ -39,7 +39,7 @@ Empty means online play is off and the ONLINE screen says so.
 ### Put it online (Render, free)
 
 `render.yaml` is ready. In Render: **New > Blueprint**, pick the `humanmon` repo, and deploy. It runs on the free
-plan in Singapore (closest to India), from the `expansion` branch, and only redeploys when files in
+plan in Singapore (closest to India), from the `main` branch, and only redeploys when files in
 `tools/online_server/` change. Then put its address (like `https://humanmon-online.onrender.com`) into
 `data/online.json` as `"server"`.
 
