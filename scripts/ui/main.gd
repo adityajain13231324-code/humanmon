@@ -62,6 +62,11 @@ const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll"]
 ## Valgrim's storm (assets/sfx/storm/, made by tools/make_storm_sfx.py).
 const SFX_STORM := ["storm_thunder", "storm_rumble", "storm_charge", "storm_crack", "storm_zap", "storm_whoosh",
 	"storm_impact", "storm_howl"]
+## SPECIAL MOVES (assets/sfx/special/: tools/make_special_sfx.py, then ElevenLabs takes via tools/import_special_sfx.py).
+const SFX_SPECIAL := ["sp_title", "sp_charge_short", "sp_charge_long", "sp_beam", "sp_whoosh", "sp_zip", "sp_hit1", "sp_hit2",
+	"sp_hit3", "sp_boom", "sp_rumble", "sp_fall", "sp_slice", "sp_freeze", "sp_shatter", "sp_domain_open", "sp_domain_close",
+	"sp_erupt", "sp_spin", "sp_cyclone", "sp_giant", "sp_swing", "sp_comet", "sp_launch", "sp_rattle", "sp_fire", "sp_ice",
+	"sp_zap", "sp_magic", "sp_wind", "sp_water"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -296,7 +301,7 @@ func _setup_sfx() -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
 			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
-		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL + SFX_STORM
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL + SFX_STORM + SFX_SPECIAL
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
@@ -308,6 +313,8 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/chapter2/%s.wav" % str(n).trim_prefix("ch2_")
 		if str(n).begins_with("storm_"):
 			path = "res://assets/sfx/storm/%s.wav" % n
+		if str(n).begins_with("sp_"):
+			path = "res://assets/sfx/special/%s.wav" % n
 		if str(n).begins_with("ch3_"):
 			path = "res://assets/sfx/chapter3/%s.wav" % str(n).trim_prefix("ch3_")
 		if n == "sable_charge_warning":
