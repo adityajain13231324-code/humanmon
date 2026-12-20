@@ -153,7 +153,7 @@ func _run() -> void:
 	_check(_s()["music"] and music.playing and _main.get("music_now") == track, "controller Right turns live music on and resumes the track")
 	await _key(KEY_DOWN)
 	await _key(KEY_LEFT)
-	_check(_s()["music_vol"] == 60 and is_equal_approx(music.volume_db, -7.0 + linear_to_db(.60)), "keyboard adjusts live soundtrack volume exactly one of 30 steps")
+	_check(_s()["music_vol"] == 60 and is_equal_approx(music.volume_db, float(_main.call("music_vol_db", 60))), "keyboard adjusts live soundtrack volume exactly one of 30 steps")
 	var volume: Rect2 = _opts.call("_value_rect", 1)
 	await _click(Vector2(volume.end.x - 5, volume.get_center().y))
 	_check(_s()["music_vol"] == 63, "clicking the right half makes volume one step louder")

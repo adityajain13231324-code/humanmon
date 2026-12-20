@@ -1035,3 +1035,9 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   not). Key items say they can't be used in battle. Esc closes the bag.
 - Test: `tests/four_moves_test.gd` (rules, every hero at every level, every encounter's enemies, saves, the real
   battle screen's prompts and bag, the Move Reminder, the nurse's offer, the full-team catch message).
+
+## Music volume curve (Dec 20 2026)
+- Owner: "music is too loud even when its at 10". The slider was a plain linear gain from -7 dB, so 10 of 100 was only
+  20 dB down and 50 only 6 dB down. Now it is even in decibels: 100 = -9 dB, each point 0.42 dB quieter, 0 = silent
+  (`main.music_vol_db()`): 80 = -17.4 dB, 50 = -30 dB, 10 = -46.8 dB. Saved values (0-100) are kept as they are, so a
+  save at 10 is now properly quiet. Sound and world-sound sliders are unchanged.

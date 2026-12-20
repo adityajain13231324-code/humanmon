@@ -122,6 +122,18 @@ func run() -> void:
 	await process_frame
 	check(player().playing and str(main.get("music_now")) == "battle", "a silent battle starts its song when the music file arrives")
 
+	# 5. The music slider is even in decibels: low settings are really quiet (owner: "too loud even at 10").
+	var db100 := float(main.call("music_vol_db", 100))
+	var db80 := float(main.call("music_vol_db", 80))
+	var db50 := float(main.call("music_vol_db", 50))
+	var db10 := float(main.call("music_vol_db", 10))
+	check(db100 <= -8.0 and db10 <= db100 - 35.0, "music at 10 is at least 35 dB under full (%.1f vs %.1f dB)" % [db10, db100])
+	check(is_equal_approx(db100 - db80, db80 - float(main.call("music_vol_db", 60))), "every step on the music slider is the same change in dB")
+	check(db50 < db80 and db10 < db50 and float(main.call("music_vol_db", 0)) <= -80.0, "lower is always quieter, and 0 is silent")
+	settings["music_vol"] = 10
+	main.call("apply_settings")
+	check(is_equal_approx(player().volume_db, db10), "the music player follows the slider (%.1f dB at 10)" % player().volume_db)
+
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

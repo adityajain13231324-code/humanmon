@@ -94,7 +94,11 @@ const SFX_PACK := {
 const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.0, "step_path_1": -10.0,
 	"step_path_2": -10.0, "step_wood_1": -10.0, "step_wood_2": -10.0, "step_sand_1": -10.0, "step_sand_2": -10.0,
 	"comet_device_answer": -7.0, "menu_move": -12.0, "menu_select": -7.0, "menu_back": -8.0, "xp_tick": -8.0, "slider_tick": -6.0}
-const MUSIC_DB := -7.0
+## Music at full volume, in dB. The music slider is even in decibels below that (MUSIC_RANGE_DB from 100 down to 1, then
+## silence at 0), so every step sounds like the same change and low settings are really quiet. It used to be a plain
+## linear gain from -7 dB, where 10 of 100 was still only 20 dB down ("too loud even at 10", owner, Dec 20 2026).
+const MUSIC_DB := -9.0
+const MUSIC_RANGE_DB := 42.0
 ## Per-sound volume changes from tools/level_sfx.py (data/audio/sfx_levels.json). They replace SFX_DB
 ## for the sounds they list, so every effect sits at the same loudness for its kind.
 const SFX_LEVELS_PATH := "res://data/audio/sfx_levels.json"
@@ -484,7 +488,15 @@ func music_pack_arrived() -> void:
 
 
 func _music_db() -> float:
-	return MUSIC_DB + linear_to_db(maxf(float(settings.get("music_vol", 80)) / 100.0, 0.001))
+	return music_vol_db(int(settings.get("music_vol", 80)))
+
+
+## The music's loudness for a slider value (0-100): 100 = MUSIC_DB, each point MUSIC_RANGE_DB / 100 quieter, 0 = silent.
+## For example 80 = -17.4 dB, 50 = -30 dB, 10 = -46.8 dB.
+static func music_vol_db(vol: int) -> float:
+	if vol <= 0:
+		return -80.0
+	return MUSIC_DB - MUSIC_RANGE_DB * (1.0 - clampf(float(vol), 0.0, 100.0) / 100.0)
 
 
 func _vol_db(key: String) -> float:
