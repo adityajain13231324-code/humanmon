@@ -8,7 +8,7 @@ thorough version used below, about 30 seconds).
 
 All 63 heroes you can use (the 18 originals, the 34 new heroes, the 8 Shinobi, Batman (Arkham) and the two Spider
 looks; preview-only fighters left out) fought every other hero, both ways round: once as your fighter (best-damage
-autopilot, ULTIMATE when the meter is full) and once as the wild hero with the real enemy AI. 6 seeds a pairing at
+autopilot, ULTIMATE when the meter is full, a SPECIAL MOVE when it hits hardest) and once as the wild hero with the real enemy AI. 6 seeds a pairing at
 levels 15, 30 and 45: 70,308 battles, plus 14,136 more for the TRANSFORM study. A hero's score is the average of its
 two win rates, so 50 is the middle of the pack.
 
@@ -23,7 +23,7 @@ two win rates, so 50 is the middle of the pack.
 - **TRANSFORM on the first turn always loses** in a 1 on 1: every one of the 19 heroes that can transform won 7 to 26
   points less often (Gojo -26, Kratos -17). It costs a turn and 20% HP, and a fight is over before the x1.5 pays back.
 - **The ULTIMATE meter almost never fills:** 10 per hit, 100 to fire. No 1 on 1 fight reached it, and the bot that
-  played Chapters 1 to 3 never had a full meter in 60-odd battles. Changing that is a design choice for the owner
+  played from the title screen to the end of Chapter 3 had a full meter once in about 50 battles (two full runs). Changing that is a design choice for the owner
   (see "Open" below), so it was left as it is.
 - **22 moves are never the better pick** because another move of the same hero, with the same Stone and learned no
   later, hits at least as hard (listed by the test, for example Sukuna's Cleave under Dismantle). They still matter
@@ -46,7 +46,8 @@ two win rates, so 50 is the middle of the pack.
 | Saitama | DEF 11 -> 12 | last at Lv15 |
 | Akuma | DEF 10 -> 11 | worst as the wild hero (his finisher misses 15%) |
 
-**After:** 37.8 to 61.4. The three Spider looks (Spider-Man, Miles, 2099) are now the lowest at about 38. Raising
+**After:** 37.8 to 61.4 without SPECIAL MOVES. With the SPECIAL MOVES that arrived the same night (the sim uses one
+when it hits harder than any other move) the spread is 41.8 to 60.2, Scorpion still on top and Akuma at the bottom. The three Spider looks (Spider-Man, Miles, 2099) are now the lowest at about 38. Raising
 Spider-Man's ATK pushed Rook's Skysteps fight under its Chapter 2 band (he uses Spider-Man), so that was left out, as
 was a Boba Fett change that did the same to the Lamplighter Twins.
 

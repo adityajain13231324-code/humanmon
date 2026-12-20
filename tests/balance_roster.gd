@@ -5,8 +5,8 @@ extends SceneTree
 ##   SEEDS=4 LEVELS=20,40 "$G" --headless --path . -s res://tests/balance_roster.gd     (more fights)
 ##
 ## How a fight is played (Story rules, the luck on):
-##   - Hero A is yours: TRANSFORM on the first turn when it can, ULTIMATE as soon as the meter is full,
-##     otherwise the move that hurts most (the engine's autopilot).
+##   - Hero A is yours: ULTIMATE as soon as the meter is full, a SPECIAL MOVE (1 use a battle) when it hits
+##     harder than anything else, otherwise the move that hurts most (the engine's autopilot).
 ##   - Hero B is a wild hero at the same level with the real enemy AI.
 ##   Every pair is played both ways round, so each hero is judged as your fighter and as the one you face.
 ## A hero's SCORE is the average of its win rate as your fighter and as the wild one (50 = middle of the pack).
@@ -27,6 +27,7 @@ var _heroes: Array[String] = []
 var _stats := {}          # hero -> {pw, pg, ww, wg, turns, ult, ult_dmg, moves{}}
 var _battles := 0
 var _transform_first := false
+var ARTS := OS.get_environment("ARTS") != "0"   # use the SPECIAL MOVES (ARTS=0 plays without them)
 var _draws := 0
 
 
@@ -119,7 +120,22 @@ func _player_action(s: BattleState) -> Dictionary:
 		return {"kind": "transform"}
 	if BattleEngine.check_action(s, {"kind": "ultimate"}) == "":
 		return {"kind": "ultimate"}
-	return BattleEngine.auto_action(s)
+	var auto := BattleEngine.auto_action(s)
+	if ARTS:
+		# a SPECIAL MOVE (1 use a battle) when it hits harder than the autopilot's pick
+		var f := s.fighter(0)
+		var best := int(BattleEngine.damage_against(_db, f, str(auto.get("move", MoveDef.WILD_SWING)), s.fighter(1))["damage"]) if auto.get("kind", "") == "move" else 0
+		var pick := ""
+		for mid in f.arts:
+			if BattleEngine.check_action(s, {"kind": "art", "move": mid}) != "":
+				continue
+			var d := int(BattleEngine.damage_against(_db, f, mid, s.fighter(1))["damage"])
+			if d > best:
+				best = d
+				pick = mid
+		if pick != "":
+			return {"kind": "art", "move": pick}
+	return auto
 
 
 ## Every ULTIMATE (from a full meter: x1.5 power, no PP) against the hero's best normal move, both at level 30

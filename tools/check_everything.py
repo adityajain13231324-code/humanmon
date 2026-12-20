@@ -89,9 +89,12 @@ TESTS = [
     ("shinobi_studio_live.gd", "Shinobi moves on the real screen", 10),
     ("shinobi_studio_regressions.gd", "every Shinobi frame", 15),
     ("every_scene_test.gd", "THE WHOLE GAME: every map, person, sign, exit, battle and menu", 40),
+    ("save_checkpoints_test.gd", "save and load at every Journal step of Chapters 1-3 and on every map", 8),
+    ("bot_playthrough.gd", "a bot plays from the title screen to the end of Chapter 3 on foot", 45),
     ("balance_check.gd", "how hard each Chapter 1 fight is", 15),
     ("chapter2_balance.gd", "how hard each Chapter 2 fight is", 10),
     ("chapter3_balance.gd", "how hard each Chapter 3 fight is, and the Clock Warden's rewind", 10),
+    ("balance_roster.gd", "every hero against every other hero: nobody far too strong or too weak", 10),
 ]
 SCENES = [
     ("overworld_regressions.tscn", "Story Mode input and visual settings", 8),
