@@ -7,9 +7,11 @@ const BAT_VARIANTS := ["batman_arkham"]
 const VEHICLE_EXACT := ["batmobile_pursuit_ram", "batmobile_vulcan_barrage", "batmobile_emp_shockwave", "batmobile_self_destruction"]
 const ALTERNATE_LOOKS := ["miles_morales", "spider_man_2099"]
 const ARENA_GUESTS := ["joker", "superman"]
+## Hashes of the two Spider-Man alternate sheets as they are now (updated 2026-12-20 after the white edge cleanup
+## changed 15 and 22 edge pixels in them). A change to either sheet should be on purpose.
 const ATLAS_HASHES := {
-	"spider_man_2099_sheet_384x256.png": "1dfb905604840baaa16a22603a84b53cec2d278ec67d68e1b9297bbe2f2a739f",
-	"spider_man_miles_morales_sheet_384x256.png": "5d8ec88d733475aaa1b03605d42e41e678b79b16232f8b1a0469d9642067c175",
+	"spider_man_2099_sheet_384x256.png": "409bad2502d6facc5550f9874381c64e5a0b1e01f72d74a8acb1c35ad1f086ec",
+	"spider_man_miles_morales_sheet_384x256.png": "09160893206bf179466b1996538159588c3137c47db78deb42d4a1db3e526ab3",
 }
 var checks := 0
 var failures := 0
