@@ -57,3 +57,12 @@ sprite on your screen. No networking is built yet.
   can be redrawn later as long as it keeps the grey-panel format.
 - The battle intro pose is drawn at half size and doubled, so it is blockier than the original.
 - Hats sit over the hair, so tall spiky hair can poke out above a cap.
+
+## Second pass (2026-12-20, after the owner saw it in the game)
+- Every part gets light and shade from the top left (`Pen.shade` in `tools/avatar_kit.py`), baked into the grey
+  panels, so the colors stay pickable.
+- Hair is outlined only against the background (`"outline_mode": "outside"` in parts.json), so no dark line runs
+  across the face; scarves, capes, backpacks and extras sit under the hair.
+- New dialogue faces: a narrower chin, ears closer in, bigger eyes with a shaded iris and two lights.
+- On the map, scarf, cape, wings and backpack straps are smaller, long hair stops at the shoulders, and glasses are
+  just rims, so the body and face still show at play size.

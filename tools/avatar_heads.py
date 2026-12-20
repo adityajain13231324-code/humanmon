@@ -155,9 +155,9 @@ def hair_long(h, view):
         h.rect(4, 14, 1, 10, HL)
     elif view == 'down':
         _cap_down(h, hw, locks=0)
-        h.rect(0, 6, 3, 19, HC)
-        h.rect(hw - 3, 6, 3, 19, HC)
-        h.rect(hw - 2, 10, 1, 14, HD)
+        h.rect(0, 6, 3, 15, HC)
+        h.rect(hw - 3, 6, 3, 15, HC)
+        h.rect(hw - 2, 10, 1, 10, HD)
     else:
         _cap_left(h, hw, 21)
         h.rect(9, 16, hw - 9, 10, HC)
@@ -191,9 +191,9 @@ def hair_twintails(h, view):
     elif view == 'down':
         _cap_down(h, hw, locks=7)
         for x0 in (-4, hw - 1):
-            h.ell(x0, 6, 5, 18, HC)
+            h.ell(x0, 6, 5, 14, HC)
             h.rect(x0 + 1, 6, 3, 2, 'extra')
-            h.rect(x0 + (3 if x0 > 0 else 1), 10, 1, 12, HD)
+            h.rect(x0 + (3 if x0 > 0 else 1), 10, 1, 8, HD)
     else:
         _cap_left(h, hw, 9)
         h.ell(hw - 3, 6, 6, 18, HC)
@@ -244,12 +244,12 @@ def hair_afro(h, view):
         h.ell(-3, -4, hw + 6, 22, HC)
         h.ell(1, -2, hw - 4, 6, HL)
     elif view == 'down':
-        h.ell(-3, -5, hw + 6, 17, HC)
-        h.rect(-2, 4, 4, 9, HC)
-        h.rect(hw - 2, 4, 4, 9, HC)
-        h.ell(1, -3, hw - 6, 4, HL)
+        h.ell(-3, -6, hw + 6, 15, HC)
+        h.rect(-2, 3, 4, 9, HC)
+        h.rect(hw - 2, 3, 4, 9, HC)
+        h.ell(1, -4, hw - 6, 4, HL)
         for bx in range(2, hw - 2, 3):
-            h.rect(bx, 9, 3, 2, HC)
+            h.rect(bx, 7, 3, 2, HC)
     else:
         h.ell(-2, -5, hw + 6, 17, HC)
         h.rect(6, 4, hw - 2, 11, HC)
@@ -295,11 +295,11 @@ def hair_wild(h, view):
         _cap_down(h, hw, locks=0)
         for sx in range(-2, hw + 2, 4):
             h.poly([(sx, 5), (sx + 3, -4), (sx + 5, 5)], HC)
-        for sy in (6, 11, 16):
+        for sy in (6, 11):
             h.poly([(1, sy), (-4, sy + 4), (2, sy + 6)], HC)
             h.poly([(hw - 1, sy), (hw + 4, sy + 4), (hw - 2, sy + 6)], HC)
-        h.rect(-1, 6, 3, 16, HC)
-        h.rect(hw - 2, 6, 3, 16, HC)
+        h.rect(-1, 6, 3, 13, HC)
+        h.rect(hw - 2, 6, 3, 13, HC)
         h.rect(1, 1, 2, 4, HL)
     else:
         _cap_left(h, hw, 18)

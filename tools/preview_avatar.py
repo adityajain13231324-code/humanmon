@@ -90,7 +90,15 @@ def compose(look, view, plain=False, expression=''):
         oc = part['outline']
         if oc:
             color = hexc(oc) if oc.startswith('#') else outline_color(hexc(cols[oc]))
-            layer = outline(layer, color, CELL[view])
+            ringed = outline(layer, color, CELL[view])
+            if part.get('outline_mode') == 'outside':
+                # the ring only where nothing is painted yet
+                rp, cp_, lp2 = ringed.load(), canvas.load(), layer.load()
+                for y in range(Hh):
+                    for x in range(W):
+                        if rp[x, y][3] and not lp2[x, y][3] and cp_[x, y][3]:
+                            rp[x, y] = (0, 0, 0, 0)
+            layer = ringed
         canvas.alpha_composite(layer)
     if view == 'summon':
         canvas = canvas.resize((W * 2, Hh * 2), Image.NEAREST)

@@ -255,6 +255,8 @@ def w_glasses(style):
     def draw(p, c):
         y0, hx, hw = c.y0, c.hx, c.hw
         g = '#404050'
+        if style == 'none':
+            return
         if c.d == 'up':
             if style in ('eyepatch', 'goggles', 'mask'):
                 p.rect(hx + 1, y0 + 9, hw - 2, 1, '#303038' if style == 'eyepatch' else 'extra')
@@ -287,23 +289,29 @@ def w_glasses(style):
             else:
                 p.rect(hx + 2, y0 + 9, hw - 3, 1, '#303038')
             return
+        # at map size glasses are just the rims, so the eyes still show
+        light = '#b8d8f0'
         if c.d == 'down':
-            for ex in (hx + 3, hx + hw - 7):
-                if style == 'round':
-                    p.frame_rect(ex, y0 + 10, 4, 5, g)
-                elif style == 'square':
-                    p.frame_rect(ex - 1, y0 + 10, 5, 5, g)
-                elif style == 'shades':
-                    p.rect(ex - 1, y0 + 10, 5, 4, '#1c1c28')
+            for ex in (hx + 4, hx + hw - 6):
+                if style == 'shades':
+                    p.rect(ex - 1, y0 + 11, 4, 3, '#1c1c28')
                     p.point(ex, y0 + 11, '#6870a0')
-            p.rect(hx + 7, y0 + 11, hw - 14, 1, g)
+                else:
+                    p.rect(ex - 1, y0 + 10, 4, 1, g)
+                    p.point(ex - 1, y0 + 11, g)
+                    p.point(ex + 2, y0 + 11, g)
+                    if style == 'square':
+                        p.rect(ex - 1, y0 + 14, 4, 1, g)
+                    p.point(ex + 1, y0 + 11, light)
+            p.rect(hx + 7, y0 + 10, hw - 14, 1, g)
         else:
             ex = hx + 2
             if style == 'shades':
-                p.rect(ex - 1, y0 + 10, 4, 4, '#1c1c28')
+                p.rect(ex - 1, y0 + 11, 3, 3, '#1c1c28')
             else:
-                p.frame_rect(ex - 1, y0 + 10, 4, 5, g)
-            p.rect(ex + 3, y0 + 11, 5, 1, g)
+                p.rect(ex - 1, y0 + 10, 3, 1, g)
+                p.point(ex + 1, y0 + 11, light)
+            p.rect(ex + 2, y0 + 10, 5, 1, g)
     return draw
 
 
@@ -616,7 +624,7 @@ def acc_layers(style):
         y = c.ty
         if style == 'cape' and c.d != 'up':
             if c.d == 'down':
-                p.rect(c.tx - 3, y, c.tw + 6, 18, sh('extra', 0.8))
+                p.rect(c.tx - 2, y + 1, c.tw + 4, 16, sh('extra', 0.78))
             else:
                 p.poly([(c.tx + c.tw - 3, y), (c.tx + c.tw + 1, y), (c.tx + c.tw + 5, y + 18), (c.tx + c.tw - 3, y + 18)],
                        sh('extra', 0.85))
@@ -624,12 +632,12 @@ def acc_layers(style):
             p.rect(c.tx - 2, y + 1, c.tw + 4, 11, 'extra')
         if style == 'wings' and c.d != 'up':
             if c.d == 'down':
-                p.poly([(c.tx + 2, y + 3), (c.tx - 9, y - 4), (c.tx - 11, y + 6), (c.tx - 6, y + 12)], 'extra')
-                p.poly([(c.tx + c.tw - 2, y + 3), (c.tx + c.tw + 9, y - 4), (c.tx + c.tw + 11, y + 6),
-                        (c.tx + c.tw + 6, y + 12)], 'extra')
+                p.poly([(c.tx + 2, y + 3), (c.tx - 6, y - 3), (c.tx - 7, y + 5), (c.tx - 3, y + 10)], 'extra')
+                p.poly([(c.tx + c.tw - 2, y + 3), (c.tx + c.tw + 6, y - 3), (c.tx + c.tw + 7, y + 5),
+                        (c.tx + c.tw + 3, y + 10)], 'extra')
             else:
-                p.poly([(c.tx + c.tw - 2, y + 2), (c.tx + c.tw + 8, y - 6), (c.tx + c.tw + 10, y + 5),
-                        (c.tx + c.tw + 4, y + 12)], 'extra')
+                p.poly([(c.tx + c.tw - 2, y + 2), (c.tx + c.tw + 6, y - 4), (c.tx + c.tw + 7, y + 4),
+                        (c.tx + c.tw + 3, y + 10)], 'extra')
         if style == 'katana' and c.d in ('down', 'left'):
             p.line([(c.tx + c.tw + 1, y - 4), (c.tx + c.tw - 2, y)], 'extra', width=2)
             p.rect(c.tx + c.tw - 1, y - 1, 3, 1, '#c8a040')
@@ -637,38 +645,34 @@ def acc_layers(style):
     def front(p, c):
         y = c.ty
         if style == 'cape' and c.d == 'up':
-            p.rect(c.tx - 3, y, c.tw + 6, 18, 'extra')
-            p.rect(c.tx - 3, y, c.tw + 6, 1, sh('extra', 1.2))
-            p.rect(c.tx + c.tw + 1, y, 2, 18, sh('extra', 0.82))
-        if style == 'cape' and c.d != 'up':
-            p.rect(c.tx, y - 1, c.tw, 2, 'extra')
+            p.rect(c.tx - 2, y, c.tw + 4, 17, 'extra')
+            p.rect(c.tx - 2, y, c.tw + 4, 1, sh('extra', 1.2))
+        if style == 'cape' and c.d == 'down':
+            p.rect(c.tx + 1, y, 2, 2, 'extra')
+            p.rect(c.tx + c.tw - 3, y, 2, 2, 'extra')
         if style == 'backpack':
             if c.d == 'up':
-                p.rect(c.tx, y + 1, c.tw, 11, 'extra')
-                p.rect(c.tx + 1, y + 6, c.tw - 2, 4, sh('extra', 0.85))
+                p.rect(c.tx + 1, y + 2, c.tw - 2, 9, 'extra')
+                p.rect(c.tx + 2, y + 6, c.tw - 4, 3, sh('extra', 0.85))
                 p.rect(c.tx + c.tw // 2 - 1, y + 3, 2, 1, sh('extra', 1.3))
             elif c.d == 'down':
-                p.rect(c.tx + 1, y, 2, 10, sh('extra', 0.8))
-                p.rect(c.tx + c.tw - 3, y, 2, 10, sh('extra', 0.8))
+                p.rect(c.tx + 2, y, 1, 8, sh('extra', 0.8))
+                p.rect(c.tx + c.tw - 3, y, 1, 8, sh('extra', 0.8))
             else:
                 p.rect(c.tx + c.tw - 2, y + 1, 5, 11, 'extra')
                 p.rect(c.tx + c.tw - 2, y + 7, 5, 1, sh('extra', 0.8))
                 p.rect(c.tx + 2, y, 2, 9, sh('extra', 0.8))
         if style == 'scarf':
-            p.rect(13, c.y0 + 18, 6, 3, 'extra')
-            p.rect(13, c.y0 + 18, 6, 1, sh('extra', 1.2))
-            if c.d == 'down':
-                p.rect(17, c.y0 + 20, 2, 8, sh('extra', 0.9))
-            elif c.d == 'up':
-                p.rect(14, c.y0 + 20, 2, 6, sh('extra', 0.9))
-            else:
-                sway = 1 if c.f else 0
-                p.poly([(19, c.y0 + 19), (24 + sway, c.y0 + 22), (23 + sway, c.y0 + 25), (18, c.y0 + 21)], sh('extra', 0.9))
+            p.rect(13, c.y0 + 18, 6, 2, 'extra')
+            if c.d == 'up':
+                p.rect(14, c.y0 + 20, 1, 3, sh('extra', 0.88))
+            elif c.d == 'left':
+                p.rect(19, c.y0 + 19, 2, 1, sh('extra', 0.88))
+                p.point(21 if c.f else 20, c.y0 + 20, sh('extra', 0.88))
         if style == 'wings' and c.d == 'up':
-            p.poly([(c.tx + 2, y + 3), (c.tx - 9, y - 4), (c.tx - 11, y + 6), (c.tx - 6, y + 12)], 'extra')
-            p.poly([(c.tx + c.tw - 2, y + 3), (c.tx + c.tw + 9, y - 4), (c.tx + c.tw + 11, y + 6),
-                    (c.tx + c.tw + 6, y + 12)], 'extra')
-            p.rect(c.tx - 6, y, 4, 1, sh('extra', 1.3))
+            p.poly([(c.tx + 2, y + 3), (c.tx - 6, y - 3), (c.tx - 7, y + 5), (c.tx - 3, y + 10)], 'extra')
+            p.poly([(c.tx + c.tw - 2, y + 3), (c.tx + c.tw + 6, y - 3), (c.tx + c.tw + 7, y + 5),
+                    (c.tx + c.tw + 3, y + 10)], 'extra')
         if style == 'katana' and c.d == 'up':
             p.line([(c.tx - 1, y - 3), (c.tx + c.tw, y + 12)], '#a8b0c0', width=2)
             p.line([(c.tx - 2, y - 5), (c.tx, y - 2)], 'extra', width=2)
@@ -683,119 +687,131 @@ PY = 6
 
 
 def p_head(p, build):
-    p.rect(26, 42, 12, 10, sh(SK, 0.85))
-    p.ellipse(PX, PY + 2, 36, 38, SK)
-    p.rect(PX + 30, PY + 12, 4, 20, sh(SK, 0.9))
-    p.rect(12, 26, 4, 7, sh(SK, 0.9))
-    p.rect(48, 26, 4, 7, sh(SK, 0.85))
-    p.rect(31, 35, 2, 2, sh(SK, 0.82))
+    # neck (shaded under the chin), ears, then the face: a rounded forehead narrowing to the chin
+    p.rect(27, 44, 10, 12, sh(SK, 0.88))
+    p.rect(27, 46, 10, 3, sh(SK, 0.7))
+    for ex in (13, 46):
+        p.ellipse(ex, 29, 5, 9, sh(SK, 0.95))
+        p.rect(ex + 2, 32, 1, 4, sh(SK, 0.78))
+    p.ellipse(15, 6, 34, 34, SK)
+    p.poly([(15, 22), (15, 32), (17, 39), (21, 45), (27, 49), (32, 50), (37, 49), (43, 45), (47, 39), (49, 32),
+            (49, 22)], SK)
+    p.point(33, 39, sh(SK, 0.72))
+    p.point(32, 40, sh(SK, 0.82))
 
 
-def _p_eye(p, cx, style, flip):
-    y = 27
-    e, ed = ('eyes', 1.0), ('eyes', 0.65)
-    if style in ('round', 'big', 'wide'):
-        hgt = {'round': 7, 'big': 9, 'wide': 9}[style]
-        top = y - (hgt - 7)
-        p.rect(cx - 3, top, 6, hgt, WHITE)
-        if style == 'wide':
-            p.rect(cx - 1, top + 3, 3, 3, e)
-            p.point(cx, top + 4, DARK)
-        else:
-            p.rect(cx - 2 if not flip else cx - 1, top + 1, 4, hgt - 1, e)
-            p.rect(cx - 2 if not flip else cx - 1, top + hgt // 2 + 1, 4, hgt - 1 - hgt // 2, ed)
-            p.rect(cx - 1 if not flip else cx, top + 2, 2, hgt - 4, DARK)
-            p.rect(cx - 2 if not flip else cx - 1, top + 1, 2, 2, WHITE)
-            if style == 'big':
-                p.point(cx + (1 if not flip else 1), top + hgt - 3, WHITE)
-        p.rect(cx - 4, top - 1, 8, 1, DARK)
-        p.point(cx + (3 if not flip else -4), top, DARK)
+EY = 31
+
+
+def _p_eye(p, cx, style, side):
+    """One eye, top at EY. side -1 = the left eye on screen, 1 = the right one (the outer corner side)."""
+    y = EY
+    e = lambda f: ('eyes', f)
+    o = cx + 4 * side          # outer corner x
+    if style in ('round', 'big'):
+        tall = 7 if style == 'round' else 9
+        top = y - (tall - 7)
+        p.rect(cx - 4, top + 1, 9, tall - 1, WHITE)
+        for r in range(tall - 1):
+            f = 0.55 if r < 2 else (1.0 if r < tall - 3 else 1.3)
+            p.rect(cx - 2, top + 1 + r, 5, 1, e(f))
+        p.rect(cx - 1, top + 3, 3, tall - 5, DARK)
+        p.rect(cx - 2, top + 2, 2, 2, WHITE)
+        p.point(cx + 1, top + tall - 2, WHITE)
+        if style == 'big':
+            p.point(cx - 2, top + tall - 3, WHITE)
+        p.rect(cx - 4, top, 9, 2, DARK)
+        p.point(o + side, top + 1, DARK)
+        p.rect(cx - 3, top + tall, 7, 1, sh(SK, 0.72))
     elif style == 'sharp':
-        p.poly([(cx - 4, y + 1), (cx + 3, y - 1), (cx + 3, y + 4), (cx - 3, y + 4)], WHITE)
-        p.rect(cx - 2 if not flip else cx - 1, y, 4, 5, e)
-        p.rect(cx - 1 if not flip else cx, y + 1, 2, 3, DARK)
-        p.point(cx - 2 if not flip else cx - 1, y, WHITE)
-        p.line([(cx - 4, y + 1), (cx + 3, y - 1)], DARK)
-        if flip:
-            pass
+        p.poly([(cx - 4, y + 2), (cx + 4, y + 2), (cx + 4, y + 6), (cx - 4, y + 6)], WHITE)
+        for r in range(5):
+            p.rect(cx - 2, y + 2 + r, 5, 1, e(0.6 if r < 2 else 1.1))
+        p.rect(cx - 1, y + 3, 3, 3, DARK)
+        p.point(cx - 1, y + 3, WHITE)
+        p.line([(cx - 4 * side, y + 3), (o + side, y)], DARK, width=2)
+        p.rect(cx - 3, y + 7, 7, 1, sh(SK, 0.72))
     elif style == 'sleepy':
-        p.rect(cx - 3, y + 2, 6, 4, WHITE)
-        p.rect(cx - 2, y + 2, 4, 4, e)
-        p.rect(cx - 1, y + 3, 2, 2, DARK)
-        p.rect(cx - 4, y + 1, 8, 2, sh(SK, 0.75))
-        p.rect(cx - 4, y + 2, 8, 1, DARK)
+        p.rect(cx - 4, y + 3, 9, 4, WHITE)
+        p.rect(cx - 2, y + 3, 5, 4, e(1.0))
+        p.rect(cx - 1, y + 4, 3, 2, DARK)
+        p.rect(cx - 4, y + 1, 9, 2, sh(SK, 0.82))
+        p.rect(cx - 4, y + 3, 9, 1, DARK)
+        p.rect(cx - 3, y + 7, 7, 1, sh(SK, 0.72))
     elif style == 'happy':
-        p.line([(cx - 3, y + 4), (cx, y + 1), (cx + 3, y + 4)], DARK, width=2)
+        p.line([(cx - 4, y + 5), (cx - 2, y + 3), (cx + 2, y + 3), (cx + 4, y + 5)], DARK, width=2)
     elif style == 'narrow':
-        p.rect(cx - 3, y + 2, 6, 3, WHITE)
-        p.rect(cx - 2, y + 2, 4, 3, e)
-        p.rect(cx - 1, y + 2, 2, 2, DARK)
-        p.rect(cx - 4, y + 1, 8, 1, DARK)
+        p.rect(cx - 4, y + 3, 9, 3, WHITE)
+        p.rect(cx - 2, y + 3, 5, 3, e(1.0))
+        p.rect(cx - 1, y + 3, 3, 2, DARK)
+        p.rect(cx - 4, y + 2, 9, 1, DARK)
+    elif style == 'wide':
+        p.rect(cx - 4, y - 1, 9, 9, WHITE)
+        p.rect(cx - 1, y + 2, 3, 3, e(1.0))
+        p.point(cx, y + 3, DARK)
+        p.rect(cx - 4, y - 2, 9, 1, DARK)
 
 
 def p_eyes(style):
     def draw(p, build):
-        if style == 'sharp':
-            _p_eye(p, 24, style, False)
-            # mirror for the other eye
-            q = Pen(64, 64)
-            q.oy = p.oy
-            _p_eye(q, 24, style, False)
-            p.paste(q, 0, 0, mirror=True)
-        else:
-            _p_eye(p, 24, style, False)
-            _p_eye(p, 40, style, True)
+        _p_eye(p, 23, style, -1)
+        _p_eye(p, 41, style, 1)
     return draw
 
 
 def p_brows(style):
     def draw(p, build):
-        c = ('hair', 0.8)
-        for cx, s in ((24, 1), (40, -1)):
+        c = ('hair', 0.75)
+        for cx, s in ((23, -1), (41, 1)):
+            y = EY - 4
             if style == 'normal':
-                p.rect(cx - 4, 22, 8, 2, c)
+                p.rect(cx - 4, y, 9, 2, c)
+                p.point(cx + 5 * s, y + 1, c)
             elif style == 'thick':
-                p.rect(cx - 4, 21, 9, 3, c)
+                p.rect(cx - 4, y - 1, 10, 3, c)
             elif style == 'thin':
-                p.rect(cx - 3, 22, 7, 1, c)
+                p.rect(cx - 3, y, 8, 1, c)
             elif style == 'angry':
-                p.line([(cx - 4 * s, 21), (cx + 3 * s, 24)], c, width=2)
+                p.line([(cx + 4 * s, y - 2), (cx - 4 * s, y + 2)], c, width=2)
             elif style == 'worried':
-                p.line([(cx - 4 * s, 24), (cx + 3 * s, 21)], c, width=2)
+                p.line([(cx + 4 * s, y + 1), (cx - 4 * s, y - 2)], c, width=2)
             elif style == 'raised':
-                p.line([(cx - 4, 22), (cx, 20), (cx + 4, 22)], c, width=2)
+                p.line([(cx - 4, y), (cx, y - 2), (cx + 4, y)], c, width=2)
     return draw
+
+
+MY = 44
 
 
 def p_mouth(style):
     def draw(p, build):
         m = sh(SK, 0.55)
-        y = 38
+        y = MY
         if style == 'smile':
-            p.rect(28, y, 8, 1, m)
-            p.point(27, y - 1, m)
-            p.point(36, y - 1, m)
-        elif style == 'neutral':
-            p.rect(29, y, 6, 1, m)
-        elif style == 'grin':
-            p.rect(27, y - 1, 10, 4, DARK)
-            p.rect(28, y - 1, 8, 2, WHITE)
-            p.rect(28, y + 2, 8, 1, '#c05060')
-        elif style == 'open':
-            p.ellipse(29, y - 2, 6, 6, '#6a2030')
-            p.rect(30, y + 1, 4, 2, '#d05868')
-        elif style == 'smirk':
-            p.rect(29, y, 6, 1, m)
+            p.rect(30, y, 5, 1, m)
+            p.point(29, y - 1, m)
             p.point(35, y - 1, m)
-            p.point(36, y - 2, m)
+        elif style == 'neutral':
+            p.rect(30, y, 5, 1, m)
+        elif style == 'grin':
+            p.poly([(27, y - 2), (38, y - 2), (36, y + 2), (29, y + 2)], '#5a1828')
+            p.rect(28, y - 2, 10, 2, WHITE)
+            p.rect(30, y + 1, 5, 1, '#d05868')
+        elif style == 'open':
+            p.ellipse(30, y - 2, 5, 5, '#5a1828')
+            p.rect(31, y + 1, 3, 1, '#d05868')
+        elif style == 'smirk':
+            p.rect(30, y, 4, 1, m)
+            p.point(34, y - 1, m)
+            p.point(35, y - 2, m)
         elif style == 'fang':
-            p.rect(28, y, 8, 1, m)
-            p.rect(29, y + 1, 2, 2, WHITE)
-            p.point(27, y - 1, m)
+            p.rect(29, y, 7, 1, m)
+            p.point(28, y - 1, m)
             p.point(36, y - 1, m)
+            p.rect(30, y + 1, 2, 2, WHITE)
         elif style == 'frown':
-            p.rect(29, y, 6, 1, m)
-            p.point(28, y + 1, m)
+            p.rect(30, y, 5, 1, m)
+            p.point(29, y + 1, m)
             p.point(35, y + 1, m)
     return draw
 
@@ -803,26 +819,27 @@ def p_mouth(style):
 def p_face(style):
     def draw(p, build):
         if style == 'blush':
-            p.rect(17, 33, 5, 2, '#f4a0a0')
-            p.rect(42, 33, 5, 2, '#f4a0a0')
+            p.rect(17, 40, 5, 2, '#f4a0a0')
+            p.rect(42, 40, 5, 2, '#f4a0a0')
         elif style == 'freckles':
-            for x, y in ((18, 33), (21, 34), (19, 35), (43, 33), (46, 34), (44, 35)):
-                p.point(x, y, sh(SK, 0.68))
+            for x, y in ((18, 40), (21, 41), (19, 42), (43, 40), (46, 41), (44, 42), (20, 39), (45, 39)):
+                p.point(x, y, sh(SK, 0.66))
         elif style == 'scar':
-            p.line([(41, 19), (44, 34)], '#b05050', width=2)
-            p.line([(40, 25), (44, 25)], '#b05050')
+            p.line([(43, 24), (39, 41)], '#a04848', width=2)
+            for k in range(3):
+                p.rect(38 + k * 2, 28 + k * 4, 3, 1, '#a04848')
         elif style == 'bandage':
-            p.rect(40, 32, 7, 4, '#f0e8d8')
-            p.rect(40, 33, 7, 1, '#d8c8b0')
-            p.point(43, 34, '#d8c8b0')
+            p.rect(40, 39, 8, 4, '#f0e8d8')
+            p.rect(40, 40, 8, 1, '#d8c8b0')
+            p.point(43, 41, '#d8c8b0')
         elif style == 'paint':
             for k in (0, 3):
-                p.rect(16, 31 + k, 6, 2, 'extra')
-                p.rect(42, 31 + k, 6, 2, 'extra')
+                p.rect(16, 38 + k, 6, 2, 'extra')
+                p.rect(42, 38 + k, 6, 2, 'extra')
         elif style == 'whiskers':
             for k in (0, 3):
-                p.line([(15, 32 + k), (21, 33 + k)], sh(SK, 0.55))
-                p.line([(43, 33 + k), (49, 32 + k)], sh(SK, 0.55))
+                p.line([(15, 39 + k), (21, 40 + k)], sh(SK, 0.5))
+                p.line([(43, 40 + k), (49, 39 + k)], sh(SK, 0.5))
     return draw
 
 
@@ -830,68 +847,69 @@ def p_facial(style):
     def draw(p, build):
         hc, hd = 'hair', ('hair', 0.8)
         if style == 'stubble':
-            for y in (37, 40, 43):
-                for x in range(20 + (y % 2), 45, 3):
-                    if not (27 <= x <= 36 and y == 37):
-                        p.point(x, y, sh(SK, 0.75))
+            for y in (44, 46, 48):
+                for x in range(20 + (y // 2) % 2, 45, 2):
+                    if not (28 <= x <= 36 and y == 44):
+                        p.point(x, y, sh(SK, 0.74))
         elif style == 'mustache':
-            p.poly([(26, 37), (31, 35), (33, 35), (38, 37), (37, 38), (32, 37), (27, 38)], hc)
+            p.poly([(26, 43), (31, 41), (34, 41), (39, 43), (38, 44), (33, 43), (27, 44)], hc)
         elif style == 'goatee':
-            p.rect(28, 36, 8, 1, hc)
-            p.ellipse(28, 40, 8, 6, hc)
-            p.rect(30, 41, 4, 1, hd)
+            p.poly([(27, 43), (31, 41), (34, 41), (38, 43), (33, 43)], hc)
+            p.ellipse(29, 46, 7, 5, hc)
+            p.rect(31, 47, 3, 1, hd)
         elif style == 'beard':
-            p.poly([(15, 28), (19, 36), (25, 43), (32, 46), (39, 43), (45, 36), (49, 28), (49, 34), (44, 44), (32, 50),
-                    (20, 44), (15, 34)], hc)
-            p.poly([(26, 37), (31, 35), (33, 35), (38, 37), (37, 38), (32, 37), (27, 38)], hc)
-            p.rect(28, 39, 8, 2, sh(SK, 0.6))
+            p.poly([(15, 30), (18, 38), (23, 44), (32, 48), (41, 44), (46, 38), (49, 30), (49, 37), (44, 47),
+                    (32, 54), (20, 47), (15, 37)], hc)
+            p.poly([(26, 43), (31, 41), (34, 41), (39, 43), (38, 44), (33, 43), (27, 44)], hc)
+            p.rect(29, 45, 7, 1, sh(SK, 0.6))
     return draw
 
 
 def p_glasses(style):
     def draw(p, build):
         g = '#404050'
+        y = EY - 2
         if style == 'round':
-            for cx in (24, 40):
-                p.ellipse(cx - 6, 23, 12, 11, g)
-                p.ellipse(cx - 5, 24, 10, 9, None)
-            p.rect(30, 27, 4, 1, g)
+            for cx in (23, 41):
+                p.ellipse(cx - 6, y, 13, 12, g)
+                p.ellipse(cx - 5, y + 1, 11, 10, None)
+            p.rect(30, y + 4, 4, 1, g)
         elif style == 'square':
-            for cx in (24, 40):
-                p.frame_rect(cx - 6, 23, 12, 10, g)
-                p.frame_rect(cx - 5, 24, 10, 8, '#606070')
-            p.rect(30, 26, 4, 1, g)
+            for cx in (23, 41):
+                p.frame_rect(cx - 6, y, 13, 11, g)
+            p.rect(30, y + 3, 4, 1, g)
         elif style == 'shades':
-            for cx in (24, 40):
-                p.rect(cx - 6, 24, 12, 8, '#1c1c28')
-                p.rect(cx - 4, 25, 3, 1, '#7078a8')
-            p.rect(30, 25, 4, 2, '#1c1c28')
+            for cx in (23, 41):
+                p.rect(cx - 6, y + 1, 13, 9, '#1c1c28')
+                p.rect(cx - 4, y + 2, 4, 1, '#7078a8')
+                p.point(cx + 3, y + 7, '#4a5078')
+            p.rect(30, y + 2, 4, 2, '#1c1c28')
         elif style == 'goggles':
-            p.rect(13, 14, 38, 4, sh('extra', 0.75))
-            for cx in (24, 40):
-                p.ellipse(cx - 7, 10, 14, 11, 'extra')
-                p.ellipse(cx - 5, 12, 10, 7, '#90d8f0')
-                p.rect(cx - 3, 13, 3, 2, WHITE)
+            p.rect(13, 17, 38, 4, sh('extra', 0.75))
+            for cx in (23, 41):
+                p.ellipse(cx - 7, 13, 14, 11, 'extra')
+                p.ellipse(cx - 5, 15, 10, 7, '#90d8f0')
+                p.rect(cx - 3, 16, 3, 2, WHITE)
         elif style == 'eyepatch':
-            p.line([(14, 18), (50, 30)], '#303038', width=2)
-            p.ellipse(34, 23, 12, 11, '#303038')
+            p.line([(14, 22), (50, 36)], '#303038', width=2)
+            p.ellipse(35, y, 13, 12, '#303038')
         elif style == 'mask':
-            p.poly([(14, 24), (22, 21), (32, 25), (42, 21), (50, 24), (48, 33), (40, 34), (32, 30), (24, 34), (16, 33)],
-                   'extra')
-            for cx in (24, 40):
-                p.rect(cx - 3, 26, 6, 5, None)
+            p.poly([(13, y + 1), (22, y - 2), (32, y + 2), (42, y - 2), (51, y + 1), (49, y + 11), (41, y + 12),
+                    (32, y + 8), (23, y + 12), (15, y + 11)], 'extra')
+            for cx in (23, 41):
+                p.rect(cx - 3, y + 3, 7, 6, None)
     return draw
 
 
 def p_hair(fn):
     def draw(p, build):
-        fn(H(p, PX, PY - 2, 2, 1.7), 'down')
+        fn(H(p, 14, 2, 2.0, 1.75), 'down')
     return draw
 
 
 def p_hat(fn):
     def draw(p, build):
-        fn(H(p, PX, PY - 2, 2, 1.7), 'down')
+        fn(H(p, 14, 2, 2.0, 1.75), 'down')
     return draw
 
 
@@ -983,10 +1001,10 @@ def p_acc(style, layer):
                 p.rect(48, 43, 6, 2, '#c8a040')
             return
         if style == 'scarf':
-            p.ellipse(18, 44, 28, 12, 'extra')
-            p.rect(18, 46, 28, 1, sh('extra', 1.2))
-            p.rect(36, 50, 7, 14, sh('extra', 0.9))
-            p.rect(36, 60, 7, 1, sh('extra', 0.75))
+            p.ellipse(21, 44, 22, 9, 'extra')
+            p.rect(23, 46, 18, 1, sh('extra', 1.2))
+            p.poly([(35, 50), (41, 50), (42, 60), (36, 60)], sh('extra', 0.9))
+            p.rect(36, 59, 6, 1, sh('extra', 0.7))
         elif style == 'cape':
             b = BUILDS[build]
             x0 = 32 - 24 - b['pw']
@@ -1143,10 +1161,9 @@ def summon_layers(kind, style, build):
             p.rect(22, 36, 7, 3, '#c8a040')
             p.line([(17, 30), (24, 37)], 'extra', width=4)
         elif style == 'scarf':
-            p.rect(27, 35, 18, 6, 'extra')
-            p.rect(27, 35, 18, 1, sh('extra', 1.2))
-            p.poly([(30, 40), (36, 40), (32, 60), (26, 58)], sh('extra', 0.9))
-            p.rect(26, 56, 6, 2, sh('extra', 0.75))
+            p.rect(28, 36, 16, 5, 'extra')
+            p.rect(28, 36, 16, 1, sh('extra', 1.2))
+            p.poly([(31, 40), (35, 40), (33, 52), (29, 51)], sh('extra', 0.9))
 
     return {'body': body, 'top': top, 'gauntlet': gauntlet, 'bottom': bottom, 'hair': hair, 'hat': hat,
             'acc_back': acc_back, 'acc_front': acc_front}[kind]
@@ -1229,11 +1246,33 @@ DEFAULT = {
 
 # z order (lower first). Parts not listed per view are skipped in that view.
 Z = {'acc_back': 5, 'backarm': 10, 'legs': 20, 'shoes': 25, 'torso': 40, 'skirt': 45, 'emblem': 46, 'arms': 50,
-     'gauntlet': 52, 'head': 60, 'face': 66, 'eyes': 70, 'brows': 71, 'mouth': 72, 'facial': 74, 'acc_front': 76,
+     'gauntlet': 52, 'head': 60, 'face': 66, 'eyes': 70, 'brows': 71, 'mouth': 72, 'facial': 74, 'acc_front': 62,
      'hair': 64, 'glasses': 85, 'hat': 90}
 OUTLINE = {'acc_back': 'extra', 'backarm': 'top', 'legs': 'bottom', 'shoes': 'shoes', 'torso': 'top', 'skirt': 'bottom',
            'arms': 'top', 'gauntlet': '#b07818', 'head': 'skin', 'hair': 'hair', 'hat': 'hat', 'acc_front': 'extra',
            'facial': None, 'face': None, 'eyes': None, 'brows': None, 'mouth': None, 'emblem': None, 'glasses': None}
+
+
+# Hair is outlined only against the empty background (as in make_people.py, where hair and face are one
+# picture), so no dark line runs across the forehead or cheeks.
+OUTSIDE_ONLY = {'hair'}
+SHADED = ['skin', 'hair', 'hair2', 'top', 'trim', 'bottom', 'shoes', 'hat', 'extra']
+CELLS = {'walk': (FW, FH), 'portrait': (64, 64), 'summon': (SW, SW)}
+
+
+def _shade(view, layer, pen):
+    """Light from the top left: a shadow band on the bottom-right edge of each shape, a lit rim on the other."""
+    if view == 'walk':
+        if layer in ('hair', 'hat'):
+            pen.shade(CELLS[view], SHADED, shadow=0.8, width=1, rim=True, light=1.12)
+        elif layer in ('torso', 'acc_back', 'acc_front', 'skirt', 'arms'):
+            pen.shade(CELLS[view], SHADED, shadow=0.84, width=1, rim=False)
+    elif view == 'portrait':
+        if layer in ('eyes', 'brows', 'mouth', 'face', 'facial', 'emblem', 'glasses'):
+            return
+        pen.shade(CELLS[view], SHADED, shadow=0.8 if layer != 'head' else 0.88, width=2, rim=True, light=1.12)
+    else:
+        pen.shade(CELLS[view], SHADED, shadow=0.8, width=2, rim=True, light=1.12)
 
 
 def main():
@@ -1243,6 +1282,7 @@ def main():
     def save(view, slot, option, layer, pen, build='', z=None, outline='-', extra_name=''):
         if pen.empty():
             return
+        _shade(view, layer, pen)
         img, chans, fixed = pen.panels()
         name = option + ('_' + build if build else '') + ('_' + layer if layer and layer != slot else '') + extra_name
         rel = '%s/%s/%s.png' % (view, slot, name)
@@ -1250,8 +1290,11 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         img.save(path, optimize=True)
         oc = OUTLINE.get(layer) if outline == '-' else outline
-        parts.append({'view': view, 'slot': slot, 'option': option, 'build': build, 'layer': layer,
-                      'z': Z[layer] if z is None else z, 'outline': oc, 'file': rel, 'channels': chans, 'fixed': fixed})
+        part = {'view': view, 'slot': slot, 'option': option, 'build': build, 'layer': layer,
+                'z': Z[layer] if z is None else z, 'outline': oc, 'file': rel, 'channels': chans, 'fixed': fixed}
+        if layer in OUTSIDE_ONLY:
+            part['outline_mode'] = 'outside'
+        parts.append(part)
 
     # ---- walk
     save('walk', 'body', 'base', 'head', sheet(w_head))
@@ -1298,31 +1341,31 @@ def main():
         return p
     save('portrait', 'body', 'base', 'head', pp(p_head))
     for e in list(EYES) + ['wide']:
-        save('portrait', 'eyes', e, 'eyes', pp(p_eyes(e), oy=2))
+        save('portrait', 'eyes', e, 'eyes', pp(p_eyes(e)))
     for k in BROWS:
-        save('portrait', 'brows', k, 'brows', pp(p_brows(k), oy=3))
+        save('portrait', 'brows', k, 'brows', pp(p_brows(k)))
     for m in MOUTHS:
-        save('portrait', 'mouth', m, 'mouth', pp(p_mouth(m), oy=2))
+        save('portrait', 'mouth', m, 'mouth', pp(p_mouth(m)))
     for f in FACE:
-        save('portrait', 'face', f, 'face', pp(p_face(f), oy=2))
+        save('portrait', 'face', f, 'face', pp(p_face(f)))
     for f in FACIAL:
-        save('portrait', 'facial', f, 'facial', pp(p_facial(f), oy=2))
+        save('portrait', 'facial', f, 'facial', pp(p_facial(f)))
     for k, (_, fn) in HAIR.items():
         save('portrait', 'hair', k, 'hair', pp(p_hair(fn)))
     for k, (_, fn) in HATS.items():
         if fn:
             save('portrait', 'hat', k, 'hat', pp(p_hat(fn)))
     for g in GLASSES:
-        save('portrait', 'glasses', g, 'glasses', pp(p_glasses(g), oy=0 if g == 'goggles' else 2))
+        save('portrait', 'glasses', g, 'glasses', pp(p_glasses(g)))
     for k, (_, cells) in EMBLEMS.items():
-        save('portrait', 'emblem', k, 'emblem', pp(p_emblem(cells)))
+        save('portrait', 'emblem', k, 'emblem', pp(p_emblem(cells), oy=4))
     for k in TOPS:
         for b in BUILDS:
-            save('portrait', 'top', k, 'torso', pp(p_top(k, b), b), build=b)
+            save('portrait', 'top', k, 'torso', pp(p_top(k, b), b, oy=4), build=b)
     for k in ACCS:
         for b in BUILDS:
-            save('portrait', 'acc', k, 'acc_back', pp(p_acc(k, 'back'), b), build=b)
-            save('portrait', 'acc', k, 'acc_front', pp(p_acc(k, 'front'), b), build=b)
+            save('portrait', 'acc', k, 'acc_back', pp(p_acc(k, 'back'), b, oy=4), build=b)
+            save('portrait', 'acc', k, 'acc_front', pp(p_acc(k, 'front'), b, oy=4), build=b)
 
     # ---- summon (from behind)
     save('summon', 'body', 'base', 'head', summon_sheet(summon_layers('body', '', 'average')))
@@ -1341,7 +1384,7 @@ def main():
             save('summon', 'bottom', k, 'legs', summon_sheet(summon_layers('bottom', k, b)), build=b)
     for k in ACCS:
         for b in BUILDS:
-            save('summon', 'acc', k, 'acc_front', summon_sheet(summon_layers('acc_front', k, b)), build=b, z=88)
+            save('summon', 'acc', k, 'acc_front', summon_sheet(summon_layers('acc_front', k, b)), build=b)
 
     manifest = {
         'about': 'Custom Hero parts. Made by tools/make_avatar_parts.py; read by scripts/game/avatar_painter.gd.',

@@ -160,6 +160,7 @@ static func compose(look: Dictionary, view: String, plain := false, expression :
 			else:
 				ocol = outline_color(AvatarLook.color(look, str(oc)))
 			var o := Vector3i(ocol.r8, ocol.g8, ocol.b8)
+			var outside_only := str(p.get("outline_mode", "")) == "outside"   # hair: no line across the face
 			for i: int in layer_idx:
 				var x := i % w
 				var y := i / w
@@ -171,7 +172,7 @@ static func compose(look: Dictionary, view: String, plain := false, expression :
 					if nx / cell.x != x / cell.x or ny / cell.y != y / cell.y:
 						continue
 					var j := ny * w + nx
-					if mask[j] == 0:
+					if mask[j] == 0 and not (outside_only and out[j * 4 + 3] != 0):
 						mask[j] = 2
 						out[j * 4] = o.x
 						out[j * 4 + 1] = o.y

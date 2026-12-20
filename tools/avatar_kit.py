@@ -112,6 +112,41 @@ class Pen:
     def empty(self):
         return self.cid.getbbox() is None
 
+    def shade(self, cell, channels, shadow=0.8, width=1, light=1.14, rim=True):
+        """Adds light and shadow inside each shape: a darker band along the bottom-right edge and a lighter
+        rim along the top-left (light from the top left, like the rest of the game's art). Works per frame
+        (cell = (w, h)) on the color channels listed; fixed colors are left alone."""
+        import numpy as np
+        cid = np.array(self.cid, dtype=np.int32)
+        val = np.array(self.val, dtype=np.float64)
+        inside = cid > 0
+        H_, W_ = cid.shape
+        cw, ch = cell
+        ys, xs = np.mgrid[0:H_, 0:W_]
+
+        def outside_at(dx, dy):
+            nx, ny = xs + dx, ys + dy
+            ok = (nx >= 0) & (ny >= 0) & (nx < W_) & (ny < H_)
+            ok &= (nx // cw == xs // cw) & (ny // ch == ys // ch)
+            res = np.ones_like(inside)
+            res[ok] = ~inside[ny[ok], nx[ok]]
+            return res
+        target = np.isin(cid, [CH_ID[c] for c in channels])
+        dark = np.zeros_like(inside)
+        for k in range(1, width + 1):
+            dark |= outside_at(k, k) | outside_at(k, 0) & outside_at(0, k)
+        dark &= target
+        f = np.where(val <= 128, val / 128.0, 1 + (val - 128) / 127.0)
+        f = np.where(dark, f * shadow, f)
+        if rim:
+            lit = target & ~dark & (outside_at(-1, -1) | outside_at(-1, 0) & outside_at(0, -1))
+            f = np.where(lit, np.where(f >= 1, f + (light - 1), f * light), f)
+        g = np.where(f <= 1, np.clip(np.round(128 * f), 1, 128), np.clip(np.round(128 + 127 * (f - 1)), 128, 255))
+        newval = np.where(target, g, val).astype(np.uint8)
+        self.val = Image.fromarray(newval, 'L')
+        self._dv = ImageDraw.Draw(self.val)
+        return self
+
     def channels(self):
         used = set(self.cid.getdata())
         return [c for c in CHANNELS if CH_ID[c] in used], any(u >= FIX_BASE for u in used)
