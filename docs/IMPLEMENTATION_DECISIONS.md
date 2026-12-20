@@ -941,3 +941,18 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   Peacock, Desert Burial) went from 2 PP to 1. An Ether can't refill a SPECIAL MOVE or a signature JUTSU
   (`BattleEngine.ether_can_refill`); only healing does. The arena-only Batmobile moves keep their PP and Ether.
   TRANSFORM, ULTIMATE, TEAM-UP, SCAN and REWIND are not PP moves; they stay once per battle.
+
+
+## RIFT travel (Dec 20 2026)
+- Owner: "fast travel is the rift option, unlocks after beating rift warden", using the map: click a place to go there.
+- It lives on the TOWN MAP (BAG > KEY ITEMS, or M in the Journal). Once `rift_warden_defeated` is set, the map says
+  RIFT OPEN and the info panel gets a RIFT TRAVEL button. Pick a place, then click it again, press the button or Z.
+  The Rift warns instead of travelling for places you haven't been to, locked places, and the map you're on.
+- Rules are pure functions in `scripts/game/rift_travel.gd` (preloaded as `RIFT`, no class_name). Each place in
+  `world_map.json` names its landing spawn in `rift_spawn` (outside the healing building in towns, the entrance
+  elsewhere). `OverworldScreen.rift_travel()` does the trip: blue sparks, a deep blue wash, then the next screen's
+  `_on_enter` plays the landing (session `rift_arrive`). Reduced motion skips the effects.
+- No Rift out of the Pagoda climb (it is done in one go) or from maps that belong to no Town Map place (the Margin).
+  From a room the Rift can take you out into its own town. The first trip sets `used_rift_travel`.
+- Players who beat the Rift Warden from now on hear one more line with STEP saying where the Rift travel is.
+  Older saves past the Warden simply find the button on the map. Test: `tests/rift_travel_test.gd`.

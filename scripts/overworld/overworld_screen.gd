@@ -19,6 +19,8 @@ const CALM_TICKS := 32   # Blots and wild Humanmons amble (1 px a frame)
 const SIGHT := 4         # how many tiles a route trainer can see you from
 const MAP_PATH := "res://data/maps/%s.json"
 const COMET_ART := "res://assets/overworld/comet_hollow/"
+const RIFT := preload("res://scripts/game/rift_travel.gd")
+const RIFT_TINT := Color("1b2350")   # the deep blue the screen turns while you pass through the Rift
 var _comet_device: Sprite2D
 const WestTrail := preload("res://scripts/overworld/west_trail_art.gd")
 var _west_trail: WestTrail
@@ -870,11 +872,20 @@ func _on_enter() -> void:
 	busy = true
 	var exit_door := _exit_door()
 	var stepping_in := _door_enter_ready()
+	var rift_in := bool(session.get("rift_arrive", false))
+	session.erase("rift_arrive")
+	if rift_in:
+		_flash.color = Color(RIFT_TINT, _flash.color.a)
+		if not _reduced_motion():
+			player.modulate = Color(0.6, 0.85, 1.6, 0.0)
 	var tw := create_tween()
 	tw.tween_property(_flash, "color:a", 0.0, 0.35 if exit_door == null else 0.2).set_ease(Tween.EASE_OUT)
 	if stepping_in:
 		_step_in_door(tw)
 	await tw.finished
+	_flash.color = Color(0, 0, 0, _flash.color.a)
+	if rift_in:
+		await _rift_arrive()
 	if stepping_in:
 		player.position = Actor.feet(player.cell)
 		player.modulate = Color.WHITE
@@ -2045,6 +2056,62 @@ func _step_power(cell: Vector2i) -> void:
 		player.modulate = Color.WHITE
 	Story.set_flag(story, "used_step")
 	busy = false
+
+
+## RIFT travel (scripts/game/rift_travel.gd): the Town Map calls this when you pick a place you've been to, once the
+## Rift Warden is beaten. You blink out in blue sparks, the screen washes deep blue, and you land on that place's
+## "rift_spawn" (the next screen's _on_enter plays the landing). Returns false, changing nothing, if the trip
+## isn't allowed from here.
+func rift_travel(place_id: String) -> bool:
+	if player == null or not RIFT.can_go(story, map.id, place_id):
+		return false
+	busy = true
+	_suspend_movement()
+	_queued_turn = ""
+	_pause_requested = false
+	if menu != null:
+		menu.visible = false   # the Esc menu (and the Journal / Town Map on top of it) steps aside for the trip
+	_sfx("charge")
+	if not _reduced_motion():
+		if field_fx != null:
+			field_fx.puff("blink", Actor.feet(player.cell), TownMap.DIRS.get(player.facing, Vector2i.DOWN))
+		var out := create_tween()
+		out.set_parallel(true)
+		out.tween_property(player, "modulate", Color(0.6, 0.85, 1.6, 0.0), 0.22)
+		if partner != null:
+			out.tween_property(partner, "modulate:a", 0.0, 0.22)
+		_flash.color = Color(RIFT_TINT, 0.0)
+		out.tween_property(_flash, "color:a", 1.0, 0.32).set_ease(Tween.EASE_IN).set_delay(0.1)
+		await out.finished
+	else:
+		_flash.color = Color(RIFT_TINT, 1.0)
+	if not RIFT.apply(story, map.id, place_id):
+		_flash.color = Color(0, 0, 0, 0)   # can't happen (checked above), but never leave the screen covered
+		player.modulate = Color.WHITE
+		busy = false
+		return false
+	session["door_exit"] = false
+	session["door_enter"] = false
+	session["rift_arrive"] = true
+	main.call("save_now")
+	main.call("show_overworld")
+	return true
+
+
+## The landing half of a RIFT trip: sparks where you appear, and you fade in out of the blue.
+func _rift_arrive() -> void:
+	_sfx("ch3_step_blink")   # the owner's STEP sound, if it's in (assets/sfx/chapter3/)
+	if _reduced_motion():
+		player.modulate = Color.WHITE
+		return
+	if field_fx != null:
+		field_fx.puff("blink", Actor.feet(player.cell), TownMap.DIRS.get(player.facing, Vector2i.DOWN))
+	screen_flash(0.25, 0.2)
+	var back := player.create_tween()
+	back.tween_property(player, "modulate", Color.WHITE, 0.25)
+	await back.finished
+	if partner != null:
+		partner.call("_restart")
 
 
 ## Ink-fake walls (REVEAL): block their cell and stand a mossy wall on it until they're melted.

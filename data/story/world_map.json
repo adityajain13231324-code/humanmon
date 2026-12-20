@@ -1,5 +1,5 @@
 {
- "_about": "The Town Map (BAG > KEY ITEMS, or M in the Journal). 'pos' is the spot on the 640x360 screen; 'links' draws the roads; 'places' lists what's there. A place with 'locked' shows as ??? until its flag is set (future chapters).",
+ "_about": "The Town Map (BAG > KEY ITEMS, or M in the Journal). 'pos' is the spot on the 640x360 screen; 'links' draws the roads; 'places' lists what's there. A place with 'locked' shows as ??? until its flag is set (future chapters). 'rift_spawn' names the spawn on that place's map where RIFT travel (Town Map, after the Rift Warden) sets you down.",
  "places": [
   {
    "id": "hopewell_town",
@@ -19,7 +19,8 @@
     "Mart",
     "Hale's Lab",
     "North Meadow"
-   ]
+   ],
+   "rift_spawn": "from_center"
   },
   {
    "id": "comet_hollow",
@@ -33,7 +34,8 @@
    "blurb": "A meteor scar west of town. Something brass waits there.",
    "spots": [
     "Old brass device"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "route1",
@@ -50,7 +52,8 @@
    "spots": [
     "Windbreak Trail",
     "Six Pedestals"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "route1_fork",
@@ -66,7 +69,8 @@
     "windline_ridge"
    ],
    "blurb": "Paths split three ways: east, west and north.",
-   "spots": []
+   "spots": [],
+   "rift_spawn": "entrance"
   },
   {
    "id": "kogane_crossing",
@@ -89,7 +93,8 @@
     "Bathhouse",
     "Shrine",
     "Pagoda"
-   ]
+   ],
+   "rift_spawn": "from_clinic"
   },
   {
    "id": "kogane_bamboo_grove",
@@ -104,7 +109,8 @@
    "spots": [
     "Training clearing",
     "Jizo shrine"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "sable_ink_cave",
@@ -118,7 +124,8 @@
    "blurb": "A cave where the star's ink pooled deepest.",
    "spots": [
     "The Ink Warden's pool"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "windline_ridge",
@@ -135,7 +142,8 @@
    "spots": [
     "Ropeway station",
     "Cable Trail"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "skysteps",
@@ -151,7 +159,8 @@
    "spots": [
     "The stone ring",
     "The Rift"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "skystep_haven",
@@ -172,7 +181,8 @@
     "Wind Bell",
     "Healer's tent",
     "Market"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "north_rail",
@@ -191,7 +201,8 @@
     "Rail camp",
     "Hollow Gorge",
     "Signal box"
-   ]
+   ],
+   "rift_spawn": "entrance"
   },
   {
    "id": "clockspire",
@@ -210,7 +221,8 @@
     "Bakery",
     "Humanmon nurse",
     "Clock Garden"
-   ]
+   ],
+   "rift_spawn": "from_rail"
   }
  ]
 }

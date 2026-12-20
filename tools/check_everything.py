@@ -42,6 +42,7 @@ TESTS = [
     ("field_polish_test.gd", "door openings, the dark cave, the corner clock and Kratos", 3),
     ("pc_box_test.gd", "storage UI, old saves, moves, names, sorting and hero icons", 5),
     ("journal_codex_test.gd", "Journal, Town Map, Hero Codex", 6),
+    ("rift_travel_test.gd", "RIFT travel: after the Rift Warden, the Town Map takes you to places you have been", 5),
     ("mom_progression_test.gd", "Mom's lines and healing as the story moves", 6),
     ("route1_destinations_test.gd", "Route 1 places and their rules", 6),
     ("route1_destinations_live.gd", "Route 1 places on the real map", 8),

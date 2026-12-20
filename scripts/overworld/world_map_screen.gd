@@ -1,6 +1,8 @@
 extends Control
 ## TOWN MAP (BAG > KEY ITEMS, or Z / M in the Journal): every area, the roads between them, where you are,
 ## and where the Journal's next step is. Places come from data/story/world_map.json.
+## RIFT travel (after the Rift Warden, scripts/game/rift_travel.gd): click a place you've been to (or press Z on it),
+## then click it again or press RIFT TRAVEL, and the overworld takes you there (OverworldScreen.rift_travel).
 
 signal closed
 const FIELD_PATH := "res://data/story/wild_humanmons.json"
@@ -12,6 +14,10 @@ const ROAD_EDGE := Color("4a3420")
 ## Gemini's painted map (pack 3), drawn inside the frame. It already shows the roads, so the drawn roads are skipped.
 ## The places' "pos" in world_map.json sit on the painted towns. Without the picture, a plain drawn board is used.
 const PAINTED := "res://assets/ui/town_map_board.png"
+const RIFT := preload("res://scripts/game/rift_travel.gd")
+const RIFT_BLUE := Color("5aa0e0")
+## The RIFT TRAVEL button at the foot of the info panel (only once the Rift is open).
+const GO := Rect2(420, 290, 194, 30)
 var main: Node
 var story: Dictionary
 var focus := ""              # map id to select first ("" = where the player is)
@@ -23,6 +29,12 @@ var _wild: Dictionary = {}   # map id -> [{"name", "levels"}]
 var _t := 0.0
 var _born := 0
 var _painted: Texture2D
+var rift_open := false       # the Rift Warden is beaten: places you've been to can be travelled to
+var _map_id := ""            # the map you're standing on
+var _travelling := false     # a trip has started: ignore input until the overworld swaps screens
+var _note := ""              # a short line under the button (why the Rift can't go there)
+var _note_t := 0.0
+var _reasons: Dictionary = {}  # place id -> why the Rift can't go there ("" = it can), worked out once per visit
 
 
 func _ready() -> void:
@@ -30,7 +42,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_born = Engine.get_process_frames()
 	_painted = load(PAINTED) as Texture2D if ResourceLoader.exists(PAINTED) else null
-	_here = Journal.region_of(str(story.get("map", "")))
+	_map_id = str(story.get("map", ""))
+	_here = Journal.region_of(_map_id)
+	rift_open = RIFT.unlocked(story)
 	_goal = str(Journal.next_step(story).get("where", ""))
 	_visited = Journal.visited(story)
 	var field: Variant = JSON.parse_string(FileAccess.get_file_as_string(FIELD_PATH)) if FileAccess.file_exists(FIELD_PATH) else null
@@ -47,6 +61,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _note_t > 0.0:
+		_note_t -= delta
+		if _note_t <= 0.0:
+			queue_redraw()
 	if not _reduced():
 		queue_redraw()
 
@@ -83,8 +101,41 @@ func step(dir: Vector2) -> void:
 			best = id
 	if best != "":
 		selected = best
+		_note_t = 0.0
 		main.call("sfx", "menu_move")
 		queue_redraw()
+
+
+## Why the Rift can't take you to `id` ("" = it can). Remembered while the map is open (drawn every frame).
+func reason(id: String) -> String:
+	if not _reasons.has(id):
+		_reasons[id] = RIFT.blocked_reason(story, _map_id, id)
+	return str(_reasons[id])
+
+
+## Can the Rift take you to the selected place right now?
+func can_travel() -> bool:
+	return rift_open and reason(selected) == ""
+
+
+## RIFT TRAVEL to the selected place: hands the trip to the overworld, or says why it can't go.
+func travel() -> bool:
+	if not rift_open or _travelling:
+		return false
+	var why := reason(selected)
+	var ow: Variant = main.get("current")
+	if why == "" and not (ow is Node and (ow as Node).has_method("rift_travel")):
+		why = "The Rift can't find you here."
+	if why != "":
+		main.call("sfx", "error")
+		_note = why
+		_note_t = 2.4
+		queue_redraw()
+		return false
+	_travelling = true
+	main.call("sfx", "menu_select")
+	(ow as Node).call("rift_travel", selected)
+	return true
 
 
 func _exit() -> void:
@@ -96,17 +147,28 @@ func _exit() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or _born == Engine.get_process_frames():
 		return
+	if _travelling:
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed:
 		var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 		get_viewport().set_input_as_handled()
 		if event.button_index == MOUSE_BUTTON_RIGHT or (event.button_index == MOUSE_BUTTON_LEFT and BACK.has_point(p)):
 			_exit()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if rift_open and GO.has_point(p):
+				travel()
+				return
 			for place: Dictionary in Journal.places():
-				if _pos(place).distance_to(p) <= 16.0 and str(place["id"]) != selected:
-					selected = str(place["id"])
-					main.call("sfx", "menu_move")
-					queue_redraw()
+				if _pos(place).distance_to(p) <= 16.0:
+					if str(place["id"]) != selected:
+						selected = str(place["id"])
+						_note_t = 0.0
+						main.call("sfx", "menu_move")
+						queue_redraw()
+					elif rift_open:
+						travel()   # clicking the picked place again travels there
+					break
 		return
 	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
 		return
@@ -115,6 +177,8 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_M or event.keycode == KEY_M)):
 		_exit()
+	elif rift_open and event.is_action_pressed("ui_accept") and not event.is_echo():
+		travel()
 	elif event.is_action_pressed("ui_left", true):
 		step(Vector2.LEFT)
 	elif event.is_action_pressed("ui_right", true):
@@ -132,7 +196,11 @@ func _draw() -> void:
 	GauntletUI.text(self, BACK.position + Vector2(0, 18), "Back (Esc)", 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, BACK.size.x)
 	_draw_board()
 	_draw_info()
-	GauntletUI.text(self, Vector2(14, 350), "Arrows / mouse: look around   Esc: back", 10, GauntletUI.TEXT_DIM)
+	if rift_open:
+		GauntletUI.text(self, Vector2(262, 31), "RIFT OPEN", 11, RIFT_BLUE)
+		GauntletUI.text(self, Vector2(14, 350), "Click a place twice or press Z: Rift travel   Esc: back", 10, GauntletUI.TEXT_DIM)
+	else:
+		GauntletUI.text(self, Vector2(14, 350), "Arrows / mouse: look around   Esc: back", 10, GauntletUI.TEXT_DIM)
 	GauntletUI.text(self, Vector2(330, 350), "Red pin: you   Gold star: next step", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 296)
 
 
@@ -243,6 +311,8 @@ func _draw_info() -> void:
 	var p := Journal.place(selected)
 	if p.is_empty():
 		return
+	if rift_open:
+		_draw_go()
 	var x := INFO.position.x + 14
 	var w := INFO.size.x - 28
 	var y := INFO.position.y + 26
@@ -267,17 +337,22 @@ func _draw_info() -> void:
 	draw_multiline_string(GauntletUI.font(), Vector2(x, y + 12), str(p.get("blurb", "")), HORIZONTAL_ALIGNMENT_LEFT, w, 12, 3, GauntletUI.TEXT)
 	y += 58
 	var spots: Array = p.get("spots", [])
+	var bottom := GO.position.y - 30.0 if rift_open else INFO.end.y - 8.0   # keep the list clear of the button and its note
 	if seen and not spots.is_empty():
 		GauntletUI.text(self, Vector2(x, y), "PLACES", 10, GauntletUI.GOLD)
 		y += 14
 		for s in spots:
+			if y > bottom:
+				break
 			GauntletUI.text(self, Vector2(x + 6, y), "• " + str(s), 11, GauntletUI.TEXT)
 			y += 14
 		y += 4
-	if _wild.has(id):
+	if _wild.has(id) and y < bottom - 14:
 		GauntletUI.text(self, Vector2(x, y), "WILD HUMANMONS", 10, GauntletUI.GOLD)
 		y += 14
 		for area: Dictionary in _wild[id]:
+			if y > bottom:
+				break
 			var lv: Array = area.get("levels", [])
 			var range_text := "Lv %d-%d" % [int(lv[0]), int(lv[1])] if lv.size() == 2 else ""
 			GauntletUI.text(self, Vector2(x + 6, y), "%s  %s" % [str(area["name"]) if seen else "???", range_text], 11, GauntletUI.TEXT)
@@ -287,11 +362,27 @@ func _draw_info() -> void:
 	for q: Dictionary in Journal.side_quests(story):
 		if not bool(q["done"]) and str(q["where"]) == id:
 			here_quests.append(str(q["title"]))
-	if not here_quests.is_empty() and y < INFO.end.y - 20:
+	if not here_quests.is_empty() and y < bottom - 12:
 		GauntletUI.text(self, Vector2(x, y), "SIDE QUESTS HERE", 10, GauntletUI.GOLD)
 		y += 14
 		for title in here_quests:
-			if y > INFO.end.y - 8:
+			if y > bottom:
 				break
 			GauntletUI.text(self, Vector2(x + 6, y), "• " + title, 11, GauntletUI.TEXT)
 			y += 14
+
+
+## The RIFT TRAVEL button: lit when the Rift can take you to the selected place, dim with the reason when it can't.
+func _draw_go() -> void:
+	var ok := can_travel()
+	var a := 1.0 if ok else 0.55
+	GauntletUI.card(self, GO, ok, a, 0.0 if _reduced() else _t, false)
+	if ok and not _reduced():
+		var pulse := 0.5 + 0.5 * sin(_t * 4.0)
+		draw_rect(GO.grow(2.0), Color(RIFT_BLUE, 0.25 + 0.35 * pulse), false, 2.0)
+	GauntletUI.text(self, GO.position + Vector2(0, 19), "RIFT TRAVEL (Z)", 13, GauntletUI.choice_text(ok) if ok else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, GO.size.x)
+	var why := _note if _note_t > 0.0 else ""
+	if not ok and why == "":
+		why = reason(selected)
+	if why != "":
+		draw_multiline_string(GauntletUI.font(), Vector2(GO.position.x, GO.position.y - 22), why, HORIZONTAL_ALIGNMENT_LEFT, GO.size.x, 10, 2, GauntletUI.WARN if _note_t > 0.0 else GauntletUI.TEXT_DIM)
