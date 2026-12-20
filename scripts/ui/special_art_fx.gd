@@ -31,6 +31,9 @@ var sheet: Texture2D              # the hero's battle sheet (idle / attack / hur
 var hero_feet := Vector2(148, 274)
 var foe_feet := Vector2(492, 274)
 var hero_size := 176.0
+## Which side casts it: 0 = your hero (left), 1 = an enemy hero (right). For 1 the battle screen mirrors both layers
+## left-right, so every pose and path runs from the caster to its target; the title card is drawn the right way round.
+var caster_side := 0
 var host: Node
 var front: Control
 var t := 0.0
@@ -151,13 +154,13 @@ func _hide_hero(on: bool) -> void:
 	if host == null:
 		return
 	var sp: Array = host.get("_sprite")
-	if sp.size() > 0:
-		(sp[0]["root"] as Control).modulate.a = 0.0 if on else 1.0
+	if sp.size() > caster_side:
+		(sp[caster_side]["root"] as Control).modulate.a = 0.0 if on else 1.0
 
 
 func _hero_anim(n: String) -> void:
 	if host != null and host.has_method("_anim"):
-		host.call("_anim", 0, n)
+		host.call("_anim", caster_side, n)
 
 
 # ------------------------------------------------------------------ the clock
@@ -655,6 +658,8 @@ func _title_card(ci: CanvasItem, start: float) -> void:
 		return
 	var a := clampf(minf(lt / 0.12, (1.9 - lt) / 0.35), 0.0, 1.0)
 	var slide := 0.0 if quick else pow(maxf(0.0, 1.0 - lt / 0.22), 3.0) * 420.0
+	if caster_side == 1:
+		ci.draw_set_transform(Vector2((ci as Control).size.x, 0), 0.0, Vector2(-1, 1))   # undo the mirror for the words
 	var fs := 30 if title.length() <= 16 else 24
 	var w := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var pos := Vector2(maxf(30.0, 620 - w) + slide, 80)
@@ -664,6 +669,7 @@ func _title_card(ci: CanvasItem, start: float) -> void:
 	ci.draw_string_outline(_font, pos, title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(0.02, 0.03, 0.08, a))
 	ci.draw_string(_font, pos, title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(c2.lerp(c1, 0.25), a))
 	ci.draw_string(_font, pos + Vector2(2, -32), hero_name.to_upper() + "  ·  SPECIAL", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(c3, a))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## A frame of the hero's own sheet, drawn at their battle size. Faces right unless flip.

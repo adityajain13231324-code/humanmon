@@ -715,7 +715,7 @@ func _play(events: Array) -> void:
 				if int(e["side"]) == 1 and StormGodFX.TIMING.has(str(e.get("move", "")).trim_prefix("valgrim_")) and str(e.get("move", "")).begins_with("valgrim_"):
 					await _storm_super(str(e["move"]), events, i, early)
 				elif BattleEngine.is_art(str(e.get("move", ""))) and state.content.art_recipes.has(str(e.get("move", ""))):
-					await _art_super(str(e["move"]), int(e["side"]), events, i, early)
+					await _art_super(str(e["move"]), int(e["side"]), events, i, early, str(e.get("uid", "")))
 				else:
 					var side := int(e["side"])
 					if side == 1:
@@ -3807,27 +3807,43 @@ func _rewind_display(e: Dictionary) -> void:
 		_burst(_sprite_center(side), Color("7cf0d8"), 14, 110.0)
 
 
-func _art_super(mid: String, side: int, events: Array, i: int, early: Dictionary) -> void:
+func _art_super(mid: String, side: int, events: Array, i: int, early: Dictionary, uid := "") -> void:
 	var m := state.content.get_move(mid)
 	var di := _damage_for_move(events, i)
-	var actor := state.fighter(side)
+	# the hero who really cast it (by the event's uid: by playback time fighter(side) can be someone else)
+	var actor: Fighter = state.get_by_uid(uid) if uid != "" else null
+	if actor == null:
+		actor = state.fighter(side)
+	var other := 1 - side
 	var fx := SpecialArtFX.new()
 	fx.art = state.content.art_recipes[mid]
 	fx.title = m.full_name.to_upper()
 	fx.hero_name = actor.def.name if actor != null else ""
 	fx.quick = _reduced()
 	fx.host = self
-	var tex: FighterSprite = _sprite[0]["tex"]
+	fx.caster_side = side
+	var tex: FighterSprite = _sprite[side]["tex"]
 	if tex.has_sheet():
 		fx.sheet = tex.sheet_texture()
-	fx.hero_feet = _feet(_sprite[0]) + Vector2(0, 6)
-	fx.foe_feet = _feet(_sprite[1]) + Vector2(0, 6)
-	fx.hero_size = float(_sprite[0]["size"])
+	var w := size.x if size.x > 0.0 else 640.0
+	var caster_feet := _feet(_sprite[side]) + Vector2(0, 6)
+	var target_feet := _feet(_sprite[other]) + Vector2(0, 6)
+	if side == 1:
+		# an enemy's special: the effect is drawn mirrored, so give it mirrored places (caster on its left)
+		caster_feet.x = w - caster_feet.x
+		target_feet.x = w - target_feet.x
+	fx.hero_feet = caster_feet
+	fx.foe_feet = target_feet
+	fx.hero_size = float(_sprite[side]["size"])
 	add_child(fx)
 	move_child(fx, 0)                      # behind the fighters
 	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fx.front)                    # over everything
 	fx.front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if side == 1:
+		for layer: Control in [fx, fx.front]:
+			layer.pivot_offset = Vector2(w * 0.5, 0)
+			layer.scale = Vector2(-1, 1)
 	var hud_tw := _battle_tween()
 	hud_tw.tween_property(_hud, "modulate:a", 0.0, 0.25)
 	_clear_menu()
@@ -3844,7 +3860,7 @@ func _art_super(mid: String, side: int, events: Array, i: int, early: Dictionary
 			_apply_damage(events[di], early, di))
 	await fx.play()
 	_hud.modulate.a = 1.0
-	(_sprite[0]["root"] as Control).modulate.a = 1.0
+	(_sprite[side]["root"] as Control).modulate.a = 1.0
 	fx.front.queue_free()
 	fx.queue_free()
 
