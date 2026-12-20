@@ -1,0 +1,2646 @@
+{
+ "_comment": "Made by tools/make_hero_new_moves.py. Edit the tables there and run it again.",
+ "moves": [
+  {
+   "id": "repulsor_jab",
+   "name": "Repulsor Jab",
+   "full_name": "Repulsor Jab Combo",
+   "stone": "mind",
+   "power": 44,
+   "pp": 15,
+   "description": "Four quick jabs, each one with a repulsor blast in the palm.",
+   "stage": {
+    "chor": "combo",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "hits": 4,
+    "shape": "fist"
+   }
+  },
+  {
+   "id": "flight_dive",
+   "name": "Flight Dive",
+   "full_name": "Afterburner Dive",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Rockets up out of sight and comes down on the foe at full burn.",
+   "stage": {
+    "chor": "dive",
+    "c1": "ffb347",
+    "c2": "fff2c4"
+   }
+  },
+  {
+   "id": "star_uppercut",
+   "name": "Star Upper",
+   "full_name": "Star-Spangled Uppercut",
+   "stone": "soul",
+   "power": 44,
+   "pp": 15,
+   "description": "A rising uppercut that lifts the foe off its feet.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "4f8cff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "shield_bounce",
+   "name": "Shield Hop",
+   "full_name": "Triple Shield Bounce",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "The shield bounces off the ground and hits three times. Can lower the foe's DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "volley",
+    "c1": "d8e4ff",
+    "c2": "ff3b3b",
+    "hits": 3,
+    "shape": "disc"
+   }
+  },
+  {
+   "id": "storm_call",
+   "name": "Storm Call",
+   "full_name": "Call of the Storm",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Two bolts drop out of a clear sky onto the foe. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 10
+   },
+   "stage": {
+    "chor": "bolt",
+    "c1": "9fd0ff",
+    "c2": "ffffff",
+    "hits": 2
+   }
+  },
+  {
+   "id": "storm_dive",
+   "name": "Storm Dive",
+   "full_name": "Mjolnir Storm Dive",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Flies high on the hammer and crashes down in a ring of lightning.",
+   "stage": {
+    "chor": "dive",
+    "c1": "8fd8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "zip_kick",
+   "name": "Zip Kick",
+   "full_name": "Web-Zip Kick",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Zips past on a web line and kicks on the way through.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "ff4848",
+    "c2": "ffffff",
+    "shape": "web"
+   }
+  },
+  {
+   "id": "web_yank",
+   "name": "Web Yank",
+   "full_name": "Web Yank Slam",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Snags the foe with two webs and slams it into the ground.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "ffffff",
+    "c2": "ff3b3b",
+    "shape": "web"
+   }
+  },
+  {
+   "id": "spear_craft",
+   "name": "Spear Craft",
+   "full_name": "Transmuted Spear Lunge",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "Claps, pulls a spear out of the ground and lunges straight through.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "7fd8ff",
+    "c2": "ffffff",
+    "shape": "spear"
+   }
+  },
+  {
+   "id": "cannon_craft",
+   "name": "Stone Cannon",
+   "full_name": "Alchemic Stone Cannon",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Builds a stone cannon and fires three heavy shots.",
+   "stage": {
+    "chor": "volley",
+    "c1": "c8a878",
+    "c2": "4fd0ff",
+    "hits": 3,
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "speed_tornado",
+   "name": "Twister",
+   "full_name": "Speed Tornado",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Runs circles round the foe until a twister lifts it. Can lower the foe's SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "vortex",
+    "c1": "ffd23a",
+    "c2": "ffffff",
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "lightning_rush",
+   "name": "Blur Rush",
+   "full_name": "Lightning Blur Rush",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Crosses the field in a blink and leaves a trail of lightning through the foe.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "ffe04a",
+    "c2": "ff5a2a",
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "smoke_strike",
+   "name": "Smoke Strike",
+   "full_name": "Smoke Pellet Strike",
+   "stone": "mind",
+   "power": 44,
+   "pp": 15,
+   "description": "Vanishes in smoke and hits three times from the dark. Can lower the foe's SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "combo",
+    "c1": "8a8ab0",
+    "c2": "ffd23f",
+    "hits": 3,
+    "shape": "smoke",
+    "motion": "blink"
+   }
+  },
+  {
+   "id": "cape_dive",
+   "name": "Cape Dive",
+   "full_name": "Gliding Cape Dive",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Glides down from above with the cape spread and lands knees first.",
+   "stage": {
+    "chor": "dive",
+    "c1": "5a5a80",
+    "c2": "ffd23f"
+   }
+  },
+  {
+   "id": "thigh_throw",
+   "name": "Thigh Throw",
+   "full_name": "Widow's Thigh Throw",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Wraps her legs round the foe and flips it to the floor.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "ff5a5a",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "baton_shock",
+   "name": "Baton Shock",
+   "full_name": "Shock Baton Combo",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Four fast hits with charged batons. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   },
+   "stage": {
+    "chor": "combo",
+    "c1": "5fc8ff",
+    "c2": "ffffff",
+    "hits": 4,
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "grenade_juggle",
+   "name": "Grenade Toss",
+   "full_name": "Grenade Juggle",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "Juggles three grenades, then throws them all. Can burn.",
+   "effect": {
+    "status": "burn",
+    "chance": 10
+   },
+   "stage": {
+    "chor": "volley",
+    "c1": "ff8a3a",
+    "c2": "ffe08a",
+    "hits": 3,
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "katana_spin",
+   "name": "Twin Spin",
+   "full_name": "Twin Katana Spin",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Spins through the foe with both katanas out, there and back.",
+   "stage": {
+    "chor": "spin_dash",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "hits": 2,
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "rage_stomp",
+   "name": "Rage Stomp",
+   "full_name": "Spartan Rage Stomp",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Stamps the ground and a line of broken rock bursts under the foe. Can lower its DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "ground_wave",
+    "c1": "ff7a3a",
+    "c2": "ffd08a",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "chain_pull",
+   "name": "Chain Pull",
+   "full_name": "Blades of Chaos Pull",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Hooks the foe on burning chains, drags it in and slams it down.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "ff5a2a",
+    "c2": "ffd36a",
+    "shape": "chain"
+   }
+  },
+  {
+   "id": "staff_pulse",
+   "name": "Staff Pulse",
+   "full_name": "Holy Staff Pulse",
+   "stone": "soul",
+   "power": 44,
+   "pp": 15,
+   "description": "Taps the foe with her staff and a ring of light bursts out. Can lower its ATK.",
+   "effect": {
+    "stat": "atk",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "burst",
+    "c1": "9fffb0",
+    "c2": "ffffff",
+    "shape": "petal"
+   }
+  },
+  {
+   "id": "planet_bind",
+   "name": "Planet Bind",
+   "full_name": "Planet's Bind",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "Rings of green light wrap round the foe and squeeze. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "7cf0a0",
+    "c2": "ffffff",
+    "shape": "glyph"
+   }
+  },
+  {
+   "id": "afterimage_combo",
+   "name": "Afterimage",
+   "full_name": "Afterimage Combo",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Leaves afterimages everywhere and lands five hits from the real one.",
+   "stage": {
+    "chor": "combo",
+    "c1": "ffb347",
+    "c2": "ffffff",
+    "hits": 5,
+    "shape": "fist",
+    "motion": "blink"
+   }
+  },
+  {
+   "id": "destructo_disc",
+   "name": "Destructo",
+   "full_name": "Destructo Disc",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "A spinning disc of ki that cuts through whatever it hits.",
+   "stage": {
+    "chor": "volley",
+    "c1": "ffe28a",
+    "c2": "ffffff",
+    "shape": "disc"
+   }
+  },
+  {
+   "id": "frost_grasp",
+   "name": "Frost Grasp",
+   "full_name": "Jotun Frost Grasp",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "Ice bursts up from under the foe. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "eruption",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "shape": "shard"
+   }
+  },
+  {
+   "id": "serpent_coil",
+   "name": "Serpent Coil",
+   "full_name": "Serpent Coil",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "A green illusion snake wraps the foe and bites. Can lower its ATK.",
+   "effect": {
+    "stat": "atk",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "4fd070",
+    "c2": "ffd36a",
+    "shape": "rope"
+   }
+  },
+  {
+   "id": "whipcord",
+   "name": "Whipcord",
+   "full_name": "Whipcord Snare",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "A cable from the gauntlet wraps the foe tight. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "c8c8b0",
+    "c2": "ffffff",
+    "shape": "rope"
+   }
+  },
+  {
+   "id": "jet_ram",
+   "name": "Jet Ram",
+   "full_name": "Jetpack Ram",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Fires the jetpack and rams straight through the foe.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "ff8a3a",
+    "c2": "fff2c4",
+    "shape": "flame"
+   }
+  },
+  {
+   "id": "force_hurl",
+   "name": "Force Hurl",
+   "full_name": "Force Debris Hurl",
+   "stone": "soul",
+   "power": 44,
+   "pp": 15,
+   "description": "Lifts broken rubble with the Force and hurls it.",
+   "stage": {
+    "chor": "volley",
+    "c1": "a89a88",
+    "c2": "ff3b3b",
+    "hits": 3,
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "saber_flurry",
+   "name": "Saber Flurry",
+   "full_name": "Lightsaber Flurry",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Four heavy saber cuts, one after another.",
+   "stage": {
+    "chor": "combo",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "hits": 4,
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "vampire_grip",
+   "name": "Vampire Grip",
+   "full_name": "Vampire Grip",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Grabs the foe by the neck, lifts it and throws it down. Can lower its ATK.",
+   "effect": {
+    "stat": "atk",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "c0182a",
+    "c2": "ffd36a"
+   }
+  },
+  {
+   "id": "freeze_touch",
+   "name": "Freeze Touch",
+   "full_name": "Vaporization Freeze",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Freezes the foe solid with one touch. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "9fe0ff",
+    "c2": "ffffff",
+    "shape": "shard"
+   }
+  },
+  {
+   "id": "gamma_uppercut",
+   "name": "Gamma Upper",
+   "full_name": "Gamma Uppercut",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "One huge uppercut that sends the foe flying.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "6fdc4a",
+    "c2": "eaffd0"
+   }
+  },
+  {
+   "id": "hulk_toss",
+   "name": "Hulk Toss",
+   "full_name": "Hulk Grab and Toss",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Grabs the foe, swings it overhead and smashes it into the ground.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "6fdc4a",
+    "c2": "ffffff",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "infinity_blink",
+   "name": "Blink Strike",
+   "full_name": "Infinity Blink Strike",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Blinks in and out of reach and lands three strikes.",
+   "stage": {
+    "chor": "combo",
+    "c1": "6fb8ff",
+    "c2": "ffffff",
+    "hits": 3,
+    "shape": "fist",
+    "motion": "blink"
+   }
+  },
+  {
+   "id": "blue_vortex",
+   "name": "Blue Pull",
+   "full_name": "Lapse Blue Vortex",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "A small sphere of blue pulls everything around the foe into a spin. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "vortex",
+    "c1": "4f8cff",
+    "c2": "dff0ff",
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "gum_stamp",
+   "name": "Gum Stamp",
+   "full_name": "Gum-Gum Stamp",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Leaps up and stretches a stamping foot down onto the foe.",
+   "stage": {
+    "chor": "dive",
+    "c1": "ff4a3a",
+    "c2": "ffe08a"
+   }
+  },
+  {
+   "id": "gum_rocket",
+   "name": "Gum Rocket",
+   "full_name": "Gum-Gum Rocket",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Grabs the foe, slingshots himself in and slams it down.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "ff4a3a",
+    "c2": "ffffff",
+    "shape": "rope"
+   }
+  },
+  {
+   "id": "normal_kick",
+   "name": "Normal Kick",
+   "full_name": "Normal Kick",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "A normal kick. The foe goes straight up anyway.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "ffe28a",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "table_flip",
+   "name": "Table Flip",
+   "full_name": "Serious Table Flip",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Flips the ground like a table and a wave of rock runs at the foe.",
+   "stage": {
+    "chor": "ground_wave",
+    "c1": "d8b088",
+    "c2": "ffffff",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "tiara_toss",
+   "name": "Tiara Toss",
+   "full_name": "Tiara Boomerang",
+   "stone": "soul",
+   "power": 44,
+   "pp": 15,
+   "description": "Throws her tiara like a blade and it whistles back.",
+   "stage": {
+    "chor": "volley",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "shape": "disc"
+   }
+  },
+  {
+   "id": "amazon_lunge",
+   "name": "Amazon Lunge",
+   "full_name": "Amazon Sword Lunge",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Lunges straight through the foe with her sword.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "ffd23f",
+    "c2": "4f8cff",
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "black_flash",
+   "name": "Black Flash",
+   "full_name": "Black Flash",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "A punch so precise the air flashes black and red around it.",
+   "stage": {
+    "chor": "burst",
+    "c1": "ff2a4a",
+    "c2": "1a0a12",
+    "shape": "dark"
+   }
+  },
+  {
+   "id": "spiderweb",
+   "name": "Spiderweb",
+   "full_name": "Dismantle: Spiderweb",
+   "stone": "mind",
+   "power": 54,
+   "pp": 10,
+   "description": "Slaps the ground and cuts spread out under the foe like a web. Can lower its DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "eruption",
+    "c1": "ff3b5a",
+    "c2": "ffffff",
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "nape_strike",
+   "name": "Nape Strike",
+   "full_name": "Nape Strike",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Zips past the foe and cuts at the back of its neck.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "cfe0f0",
+    "c2": "ffffff",
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "hook_snare",
+   "name": "Hook Snare",
+   "full_name": "ODM Hook Snare",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Fires both hooks round the foe, reels in tight and cuts. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "cfe0f0",
+    "c2": "ffffff",
+    "shape": "chain"
+   }
+  },
+  {
+   "id": "yrden",
+   "name": "Yrden",
+   "full_name": "Yrden Sign",
+   "stone": "mind",
+   "power": 44,
+   "pp": 15,
+   "description": "A violet glyph traps the foe and slows it down. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "b080ff",
+    "c2": "ffffff",
+    "shape": "glyph"
+   }
+  },
+  {
+   "id": "rend",
+   "name": "Rend",
+   "full_name": "Rend",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "Charges a heavy swing and drives it straight through.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "dfe6f0",
+    "c2": "b080ff",
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "rifle_butt",
+   "name": "Rifle Butt",
+   "full_name": "Rifle Butt Melee",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Rams the rifle stock up under the foe's chin.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "8fd060",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "grav_hammer",
+   "name": "Grav Hammer",
+   "full_name": "Gravity Hammer",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Jumps in and brings the gravity hammer down in a blue shock ring.",
+   "stage": {
+    "chor": "dive",
+    "c1": "6fb8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "striking_tide",
+   "name": "Tide Strike",
+   "full_name": "Water Breathing: Striking Tide",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Four flowing cuts like waves on a shore.",
+   "stage": {
+    "chor": "combo",
+    "c1": "4fb8ff",
+    "c2": "dff4ff",
+    "hits": 4,
+    "shape": "water"
+   }
+  },
+  {
+   "id": "clear_sky",
+   "name": "Clear Sky",
+   "full_name": "Sun Breathing: Clear Blue Sky",
+   "stone": "soul",
+   "power": 54,
+   "pp": 10,
+   "description": "Spins through the foe in a ring of sun fire. Can burn.",
+   "effect": {
+    "status": "burn",
+    "chance": 15
+   },
+   "stage": {
+    "chor": "spin_dash",
+    "c1": "ff8a3a",
+    "c2": "ffe08a",
+    "hits": 2,
+    "shape": "flame"
+   }
+  },
+  {
+   "id": "shadow_bind",
+   "name": "Shadow Bind",
+   "full_name": "Shadow Bind",
+   "stone": "mind",
+   "power": 44,
+   "pp": 15,
+   "description": "Black shadow hands rise and grip the foe. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "8a5aff",
+    "c2": "1a0a2a",
+    "shape": "dark"
+   }
+  },
+  {
+   "id": "mutilation",
+   "name": "Mutilation",
+   "full_name": "Mutilation",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Six dagger cuts too fast to see.",
+   "stage": {
+    "chor": "combo",
+    "c1": "a07aff",
+    "c2": "ffffff",
+    "hits": 6,
+    "shape": "blade",
+    "motion": "blink"
+   }
+  },
+  {
+   "id": "blade_beam",
+   "name": "Blade Beam",
+   "full_name": "Blade Beam",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Swings the Buster Sword and a wave of energy sweeps across the foe.",
+   "stage": {
+    "chor": "beam_sweep",
+    "c1": "8fffb0",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "rough_divide",
+   "name": "Rough Divide",
+   "full_name": "Rough Divide",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Dashes through the foe with the sword low and flicks it up.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "collarbone_chop",
+   "name": "Collarbone",
+   "full_name": "Collarbone Breaker",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "Steps in with a heavy overhead chop.",
+   "stage": {
+    "chor": "dive",
+    "c1": "4f8cff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "hashogeki",
+   "name": "Hashogeki",
+   "full_name": "Hashogeki",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "A palm strike that bursts with ki.",
+   "stage": {
+    "chor": "burst",
+    "c1": "6fb8ff",
+    "c2": "ffffff",
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "high_time",
+   "name": "High Time",
+   "full_name": "High Time",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Launches the foe into the air with a rising sword cut.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "ff3b3b",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "rainstorm",
+   "name": "Rainstorm",
+   "full_name": "Rainstorm",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Spins upside down in the air and rains bullets on the foe.",
+   "stage": {
+    "chor": "rain",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "hits": 10,
+    "shape": "bullet"
+   }
+  },
+  {
+   "id": "tiger_uppercut",
+   "name": "Tiger Upper",
+   "full_name": "Tiger Uppercut",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "A rising punch that throws the foe skyward.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "ffb347",
+    "c2": "1a1a1a"
+   }
+  },
+  {
+   "id": "cobra_strike",
+   "name": "Cobra Strike",
+   "full_name": "Cobra Strike",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "A palm strike that lands faster than the foe can see.",
+   "stage": {
+    "chor": "burst",
+    "c1": "ff8a3a",
+    "c2": "ffffff",
+    "shape": "dark"
+   }
+  },
+  {
+   "id": "spinning_demon",
+   "name": "Spin Demon",
+   "full_name": "Spinning Demon",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Three spinning kicks in a row, each lower than the last.",
+   "stage": {
+    "chor": "spin_dash",
+    "c1": "a050ff",
+    "c2": "ffffff",
+    "hits": 3
+   }
+  },
+  {
+   "id": "demon_paw",
+   "name": "Demon Paw",
+   "full_name": "Demon's Paw",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "A purple lightning blast from an open hand. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 10
+   },
+   "stage": {
+    "chor": "burst",
+    "c1": "a050ff",
+    "c2": "ffffff",
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "leaping_fist",
+   "name": "Leap Fist",
+   "full_name": "Leaping Fist",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Jumps high and comes down fist first.",
+   "stage": {
+    "chor": "dive",
+    "c1": "8fd060",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "nen_burst",
+   "name": "Nen Burst",
+   "full_name": "Nen Aura Burst",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "Lets his aura flare all at once in the foe's face.",
+   "stage": {
+    "chor": "burst",
+    "c1": "ffe08a",
+    "c2": "ffffff",
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "thunderbolt_drop",
+   "name": "Thunder Drop",
+   "full_name": "Thunderbolt Drop",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Drops lightning on the foe from above. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   },
+   "stage": {
+    "chor": "bolt",
+    "c1": "8fd8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "yoyo_strike",
+   "name": "Yo-Yo Strike",
+   "full_name": "Yo-Yo Strike",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Two heavy steel yo-yos whip out and back.",
+   "stage": {
+    "chor": "volley",
+    "c1": "c0c8d8",
+    "c2": "8fd8ff",
+    "hits": 2,
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "st_louis_smash",
+   "name": "St. Louis",
+   "full_name": "St. Louis Smash",
+   "stone": "soul",
+   "power": 44,
+   "pp": 15,
+   "description": "Flips over and drops a heel on the foe.",
+   "stage": {
+    "chor": "dive",
+    "c1": "6fdc4a",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "shoot_style",
+   "name": "Shoot Style",
+   "full_name": "Shoot Style Kicks",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Three lightning-fast kicks from Full Cowl.",
+   "stage": {
+    "chor": "combo",
+    "c1": "6fdc4a",
+    "c2": "ffffff",
+    "hits": 3,
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "missouri_smash",
+   "name": "Missouri",
+   "full_name": "Missouri Smash",
+   "stone": "reality",
+   "power": 44,
+   "pp": 15,
+   "description": "Charges past and smashes the foe with a straight arm.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "ffd23f",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "air_smash",
+   "name": "Air Smash",
+   "full_name": "New Hampshire Smash",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Punches the air so hard the blast knocks the foe over.",
+   "stage": {
+    "chor": "burst",
+    "c1": "dff0ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "dweller_slash",
+   "name": "Dweller Cut",
+   "full_name": "Demon-Dweller Slash",
+   "stone": "space",
+   "power": 44,
+   "pp": 15,
+   "description": "Dashes through the foe with the demon-dweller sword.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "2a2a2a",
+    "c2": "c0c0c0",
+    "shape": "dark"
+   }
+  },
+  {
+   "id": "black_hurricane",
+   "name": "Black Storm",
+   "full_name": "Black Hurricane",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "Spins the anti-magic blade into a black whirlwind round the foe.",
+   "stage": {
+    "chor": "vortex",
+    "c1": "3a3a3a",
+    "c2": "8a8a8a",
+    "shape": "dark"
+   }
+  },
+  {
+   "id": "brutal_grab",
+   "name": "Brutal Grab",
+   "full_name": "Brutal Grab",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Picks the foe up off the ground and drives it down.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "6fdc4a",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "venom_charge",
+   "name": "Venom Charge",
+   "full_name": "Venom Charge",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "Runs through the foe with the Venom pumping. Can raise his ATK.",
+   "effect": {
+    "stat": "atk",
+    "stages": 1,
+    "target": "self",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "dash_through",
+    "c1": "6fdc4a",
+    "c2": "eaffd0"
+   }
+  },
+  {
+   "id": "jack_bomb",
+   "name": "Jack Bomb",
+   "full_name": "Jack-in-the-Box Bomb",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Lobs a jack-in-the-box that pops and blows up. Can burn.",
+   "effect": {
+    "status": "burn",
+    "chance": 10
+   },
+   "stage": {
+    "chor": "volley",
+    "c1": "ff5ab0",
+    "c2": "ffe08a",
+    "shape": "star"
+   }
+  },
+  {
+   "id": "mallet_spin",
+   "name": "Mallet Spin",
+   "full_name": "Mallet Spin",
+   "stone": "mind",
+   "power": 54,
+   "pp": 10,
+   "description": "Spins in with the mallet out like a top.",
+   "stage": {
+    "chor": "spin_dash",
+    "c1": "ff5ab0",
+    "c2": "4f8cff",
+    "hits": 2
+   }
+  },
+  {
+   "id": "upper_slash",
+   "name": "Upper Slash",
+   "full_name": "Upper Slash",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "A rising draw from the sheath that lifts the foe.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "6fb8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "lunar_phase",
+   "name": "Lunar Phase",
+   "full_name": "Lunar Phase",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Spins forward in a wheel of kicks and cuts.",
+   "stage": {
+    "chor": "spin_dash",
+    "c1": "6fb8ff",
+    "c2": "ffffff",
+    "hits": 3,
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "hell_axle",
+   "name": "Hell Axle",
+   "full_name": "Hell Axle",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "A flying spin kick that hits twice.",
+   "stage": {
+    "chor": "spin_dash",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "hits": 2
+   }
+  },
+  {
+   "id": "demon_upper",
+   "name": "Demon Upper",
+   "full_name": "Demon Uppercut",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "A lightning uppercut that leaves the foe dazed. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 10
+   },
+   "stage": {
+    "chor": "uppercut",
+    "c1": "8fd8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "hellfire_pit",
+   "name": "Hellfire Pit",
+   "full_name": "Hellfire Pit",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "The ground opens and hellfire roars up. Can burn.",
+   "effect": {
+    "status": "burn",
+    "chance": 15
+   },
+   "stage": {
+    "chor": "eruption",
+    "c1": "ff7a2a",
+    "c2": "ffe08a",
+    "shape": "flame"
+   }
+  },
+  {
+   "id": "hell_drag",
+   "name": "Hell Drag",
+   "full_name": "Hellfire Drag",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "A burning chain wraps the foe, drags it in and slams it.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "ff7a2a",
+    "c2": "ffd36a",
+    "shape": "chain"
+   }
+  },
+  {
+   "id": "ring_chains",
+   "name": "Ring Chains",
+   "full_name": "Construct Chains",
+   "stone": "mind",
+   "power": 44,
+   "pp": 15,
+   "description": "Green chains wrap the foe. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "4fe070",
+    "c2": "ffffff",
+    "shape": "chain"
+   }
+  },
+  {
+   "id": "jet_construct",
+   "name": "Jet Strafe",
+   "full_name": "Jet Fighter Construct",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Builds two green jets that strafe the foe from above.",
+   "stage": {
+    "chor": "rain",
+    "c1": "4fe070",
+    "c2": "ffffff",
+    "hits": 8,
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "thunder_dash",
+   "name": "Thunder Dash",
+   "full_name": "Thunder Dash",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Flies through the foe wrapped in golden lightning.",
+   "stage": {
+    "chor": "dash_through",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "divine_bolt",
+   "name": "Divine Bolt",
+   "full_name": "Lightning of the Gods",
+   "stone": "power",
+   "power": 54,
+   "pp": 10,
+   "description": "Calls three golden bolts down on the foe. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 15
+   },
+   "stage": {
+    "chor": "bolt",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "hits": 3
+   }
+  },
+  {
+   "id": "gauntlet_beam",
+   "name": "Gauntlet Ray",
+   "full_name": "Gauntlet Ray",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "A green ray from the warsuit's palm sweeps across the foe.",
+   "stage": {
+    "chor": "beam_sweep",
+    "c1": "6fdc4a",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "drone_swarm",
+   "name": "Drone Swarm",
+   "full_name": "Drone Swarm",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Small drones fly over the foe and fire down.",
+   "stage": {
+    "chor": "rain",
+    "c1": "9fe0ff",
+    "c2": "ffffff",
+    "hits": 8,
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "frost_spikes",
+   "name": "Frost Spikes",
+   "full_name": "Frost Spikes",
+   "stone": "time",
+   "power": 44,
+   "pp": 15,
+   "description": "Spikes of ice burst up under the foe. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "eruption",
+    "c1": "9fe0ff",
+    "c2": "ffffff",
+    "shape": "shard"
+   }
+  },
+  {
+   "id": "kori_flurry",
+   "name": "Kori Flurry",
+   "full_name": "Kori Blade Flurry",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Four cuts with a blade of ice.",
+   "stage": {
+    "chor": "combo",
+    "c1": "9fe0ff",
+    "c2": "ffffff",
+    "hits": 4,
+    "shape": "shard"
+   }
+  },
+  {
+   "id": "ora_uppercut",
+   "name": "Ora Upper",
+   "full_name": "Star Platinum Uppercut",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Star Platinum's fist comes up under the foe.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "8a5aff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "ball_bearing",
+   "name": "Ball Bearing",
+   "full_name": "Ball Bearing Shot",
+   "stone": "reality",
+   "power": 54,
+   "pp": 10,
+   "description": "Flicks three ball bearings faster than bullets.",
+   "stage": {
+    "chor": "volley",
+    "c1": "dfe6f0",
+    "c2": "8a5aff",
+    "hits": 3,
+    "shape": "bullet"
+   }
+  },
+  {
+   "id": "storm_rise",
+   "name": "Storm Rise",
+   "full_name": "Raiden's Ascension",
+   "stone": "soul",
+   "power": 44,
+   "pp": 15,
+   "description": "Rises in a column of lightning that lifts the foe.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "8fd8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "shock_grip",
+   "name": "Shock Grip",
+   "full_name": "Electric Grab",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "Grabs the foe and pours lightning through it. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 10
+   },
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "hazanshu",
+   "name": "Hazanshu",
+   "full_name": "Hazanshu",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Flips forward and drops an axe kick on the foe.",
+   "stage": {
+    "chor": "dive",
+    "c1": "4f8cff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "tenshokyaku",
+   "name": "Tenshokyaku",
+   "full_name": "Tenshokyaku",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Rising kicks that carry the foe up with her.",
+   "stage": {
+    "chor": "uppercut",
+    "c1": "6fb8ff",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "shotgun_blast",
+   "name": "Shotgun",
+   "full_name": "Shotgun Blast",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "One blast of buckshot spread wide.",
+   "stage": {
+    "chor": "volley",
+    "c1": "ffd08a",
+    "c2": "ffffff",
+    "hits": 5,
+    "shape": "bullet"
+   }
+  },
+  {
+   "id": "trap_snare",
+   "name": "Trap Snare",
+   "full_name": "Rope Trap Snare",
+   "stone": "time",
+   "power": 54,
+   "pp": 10,
+   "description": "A hidden rope trap snaps shut round the foe. Can lower its SPD.",
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bind",
+    "c1": "c8a878",
+    "c2": "ffffff",
+    "shape": "rope"
+   }
+  },
+  {
+   "id": "kahn_spear",
+   "name": "Kahn Spear",
+   "full_name": "Emperor's Spear",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Hurls a heavy spear with a cruel laugh.",
+   "stage": {
+    "chor": "volley",
+    "c1": "c8c8b0",
+    "c2": "ff3b3b",
+    "shape": "spear"
+   }
+  },
+  {
+   "id": "gut_punch",
+   "name": "Gut Punch",
+   "full_name": "Kahn's Gut Punch",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 10,
+   "description": "Grabs the foe, punches it in the stomach and throws it down.",
+   "stage": {
+    "chor": "grab_slam",
+    "c1": "ff3b3b",
+    "c2": "ffd36a"
+   }
+  },
+  {
+   "id": "demon_flip",
+   "name": "Demon Flip",
+   "full_name": "Demon Flip Palm",
+   "stone": "power",
+   "power": 44,
+   "pp": 15,
+   "description": "Flips through the air and comes down palm first.",
+   "stage": {
+    "chor": "dive",
+    "c1": "ff3b3b",
+    "c2": "ffffff"
+   }
+  },
+  {
+   "id": "zanku_hadoken",
+   "name": "Zanku",
+   "full_name": "Zanku Hadoken",
+   "stone": "space",
+   "power": 54,
+   "pp": 10,
+   "description": "Fires two dark fireballs down from the air.",
+   "stage": {
+    "chor": "volley",
+    "c1": "c040ff",
+    "c2": "ff3b3b",
+    "hits": 2,
+    "shape": "orb"
+   }
+  },
+  {
+   "id": "golden_ricochet",
+   "name": "Gold Shield",
+   "full_name": "Golden Shield Ricochet",
+   "stone": "space",
+   "power": 64,
+   "pp": 10,
+   "description": "The glowing shield hits three times and comes back to his hand.",
+   "stage": {
+    "chor": "volley",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "hits": 3,
+    "shape": "disc"
+   }
+  },
+  {
+   "id": "automail_blade_cut",
+   "name": "Blade Arm",
+   "full_name": "Automail Blade Arm",
+   "stone": "neutral",
+   "power": 56,
+   "pp": 30,
+   "description": "His automail arm becomes a blade and cuts three times.",
+   "stage": {
+    "chor": "combo",
+    "c1": "dfe6f0",
+    "c2": "7fd8ff",
+    "hits": 3,
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "lightning_toss",
+   "name": "Light Toss",
+   "full_name": "Lightning Toss",
+   "stone": "neutral",
+   "power": 56,
+   "pp": 30,
+   "description": "Throws a bolt of Speed Force lightning. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "volley",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "hits": 2,
+    "shape": "bolt"
+   }
+  },
+  {
+   "id": "armored_fist",
+   "name": "Armor Fist",
+   "full_name": "Armoured Haymaker",
+   "stone": "neutral",
+   "power": 56,
+   "pp": 30,
+   "description": "A heavy armoured haymaker. Can lower the foe's DEF.",
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 20
+   },
+   "stage": {
+    "chor": "combo",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "hits": 2,
+    "shape": "fist"
+   }
+  },
+  {
+   "id": "bite_overload",
+   "name": "Bite Surge",
+   "full_name": "Widow's Bite Overload",
+   "stone": "time",
+   "power": 60,
+   "pp": 15,
+   "description": "Both bracelets fire at once in a storm of blue bolts. Can stun.",
+   "effect": {
+    "status": "stun",
+    "chance": 30
+   },
+   "stage": {
+    "chor": "bolt",
+    "c1": "5fc8ff",
+    "c2": "ffffff",
+    "hits": 3
+   }
+  },
+  {
+   "id": "xforce_slash",
+   "name": "X Slash",
+   "full_name": "X-Force Cross Slash",
+   "stone": "reality",
+   "power": 60,
+   "pp": 15,
+   "description": "Two katanas cut an X through the foe.",
+   "stage": {
+    "chor": "combo",
+    "c1": "c8c8d8",
+    "c2": "ff3b3b",
+    "hits": 2,
+    "shape": "blade"
+   }
+  },
+  {
+   "id": "overdrive_burst",
+   "name": "Overdrive",
+   "full_name": "EE-3 Overdrive Burst",
+   "stone": "neutral",
+   "power": 54,
+   "pp": 25,
+   "description": "Hovers on the jetpack and empties the blaster.",
+   "stage": {
+    "chor": "volley",
+    "c1": "ff8a3a",
+    "c2": "fff2c4",
+    "hits": 5,
+    "shape": "bullet"
+   }
+  },
+  {
+   "id": "mountain_hurl",
+   "name": "Slab Hurl",
+   "full_name": "Slab Hurl",
+   "stone": "neutral",
+   "power": 60,
+   "pp": 24,
+   "description": "Tears up a slab of the ground and hurls it.",
+   "stage": {
+    "chor": "volley",
+    "c1": "a89a88",
+    "c2": "6fdc4a",
+    "shape": "rock"
+   }
+  }
+ ],
+ "hero_moves": {
+  "iron_man": [
+   [
+    "repulsor_jab",
+    3
+   ],
+   [
+    "flight_dive",
+    8
+   ]
+  ],
+  "captain_america": [
+   [
+    "star_uppercut",
+    3
+   ],
+   [
+    "shield_bounce",
+    8
+   ]
+  ],
+  "thor": [
+   [
+    "storm_call",
+    3
+   ],
+   [
+    "storm_dive",
+    8
+   ]
+  ],
+  "spider_man": [
+   [
+    "zip_kick",
+    3
+   ],
+   [
+    "web_yank",
+    8
+   ]
+  ],
+  "edward_elric": [
+   [
+    "spear_craft",
+    3
+   ],
+   [
+    "cannon_craft",
+    8
+   ]
+  ],
+  "flash": [
+   [
+    "speed_tornado",
+    3
+   ],
+   [
+    "lightning_rush",
+    8
+   ]
+  ],
+  "batman": [
+   [
+    "smoke_strike",
+    3
+   ],
+   [
+    "cape_dive",
+    8
+   ]
+  ],
+  "black_widow": [
+   [
+    "thigh_throw",
+    3
+   ],
+   [
+    "baton_shock",
+    8
+   ]
+  ],
+  "deadpool": [
+   [
+    "grenade_juggle",
+    3
+   ],
+   [
+    "katana_spin",
+    8
+   ]
+  ],
+  "kratos": [
+   [
+    "rage_stomp",
+    3
+   ],
+   [
+    "chain_pull",
+    8
+   ]
+  ],
+  "aerith_gainsborough": [
+   [
+    "staff_pulse",
+    3
+   ],
+   [
+    "planet_bind",
+    8
+   ]
+  ],
+  "goku": [
+   [
+    "afterimage_combo",
+    3
+   ],
+   [
+    "destructo_disc",
+    8
+   ]
+  ],
+  "loki": [
+   [
+    "frost_grasp",
+    3
+   ],
+   [
+    "serpent_coil",
+    8
+   ]
+  ],
+  "boba_fett": [
+   [
+    "whipcord",
+    3
+   ],
+   [
+    "jet_ram",
+    8
+   ]
+  ],
+  "darth_vader": [
+   [
+    "force_hurl",
+    3
+   ],
+   [
+    "saber_flurry",
+    8
+   ]
+  ],
+  "dio_brando": [
+   [
+    "vampire_grip",
+    3
+   ],
+   [
+    "freeze_touch",
+    8
+   ]
+  ],
+  "hulk": [
+   [
+    "gamma_uppercut",
+    3
+   ],
+   [
+    "hulk_toss",
+    8
+   ]
+  ],
+  "gojo_satoru": [
+   [
+    "infinity_blink",
+    3
+   ],
+   [
+    "blue_vortex",
+    8
+   ]
+  ],
+  "luffy": [
+   [
+    "gum_stamp",
+    3
+   ],
+   [
+    "gum_rocket",
+    8
+   ]
+  ],
+  "saitama": [
+   [
+    "normal_kick",
+    3
+   ],
+   [
+    "table_flip",
+    8
+   ]
+  ],
+  "wonder_woman": [
+   [
+    "tiara_toss",
+    3
+   ],
+   [
+    "amazon_lunge",
+    8
+   ]
+  ],
+  "sukuna": [
+   [
+    "black_flash",
+    3
+   ],
+   [
+    "spiderweb",
+    8
+   ]
+  ],
+  "levi_ackerman": [
+   [
+    "nape_strike",
+    3
+   ],
+   [
+    "hook_snare",
+    8
+   ]
+  ],
+  "geralt": [
+   [
+    "yrden",
+    3
+   ],
+   [
+    "rend",
+    8
+   ]
+  ],
+  "master_chief": [
+   [
+    "rifle_butt",
+    3
+   ],
+   [
+    "grav_hammer",
+    8
+   ]
+  ],
+  "tanjiro": [
+   [
+    "striking_tide",
+    3
+   ],
+   [
+    "clear_sky",
+    8
+   ]
+  ],
+  "sung_jinwoo": [
+   [
+    "shadow_bind",
+    3
+   ],
+   [
+    "mutilation",
+    8
+   ]
+  ],
+  "cloud_strife": [
+   [
+    "blade_beam",
+    3
+   ],
+   [
+    "rough_divide",
+    8
+   ]
+  ],
+  "ryu": [
+   [
+    "collarbone_chop",
+    3
+   ],
+   [
+    "hashogeki",
+    8
+   ]
+  ],
+  "dante": [
+   [
+    "high_time",
+    3
+   ],
+   [
+    "rainstorm",
+    8
+   ]
+  ],
+  "wesker": [
+   [
+    "tiger_uppercut",
+    3
+   ],
+   [
+    "cobra_strike",
+    8
+   ]
+  ],
+  "kazuya": [
+   [
+    "spinning_demon",
+    3
+   ],
+   [
+    "demon_paw",
+    8
+   ]
+  ],
+  "gon": [
+   [
+    "leaping_fist",
+    3
+   ],
+   [
+    "nen_burst",
+    8
+   ]
+  ],
+  "killua": [
+   [
+    "thunderbolt_drop",
+    3
+   ],
+   [
+    "yoyo_strike",
+    8
+   ]
+  ],
+  "deku": [
+   [
+    "st_louis_smash",
+    3
+   ],
+   [
+    "shoot_style",
+    8
+   ]
+  ],
+  "all_might": [
+   [
+    "missouri_smash",
+    3
+   ],
+   [
+    "air_smash",
+    8
+   ]
+  ],
+  "asta": [
+   [
+    "dweller_slash",
+    3
+   ],
+   [
+    "black_hurricane",
+    8
+   ]
+  ],
+  "bane": [
+   [
+    "brutal_grab",
+    3
+   ],
+   [
+    "venom_charge",
+    8
+   ]
+  ],
+  "harley_quinn": [
+   [
+    "jack_bomb",
+    3
+   ],
+   [
+    "mallet_spin",
+    8
+   ]
+  ],
+  "vergil": [
+   [
+    "upper_slash",
+    3
+   ],
+   [
+    "lunar_phase",
+    8
+   ]
+  ],
+  "heihachi": [
+   [
+    "hell_axle",
+    3
+   ],
+   [
+    "demon_upper",
+    8
+   ]
+  ],
+  "scorpion": [
+   [
+    "hellfire_pit",
+    3
+   ],
+   [
+    "hell_drag",
+    8
+   ]
+  ],
+  "green_lantern": [
+   [
+    "ring_chains",
+    3
+   ],
+   [
+    "jet_construct",
+    8
+   ]
+  ],
+  "black_adam": [
+   [
+    "thunder_dash",
+    3
+   ],
+   [
+    "divine_bolt",
+    8
+   ]
+  ],
+  "lex_luthor": [
+   [
+    "gauntlet_beam",
+    3
+   ],
+   [
+    "drone_swarm",
+    8
+   ]
+  ],
+  "sub_zero": [
+   [
+    "frost_spikes",
+    3
+   ],
+   [
+    "kori_flurry",
+    8
+   ]
+  ],
+  "jotaro": [
+   [
+    "ora_uppercut",
+    3
+   ],
+   [
+    "ball_bearing",
+    8
+   ]
+  ],
+  "raiden": [
+   [
+    "storm_rise",
+    3
+   ],
+   [
+    "shock_grip",
+    8
+   ]
+  ],
+  "chun_li": [
+   [
+    "hazanshu",
+    3
+   ],
+   [
+    "tenshokyaku",
+    8
+   ]
+  ],
+  "lara_croft": [
+   [
+    "shotgun_blast",
+    3
+   ],
+   [
+    "trap_snare",
+    8
+   ]
+  ],
+  "shao_kahn": [
+   [
+    "kahn_spear",
+    3
+   ],
+   [
+    "gut_punch",
+    8
+   ]
+  ],
+  "akuma": [
+   [
+    "demon_flip",
+    3
+   ],
+   [
+    "zanku_hadoken",
+    8
+   ]
+  ],
+  "batman_arkham": [
+   [
+    "smoke_strike",
+    3
+   ],
+   [
+    "cape_dive",
+    8
+   ]
+  ],
+  "miles_morales": [
+   [
+    "zip_kick",
+    3
+   ],
+   [
+    "web_yank",
+    8
+   ]
+  ],
+  "spider_man_2099": [
+   [
+    "zip_kick",
+    3
+   ],
+   [
+    "web_yank",
+    8
+   ]
+  ]
+ },
+ "hero_transforms": {
+  "iron_man": {
+   "stats": {
+    "def": 1
+   },
+   "aura": {
+    "kind": "armor",
+    "c1": "c8d0e0",
+    "c2": "8fd8ff"
+   },
+   "title": "WAR MACHINE!"
+  },
+  "captain_america": {
+   "stats": {
+    "def": 1,
+    "spd": 1
+   },
+   "aura": {
+    "kind": "stars",
+    "c1": "ffd23f",
+    "c2": "ffffff"
+   },
+   "title": "SUPER-SOLDIER!",
+   "upgrade": {
+    "shield_throw": "golden_ricochet"
+   }
+  },
+  "thor": {
+   "stats": {
+    "spd": 1
+   },
+   "aura": {
+    "kind": "lightning",
+    "c1": "8fd8ff",
+    "c2": "ffffff"
+   },
+   "title": "THUNDER GOD!"
+  },
+  "spider_man": {
+   "stats": {
+    "atk": 1
+   },
+   "aura": {
+    "kind": "dark",
+    "c1": "1a1a2a",
+    "c2": "ffffff"
+   },
+   "title": "SYMBIOTE!"
+  },
+  "edward_elric": {
+   "stats": {
+    "atk": 1,
+    "def": 1
+   },
+   "aura": {
+    "kind": "glyph",
+    "c1": "7fd8ff",
+    "c2": "ffffff"
+   },
+   "title": "AUTOMAIL BLADE!",
+   "upgrade": {
+    "headbutt": "automail_blade_cut"
+   }
+  },
+  "flash": {
+   "stats": {
+    "spd": 2
+   },
+   "aura": {
+    "kind": "lightning",
+    "c1": "ffd23f",
+    "c2": "ff5a2a"
+   },
+   "title": "SPEED FORCE!",
+   "upgrade": {
+    "quick_hit": "lightning_toss"
+   }
+  },
+  "batman": {
+   "stats": {
+    "def": 2,
+    "spd": -1
+   },
+   "aura": {
+    "kind": "armor",
+    "c1": "8a8ab0",
+    "c2": "ffd23f"
+   },
+   "title": "ARMOURED!",
+   "upgrade": {
+    "punch": "armored_fist"
+   }
+  },
+  "black_widow": {
+   "stats": {
+    "spd": 1
+   },
+   "aura": {
+    "kind": "sparks",
+    "c1": "5fc8ff",
+    "c2": "ffffff"
+   },
+   "title": "OVERCHARGE!",
+   "upgrade": {
+    "widows_bite": "bite_overload"
+   }
+  },
+  "deadpool": {
+   "stats": {
+    "atk": 1
+   },
+   "aura": {
+    "kind": "sparks",
+    "c1": "ff3b3b",
+    "c2": "c8c8d8"
+   },
+   "title": "X-FORCE!",
+   "upgrade": {
+    "katana_slash": "xforce_slash"
+   }
+  },
+  "kratos": {
+   "stats": {
+    "atk": 1
+   },
+   "aura": {
+    "kind": "flame",
+    "c1": "ff5a2a",
+    "c2": "ffd36a"
+   },
+   "title": "SPARTAN RAGE!"
+  },
+  "aerith_gainsborough": {
+   "stats": {
+    "def": 1
+   },
+   "aura": {
+    "kind": "petals",
+    "c1": "9fffb0",
+    "c2": "ffb3d8"
+   },
+   "title": "PLANET'S CHOSEN!"
+  },
+  "goku": {
+   "stats": {
+    "spd": 1
+   },
+   "aura": {
+    "kind": "ki",
+    "c1": "ffd23f",
+    "c2": "ffffff"
+   },
+   "title": "SUPER SAIYAN!"
+  },
+  "loki": {
+   "stats": {
+    "spd": 1
+   },
+   "aura": {
+    "kind": "glyph",
+    "c1": "4fd070",
+    "c2": "ffd36a"
+   },
+   "title": "GOD OF MISCHIEF!"
+  },
+  "boba_fett": {
+   "stats": {
+    "spd": 1,
+    "def": 1
+   },
+   "aura": {
+    "kind": "jets",
+    "c1": "ff8a3a",
+    "c2": "fff2c4"
+   },
+   "title": "OVERDRIVE!",
+   "upgrade": {
+    "ee3_burst": "overdrive_burst"
+   }
+  },
+  "darth_vader": {
+   "stats": {
+    "atk": 1
+   },
+   "aura": {
+    "kind": "dark",
+    "c1": "2a0a10",
+    "c2": "ff3b3b"
+   },
+   "title": "SITH UNLEASHED!"
+  },
+  "dio_brando": {
+   "stats": {
+    "spd": 1
+   },
+   "aura": {
+    "kind": "void",
+    "c1": "ffd23f",
+    "c2": "c0182a"
+   },
+   "title": "THE WORLD!"
+  },
+  "hulk": {
+   "stats": {
+    "def": 1
+   },
+   "aura": {
+    "kind": "gamma",
+    "c1": "6fdc4a",
+    "c2": "eaffd0"
+   },
+   "title": "WORLDBREAKER!",
+   "upgrade": {
+    "boulder_hurl": "mountain_hurl"
+   }
+  },
+  "gojo_satoru": {
+   "stats": {
+    "spd": 1
+   },
+   "aura": {
+    "kind": "void",
+    "c1": "6fb8ff",
+    "c2": "ffffff"
+   },
+   "title": "SIX EYES!"
+  }
+ }
+}

@@ -869,3 +869,14 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   after a knock-out. Not in training or Valgrim's storm lesson (a story loss). A finished battle (win or loss) can't
   be rewound. A hero who stepped in during the rewound turn keeps their share of XP. There are no player-vs-player
   battles yet; when they come, REWIND should stay off there (both players would have to agree to undo).
+
+## Place sounds (Dec 20 2026)
+- A third background slot, `"place"`, sits next to `"bed"` (weather: birds, wind, rain) and `"sea"`. Each map can
+  name one place loop in `data/audio/place_ambience.json` (day / night loop, loudness, and an `after` block that
+  swaps loops once a story flag is set, used for Clockspire: one stuck tick while frozen, every clock ticking after
+  the Clock Warden). Rain and storms lower a place loop by 6 dB. `PlaceAmbience` (scripts/overworld/place_ambience.gd)
+  reads the table; `Atmosphere.update_sound` plays it. The ropeway ride plays its wind in its own `"ride"` slot.
+- `main.ambience_path()` now also finds `.ogg` loops in `assets/ambience/` (track `"places/<name>"`); the owner's
+  `assets/ambience/gemini/` files still win.
+- Heroes have no spoken battle shouts: the owner wants only the characters' real voices or none, and real voices
+  can't be used, so none were added.

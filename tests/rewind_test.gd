@@ -123,6 +123,29 @@ func rules_test() -> void:
 		check(used and int(s3.fighter(0).pp.get(str(arts[0]), 0)) == 1, "a SPECIAL MOVE used last turn is ready again")
 
 
+## A new field on BattleState or Fighter must be copied too, or REWIND (and clone) would quietly forget it.
+func copy_test() -> void:
+	var s := battle({"goku": 30, "naruto": 30}, "clock_warden", ["ultimate", "scan", "rewind"])
+	for i in 3:
+		BattleEngine.take_turn(s, first_move(s))
+	s.tutorial = "copy_check"
+	s.tutorial_transformed = true
+	var c := s.clone()
+	var missed: Array = []
+	for p: Dictionary in s.get_property_list():
+		var n := str(p["name"])
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and n not in ["teams", "rewind_point", "content"]:
+			if str(c.get(n)) != str(s.get(n)):
+				missed.append(n)
+	var f: Fighter = s.teams[0][0]
+	var fc := f.clone()
+	for p: Dictionary in f.get_property_list():
+		var n := str(p["name"])
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and str(fc.get(n)) != str(f.get(n)):
+			missed.append("Fighter." + n)
+	check(missed.is_empty(), "clone and REWIND copy every battle field (missed: %s)" % str(missed))
+
+
 func places_test() -> void:
 	# training: no REWIND
 	var r := BattleEngine.create_battle(db, ["goku"], "", {"training": true, "specials": ["rewind"]})
@@ -253,6 +276,7 @@ func run() -> void:
 	db = ContentDB.load_default()
 	earn_test()
 	rules_test()
+	copy_test()
 	places_test()
 	replace_test()
 	double_test()

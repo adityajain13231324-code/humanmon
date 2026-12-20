@@ -224,7 +224,7 @@ func _special_icons(theme: String) -> void:
 	state.fighter(0).ultimate_meter = BattleEngine.ULTIMATE_MAX
 	b.call("_show_special")
 	var cards := (b.get("_menu_area") as Control).get_children().filter(func(btn: Button): return btn.has_meta("special_id"))
-	_check(cards.size() == 4, "%s: all four SPECIAL cards are present" % theme)
+	_check(cards.size() == 5, "%s: all five SPECIAL cards are present" % theme)
 	for card: Button in cards:
 		var id := str(card.get_meta("special_id"))
 		var icon: Texture2D = card.get_meta("special_icon")
@@ -388,9 +388,9 @@ func _exercise_theme(theme: String) -> void:
 	b.call("_show_fight")
 	_check((_button(b, "Laser") as Button).disabled, "%s: depleted move is displayed but disabled" % theme)
 	await _key(KEY_RIGHT)
-	_check(root.gui_get_focus_owner() == _button(b, "Missiles"), "%s: Right skips the unavailable card to a usable choice" % theme)
+	_check(root.gui_get_focus_owner() == _button(b, "Flight Dive"), "%s: Right skips the unavailable card to a usable choice" % theme)
 	await _key(KEY_LEFT)
-	_check(root.gui_get_focus_owner() == _button(b, "Punch"), "%s: Left returns through the sparse grid without focusing unavailable attacks" % theme)
+	_check(root.gui_get_focus_owner() == _button(b, "Repulsor Jab"), "%s: Left returns through the sparse grid without focusing unavailable attacks" % theme)
 	fighter.pp = former_pp
 	await _click(b, "Back (Esc)")
 	_check(b.get("mode") == "main", "%s: visible Back closes Fight" % theme)

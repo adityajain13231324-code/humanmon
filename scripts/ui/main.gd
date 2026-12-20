@@ -475,7 +475,7 @@ func apply_window_mode() -> void:
 func ambience(slot: String, track: String, db := 0.0, instant := false) -> void:
 	if ambience_hushed and not track.is_empty():
 		return
-	var path := owner_audio("ambience", track, "res://assets/ambience/%s.wav" % track)
+	var path := ambience_path(track)
 	var on := bool(settings.get("sound", true))
 	var stop := track.is_empty() or not on or not ResourceLoader.exists(path)
 	if not _amb.has(slot):
@@ -605,6 +605,16 @@ func owner_audio(folder: String, sound_name: String, fallback: String) -> String
 		if ResourceLoader.exists(p):
 			return p
 	return fallback
+
+
+## Where a background loop's file is: the owner's own version first (assets/ambience/gemini/), then
+## assets/ambience/<track>.wav, then .ogg (place sounds live in assets/ambience/places/, track "places/<name>").
+func ambience_path(track: String) -> String:
+	var wav := "res://assets/ambience/%s.wav" % track
+	var path := owner_audio("ambience", track, wav)
+	if path == wav and not ResourceLoader.exists(wav) and ResourceLoader.exists("res://assets/ambience/%s.ogg" % track):
+		path = "res://assets/ambience/%s.ogg" % track
+	return path
 
 
 ## A one-shot from assets/ambience/ (thunder).
@@ -1053,6 +1063,10 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	o["enemy_level"] = enemy_level
 	if blot_id == "sable_ink_warden":
 		o["sable_warden"] = true
+	if str(route_trial.get("tutorial", "")) != "":
+		o["tutorial"] = str(route_trial["tutorial"])   # Jun's first fight teaches TRANSFORM (BattleScreen coaches it)
+		if o["tutorial"] == "transform" and not (o["specials"] as Array).has("transform"):
+			(o["specials"] as Array).append("transform")
 	if bool(route_trial.get("guardian", false)):
 		o["guardian"] = true   # a Pagoda guardian: a real match (no holding back), and no Stone can catch them
 	elif str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
@@ -1450,6 +1464,10 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 	_story_route_trial = {}
 	var pending: Array = story_session["pending"]
 	var rival := str(trial.get("rival", ""))
+	if state != null and str(trial.get("tutorial", "")) == "transform" and not Story.has(story, "transform_unlocked"):
+		# The lesson sticks, win or lose: TRANSFORM stays in SPECIAL from now on.
+		Story.set_flag(story, "transform_unlocked")
+		pending.append("Your gauntlet remembers that feeling. TRANSFORM is now in SPECIAL in every battle.")
 	if state != null and not fled:
 		if rival != "":
 			# A rival battle happens once: win or lose, the story moves on (see RivalScenes).

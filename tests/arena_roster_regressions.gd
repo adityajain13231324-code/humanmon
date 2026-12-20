@@ -86,8 +86,10 @@ func _validation(content: ContentDB) -> void:
 		_check(d != null, "%s has a character record" % id)
 		if d == null:
 			continue
-		_check(Array(d.moves) == NEW_MOVES[id], "%s has the exact pack move IDs" % id)
-		_check(Progression.moves_at(d, 1).size() == 2 and Progression.moves_at(d, 12).size() == 4, "%s unlocks two moves at level 1 and four at level 12" % id)
+		# the pack's four moves, in order, plus the two new normal moves (data/moves/hero_new_moves.json)
+		var added: Array = content.hero_new_moves.get(id, []).map(func(row): return str(row[0]))
+		_check(Array(d.moves).filter(func(m): return not added.has(m)) == NEW_MOVES[id], "%s has the exact pack move IDs" % id)
+		_check(Progression.moves_at(d, 1).size() == 2 and Progression.moves_at(d, 12).size() == 4 + added.size(), "%s unlocks two moves at level 1 and its whole kit at level 12" % id)
 		_check(not meadow.any(func(entry: Dictionary) -> bool: return str(entry["id"]) == id), "%s is not added to the early Story pool" % id)
 		for sheet in [d.sheet, d.sheet_transform]:
 			var tex := load(str(sheet)) as Texture2D
@@ -97,7 +99,7 @@ func _validation(content: ContentDB) -> void:
 		_check(battle != null and BattleEngine.check_action(battle, {"kind": "transform"}) == "", "%s enters Arena and can transform when enabled" % id)
 		if battle != null:
 			var defs := BattleEngine.move_options(battle)
-			_check(defs.size() == 4, "%s exposes the whole kit at level 12" % id)
+			_check(defs.size() == 4 + content.hero_new_moves.get(id, []).size(), "%s exposes the whole kit at level 12" % id)
 			BattleEngine.take_turn(battle, {"kind": "transform"})
 			_check(battle.fighter(0).transformed, "%s actually transforms" % id)
 

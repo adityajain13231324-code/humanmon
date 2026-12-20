@@ -50,6 +50,8 @@ func _run() -> void:
 			_check(usable.has(move), "%s can actually use %s" % [fighter, move])
 			_check(db.get_move(move) != null, "move exists: %s" % move)
 		for move in usable:
+			if db.stage_recipes.has(move):
+				continue   # a new move drawn in code by MoveChoreo (data/moves/hero_new_moves.json), not a strip
 			if fighter in REQUIRED_ROSTER_IDS:
 				_check(Catalog.MOVES[fighter].has(move), "%s's current move %s is covered by a dedicated clip" % [fighter, move])
 		for side in [0, 1]:

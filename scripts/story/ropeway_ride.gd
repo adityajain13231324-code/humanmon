@@ -77,6 +77,7 @@ func _ready() -> void:
 	for i in 5:
 		_birds.append([_rng.randf_range(0, 1), _rng.randf_range(60, 160), _rng.randf_range(0, TAU)])
 	_caption = "WINDLINE ROPEWAY" if up else "BACK DOWN TO WINDLINE RIDGE"
+	_ride_wind(true)
 	if storm == "after":
 		_ride_t = STORM_STOP
 		_sk = 1.0
@@ -86,6 +87,14 @@ func _ready() -> void:
 	_sound("ch2_ropeway_start")   # the owner's sound, if it's in (assets/sfx/chapter2/); silent otherwise
 	if quick and storm == "":
 		_ride_t = LENGTH * 0.75
+
+
+## Wind and the humming cable while the car rides (its own ambience slot, so the map's sounds stay as they are).
+func _ride_wind(on: bool) -> void:
+	if main == null or not main.has_method("ambience"):
+		return
+	var r := PlaceAmbience.ride()
+	main.call("ambience", "ride", str(r["track"]) if on else "", float(r["db"]))
 
 
 func _sound(n: String) -> void:
@@ -156,6 +165,7 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
+	_ride_wind(false)
 	_sound("ch2_ropeway_dock")
 	finished.emit()
 

@@ -513,10 +513,11 @@ func _draw_details(id: String) -> void:
 	GauntletUI.bar(self, Rect2(477, 226, 143, 5), float(hp.x) / hp.y)
 	GauntletUI.text(self, Vector2(477, 247), "ATK %d   DEF %d   SPD %d" % [stats["ATK"], stats["DEF"], stats["SPD"]], 10, GauntletUI.TEXT)
 	var lines := _move_lines(hero, level)
+	var step := 17 if lines.size() <= 4 else 15   # six moves use slimmer rows
 	for i in lines.size():
-		var r := Rect2(476, 253 + i * 17, 144, 15)
+		var r := Rect2(476, 253 + i * step, 144, step - 2)
 		draw_rect(r, Color("333850"))
-		GauntletUI.text(self, r.position + Vector2(6, 11), lines[i], 10,
+		GauntletUI.text(self, r.position + Vector2(6, step - 6), lines[i], 10,
 			GauntletUI.TEXT if level >= hero.move_level(i) else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, 132)
 
 

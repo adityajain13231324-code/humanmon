@@ -11,6 +11,7 @@ const DEFAULT_FILES := [
 	"res://data/moves/new_heroes_moves.json",
 	"res://data/moves/storm_god_moves.json",
 	"res://data/moves/hero_specials.json",
+	"res://data/moves/hero_new_moves.json",
 	"res://data/characters/humanmons.json",
 	"res://data/characters/batman_arena_variants.json",
 	"res://data/characters/arena_alternate_looks.json",
@@ -46,6 +47,14 @@ var items: Dictionary = {}        # id -> ItemDef
 var hero_specials: Dictionary = {}
 ## The look of each special (style, colours, motif): move id -> Dictionary. See scripts/ui/special_art_fx.gd.
 var art_recipes: Dictionary = {}
+## New normal moves (data/moves/hero_new_moves.json): hero id -> [[move id, unlock level], ...]. They are
+## merged into each hero's FIGHT list (sorted by level) once everything has loaded.
+var hero_new_moves: Dictionary = {}
+## How a move with no authored clip is staged (chor, colours, hits, shape): move id -> Dictionary.
+## See scripts/ui/move_choreo.gd. Moves without a recipe use AttackStaging's guess from the id.
+var stage_recipes: Dictionary = {}
+## Transform forms: hero id -> {stats, aura, title, upgrade: {base move: powered-up move}, scale, ...}.
+var hero_transforms: Dictionary = {}
 ## The bag the Test Arena gives you: item id -> how many.
 var test_bag: Dictionary = {}
 var errors: Array[String] = []
@@ -120,6 +129,23 @@ func _ingest(blob: Dictionary, source: String) -> void:
 			moves[m.id] = m
 			if d.has("art"):
 				art_recipes[m.id] = (d["art"] as Dictionary).duplicate(true) if d["art"] is Dictionary else {}
+			if d.has("stage"):
+				if d["stage"] is Dictionary:
+					stage_recipes[m.id] = (d["stage"] as Dictionary).duplicate(true)
+				else:
+					errors.append("%s: move '%s' stage must be an object" % [source, m.id])
+	for hid in blob.get("hero_moves", {}):
+		var rows: Variant = blob["hero_moves"][hid]
+		if not rows is Array:
+			errors.append("%s: hero_moves '%s' must be a list" % [source, hid])
+			continue
+		hero_new_moves[str(hid)] = (rows as Array).duplicate(true)
+	for hid in blob.get("hero_transforms", {}):
+		var t: Variant = blob["hero_transforms"][hid]
+		if not t is Dictionary:
+			errors.append("%s: hero_transforms '%s' must be an object" % [source, hid])
+			continue
+		hero_transforms[str(hid)] = (t as Dictionary).duplicate(true)
 	if blob.has("hero_specials"):
 		var hs: Variant = blob["hero_specials"]
 		if not hs is Dictionary:
@@ -163,6 +189,8 @@ func _ingest(blob: Dictionary, source: String) -> void:
 
 
 func _cross_check() -> void:
+	_merge_new_moves()
+	_check_transforms()
 	if not moves.has(MoveDef.WILD_SWING):
 		errors.append("moves: the built-in move '%s' (used when every move is out of uses) is missing" % MoveDef.WILD_SWING)
 	for cid in characters:
@@ -252,3 +280,75 @@ func specials_of(hero_id: String) -> Array:
 
 static func art_level(i: int) -> int:
 	return int(ART_LEVELS[clampi(i, 0, ART_LEVELS.size() - 1)])
+
+
+## Adds every hero's new normal moves to its FIGHT list, then sorts the list by unlock level (stable, so
+## moves that unlock together keep their order and the old Lv 1 moves stay first).
+func _merge_new_moves() -> void:
+	for hid in hero_new_moves:
+		if not characters.has(hid) or (characters[hid] as CharacterDef).kind != "humanmon":
+			errors.append("hero_moves uses unknown hero '%s'" % hid)
+			continue
+		var c: CharacterDef = characters[hid]
+		if c.move_levels.size() != c.moves.size():
+			errors.append("hero_moves: '%s' needs a level for each of its old moves" % hid)
+			continue
+		var rows: Array = []
+		for i in c.moves.size():
+			rows.append([c.moves[i], c.move_level(i), i])
+		for row in hero_new_moves[hid]:
+			if not row is Array or (row as Array).size() != 2:
+				errors.append("hero_moves '%s': each entry is [move id, level]" % hid)
+				continue
+			var mid := str(row[0])
+			var lv := int(row[1])
+			if not moves.has(mid):
+				errors.append("hero '%s' new move '%s' is unknown" % [hid, mid])
+				continue
+			if c.moves.has(mid):
+				continue   # already merged (load_files ran twice)
+			if lv < 1 or lv > 50:
+				errors.append("hero '%s' new move '%s' level must be 1-50" % [hid, mid])
+			if (moves[mid] as MoveDef).power <= 0 or not stage_recipes.has(mid):
+				errors.append("hero '%s' new move '%s' needs power and a stage recipe" % [hid, mid])
+			# The old moves keep their own order (some lists are not sorted by level);
+			# a new move goes in front of the first old move learned later than it.
+			var at := rows.size()
+			for k in rows.size():
+				if int(rows[k][1]) > lv:
+					at = k
+					break
+			rows.insert(at, [mid, lv, -1])
+		c.moves.clear()
+		c.move_levels.clear()
+		for r in rows:
+			c.moves.append(str(r[0]))
+			c.move_levels.append(int(r[1]))
+
+
+func _check_transforms() -> void:
+	for hid in hero_transforms:
+		var t: Dictionary = hero_transforms[hid]
+		if not characters.has(hid) or (characters[hid] as CharacterDef).transform_name == "":
+			errors.append("hero_transforms: '%s' has no Transform" % hid)
+			continue
+		for stat in t.get("stats", {}):
+			if not str(stat) in ["atk", "def", "spd"] or absi(int(t["stats"][stat])) > 2:
+				errors.append("hero_transforms '%s': stats are atk, def or spd, -2 to 2" % hid)
+		var up: Dictionary = t.get("upgrade", {})
+		for base in up:
+			if not (characters[hid] as CharacterDef).moves.has(str(base)):
+				errors.append("hero_transforms '%s': upgrade from '%s', a move it doesn't have" % [hid, base])
+			if not moves.has(str(up[base])):
+				errors.append("hero_transforms '%s': upgrade to unknown move '%s'" % [hid, up[base]])
+
+
+## The move a hero actually uses: the powered-up one when it is transformed and its form upgrades `mid`.
+func form_move(hero_id: String, mid: String, transformed: bool) -> String:
+	if not transformed:
+		return mid
+	return str((hero_transforms.get(hero_id, {}) as Dictionary).get("upgrade", {}).get(mid, mid))
+
+
+func transform_of(hero_id: String) -> Dictionary:
+	return hero_transforms.get(hero_id, {})
