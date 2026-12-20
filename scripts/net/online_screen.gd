@@ -158,7 +158,7 @@ const ROW_Y := 270.0
 ## The title screen's explanation, in four short lines.
 func _note(x: float, w: float) -> void:
 	_text("Continue YOUR world and YOUR save, right where you left it.", Rect2(x, 54, w, 18), 13, GauntletUI.GOLD_HI)
-	_text("Host a room and send the code, or join a friend's.\nFriends come with their own saves and teams: walk the same maps, wave,\nand battle team against team. Friend battles never change a save.", Rect2(x, 76, w, 60), 12)
+	_text("Host a room and send the code, or join a friend's.\nFriends come with their own saves and teams: walk the same maps, wave,\nbattle (no save changes) or trade heroes. Click a friend to start.", Rect2(x, 76, w, 60), 12)
 
 
 ## Two buttons side by side on the bottom row, with a gap. Returns the first.
