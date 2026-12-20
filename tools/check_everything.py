@@ -85,6 +85,7 @@ TESTS = [
     ("input_audio_qa.gd", "keyboard and controller everywhere", 6),
     ("world_atmosphere_qa.gd", "day, night and weather", 5),
     ("settings_screen_regressions.gd", "OPTIONS", 5),
+    ("key_bindings_test.gd", "OPTIONS > CONTROLS > Change keys: Space talks, rebinding keys and buttons, reset, saved, hints follow", 4),
     ("title_look_regressions.gd", "the title screen", 5),
     ("avatar_test.gd", "Custom Hero: the creator, every part, saves, the story as your own hero", 5),
     ("battle_ui_regressions.gd", "the battle screen", 8),

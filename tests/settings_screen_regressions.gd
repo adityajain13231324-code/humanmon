@@ -232,6 +232,8 @@ func _run() -> void:
 		for i: int in SettingsScreen.TAB_ROWS[t]:
 			_opts.index = i
 			var row: Array = SettingsScreen.ROWS[i]
+			if row[2] == "open" or row[2] == "reset":
+				continue
 			var name: String = row[0]
 			var before: Variant = _s()[name]
 			_opts.call("_change", -1 if row[2] == "vol" and int(before) == 100 else 1, true)
