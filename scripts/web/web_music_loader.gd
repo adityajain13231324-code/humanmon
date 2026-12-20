@@ -8,7 +8,9 @@ extends Node
 
 const PACK_NAME := "index.music.pck"
 const PROBE := "res://assets/music/battle.mp3"   # a song that only the music file holds on the web
-const SAVE_PATH := "user://web_music.pck"
+## Where the downloaded file is written before it is added to the game. In the browser this is memory only
+## (the songs come again with the page next time), so it never fills the player's saved data.
+const SAVE_PATHS := ["/tmp/humanmon_web_music.pck", "user://web_music.pck"]
 
 var _http: HTTPRequest
 
@@ -18,7 +20,8 @@ func _ready() -> void:
 	if url == "" or ResourceLoader.exists(PROBE):
 		return
 	_http = HTTPRequest.new()
-	_http.download_file = SAVE_PATH
+	# The whole file comes back in memory and is written out here. HTTPRequest.download_file left nothing on disk
+	# in the browser build, so the music file "could not open" and every Flow song stayed silent (Dec 20 2026).
 	_http.use_threads = false
 	add_child(_http)
 	_http.request_completed.connect(_on_done)
@@ -36,15 +39,30 @@ func _pack_url() -> String:
 	return ""
 
 
-func _on_done(result: int, code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_http.queue_free()
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		push_warning("web music: download failed (%d, HTTP %d)" % [result, code])
 		return
-	if not ProjectSettings.load_resource_pack(SAVE_PATH, false):
-		push_warning("web music: could not open the music file")
+	if body.size() < 16 or body.slice(0, 4).get_string_from_ascii() != "GDPC":
+		push_warning("web music: the download isn't a music file (%d bytes)" % body.size())
 		return
-	print("web music: loaded")
+	var loaded := false
+	for path: String in SAVE_PATHS:
+		if path.begins_with("/"):
+			DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f == null:
+			continue
+		f.store_buffer(body)
+		f.close()
+		if ProjectSettings.load_resource_pack(path, false):
+			loaded = true
+			break
+		push_warning("web music: could not open the music file at %s (%d bytes)" % [path, body.size()])
+	if not loaded:
+		return
+	print("web music: loaded (%d MB)" % (body.size() >> 20))
 	# Swap the stand-ins (the chiptune .wav, or silence) for the real songs: a battle that is on picks its own song
 	# again, and the map's song upgrades itself on Atmosphere's next sound check (Main.music()).
 	var main := get_tree().root.get_node_or_null("Main")
