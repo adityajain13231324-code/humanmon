@@ -1008,6 +1008,10 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	o["enemy_level"] = enemy_level
 	if blot_id == "sable_ink_warden":
 		o["sable_warden"] = true
+	if str(route_trial.get("tutorial", "")) != "":
+		o["tutorial"] = str(route_trial["tutorial"])   # Jun's first fight teaches TRANSFORM (BattleScreen coaches it)
+		if o["tutorial"] == "transform" and not (o["specials"] as Array).has("transform"):
+			(o["specials"] as Array).append("transform")
 	if bool(route_trial.get("guardian", false)):
 		o["guardian"] = true   # a Pagoda guardian: a real match (no holding back), and no Stone can catch them
 	elif str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
@@ -1405,6 +1409,10 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 	_story_route_trial = {}
 	var pending: Array = story_session["pending"]
 	var rival := str(trial.get("rival", ""))
+	if state != null and str(trial.get("tutorial", "")) == "transform" and not Story.has(story, "transform_unlocked"):
+		# The lesson sticks, win or lose: TRANSFORM stays in SPECIAL from now on.
+		Story.set_flag(story, "transform_unlocked")
+		pending.append("Your gauntlet remembers that feeling. TRANSFORM is now in SPECIAL in every battle.")
 	if state != null and not fled:
 		if rival != "":
 			# A rival battle happens once: win or lose, the story moves on (see RivalScenes).

@@ -35,6 +35,10 @@ var luck := false
 var trust := false
 ## A Pagoda guardian (scripts/game/pagoda.gd): an ordinary match, but no Stone can catch them.
 var guardian := false
+## A lesson inside a story battle (Jun's first fight teaches "transform"). "" = none. A lesson's first
+## Transform costs no HP (see BattleEngine.transform_cost_now).
+var tutorial := ""
+var tutorial_transformed := false
 ## In a trust test, false means the hero never yields: you have to bring them to 0 HP (Kratos).
 var trust_yields := true
 var hits := 0                 # attacks so far: keeps each attack's roll different within a turn
@@ -72,6 +76,8 @@ func clone() -> BattleState:
 	s.training = training
 	s.trust = trust
 	s.guardian = guardian
+	s.tutorial = tutorial
+	s.tutorial_transformed = tutorial_transformed
 	s.trust_yields = trust_yields
 	s.turn = turn
 	s.teams = [[], []]

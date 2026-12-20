@@ -132,6 +132,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	s.training = training
 	s.trust = bool(options.get("trust", false))
 	s.guardian = bool(options.get("guardian", false))
+	s.tutorial = str(options.get("tutorial", ""))
 	s.encounter_id = TRAINING_ENCOUNTER if training else encounter_id
 	s.specials = ["transform"] if training else (options.get("specials", []) as Array).duplicate()
 	for iid in bag:
@@ -211,7 +212,29 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	ev.append(_ev("send_out", "Go, %s!" % s.fighter(0).def.name, {"side": 0, "uid": s.fighter(0).uid}))
 	if not training and wild == "" and not route_spar and content.get_encounter(encounter_id).double:
 		DoubleBattle.setup(s, ev)
+	if s.tutorial == "transform" and not training:
+		_transform_lesson_intro(s, ev)
 	return {"state": s, "errors": errors, "events": ev}
+
+
+## Jun's first fight teaches TRANSFORM (RivalScenes): his shard wakes the gauntlet, and the battle screen
+## points at SPECIAL > TRANSFORM until you use it. The first one is free (transform_cost_now).
+static func _transform_lesson_intro(s: BattleState, ev: Array) -> void:
+	ev.append(_ev("lesson", "(Jun's shard flares cold white... and the Stones on your gauntlet answer with a warm pulse!)", {"lesson": "transform"}))
+	if can_transform_now(s):
+		ev.append(_ev("tip", "Tip: Your Stones are lending %s their power. Open SPECIAL and pick TRANSFORM! This first one is free." % s.fighter(0).def.name, {}))
+	else:
+		ev.append(_ev("tip", "Tip: A hero with a second form can TRANSFORM. Send one out with TEAM, then open SPECIAL.", {}))
+
+
+## The Transform lesson is still waiting for you to transform.
+static func transform_lesson_open(s: BattleState) -> bool:
+	return s != null and s.tutorial == "transform" and not s.training and not s.tutorial_transformed and s.result == ""
+
+
+static func can_transform_now(s: BattleState) -> bool:
+	var f := s.fighter(0)
+	return f.def.transform_name != "" and f.def.sheet_transform != "" and not f.transformed
 
 
 # ------------------------------------------------------------------ damage
@@ -281,7 +304,11 @@ static func move_options(state: BattleState) -> Array:
 		out.append({"move": state.content.get_move(MoveDef.WILD_SWING), "pp": -1, "enabled": true})
 		return out
 	for mid in f.moves:
-		out.append({"move": state.content.get_move(mid), "pp": int(f.pp[mid]), "enabled": (state.training or int(f.pp[mid]) > 0)})
+		var o := {"move": state.content.get_move(mid), "pp": int(f.pp[mid]), "enabled": (state.training or int(f.pp[mid]) > 0)}
+		var up := state.content.form_move(f.def.id, mid, f.transformed)
+		if up != mid:
+			o["as"] = state.content.get_move(up)   # shown in FIGHT while transformed; the button still sends mid
+		out.append(o)
 	return out
 
 
@@ -307,6 +334,24 @@ static func guard_options(state: BattleState) -> Array:
 		var reason := check_action(state, {"kind": "guard", "style": st})
 		out.append({"style": st, "name": str(st).to_upper(), "enabled": reason == "", "reason": reason, "info": GUARD_INFO[st]})
 	return out
+
+
+## The form's extra stats as menu text: ", DEF +1, SPD +1" ("" when it has none).
+static func form_perk_text(content: ContentDB, hero_id: String) -> String:
+	var perks: Dictionary = content.transform_of(hero_id).get("stats", {})
+	var t := ""
+	for stat_id in ["atk", "def", "spd"]:
+		var n := int(perks.get(stat_id, 0))
+		if n != 0:
+			t += ", %s %s%d" % [stat_id.to_upper(), "+" if n > 0 else "", n]
+	return t
+
+
+## What Transform costs right now: nothing in training or the first time in a Transform lesson.
+static func transform_cost_now(state: BattleState, f: Fighter) -> int:
+	if state.training or (state.tutorial == "transform" and not state.tutorial_transformed):
+		return 0
+	return transform_cost(f)
 
 
 static func transform_cost(f: Fighter) -> int:
@@ -362,7 +407,7 @@ static func special_options(state: BattleState) -> Array:
 	var f := state.fighter(0)
 	if f.def.special_group != "jutsu" or f.def.transform_name != "":
 		var reason := check_action(state, {"kind": "transform"})
-		var info := "Costs %d HP. Attack x1.5 for the rest of the battle. Once per battle." % transform_cost(f)
+		var info := "Costs %d HP. Attack x1.5%s for the rest of the battle. Once per battle." % [transform_cost_now(state, f), form_perk_text(state.content, f.def.id)]
 		if f.def.transform_name != "":
 			info = ("Becomes %s. " % f.def.transform_name) + info
 		var name := "TRANSFORM"
@@ -582,8 +627,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return ""
 			if f.transformed:
 				return "%s has already transformed." % f.def.name
-			if f.hp <= transform_cost(f):
-				return "Not enough HP to transform (needs more than %d)." % transform_cost(f)
+			if f.hp <= transform_cost_now(state, f):
+				return "Not enough HP to transform (needs more than %d)." % transform_cost_now(state, f)
 			return ""
 		"item":
 			var iid := str(action.get("item", ""))
@@ -762,14 +807,30 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			return ev   # caught: the battle ends before anyone attacks
 	if kind == "transform" and _can_act_through_sleep(state.fighter(0), ev):
 		var tf := state.fighter(0)
-		var cost := 0 if state.training else transform_cost(tf)
+		var cost := transform_cost_now(state, tf)
+		var lesson := state.tutorial == "transform" and not state.training and not state.tutorial_transformed
 		tf.hp -= cost
 		tf.transformed = not tf.transformed if state.training else true
+		if lesson:
+			state.tutorial_transformed = true
 		var form := tf.def.transform_name if tf.transformed else "Base Form"
 		var msg := "%s transforms! %s!" % [tf.def.name, form] if tf.transformed else "%s returned to base form." % tf.def.name
-		ev.append(_ev("transform", msg, {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "cost": cost, "form": form}))
+		ev.append(_ev("transform", msg, {"side": 0, "uid": tf.uid, "hp_after": tf.hp, "cost": cost, "form": form,
+			"title": str(state.content.transform_of(tf.def.id).get("title", ""))}))
+		if tf.transformed:
+			# The form's own stats (data/moves/hero_new_moves.json hero_transforms).
+			var perks: Dictionary = state.content.transform_of(tf.def.id).get("stats", {})
+			for stat_id in ["atk", "def", "spd"]:
+				if perks.has(stat_id) and int(perks[stat_id]) != 0:
+					_change_stage(tf, stat_id, int(perks[stat_id]), ev)
 		if not state.training:
-			ev.append(_ev("transform_info", "It cost %d HP. %s's attack is way up for the rest of the battle!" % [cost, tf.def.name], {}))
+			var paid := "The Stone paid for it this time." if lesson else "It cost %d HP." % cost
+			ev.append(_ev("transform_info", "%s %s's attack is way up for the rest of the battle!" % [paid, tf.def.name], {}))
+		if lesson:
+			var perks := form_perk_text(state.content, tf.def.id).trim_prefix(", ")
+			if perks != "":
+				ev.append(_ev("tip", "Tip: %s also brings its own power: %s." % [tf.def.transform_name, perks], {}))
+			ev.append(_ev("tip", "Tip: From now on TRANSFORM costs %d%% of max HP and works once per battle. Save it for a long fight." % TRANSFORM_COST_PERCENT, {}))
 	# 2. Guard next.
 	if kind == "guard" and _can_act_through_sleep(state.fighter(0), ev):
 		var g := state.fighter(0)
@@ -855,6 +916,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 					f.stages.clear()
 				if state.result != "":
 					f.ultimate_meter = 0
+	if state.turn == 2 and transform_lesson_open(state) and can_transform_now(state):
+		ev.append(_ev("tip", "Tip: Your gauntlet is still glowing. Open SPECIAL and pick TRANSFORM!", {}))
 	state.turn += 1
 	return ev
 
@@ -1089,6 +1152,11 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		_ultimate_meter_event(actor, ev)
 	elif teamup_scale == 0 and not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
+	# A transformed form can power a move up (it still spends the base move's uses, above).
+	var up := state.content.form_move(actor.def.id, mid, actor.transformed)
+	if up != mid and not ultimate:
+		mid = up
+		m = state.content.get_move(mid)
 	if m.heal > 0:
 		actor.heal_moves_used += 1
 		if actor.hp == actor.max_hp:

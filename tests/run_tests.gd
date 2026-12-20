@@ -500,7 +500,7 @@ func t_content_valid() -> void:
 		check(db.characters.has(id), "has %s" % id)
 		var c: CharacterDef = db.characters.get(id)
 		if c != null:
-			eq(c.moves.size(), 4, "%s has 4 moves" % id)
+			eq(c.moves.size(), 6, "%s has 6 moves (4 first ones + 2 from hero_new_moves.json)" % id)
 	eq(db.encounter_order.size(), 5, "five fights in the arena")
 
 
@@ -1051,8 +1051,10 @@ func t_progression_math() -> void:
 	eq(Progression.xp_to_next(10), 331, "level 10 -> 11 needs 11^3 - 10^3 = 331 XP")
 	var im := db.get_character("iron_man")
 	eq(Progression.moves_at(im, 1), ["punch", "laser"] as Array[String], "Iron Man knows 2 moves at level 1")
-	eq(Progression.moves_at(im, 5), ["punch", "laser", "missiles"] as Array[String], "3rd move at level 5")
-	eq(Progression.moves_at(im, 12).size(), 4, "all 4 moves at level 12")
+	eq(Progression.moves_at(im, 3), ["punch", "laser", "repulsor_jab"] as Array[String], "first new move at level 3")
+	eq(Progression.moves_at(im, 5), ["punch", "laser", "repulsor_jab", "missiles"] as Array[String], "Missiles at level 5")
+	eq(Progression.moves_at(im, 8).size(), 5, "second new move at level 8")
+	eq(Progression.moves_at(im, 12).size(), 6, "all 6 moves at level 12")
 	eq(Progression.guard_level("block"), 1, "Block from the start")
 	eq(Progression.guard_level("dodge"), 8, "Dodge at level 8")
 	eq(Progression.guard_level("counter"), 15, "Counter at level 15")
@@ -1122,7 +1124,7 @@ func t_levels_in_battle() -> void:
 	var free := battle(db, ["iron_man"], "t_slow")
 	eq(free.fighter(0).level, BattleEngine.FREE_LEVEL, "free mode is level 50")
 	check(not free.luck, "free mode has no damage rolls or critical hits")
-	eq(free.fighter(0).moves.size(), 4, "free mode knows all moves")
+	eq(free.fighter(0).moves.size(), 6, "free mode knows all moves")
 	eq(BattleEngine.check_action(free, {"kind": "guard", "style": "counter"}), "", "free mode can Counter")
 	# Level 1 from a save: only 2 moves, Dodge and Counter locked.
 	var s := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 1}})

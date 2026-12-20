@@ -334,11 +334,13 @@ func _draw_entry() -> void:
 		return
 	_caption(Vector2(281, 215), "Base stats   HP %d   ATK %d   DEF %d   SPD %d" % [spec.hp, spec.atk, spec.def, spec.spd], 11)
 	var level := Progression.level_of(story, id)
+	var step := 23 if spec.moves.size() <= 4 else 19   # six moves use slimmer rows
 	for i in spec.moves.size():
 		var move := _db.get_move(spec.moves[i])
-		var y := 223 + i * 23
-		var box := Rect2(279, y, 332, 21)
+		var y := 223 + i * step
+		var box := Rect2(279, y, 332, step - 2)
 		GauntletUI.card(self, box, false, 1.0, 0.0)
-		_caption(Vector2(286, y + 14), move.name, 11)
-		_caption(Vector2(401, y + 14), "%d power · %d PP" % [move.power, move.pp], 10, GauntletUI.TEXT_DIM)
-		_caption(Vector2(557, y + 14), "Ready" if spec.move_level(i) <= level else "Lv %d" % spec.move_level(i), 10, GauntletUI.GOOD if spec.move_level(i) <= level else GauntletUI.TEXT_DIM)
+		var ty := y + (14 if step == 23 else 12)
+		_caption(Vector2(286, ty), move.name, 11)
+		_caption(Vector2(401, ty), "%d power · %d PP" % [move.power, move.pp], 10, GauntletUI.TEXT_DIM)
+		_caption(Vector2(557, ty), "Ready" if spec.move_level(i) <= level else "Lv %d" % spec.move_level(i), 10, GauntletUI.GOOD if spec.move_level(i) <= level else GauntletUI.TEXT_DIM)

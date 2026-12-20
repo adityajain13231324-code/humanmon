@@ -103,6 +103,7 @@ var _stage_tween: Array = [null, null]
 var _stage_fx: Dictionary = {}         # what the staged hit looks like where it lands
 var _rings: Array = []                 # {at, t, dur, col, r0, r1, w, squash}
 var _slashes: Array = []               # {a, b, t, dur, col}
+var _mfx: Array = []                   # MoveChoreo effects: new moves' staging and Transform power-ups
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
 var _opponent_fled := false
@@ -786,6 +787,14 @@ func _play(events: Array) -> void:
 			"transform":
 				_sfx("transform")
 				transform_tween = _show_transform(e)
+			"lesson":
+				# Jun's shard flares; the gauntlet answers (the Transform lesson, BattleEngine._transform_lesson_intro)
+				_sfx("charge")
+				if not _reduced():
+					_flash = maxf(_flash, 0.5)
+					var gsp: Dictionary = _sprite[0]
+					MoveChoreo.transform_gather(self, _sp_center(gsp), float(gsp["size"]), {"c1": "ffd36a", "c2": "ffffff"}, 0.8)
+					_burst(_sp_center(_sprite[1]), Color("cfd6e6"), 14, 160.0)
 			"heal":
 				_sfx("heal")
 				_show_heal(e)
@@ -1275,13 +1284,20 @@ func _staged_attack(side: int) -> float:
 	if md == null:
 		return -1.0
 	var kind := AttackStaging.style(_stage_move, md.power)
-	if kind == "none":
-		return -1.0
 	var att: Dictionary = _sprite[side]
 	var tgt := _stage_target(side)
 	if tgt.is_empty() or att.is_empty():
 		return -1.0
 	var col := Stones.color(md.stone).lerp(Color.WHITE, 0.15)
+	var recipe: Dictionary = state.content.stage_recipes.get(_stage_move, {})
+	if md.power > 0 and MoveChoreo.has_chor(recipe):
+		# a move with its own choreography (data/moves/hero_new_moves.json, scripts/ui/move_choreo.gd)
+		var played := MoveChoreo.play(self, side, att, tgt, recipe, col)
+		_stage_fx = played["fx"]
+		_staged_contact = float(played["contact"])
+		return float(played["total"])
+	if kind == "none":
+		return -1.0
 	match kind:
 		"melee":
 			return _stage_melee(side, att, tgt, col)
@@ -1620,13 +1636,32 @@ func _show_transform(e: Dictionary) -> Tween:
 		_set_sprite_look(sp, f)
 		_set_bar(side, int(e["hp_after"]), f.max_hp)
 		return null
-	_flash = 0.8
+	var aura: Dictionary = state.content.transform_of(f.def.id).get("aura", {}) if f.transformed else {}
 	var tw := _battle_tween()
+	if not aura.is_empty():
+		# The power-up: energy spirals in and the hero lifts and glows, then the form bursts out.
+		var c1 := MoveChoreo.col(aura, "c1", Color.WHITE)
+		var at := _sp_center(sp)
+		var home: Vector2 = sp["home"]
+		MoveChoreo.transform_gather(self, at, float(sp["size"]), aura, 0.55 / _combat_speed)
+		_sfx("charge")
+		tw.tween_property(root, "position", home + Vector2(0, -10), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(root, "modulate", Color(1.0 + c1.r, 1.0 + c1.g, 1.0 + c1.b, 1), 0.5)
+		tw.parallel().tween_method(func(_k: float): _shake = maxf(_shake, 1.5), 0.0, 1.0, 0.5)
+	tw.tween_callback(func(): _flash = 0.8)
 	tw.tween_property(root, "modulate", Color(3, 3, 3, 1), 0.15)
 	tw.tween_callback(func():
 		sp["uid"] = _look_key(f)
-		_set_sprite_look(sp, f))
+		_set_sprite_look(sp, f)
+		if not aura.is_empty():
+			MoveChoreo.transform_burst(self, _sp_center(sp), _feet(sp), float(sp["size"]), aura)
+			_shake = maxf(_shake, 6.0)
+			var title := str(e.get("title", ""))
+			if title != "":
+				_popups.append({"text": title, "pos": (sp["home"] as Vector2) + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.3), "t": 0.0, "big": true, "w": 300}))
 	tw.tween_property(root, "modulate", Color(1, 1, 1, 1), 0.35)
+	if not aura.is_empty():
+		tw.parallel().tween_property(root, "position", sp["home"], 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if _bar_tween[side] != null and (_bar_tween[side] as Tween).is_valid():
 		(_bar_tween[side] as Tween).kill()
 	var bt := _battle_tween()
@@ -2182,6 +2217,9 @@ func _show_main() -> void:
 		buttons.append(b)
 	_grid(buttons, 3)
 	(buttons[0] as Button).grab_focus()
+	if _coaching_transform():
+		(buttons[2] as Button).grab_focus()   # the Transform lesson points at SPECIAL
+		_msg.text = "Your gauntlet is glowing! Open SPECIAL."
 
 
 ## Neon theme: the six commands sit on a ring between the fighters, clockwise from FIGHT at the top.
@@ -2219,11 +2257,13 @@ func _show_fight() -> void:
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var m: MoveDef = o["move"]
+		var shown: MoveDef = o.get("as", m)   # a transformed form's powered-up version
 		var pp := int(o["pp"])
-		var b := _button(m.name, _slot(i).position, _slot(i).size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
-			Stones.color(m.stone), "UNL." if state.training else ("%d/%d" % [pp, m.pp] if pp >= 0 else "--"))
-		b.tooltip_text = m.full_name + "\n" + m.description
-		b.focus_entered.connect(_show_move_info.bind(m, pp))
+		var r := _item_slot(i, opts.size())   # more than four moves: three slimmer rows
+		var b := _button(shown.name, r.position, r.size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
+			Stones.color(shown.stone), "UNL." if state.training else ("%d/%d" % [pp, m.pp] if pp >= 0 else "--"))
+		b.tooltip_text = shown.full_name + "\n" + shown.description
+		b.focus_entered.connect(_show_move_info.bind(shown, pp, m.pp))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
@@ -2234,11 +2274,11 @@ func _show_fight() -> void:
 
 ## Owner rule (ideas.txt): the effect of a move on the enemy is NOT shown before you pick it.
 ## Like FireRed, you only see the Stone and uses here; "It's super effective!" appears after the hit.
-func _show_move_info(m: MoveDef, pp: int) -> void:
+func _show_move_info(m: MoveDef, pp: int, max_pp := -1) -> void:
 	var me := state.fighter(0)
 	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
 	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
-	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp] if pp >= 0 else "Never runs out\n")
+	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp if max_pp < 0 else max_pp] if pp >= 0 else "Never runs out\n")
 	t += "Restores %d%% max HP" % m.heal if m.heal > 0 else "Power %d" % m.power
 	if m.turn_trait == "brace":
 		t += "\nHalves incoming damage"
@@ -2308,21 +2348,25 @@ func _show_special(focus_id: String = "") -> void:
 		var r := _slot(i if columns == 2 else i * 2)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
-		if id in BattleEngine.SPECIALS:
+		if id in BattleEngine.SPECIALS or id == "arts":
 			b.set_meta("special_icon", GauntletUI.icon_texture("special_" + id))
 		b.focus_entered.connect(_show_special_info.bind(o))
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, columns)
 	var back := _add_menu_back(buttons, columns)
-	if not opts.is_empty():
-		_show_special_info(opts[0])
+	var focused := false
 	for b: Button in buttons:
 		if not b.disabled and str(b.get_meta("special_id")) == focus_id:
 			b.grab_focus()
-			return
-	if _focus_first(buttons) == null:
+			focused = true
+			break
+	if not focused and _focus_first(buttons) == null:
 		back.grab_focus()
+	# A locked first card (usually TRANSFORM) keeps its reason on show, so the
+	# player learns why it is grey before the cursor moves anywhere.
+	if not focused and not opts.is_empty() and not bool(opts[0]["enabled"]):
+		_show_special_info(opts[0])
 
 
 func _show_teamup() -> void:
@@ -2431,7 +2475,8 @@ func _show_special_info(o: Dictionary) -> void:
 		var fighter := state.fighter(0)
 		if reason == "" and fighter.def.transform_name != "":
 			t += "Becomes %s.\n" % fighter.def.transform_name
-		t += "Costs %d HP. ATK ×1.5." % BattleEngine.transform_cost(fighter)
+		var cost := BattleEngine.transform_cost_now(state, fighter)
+		t += ("Free this time. " if cost == 0 else "Costs %d HP. " % cost) + "ATK ×1.5%s." % BattleEngine.form_perk_text(state.content, fighter.def.id)
 		if reason == "":
 			t += "\nOnce per battle."
 	else:
@@ -2877,6 +2922,9 @@ func _process(delta: float) -> void:
 	for c in _casts:
 		c["t"] = float(c["t"]) + delta
 	_casts = _casts.filter(func(c): return float(c["t"]) < float(c["dur"]) + 0.2)
+	for m in _mfx:
+		m["t"] = float(m["t"]) + delta
+	_mfx = _mfx.filter(func(m): return float(m["t"]) < MoveChoreo.life(m))
 	_flash = maxf(0.0, _flash - fx_delta * 2.5)
 	var camera_shift := _shinobi_fx.camera_offset() if _shinobi_fx != null else Vector2.ZERO
 	if _shake > 0.0:
@@ -2957,6 +3005,7 @@ func _draw() -> void:
 		else:
 			_platform(Vector2(_enemy_home.x + ENEMY_SIZE * 0.5, _ground_y - 4), Vector2(100, 21))
 			_platform(Vector2(_player_home.x + PLAYER_SIZE * 0.5, _ground_y - 4), Vector2(100, 21))
+	_draw_auras(self, "back")
 	for sp: Dictionary in (_slot_sp[0] + _slot_sp[1] if state != null and state.double else _sprite):
 		if bool(sp["fallback"]) and (sp["root"] as Control).modulate.a > 0.01:
 			var c: Vector2 = (sp["root"] as Control).position + Vector2(float(sp["size"]) * 0.5, float(sp["size"]) * 0.55)
@@ -3047,6 +3096,7 @@ func _draw_hud(ci: Control) -> void:
 	for b in _menu_area.get_children():
 		if b is Button:
 			_draw_button(ci, b as Button, b == fo)
+	_draw_coach_arrow(ci)
 	_draw_stat_box(ci)
 	# damage numbers
 	for p in _popups:
@@ -3065,11 +3115,15 @@ func _draw_hud(ci: Control) -> void:
 		if bool(p.get("crit", false)):
 			col = Color("ff7a3d")
 			sz = 14
+		var pw := float(p.get("w", 120))   # a form's title is wider than a number
 		for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
-			ci.draw_string(GauntletUI.font(), pos + o + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(0.1, 0.05, 0.1, a))
-		ci.draw_string(GauntletUI.font(), pos + Vector2(-60, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 120, sz, Color(col, a))
+			ci.draw_string(GauntletUI.font(), pos + o + Vector2(-pw * 0.5, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, pw, sz, Color(0.1, 0.05, 0.1, a))
+		ci.draw_string(GauntletUI.font(), pos + Vector2(-pw * 0.5, 0), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, pw, sz, Color(col, a))
+	_draw_auras(ci, "front")
 	for c in _casts:
 		AttackStaging.draw_cast(ci, c)
+	for m in _mfx:
+		MoveChoreo.draw_fx(ci, m)
 	for rg in _rings:
 		AttackStaging.draw_ring(ci, rg)
 	for sl in _slashes:
@@ -3654,3 +3708,53 @@ func _storm_super(mid: String, events: Array, i: int, early: Dictionary) -> void
 	(_sprite[1]["root"] as Control).modulate.a = 1.0
 	fx.front.queue_free()
 	fx.queue_free()
+
+
+## Transform forms keep an aura while they last (MoveChoreo.draw_aura): "back" behind the fighters,
+## "front" over them.
+func _draw_auras(ci: CanvasItem, layer: String) -> void:
+	if state == null or _reduced():
+		return
+	for sp: Dictionary in (_slot_sp[0] + _slot_sp[1] if state.double else _sprite):
+		var key := str(sp.get("uid", ""))
+		if not key.ends_with("|T"):
+			continue
+		var root: Control = sp["root"]
+		if not root.visible or root.modulate.a < 0.1:
+			continue
+		var f := state.get_by_uid(key.trim_suffix("|T"))
+		if f == null or not f.transformed:
+			continue
+		var aura: Dictionary = state.content.transform_of(f.def.id).get("aura", {})
+		if aura.is_empty():
+			continue
+		var size := float(sp["size"])
+		var at := root.position + Vector2(size * 0.5, size * 0.55)
+		var feet := root.position + Vector2(size * 0.5, size - 6.0)
+		MoveChoreo.draw_aura(ci, aura, at, size, feet, _t, layer, _low_effects())
+
+
+## The Transform lesson (Jun's first fight) is waiting for the player to transform.
+func _coaching_transform() -> bool:
+	return state != null and BattleEngine.transform_lesson_open(state) and BattleEngine.can_transform_now(state)
+
+
+## A bouncing gold arrow over SPECIAL, then over TRANSFORM, while the lesson waits.
+func _draw_coach_arrow(ci: CanvasItem) -> void:
+	if not _coaching_transform() or not mode in ["main", "special"] or _busy:
+		return
+	for b in _menu_area.get_children():
+		if not b is Button or not (b as Button).visible:
+			continue
+		var hit := (mode == "main" and (b as Button).text == "SPECIAL") or \
+			(mode == "special" and b.has_meta("special_id") and str(b.get_meta("special_id")) == "transform")
+		if not hit:
+			continue
+		var r := Rect2((b as Button).position + _menu_area.position, (b as Button).size)
+		var bob := 0.0 if _reduced() else sin(_t * 6.0) * 3.0
+		var tip := Vector2(r.get_center().x, r.position.y - 2.0 + bob)
+		var arrow := PackedVector2Array([tip, tip + Vector2(-7, -9), tip + Vector2(-3, -9), tip + Vector2(-3, -16), tip + Vector2(3, -16), tip + Vector2(3, -9), tip + Vector2(7, -9)])
+		ci.draw_colored_polygon(arrow, GauntletUI.GOLD_HI)
+		ci.draw_polyline(arrow + PackedVector2Array([tip]), Color(0.15, 0.08, 0.02), 1.0)
+		ci.draw_rect(r.grow(2.0), Color(GauntletUI.GOLD_HI, 0.5 + 0.4 * sin(_t * 6.0)), false, 2.0)
+		return

@@ -3,7 +3,9 @@ extends RefCounted
 ## Jun, the rival (LORE_AND_OVERHAUL_PLAN.txt 1.3). Chapter 1: he watched Goku's spar from the north
 ## stairs of the Route 1 fork, walks up to you once Goku has gone and battles you straight away.
 ## Win or lose, the story goes on (a FireRed rival battle): the shard on his chest flickers, he
-## leaves, and the fork is free again.
+## leaves, and the fork is free again. This battle also teaches TRANSFORM: when his shard flares, your
+## gauntlet answers, the battle screen walks you through SPECIAL > TRANSFORM (free the first time), and
+## from then on Transform stays unlocked ("transform_unlocked").
 ##
 ## Flow: overworld_screen asks should_approach() after entering the fork and after each step.
 ## approach() plays the scene and starts the battle through main.start_story_battle(). main's
@@ -123,6 +125,7 @@ static func approach(main: Node, ow: Control) -> bool:
 		"rival": RIVAL_ID,
 		"prize": PRIZE,
 		"background": "route1_spar",
+		"tutorial": "transform",   # his shard wakes your gauntlet's power: the battle teaches TRANSFORM
 	})
 	return true
 
