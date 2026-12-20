@@ -88,6 +88,7 @@ const STEP_BLUE := Color("5aa0e0")
 const STEP_LEARNED := [
 	"The Space Stone hums against your wrist. For a moment the gap in the floor of the stone ring looks... shorter.",
 	"Your gauntlet learned STEP! Face a gap with blue sparks on its edge and press Z to blink across.",
+	"The Rift opens for you too: on the TOWN MAP, pick a place you've been and choose RIFT TRAVEL to go straight there.",
 ]
 
 
