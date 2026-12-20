@@ -30,8 +30,10 @@ static var _order: Array = []           # cache keys, oldest first
 
 ## Sets (or clears, with {}) the look used by the player's sprite, face and battle intro.
 static func set_active(look: Variant) -> void:
-	var clean := AvatarLook.clean(look)
-	active = clean
+	if typeof(look) != TYPE_DICTIONARY or (look as Dictionary).is_empty():
+		active = {}
+	else:
+		active = AvatarLook.clean(look)
 
 
 static func has_custom() -> bool:

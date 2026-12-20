@@ -14,7 +14,7 @@ signal cancelled
 
 const PREVIEW := Rect2(14, 40, 228, 280)
 const LIST := Rect2(252, 40, 374, 238)
-const ROW_H := 17.0
+const ROW_H := 16.0
 const COLORS := Rect2(252, 282, 374, 38)
 const SW := 11.0         # swatch size
 const SW_PITCH := 13.0
@@ -212,7 +212,7 @@ func _build_swatches() -> void:
 		var line: Array[Button] = []
 		var y := COLORS.position.y + 4 + li * 17
 		var x := COLORS.position.x + 82
-		var pool := AvatarLook.presets(ch).slice(0, 16)
+		var pool := AvatarLook.presets(ch).slice(0, 14)
 		for hex in pool:
 			line.append(_swatch(Rect2(x, y, SW, SW), [ch, "preset", str(hex)]))
 			x += SW_PITCH

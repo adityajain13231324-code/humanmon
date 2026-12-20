@@ -1204,8 +1204,8 @@ SLOTS = [
 ]
 
 COLOR_NAMES = {
-    'skin': 'Skin', 'hair': 'Hair', 'hair2': 'Hair streak', 'eyes': 'Eyes', 'top': 'Top', 'trim': 'Trim',
-    'bottom': 'Bottoms', 'shoes': 'Shoes', 'hat': 'Headwear', 'extra': 'Extra', 'emblem': 'Chest mark',
+    'skin': 'Skin', 'hair': 'Hair', 'hair2': 'Streak', 'eyes': 'Eyes', 'top': 'Top', 'trim': 'Trim',
+    'bottom': 'Bottoms', 'shoes': 'Shoes', 'hat': 'Headwear', 'extra': 'Extra', 'emblem': 'Mark',
 }
 
 PRESETS = {

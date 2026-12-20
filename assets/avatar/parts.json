@@ -563,7 +563,7 @@
  "color_names": {
   "skin": "Skin",
   "hair": "Hair",
-  "hair2": "Hair streak",
+  "hair2": "Streak",
   "eyes": "Eyes",
   "top": "Top",
   "trim": "Trim",
@@ -571,7 +571,7 @@
   "shoes": "Shoes",
   "hat": "Headwear",
   "extra": "Extra",
-  "emblem": "Chest mark"
+  "emblem": "Mark"
  },
  "presets": {
   "skin": [

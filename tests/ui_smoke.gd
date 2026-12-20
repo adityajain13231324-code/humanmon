@@ -367,8 +367,8 @@ func run() -> void:
 	# Help from the start screen
 	main.call("show_launch")
 	await frames(3)
-	await key(KEY_DOWN)
-	await key(KEY_DOWN)
+	for i in 3:   # past Custom Hero and Test Arena
+		await key(KEY_DOWN)
 	await key(KEY_Z)
 	await shot("12_help")
 	var hr: RichTextLabel = main.get("_help_rich")
@@ -381,7 +381,7 @@ func run() -> void:
 	# OPTIONS screen: rows of settings, changed with the keys
 	main.call("show_launch")
 	await frames(3)
-	for i in 3:
+	for i in 4:   # Custom Hero, Test Arena, Controls & Help, Options
 		await key(KEY_DOWN)
 	await key(KEY_Z)
 	await frames(2)
