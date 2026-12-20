@@ -194,13 +194,19 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			_start_wild_mood(s, str(options.get("wild_mood", "")), ev)
 	else:
 		var enc := content.get_encounter(encounter_id)
-		for i in enc.enemy_ids.size():
-			s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
+		if enc.mirror:
+			CreatorMirror.setup(s, enc, options)   # copies of your team, then the Creator himself
+		else:
+			for i in enc.enemy_ids.size():
+				s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
 		s.trust = s.trust or enc.trust
 		s.trust_yields = enc.yields
 		if not s.trust and s.teams[1].all(func(f: Fighter): return f.def.kind == "humanmon"):
 			s.enemy_bag = enc.bag.duplicate()
 			s.trainer_name = enc.trainer
+		if enc.mirror:
+			s.trainer_name = CreatorMirror.TRAINER
+			s.enemy_bag = CreatorMirror.enemy_bag(bag)
 		# Sable is an early optional lesson. Keep the arena version and the
 		# Warden's identity, charge cycle, type chart and move power unchanged.
 		if encounter_id == "boss" and bool(options.get("sable_warden", false)) and s.fighter(1).def.id == "ink_warden":
@@ -729,6 +735,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 ## a boss alternates normal attacks with "gather power" + big attack; otherwise use the move that hurts most.
 static func enemy_action(state: BattleState) -> Dictionary:
 	var e := state.fighter(1)
+	if state.mirror:
+		return CreatorMirror.enemy_action(state)
 	if is_storm_lesson(state):
 		return {"kind": "move", "move": storm_lesson_move(state.turn)}
 	if is_route1_spar(state):
@@ -910,6 +918,11 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 				g.guarding = true
 				g.last_guard_turn = state.turn
 				ev.append(_ev("guard", "%s is guarding! Damage is cut in half this turn." % g.def.name, {"side": 0, "uid": g.uid, "style": "block"}))
+	if str(enemy_plan.get("kind", "")) == "guard" and _can_act_through_sleep(state.fighter(1), ev):
+		var eg := state.fighter(1)
+		eg.guarding = true
+		eg.last_guard_turn = state.turn
+		ev.append(_ev("guard", "%s is guarding! Damage is cut in half this turn." % eg.def.name, {"side": 1, "uid": eg.uid, "style": "block"}))
 	if kind in ["move", "special_move"]:
 		var tech := state.content.get_move(str(action["move"]))
 		var actor := state.fighter(0)
@@ -926,14 +939,14 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	var order: Array = []
 	if kind in ["move", "special_move", "art", "ultimate", "teamup"]:
 		order.append({"side": 0, "fighter": state.fighter(0), "plan": action})
-	if not state.training and str(enemy_plan.get("kind")) in ["move", "charge"]:
+	if not state.training and str(enemy_plan.get("kind")) in ["move", "charge", "ultimate"]:
 		order.append({"side": 1, "fighter": state.fighter(1), "plan": enemy_plan})
 	if order.size() == 2:
 		var p: Fighter = order[0]["fighter"]
 		var e: Fighter = order[1]["fighter"]
 		var player_priority := 0 if kind == "teamup" else state.content.get_move(str(action["move"])).priority
 		var enemy_priority := 0
-		if enemy_plan["kind"] == "move":
+		if enemy_plan["kind"] in ["move", "ultimate"]:
 			enemy_priority = state.content.get_move(str(enemy_plan["move"])).priority
 		if enemy_priority > player_priority or (enemy_priority == player_priority and e.effective_speed() > p.effective_speed()):
 			order.reverse()
@@ -956,6 +969,8 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			_use_teamup(state, actor, state.teams[0][int(plan["to"])], target, ev)
 		else:
 			_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev, plan["kind"] == "ultimate")
+	if state.mirror:
+		CreatorMirror.hand(state, ev)   # the Creator's own pen: Final Draft every 5th turn while his copies fight
 	# 4. Knock-outs, next fighters, end of battle.
 	if not state.training:
 		for side in 2:
@@ -1213,7 +1228,7 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if ultimate:
 		actor.ultimate_meter = 0
 		_ultimate_meter_event(actor, ev)
-	elif teamup_scale == 0 and not state.training and (actor.side == 0 or m.heal > 0) and mid != MoveDef.WILD_SWING:
+	elif teamup_scale == 0 and not state.training and (actor.side == 0 or m.heal > 0 or (state.mirror and is_art(mid))) and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	# A transformed form can power a move up (it still spends the base move's uses, above).
 	var up := state.content.form_move(actor.def.id, mid, actor.transformed)
@@ -1388,7 +1403,7 @@ static func _rewind(state: BattleState, foe: Fighter, hp_before: int, ev: Array)
 			ev.append(_ev("heal", undo % foe.def.name,
 				{"side": foe.side, "uid": foe.uid, "hp_after": foe.hp, "rewind": true}))
 		else:
-			ev.append(_ev("tip", ("The %s reaches for UNDO... but there was nothing to undo." if foe.def.rewind_text != "" else "The %s's hands spin backwards... but there was nothing to undo.") % foe.def.name, {}))
+			ev.append(_ev("tip", ("%s reaches for UNDO... but there was nothing to undo." if foe.def.rewind_text != "" else "The %s's hands spin backwards... but there was nothing to undo.") % foe.def.name, {}))
 	elif (state.turn + 1) % foe.def.rewind_every == 0:
 		var warn := foe.def.rewind_warn if foe.def.rewind_warn != "" else "The %s's hands start to spin backwards! Damage you do next turn will be wound back. Tip: GUARD, heal or power up instead."
 		ev.append(_ev("tip", warn % foe.def.name, {"rewind_warn": true}))
@@ -1428,6 +1443,8 @@ static func _opponent_arrival(state: BattleState) -> String:
 		return "The %s rises to fight!" % foe.def.name
 	if state.trust:
 		return "%s wants to test you!" % foe.def.name
+	if state.mirror:
+		return "The Creator draws %s in ink!" % foe.def.name
 	if state.trainer_name != "":
 		return "%s sends out %s!" % [state.trainer_name, foe.def.name]
 	return "%s appears!" % foe.def.name
@@ -1452,6 +1469,8 @@ static func _after_attacks(state: BattleState, ev: Array) -> void:
 			if (f as Fighter).alive():
 				state.active[1] = (f as Fighter).index
 				break
+		if state.mirror:
+			state.active[1] = CreatorMirror.next_fighter(state)   # his best answer to the hero you have out
 		ev.append(_ev("send_out", _opponent_arrival(state), {"side": 1, "uid": state.fighter(1).uid}))
 	_check_shy_escape(state, ev)
 	if state.result != "":

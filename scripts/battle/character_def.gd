@@ -43,6 +43,17 @@ var field_sheet := ""  # optional 3×4 overworld look for roster preview
 var transform_name := ""
 
 
+## A copy with another name (the hidden Creator's void form takes the player's name). Everything else is shared.
+func renamed(new_name: String) -> CharacterDef:
+	var c := CharacterDef.new()
+	for prop in get_property_list():
+		if int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var v: Variant = get(prop["name"])
+			c.set(prop["name"], v.duplicate() if v is Array or v is Dictionary else v)
+	c.name = new_name
+	return c
+
+
 ## The level move number `i` unlocks at.
 func move_level(i: int) -> int:
 	return move_levels[i] if i < move_levels.size() else 1

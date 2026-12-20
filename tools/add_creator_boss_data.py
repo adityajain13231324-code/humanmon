@@ -30,7 +30,7 @@ MOVES = [
      "effect": {"stat": "spd", "stages": 1, "target": "self", "chance": 50},
      "description": "The story jumps somewhere you didn't see coming. Can raise his Speed."},
     {"id": "creator_the_end", "name": "The End", "stone": "mind", "power": 110, "pp": 30,
-     "description": "The unmasked Creator's huge attack: two words, written across the sky. He winds up the turn before."},
+     "description": "The void form's huge attack: two words, written across the sky in red. He winds up the turn before."},
 ]
 
 ENEMIES = [
@@ -45,7 +45,7 @@ ENEMIES = [
      "kind": "boss", "stone": "mind", "hp": 280, "atk": 15, "def": 14, "spd": 13,
      "moves": ["creator_red_pen", "creator_delete", "creator_plot_twist"],
      "charge_move": "creator_the_end", "charge_every": 4, "rewind_every": 5,
-     "arrival": "The hood burns away. The pages say his name: %s.",
+     "arrival": "The ink rises, eyes burning red. It wears your name: %s.",
      "rewind_text": "%s presses UNDO! His wounds un-happen.",
      "rewind_warn": "%s reaches for UNDO! Next turn's damage will be undone. GUARD or heal!",
      "description": "Secret boss, second form: the Creator without his hood. Every 4th turn he writes The End (GUARD), "
@@ -55,17 +55,17 @@ ENEMIES = [
 ENCOUNTER = {
     "id": "creator_boss",
     "name": "SECRET BOSS: The Creator",
-    "enemies": ["the_creator", "creator_unmasked"],
+    "mirror": True,
+    "enemies": ["creator_unmasked"],
     "phases": [
-        {"enemy": "the_creator", "at_hp": 50, "text": "The hood smokes. Gold light leaks out from under it.",
-         "effect": {"stat": "atk", "stages": 1, "target": "self"}},
         {"enemy": "creator_unmasked", "at_hp": 50, "text": "The pages around him spin faster and faster.",
          "effect": {"stat": "spd", "stages": 1, "target": "self"}},
-        {"enemy": "creator_unmasked", "at_hp": 25, "text": "He stops drawing. For the first time, he just looks at you.",
+        {"enemy": "creator_unmasked", "at_hp": 25, "text": "He stops drawing. His red eyes lock onto you.",
          "effect": {"stat": "atk", "stages": 1, "target": "self"}},
     ],
-    "description": "The hidden boss in the Margin, after every boss in the story so far. Two forms: GUARD the Final "
-                   "Draft and The End, and don't waste big hits the turn before he presses UNDO.",
+    "description": "The hidden boss in the Margin, after every boss in the story so far. A mirror match: he draws an "
+                   "ink copy of your whole team as it is and plays them better than any trainer, his pen lands a "
+                   "Final Draft every 5th turn (GUARD), and then he steps in himself with The End and UNDO.",
     "story_only": True,
 }
 

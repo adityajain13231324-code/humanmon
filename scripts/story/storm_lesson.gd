@@ -65,7 +65,6 @@ static func _ride(main: Node, ow: Control, entry: Dictionary, mode: String) -> R
 static func ride_up(main: Node, ow: Control, entry: Dictionary) -> void:
 	var dialog: DialogueBox = ow.get("dialog")
 	var story := _story(main)
-	var who := str(story.get("name", "You"))
 	var partner := str(_partner(main)["name"])
 	dialog.portrait_overrides[NAME] = PORTRAIT
 	dialog.portrait_overrides["???"] = PORTRAIT
@@ -78,18 +77,12 @@ static func ride_up(main: Node, ow: Control, entry: Dictionary) -> void:
 			"spotted":
 				main.call("music", "", 1.0)
 				await dialog.say([
-					"%s: The car stopped... and the sky just went dark." % who,
-					"%s: Someone's out there. Flying. In THIS storm!" % partner,
-					"%s: He's heading straight for the cable. Hang on!" % partner,
+					"%s: Someone's out there. Flying. Hang on!" % partner,
 				])
 			"hit":
-				await dialog.say([
-					"???: ...",
-					"???: You struck me. From a tin box hanging on a string.",
-					"%s: [stern] Bold. I am Valgrim, the Storm Unbound. I have watched you climb with those Stones on your wrist." % NAME,
-					"%s: [stern] Stones wake for people who are ready. Let us see if you are ready." % NAME,
-					"%s: [stern] Brace yourselves, little climbers. This will hurt." % NAME,
-				])
+				# his own lines (the owner's recordings when they're in; the words always show)
+				for id: String in ["valgrim_ambush", "valgrim_intro", "valgrim_brace"]:
+					await ValgrimVoice.speak(main, dialog, id)
 			"battle":
 				break
 		ride.resume()
@@ -133,7 +126,6 @@ static func arrival(main: Node, ow: Control) -> bool:
 	(main.get("story_session") as Dictionary).erase(PENDING)
 	var dialog: DialogueBox = ow.get("dialog")
 	var story := _story(main)
-	var who := str(story.get("name", "You"))
 	dialog.portrait_overrides[NAME] = PORTRAIT
 	ow.call("_suspend_movement")
 	var hud: Control = ow.get("hud")
@@ -145,19 +137,12 @@ static func arrival(main: Node, ow: Control) -> bool:
 		var b: String = await ride.beat
 		match b:
 			"talk":
-				await dialog.say([
-					"%s: [kind] Hm. Still breathing. All of you. Good." % NAME,
-					"%s: [kind] You struck first without knowing what you struck. A storm does not care how brave you are." % NAME,
-					"%s: [kind] Strength is not only hitting hard. It is knowing when to GUARD, when to wait, and when to run." % NAME,
-					"%s: ...Then why did you fight us at all?" % who,
-					"%s: [kind] Because the Warden of the Skysteps will not stop at Storm's End. I will." % NAME,
-				])
+				await ValgrimVoice.speak(main, dialog, "valgrim_mercy")
+				await dialog.say(["Tip: GUARD halves a big hit. Use it when a foe is charging up."])
 			"heal":
 				Story.clear_party_hp(story)
-				await dialog.say([
-					"A soft blue light fills the car. Your whole team is healed!",
-					"%s: [kind] Climb on, little climbers. The storm will be watching." % NAME,
-				])
+				await dialog.say(["A soft blue light fills the car. Your whole team is healed!"])
+				await ValgrimVoice.speak(main, dialog, "valgrim_farewell")
 				break
 		ride.resume()
 	ride.resume()

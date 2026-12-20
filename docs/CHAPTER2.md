@@ -48,6 +48,12 @@ Music: `valgrim_battle` if it exists, otherwise the Rift Warden song. Sounds: `t
 `tools/make_storm_bg.py assets/battle/backgrounds/ropeway_storm_background.png`. Clips of every move:
 `tools/storm_capture.gd` and `tools/storm_ride_capture.gd` (see their headers). Test: `tests/storm_lesson_test.gd`.
 
+Voice: Valgrim has 10 short lines in `data/story/valgrim_voice.json` (`scripts/story/valgrim_voice.gd`), for the
+owner to record. Drop `assets/voice/valgrim/<id>.ogg` (or .wav / .mp3) in and it plays by itself; until then the
+words show on screen. Three in the ambush, one each as Sky Splitter, Thunder Rain, Godfall and Storm's End start, one
+when your team falls, and two in the mercy scene. Quick test without re-importing: put the file in
+`user://voice/valgrim/`.
+
 ## Remaking the pictures
 
     python tools/chapter2_kit.py        # first: every tile, building and prop the makers below place

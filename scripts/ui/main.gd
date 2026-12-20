@@ -1061,6 +1061,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = enemy_level
+	o["player_name"] = str(story.get("name", ""))   # the hidden Creator's void form takes your name
 	if blot_id == "sable_ink_warden":
 		o["sable_warden"] = true
 	if str(route_trial.get("tutorial", "")) != "":

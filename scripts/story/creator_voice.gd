@@ -12,15 +12,9 @@ const HOODED := "the_creator"
 const UNMASKED := "creator_unmasked"
 const SPEAKER := "The Creator"
 const EXTS := ["ogg", "wav", "mp3"]
-## A move's line plays the first time he uses it; the big finishers every time.
-const MOVE_LINES := {
-	"creator_final_draft": ["creator_final_draft", false],
-	"creator_the_end": ["creator_the_end", false],
-	"creator_erase": ["creator_erase", true],
-	"creator_plot_hole": ["creator_plot_hole", true],
-	"creator_delete": ["creator_delete", true],
-}
-const TAUNTS := ["creator_taunt_1", "creator_taunt_2", "creator_taunt_3"]
+## The cold, short lines: the big moves speak every time, a knock-out of your hero the first three times.
+const MOVE_LINES := {}
+const ERASED_TIMES := 3
 
 static var _data: Dictionary = {}
 static var _player: AudioStreamPlayer
@@ -104,47 +98,54 @@ static func stop() -> void:
 
 
 ## Which line goes with this battle event, or "". `mem` is one dictionary per battle (lines already used).
+## The fight is a mirror match (CreatorMirror): his ink copies of your team, his own pen, then his void form.
 static func battle_cue(state: BattleState, e: Dictionary, mem: Dictionary) -> String:
 	if state == null or state.encounter_id != ENCOUNTER:
 		return ""
 	var t := str(e.get("type", ""))
 	var side := int(e.get("side", -1))
 	var who := state.get_by_uid(str(e.get("uid", ""))) if e.has("uid") else null
-	var who_id := who.def.id if who != null else ""
+	var boss := who != null and who.def.id == UNMASKED
 	var id := ""
 	match t:
 		"send_out":
 			if side == 1:
-				id = "creator_battle_start" if who_id == HOODED else "creator_unmask" if who_id == UNMASKED else ""
+				if boss:
+					id = "creator_unmask"
+				elif not mem.has("creator_battle_start"):
+					id = "creator_battle_start"
+		"tip":
+			if str(e.get("creator_hand", "")) == "warn":
+				id = "creator_charge"
+			elif bool(e.get("rewind_warn", false)):
+				id = "creator_undo_warn"
+		"damage":
+			if str(e.get("creator_hand", "")) == "hit":
+				id = "creator_final_draft"
 		"charge":
-			if side == 1:
-				id = "creator_charge" if who_id == HOODED else "creator_end_charge"
+			if side == 1 and boss:
+				id = "creator_end_charge"
 		"move":
 			if side == 1 and MOVE_LINES.has(str(e.get("move", ""))):
 				var entry: Array = MOVE_LINES[str(e["move"])]
 				id = str(entry[0])
 				if bool(entry[1]) and mem.has(id):
 					id = ""
-		"phase":
-			if side == 1:
-				if who_id == HOODED:
-					id = "creator_phase_1"
-				elif who_id == UNMASKED and int(e.get("at_hp", 0)) <= 25:
-					id = "creator_phase_2"
-		"tip":
-			if bool(e.get("rewind_warn", false)):
-				id = "creator_undo_warn"
 		"heal":
 			if side == 1 and bool(e.get("rewind", false)):
 				id = "creator_undo"
 		"ko":
 			if side == 0:
-				var n := int(mem.get("_taunts", 0))
-				if n < TAUNTS.size():
-					mem["_taunts"] = n + 1
-					id = TAUNTS[n]
-			elif side == 1 and who_id == UNMASKED:
-				id = "creator_defeat_1"
+				var n := int(mem.get("_erased", 0))
+				if n < ERASED_TIMES:
+					mem["_erased"] = n + 1
+					id = "creator_erased"
+			elif side == 1 and boss:
+				id = "creator_defeat"
+			elif side == 1 and not mem.has("creator_phase_1"):
+				var total := CreatorMirror.copies_total(state)
+				if total >= 2 and CreatorMirror.copies_left(state) * 2 <= total:
+					id = "creator_phase_1"   # half his copies are down
 		"defeat":
 			id = "creator_win"
 	if id != "":

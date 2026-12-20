@@ -15,6 +15,9 @@ var bag: Dictionary = {}
 var enemy_ids: Array[String] = []
 ## A double battle: two heroes out on each side at once (when both teams have two who can fight).
 var double := false
+## The hidden Creator (scripts/battle/creator_mirror.gd): his team is drawn from yours when the battle starts, and
+## `enemies` is only who comes out after your copies fall.
+var mirror := false
 
 
 static func from_dict(d: Dictionary, errors: Array[String], source: String) -> EncounterDef:
@@ -35,6 +38,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 		errors.append("%s double must be a boolean" % where)
 	else:
 		e.double = d.get("double", false)
+	if d.has("mirror") and not d["mirror"] is bool:
+		errors.append("%s mirror must be a boolean" % where)
+	else:
+		e.mirror = d.get("mirror", false)
 	if d.has("trust") and not d["trust"] is bool:
 		errors.append("%s trust must be a boolean" % where)
 	else:

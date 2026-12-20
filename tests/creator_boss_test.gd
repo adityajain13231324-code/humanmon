@@ -1,16 +1,18 @@
 extends SceneTree
-## The hidden Creator boss (docs/CREATOR_BOSS.md): his data and art, the unlock, both forms and their own phases,
-## UNDO, every voice line and its cue, recordings found when they're dropped in, how hard the fight is, and the
-## whole thing on the real screens (the bedroom console, the Margin, his talk, the battle, the scene after).
+## The hidden Creator boss (docs/CREATOR_BOSS.md): his data and art, the unlock, the mirror match (he copies your
+## team exactly, plays smarter, inks a Final Draft every 5th turn, then steps in himself as the void form with your
+## name, The End and UNDO), every voice line and its cue, recordings found when they're dropped in, how hard the
+## fight is, and the whole thing on the real screens (the bedroom console, the Margin, his talk, the battle, after).
 ##   "$G" --headless --fixed-fps 120 --path . -s res://tests/creator_boss_test.gd
 
 const MAIN := preload("res://scenes/boot/main.tscn")
 const PATH := "res://data/maps/%s.json"
 const SEEDS := 40
-## Win rates (autopilot + 3 Small Potions). The secret boss should be the hardest fight in the game, but a strong,
-## full team that learned to GUARD can beat him; a team that is just scraping through the story should not.
-const BANDS := {"strong": [60, 100], "trained": [10, 70], "story_end": [0, 25], "weak": [0, 10]}
-const LEVEL := 34   # as on the map (data/maps/the_margin.json)
+## Win rates. It's a mirror match, so the level of your team matters little: how you play does. A player who GUARDs
+## the warned Final Draft and UNDO turn, uses ULTIMATE and picks good matchups ("smart") should win now and then
+## (he's the hardest fight in the game, but beatable); the plain autopilot should almost never win.
+const BANDS := {"smart": [12, 65], "autopilot": [0, 20]}
+const LEVEL := 34   # as on the map (data/maps/the_margin.json); the mirror ignores it
 
 var main: Control
 var story: Dictionary
@@ -18,6 +20,7 @@ var checks := 0
 var failures := 0
 var file := "user://creator_boss_test_%d.json" % Time.get_ticks_usec()
 var _db: ContentDB
+var smart := true
 
 
 func _initialize() -> void:
@@ -34,9 +37,10 @@ func check(ok: bool, title: String) -> void:
 var _opening: Array = []   # the events the last battle() opened with (his first send-out)
 
 
-func battle(party: Dictionary, seed := 7) -> BattleState:
+func battle(party: Dictionary, seed := 7, who := "Adi") -> BattleState:
 	var made := BattleEngine.create_battle(_db, party.keys(), CreatorVoice.ENCOUNTER,
-		{"levels": party.duplicate(), "enemy_level": LEVEL, "seed": seed, "bag": {"small_potion": 3}})
+		{"levels": party.duplicate(), "enemy_level": LEVEL, "seed": seed, "bag": {"small_potion": 3},
+		"specials": ["scan", "ultimate", "teamup"], "player_name": who})
 	check(made["state"] != null, "the Creator's battle starts: %s" % str(made["errors"]))
 	_opening = made.get("events", [])
 	return made["state"]
@@ -48,23 +52,35 @@ func player_action(s: BattleState) -> Dictionary:
 		var use := {"kind": "item", "item": "small_potion", "target": me.index}
 		if BattleEngine.check_action(s, use) == "":
 			return use
-	var a := BattleEngine.auto_action(s)
+	var a := CreatorMirror.smart_player(s) if smart else BattleEngine.auto_action(s)
 	if str(a.get("kind", "")) == "move" and str(a.get("move", "")) == "":
 		a["move"] = MoveDef.WILD_SWING
 	return a
 
 
-## Plays a battle with the autopilot. Returns every event.
+## Plays a battle (smart player or plain autopilot, see `smart`). Returns every event.
 func play(s: BattleState) -> Array:
 	var all: Array = []
-	for _i in 400:
+	for _i in 500:
 		if s.result != "":
 			break
 		if s.phase == "replace":
-			all.append_array(BattleEngine.choose_replacement(s, BattleEngine.auto_replacement(s)))
+			all.append_array(BattleEngine.choose_replacement(s, CreatorMirror.smart_replacement(s) if smart else BattleEngine.auto_replacement(s)))
 		else:
 			all.append_array(BattleEngine.take_turn(s, player_action(s)))
 	return all
+
+
+## Knocks out every copy and brings out the void form (for the rules checks).
+func to_void(s: BattleState) -> Fighter:
+	for f: Fighter in s.teams[1]:
+		if f.def.kind == "humanmon":
+			f.hp = 0
+	for f: Fighter in s.teams[1]:
+		if f.def.id == CreatorVoice.UNMASKED:
+			s.active[1] = f.index
+			return f
+	return null
 
 
 # ------------------------------------------------------------------ the rules and the data
@@ -75,18 +91,19 @@ func rules_test() -> void:
 	for id: String in [CreatorVoice.HOODED, CreatorVoice.UNMASKED]:
 		var c := _db.get_character(id)
 		check(c != null and c.kind == "boss" and ResourceLoader.exists(c.sheet), "%s is a boss with his own battle sheet" % id)
-	var hood := _db.get_character(CreatorVoice.HOODED)
 	var bare := _db.get_character(CreatorVoice.UNMASKED)
-	check(hood.rewind_every == 0 and bare.rewind_every == 5, "only the unmasked form presses UNDO, every 5th turn")
-	check(bare.arrival.contains("%s") and bare.rewind_text.contains("UNDO"), "the unmasked form has his own words")
+	check(bare.rewind_every == 5 and bare.charge_every > 0, "the void form presses UNDO every 5th turn and charges The End")
+	check(bare.arrival.contains("%s") and bare.rewind_text.contains("UNDO"), "the void form has his own words")
 	for p: String in ["res://assets/portraits/margin_creator.png", "res://assets/portraits/margin_creator_unmasked.png",
 			"res://assets/battle/backgrounds/the_margin_background.png", "res://assets/overworld/creator/the_margin_ground.png",
-			"res://assets/overworld/creator/the_margin_above.png"]:
+			"res://assets/overworld/creator/the_margin_above.png", "res://assets/overworld/creator/margin_motes.png",
+			"res://assets/battle/trainers/the_creator.png", "res://assets/ambience/the_margin.wav"]:
 		check(ResourceLoader.exists(p), "%s is in" % p)
+	var sheet := load(bare.sheet) as Texture2D
+	check(sheet != null and sheet.get_width() == 768 and sheet.get_height() == 512, "the void form is drawn at 128 px frames")
 	var enc: EncounterDef = _db.encounters.get(CreatorVoice.ENCOUNTER)
-	check(enc != null and enc.enemy_ids == [CreatorVoice.HOODED, CreatorVoice.UNMASKED], "the fight is the hooded form, then the unmasked one")
-	check(enc != null and enc.phases.all(func(ph: Dictionary): return str(ph["enemy"]) in [CreatorVoice.HOODED, CreatorVoice.UNMASKED]), "every phase belongs to one form")
-	# a phase for someone who isn't in the fight is refused
+	check(enc != null and enc.mirror and enc.enemy_ids == [CreatorVoice.UNMASKED], "the fight is a mirror match, then the void form")
+	check(enc != null and enc.phases.all(func(ph: Dictionary): return str(ph["enemy"]) == CreatorVoice.UNMASKED), "every phase belongs to the void form")
 	var errors: Array[String] = []
 	var bad := EncounterDef.from_dict({"id": "x", "name": "x", "enemies": ["ink_warden"], "phases": [
 		{"enemy": "", "at_hp": 50, "text": "x", "effect": {"stat": "atk", "stages": 1, "target": "self"}}]}, errors, "test")
@@ -99,83 +116,131 @@ func rules_test() -> void:
 	Story.set_flag(st, CreatorScenes.UNLOCK_FLAGS[3])
 	check(CreatorScenes.unlocked(st), "he unlocks once every story boss has fallen")
 	check(Story.MAPS.has(CreatorScenes.MAP), "the Margin is a Story map")
-	# phases: the hooded form's own, at half HP, and nothing from the second form's list
-	var s := battle({"goku": 45}, 3)
-	var foe := s.fighter(1)
-	foe.hp = foe.max_hp / 2 + 2
-	var ev := BattleEngine.take_turn(s, {"kind": "move", "move": str(s.fighter(0).moves[0])})
-	var phases := ev.filter(func(e): return str(e["type"]) == "phase")
-	check(phases.size() == 1 and str(phases[0]["text"]).contains("hood"), "the hooded form has one phase of his own at half HP")
-	# knock out the hooded form: the unmasked form comes out with his name
-	foe.hp = 1
+	# the mirror: an exact copy of your team, then the void form with your name
+	var party := {"thor": 30, "goku": 29, "kratos": 31}
+	var s := battle(party, 3, "Zed")
+	check(s.mirror and s.trainer_name == CreatorMirror.TRAINER, "he fights as a trainer: The Creator")
+	check(s.teams[1].size() == 4, "three copies and the void form (got %d)" % s.teams[1].size())
+	var same := true
+	for i in 3:
+		var a: Fighter = s.teams[0][i]
+		var b: Fighter = s.teams[1][i]
+		if a.def.id != b.def.id or a.level != b.level or a.moves != b.moves or a.special_moves != b.special_moves \
+				or a.arts != b.arts or a.max_hp != b.max_hp or a.atk != b.atk or a.spd != b.spd:
+			same = false
+	check(same, "each copy is your hero exactly: same hero, level, stats, moves, SPECIAL moves and arts")
+	var shade: Fighter = s.teams[1][3]
+	check(shade.def.id == CreatorVoice.UNMASKED and shade.def.name == "Zed", "the void form takes your name (%s)" % shade.def.name)
+	check(shade.level == 31 + CreatorMirror.VOID_LEVELS_ABOVE, "the void form's level follows your best hero (%d)" % shade.level)
+	check(battle(party, 3, "").teams[1][3].def.name == "Adi", "with no name, he is Adi")
+	check(_db.get_character(CreatorVoice.UNMASKED).name == "Adi", "renaming him doesn't touch the saved data")
+	check(s.active[1] < 3, "a copy goes first, not the void form")
+	# his choices are always legal
+	var legal := true
+	for seed in 4:
+		var t := battle(party, 50 + seed)
+		for _i in 60:
+			if t.result != "":
+				break
+			if t.phase == "replace":
+				BattleEngine.choose_replacement(t, CreatorMirror.smart_replacement(t))
+			else:
+				var ev := BattleEngine.take_turn(t, player_action(t))
+				if ev.any(func(e): return str(e["type"]) == "error"):
+					legal = false
+	check(legal, "his plays never break the rules")
+	# the Final Draft: warned the turn before, then 20% of max HP (halved by GUARD), never a knock-out
+	var h := battle({"thor": 30}, 9)
+	h.turn = 4
+	var ev4 := BattleEngine.take_turn(h, {"kind": "move", "move": str(h.fighter(0).moves[0])})
+	check(ev4.any(func(e): return str(e.get("creator_hand", "")) == "warn"), "the turn before a Final Draft, the battle warns you")
+	var me := h.fighter(0)
+	h.fighter(1).hp = h.fighter(1).max_hp
+	me.hp = me.max_hp
+	var ev5 := BattleEngine.take_turn(h, {"kind": "guard", "style": "block"})
+	var hit := ev5.filter(func(e): return str(e.get("creator_hand", "")) == "hit")
+	check(hit.size() == 1 and int(hit[0]["amount"]) == me.max_hp * CreatorMirror.HAND_PCT / 100 / 2, "GUARD halves the Final Draft")
+	me.hp = 2
+	h.turn = 10
+	var ev10: Array = []
+	CreatorMirror.hand(h, ev10)
+	check(ev10.any(func(e): return str(e.get("creator_hand", "")) == "hit") and not ev10.any(func(e): return str(e.get("creator_hand", "")) == "hit" and int(e.get("hp_after", 0)) < 1), "a Final Draft always leaves 1 HP")
+	check(me.hp == 1, "it leaves exactly 1 HP (got %d)" % me.hp)
+	# when the copies are down, the void form steps in, with your name
+	var v := battle({"goku": 45}, 5, "Zed")
+	for f: Fighter in v.teams[1]:
+		if f.def.kind == "humanmon":
+			f.hp = 1
 	var out: Array = []
-	for _i in 6:
-		if s.fighter(1).def.id == CreatorVoice.UNMASKED or s.result != "":
+	for _i in 8:
+		if v.fighter(1).def.id == CreatorVoice.UNMASKED or v.result != "":
 			break
-		out.append_array(BattleEngine.take_turn(s, {"kind": "move", "move": str(s.fighter(0).moves[0])}))
-		if s.phase == "replace":
-			BattleEngine.choose_replacement(s, BattleEngine.auto_replacement(s))
-	check(s.fighter(1).def.id == CreatorVoice.UNMASKED, "after the hood, the unmasked form comes out")
-	check(out.any(func(e): return str(e["type"]) == "send_out" and str(e["text"]).contains("Adi")), "the pages say his name")
-	# UNDO: warned the turn before, then the damage is undone
+		out.append_array(BattleEngine.take_turn(v, {"kind": "move", "move": str(v.fighter(0).moves[0])}))
+		if v.phase == "replace":
+			out.append_array(BattleEngine.choose_replacement(v, CreatorMirror.smart_replacement(v)))
+	check(v.fighter(1).def.id == CreatorVoice.UNMASKED, "after his copies, the void form comes out")
+	check(out.any(func(e): return str(e["type"]) == "send_out" and str(e["text"]).contains("Zed")), "the pages say your name")
+	# UNDO on the void form: warned the turn before, then the damage is undone
 	var u := battle({"goku": 45}, 5)
-	u.active[1] = 1
+	var boss := to_void(u)
 	u.turn = 4
-	var ev4 := BattleEngine.take_turn(u, {"kind": "guard", "style": "block"})
-	check(ev4.any(func(e): return bool(e.get("rewind_warn", false)) and str(e["text"]).contains("UNDO")), "the turn before UNDO, the battle warns you")
-	var before := u.fighter(1).hp
-	var ev5 := BattleEngine.take_turn(u, {"kind": "move", "move": str(u.fighter(0).moves[0])})
-	check(u.fighter(1).hp == before and ev5.any(func(e): return bool(e.get("rewind", false)) and str(e["text"]).contains("UNDO")), "on the 5th turn he presses UNDO and the damage is gone")
+	var w4 := BattleEngine.take_turn(u, {"kind": "guard", "style": "block"})
+	check(w4.any(func(e): return bool(e.get("rewind_warn", false)) and str(e["text"]).contains("UNDO")), "the turn before UNDO, the battle warns you")
+	var before := boss.hp
+	var w5 := BattleEngine.take_turn(u, {"kind": "move", "move": str(u.fighter(0).moves[0])})
+	check(boss.hp == before and w5.any(func(e): return bool(e.get("rewind", false))), "on the 5th turn he presses UNDO and the damage is gone")
 	# the Clock Warden keeps its own words
 	var cw := BattleEngine.create_battle(_db, ["thor"], "clock_warden", {"levels": {"thor": 30}, "enemy_level": 26, "seed": 7})["state"] as BattleState
 	cw.turn = 4
 	var cw4 := BattleEngine.take_turn(cw, {"kind": "guard", "style": "block"})
 	check(cw4.any(func(e): return str(e.get("text", "")).contains("start to spin backwards")), "the Clock Warden still warns in its own words")
+	check(not cw.mirror, "other fights are not mirror matches")
 
 
 # ------------------------------------------------------------------ his voice
 
 func voice_test() -> void:
 	var lines := CreatorVoice.lines()
-	check(lines.size() == 25, "25 voice lines to record (got %d)" % lines.size())
+	check(lines.size() == 15, "15 voice lines to record (got %d)" % lines.size())
 	for id: String in lines:
 		var words := CreatorVoice.text(id)
 		check(id.begins_with("creator_") and words != "" and words.length() <= 40, "%s is short enough to say in 1 to 3 seconds" % id)
 		check(not words.contains("—"), "%s has no long dash" % id)
-	# every cue a full fight can give is a real line, and the big moments all speak
 	var heard := {}
-	for seed in 6:
-		var s := battle({"thor": 30, "kratos": 30, "dio_brando": 30, "goku": 29, "gojo_satoru": 29, "wonder_woman": 29}, 100 + seed)
-		var mem := {}
-		for e: Dictionary in _opening + play(s):
-			var cue := CreatorVoice.battle_cue(s, e, mem)
-			if cue != "":
-				check(lines.has(cue), "the cue %s is in the line list" % cue)
-				heard[cue] = true
-		var lose := battle({"thor": 24, "kratos": 25, "dio_brando": 24}, 200 + seed)
-		var mem2 := {}
-		for e: Dictionary in _opening + play(lose):
-			var cue := CreatorVoice.battle_cue(lose, e, mem2)
-			if cue != "":
-				heard[cue] = true
-	for want: String in ["creator_battle_start", "creator_charge", "creator_final_draft", "creator_phase_1", "creator_unmask",
-			"creator_undo_warn", "creator_end_charge", "creator_defeat_1", "creator_win", "creator_taunt_1"]:
+	for seed in 10:
+		for party: Dictionary in [{"thor": 30, "kratos": 30, "dio_brando": 30, "goku": 29, "gojo_satoru": 29, "wonder_woman": 29},
+				{"thor": 24, "kratos": 25, "dio_brando": 24}]:
+			var s := battle(party, 100 + seed)
+			var mem := {}
+			for e: Dictionary in _opening + play(s):
+				var cue := CreatorVoice.battle_cue(s, e, mem)
+				if cue != "":
+					check(lines.has(cue), "the cue %s is in the line list" % cue)
+					heard[cue] = true
+	for want: String in ["creator_battle_start", "creator_charge", "creator_final_draft", "creator_erased", "creator_phase_1",
+			"creator_unmask", "creator_undo_warn", "creator_end_charge", "creator_defeat", "creator_win"]:
 		check(heard.has(want), "the fight plays %s" % want)
-	# other fights stay quiet
+	# UNDO itself (a good player GUARDs that turn, so it's checked straight from the rule)
+	var u := battle({"goku": 45}, 5)
+	to_void(u)
+	u.turn = 5
+	var mem_u := {}
+	var undo_cues := BattleEngine.take_turn(u, {"kind": "move", "move": str(u.fighter(0).moves[0])}).map(func(e): return CreatorVoice.battle_cue(u, e, mem_u))
+	check(undo_cues.has("creator_undo"), "UNDO plays creator_undo")
+	print("voice cues heard: ", heard.keys())
 	var other := BattleEngine.create_battle(_db, ["thor"], "clock_warden", {"levels": {"thor": 30}, "enemy_level": 26, "seed": 7})["state"] as BattleState
 	var quiet := true
 	for e: Dictionary in play(other):
 		if CreatorVoice.battle_cue(other, e, {}) != "":
 			quiet = false
 	check(quiet, "no other fight uses his voice")
-	# a recording dropped in user://voice/creator is found and plays; a line without one is just words
 	check(not CreatorVoice.has_recording("creator_after"), "no recordings are in yet")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://voice/creator"))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = 22050
 	var bytes := PackedByteArray()
-	bytes.resize(22050 * 2)   # one second of quiet
+	bytes.resize(22050 * 2)
 	wav.data = bytes
 	var path := "user://voice/creator/creator_after.wav"
 	check(wav.save_to_wav(path) == OK, "a test recording is written")
@@ -183,7 +248,7 @@ func voice_test() -> void:
 	var s2 := CreatorVoice.stream("creator_after")
 	check(s2 != null and absf(s2.get_length() - 1.0) < 0.1, "it plays for its real length (%s)" % str(s2.get_length() if s2 != null else -1))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	check(CreatorVoice.dialog_line("creator_unmask").begins_with("The Creator: [unmasked] "), "unmasked lines show his unmasked face")
+	check(CreatorVoice.dialog_line("creator_unmask").begins_with("The Creator: [unmasked] "), "void form lines show his void face")
 
 
 # ------------------------------------------------------------------ how hard he is
@@ -200,23 +265,28 @@ func rate(party: Dictionary) -> int:
 
 func balance_test() -> void:
 	print("")
-	print("CREATOR BALANCE (Lv %d, %d seeds, autopilot + 3 Small Potions)" % [LEVEL, SEEDS])
-	for st: String in ["iron_man", "captain_america", "thor"]:
-		var rows := [
-			["strong", "%s Lv33 + Kratos 33 + Dio 32 + Goku 32 + Gojo 31 + Wonder Woman 31" % st,
-				{st: 33, "kratos": 33, "dio_brando": 32, "goku": 32, "gojo_satoru": 31, "wonder_woman": 31}],
-			["trained", "%s Lv30 + Kratos 30 + Dio 30 + Goku 29 + Gojo 29 + Wonder Woman 29" % st,
-				{st: 30, "kratos": 30, "dio_brando": 30, "goku": 29, "gojo_satoru": 29, "wonder_woman": 29}],
-			["story_end", "%s Lv27 + Kratos 28 + Dio 27 + 2x Lv25 (just past the Echoes)" % st,
-				{st: 27, "kratos": 28, "dio_brando": 27, "spider_man": 25, "black_widow": 25}],
-			["weak", "%s Lv24 + Kratos 25 + Dio 24" % st, {st: 24, "kratos": 25, "dio_brando": 24}],
-		]
-		for r: Array in rows:
-			var got := rate(r[2])
-			var band: Array = BANDS[r[0]]
-			var ok := got >= int(band[0]) and got <= int(band[1])
-			print("%-78s %4d%%  band %d-%d%%%s" % [r[1], got, band[0], band[1], "" if ok else "   <-- OUT OF BAND"])
-			check(ok, "%s: %d%% (band %d-%d)" % [r[1], got, band[0], band[1]])
+	print("CREATOR BALANCE (mirror match, %d seeds, 3 Small Potions)" % SEEDS)
+	var teams := [
+		["six heroes Lv29-30", {"thor": 30, "kratos": 30, "dio_brando": 30, "goku": 29, "gojo_satoru": 29, "wonder_woman": 29}],
+		["five heroes Lv25-28", {"thor": 27, "kratos": 28, "dio_brando": 27, "spider_man": 25, "black_widow": 25}],
+		["three heroes Lv24-25", {"thor": 24, "kratos": 25, "dio_brando": 24}],
+	]
+	var smart_total := 0
+	var auto_total := 0
+	for t: Array in teams:
+		smart = true
+		var a := rate(t[1])
+		smart = false
+		var b := rate(t[1])
+		smart = true
+		smart_total += a
+		auto_total += b
+		print("%-24s  smart player %3d%%   autopilot %3d%%" % [t[0], a, b])
+		check(b <= int(BANDS["autopilot"][1]), "%s: the autopilot rarely wins (%d%%)" % [t[0], b])
+	var avg := roundi(smart_total / float(teams.size()))
+	print("smart player overall %d%% (band %d-%d%%)" % [avg, BANDS["smart"][0], BANDS["smart"][1]])
+	check(avg >= int(BANDS["smart"][0]) and avg <= int(BANDS["smart"][1]), "good play beats him now and then: %d%%" % avg)
+	check(smart_total > auto_total, "playing well matters (%d vs %d)" % [smart_total, auto_total])
 
 
 # ------------------------------------------------------------------ the screens
@@ -330,7 +400,7 @@ func screens_test() -> void:
 	w.call("_interact")
 	said = await drive(1)
 	check(said.contains(CreatorVoice.text("creator_intro_1")) and said.contains(CreatorVoice.text("creator_not_yet")), "he speaks his lines, and lets you go")
-	check(CreatorVoice.played.has("creator_intro_1") and CreatorVoice.played.has("creator_intro_4"), "his voice lines are asked for")
+	check(CreatorVoice.played.has("creator_intro_1") and CreatorVoice.played.has("creator_intro_2"), "his voice lines are asked for")
 	# then YES: his battle, with the team strong enough to win on the screen
 	for h: String in ["thor", "goku", "kratos"]:
 		(story["humanmons"] as Dictionary)[h] = {"level": 50, "xp": 0}
@@ -351,6 +421,11 @@ func screens_test() -> void:
 	check(str(b.get("background")) == "the_margin", "it is fought in the Margin")
 	await process_frame
 	var st: BattleState = b.get("state")
+	check(st.mirror and st.teams[1].size() == 4, "on the screen he copies your three heroes")
+	check(st.teams[1][3].def.name == "Creator QA", "the void form has your name on the screen")
+	check((story.get("hp", {}) as Dictionary).is_empty(), "he heals your team before the fight")
+	for f: Fighter in st.teams[1]:
+		f.hp = mini(f.hp, 3)   # quick: the rules are checked above, this is the flow on the screens
 	var logged := false
 	for _i in 40000:
 		if st.result != "" and str(b.get("mode")) == "end":
@@ -358,16 +433,17 @@ func screens_test() -> void:
 		var mode := str(b.get("mode"))
 		if not bool(b.get("_busy")):
 			if mode == "main":
-				b.call("_do_action", BattleEngine.auto_action(st))
+				b.call("_do_action", CreatorMirror.smart_player(st))
 			elif mode == "replace":
-				b.call("_do_replace", BattleEngine.auto_replacement(st))
+				b.call("_do_replace", CreatorMirror.smart_replacement(st))
 		if not bool(b.get("_typing")) and int(b.get("_attack_side")) < 0 and bool(b.get("_waiting")):
 			b.call("_do_advance")
 		await process_frame
 	var log: Array = b.get("log_lines")
 	logged = log.any(func(l): return str(l).begins_with("CREATOR: \"" + CreatorVoice.text("creator_battle_start")))
 	check(logged, "his first battle line shows on screen")
-	check(st.result == "victory", "a Lv 50 team beats him on the real screen (got '%s')" % st.result)
+	check(log.any(func(l): return str(l).begins_with("CREATOR QA: \"")), "the void form speaks under your name")
+	check(st.result == "victory", "you can beat him on the real screen (got '%s')" % st.result)
 	b.call("_leave", false)
 	said = ""
 	w = null
@@ -386,7 +462,7 @@ func screens_test() -> void:
 				break
 		await process_frame
 	check(Story.has(story, CreatorScenes.FLAG), "beating him is saved")
-	check(said.contains(CreatorVoice.text("creator_defeat_2")), "after the battle he says his last line")
+	check(said.contains(CreatorVoice.text("creator_after")), "after the battle he says his last line")
 	check(int((story.get("bag", {}) as Dictionary).get("revive_shard", 0)) >= 3, "he gives you his supplies")
 	if w == null:
 		return

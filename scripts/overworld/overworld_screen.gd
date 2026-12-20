@@ -98,7 +98,7 @@ const SPLASH := {
 	"skysteps_rift_warden": ["rift_warden", "Rift Warden", "Lv %d  ·  Keeper of the Space Stone", Color("5aa0e0")],
 	"tower_clock_warden": ["clock_warden", "Clock Warden", "Lv %d  ·  Keeper of the Time Stone", Color("3fae5a")],
 	"cs_dio": ["dio_brando", "Dio Brando", "Lv %d  ·  The World Stands Still", Color("e8c040")],
-	"margin_creator": ["the_creator", "The Creator", "Lv %d  ·  The One Who Drew Everything", Color("f2c14e")],
+	"margin_creator": ["the_creator", "The Creator", "Your team, in ink  ·  The One Who Drew Everything", Color("d8463c")],
 }
 var _step_alt := 0
 var hud: OverworldHud
@@ -275,6 +275,19 @@ func _build_world() -> void:
 
 
 func _build_comet_details() -> void:
+	if map.id == CreatorScenes.MAP:
+		# the Creator's room: paper scraps and ink drifting through the lamp light (reuses the comet motes' loop)
+		var scraps := load("res://assets/overworld/creator/margin_motes.png") as Texture2D
+		for p in [Vector2(180, 140), Vector2(300, 190), Vector2(470, 150), Vector2(120, 300), Vector2(520, 330), Vector2(330, 360)]:
+			var mote := Sprite2D.new()
+			mote.texture = scraps
+			mote.hframes = 4
+			mote.position = p
+			mote.modulate.a = 0.75
+			mote.visible = not _reduced_motion()
+			_world.add_child(mote)
+			_comet_motes.append(mote)
+		return
 	if map.id == Story.COMET_HOLLOW:
 		_comet_prop("fused_grit.png", Vector2i(20, 14))
 		_comet_prop("rim_pebbles.png", Vector2i(18, 15))
@@ -1854,7 +1867,8 @@ func begin_route_trial(a: Actor, again := {}) -> void:
 		var bars_were := _cinema_bars_on()
 		if not bars_were:
 			await cinema_bars(true)
-		await boss_splash(str(sp[0]), str(sp[1]), str(sp[2]) % int(a.data.get("level", 6)), sp[3])
+		var sub := str(sp[2])
+		await boss_splash(str(sp[0]), str(sp[1]), sub % int(a.data.get("level", 6)) if sub.contains("%d") else sub, sp[3])
 		if not bars_were:
 			cinema_bars(false)
 	var guardian := str(a.data.get("event", "")) == "pagoda_battle"

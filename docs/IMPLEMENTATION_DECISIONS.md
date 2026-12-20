@@ -851,15 +851,20 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Pagoda HP after a climb:** HP 0 exists only during a climb. `Pagoda.reset` raises it to 1, as a reload already did.
 - **Roster balance** is a guard rail (every hero's 1 on 1 score between 35 and 65), not a target; see
   `docs/BALANCE_ROSTER.md` for the numbers and the stat changes of 2026-12-19.
-- **The hidden Creator boss** (`docs/CREATOR_BOSS.md`): a two-enemy boss encounter, so his second form gets a fresh
-  HP bar the classic way (the hooded form is knocked out, the unmasked one comes out). Encounter phases can now name
-  one enemy (`"enemy"`) so each form has its own; a phase with no enemy still applies to every boss in the fight.
-  Bosses can carry their own `arrival`, `rewind_text` and `rewind_warn` words (`%s` is the name); without them the
-  Clock Warden's words are used. The rewind warning event now carries `"rewind_warn": true`. His voice lines are
-  shown as words in the message box every time; a recording plays with them only when its file is in
-  (`res://assets/voice/creator/` or `user://voice/creator/`), so nothing waits on the recordings. He unlocks after
-  every story boss (`CreatorScenes.UNLOCK_FLAGS`); a new chapter's final boss should be added to that list so he
-  stays the last challenge. His level (34) was picked from `tests/creator_boss_test.gd`'s win rates.
+- **The hidden Creator boss** (`docs/CREATOR_BOSS.md`): a mirror match (`"mirror": true` on the encounter). At the
+  start `CreatorMirror.setup` copies the player's team exactly (hero, level, moves, SPECIAL moves, arts; full HP and PP)
+  onto his side, then adds the encounter's enemies (the void form) at the best hero's level minus 10, renamed with the
+  player's name (`CharacterDef.renamed`; the saved data keeps "Adi"). The mirror replaces `enemy_action` with
+  `CreatorMirror.plan_for` (finish a knock-out, save 1 PP arts, ULTIMATE when full, GUARD a charged ULTIMATE, switch
+  out of a lethal hit at most twice, heal items when low) and picks his next fighter by matchup; the void form only
+  comes out when every copy is down. While copies fight, his Final Draft (20% max HP every 5th turn, halved by GUARD,
+  never a knock-out, warned the turn before) keeps a mirror from being an even fight. The team is healed before the
+  fight so full-strength copies meet a full-strength team. Encounter phases can name one enemy (`"enemy"`); bosses can
+  carry their own `arrival`, `rewind_text` and `rewind_warn` words. His 15 voice lines show as words every time; a
+  recording plays with them only when its file is in (`res://assets/voice/creator/` or `user://voice/creator/`). He
+  unlocks after every story boss (`CreatorScenes.UNLOCK_FLAGS`); a new chapter's final boss should be added to that
+  list. The numbers (20%, minus 10 levels) were picked from `tests/creator_boss_test.gd`'s win rates with a smart
+  player (about 34% overall) and the plain autopilot (about 1%).
 - **REWIND** (`docs/REWIND.md`): the Clock Warden's power, earned with `clock_warden_defeated`
   (`Progression.battle_options` adds the `rewind` special). Once per battle the whole field goes back to the start of
   the last turn (a full `BattleState` copy saved each turn while REWIND is unused; `BattleState.restore` copies the

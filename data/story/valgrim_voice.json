@@ -1,0 +1,17 @@
+{
+ "_about": "Valgrim's voice lines (docs/CHAPTER2.md, the ropeway storm lesson). Each line plays res://assets/voice/valgrim/<id>.ogg, .wav or .mp3 when that file is there (or user://voice/valgrim/<id>.* for a quick test without re-importing). His words always show on screen, so the lesson works the same before the recordings are in. Face: the portrait tag for the line.",
+ "folder": "res://assets/voice/valgrim",
+ "user_folder": "user://voice/valgrim",
+ "lines": [
+  {"id": "valgrim_ambush", "text": "You dare strike a god?", "when": "Ropeway: your blast hits him, he turns in the storm.", "face": "stern", "speaker": "???"},
+  {"id": "valgrim_intro", "text": "I am Valgrim. The storm unbound.", "when": "Ropeway: he names himself.", "face": "stern"},
+  {"id": "valgrim_brace", "text": "Now kneel... and learn.", "when": "Ropeway: just before the battle.", "face": "stern"},
+  {"id": "valgrim_sky_splitter", "text": "The sky obeys me.", "when": "Battle: Sky Splitter starts.", "face": "stern"},
+  {"id": "valgrim_thunder_rain", "text": "Let the heavens fall.", "when": "Battle: Thunder Rain starts.", "face": "stern"},
+  {"id": "valgrim_godfall", "text": "Feel the weight of a god.", "when": "Battle: Godfall starts.", "face": "stern"},
+  {"id": "valgrim_storms_end", "text": "This... is Storm's End.", "when": "Battle: Storm's End starts.", "face": "stern"},
+  {"id": "valgrim_win", "text": "Sleep, little climbers.", "when": "Battle: your last hero falls.", "face": "stern"},
+  {"id": "valgrim_mercy", "text": "Rise. You have learned enough.", "when": "Ropeway after the battle: he lands by the car.", "face": "kind"},
+  {"id": "valgrim_farewell", "text": "The storm will be watching.", "when": "Ropeway: he heals the team and leaves.", "face": "kind"}
+ ]
+}

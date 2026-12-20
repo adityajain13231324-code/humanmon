@@ -5,153 +5,93 @@
  "lines": [
   {
    "id": "creator_intro_1",
-   "text": "So. You found the last page.",
-   "when": "The Margin: he turns round from the desk.",
+   "text": "You shouldn't be here.",
+   "when": "The Margin: he stops drawing and turns round.",
    "form": "hooded"
   },
   {
    "id": "creator_intro_2",
-   "text": "I drew every step you took.",
-   "when": "The Margin: before the fight.",
-   "form": "hooded"
-  },
-  {
-   "id": "creator_intro_3",
-   "text": "Every hero. Every Warden. Every Blot.",
-   "when": "The Margin: before the fight.",
-   "form": "hooded"
-  },
-  {
-   "id": "creator_intro_4",
-   "text": "Now show me what you learned.",
-   "when": "The Margin: just before YES / NOT YET.",
+   "text": "Everything you are, I wrote.",
+   "when": "The Margin: he lifts the gold pen.",
    "form": "hooded"
   },
   {
    "id": "creator_not_yet",
-   "text": "The page will wait.",
-   "when": "The Margin: you said NOT YET.",
+   "text": "Run. I'll be waiting.",
+   "when": "You answer NOT YET.",
    "form": "hooded"
   },
   {
    "id": "creator_battle_start",
-   "text": "Let's begin.",
-   "when": "Battle: he comes out (hooded form).",
+   "text": "Your team. My ink.",
+   "when": "Battle: his first ink copy of your team steps out.",
    "form": "hooded"
   },
   {
    "id": "creator_charge",
-   "text": "Brace yourself.",
-   "when": "Battle: he gathers power for the Final Draft.",
+   "text": "Kneel.",
+   "when": "Battle: he lifts his pen (a Final Draft next turn).",
    "form": "hooded"
   },
   {
    "id": "creator_final_draft",
    "text": "Final draft.",
-   "when": "Battle: the Final Draft hits.",
+   "when": "Battle: his pen comes down on your hero.",
    "form": "hooded"
   },
   {
-   "id": "creator_erase",
+   "id": "creator_erased",
    "text": "Erased.",
-   "when": "Battle: his first Erase.",
-   "form": "hooded"
-  },
-  {
-   "id": "creator_plot_hole",
-   "text": "Watch your step.",
-   "when": "Battle: his first Plot Hole.",
+   "when": "Battle: one of your heroes is knocked out (first three times).",
    "form": "hooded"
   },
   {
    "id": "creator_phase_1",
-   "text": "Not bad. Not good enough.",
-   "when": "Battle: the hooded form drops below half HP.",
+   "text": "You're only delaying it.",
+   "when": "Battle: half his copies are down.",
    "form": "hooded"
   },
   {
    "id": "creator_unmask",
-   "text": "Fine. No more hood.",
-   "when": "Battle: the second form comes out.",
+   "text": "Enough. I'll end this myself.",
+   "when": "Battle: his last copy falls and the void form steps in.",
    "form": "unmasked"
   },
   {
    "id": "creator_undo_warn",
-   "text": "I can undo that.",
-   "when": "Battle: the turn before he presses UNDO.",
+   "text": "Nothing you do is permanent.",
+   "when": "Battle: he reaches for UNDO (next turn's damage is undone).",
    "form": "unmasked"
   },
   {
    "id": "creator_undo",
-   "text": "Undo.",
-   "when": "Battle: he presses UNDO and his wounds go away.",
+   "text": "Undone.",
+   "when": "Battle: UNDO wipes your damage.",
    "form": "unmasked"
   },
   {
    "id": "creator_end_charge",
-   "text": "Let me write the ending.",
-   "when": "Battle: he winds up The End.",
+   "text": "This is where your story ends.",
+   "when": "Battle: he charges The End.",
    "form": "unmasked"
-  },
-  {
-   "id": "creator_the_end",
-   "text": "The End.",
-   "when": "Battle: The End hits.",
-   "form": "unmasked"
-  },
-  {
-   "id": "creator_delete",
-   "text": "Delete.",
-   "when": "Battle: his first Delete.",
-   "form": "unmasked"
-  },
-  {
-   "id": "creator_phase_2",
-   "text": "Okay. You're good.",
-   "when": "Battle: the second form drops below a quarter HP.",
-   "form": "unmasked"
-  },
-  {
-   "id": "creator_taunt_1",
-   "text": "Too slow.",
-   "when": "Battle: one of your heroes is knocked out (first time).",
-   "form": "hooded"
-  },
-  {
-   "id": "creator_taunt_2",
-   "text": "I wrote that.",
-   "when": "Battle: one of your heroes is knocked out (second time).",
-   "form": "hooded"
-  },
-  {
-   "id": "creator_taunt_3",
-   "text": "Next.",
-   "when": "Battle: one of your heroes is knocked out (third time).",
-   "form": "hooded"
   },
   {
    "id": "creator_win",
-   "text": "Back to page one.",
-   "when": "Battle: you lose.",
-   "form": "hooded"
-  },
-  {
-   "id": "creator_defeat_1",
-   "text": "Heh. Beaten in my own game.",
-   "when": "Battle: you knock out the second form.",
+   "text": "Back to nothing.",
+   "when": "Battle: your whole team is down.",
    "form": "unmasked"
   },
   {
-   "id": "creator_defeat_2",
-   "text": "Go on. The next chapter's waiting.",
-   "when": "The Margin: after you win.",
+   "id": "creator_defeat",
+   "text": "Impossible.",
+   "when": "Battle: you knock out the void form.",
    "form": "unmasked"
   },
   {
    "id": "creator_after",
-   "text": "Still here? Go play.",
-   "when": "The Margin: talking to him after you've won.",
-   "form": "unmasked"
+   "text": "Then write your own ending.",
+   "when": "After you beat him, and when you talk to him again.",
+   "form": "hooded"
   }
  ]
 }
