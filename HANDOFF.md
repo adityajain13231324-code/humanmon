@@ -2,6 +2,11 @@
 
 ## Current status (2026-12-13)
 
+**2026-12-20 (branch `expansion`):** a hidden post-game boss, **the Creator**. Once every story boss has fallen, the
+game console in your bedroom turns itself on; PRESS START to step into the Margin, a sketchbook page outside the drawn
+world, and face the one who drew it (two forms, Final Draft, The End and UNDO). His 25 voice lines show as words until
+the owner's recordings go into `assets/voice/creator/`. See `docs/CREATOR_BOSS.md`. Test: `tests/creator_boss_test.gd`.
+
 **2026-12-18, night (branch `expansion`):** Rooms not made with Gemini polished (`tools/room_decor.py`), door animations for every house and stepping in and out of rooms, battle game feel (hit-stop, ultimate shake, popping numbers, catch jingle), and Pokemon-style double battles (`scripts/battle/double_battle.gd`): the Plank-Eater and Tock Blots, the new Lamplighter Twins and the optional Warden Echoes boss. See `docs/CHAPTER3.md`.
 
 **2026-12-18, latest (branch `expansion`):** Chapter 3 second pass: cutscenes (rail arrival, the frozen town, Dio, the Gear Hall, the town waking), random moments, the new Old Quarter (canal, hedge maze with hide-and-seek, Tinker's Yard over a fallen bridge), Tamsin's letter and Hob's secret side quests, a busier Clockspire. Polish: your house redrawn, Mrs. Hollis in the neighbor's house, the librarian moved, battle hit reactions (wind-up, knockback, sparks, rewind swirl) and STEP sparks. See `docs/CHAPTER3.md`.

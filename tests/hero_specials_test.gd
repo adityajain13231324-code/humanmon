@@ -64,17 +64,21 @@ func data_test() -> void:
 
 func rules_test() -> void:
 	var content := ContentDB.load_default()
-	# unlocks by level: 12, 24, 36
-	var s := battle(content, "goku", 11)
-	check(s.fighter(0).arts.is_empty(), "no SPECIAL MOVES before level 12")
+	# unlocks by level: 2, 14, 26
+	var s := battle(content, "goku", 1)
+	check(s.fighter(0).arts.is_empty(), "no SPECIAL MOVES before level 2")
 	var menu := BattleEngine.special_options(s)
-	check(menu.any(func(o): return str(o["id"]) == "arts"), "the SPECIAL tab still shows SPECIAL MOVES (locked) at level 11")
+	check(menu.any(func(o): return str(o["id"]) == "arts"), "the SPECIAL tab still shows SPECIAL MOVES (locked) at level 1")
 	var opts := BattleEngine.art_options(s)
-	check(opts.size() == 3 and not bool(opts[0]["enabled"]) and str(opts[0]["reason"]).contains("12"), "a locked special says the level it unlocks at")
-	s = battle(content, "goku", 24)
-	check(s.fighter(0).arts.size() == 2, "two specials at level 24")
-	s = battle(content, "goku", 36)
-	check(s.fighter(0).arts.size() == 3, "all three at level 36")
+	check(opts.size() == 3 and not bool(opts[0]["enabled"]) and str(opts[0]["reason"]).contains("level 2"), "a locked special says the level it unlocks at")
+	s = battle(content, "goku", 13)
+	check(s.fighter(0).arts.size() == 1, "one special at level 13")
+	s = battle(content, "goku", 14)
+	check(s.fighter(0).arts.size() == 2, "two specials at level 14")
+	s = battle(content, "goku", 25)
+	check(s.fighter(0).arts.size() == 2, "still two at level 25")
+	s = battle(content, "goku", 26)
+	check(s.fighter(0).arts.size() == 3, "all three at level 26")
 	# once per battle, and deadly
 	var mid: String = content.specials_of("goku")[0]
 	var me := s.fighter(0)

@@ -253,6 +253,9 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 		elif map.id == "kogane_crossing" and ResourceLoader.exists("res://assets/ambience/kogane_river.wav"):
 			shore = "kogane_river"   # the river and the waterwheel's knock, louder as you walk to the water
 	main.call("ambience", "sea", shore, sea_db, instant)
+	# the place's own sound (town crowd, clocks, ropeway wind...) from data/audio/place_ambience.json
+	var place := PlaceAmbience.pick(map.id, story, night, weather)
+	main.call("ambience", "place", str(place["track"]), float(place["db"]), instant)
 	main.call("music", music_track(), 0.0 if instant else 1.2)
 
 

@@ -1,6 +1,7 @@
 """Sounds for the SPECIAL MOVES cinematics (scripts/ui/special_art_fx.gd).
 
 Everything is made here from noise and oscillators, so it is original and needs no outside files.
+The game now ships ElevenLabs takes over all of these (tools/import_special_sfx.py); this set is the fallback.
 Writes assets/sfx/special/sp_*.wav (44100 Hz mono, 16-bit). Run: python tools/make_special_sfx.py
 """
 from pathlib import Path

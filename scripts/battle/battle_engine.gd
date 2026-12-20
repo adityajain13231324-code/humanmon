@@ -1298,6 +1298,8 @@ static func _check_phases(state: BattleState, foe: Fighter, hp_before: int, ev: 
 	if encounter == null:
 		return
 	for phase: Dictionary in encounter.phases:
+		if str(phase.get("enemy", "")) not in ["", foe.def.id]:
+			continue   # another enemy's phase (the Creator's forms)
 		var threshold := int(phase["at_hp"])
 		if foe.phases_used.has(threshold) or hp_before * 100 <= threshold * foe.max_hp or foe.hp * 100 > threshold * foe.max_hp:
 			continue
@@ -1319,12 +1321,14 @@ static func _rewind(state: BattleState, foe: Fighter, hp_before: int, ev: Array)
 	if state.turn % foe.def.rewind_every == 0:
 		if foe.hp < hp_before:
 			foe.hp = hp_before
-			ev.append(_ev("heal", "The %s's hands spin backwards! The last few seconds un-happen, and its wounds with them." % foe.def.name,
+			var undo := foe.def.rewind_text if foe.def.rewind_text != "" else "The %s's hands spin backwards! The last few seconds un-happen, and its wounds with them."
+			ev.append(_ev("heal", undo % foe.def.name,
 				{"side": foe.side, "uid": foe.uid, "hp_after": foe.hp, "rewind": true}))
 		else:
-			ev.append(_ev("tip", "The %s's hands spin backwards... but there was nothing to undo." % foe.def.name, {}))
+			ev.append(_ev("tip", ("The %s reaches for UNDO... but there was nothing to undo." if foe.def.rewind_text != "" else "The %s's hands spin backwards... but there was nothing to undo.") % foe.def.name, {}))
 	elif (state.turn + 1) % foe.def.rewind_every == 0:
-		ev.append(_ev("tip", "The %s's hands start to spin backwards! Damage you do next turn will be wound back. Tip: GUARD, heal or power up instead." % foe.def.name, {}))
+		var warn := foe.def.rewind_warn if foe.def.rewind_warn != "" else "The %s's hands start to spin backwards! Damage you do next turn will be wound back. Tip: GUARD, heal or power up instead."
+		ev.append(_ev("tip", warn % foe.def.name, {"rewind_warn": true}))
 
 
 static func _change_stage(f: Fighter, stat_id: String, steps: int, ev: Array) -> void:
@@ -1356,6 +1360,8 @@ static func _opponent_arrival(state: BattleState) -> String:
 	if foe.def.id == STORM_GOD:
 		return "Valgrim, the Storm Unbound, lands on the cable!"
 	if foe.def.kind == "boss":
+		if foe.def.arrival != "":
+			return foe.def.arrival % foe.def.name
 		return "The %s rises to fight!" % foe.def.name
 	if state.trust:
 		return "%s wants to test you!" % foe.def.name

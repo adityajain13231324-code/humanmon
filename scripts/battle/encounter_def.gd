@@ -70,10 +70,11 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> E
 		for entry in raw_phases:
 			var phase := _read_phase(entry, where, errors)
 			if not phase.is_empty():
-				if seen.has(phase["at_hp"]):
+				var key := "%s@%d" % [phase["enemy"], phase["at_hp"]]
+				if seen.has(key):
 					errors.append("%s repeats phase threshold %d" % [where, phase["at_hp"]])
 				else:
-					seen[phase["at_hp"]] = true
+					seen[key] = true
 					e.phases.append(phase)
 	return e
 
@@ -98,4 +99,11 @@ static func _read_phase(entry: Variant, where: String, errors: Array[String]) ->
 	if typeof(stages) not in [TYPE_INT, TYPE_FLOAT] or stages != int(stages) or int(stages) not in [-2, -1, 1, 2]:
 		errors.append("%s phase stages must be -2, -1, 1 or 2" % where)
 		return {}
-	return {"at_hp": int(hp), "text": line, "stat": effect["stat"], "stages": int(stages)}
+	var phase := {"at_hp": int(hp), "text": line, "stat": effect["stat"], "stages": int(stages), "enemy": ""}
+	# Optional: the phase belongs to one enemy of a team (the hidden Creator's two forms each have their own).
+	if entry.has("enemy"):
+		if not entry["enemy"] is String or str(entry["enemy"]).strip_edges() == "":
+			errors.append("%s phase enemy must be an enemy id" % where)
+			return {}
+		phase["enemy"] = str(entry["enemy"])
+	return phase

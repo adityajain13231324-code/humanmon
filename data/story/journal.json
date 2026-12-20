@@ -556,6 +556,33 @@
     }
    ],
    "reward": "The truth about the night the clocks stopped."
+  },
+  {
+   "id": "the_last_page",
+   "title": "The Last Page",
+   "show": [
+    "clock_warden_defeated",
+    "warden_echoes_won",
+    "pagoda_cleared",
+    "cs_viktor_won"
+   ],
+   "steps": [
+    {
+     "goal": "Your game console at home is on by itself. Go and look.",
+     "where": "hopewell_town",
+     "done": [
+      "visited:the_margin|creator_defeated"
+     ]
+    },
+    {
+     "goal": "Someone is sitting at the desk in the Margin. Face them.",
+     "where": "hopewell_town",
+     "done": [
+      "creator_defeated"
+     ]
+    }
+   ],
+   "reward": "The last page of the story, and whoever is drawing it."
   }
  ]
 }

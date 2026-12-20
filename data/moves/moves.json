@@ -738,6 +738,94 @@
    "power": 100,
    "pp": 30,
    "description": "The Clock Warden's huge attack. Twelve strokes of a bell you feel in your teeth. It winds up the turn before."
+  },
+  {
+   "id": "creator_erase",
+   "name": "Erase",
+   "stone": "reality",
+   "power": 55,
+   "pp": 30,
+   "effect": {
+    "stat": "atk",
+    "stages": -1,
+    "target": "foe",
+    "chance": 40
+   },
+   "description": "The Creator rubs out a piece of you with a gold eraser the size of a door. Can lower Attack."
+  },
+  {
+   "id": "creator_scribble",
+   "name": "Scribble",
+   "stone": "mind",
+   "power": 50,
+   "pp": 30,
+   "effect": {
+    "status": "stun",
+    "chance": 10
+   },
+   "description": "A storm of angry pencil lines. They tangle round your legs. Can stun."
+  },
+  {
+   "id": "creator_plot_hole",
+   "name": "Plot Hole",
+   "stone": "space",
+   "power": 60,
+   "pp": 30,
+   "accuracy": 90,
+   "description": "The floor under you was never drawn. Down you go."
+  },
+  {
+   "id": "creator_final_draft",
+   "name": "Final Draft",
+   "stone": "reality",
+   "power": 100,
+   "pp": 30,
+   "description": "The Creator's huge attack: the whole page is inked over at once. He gathers power the turn before."
+  },
+  {
+   "id": "creator_red_pen",
+   "name": "Red Pen",
+   "stone": "soul",
+   "power": 60,
+   "pp": 30,
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "description": "Big red corrections slashed across you. Can lower Defense."
+  },
+  {
+   "id": "creator_delete",
+   "name": "Delete",
+   "stone": "power",
+   "power": 75,
+   "pp": 30,
+   "accuracy": 85,
+   "description": "One key. Whatever it hits flickers like it was never saved."
+  },
+  {
+   "id": "creator_plot_twist",
+   "name": "Plot Twist",
+   "stone": "time",
+   "power": 50,
+   "pp": 30,
+   "effect": {
+    "stat": "spd",
+    "stages": 1,
+    "target": "self",
+    "chance": 50
+   },
+   "description": "The story jumps somewhere you didn't see coming. Can raise his Speed."
+  },
+  {
+   "id": "creator_the_end",
+   "name": "The End",
+   "stone": "mind",
+   "power": 110,
+   "pp": 30,
+   "description": "The unmasked Creator's huge attack: two words, written across the sky. He winds up the turn before."
   }
  ]
 }

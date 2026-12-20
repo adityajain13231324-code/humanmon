@@ -1,0 +1,29 @@
+{
+ "_about": "Place sounds: one extra background loop per map, layered over the weather sound (birds, wind, rain). Files: assets/ambience/places/<loop>.ogg (made with ElevenLabs Sound Effects, see ASSET_SOURCES.md). day/night pick the loop by time; night \"\" = quiet at night. db = loudness for this place. 'after' swaps the loops once a story flag is set. Read by scripts/overworld/place_ambience.gd.",
+ "maps": {
+  "hopewell_town": {"day": "hopewell_town_day", "night": "", "db": -5},
+  "kogane_crossing": {"day": "kogane_village_day", "night": "", "db": -5},
+  "kogane_bamboo_grove": {"day": "bamboo_grove", "db": -3, "night_db": -7},
+  "clockspire": {"day": "clockspire_frozen", "db": -3,
+   "after": {"flag": "clock_warden_defeated", "day": "clockspire_awake", "db": -4, "night_db": -8}},
+  "clockspire_old_quarter": {"day": "clockspire_frozen", "db": -3,
+   "after": {"flag": "clock_warden_defeated", "day": "clockspire_awake", "db": -5, "night_db": -9}},
+  "clockspire_clockshop": {"day": "clockshop_ticks", "db": -2},
+  "stopped_tower": {"day": "clockspire_frozen", "db": -3,
+   "after": {"flag": "clock_warden_defeated", "day": "clockshop_ticks", "db": -4}},
+  "stopped_tower_top": {"day": "clockspire_frozen", "db": -2,
+   "after": {"flag": "clock_warden_defeated", "day": "clockshop_ticks", "db": -2}},
+  "windline_cable_trail": {"day": "ropeway_wind", "db": -5},
+  "north_rail": {"day": "north_rail_river", "db": -9},
+  "pagoda_floor_1": {"day": "pagoda_hall", "db": -2},
+  "pagoda_floor_2": {"day": "pagoda_hall", "db": -2},
+  "pagoda_floor_3": {"day": "pagoda_hall", "db": -2},
+  "pagoda_floor_4": {"day": "pagoda_hall", "db": -2},
+  "pagoda_floor_5": {"day": "pagoda_hall", "db": -2},
+  "library_atrium": {"day": "library_hush", "db": -3},
+  "library_stacks": {"day": "library_hush", "db": -3},
+  "library_hidden": {"day": "library_hush", "db": -5},
+  "library_observatory": {"day": "library_hush", "db": -5}
+ },
+ "ropeway_ride": {"loop": "ropeway_wind", "db": -1}
+}

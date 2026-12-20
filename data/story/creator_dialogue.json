@@ -1,0 +1,46 @@
+{
+ "_about": "The hidden Creator boss and the Margin (docs/CREATOR_BOSS.md). His spoken lines are in creator_voice.json.",
+ "npcs": {
+  "margin_creator": {
+   "name": "The Creator",
+   "talk": [
+    {
+     "lines": [
+      "(He's busy drawing. Talk to him again.)"
+     ]
+    }
+   ],
+   "after_battle": [
+    "(He laughs and sits down on the floor of his own page.)"
+   ]
+  }
+ },
+ "signs": {
+  "margin_monitor": [
+   "The computer on the desk shows a game. Tiny heroes walking around a tiny town.",
+   "(One of them looks a lot like you. It stops when you stop.)"
+  ],
+  "margin_lamp": [
+   "A desk lamp. It's the only warm light in the whole Margin."
+  ],
+  "margin_notes": [
+   "Sticky notes, covered in tiny writing:",
+   "\"Fix the bug where Pip walks through walls.\" \"More heroes!!\" \"Sleep???\" (That one is crossed out.)"
+  ],
+  "margin_page_a": [
+   "A crumpled page. You smooth it out: a hero drawn as a sandwich, with a cape.",
+   "Across it, in red: \"NO.\""
+  ],
+  "margin_page_b": [
+   "A crumpled page: a map of a town on the back of a giant turtle.",
+   "In the corner: \"maybe later...\""
+  ],
+  "margin_page_c": [
+   "A crumpled page full of names. Almost all of them are crossed out. At the bottom, circled three times: HUMANMON."
+  ],
+  "margin_page_d": [
+   "A crumpled page. A drawing of a kid on a hill with a colourless crystal, looking up at a falling star.",
+   "Someone has drawn a little question mark next to the crystal."
+  ]
+ }
+}
