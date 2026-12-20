@@ -15,7 +15,7 @@ const INFO := Rect2(87, 313, 466, 24)
 const FONT_SIZE := 14
 const HELP_SIZE := 12
 const TABS := ["SOUND", "TEXT", "DISPLAY", "BATTLE", "CONTROLS"]
-const TAB_ROWS := [[0, 1, 2, 3, 4], [5, 8], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15]]
+const TAB_ROWS := [[0, 1, 2, 3, 4], [5, 8], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -26,7 +26,7 @@ const ROWS := [
 	["sound", "Sound", "bool", [], "Sound effects and background sounds on or off."],
 	["sfx_vol", "Sound volume", "vol", [], "How loud menu, battle and footstep sounds are."],
 	["ambience_vol", "World sounds", "vol", [], "Birds, rain, crickets and the sea in Story Mode."],
-	["text_speed", "Text speed", "choice", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"], ["instant", "Instant"]], "How fast letters appear in conversations. Hold Z to speed through."],
+	["text_speed", "Text speed", "choice", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"], ["instant", "Instant"]], "How fast letters appear in conversations. Hold {talk} to speed through."],
 	["clock", "Clock", "choice", [["game", "Game time"], ["pc", "PC clock"], ["day", "Always day"]], "Game time: 24 min/day. PC clock: your local time."],
 	["weather", "Weather", "bool", [], "Rain, clouds and storms in Story Mode."],
 	["hud", "Clock on screen", "bool", [], "The small clock, weather and partner HP while walking."],
@@ -35,9 +35,11 @@ const ROWS := [
 	["battle_speed", "Combat speed", "choice", [["1x", "1x"], ["2x", "2x"], ["3x", "3x"], ["4x", "4x"]], "1x is slowest. Faster speeds do not change damage."],
 	["reduced_motion", "Reduced motion", "bool", [], "Fewer flashes, shakes and moving effects."],
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
-	["run_style", "Running", "choice", [["toggle", "Toggle"], ["hold", "Hold"]], "Toggle: tap Shift to switch. Hold: run while Shift is held."],
-	["partner", "Partner follows", "bool", [], "Your lead hero walks behind you outdoors. Face them and press Z to talk."],
+	["run_style", "Running", "choice", [["toggle", "Toggle"], ["hold", "Hold"]], "Toggle: tap {run} to switch. Hold: run while {run} is held."],
+	["partner", "Partner follows", "bool", [], "Your lead hero walks behind you outdoors. Face them and press {talk} to talk."],
 	["graphics", "Graphics", "choice", [["quality", "Quality"], ["balanced", "Balanced"], ["performance", "Performance"]], "Balanced: fewer effects. Performance: fastest, pixel-size text."],
+	["keys", "Change keys", "open", [], "See every action's key and controller button, and pick your own."],
+	["keys_reset", "Reset keys", "reset", [], "Put every key and button back to how the game came."],
 	["", "Back", "back", [], "Close the options."],
 ]
 
@@ -50,6 +52,7 @@ var _t := 0.0
 var _opened_frame := 0
 var _closing := false
 var _stick := Vector2i.ZERO
+var _keys: KeysScreen = null   # Change keys, open over this screen
 
 
 func _ready() -> void:
@@ -91,7 +94,7 @@ func _value_rect(i: int) -> Rect2:
 # ================================================================== input
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _closing or Engine.get_process_frames() == _opened_frame:
+	if not is_visible_in_tree() or _closing or Engine.get_process_frames() == _opened_frame or is_instance_valid(_keys):
 		return
 	if event is InputEventMouseMotion:
 		var i := _row_at(event.position)
@@ -223,6 +226,15 @@ func _change(dir: int, press: bool) -> void:
 				main.call("sfx", "menu_back")
 				close()
 			return
+		"open":
+			if press or dir > 0:
+				open_keys()
+			return
+		"reset":
+			if not press:
+				return
+			KeyBindings.reset(s)
+			main.call("sfx", "toggle_off")
 		"bool":
 			s[key] = not (bool(main.call("is_fullscreen")) if key == "fullscreen" else bool(s.get(key, false)))
 			main.call("sfx", "toggle_on" if bool(s[key]) else "toggle_off")
@@ -280,6 +292,16 @@ func _applied(key: String) -> void:
 	main.call("save_now")
 
 
+## OPTIONS > CONTROLS > Change keys (scripts/ui/keys_screen.gd), over this screen until it closes.
+func open_keys() -> KeysScreen:
+	main.call("sfx", "menu_open")
+	_keys = KeysScreen.new()
+	_keys.main = main
+	add_child(_keys)
+	_keys.closed.connect(func(): _opened_frame = Engine.get_process_frames())
+	return _keys
+
+
 func close() -> void:
 	if _closing:
 		return
@@ -329,8 +351,14 @@ func _draw() -> void:
 				draw_string(_font, Vector2(v.position.x + 5, baseline), "<", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, arrow)
 				draw_string(_font, Vector2(v.position.x, baseline), ">", HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, arrow)
 				draw_string(_font, Vector2(v.position.x, baseline), name, HORIZONTAL_ALIGNMENT_CENTER, v.size.x, FONT_SIZE, INK)
+			"open":
+				var shown := "%s: talk   >" % KeyBindings.hint("ui_accept", s)
+				draw_string(_font, Vector2(v.position.x, _baseline(v)), shown, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK)
+			"reset":
+				draw_string(_font, Vector2(v.position.x, _baseline(v)), "All default" if KeyBindings.is_default(s) else "Your own keys", HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK if sel else Color("d4c5ac"))
 	draw_rect(INFO, Color("20364f"))
 	var help := "Left/Right: choose a tab. Down: open its settings." if _tabs_focused else str(ROWS[index][4])
+	help = help.replace("{talk}", KeyBindings.hint("ui_accept", s)).replace("{run}", KeyBindings.hint("field_run", s))
 	draw_string(_font, Vector2(INFO.position.x + 9, INFO.position.y + 16), help, HORIZONTAL_ALIGNMENT_LEFT, INFO.size.x - 18, HELP_SIZE, Color("f1dbaa"))
 
 
