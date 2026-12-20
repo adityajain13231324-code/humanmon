@@ -65,7 +65,7 @@
  "start_thought": [
   "(Everyone's outside talking about last night's shooting star.)",
   "(Mom is waiting out front.)",
-  "(Arrow keys / WASD: walk.  {run}.  Z: talk.  Esc: menu.)"
+  "(Arrow keys / WASD: walk.  {run}.  {talk}: talk.  Esc: menu.)"
  ],
  "events": {
   "choose_starter": {

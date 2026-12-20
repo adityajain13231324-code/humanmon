@@ -355,9 +355,9 @@ func _draw() -> void:
 		var alpha := minf(1.0, _toast_t * 3.0)
 		GauntletUI.text(self, Vector2(20, 349), _toast, 12, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, 598, alpha)
 	elif _picking:
-		GauntletUI.text(self, Vector2(20, 349), "←/→  ±1    ↑/↓  ±10    Z  Confirm    Esc  Cancel", 11, GauntletUI.TEXT_DIM)
+		GauntletUI.text(self, Vector2(20, 349), "←/→  ±1    ↑/↓  ±10    %s  Confirm    Esc  Cancel" % KeyBindings.hint("ui_accept"), 11, GauntletUI.TEXT_DIM)
 	else:
-		GauntletUI.text(self, Vector2(20, 349), "↑/↓  Browse    Z  Select    Esc  Back", 11, GauntletUI.TEXT_DIM)
+		GauntletUI.text(self, Vector2(20, 349), "↑/↓  Browse    %s  Select    Esc  Back" % KeyBindings.hint("ui_accept"), 11, GauntletUI.TEXT_DIM)
 
 
 func _draw_goods() -> void:

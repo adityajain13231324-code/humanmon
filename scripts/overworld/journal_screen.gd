@@ -168,7 +168,7 @@ func _draw() -> void:
 	var linked := HeroCodex.linked_count(story, _content)
 	var total: int = (HeroCodex.catalog(_content)["ids"] as Array).size()
 	GauntletUI.text(self, Vector2(14, 350), "Stones awakened %d / 6   •   Humandex %d / %d linked" % [awake, linked, total], 11, GauntletUI.TEXT_DIM)
-	GauntletUI.text(self, Vector2(330, 350), "Up/Down: pick   Z or M: show on map   Esc: back", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 296)
+	GauntletUI.text(self, Vector2(330, 350), "Up/Down: pick   %s or M: show on map   Esc: back" % KeyBindings.hint("ui_accept"), 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 296)
 
 
 func _draw_next() -> void:

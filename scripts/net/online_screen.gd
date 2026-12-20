@@ -95,7 +95,7 @@ func _rebuild() -> void:
 			lines.append("Waiting for a friend to join...")
 		_text("\n".join(lines), Rect2(x, 140, w, 80), 13)
 		var via := "fast connection" if net.transport == "ws" else "safe mode for strict wifi"
-		var tip := "On the map, click a friend or face them and press Z to wave or battle." if not lobby else "Next: ENTER YOUR WORLD. On the map, click a friend to wave or battle."
+		var tip := "On the map, click a friend or face them and press %s to wave, battle or trade." % KeyBindings.hint("ui_accept") if not lobby else "Next: ENTER YOUR WORLD. On the map, click a friend to wave or battle."
 		_text("Connected (%s). %s" % [via, tip], Rect2(x, 222, w, 32), 10, GauntletUI.GOOD)
 		if lobby:
 			first = _two("ENTER YOUR WORLD", _enter, "LEAVE ROOM", _leave)
@@ -143,7 +143,7 @@ func _rebuild() -> void:
 			_note(x, w)
 		else:
 			_text("Play with friends on the same maps. You each keep your own story and team.", Rect2(x, 58, w, 44), 14)
-			_text("Click a friend on the map (or face them and press Z) to wave or battle. Trading comes later.", Rect2(x, 100, w, 40), 12, GauntletUI.TEXT_DIM)
+			_text("Click a friend on the map (or face them and press %s) to wave, battle or trade." % KeyBindings.hint("ui_accept"), Rect2(x, 100, w, 40), 12, GauntletUI.TEXT_DIM)
 		if _error != "":
 			_text(_error, Rect2(x, 140, w, 30), 11, GauntletUI.BAD)
 		first = _button("HOST A ROOM", Rect2(x + w * 0.5 - 110, 174, 220, 32), _host)

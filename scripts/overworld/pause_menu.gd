@@ -900,7 +900,7 @@ func _draw_main() -> void:
 					draw_rect(Rect2(icon + Vector2(x, y) * 2, Vector2(2, 2)), Color(ICONS[i].lightened(0.25) if sel else ICONS[i], a))
 		GauntletUI.text(self, r.position + Vector2(42 + dx, 12), LABELS[i], 13, GauntletUI.choice_text(sel), HORIZONTAL_ALIGNMENT_LEFT, -1, a)
 		GauntletUI.text(self, r.position + Vector2(42 + dx, 23), SUBS[i], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
-	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   Z: open   Esc: close", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
+	GauntletUI.text(self, Vector2(LIST.position.x, 340), "Arrows / mouse   %s: open   Esc: close" % KeyBindings.hint("ui_accept"), 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, LIST.size.x, a)
 
 
 func _draw_confirm() -> void:
@@ -924,7 +924,8 @@ func _draw_team() -> void:
 	# title
 	var head := "THE GAUNTLET"
 	GauntletUI.ribbon(self, Rect2(20, 12 - (1.0 - k) * 40.0, 276, 26), head, 15, k)
-	var hint := "Z: pick, then Z on another to swap   Esc: back" if page == "team" else "Z: use   Esc: back"
+	var tk := KeyBindings.hint("ui_accept")
+	var hint := ("%s: pick, then %s on another to swap   Esc: back" % [tk, tk]) if page == "team" else "%s: use   Esc: back" % tk
 	if _swap_from >= 0:
 		hint = "Now pick where %s goes   Esc: cancel" % content.characters[str(party[_swap_from])].name
 	# the Gauntlet
@@ -1028,7 +1029,7 @@ func _draw_bag_target() -> void:
 		GauntletUI.text(self, row.position + Vector2(0, 17), "Lv %d" % Progression.level_of(story, id), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 263)
 		GauntletUI.bar(self, Rect2(row.position + Vector2(52, 24), Vector2(139, 7)), float(hp.x) / hp.y)
 		GauntletUI.text(self, row.position + Vector2(0, 32), "%d / %d" % [hp.x, hp.y], 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 263)
-	GauntletUI.text(self, Vector2(26, 349), "↑/↓  Target     Z  Use     Esc  Back", 11, GauntletUI.TEXT_DIM)
+	GauntletUI.text(self, Vector2(26, 349), "↑/↓  Target     %s  Use     Esc  Back" % KeyBindings.hint("ui_accept"), 11, GauntletUI.TEXT_DIM)
 	if _sub >= party.size():
 		return
 	var id := str(party[_sub])
@@ -1110,7 +1111,7 @@ func _draw_bag() -> void:
 	if it != null:
 		GauntletUI.text(self, Vector2(367, 267), "In bag: %d" % int(bag.get(selected, 0)), 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 248)
 	var usable := _bag_can_use()
-	var action := "Z / Enter: open map" if selected == "town_map" else "Z / Enter: choose a target"
+	var action := ("%s / Enter: open map" if selected == "town_map" else "%s / Enter: choose a target") % KeyBindings.hint("ui_accept")
 	if not usable:
 		action = "Key item" if _pocket == 2 else ("Everyone is at full HP" if it != null and it.kind == "heal" and not _party().is_empty() else "Battle only" if _pocket == 1 or (it != null and it.kind != "heal") else "No partner to treat")
 	GauntletUI.card(self, BAG_ACTION, usable, 1.0, 0.0 if _reduced() else _t)

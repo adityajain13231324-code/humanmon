@@ -379,9 +379,9 @@ func _draw() -> void:
 		_draw_hand()
 	if _toast_t > 0.0:
 		GauntletUI.text(self, Vector2(203, 25), _toast, 12, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, 313)
-	var help := "Z  Actions     Q/E  Boxes     S  Sort     Esc  Back"
+	var help := "%s  Actions     Q/E  Boxes     S  Sort     Esc  Back" % KeyBindings.hint("ui_accept")
 	if _holding():
-		help = "Z  Put down or swap     Q/E  Boxes     Esc  Put back"
+		help = "%s  Put down or swap     Q/E  Boxes     Esc  Put back" % KeyBindings.hint("ui_accept")
 	GauntletUI.text(self, Vector2(15, 350), help, 11, GauntletUI.TEXT_DIM)
 	if not _action_buttons.is_empty():
 		draw_rect(Rect2(0, 0, 640, 360), Color("0b0b1480"))

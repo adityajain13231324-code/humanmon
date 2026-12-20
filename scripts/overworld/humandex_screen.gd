@@ -139,10 +139,10 @@ func _toggle_form() -> void:
 
 func _page_hint() -> String:
 	if not _notes_page and not _form:
-		return "Z: Field notes"
+		return "%s: Field notes" % KeyBindings.hint("ui_accept")
 	if _notes_page and _has_form():
-		return "Z: Alt form"
-	return "Z: Stats"
+		return "%s: Alt form" % KeyBindings.hint("ui_accept")
+	return "%s: Stats" % KeyBindings.hint("ui_accept")
 
 
 func _sync_sprite() -> void:

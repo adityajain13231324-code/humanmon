@@ -556,7 +556,7 @@ func _draw() -> void:
 		if picked:
 			GauntletUI.text(self, r.position + Vector2(0, 18), "PICKED", 9, GauntletUI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8)
 
-	var hints := "Z: choose fighter  -  Esc: Arena" if training_picker else "Z: add / remove  -  ^: move up  -  Esc: back"
+	var hints := ("%s: choose fighter  -  Esc: Arena" if training_picker else "%s: add / remove  -  ^: move up  -  Esc: back") % KeyBindings.hint("ui_accept")
 	if _page_count() > 1:
 		hints += "  -  PgUp / PgDn: roster"
 	GauntletUI.text(self, Vector2(12, 350), hints, 11, Color("fff0c8"))

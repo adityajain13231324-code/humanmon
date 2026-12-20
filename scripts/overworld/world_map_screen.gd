@@ -198,7 +198,7 @@ func _draw() -> void:
 	_draw_info()
 	if rift_open:
 		GauntletUI.text(self, Vector2(262, 31), "RIFT OPEN", 11, RIFT_BLUE)
-		GauntletUI.text(self, Vector2(14, 350), "Click a place twice or press Z: Rift travel   Esc: back", 10, GauntletUI.TEXT_DIM)
+		GauntletUI.text(self, Vector2(14, 350), "Click a place twice or press %s: Rift travel   Esc: back" % KeyBindings.hint("ui_accept"), 10, GauntletUI.TEXT_DIM)
 	else:
 		GauntletUI.text(self, Vector2(14, 350), "Arrows / mouse: look around   Esc: back", 10, GauntletUI.TEXT_DIM)
 	GauntletUI.text(self, Vector2(330, 350), "Red pin: you   Gold star: next step", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 296)
@@ -394,7 +394,7 @@ func _draw_go() -> void:
 	if ok and not _reduced():
 		var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 		draw_rect(GO.grow(2.0), Color(RIFT_BLUE, 0.25 + 0.35 * pulse), false, 2.0)
-	GauntletUI.text(self, GO.position + Vector2(0, 19), "RIFT TRAVEL (Z)", 13, GauntletUI.choice_text(ok) if ok else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, GO.size.x)
+	GauntletUI.text(self, GO.position + Vector2(0, 19), "RIFT TRAVEL (%s)" % KeyBindings.hint("ui_accept"), 13, GauntletUI.choice_text(ok) if ok else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, GO.size.x)
 	var why := _note if _note_t > 0.0 else ""
 	if not ok and why == "":
 		why = reason(selected)

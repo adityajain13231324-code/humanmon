@@ -1650,7 +1650,8 @@ func _talk_flags() -> Dictionary:
 func _vars(hero_id := "") -> Dictionary:
 	var id := hero_id if hero_id != "" else str(story.get("starter", ""))
 	var v := {"name": str(story.get("name", Story.DEFAULT_NAME)), "hero": "your hero", "stone": "",
-		"run": "Hold Shift: run" if _hold_to_run() else "Shift: run / walk"}
+		"run": ("Hold %s: run" if _hold_to_run() else "%s: run / walk") % KeyBindings.hint("field_run"),
+		"talk": KeyBindings.hint("ui_accept"), "back": KeyBindings.hint("ui_cancel")}
 	var content: ContentDB = main.get("content")
 	if id != "" and content.characters.has(id):
 		var d: CharacterDef = content.characters[id]
@@ -2514,7 +2515,7 @@ func _starter_picker(prompt: String) -> String:
 		card.add_child(ds)
 		cards.append(card)
 	var hint := Label.new()
-	hint.text = "Left/Right: look    Z: choose    X: not yet"
+	hint.text = "Left/Right: look    %s: choose    %s: not yet" % [KeyBindings.hint("ui_accept"), KeyBindings.hint("ui_cancel")]
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Color.WHITE)
 	hint.add_theme_color_override("font_outline_color", Color("202028"))

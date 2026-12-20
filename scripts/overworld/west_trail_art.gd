@@ -57,7 +57,7 @@ func _draw() -> void:
 	if show_hint:
 		draw_rect(Rect2(44, 873, 76, 15), Color("162031"))
 		draw_rect(Rect2(44, 873, 76, 15), Color("efc175"), false)
-		draw_string(ThemeDB.fallback_font, Vector2(44, 883), "Z / Enter  Read", HORIZONTAL_ALIGNMENT_CENTER, 76, 9, TEXT)
+		draw_string(ThemeDB.fallback_font, Vector2(44, 883), "%s  Read" % KeyBindings.hint("ui_accept"), HORIZONTAL_ALIGNMENT_CENTER, 76, 9, TEXT)
 
 
 func _sapling(feet: Vector2) -> void:

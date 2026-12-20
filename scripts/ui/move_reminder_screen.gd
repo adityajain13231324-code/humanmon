@@ -225,7 +225,7 @@ func _draw() -> void:
 			var sp := Progression.is_special_move(content.get_character(hero), content, m.id)
 			GauntletUI.text(self, r.position + Vector2(0, 20), "SPECIAL" if sp else "%d PP" % m.pp, 11, GauntletUI.GOLD if sp else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 10)
 	_draw_info(content)
-	var help := "Z: choose     Esc: back" if step != "hero" else "Z: choose a hero     Esc: leave"
+	var help := ("%s: choose     Esc: back" if step != "hero" else "%s: choose a hero     Esc: leave") % KeyBindings.hint("ui_accept")
 	GauntletUI.text(self, Vector2(0, 352), help, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 640)
 	if _note != "":
 		GauntletUI.card(self, Rect2(120, 300, 400, 30), true, 1.0, _t)
