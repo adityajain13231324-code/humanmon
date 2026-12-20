@@ -182,7 +182,23 @@ func run() -> void:
 	release.action = "ui_accept"
 	release.pressed = false
 	Input.parse_input_event(release)
-	check(await wait_for(func(): return heard.any(func(d): return str(d.get("k")) == "emote"), 3.0), "Z while facing a friend waves at them")
+	check(await wait_for(func(): return world.get_node_or_null("OnlineChoice") != null, 3.0), "Z while facing a friend opens WAVE / BATTLE / CANCEL")
+	var choice := world.get_node_or_null("OnlineChoice")
+	var labels: Array = []
+	var wave_btn: Button = null
+	if choice != null:
+		for c in choice.get_children():
+			if c is Button:
+				labels.append((c as Button).text)
+				if (c as Button).text == "WAVE":
+					wave_btn = c
+	check(labels == ["WAVE", "BATTLE", "CANCEL"], "...with those three buttons (%s)" % [labels])
+	check(not world.call("_movement_allowed"), "...and you stand still while it is open")
+	if wave_btn != null:
+		wave_btn.pressed.emit()
+	await frames(2)
+	check(world.get_node_or_null("OnlineChoice") == null and world.call("_movement_allowed"), "WAVE closes it and you can walk again")
+	check(await wait_for(func(): return heard.any(func(d): return str(d.get("k")) == "emote"), 3.0), "WAVE waves at the friend")
 	check(world.player.get("_emote") != null and is_instance_valid(world.player.get("_emote")), "...and you wave on your screen too")
 	check(world.dialog == null or not world.dialog.active, "...without opening a talk box")
 	friend.say({"k": "emote", "e": "bond_hearts"})
@@ -190,6 +206,26 @@ func run() -> void:
 	friend.say({"k": "emote", "e": "../../evil"})
 	await frames(5)
 	check(true, "an unknown emote from a friend is ignored")
+	# a click (or a tap) on the friend opens the same box, from anywhere on screen
+	var at: Vector2 = ghost().get_global_transform_with_canvas() * Vector2(0, -20)
+	check(layer().call("ghost_at", at) != "", "a click on the friend's sprite finds the friend")
+	check(layer().call("ghost_at", at + Vector2(200, 200)) == "", "...and a click elsewhere doesn't")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = at
+	layer().call("_unhandled_input", click)
+	check(world.get_node_or_null("OnlineChoice") != null, "clicking the friend opens WAVE / BATTLE / CANCEL")
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await frames(3)
+	var esc_up := InputEventAction.new()
+	esc_up.action = "ui_cancel"
+	esc_up.pressed = false
+	Input.parse_input_event(esc_up)
+	check(world.get_node_or_null("OnlineChoice") == null and world.menu == null, "Esc closes the box (and doesn't open the field menu)")
 	var badge := world.get_node_or_null("OnlineBadge") as Label
 	check(badge != null and badge.visible and badge.text.contains(friend.room) and badge.text.contains("2 players"), "the corner shows ONLINE, the code and 2 players (%s)" % (badge.text if badge else "none"))
 

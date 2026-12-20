@@ -21,7 +21,8 @@ signal failed(code: String, text: String)
 
 const VERSION := 1
 const CONFIG := "res://data/online.json"
-const WAKE_TIMEOUT := 90.0      # Render's free plan can take about a minute to wake up
+const WAKE_TIMEOUT := 150.0     # Render's free plan naps after 15 idle minutes and can take a minute or more to wake
+const PREWAKE_EVERY := 120.0    # the game pokes the server at most this often while nobody is online (see prewake)
 const WS_OPEN_TIMEOUT := 8.0
 const POLL_TIMEOUT := 35.0      # the server holds a poll for up to 20 s
 const PING_EVERY := 5.0
@@ -29,7 +30,7 @@ const RECONNECT_TRIES := 4
 
 const MESSAGES := {
 	"no_server": "No online server is set up yet.",
-	"unreachable": "Can't reach the online server. Check your internet. On college or hotel wifi, open a web page first and sign in to the wifi.",
+	"unreachable": "The online server didn't answer in time. It naps when nobody has played for a while: press HOST or JOIN again in a few seconds. If it keeps failing, check your internet (on college wifi, open any web page first).",
 	"no_room": "No room with that code. Check the letters with your friend.",
 	"room_full": "That room already has 4 players.",
 	"version": "Your game and the online server are different versions. Get the newest game.",
@@ -59,16 +60,22 @@ var _rx_busy := false
 var _http_fail := 0
 var _ping_t := 0.0
 var _make_room := false         # the next join may recreate its old code (after a dropped connection)
+var _prewoke_ms := -1000000     # when prewake last poked the server
 
 
 ## The one client for the whole game.
+static var _shared: OnlineClient
+
 static func shared() -> OnlineClient:
 	var tree := Engine.get_main_loop() as SceneTree
 	var c := tree.root.get_node_or_null("OnlineClient") as OnlineClient
+	if c == null and is_instance_valid(_shared) and not _shared.is_queued_for_deletion():
+		c = _shared   # made earlier this frame and still waiting to be added: never make a second one
 	if c == null:
 		c = OnlineClient.new()
 		c.name = "OnlineClient"
 		tree.root.add_child.call_deferred(c)
+	_shared = c
 	return c
 
 
@@ -112,6 +119,29 @@ func _ready() -> void:
 	add_child(_tx)
 	if server == "":
 		server = configured_server()
+
+
+## Pokes the server awake in the background, so it is ready by the time a player opens the online menu. Render's
+## free plan sleeps after 15 idle minutes and takes about a minute to wake; the game calls this when it starts and
+## when a menu that leads online opens. One plain GET (a sleeping Render service wakes on any request, even one a
+## browser then refuses to read). Never more than once every PREWAKE_EVERY seconds, and not while connected.
+func prewake() -> void:
+	if not is_inside_tree():
+		await ready
+	if server == "":
+		server = configured_server()
+	if server == "" or status != "offline" or DisplayServer.get_name() == "headless":
+		return   # (headless: tests and tools never poke the real server)
+	var now := Time.get_ticks_msec()
+	if now - _prewoke_ms < int(PREWAKE_EVERY * 1000.0):
+		return
+	_prewoke_ms = now
+	var req := HTTPRequest.new()
+	req.timeout = 30.0
+	add_child(req)
+	req.request_completed.connect(func(_a, _b, _c, _d): req.queue_free())
+	if req.request(server + "/", [], HTTPClient.METHOD_GET) != OK:
+		req.queue_free()
 
 
 func in_room() -> bool:
@@ -213,6 +243,9 @@ func _start(code: String, player_name: String, state: Dictionary, reconnect: boo
 func _wake(gen: int) -> bool:
 	var started := Time.get_ticks_msec()
 	while gen == _gen and Time.get_ticks_msec() - started < WAKE_TIMEOUT * 1000.0:
+		var secs := int((Time.get_ticks_msec() - started) / 1000.0)
+		if secs >= 4 and status in ["waking", "reconnecting"]:
+			_set_status(status, "Waking up the online server... %ds" % secs)
 		var req := HTTPRequest.new()
 		req.timeout = 20.0
 		add_child(req)

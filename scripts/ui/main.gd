@@ -195,6 +195,7 @@ func _ready() -> void:
 	else:
 		apply_window_mode()
 	add_child(_toast_overlay)
+	OnlineClient.shared().prewake()   # the free online server takes a minute to wake: start it now, in the background
 	show_launch()
 
 
@@ -854,6 +855,10 @@ func show_launch() -> void:
 		b_load.text = "Load Game"
 		b_load.pressed.connect(func(): open_story_slots("load", b_load))
 		story_buttons.insert(1, b_load)
+	var b_multi := Button.new()
+	b_multi.text = "Multiplayer"
+	b_multi.pressed.connect(func(): show_multiplayer(b_multi))
+	story_buttons.append(b_multi)
 	var b_custom := Button.new()
 	b_custom.text = "Custom Hero"
 	b_custom.pressed.connect(show_character_creator)
@@ -875,6 +880,42 @@ func show_launch() -> void:
 	for btn in story_buttons + [b_arena, b_help, b_opts, b_quit]:
 		root.add_choice(btn)
 	(story_buttons[0] as Button).grab_focus()
+
+
+## MULTIPLAYER on the title screen: the online box (scripts/net/online_screen.gd) with a note on how it works.
+## Hosting or joining keeps your own world and save; ENTER YOUR WORLD then loads your story with friends in it.
+func show_multiplayer(back_focus: Control = null) -> OnlineScreen:
+	var box := OnlineScreen.new()
+	box.name = "Multiplayer"
+	box.main = self
+	box.lobby = true
+	box.story = progress.get("story", {})
+	add_child(box)
+	box.closed.connect(func():
+		if back_focus != null and is_instance_valid(back_focus) and back_focus.is_visible_in_tree():
+			back_focus.grab_focus())
+	return box
+
+
+## A friend battle (scripts/net/versus_link.gd): your team against your friend's, over the online room.
+## Nothing in the save changes (no XP, HP or items), and afterwards you are back where you stood.
+func start_versus(link: VersusLink) -> void:
+	music("battle")
+	ambience_stop()
+	battle_context = "versus"
+	var b: Control = BATTLE_SCENE.instantiate()
+	b.set("main", self)
+	b.set("party_ids", [])
+	b.set("encounter_id", VersusBattle.ENCOUNTER)
+	b.set("options", {"versus": link})
+	b.set("background", story_background())
+	_set_screen(b, true)
+
+
+func versus_done(link: VersusLink) -> void:
+	if link != null and is_instance_valid(link):
+		link.close()
+	show_overworld()
 
 
 ## The OPTIONS screen (scripts/ui/settings_screen.gd) over whatever is showing. Focus goes back to

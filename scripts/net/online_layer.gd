@@ -25,6 +25,12 @@ var _last_busy := false
 var _state_t := 0.0
 var _colour := {}                  # peer id -> tint index, stable while they stay in the room
 var _badge: Label                  # "ONLINE  SUZY  2 players" in the corner while you're in a room
+## Friend battles: the challenge I sent and am waiting on ({"id", "seed", "spec", "t"}), and the box on screen
+## (WAVE / BATTLE, or a friend's challenge). While the box is up the field is paused (ow.busy).
+var _ask: Dictionary = {}
+var _box: GoldDialog
+var _was_busy := false
+const ASK_WAIT := 30.0
 
 
 static func mount(ow_: Node, actors: Node2D) -> OnlineLayer:
@@ -183,6 +189,24 @@ func _apply_look(g: Dictionary, look: Variant) -> void:
 
 
 func _on_said(from: String, d: Dictionary) -> void:
+	match str(d.get("k", "")):
+		"vs_ask":
+			_on_challenge(from, d)
+			return
+		"vs_yes":
+			if str(_ask.get("id", "")) == from and int(d.get("seed", -1)) == int(_ask.get("seed", -2)):
+				var spec: Dictionary = _ask["spec"]
+				_ask = {}
+				_start_battle(from, 0, spec, d.get("spec", {}), int(d["seed"]))
+			return
+		"vs_no":
+			if str(_ask.get("id", "")) == from:
+				_ask = {}
+				var why := str(d.get("why", ""))
+				_toast("%s %s" % [_peer_name(from), {"busy": "is busy right now. Try again in a moment.",
+						"version": "has a different version of the game, so you can't battle yet.",
+						"team": "has no team to battle with yet."}.get(why, "said no to a battle this time.")])
+			return
 	if str(d.get("k", "")) == "emote":
 		var e := str(d.get("e", ""))
 		var friend: Dictionary = ghosts.get(from, {})
@@ -241,21 +265,162 @@ func _advance_ghost(g: Dictionary) -> void:
 
 ## Z while facing a friend (and nobody from your story in the way): wave hello. They see it over your head too.
 func _unhandled_input(event: InputEvent) -> void:
-	if net == null or not net.in_room() or ghosts.is_empty():
+	if net == null or not net.in_room() or ghosts.is_empty() or _box != null:
 		return
-	if not event.is_action_pressed("ui_accept") or event.is_echo():
+	# a click or a tap on a friend opens the WAVE / BATTLE box (anywhere on screen, no need to stand next to them)
+	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var tap := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
+	if click or tap:
+		var hit := ghost_at((event as InputEventMouseButton).position if click else (event as InputEventScreenTouch).position)
+		if hit != "" and _can_open():
+			get_viewport().set_input_as_handled()
+			open_choice(hit)
+		return
+	if not event.is_action_pressed("ui_accept") or event.is_echo() or not _can_open():
 		return
 	var p := _player()
-	if p == null or p.moving or not bool(ow.call("_movement_allowed")):
-		return
 	var front: Vector2i = p.cell + TownMap.DIRS.get(p.facing, Vector2i.ZERO)
 	if ow.call("_occupant", front) != null or (ow.get("map") as TownMap).sign_at(front) != "":
 		return   # a person or sign from your own story comes first
+	# the friend in front of you; if nobody is, a friend right beside you (they may still be stepping in)
+	var near := ""
 	for id in ghosts.keys():
-		if (ghosts[id]["actor"] as Actor).cell == front:
-			get_viewport().set_input_as_handled()
-			wave(id)
-			return
+		var c: Vector2i = (ghosts[id]["actor"] as Actor).cell
+		if c == front:
+			near = id
+			break
+		if near == "" and maxi(absi(c.x - p.cell.x), absi(c.y - p.cell.y)) <= 1:
+			near = id
+	if near != "":
+		get_viewport().set_input_as_handled()
+		open_choice(near)
+
+
+func _can_open() -> bool:
+	var p := _player()
+	return p != null and not p.moving and bool(ow.call("_movement_allowed"))
+
+
+## The friend drawn under a screen point (a click or a tap), or "".
+func ghost_at(screen_pos: Vector2) -> String:
+	for id in ghosts.keys():
+		var a: Actor = ghosts[id]["actor"]
+		var xf := a.get_global_transform_with_canvas()
+		var r := Rect2(xf * Vector2(-22, -52), Vector2.ZERO).expand(xf * Vector2(22, 10))
+		if r.has_point(screen_pos):
+			return id
+	return ""
+
+
+# ---------------------------------------------------------------- friend battles
+
+## Facing a friend and pressing Z: WAVE, BATTLE or CANCEL.
+func open_choice(id: String) -> void:
+	_show_box(_peer_name(id).to_upper(), "Say hi, or battle %s team against team?" % _peer_name(id),
+			[["WAVE", func(): _close_box(); wave(id)], ["BATTLE", func(): _close_box(); challenge(id)], ["CANCEL", _close_box]])
+
+
+## Sends a friend a challenge with your team. The battle starts when they say yes.
+func challenge(id: String) -> void:
+	if not _ask.is_empty():
+		_toast("Still waiting for %s to answer." % _peer_name(str(_ask["id"])))
+		return
+	var spec := VersusBattle.team_spec(_story())
+	if (spec["ids"] as Array).is_empty():
+		_toast("You need a team before you can battle.")
+		return
+	_ask = {"id": id, "seed": randi() % 1000000000, "spec": spec, "t": 0.0}
+	net.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(_content()), "spec": spec, "seed": _ask["seed"]}, id)
+	_toast("You asked %s to battle. Waiting for an answer..." % _peer_name(id))
+
+
+func _on_challenge(from: String, d: Dictionary) -> void:
+	if _busy() or _box != null or not _ask.is_empty():
+		net.say({"k": "vs_no", "why": "busy"}, from)
+		return
+	if int(d.get("v", 0)) != VersusBattle.VERSION or int(d.get("cv", 0)) != VersusBattle.content_version(_content()):
+		net.say({"k": "vs_no", "why": "version"}, from)
+		_toast("%s wants to battle, but your games are different versions." % _peer_name(from))
+		return
+	var mine := VersusBattle.team_spec(_story())
+	if (mine["ids"] as Array).is_empty():
+		net.say({"k": "vs_no", "why": "team"}, from)
+		return
+	var seed := int(d.get("seed", 0))
+	var theirs: Variant = d.get("spec", {})
+	_show_box("BATTLE!", "%s wants to battle! Your team against theirs. Nothing in either save changes." % _peer_name(from), [
+		["YES", func():
+			_close_box()
+			net.say({"k": "vs_yes", "spec": mine, "seed": seed}, from)
+			_start_battle(from, 1, theirs, mine, seed)],
+		["NO", func():
+			_close_box()
+			net.say({"k": "vs_no", "why": "no"}, from)],
+	])
+
+
+func _start_battle(peer: String, viewer: int, host_spec: Variant, guest_spec: Variant, seed: int) -> void:
+	var content := _content()
+	var h := VersusBattle.clean_spec(content, host_spec)
+	var g := VersusBattle.clean_spec(content, guest_spec)
+	if h.is_empty() or g.is_empty() or not net.peers.has(peer):
+		_toast("The battle couldn't start. Try again.")
+		return
+	var link := VersusLink.start(net, peer, viewer, content, h, g, seed)
+	ow.get("main").call("start_versus", link)
+
+
+func _show_box(title_: String, text: String, buttons: Array) -> void:
+	_close_box()
+	_was_busy = bool(ow.get("busy"))
+	ow.set("busy", true)   # the field waits while the box is up (and friends see you're busy)
+	_box = GoldDialog.new()
+	_box.name = "OnlineChoice"
+	_box.title = title_
+	_box.box = Rect2(150, 120, 340, 128)
+	_box.add_child(GoldDialog.label(text, Rect2(166, 138, 308, 52), 13))
+	var w := (300.0 - 10.0 * (buttons.size() - 1)) / buttons.size()
+	var made: Array = []
+	for i in buttons.size():
+		var b := GoldDialog.gold_button(str(buttons[i][0]), Rect2(170 + i * (w + 10), 202, w, 30))
+		b.pressed.connect(buttons[i][1])
+		_box.add_child(b)
+		made.append(b)
+	for i in made.size():
+		var b: Button = made[i]
+		b.focus_neighbor_left = b.get_path_to(made[i - 1]) if i > 0 else NodePath(".")
+		b.focus_neighbor_right = b.get_path_to(made[i + 1]) if i < made.size() - 1 else NodePath(".")
+		b.focus_neighbor_top = NodePath(".")
+		b.focus_neighbor_bottom = NodePath(".")
+	_box.on_cancel = buttons.back()[1]
+	ow.add_child(_box)
+	(made[0] as Button).grab_focus.call_deferred()
+
+
+func _close_box() -> void:
+	if _box != null and is_instance_valid(_box):
+		_box.queue_free()
+		ow.set("busy", _was_busy)
+	_box = null
+
+
+func _peer_name(id: String) -> String:
+	return str((net.peers.get(id, {}) as Dictionary).get("name", "Your friend"))
+
+
+func _story() -> Dictionary:
+	var st: Variant = ow.get("story")
+	return st if typeof(st) == TYPE_DICTIONARY else {}
+
+
+func _content() -> ContentDB:
+	return ow.get("main").get("content")
+
+
+func _toast(text: String) -> void:
+	var m: Variant = ow.get("main")
+	if m != null and m.has_method("toast"):
+		m.call("toast", text)
 
 
 func wave(id := "") -> void:
@@ -266,6 +431,11 @@ func wave(id := "") -> void:
 
 
 func _update_badge() -> void:
+	if not _ask.is_empty():
+		_ask["t"] = float(_ask["t"]) + get_process_delta_time()
+		if float(_ask["t"]) > ASK_WAIT or not net.peers.has(str(_ask["id"])):
+			_toast("%s didn't answer the battle." % _peer_name(str(_ask["id"])))
+			_ask = {}
 	if _badge == null:
 		return
 	var show := net != null and (net.in_room() or net.status == "reconnecting") and not _busy()

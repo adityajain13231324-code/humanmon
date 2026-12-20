@@ -53,10 +53,15 @@ func add_choice(b: Button) -> void:
 
 
 func _row() -> Vector2:
-	return CLASSIC_ROW if look == "classic" else COASTAL_ROW
+	var row := CLASSIC_ROW if look == "classic" else COASTAL_ROW
+	if buttons.size() > 8:
+		row.y = 21.0   # nine choices (Multiplayer joined the list): a little slimmer so they still fit
+	return row
 
 
 func _gap() -> float:
+	if buttons.size() > 8:
+		return 22.0
 	if buttons.size() > 7:   # Continue, Load, New Story, Custom Hero and the four others
 		return 24.0
 	return 27.0 if look == "classic" else 26.0
@@ -70,6 +75,8 @@ func _top() -> float:
 	var mid := (227.0 if buttons.size() > 6 else 231.0) if look == "classic" else 228.0
 	if buttons.size() > 7:
 		mid = 225.0
+	if buttons.size() > 8:
+		mid = 222.0
 	return roundf(mid - buttons.size() * _gap() * 0.5)
 
 
@@ -151,7 +158,7 @@ func _draw_classic() -> void:
 		GauntletUI.gem(self, Vector2(rect.end.x - 12, rect.get_center().y), 6.0, Color("3c88e8"), 1.0, _t + 0.5)
 	for btn in buttons:
 		var selected := btn == _last_focus
-		draw_string(OPENING.BOLD if selected else OPENING.REGULAR, btn.position + Vector2(0, 17),
+		draw_string(OPENING.BOLD if selected else OPENING.REGULAR, btn.position + Vector2(0, _row().y - 7.0),
 			btn.text, HORIZONTAL_ALIGNMENT_CENTER, CLASSIC_ROW.x, 12, GauntletUI.GOLD_HI if selected else GauntletUI.TEXT)
 	draw_string(OPENING.REGULAR, Vector2(0, 350), "UP / DOWN  CHOOSE     ENTER  SELECT",
 		HORIZONTAL_ALIGNMENT_CENTER, 640, 12, GauntletUI.GOLD_HI)
@@ -179,9 +186,9 @@ func _draw_coastal() -> void:
 		GauntletUI.card(self, rect, true, 1.0, _t)
 	for btn in buttons:
 		var selected := btn == _last_focus
-		OPENING.pixel_label(self, btn.position + Vector2(11, 17), btn.text, 12, GauntletUI.choice_text(selected), selected)
+		OPENING.pixel_label(self, btn.position + Vector2(11, _row().y - 7.0), btn.text, 12, GauntletUI.choice_text(selected), selected)
 		if selected:
-			OPENING.pixel_label(self, btn.position + Vector2(218, 17), ">", 12, OPENING.ICE)
+			OPENING.pixel_label(self, btn.position + Vector2(218, _row().y - 7.0), ">", 12, OPENING.ICE)
 	OPENING.pixel_label(self, Vector2(32, 346), "UP / DOWN  CHOOSE     ENTER  SELECT", 12, OPENING.ICE, false)
 
 

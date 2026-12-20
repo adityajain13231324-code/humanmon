@@ -33,6 +33,8 @@ var _waiting := false
 var _wait_frame := 0
 var _auto_advance_left := -1.0
 var _busy := false
+## A friend battle (options["versus"], scripts/net/versus_link.gd): the friend picks for the other side over the room.
+var _link: VersusLink
 var _typing := false
 ## Local FX rate relative to the previous 1x (the new 2x). The setting labels
 ## describe relative speed against the new slower baseline, not engine time.
@@ -197,6 +199,14 @@ func _ready() -> void:
 	_enemy_home = Vector2(412 if _neon else 404, _ground_y - ENEMY_SIZE + 2)
 	_build()
 	get_viewport().size_changed.connect(_fit_fighter_slots)
+	if options.get("versus") is VersusLink:
+		_link = options["versus"]
+		state = _link.local
+		_sync_display()
+		_play_intro()
+		await _play(_link.opening())
+		_after_events()
+		return
 	var r := BattleEngine.create_battle(content, party_ids, encounter_id, options)
 	if r["state"] == null:
 		_msg.text = "Can't start this battle:\n" + "\n".join((r["errors"] as Array).map(func(e): return str(e)))
@@ -2008,13 +2018,15 @@ func _play_intro() -> void:
 
 func _after_events() -> void:
 	_sync_display()
-	if not state.training and state.result in ["victory", "caught"] and not _xp_done and main != null and main.has_method("award_xp"):
+	if not state.training and not state.versus and state.result in ["victory", "caught"] and not _xp_done and main != null and main.has_method("award_xp"):
 		_xp_done = true
 		_busy = true
 		await _play_xp_events(main.call("award_xp_events", state, party_ids) if main.has_method("award_xp_events") else [])
 		_busy = false
 	if state.result != "":
 		_show_end()
+	elif state.phase == "wait" and _link != null:
+		await _versus_wait()
 	elif state.phase == "replace":
 		_show_team(true)
 	else:
@@ -2723,8 +2735,12 @@ func _show_confirm_quit() -> void:
 	_clear_menu()
 	var spar := BattleEngine.is_route1_spar(state)
 	_msg.text = "End the spar for now?" if spar else ("Run away from this battle?" if story else "Yield and go back to the arena?")
+	if _link != null:
+		_msg.text = "Give up this battle? %s wins." % _link.friend_name()
 	var no := _button("NO, keep fighting", RIGHT.position + Vector2(0, 1), Vector2(RIGHT.size.x, 27), _cancel_menu, true, "wide")
 	var yes := _button("YES, stop sparring" if BattleEngine.is_route1_spar(state) else ("YES, run away" if story else "YES, yield"), RIGHT.position + Vector2(0, 31), Vector2(RIGHT.size.x, 27), func(): _leave(true), true, "wide")
+	if _link != null:
+		yes.text = "YES, give up"
 	_menu_area.add_child(no)
 	_menu_area.add_child(yes)
 	_grid([no, yes], 1)
@@ -2745,6 +2761,11 @@ func _show_end() -> void:
 	_msg.add_theme_color_override("font_color", GauntletUI.GOLD_HI if spar or state.result == "caught" else (GauntletUI.GOOD if state.result == "victory" else GauntletUI.BAD))
 	_msg.add_theme_font_size_override("font_size", 22)
 	_end_lock_until = Time.get_ticks_msec() + END_LOCK_MS
+	if _link != null:
+		var home := _button("Back to your world", RIGHT.position + Vector2(0, 14), Vector2(RIGHT.size.x, 30), func(): if _end_ready(): _leave(false), true, "wide")
+		_menu_area.add_child(home)
+		home.grab_focus()
+		return
 	if story:
 		var cont := _button("Continue", RIGHT.position + Vector2(0, 14), Vector2(RIGHT.size.x, 30), func(): if _end_ready(): _leave(false), true, "wide")
 		_menu_area.add_child(cont)
@@ -2779,6 +2800,16 @@ func _music_stop() -> void:
 
 ## Leaves the battle: back to town in Story Mode, otherwise back to the arena.
 func _leave(fled: bool) -> void:
+	if _link != null:
+		if fled and state.result == "":
+			_busy = true
+			_link.quit()   # giving up: the friend wins, and is told
+			await _play(await _link.next_events())
+			_busy = false
+			_after_events()
+			return
+		main.call("versus_done", _link)
+		return
 	if bool(options.get("training", false)):
 		main.call("show_training_picker")
 		return
@@ -2804,7 +2835,23 @@ func _do_action(action: Dictionary) -> void:
 		_show_main()
 		return
 	_busy = true
+	if _link != null:
+		_link.submit(action)
+		await _versus_wait()
+		return
 	var ev := BattleEngine.take_turn(state, action)
+	await _play(ev)
+	_after_events()
+
+
+## A friend battle: wait for the friend's pick (if it isn't in yet), then play what both picks did.
+func _versus_wait() -> void:
+	_busy = true
+	if not _link.has_events():
+		_clear_menu()
+		_msg.visible_ratio = 1.0
+		_msg.text = "Waiting for %s..." % _link.friend_name()
+	var ev: Array = await _link.next_events()
 	await _play(ev)
 	_after_events()
 
@@ -2828,6 +2875,13 @@ func _do_replace(index: int) -> void:
 	if _busy:
 		return
 	_busy = true
+	if _link != null:
+		if index < 0 or index >= state.teams[0].size() or not (state.teams[0][index] as Fighter).alive():
+			_busy = false
+			return
+		_link.submit(index)
+		await _versus_wait()
+		return
 	var ev := BattleEngine.choose_replacement(state, index)
 	await _play(ev)
 	_after_events()

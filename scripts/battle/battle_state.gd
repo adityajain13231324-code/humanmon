@@ -55,6 +55,12 @@ var slots: Array = [[0, -1], [0, -1]]
 ## true even when time goes back, so it really is once per battle.
 var rewind_used := false
 var rewind_point: BattleState = null
+## A friend battle (online PvP, scripts/battle/versus_battle.gd): both sides are real players. versus_need says which
+## side must pick its next hero after a knock-out, and versus_names holds the two players' names, both in the
+## battle's own order (side 0 first).
+var versus := false
+var versus_need: Array = [false, false]
+var versus_names: Array = ["", ""]
 
 
 func fighter(side: int) -> Fighter:
