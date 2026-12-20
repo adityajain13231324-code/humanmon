@@ -22,9 +22,9 @@ two win rates, so 50 is the middle of the pack.
   Space heroes, which resist Reality. That is the roster's mix, not one hero's numbers.
 - **TRANSFORM on the first turn always loses** in a 1 on 1: every one of the 19 heroes that can transform won 7 to 26
   points less often (Gojo -26, Kratos -17). It costs a turn and 20% HP, and a fight is over before the x1.5 pays back.
-- **The ULTIMATE meter almost never fills:** 10 per hit, 100 to fire. No 1 on 1 fight reached it, and the bot that
-  played from the title screen to the end of Chapter 3 had a full meter once in about 50 battles (two full runs). Changing that is a design choice for the owner
-  (see "Open" below), so it was left as it is.
+- **The ULTIMATE meter almost never filled:** at 10 per hit (100 to fire) no 1 on 1 fight reached it, and the bot
+  that played from the title screen to the end of Chapter 3 had a full meter once in about 50 battles. The owner chose
+  25 per hit (2026-12-20): the same bot run now fires 17 ULTIMATEs in 50 battles, 2 of them in the Clock Warden fight.
 - **22 moves are never the better pick** because another move of the same hero, with the same Stone and learned no
   later, hits at least as hard (listed by the test, for example Sukuna's Cleave under Dismantle). They still matter
   for the levels before the better move, so none were changed.
@@ -56,5 +56,4 @@ bottom of its 45-100% band, because the twins use Loki.
 
 ## Open (owner's call)
 
-- ULTIMATE meter: for example 25 per hit instead of 10 would make it fire about once in a long fight.
 - TRANSFORM: costing no turn, or less HP, would make it worth using in short fights.

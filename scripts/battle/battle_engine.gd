@@ -54,7 +54,7 @@ const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
 const SPECIALS := ["transform", "scan", "ultimate", "teamup"]
 const ULTIMATE_MAX := 100
-const ULTIMATE_PER_HIT := 10
+const ULTIMATE_PER_HIT := 25   # owner, 2026-12-20 (was 10: the meter almost never filled; see docs/BALANCE_ROSTER.md)
 ## Catching (see the top of this file).
 const CATCH_BASE := 0.2
 const CATCH_MIN := 0.05
