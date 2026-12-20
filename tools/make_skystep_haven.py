@@ -26,6 +26,7 @@ from PIL import ImageDraw, ImageFilter
 import make_town as mt
 import make_route1_art as r1
 import sky_islands as sk
+import detail_pass as dp
 import chapter2_kit as kit
 from pixelart import hexc, shade, new, rect, hline, vline, ellipse, rng
 
@@ -244,6 +245,9 @@ def main():
     ground = mt.draw_ground(t)
     r1.TALL.clear()
     r1.paint_meadow(ground, t)
+    dp.grass(ground, [mt.P['grass']], seed='sky7', lean=1)
+    dp.path(ground, [mt.P['path_l']], grass_bases=[mt.P['grass']], seed='skyp7')
+    dp.path(ground, [mt.P['path']], seed='skyq7')
     above = new(W * T, H * T)
     sky = sk.sky(W, H, seed=7)
     sk.puffs(sky, W, H, seed=7, n=12)

@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import make_town as mt
+import detail_pass as dp
 from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
 
 T = 32
@@ -57,31 +58,30 @@ def sky(W, H, seed=1, sea_from=0.72):
         if s > 14:
             rect(d, x - 4, y - 9, 7, 6, mix(hexc('f2e8d4'), SKY_MID, 0.5))
             d.polygon([(x - 6, y - 9), (x, y - 14), (x + 5, y - 9)], fill=mix(hexc('4a62b0'), SKY_MID, 0.5))
-    # the cloud sea: overlapping puffs, darker underneath
+    # the cloud sea: rows of shaded pixel cumulus, the farther rows smaller and bluer
     base = int(PH * sea_from)
-    rect(d, 0, base + 30, W * T, PH, CLOUD_D)
-    for row in range(4):
-        y = base + row * 22
-        for k in range(0, W * T + 60, 34):
+    rect(d, 0, base + 18, W * T, PH, CLOUD_D)
+    rows = max(7, (PH - base) // 22 + 3)
+    for row in range(rows):
+        y = base + 10 + row * 22
+        size = 34 + min(row, 8) * 6
+        for k in range(-30 + (row % 2) * 22, W * T + 60, size - 6):
             rr = rng('sea', seed, row, k)
-            rad = rr.randint(16, 30)
-            cx = k + rr.randint(-10, 10)
-            ellipse(d, cx - rad, y + 4, rad * 2, rad, CLOUD_S if row < 2 else CLOUD_D)
-            ellipse(d, cx - rad, y, rad * 2, rad, CLOUD)
+            dp.cumulus(d, k + rr.randint(-8, 8), y + rr.randint(-4, 4), size + rr.randint(-6, 10),
+                       seed=('sea', seed, row, k))
     return img
 
 
-def puffs(img, W, H, seed=2, n=10):
-    """A few soft clouds drifting between the islands (drawn on the sky, under the islands)."""
+def puffs(img, W, H, seed=2, n=10, sea_from=0.72):
+    """Shaded pixel cumulus drifting between the islands (drawn on the sky, under the islands), and a few birds."""
     d = ImageDraw.Draw(img)
     r = rng('puff', seed)
     for k in range(n):
-        x, y = r.randint(-20, W * T), r.randint(20, H * T - 80)
-        w = r.randint(50, 110)
-        rect(d, x, y + 8, w, 10, CLOUD_D)
-        for j in range(4):
-            rad = r.randint(9, 15)
-            ellipse(d, x + j * w // 4, y + 10 - rad, rad * 2, rad * 2 - 4, CLOUD)
+        x, y = r.randint(-20, W * T), r.randint(40, int(H * T * sea_from) - 20)
+        dp.cumulus(d, x, y, r.randint(50, 110), seed=('puff', seed, k))
+    for k in range(3):
+        dp.birds(d, r.randint(40, W * T - 80), r.randint(20, int(H * T * 0.5)), n=r.randint(2, 4), seed=(seed, k),
+                 col=hexc('3e5a80'))
 
 
 def apply_sky(ground, islands, sky_img, W, H):
