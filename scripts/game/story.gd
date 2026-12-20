@@ -5,6 +5,7 @@ extends RefCounted
 ## {
 ##   "version": 1, "name": "Max", "map": "hopewell_town", "pos": [8, 19], "facing": "down",
 ##   "hp": {"iron_man": 31},   (HP left after battles; missing = full. The Center and Mom heal.)
+##   "pp": {"iron_man": {"repulsor_blast": 3}},   (move uses left; missing = full. Only healing refills them.)
 ##   "flags": {"intro_done": true, "has_starter": true, ...},
 ##   "party": ["iron_man"], "humanmons": {"iron_man": {"level": 5, "xp": 0}}, "bag": {"small_potion": 3}
 ## }
@@ -12,6 +13,10 @@ extends RefCounted
 ## because it has the same "humanmons" and "flags" keys.
 
 const MAX_NAME := 10
+## Move uses (PP) left after battles: story["pp"] = {hero id: {move id: uses left}}. Like HP they carry from
+## battle to battle, and only healing the team (the Center, Mom, the Inn, a heal after a loss...) refills them
+## (owner, 2026-12-20). A move missing from the list is full.
+const PP_KEY := "pp"
 const DEFAULT_NAME := "Max"
 const STARTERS := ["iron_man", "captain_america", "thor"]
 const STARTER_LEVEL := 5
@@ -99,6 +104,7 @@ static func recruit(story: Dictionary, id: String, level: int) -> String:
 		return ""
 	(story.get_or_add("humanmons", {}) as Dictionary)[id] = {"level": clampi(level, 1, Progression.MAX_LEVEL), "xp": 0}
 	(story.get_or_add("hp", {}) as Dictionary).erase(id)
+	clear_pp(story, [id])
 	var caught: Array = story.get_or_add("caught", [])
 	if not caught.has(id):
 		caught.append(id)
@@ -236,12 +242,42 @@ static func box_swap(story: Dictionary, party_id: String, box_id: String) -> boo
 	return box_move(story, slot, team) if party_id.is_empty() else box_move(story, team, slot)
 
 
+## Heals the team: full HP and every move's uses (PP) back to full.
 static func clear_party_hp(story: Dictionary) -> void:
 	var hp: Dictionary = story.get("hp", {})
 	for id: String in story.get("party", []):
 		hp.erase(id)
 	if hp.is_empty():
 		story.erase("hp")
+	clear_pp(story, story.get("party", []))
+
+
+## Refills every move of these heroes (PP_KEY).
+static func clear_pp(story: Dictionary, ids: Array) -> void:
+	var pp: Dictionary = story.get(PP_KEY, {})
+	for id in ids:
+		pp.erase(str(id))
+	if pp.is_empty():
+		story.erase(PP_KEY)
+
+
+## Remembers the uses left after a battle (only moves that aren't full). fighters = the player's team.
+static func keep_pp(story: Dictionary, fighters: Array, content: ContentDB) -> void:
+	var pp: Dictionary = story.get(PP_KEY, {})
+	for f: Fighter in fighters:
+		var spent := {}
+		for mid in f.pp:
+			var m := content.get_move(str(mid))
+			if m != null and m.pp > 0 and int(f.pp[mid]) < m.pp:
+				spent[str(mid)] = maxi(0, int(f.pp[mid]))
+		if spent.is_empty():
+			pp.erase(f.def.id)
+		else:
+			pp[f.def.id] = spent
+	if pp.is_empty():
+		story.erase(PP_KEY)
+	else:
+		story[PP_KEY] = pp
 
 
 static func has(story: Dictionary, flag: String) -> bool:
@@ -339,6 +375,7 @@ static func add_caught(story: Dictionary, id: String, level: int, hp: int) -> bo
 	party.append(id)
 	(story.get_or_add("humanmons", {}) as Dictionary)[id] = {"level": clampi(level, 1, Progression.MAX_LEVEL), "xp": 0}
 	(story.get_or_add("hp", {}) as Dictionary)[id] = maxi(1, hp)
+	clear_pp(story, [id])
 	var caught: Array = story.get_or_add("caught", [])
 	if not caught.has(id):
 		caught.append(id)
@@ -426,6 +463,22 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 					hp[id] = value
 		if not hp.is_empty():
 			out["hp"] = hp
+	if typeof(d.get(PP_KEY)) == TYPE_DICTIONARY:
+		var pp := {}
+		for id in d[PP_KEY]:
+			if typeof(d[PP_KEY][id]) != TYPE_DICTIONARY or not ((out["party"] as Array).has(id) or (out["box"] as Array).has(id)):
+				continue
+			var left := {}
+			for mid in d[PP_KEY][id]:
+				var m := content.get_move(str(mid)) if content.moves.has(str(mid)) else null
+				if m != null and m.pp > 0:
+					var value := bounded_int(d[PP_KEY][id][mid], m.pp, 0, m.pp)
+					if value < m.pp:
+						left[str(mid)] = value
+			if not left.is_empty():
+				pp[str(id)] = left
+		if not pp.is_empty():
+			out[PP_KEY] = pp
 	var starter: Variant = d.get("starter")
 	if typeof(starter) == TYPE_STRING and STARTERS.has(starter):
 		out["starter"] = starter

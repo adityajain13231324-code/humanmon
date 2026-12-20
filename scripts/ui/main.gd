@@ -1073,8 +1073,7 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 	elif str((route_trial.get("recruit", {}) as Dictionary).get("id", "")) != "":
 		o["trust"] = true
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
-	if bool(route_trial.get("guardian", false)):
-		o["pp"] = (story.get(Pagoda.PP_KEY, {}) as Dictionary).duplicate(true)
+	o["pp"] = (story.get(Story.PP_KEY, {}) as Dictionary).duplicate(true)   # uses left; only healing refills them
 	battle_context = "story"
 	_story_blot = blot_id
 	var b: Control = BATTLE_SCENE.instantiate()
@@ -1096,6 +1095,7 @@ func start_storm_lesson() -> void:
 	o["specials"].append_array(["scan", "ultimate", "teamup"])
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
+	o["pp"] = (story.get(Story.PP_KEY, {}) as Dictionary).duplicate(true)
 	o["enemy_level"] = BattleEngine.STORM_LESSON_LEVEL
 	o["seed"] = int(Time.get_ticks_usec() % 1000000)
 	for track in ["valgrim_battle", "rift_warden_battle", "boss", "battle"]:
@@ -1269,7 +1269,7 @@ static func _rough_dir(d: Vector2i) -> Vector2i:
 func _finish_route1_spar(story: Dictionary, state: BattleState, fled: bool) -> void:
 	ambience_hushed = false
 	# Do not use the common defeat/catch path: it moves the player home or edits the roster.
-	# Preserve anything used from the bag; both battle-time PP and persistent HP are restored.
+	# Preserve anything used from the bag; Goku's heal below refills HP and move uses.
 	Story.clear_party_hp(story)
 	if fled or state.result not in ["victory", "defeat", "draw"]:
 		(story_session["pending"] as Array).append("Goku: Take a breather. I'll be right here when you're ready.")
@@ -1389,6 +1389,7 @@ func start_wild_battle(wild_id: String, level: int, key: String, mood := "") -> 
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["enemy_level"] = level
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
+	o["pp"] = (story.get(Story.PP_KEY, {}) as Dictionary).duplicate(true)
 	o["wild"] = wild_id
 	o["wild_mood"] = mood
 	o["stones"] = Story.stones(story)
@@ -1423,10 +1424,8 @@ func story_battle_done(state: BattleState, fled := false) -> void:
 		for f in state.teams[0]:
 			hp[(f as Fighter).def.id] = maxi(minimum_hp, (f as Fighter).hp)
 		story["hp"] = hp
-		if state.guardian:
-			var pp: Dictionary = story.get_or_add(Pagoda.PP_KEY, {})
-			for f: Fighter in state.teams[0]:
-				pp[f.def.id] = f.pp.duplicate()
+		# Move uses carry over too; only healing the team refills them (Story.PP_KEY)
+		Story.keep_pp(story, state.teams[0], content)
 	if state != null and BattleEngine.is_storm_lesson(state):
 		# Valgrim's lesson: win or lose, the story moves on; the ropeway scene after it heals the team
 		StormLesson.finish(self)

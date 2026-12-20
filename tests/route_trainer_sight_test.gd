@@ -86,7 +86,8 @@ func run() -> void:
 	check(w.call("_trainer_sees_player") == null, "a beaten trainer no longer stops you")
 	(story["flags"] as Dictionary).erase("route1_mara_won")
 
-	# walking into her line: "!", she walks up, talks, and NOT YET sends her back
+	# walking into her line: "!", she walks up, talks, and her battle starts with no YES/NOT YET question
+	# (owner, 2026-12-20: trainers force the battle)
 	var log: Array = main.get("sfx_log")
 	log.clear()
 	w.player.place(Vector2i(21, 23))
@@ -98,28 +99,25 @@ func run() -> void:
 		await process_frame
 	check(mara.cell == Vector2i(20, 22) and mara.facing == "down" and w.player.facing == "up", "she walks up to you and you turn to face her")
 	check(w.dialog.active, "she starts talking without a button press")
-	await settle(w, 1)
-	check(main.get("current") == w and not w.busy and mara.cell == home and mara.facing == "down", "NOT YET: she walks back to her spot")
-	w.player.place(Vector2i(21, 24))
-	walk(w, "left")
-	check(w.player.cell == Vector2i(20, 24) and not w.busy, "after NOT YET she lets you pass for the rest of this visit")
-
-	# a new visit: she spots you from three tiles away, walks two, and YES starts her battle
-	story["pos"] = [21, 24]
-	w = await open_route(story)
-	mara = w.npcs.get("route1_mara")
-	w.player.place(Vector2i(21, 24))
-	walk(w, "left")
-	check(w.busy, "on a new visit she notices you again")
-	await settle(w, 0)
+	var asked := false
+	for _frame in range(2000):
+		if not is_instance_valid(w) or main.get("current") != w or not w.busy:
+			break
+		if bool(w.dialog.get("_choosing")):
+			asked = true
+			w.dialog.emit_signal("_picked", 0)
+		elif w.dialog.active:
+			w.dialog.emit_signal("_next")
+		await process_frame
+	check(not asked, "no 'Try a friendly match?' question: the battle is forced")
 	for _i in 120:
 		if main.get("current") != w:
 			break
 		await process_frame
 	var trial: Variant = main.get("current")
-	check(trial != w and trial != null and trial.get("encounter_id") == "route1_mara", "YES: her battle starts")
+	check(trial != w and trial != null and trial.get("encounter_id") == "route1_mara", "her battle starts")
 	var saved: Dictionary = SaveGame.load_file(save, main.get("content"))["progress"]["story"]
-	check(saved["pos"] == [20, 24] and not Story.has(saved, "route1_mara_won"), "the checkpoint is where she stopped you, with no victory")
+	check(saved["pos"] == [20, 23] and not Story.has(saved, "route1_mara_won"), "the checkpoint is where she stopped you, with no victory")
 
 	print("TRAINER SIGHT: %d checks, %d failures" % [checks, failures])
 	main.queue_free()

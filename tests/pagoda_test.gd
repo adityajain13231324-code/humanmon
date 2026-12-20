@@ -225,8 +225,25 @@ func _battles(content: ContentDB) -> void:
 	s[Pagoda.PP_KEY] = {"iron_man": {"x": 1}}
 	Pagoda.after_loss(s)
 	_check(not s.has(Pagoda.PP_KEY), "A loss refills every move")
-	s[Pagoda.PP_KEY] = {"iron_man": {"x": 1}}
-	_check(not Story.clean(s.duplicate(true), content).has(Pagoda.PP_KEY), "Spent uses are never loaded from a save")
+	var im_move := str(content.get_character("iron_man").moves[0])
+	s[Pagoda.PP_KEY] = {"iron_man": {im_move: 1, "x": 1}}
+	Pagoda.reset(s)
+	_check(s.has(Pagoda.PP_KEY), "Leaving the Pagoda doesn't refill moves (only healing does)")
+	var loaded := Story.clean(s.duplicate(true), content)
+	_check(int((loaded.get(Story.PP_KEY, {}) as Dictionary).get("iron_man", {}).get(im_move, -1)) == 1 and not (loaded[Story.PP_KEY]["iron_man"] as Dictionary).has("x"),
+			"Spent uses are kept in a save (unknown moves dropped)")
+	# PP everywhere (owner, 2026-12-20): uses carry from battle to battle and only healing refills them.
+	var w := Story.new_story("Walker")
+	Story.give_starter(w, "iron_man")
+	var b: BattleState = BattleEngine.create_battle(content, ["iron_man"], "pagoda_loki", {"story": true, "levels": {"iron_man": 10}})["state"]
+	var used := str(b.fighter(0).pp.keys()[0])
+	b.fighter(0).pp[used] = 0
+	Story.keep_pp(w, b.teams[0], content)
+	_check(int(w[Story.PP_KEY]["iron_man"][used]) == 0 and (w[Story.PP_KEY]["iron_man"] as Dictionary).size() == 1, "After a battle only the spent move is remembered")
+	var next: BattleState = BattleEngine.create_battle(content, ["iron_man"], "pagoda_loki", {"story": true, "levels": {"iron_man": 10}, "pp": w[Story.PP_KEY]})["state"]
+	_check(int(next.fighter(0).pp[used]) == 0, "The next battle starts with that move still spent")
+	Story.clear_party_hp(w)
+	_check(not w.has(Story.PP_KEY), "Healing the team refills every move")
 	var floor1: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/pagoda_floor_1.json"))
 	var guardian_level := 0
 	for a: Dictionary in floor1.get("npcs", []):

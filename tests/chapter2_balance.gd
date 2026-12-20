@@ -14,8 +14,8 @@ const SEEDS := 40
 const POTIONS := 3
 const POTION_BELOW := 0.5
 const STARTERS := ["iron_man", "captain_america", "thor"]
-## Levels as on the maps (data/maps/*.json). Try others without editing: WARDEN=19 ROOK=15 INES=16 "$G" ...
-var WARDEN := int(OS.get_environment("WARDEN")) if OS.get_environment("WARDEN") != "" else 19
+## Levels as on the maps (data/maps/*.json). Try others without editing: WARDEN=26 ROOK=15 INES=16 "$G" ...
+var WARDEN := int(OS.get_environment("WARDEN")) if OS.get_environment("WARDEN") != "" else 26
 var ROOK := int(OS.get_environment("ROOK")) if OS.get_environment("ROOK") != "" else 15
 var INES := int(OS.get_environment("INES")) if OS.get_environment("INES") != "" else 17
 

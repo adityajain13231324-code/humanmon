@@ -1678,8 +1678,13 @@ func _talk(a: Actor) -> void:
 		var party: Array = story.get("party", [])
 		if not party.is_empty() and not Story.has(story, flag):
 			var boss := str(a.data.get("encounter", "")) == "boss"
-			var offer := "Face the guardian?" if guardian else "Enter the ring?" if boss else ("Accept the test?" if trust else "Try a friendly match?")
-			var choice := await dialog.choose(["YES", "NOT YET"], 1, offer, text.npc_name(a.actor_id))
+			# Trainers (and anyone marked "forced", like Minato on the Pagoda roof) battle at once, no YES/NOT YET
+			# (owner, 2026-12-20: "dont say 'try a friendly match', force the battle").
+			var forced := bool(a.data.get("forced", false)) or (str(a.data.get("event", "")) == "route_battle" and not boss)
+			var choice := 0
+			if not forced:
+				var offer := "Face the guardian?" if guardian else "Enter the ring?" if boss else "Accept the test?"
+				choice = await dialog.choose(["YES", "NOT YET"], 1, offer, text.npc_name(a.actor_id))
 			if choice == 0:
 				# Relaunching during a trial should resume at its approach,
 				# without saving victory, healing or any battle-only inventory.

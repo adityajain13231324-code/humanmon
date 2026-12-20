@@ -17,10 +17,9 @@ const TOWN := "kogane_crossing"
 const DOOR_SPAWN := "from_pagoda"
 const DOOR_POS := [33, 46]                       # the tile in front of the Pagoda door, outside
 const HEAL_AFTER := 4                            # floor index (0-based) after which the keeper pours tea
-## Move uses left during a climb: story["pagoda_pp"] = {hero id: {move id: uses left}}. Battles elsewhere
-## start every move full; in the Pagoda they carry over from floor to floor until the keeper's tea
-## (owner, 2026-12-18). Never saved: a climb can't be saved and a reload ends it (Story.clean drops it).
-const PP_KEY := "pagoda_pp"
+## Move uses (PP) carry from battle to battle everywhere now and only healing refills them (Story.PP_KEY,
+## owner 2026-12-20), so in the Pagoda they carry from floor to floor until the keeper's tea, a loss or a heal.
+const PP_KEY := Story.PP_KEY
 ## One entry per floor, bottom to top. The last one is the roof and its hero joins you.
 const FLOORS := [
 	{"map": "pagoda_floor_1", "hall": "Hall of Stone", "stone": "power", "hero": "hulk", "level": 11},
@@ -28,7 +27,7 @@ const FLOORS := [
 	{"map": "pagoda_floor_3", "hall": "Hall of Mirrors", "stone": "reality", "hero": "loki", "level": 12},
 	{"map": "pagoda_floor_4", "hall": "Hall of Embers", "stone": "soul", "hero": "darth_vader", "level": 12},
 	{"map": "pagoda_floor_5", "hall": "Hall of Still Water", "stone": "mind", "hero": "itachi", "level": 13},
-	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 15},
+	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 20},
 ]
 const MAPS := ["pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
 const ENTER_ASK := "Leaving the Pagoda or losing a battle restarts your climb at the first floor. Begin the climb?"
@@ -121,7 +120,6 @@ static func team_warning_lines(warnings: Array) -> Array:
 ## as everywhere outside the Pagoda (HP 0 only exists during a climb; a reload did this already, so a save made
 ## right after the roof and the game you play on now no longer disagree).
 static func reset(story: Dictionary) -> void:
-	story.erase(PP_KEY)
 	var hp: Dictionary = story.get("hp", {})
 	for id in hp:
 		if int(hp[id]) <= 0:
@@ -150,8 +148,7 @@ static func clean(story: Dictionary) -> void:
 static func after_win(story: Dictionary, i: int) -> Array:
 	if i == HEAL_AFTER and not Story.has(story, HEALED_FLAG):
 		Story.set_flag(story, HEALED_FLAG)
-		Story.clear_party_hp(story)
-		story.erase(PP_KEY)
+		Story.clear_party_hp(story)   # HP and move uses
 		return ["The Pagoda keeper climbs up with a tray of tea.",
 			"Keeper: One cup each, as the old rule says. Drink. The roof does not forgive tired hands.",
 			"Your team drank the tea and is fully healed!"]

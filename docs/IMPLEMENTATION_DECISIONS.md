@@ -885,3 +885,18 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   `assets/ambience/gemini/` files still win.
 - Heroes have no spoken battle shouts: the owner wants only the characters' real voices or none, and real voices
   can't be used, so none were added.
+
+## PP only refills when you heal; forced trainer battles; Minato Lv 20 (Dec 20 2026)
+- Owner: "make it so pp only reset when we heal the humanmon". Move uses now carry from battle to battle like HP:
+  `story["pp"]` (`Story.PP_KEY`) = {hero id: {move id: uses left}}, only moves that aren't full, kept in saves.
+  `Story.clear_party_hp` (the Center, Mom, the Inn, the bathhouse, the heal after a loss, Goku, the keeper's tea)
+  now refills every move too. A hero who joins or is caught starts full. Potions and Revives don't touch PP; an
+  Ether-type item still refills one move in battle. SPECIAL MOVES (1 PP) and hero arts also stay used until a heal.
+- The Pagoda's own carry-over key is gone (`Pagoda.PP_KEY` is `Story.PP_KEY`); leaving the Pagoda or reloading no
+  longer refills moves, only healing does.
+- Owner: "dont say 'try a friendly match', force the battle". Every `route_battle` trainer and boss that asked
+  "Try a friendly match?" now starts the battle straight after their lines. An NPC can also set `"forced": true`
+  (the Pagoda roof's Minato). Still asked: the Ink Warden ("Enter the ring?"), trust tests ("Accept the test?") and
+  Pagoda floors 1-5 ("Face the guardian?").
+- Owner: Minato on the Pagoda roof "was too ez": Lv 15 -> Lv 20 (map JSON and `Pagoda.FLOORS`). He joins at Lv 20 as before.
+- Owner: "make the rift warden lvl 26": the Skysteps Rift Warden is Lv 26 (was 19). The Warden Echoes in Chapter 3 are unchanged.
