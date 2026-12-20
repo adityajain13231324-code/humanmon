@@ -256,6 +256,9 @@ func _draw_place(p: Dictionary) -> void:
 	if locked:
 		fill = Color("3a3f58")
 	var sel := id == selected
+	if rift_open and reason(id) == "":
+		# a place the Rift can take you to: a thin blue ring round it
+		draw_arc(c, 13.0, 0.0, TAU, 28, Color(RIFT_BLUE, 0.9), 2.0)
 	if sel:
 		var pulse := 0.5 + 0.5 * sin(_t * 5.0)
 		draw_circle(c, 17.0 + pulse * 2.0, Color(GauntletUI.GOLD_HI, 0.18))
@@ -284,6 +287,8 @@ func _draw_place(p: Dictionary) -> void:
 		else:
 			draw_rect(tag, Color("111524", 0.72))
 	GauntletUI.text(self, c + Vector2(-60, 25), label, 10, GauntletUI.GOLD_HI if sel else (GauntletUI.TEXT if seen else GauntletUI.TEXT_DIM), HORIZONTAL_ALIGNMENT_CENTER, 120)
+	if rift_open and not seen and not locked:
+		_padlock(c + Vector2(10, -10))   # not visited yet: the Rift won't open onto it
 	var bob := 0.0 if _reduced() else sin(_t * 3.0) * 2.0
 	if id == _goal:
 		_star(c + Vector2(13, -13 + bob), 6.0, GauntletUI.GOLD_HI)
@@ -292,6 +297,15 @@ func _draw_place(p: Dictionary) -> void:
 		draw_line(pin, pin + Vector2(0, 9), Color("7a1c1c"), 2.0)
 		draw_circle(pin, 4.5, Color("7a1c1c"))
 		draw_circle(pin, 3.5, Color("f05a4a"))
+
+
+## A small grey padlock: a place the Rift can't take you to because you haven't been there.
+func _padlock(c: Vector2) -> void:
+	draw_arc(c + Vector2(0, -3), 3.5, PI, TAU, 10, Color("1a1d2c"), 3.0)
+	draw_arc(c + Vector2(0, -3), 3.5, PI, TAU, 10, Color("b8bccc"), 1.4)
+	draw_rect(Rect2(c + Vector2(-5.5, -3.5), Vector2(11, 9)), Color("1a1d2c"))
+	draw_rect(Rect2(c + Vector2(-4.5, -2.5), Vector2(9, 7)), Color("b8bccc"))
+	draw_rect(Rect2(c + Vector2(-0.5, -0.5), Vector2(1, 3)), Color("1a1d2c"))
 
 
 func _star(c: Vector2, r: float, col: Color) -> void:

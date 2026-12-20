@@ -9,6 +9,8 @@ extends RefCounted
 const UNLOCK_FLAG := "rift_warden_defeated"
 const MAP_PATH := "res://data/maps/%s.json"
 const USED_FLAG := "used_rift_travel"
+## Maps the Rift never opens from, though their doors lead home: the Creator's Margin (the hidden boss's world).
+const NO_RIFT_MAPS := ["the_margin"]
 
 static var _landings: Dictionary = {}   # place id -> landing (map files don't change while the game runs)
 
@@ -21,6 +23,8 @@ static func unlocked(story: Dictionary) -> bool:
 ## Why you can't open the Rift from this map ("" = you can). The Pagoda climb is done in one go, and maps that
 ## belong to no place on the Town Map (the Creator's Margin, for one) are outside the world the Rift knows.
 static func leave_block(map_id: String) -> String:
+	if NO_RIFT_MAPS.has(map_id):
+		return "The Rift can't find you here."
 	if Pagoda.is_inside(map_id):
 		return "The Pagoda's paper charms hold the Rift shut. Walk back down first."
 	if Journal.region_of(map_id) == "":
@@ -28,7 +32,8 @@ static func leave_block(map_id: String) -> String:
 	return ""
 
 
-## Why the Rift can't take you to `place_id` from `map_id` ("" = it can).
+## Why the Rift can't take you to `place_id` from `map_id` ("" = it can). Only places you have been to count
+## (Journal.visited: maps you walked onto, rooms count for their town, and old saves fill in from story flags).
 static func blocked_reason(story: Dictionary, map_id: String, place_id: String) -> String:
 	if not unlocked(story):
 		return "Beat the Rift Warden to open the Rift."

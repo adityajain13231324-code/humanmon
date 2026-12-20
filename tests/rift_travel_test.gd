@@ -75,6 +75,17 @@ func rules() -> void:
 	check(RIFT.blocked_reason(s, "route1", "clockspire") != "", "a locked place can't be reached")
 	check(RIFT.can_go(s, "center", "hopewell_town"), "from a room in town, the Rift takes you out into that town")
 	check(RIFT.leave_block("pagoda_floor_2") != "" and not RIFT.can_go(s, "pagoda_floor_2", "hopewell_town"), "no Rift out of the middle of the Pagoda climb")
+	check(not RIFT.can_go(s, "the_margin", "hopewell_town"), "no Rift out of the Creator's Margin")
+	# only places you have been to: every target is a visited place, whatever the save holds
+	for map_id in ["route1", "center", "kogane_inn", "skystep_haven"]:
+		for id in RIFT.targets(s, map_id):
+			check(Journal.visited(s).has(id), "%s is only offered because you've been there" % id)
+	var only_home := {"flags": {"intro_done": true, RIFT.UNLOCK_FLAG: true}, "visited": ["bedroom"], "map": "bedroom"}
+	var home_targets := RIFT.targets(only_home, "bedroom")
+	check(home_targets.size() == 1 and home_targets[0] == "hopewell_town", "a save that has only seen Hopewell can only go to Hopewell: %s" % str(RIFT.targets(only_home, "bedroom")))
+	var old_save := {"flags": {"intro_done": true, RIFT.UNLOCK_FLAG: true, "spider_man_trusted": true}, "map": "hopewell_town"}
+	var old_targets := RIFT.targets(old_save, "hopewell_town")
+	check(old_targets.has("kogane_crossing") and not old_targets.has("windline_ridge") and not old_targets.has("sable_ink_cave"), "an old save without a visit list counts only the places its story flags prove: %s" % str(old_targets))
 	# every place on the Town Map has a landing spot: a real spawn on its own map, on open ground, not on a door
 	for p: Dictionary in Journal.places():
 		var id := str(p.get("id", ""))
