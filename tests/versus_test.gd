@@ -278,9 +278,54 @@ func _part_screen() -> void:
 	for n in lobby.find_children("*", "Button", true, false):
 		texts.append((n as Button).text)
 	var all := " ".join(texts)
-	check(all.contains("continues YOUR world and YOUR save") and all.contains("own saves") and all.contains("battle"), "the Multiplayer box explains it continues your world and save, and friends battle with their own saves")
+	check(all.contains("YOUR world and YOUR save") and all.contains("own saves") and all.contains("battle"), "the Multiplayer box explains it continues your world and save, and friends battle with their own saves")
 	check(all.contains("HOST A ROOM") and all.contains("JOIN A ROOM"), "...with HOST A ROOM and JOIN A ROOM")
+	# JOIN with a wrong code: you stay on the code page, the code is still typed, and the reason shows
+	var net0 := OnlineClient.shared()
+	await process_frame
+	net0.server = "http://127.0.0.1:%d" % PORT
+	lobby.set("_mode", "join")
+	lobby.call("_rebuild")
+	await process_frame
+	var code_box := lobby.find_child("RoomCode", true, false) as LineEdit
+	check(code_box != null, "JOIN A ROOM shows a box for the code")
+	if code_box != null:
+		code_box.text = "QQQQ"
+		code_box.text_changed.emit("QQQQ")
+		lobby.call("_join")
+		await wait_for(func(): return str(lobby.get("_error")) != "" and str(lobby.get("_mode")) == "join", 20.0)
+		await process_frame
+		var again := lobby.find_child("RoomCode", true, false) as LineEdit
+		check(str(lobby.get("_mode")) == "join" and again != null and again.text == "QQQQ", "a wrong code keeps you on the code page with the code still typed")
+		var shown: Array = lobby.find_children("*", "Label", true, false).map(func(l): return (l as Label).text)
+		check(shown.any(func(t): return str(t).contains("No room with that code")), "...and says why")
+	var bad_layout := false
+	var buttons: Array = lobby.find_children("*", "Button", true, false).filter(func(b): return (b as Button).is_visible_in_tree())
+	for i in buttons.size():
+		for j in range(i + 1, buttons.size()):
+			var a := Rect2((buttons[i] as Button).position, (buttons[i] as Button).size)
+			var b := Rect2((buttons[j] as Button).position, (buttons[j] as Button).size)
+			if a.grow(1.0).intersects(b):
+				bad_layout = true
+	check(not bad_layout and buttons.size() >= 2, "the code page's buttons don't touch")
 	lobby.call("_close")
+
+	# Custom Hero with a story going: SAVE keeps the new look on this story (no new game)
+	main.call("show_character_creator")
+	await create_timer(0.2).timeout
+	var cc: CharacterCreator = main.get("current")
+	check(cc.can_save and cc.bottom.size() == 5 and cc.bottom[3].text == "SAVE" and cc.bottom[-1].text == "NEW STORY", "Custom Hero shows SAVE next to NEW STORY when a story is going")
+	var rng_look := RandomNumberGenerator.new()
+	rng_look.seed = 9
+	cc.look = AvatarLook.random_look(rng_look)
+	var chosen := AvatarLook.clean(cc.look)
+	cc.bottom[3].pressed.emit()
+	await create_timer(0.2).timeout
+	check(story.get("avatar") == chosen and str(main.get("current").name) == "Title", "SAVE puts the look on your story and goes back to the title")
+	check(story.get("name") == "Adi" and story.get("party") == ["thor"], "...and the story itself is unchanged")
+	main.call("show_character_creator")
+	await create_timer(0.2).timeout
+	check(AvatarLook.clean((main.get("current") as CharacterCreator).look) == chosen, "opening Custom Hero again starts from your saved look")
 	main.call("show_overworld")
 	await create_timer(0.5).timeout
 	var before := var_to_str([story["humanmons"], story["hp"], story["bag"], story["party"]])
@@ -353,6 +398,8 @@ func _part_screen() -> void:
 	screen.call("_leave", false)
 	await create_timer(0.4).timeout
 	check(main.get("current") is OverworldScreen, "Back to your world returns to the map")
+	var back_layer: Node = main.get("current").get_node_or_null("OnlineLayer")
+	check(back_layer != null and AvatarLook.clean(back_layer.call("my_state").get("look", {})) == AvatarLook.clean(story.get("avatar")), "friends online get your saved Custom Hero look")
 	check(var_to_str([story["humanmons"], story["hp"], story["bag"], story["party"]]) == before, "nothing in the save changed (levels, XP, HP, items, team)")
 	fl.close()
 	net.leave()

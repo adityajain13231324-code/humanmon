@@ -21,6 +21,8 @@ var _mode := ""                     # "", "join"
 var _code: LineEdit
 var _status := ""
 var _error := ""
+var _typed := ""                    # the room code typed so far (kept if joining fails)
+var _last := ""                     # "host" or "join": where a failure sends you back to
 
 
 func _ready() -> void:
@@ -71,47 +73,48 @@ func _rebuild() -> void:
 	var x := box.position.x + 30
 	var w := box.size.x - 60
 	var first: Control = null
+	on_cancel = _close
 	if net.server == "":
 		net.server = OnlineClient.configured_server()
 	if lobby and story.is_empty():
-		_text(LOBBY_NOTE, Rect2(x, 58, w, 110), 12)
+		_note(x, w)
 		_text("You need a story to play online. Start one, then come back here.", Rect2(x, 178, w, 40), 13, GauntletUI.GOLD_HI)
-		first = _button("STORY MODE", Rect2(x + 20, 260, 200, 34), func(): _close(); main.call("show_story_intro"))
-		_button("BACK", Rect2(x + w - 220, 260, 200, 34), _close)
+		first = _two("STORY MODE", func(): _close(); main.call("show_story_intro"), "BACK", _close)
 	elif net.server == "":
 		_text("Online play isn't switched on in this copy of the game yet.", Rect2(x, 70, w, 40), 15)
 		_text("It needs the HUMANMON online server address in data/online.json.", Rect2(x, 112, w, 40), 12, GauntletUI.TEXT_DIM)
-		first = _button("CLOSE", Rect2(x + w * 0.5 - 90, 260, 180, 34), _close)
+		first = _button("CLOSE", Rect2(x + w * 0.5 - 95, ROW_Y, 190, 32), _close)
 	elif net.in_room():
-		_text("ROOM CODE", Rect2(x, 58, w, 20), 12, GauntletUI.TEXT_DIM)
-		_text(net.room, Rect2(x, 76, w, 40), 34, GauntletUI.GOLD_HI)
-		_text("Send this code to your friend. Up to 4 can play.", Rect2(x, 116, w, 20), 12, GauntletUI.TEXT_DIM)
+		_text("ROOM CODE", Rect2(x, 56, w, 20), 12, GauntletUI.TEXT_DIM)
+		_text(net.room, Rect2(x, 72, w, 40), 34, GauntletUI.GOLD_HI)
+		_text("Send this code to your friend. Up to 4 can play.", Rect2(x, 114, w, 20), 12, GauntletUI.TEXT_DIM)
 		var lines: Array[String] = ["%s (you) - %s" % [_my_name(), _place(_my_map())]]
 		for p in net.peers.values():
 			lines.append("%s - %s" % [p["name"], _place(str((p["state"] as Dictionary).get("map", "")))])
 		if net.peers.is_empty():
 			lines.append("Waiting for a friend to join...")
-		_text("\n".join(lines), Rect2(x, 142, w, 90), 13)
+		_text("\n".join(lines), Rect2(x, 140, w, 80), 13)
 		var via := "fast connection" if net.transport == "ws" else "safe mode for strict wifi"
-		_text("Connected (%s)" % via, Rect2(x, 230, w, 18), 10, GauntletUI.GOOD)
+		var tip := "On the map, click a friend or face them and press Z to wave or battle." if not lobby else "Next: ENTER YOUR WORLD. On the map, click a friend to wave or battle."
+		_text("Connected (%s). %s" % [via, tip], Rect2(x, 222, w, 32), 10, GauntletUI.GOOD)
 		if lobby:
-			first = _button("ENTER YOUR WORLD", Rect2(x + 20, 260, 200, 34), _enter)
-			_button("LEAVE ROOM", Rect2(x + w - 220, 260, 200, 34), _leave)
+			first = _two("ENTER YOUR WORLD", _enter, "LEAVE ROOM", _leave)
 		else:
-			first = _button("LEAVE ROOM", Rect2(x + 20, 260, 200, 34), _leave)
-			_button("BACK", Rect2(x + w - 220, 260, 200, 34), _close)
+			first = _two("BACK TO THE MAP", _close, "LEAVE ROOM", _leave)
 	elif net.busy():
 		_text(_status if _status != "" else "Connecting...", Rect2(x, 96, w, 40), 15)
 		_text("The free server naps when nobody plays. Waking it can take a minute or two. Keep this open.", Rect2(x, 140, w, 40), 12, GauntletUI.TEXT_DIM)
-		first = _button("CANCEL", Rect2(x + w * 0.5 - 90, 260, 180, 34), _leave)
+		first = _button("CANCEL", Rect2(x + w * 0.5 - 95, ROW_Y, 190, 32), _leave)
 	elif _mode == "join":
-		_text("Type your friend's 4 letter room code.", Rect2(x, 66, w, 24), 14)
+		_text("Type your friend's 4 letter room code.", Rect2(x, 64, w, 24), 14)
 		_code = LineEdit.new()
-		_code.position = Vector2(x + w * 0.5 - 90, 104)
+		_code.name = "RoomCode"
+		_code.position = Vector2(x + w * 0.5 - 90, 98)
 		_code.size = Vector2(180, 42)
 		_code.max_length = MAX_CODE
 		_code.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_code.placeholder_text = "ABCD"
+		_code.placeholder_text = "_ _ _ _"
+		_code.text = _typed
 		_code.add_theme_font_override("font", GauntletUI.font())
 		_code.add_theme_font_size_override("font_size", 26)
 		_code.text_changed.connect(func(t: String):
@@ -119,33 +122,54 @@ func _rebuild() -> void:
 			if up != t:
 				var at := _code.caret_column
 				_code.text = up
-				_code.caret_column = at)
+				_code.caret_column = at
+			_typed = _code.text)
 		_code.text_submitted.connect(func(_t): _join())
 		_body.add_child(_code)
 		if _error != "":
-			_text(_error, Rect2(x, 156, w, 60), 12, GauntletUI.BAD)
-		_button("JOIN", Rect2(x + 20, 260, 200, 34), _join)
-		_button("BACK", Rect2(x + w - 220, 260, 200, 34), func(): _mode = ""; _error = ""; _rebuild())
-		_code.grab_focus.call_deferred()
-		return
-	elif lobby:
-		_text(LOBBY_NOTE, Rect2(x, 54, w, 110), 12)
-		if _error != "":
-			_text(_error, Rect2(x, 124, w, 44), 11, GauntletUI.BAD)
-		first = _button("HOST A ROOM", Rect2(x + w * 0.5 - 110, 170, 220, 34), _host)
-		_button("JOIN A ROOM", Rect2(x + w * 0.5 - 110, 212, 220, 34), func(): _mode = "join"; _error = ""; _rebuild())
-		_button("BACK", Rect2(x + w * 0.5 - 110, 260, 220, 34), _close)
-	else:
-		_text("Play with a friend on the same maps. You each keep your own story and team.", Rect2(x, 60, w, 44), 14)
-		if _error != "":
-			_text(_error, Rect2(x, 108, w, 56), 12, GauntletUI.BAD)
+			_text(_error, Rect2(x, 150, w, 60), 12, GauntletUI.BAD)
 		else:
-			_text("Walk the same maps and face a friend, then press Z to wave or battle. Trading comes later.", Rect2(x, 112, w, 44), 12, GauntletUI.TEXT_DIM)
-		first = _button("HOST A ROOM", Rect2(x + w * 0.5 - 110, 170, 220, 34), _host)
-		_button("JOIN A ROOM", Rect2(x + w * 0.5 - 110, 212, 220, 34), func(): _mode = "join"; _error = ""; _rebuild())
-		_button("BACK", Rect2(x + w * 0.5 - 110, 260, 220, 34), _close)
+			_text("Letters only. Your friend sees it on their screen after HOST A ROOM.", Rect2(x, 150, w, 40), 11, GauntletUI.TEXT_DIM)
+		var back_out := func(): _mode = ""; _error = ""; _sfx("menu_back"); _rebuild()
+		var join_btn := _two("JOIN", _join, "BACK", back_out)
+		_code.focus_neighbor_bottom = _code.get_path_to(join_btn)
+		join_btn.focus_neighbor_top = join_btn.get_path_to(_code)
+		on_cancel = back_out   # Esc here goes back a step, not out of the whole box
+		_code.grab_focus.call_deferred()
+		_code.caret_column = _typed.length()
+		return
+	else:
+		if lobby:
+			_note(x, w)
+		else:
+			_text("Play with friends on the same maps. You each keep your own story and team.", Rect2(x, 58, w, 44), 14)
+			_text("Click a friend on the map (or face them and press Z) to wave or battle. Trading comes later.", Rect2(x, 100, w, 40), 12, GauntletUI.TEXT_DIM)
+		if _error != "":
+			_text(_error, Rect2(x, 140, w, 30), 11, GauntletUI.BAD)
+		first = _button("HOST A ROOM", Rect2(x + w * 0.5 - 110, 174, 220, 32), _host)
+		_button("JOIN A ROOM", Rect2(x + w * 0.5 - 110, 214, 220, 32), func(): _mode = "join"; _error = ""; _sfx("menu_select"); _rebuild())
+		_button("BACK", Rect2(x + w * 0.5 - 110, ROW_Y, 220, 32), _close)
 	if first != null:
 		first.grab_focus.call_deferred()
+
+
+const ROW_Y := 270.0
+
+## The title screen's explanation, in four short lines.
+func _note(x: float, w: float) -> void:
+	_text("Continue YOUR world and YOUR save, right where you left it.", Rect2(x, 54, w, 18), 13, GauntletUI.GOLD_HI)
+	_text("Host a room and send the code, or join a friend's.\nFriends come with their own saves and teams: walk the same maps, wave,\nand battle team against team. Friend battles never change a save.", Rect2(x, 76, w, 60), 12)
+
+
+## Two buttons side by side on the bottom row, with a gap. Returns the first.
+func _two(a: String, on_a: Callable, b: String, on_b: Callable) -> Button:
+	var x := box.position.x + 30
+	var w := box.size.x - 60
+	var first := _button(a, Rect2(x + 10, ROW_Y, w * 0.5 - 18, 32), on_a)
+	var second := _button(b, Rect2(x + w * 0.5 + 8, ROW_Y, w * 0.5 - 18, 32), on_b)
+	first.focus_neighbor_right = first.get_path_to(second)
+	second.focus_neighbor_left = second.get_path_to(first)
+	return first
 
 
 func _text(s: String, r: Rect2, size := 14, col := GauntletUI.TEXT) -> Label:
@@ -192,6 +216,7 @@ func _my_state() -> Dictionary:
 
 func _host() -> void:
 	_error = ""
+	_last = "host"
 	_sfx("menu_select")
 	net.host(_my_name(), _my_state())
 	_rebuild()
@@ -206,6 +231,7 @@ func _join() -> void:
 		return
 	_error = ""
 	_mode = ""
+	_last = "join"
 	_sfx("menu_select")
 	net.join(code, _my_name(), _my_state())
 	_rebuild()
@@ -240,4 +266,6 @@ func _on_state(_id: String, _s: Dictionary) -> void:
 
 func _on_failed(_code: String, text: String) -> void:
 	_error = text
+	if _last == "join":
+		_mode = "join"   # back to the code, still typed, with the reason under it
 	_rebuild()

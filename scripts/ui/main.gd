@@ -1033,6 +1033,13 @@ func show_character_creator() -> void:
 	var c := CharacterCreator.new()
 	c.main = self
 	c.name = "CharacterCreator"
+	if has_active_story():
+		# a story is going: start from its hero, and SAVE keeps a new look on it (no new game needed)
+		c.can_save = true
+		var current_look: Variant = (progress["story"] as Dictionary).get("avatar")
+		if typeof(current_look) == TYPE_DICTIONARY and not (current_look as Dictionary).is_empty():
+			c.look = AvatarLook.clean(current_look)
+		c.saved.connect(save_custom_look)
 	c.finished.connect(func(look: Dictionary):
 		if has_active_story():
 			_confirm("Start a new story as this hero? Your current game moves to Previous Story. Manual slots stay untouched.",
@@ -1042,6 +1049,23 @@ func show_character_creator() -> void:
 	c.cancelled.connect(show_launch)
 	_set_screen(c, true)
 	GauntletUI.menu_enter(c, self)
+
+
+## Custom Hero > SAVE: your current story plays on as this hero (map, dialogue, battle intro, and what friends
+## see online). Nothing else in the story changes.
+func save_custom_look(look: Dictionary) -> void:
+	var story: Dictionary = progress.get("story", {})
+	if story.is_empty():
+		return
+	story["avatar"] = AvatarLook.clean(look)
+	AvatarPainter.set_active(story["avatar"])
+	var err := save_now()
+	if err.is_empty():
+		sfx("save")
+		toast("Hero saved. Your story and your friends online now see this look.")
+	else:
+		toast("Couldn't save the look: " + err)
+	show_launch()
 
 
 ## Name entry and the opening, then the story, as a Custom Hero.

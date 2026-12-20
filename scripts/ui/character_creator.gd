@@ -11,6 +11,8 @@ extends Control
 
 signal finished(look: Dictionary)
 signal cancelled
+## SAVE (only when there is a story to save to): keeps this look on your current story, no new game.
+signal saved(look: Dictionary)
 
 const PREVIEW := Rect2(14, 40, 228, 280)
 const LIST := Rect2(252, 40, 374, 238)
@@ -25,10 +27,11 @@ const DIR_ROWS := [0, 2, 1, 3]   # down, left, up, right: the order the preview 
 var main: Node
 var look: Dictionary = {}
 var confirm_text := "START STORY"
+var can_save := false               # a story exists: SAVE puts this look on it (main.save_custom_look)
 
 var rows: Array[Button] = []        # one per slot
 var swatches: Array[Button] = []    # the color strip of the selected row
-var bottom: Array[Button] = []      # RANDOM, RESET, BACK, START STORY
+var bottom: Array[Button] = []      # RANDOM, RESET, BACK, (SAVE,) START STORY: the story button is always last
 var _slot_ids: Array = []
 var _sel := 0
 var _sw_meta: Array = []            # per swatch: [channel, "preset"|"hue"|"sat"|"val", hex]
@@ -70,6 +73,9 @@ func _ready() -> void:
 			b.focus_neighbor_top = b.get_path_to(rows[i - 1])
 	var labels := ["RANDOM", "RESET", "BACK", confirm_text]
 	var widths := [86.0, 78.0, 78.0, 124.0]
+	if can_save:
+		labels = ["RANDOM", "RESET", "BACK", "SAVE", "NEW STORY"]
+		widths = [70.0, 60.0, 56.0, 76.0, 106.0]
 	var x := LIST.position.x
 	for i in labels.size():
 		var b := GoldDialog.gold_button(str(labels[i]), Rect2(x, 326, widths[i], 26))
@@ -81,7 +87,9 @@ func _ready() -> void:
 	bottom[0].pressed.connect(randomize_look)
 	bottom[1].pressed.connect(reset_look)
 	bottom[2].pressed.connect(func(): cancelled.emit())
-	bottom[3].pressed.connect(func(): finished.emit(AvatarLook.clean(look)))
+	if can_save:
+		bottom[3].pressed.connect(func(): saved.emit(AvatarLook.clean(look)))
+	bottom[-1].pressed.connect(func(): finished.emit(AvatarLook.clean(look)))
 	for i in bottom.size():
 		var b := bottom[i]
 		b.focus_neighbor_top = b.get_path_to(rows[-1])
