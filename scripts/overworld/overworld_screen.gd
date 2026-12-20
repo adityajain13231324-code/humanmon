@@ -2450,7 +2450,7 @@ func _starter_picker(prompt: String) -> String:
 		var id: String = Story.STARTERS[i]
 		var d: CharacterDef = content.characters[id]
 		var card := Panel.new()
-		card.position = Vector2(34 + i * 194, 30)
+		card.position = Vector2(34 + i * 194, 20)   # leaves room for the key hint above the talk box
 		card.size = Vector2(184, 214)
 		root.add_child(card)
 		var head := ColorRect.new()
@@ -2519,9 +2519,10 @@ func _starter_picker(prompt: String) -> String:
 	hint.add_theme_color_override("font_color", Color.WHITE)
 	hint.add_theme_color_override("font_outline_color", Color("202028"))
 	hint.add_theme_constant_override("outline_size", 4)
-	hint.position = Vector2(0, 248)
-	hint.size = Vector2(640, 14)
+	hint.position = Vector2(0, 238)
+	hint.size = Vector2(640, 20)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	root.add_child(hint)
 	dialog.active = true
 	dialog.visible = true
