@@ -32,7 +32,7 @@ var _inner_style: StyleBoxFlat
 var _label: Label
 var _name_panel: PanelContainer
 var _name_label: Label
-var _arrow: Label
+var _arrow: Polygon2D   # FireRed's little red "more" triangle (was a letter v)
 var _typing := false
 var _shown := 0.0
 var _choice_panel: PanelContainer
@@ -130,11 +130,10 @@ func _ready() -> void:
 	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_face_frame.add_child(_face)
 	_face_frame.visible = false
-	_arrow = Label.new()
-	_arrow.text = "v"
-	_arrow.add_theme_font_size_override("font_size", 16)
-	_arrow.add_theme_color_override("font_color", Color("d84838"))
-	_arrow.position = Vector2(BOX_RECT.size.x - 30, BOX_RECT.size.y - 30)
+	_arrow = Polygon2D.new()
+	_arrow.polygon = PackedVector2Array([Vector2(0, 0), Vector2(12, 0), Vector2(6, 7)])
+	_arrow.color = Color("d84838")
+	_arrow.position = Vector2(BOX_RECT.size.x - 28, BOX_RECT.size.y - 20)
 	_arrow.visible = false
 	_panel.add_child(_arrow)
 	_name_panel = PanelContainer.new()
