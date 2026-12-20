@@ -204,6 +204,20 @@
    "show_if": "tower_windmill_fixed",
    "spin": 24,
    "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter2/props/anchor_cable_slack.png",
+   "x": 1132,
+   "y": 194,
+   "hide_if": "tower_anchor_fixed",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter2/props/anchor_cable_seated.png",
+   "x": 1132,
+   "y": 194,
+   "show_if": "tower_anchor_fixed",
+   "front": true
   }
  ],
  "pickups": [

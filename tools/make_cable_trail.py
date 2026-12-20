@@ -256,21 +256,18 @@ def paint_windmill(img, above):
 
 
 def paint_anchor(img, above):
-    """Tower three (kit picture): an iron girder cage over the nine-tonne counterweight, the big sheave on top, and
-    the cable hanging slack down its side where it jumped off."""
+    """Tower three (kit picture): an iron girder cage over the nine-tonne counterweight, the big sheave on top. The
+    cable hanging slack down its side (and the same cable back in the sheave once Kratos lifts it) are story overlays
+    drawn by tools/make_anchor_lift.py, which also has the lifting cutscene's pictures."""
     x, y, w, h = ANCHOR
     pic = kit.prop('anchor_cage')
     px, bottom = x * T, (y + h) * T
     top = stand(img, above, pic, px, bottom, (y + 1) * T)
     cx, cy = px + pic.width // 2, top + 42
     CABLE_TOPS.append((cx, cy - 26))
-    d = ImageDraw.Draw(img)
-    pts = [(cx + 24, cy - 4)]
-    for k in range(1, 12):
-        t = k / 11
-        pts.append((cx + 30 + t * 14, cy + t * 96 + math.sin(t * math.pi) * 10))
-    d.line(pts, fill=kit.INK, width=5)
-    d.line(pts, fill=kit.IRON[2], width=3)
+    for name, cond in (('anchor_cable_slack', 'hide_if'), ('anchor_cable_seated', 'show_if')):
+        OVERLAYS.append({'texture': 'res://assets/overworld/kit/chapter2/props/%s.png' % name, 'x': 1132, 'y': 194,
+                         cond: 'tower_anchor_fixed', 'front': True})
 
 
 def paint_cable(above):

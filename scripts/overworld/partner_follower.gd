@@ -95,7 +95,8 @@ func wanted() -> bool:
 	var session: Dictionary = ow.get("session")
 	return lead_id() != "" and bool(settings.get("partner", false)) and map != null and not map.indoor \
 		and not Story.has(story, "partner_hidden") and not crowded() \
-		and not bool(session.get("goku_scene_running", false)) and player != null and player.visible \
+		and not bool(session.get("goku_scene_running", false)) and not bool(session.get("partner_in_scene", false)) \
+		and player != null and player.visible \
 		and player.modulate.a > 0.6 and _path_length() >= GAP - 0.5
 
 

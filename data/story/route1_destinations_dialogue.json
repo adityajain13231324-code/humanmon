@@ -537,13 +537,28 @@
      "set": [
       "tower_anchor_fixed"
      ],
+     "event": "anchor_lift",
      "lines": [
-      "The cable hangs slack beside the sheave, thick as a tree root. The brake holds it still now.",
-      "Kratos steps past you without a word. He wraps both arms round the cable and sets his feet.",
-      "\"Stand back.\"",
-      "The iron cage groans. The cable rises... rises... and drops into the sheave with a BOOM that echoes off the whole mountain.",
-      "Dagny slams the winch pin home. Far below, you hear Tetsu cheering."
-     ]
+      "The cable hangs slack beside the sheave, thick as a tree root. The brake holds it still now."
+     ],
+     "scene": {
+      "appear": [
+       "A light leaps out of your gauntlet. Kratos steps out of it and walks past you without a word."
+      ],
+      "say": "Stand back.",
+      "strain": [
+       "He wraps both arms round the cable and sets his feet. The iron cage groans. The cable rises... rises..."
+      ],
+      "boom": [
+       "...and drops into the sheave with a BOOM that echoes off the whole mountain."
+      ],
+      "pin": [
+       "Dagny slams the winch pin home. Far below, you hear Tetsu cheering."
+      ],
+      "after": [
+       "(The cable's back on its wheel. Tetsu can start the ropeway now. He's waiting at the station on Windline Ridge.)"
+      ]
+     }
     },
     {
      "if": [

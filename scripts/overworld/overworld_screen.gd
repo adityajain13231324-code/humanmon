@@ -1666,7 +1666,10 @@ func _talk(a: Actor) -> void:
 		await WardenScenes.meet(main, self, true)
 		return
 	var entry := text.pick_talk(a.actor_id, _talk_flags())
-	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
+	if str(entry.get("event", "")) == "anchor_lift":
+		await AnchorLift.play(main, self, entry)   # Kratos lifts the ropeway cable (its own lines, in film bars)
+	else:
+		await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
 	var event_ready := not a.data.has("event_if") or Story.has(story, str(a.data["event_if"]))   # Kratos: a Stone must be awake
 	if event_ready and str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle", "pagoda_battle"]:
 		var trust := str(a.data.get("event", "")) == "trust_battle"

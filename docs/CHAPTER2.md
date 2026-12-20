@@ -14,6 +14,9 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
    - **The Windmill:** hard ink seals the brake hatch with Pip inside. Use REVEAL (from the Reality Stone), then talk
      to Pip, who sets the brake. The sails start turning.
    - **The Anchor Cage:** the cable jumped off its sheave. With the brake set, Kratos lifts it back on at the winch.
+     It's a cutscene (`scripts/story/anchor_lift.gd`, pictures by `tools/make_anchor_lift.py`): a light leaves your
+     gauntlet, Kratos steps out, grips the hanging cable, strains and heaves it over the wheel (BOOM), then goes back
+     in. He doesn't need to be in your party. The slack and seated cable are map overlays on `tower_anchor_fixed`.
 3. **The ride.** Back at the station Tetsu starts the car: a full animation, drawn in code, with the three towers going
    past (the car bumps over each sheave), the clouds rising, and Skystep Haven floating in before the car docks.
 4. **Skystep Haven** (`skystep_haven`): three floating islands held by old anchor chains. Pell's Workshop, the Lodge,

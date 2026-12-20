@@ -110,6 +110,9 @@ func data_test() -> void:
 	check(done.get("set", []).has("ropeway_fixed") and str(done.get("event", "")) == "ropeway_ride", "all three towers fixed: the ropeway runs")
 	check(text.pick_talk("cable_winch", {"tower_windmill_fixed": true}).get("set", []).is_empty(), "no lifting the cable without Kratos")
 	check(text.pick_talk("cable_winch", {"kratos_joined": true}).get("set", []).is_empty(), "no lifting the cable before the brake is set")
+	var lift := text.pick_talk("cable_winch", {"kratos_joined": true, "tower_windmill_fixed": true})
+	check(str(lift.get("event", "")) == "anchor_lift" and (lift.get("scene", {}) as Dictionary).has("boom"), "with Kratos and the brake set, the winch plays the lifting scene")
+	check(ResourceLoader.exists(AnchorLift.LIFT_SHEET), "Kratos's lifting frames are in the game")
 	check(Story.WARDEN_STONES.get("rift_warden_defeated", "") == "space", "the Rift Warden guards the Space Stone")
 	var s := Story.new_story("Sky")
 	check(Story.awaken_for_flag(s, "rift_warden_defeated") == "space", "beating the Rift Warden wakes the Space Stone")
@@ -181,6 +184,21 @@ func trail_test() -> void:
 	check(pip.contains("brake lever") and Story.has(story, "tower_windmill_fixed"), "Pip sets the windmill brake once you melt the ink")
 	var winch := await talk_to(w, "cable_winch")
 	check(winch.contains("Kratos") and Story.has(story, "tower_anchor_fixed"), "Kratos lifts the cable back onto the sheave")
+	check(winch.contains("BOOM") and winch.contains("Tetsu"), "the lift scene plays to its end and says where to go next")
+	var slack_shows := true
+	var seated_shows := false
+	for pair: Array in w.get("_overlays"):
+		var path := ((pair[0] as Sprite2D).texture as Texture2D).resource_path
+		if path.contains("anchor_cable_slack"):
+			slack_shows = (pair[0] as Sprite2D).visible
+		if path.contains("anchor_cable_seated"):
+			seated_shows = (pair[0] as Sprite2D).visible
+	check(seated_shows and not slack_shows, "after the lift the cable sits in its sheave (no slack cable picture)")
+	var kratos_left := true
+	for n in (w.get("_actors") as Node).get_children():
+		if n is Actor and (n as Actor).actor_id == "anchor_kratos" and not n.is_queued_for_deletion():
+			kratos_left = false
+	check(kratos_left and not w.busy, "Kratos goes back into the gauntlet and you can walk again")
 
 
 func ride_test() -> void:
