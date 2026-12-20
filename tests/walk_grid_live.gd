@@ -126,6 +126,15 @@ func run() -> void:
 	w = await setup("clockspire_old_quarter", Vector2i(5, 23), "up")
 	if w != null:
 		await walk_line(w, Vector2i(5, 23), ["up", "up", "down", "down"], "Up beside the Old Quarter clocks")
+	# --- Behind the Kogane clinic's roof and a bamboo clump you still show, see-through
+	for spot in [["kogane_crossing", Vector2i(13, 25), "06_kogane_behind_clinic"], ["kogane_bamboo_grove", Vector2i(13, 15), "07_bamboo_behind_clump"]]:
+		w = await setup(spot[0], spot[1], "up")
+		if w != null:
+			await process_frame
+			await process_frame
+			var g := w.get("_ghost") as PlayerGhost
+			check(g != null and (g.get_child(0) as Sprite2D).visible, "Hidden spot in %s shows a see-through you" % spot[0])
+			await shot(spot[2])
 	# --- Grand Library Stacks: a tall rolling shelf stands in front of you when you pass behind it (the owner's
 	# second report: the player was drawn on top of the east shelf after the crank turned it to nine o'clock)
 	Story.set_flag(story, "library_hour_9")
@@ -160,6 +169,18 @@ func run() -> void:
 				fountain = pair[0]
 		check(fountain != null and fountain.get_parent() == w.get("_actors") and fountain.position.y > w.player.position.y,
 			"Behind the Clockspire fountain, its spray is drawn over you")
+		# Behind the clock tower its top hides you completely: a see-through copy of you shows over it
+		var ghost := w.get("_ghost") as PlayerGhost
+		w.player.place(Vector2i(21, 4))
+		await process_frame
+		await process_frame
+		check(ghost != null and ghost.hidden_at(w.player.position) > 0.9 and (ghost.get_child(0) as Sprite2D).visible,
+			"Behind the clock tower you still show, see-through")
+		await shot("05_clockspire_behind_tower")
+		w.player.place(Vector2i(16, 8))
+		await process_frame
+		await process_frame
+		check(ghost != null and not (ghost.get_child(0) as Sprite2D).visible, "Out in the open there is no extra copy of you")
 	_end()
 
 

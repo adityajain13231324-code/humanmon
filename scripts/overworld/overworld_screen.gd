@@ -67,6 +67,7 @@ var _anim: AnimLayer
 var _flash: ColorRect
 var _overlays: Array = []   # [Sprite2D, map entry] for the map's story overlays
 var _furniture: Array[Sprite2D] = []   # overlays with "blocks", waiting for the y-sorted actor layer
+var _ghost: PlayerGhost   # a see-through you over roofs and towers that hide you
 var _sorted_props: Array[Sprite2D] = []   # those overlays once sorted: they turn see-through while you stand behind them
 var _door_textures: Array[Texture2D] = []   # the town pictures a DoorOpening copies the door from
 var _banner: PanelContainer
@@ -254,6 +255,7 @@ func _build_world() -> void:
 		var sp := map.spawn("home" if map.spawns.has("home") else "entrance")
 		c = Vector2i(int(sp[0]), int(sp[1]))
 	player = _make_actor("player", "person", AvatarPainter.player_walk(), c, str(story.get("facing", "down")))
+	_ghost = PlayerGhost.mount(_world, map, load(map.above_path) as Texture2D if map.above_path != "" else null, player)
 	# townspeople (some only live here before or after a story milestone)
 	_place_npcs_for_flags()
 	# Blots (beaten ones stay away until you leave Story Mode)

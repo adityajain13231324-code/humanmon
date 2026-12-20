@@ -930,6 +930,12 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   bakery's cake (row 6), and the parked rail cart on the North Rail siding now "blocks" (19,2) and (20,2).
   Static tall furniture in the rooms and towns already puts its top in the map's above layer, so it was fine.
   Test: `tests/walk_grid_live.gd` (the shelf, the fountain).
+- Third report (same day): behind the Clockspire clock tower the player vanished. Roofs, treetops and towers in a
+  map's above layer (and its foreground regions) hang over people walking behind them on purpose, and in 349 spots
+  across the towns they hide most of you (77 in Clockspire, 66 in Hopewell, 62 in Kogane, 51 in the Bamboo Grove).
+  `scripts/overworld/player_ghost.gd` (PlayerGhost): while those pictures hide at least 45% of your body, a 55%
+  see-through copy of you is drawn on top of everything, so you always see where you are. Paths stay as they were.
+  How much a spot hides is worked out the first time you stand there (the above layer kept at half size).
 
 ## Battle music everywhere (Dec 20 2026)
 - Every battle start goes through `main.battle_music(wants)`: the fighter's own song first (a Warden's, a guardian's,
