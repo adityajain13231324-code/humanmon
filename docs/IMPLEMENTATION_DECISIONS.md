@@ -1054,6 +1054,8 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - Owner: "have that scale for all those sounds aswell": the Sound slider (sound effects and voices) and the World
   sounds slider use the same even scale (`main.vol_slider_db()`: 100 = full, 0.42 dB per point, 0 = silent; 80 = -8.4
   dB, 10 = -37.8 dB). Each sound's own level (`SFX_DB`, the place loops) is unchanged on top of it.
+- All three sliders now move in the same 30 steps (`SettingsScreen.VOL_STEPS`), as the music already did; saved 0-100 values
+  load unchanged.
 
 ## Tower key made easier (Dec 20 2026)
 - Owner: "how to get the clock key, make it easier". The tower key still comes from Tamsin's talk (flag `tower_key`),

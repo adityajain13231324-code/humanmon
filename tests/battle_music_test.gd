@@ -138,6 +138,8 @@ func run() -> void:
 		settings[key] = 0
 		check(float(main.call("_vol_db", key)) <= -80.0, "%s at 0 is silent" % key)
 		settings[key] = 80
+	for key in ["music_vol", "sfx_vol", "ambience_vol"]:
+		check(SettingsScreen.vol_steps(key) == 30 and SettingsScreen.step_volume(key, 80, -1) == 77, "%s moves in the same 30 steps" % key)
 	settings["music_vol"] = 10
 	main.call("apply_settings")
 	check(is_equal_approx(player().volume_db, db10), "the music player follows the slider (%.1f dB at 10)" % player().volume_db)

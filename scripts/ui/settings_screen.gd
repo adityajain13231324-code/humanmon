@@ -249,13 +249,14 @@ func _change(dir: int, press: bool) -> void:
 	_applied(key)
 
 
-## Music volume moves in 30 steps (owner asked for finer control, 2026-12-18); the other sliders keep 10.
-## Values stay saved as 0-100, so old saves load unchanged.
-const VOL_STEPS := {"music_vol": 30}
+## Every volume slider moves in 30 steps: the owner asked for finer music control (2026-12-18), and since Dec 20 the
+## Sound and World sounds sliders share the music's even decibel scale and its 30 steps too (each step 1.4 dB).
+## Values stay saved as 0-100, so old saves load unchanged; an old value snaps to the nearest step on the next press.
+const VOL_STEPS := 30
 
 
-static func vol_steps(key: String) -> int:
-	return int(VOL_STEPS.get(key, 10))
+static func vol_steps(_key: String) -> int:
+	return VOL_STEPS
 
 
 ## The volume one step up (dir 1) or down (dir -1) from `vol`, on the key's own scale.
