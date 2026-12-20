@@ -515,6 +515,7 @@ static func vol_slider_db(vol: int) -> float:
 ## Sets volumes from `settings` (call after changing them). Full screen is apply_window_mode().
 func apply_settings() -> void:
 	apply_graphics()
+	KeyBindings.apply(settings)   # the player's own keys (OPTIONS > CONTROLS > Change keys)
 	if not bool(settings.get("music", true)):
 		if _music_tween != null and _music_tween.is_valid():
 			_music_tween.kill()
@@ -1783,7 +1784,7 @@ func show_help() -> void:
 	r.add_theme_font_size_override("bold_font_size", 15)
 	r.add_theme_color_override("default_color", GauntletUI.TEXT)
 	r.add_theme_constant_override("line_separation", 2)
-	r.text = HELP_TEXT.replace("[b]", "[b][color=#f8e09a]").replace("[/b]", "[/color][/b]")
+	r.text = help_text().replace("[b]", "[b][color=#f8e09a]").replace("[/b]", "[/color][/b]")
 	_help_rich = r
 	d.add_child(r)
 	var close := GoldDialog.gold_button("Close (Esc)", Rect2(250, 299, 140, 28))
@@ -1916,21 +1917,41 @@ func battle_options(party: Array) -> Dictionary:
 
 
 const HELP_TEXT := """[b]Exploring Hopewell[/b]
-Arrows / WASD / D-pad / left stick     Move
-Shift / controller X                         Run (tap or hold: see Options)
-Enter / Z / controller A                    Talk, inspect or advance dialogue
-Esc / Start                                     Open the field menu
+{move} / D-pad / left stick     Move
+{run_keys} / controller {run_pad}                         Run (tap or hold: see Options)
+{accept_keys} / controller {accept_pad}                    Talk, inspect or advance dialogue
+Esc / {menu_pad}                                     Open the field menu
 
 [b]In a menu[/b]
-Arrows / WASD / D-pad     Move the selection
-Enter / Z / A                        Confirm
-Esc / X / B                           Go back
+{move} / D-pad     Move the selection
+{accept_keys} / {accept_pad}                        Confirm
+{back_keys} / {back_pad}                           Go back
 
 [b]During a fight[/b]
-Tab / LB     Read the Stone matchup chart
-L / RB        Read the battle log
+{chart_keys} / {chart_pad}     Read the Stone matchup chart
+{log_keys} / {log_pad}        Read the battle log
 
 Pick one command each turn. Fight spends a move use. Guard reduces incoming damage. Team switches your active Humanmon. Items use a supply from your bag. Special shows unlocked powers. Yield is available in eligible encounters.
 
+Change any key in OPTIONS > CONTROLS > Change keys.
 F11     Toggle full screen
 """
+
+
+## The help page with the player's own keys (KeyBindings) in place of the {...} names.
+func help_text() -> String:
+	var t := HELP_TEXT
+	var keys_of := func(action: String) -> String:
+		var names: Array = []
+		for k in KeyBindings.keys(settings, action) + (KeyBindings.DEFAULTS[action]["fixed"] as Array):
+			if int(k) != KEY_KP_ENTER:
+				names.append(KeyBindings.key_name(int(k)))
+		return " / ".join(names)
+	var moves: Array = []
+	for d in ["ui_up", "ui_left", "ui_down", "ui_right"]:
+		moves.append_array(KeyBindings.keys(settings, d).map(func(k): return KeyBindings.key_name(int(k))))
+	t = t.replace("{move}", "Arrows / " + "".join(moves))
+	for pair in [["accept", "ui_accept"], ["back", "ui_cancel"], ["run", "field_run"], ["menu", "field_menu"], ["chart", "matchup_ref"], ["log", "toggle_log"]]:
+		t = t.replace("{%s_keys}" % pair[0], keys_of.call(pair[1])).replace("{%s_pad}" % pair[0], KeyBindings.describe_pad(settings, pair[1]))
+	return t
+

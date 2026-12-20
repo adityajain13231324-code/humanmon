@@ -170,7 +170,7 @@ func say(lines: Array, speaker := "") -> void:
 	_panel.visible = true
 	var last_speaker := ""
 	for raw in lines:
-		var line := str(raw)
+		var line := KeyBindings.fill(str(raw))   # "{talk}" names the player's own talk key (Space unless changed)
 		var who := speaker
 		var colon := line.find(": ")
 		if colon > 0 and colon <= 14 and not line.begins_with("(") and line.substr(0, colon).strip_edges() != "":
@@ -218,7 +218,7 @@ func choose(options: Array, cancel_index := -1, prompt := "", speaker := "", at 
 		_name_label.text = speaker
 		_name_panel.visible = speaker != ""
 		_show_face(_face_id(speaker), "")
-		_label.text = prompt
+		_label.text = KeyBindings.fill(prompt)
 		_label.visible_characters = -1
 		_typing = false
 		_arrow.visible = false

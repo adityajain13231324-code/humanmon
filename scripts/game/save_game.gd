@@ -77,6 +77,10 @@ static func _clean_settings(data: Dictionary) -> Dictionary:
 	for key in choices:
 		if typeof(data.get(key)) == TYPE_STRING and choices[key].has(data[key]):
 			out[key] = data[key]
+	for kind in ["keys", "pad"]:   # the player's own keys and controller buttons (KeyBindings)
+		var mine := KeyBindings.clean(data.get(kind), kind)
+		if not mine.is_empty():
+			out[kind] = mine
 	return out
 
 
