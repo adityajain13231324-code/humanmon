@@ -28,9 +28,17 @@ var _badge: Label                  # "ONLINE  SUZY  2 players" in the corner whi
 ## Friend battles: the challenge I sent and am waiting on ({"id", "seed", "spec", "t"}), and the box on screen
 ## (WAVE / BATTLE, or a friend's challenge). While the box is up the field is paused (ow.busy).
 var _ask: Dictionary = {}
+## A friend's challenge: waiting for a menu to close before the YES/NO box shows ({"from", "d", "t"}), the one on
+## screen now ({"from", "seed", "t"}), and the one I said YES to while the friend confirms ({"from", "seed", ...}).
+var _incoming: Dictionary = {}
+var _boxed: Dictionary = {}
+var _accepted: Dictionary = {}
+var _clock_t := 0.0
+const CLOCK_EVERY := 15.0
 var _box: GoldDialog
 var _was_busy := false
-const ASK_WAIT := 30.0
+const ASK_WAIT := 30.0      # a challenge nobody answers runs out after this, on both screens
+const GO_WAIT := 10.0       # after YES, how long to wait for the friend's "go"
 
 
 static func mount(ow_: Node, actors: Node2D) -> OnlineLayer:
@@ -63,6 +71,8 @@ func _ready() -> void:
 	_badge.visible = false
 	ow.add_child(_badge)
 	net = OnlineClient.shared()
+	net.set_meta("layer", self)   # the client answers challenges itself while no map is on screen
+	net.answer_away = true
 	net.joined.connect(_on_joined)
 	net.peer_joined.connect(_on_peer)
 	net.peer_left.connect(_remove)
@@ -94,6 +104,11 @@ func my_state() -> Dictionary:
 	if p != null:
 		s["cell"] = [p.cell.x, p.cell.y]
 	var story: Variant = ow.get("story")
+	s["host"] = net.hosted
+	if typeof(story) == TYPE_DICTIONARY:
+		# your own clock, for friends to follow if you made the room: [day, minute, speed, weather on]
+		var st: Dictionary = ow.get("main").get("settings")
+		s["t"] = [int(story.get("day", 1)), snappedf(WorldTime.own_now(story, st), 0.01), WorldTime.rate(st), bool(st.get("weather", true))]
 	if typeof(story) == TYPE_DICTIONARY and typeof(story.get("avatar")) == TYPE_DICTIONARY:
 		s["look"] = AvatarLook.clean(story["avatar"])   # the Custom Hero's look, when there is one
 	return s
@@ -109,6 +124,8 @@ func _send_state() -> void:
 func _process(delta: float) -> void:
 	_update_badge()
 	if net == null or not net.in_room():
+		if not WorldTime.shared.is_empty() and (net == null or net.status == "offline"):
+			WorldTime.unshare()   # out of the room: your own time and weather again
 		if not ghosts.is_empty():
 			for id in ghosts.keys():
 				_remove(id)
@@ -128,6 +145,10 @@ func _process(delta: float) -> void:
 			_send_state()
 		_last_cell = p.cell
 	_state_t += delta
+	_clock_t += delta
+	if _clock_t >= CLOCK_EVERY and net.hosted:
+		_clock_t = 0.0
+		_send_state()   # your clock, now and then, so friends' days and weather stay with yours
 	var b := _busy()
 	if b != _last_busy or (not p.moving and p.cell != _sent_cell and _state_t >= STATE_EVERY):
 		_state_t = 0.0
@@ -145,6 +166,7 @@ func _process(delta: float) -> void:
 
 func _on_joined(_room: String, peers: Array) -> void:
 	_send_state()
+	sync_clock()
 	for p in peers:
 		_on_peer(p)
 
@@ -155,7 +177,31 @@ func _on_peer(p: Dictionary) -> void:
 	_on_state(str(p["id"]), p.get("state", {}))
 
 
+## Everyone in a room shares the room host's time of day and weather (WorldTime.shared). The host is whoever made the
+## room; if they leave, the player with the lowest id takes over, the same choice in every game.
+func sync_clock() -> void:
+	if net == null or not net.in_room():
+		return
+	var leader := ""
+	if not net.hosted:
+		for id in net.peers.keys():
+			if bool(((net.peers[id] as Dictionary).get("state", {}) as Dictionary).get("host", false)):
+				leader = str(id)
+				break
+		if leader == "":
+			var ids: Array = net.peers.keys() + [net.my_id]
+			ids.sort()
+			leader = str(ids[0]) if str(ids[0]) != net.my_id else ""
+	if leader == "":
+		WorldTime.unshare()   # it's your room: everyone follows your clock
+		return
+	var t: Variant = ((net.peers[leader] as Dictionary).get("state", {}) as Dictionary).get("t")
+	if t is Array and (t as Array).size() == 4:
+		WorldTime.share(int(t[0]), float(t[1]), float(t[2]), bool(t[3]))
+
+
 func _on_state(id: String, s: Dictionary) -> void:
+	sync_clock()
 	if str(s.get("map", "")) != _map_id() or typeof(s.get("cell")) != TYPE_ARRAY or (s["cell"] as Array).size() != 2:
 		_remove(id)
 		return
@@ -194,17 +240,42 @@ func _on_said(from: String, d: Dictionary) -> void:
 			_on_challenge(from, d)
 			return
 		"vs_yes":
-			if str(_ask.get("id", "")) == from and int(d.get("seed", -1)) == int(_ask.get("seed", -2)):
+			var seed := int(d.get("seed", -1))
+			if str(_ask.get("id", "")) == from and seed == int(_ask.get("seed", -2)):
 				var spec: Dictionary = _ask["spec"]
 				_ask = {}
-				_start_battle(from, 0, spec, d.get("spec", {}), int(d["seed"]))
+				net.say({"k": "vs_go", "seed": seed}, from)   # the friend starts only on this, so both start or neither does
+				_start_battle(from, 0, spec, d.get("spec", {}), seed)
+			else:
+				net.say({"k": "vs_gone", "seed": seed}, from)   # an old request (it ran out, or I asked again): don't start
+			return
+		"vs_go":
+			if str(_accepted.get("from", "")) == from and int(d.get("seed", -1)) == int(_accepted.get("seed", -2)):
+				var a := _accepted
+				_accepted = {}
+				_start_battle(from, 1, a["theirs"], a["mine"], int(a["seed"]))
+			return
+		"vs_gone":
+			if str(_accepted.get("from", "")) == from:
+				_accepted = {}
+				_toast("That battle request had already run out. Ask %s again." % _peer_name(from))
+			return
+		"vs_cancel":
+			var seed := int(d.get("seed", -1))
+			if str(_incoming.get("from", "")) == from:
+				_incoming = {}
+			if str(_boxed.get("from", "")) == from and int(_boxed.get("seed", -2)) == seed:
+				_boxed = {}
+				_close_box()
+				_toast("%s's battle request ran out." % _peer_name(from))
 			return
 		"vs_no":
 			if str(_ask.get("id", "")) == from:
 				_ask = {}
 				var why := str(d.get("why", ""))
 				_toast("%s %s" % [_peer_name(from), {"busy": "is busy right now. Try again in a moment.",
-						"version": "has a different version of the game, so you can't battle yet.",
+						"away": "is in a battle or away from the map. Ask again in a bit.",
+						"version": "has a different version of the game. Both of you reload the page, then try again.",
 						"team": "has no team to battle with yet."}.get(why, "said no to a battle this time.")])
 			return
 	if str(d.get("k", "")) == "emote":
@@ -320,10 +391,14 @@ func open_choice(id: String) -> void:
 			[["WAVE", func(): _close_box(); wave(id)], ["BATTLE", func(): _close_box(); challenge(id)], ["CANCEL", _close_box]])
 
 
-## Sends a friend a challenge with your team. The battle starts when they say yes.
+## Sends a friend a challenge with your team. The battle starts when they say yes (and both games agree).
 func challenge(id: String) -> void:
 	if not _ask.is_empty():
-		_toast("Still waiting for %s to answer." % _peer_name(str(_ask["id"])))
+		var left := int(ASK_WAIT - float(_ask["t"]))
+		_toast("Still waiting for %s to answer (%ds)." % [_peer_name(str(_ask["id"])), maxi(1, left)])
+		return
+	if not net.peers.has(id):
+		_toast("Your friend isn't in the room any more.")
 		return
 	var spec := VersusBattle.team_spec(_story())
 	if (spec["ids"] as Array).is_empty():
@@ -331,32 +406,85 @@ func challenge(id: String) -> void:
 		return
 	_ask = {"id": id, "seed": randi() % 1000000000, "spec": spec, "t": 0.0}
 	net.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(_content()), "spec": spec, "seed": _ask["seed"]}, id)
-	_toast("You asked %s to battle. Waiting for an answer..." % _peer_name(id))
+	_toast("Battle request sent to %s. Waiting for an answer..." % _peer_name(id))
 
 
 func _on_challenge(from: String, d: Dictionary) -> void:
-	if _busy() or _box != null or not _ask.is_empty():
-		net.say({"k": "vs_no", "why": "busy"}, from)
+	if str(_ask.get("id", "")) == from:
+		# we both asked at the same moment: the lower id keeps its request, the other answers it
+		if net.my_id < from:
+			return
+		_ask = {}
+	if not _boxed.is_empty() or not _accepted.is_empty() or not _ask.is_empty() or (not _incoming.is_empty() and str(_incoming["from"]) != from):
+		net.say({"k": "vs_no", "why": "busy"}, from)   # already sorting out another battle
 		return
 	if int(d.get("v", 0)) != VersusBattle.VERSION or int(d.get("cv", 0)) != VersusBattle.content_version(_content()):
 		net.say({"k": "vs_no", "why": "version"}, from)
-		_toast("%s wants to battle, but your games are different versions." % _peer_name(from))
+		_toast("%s wants to battle, but your games are different versions. Both of you reload the page." % _peer_name(from))
 		return
-	var mine := VersusBattle.team_spec(_story())
-	if (mine["ids"] as Array).is_empty():
+	if (VersusBattle.team_spec(_story())["ids"] as Array).is_empty():
 		net.say({"k": "vs_no", "why": "team"}, from)
+		return
+	# in a menu, a talk box or a scene: the question waits until you're free (or the request runs out)
+	_incoming = {"from": from, "d": d, "t": 0.0}
+	_offer_if_free()
+
+
+## Shows a waiting challenge's YES / NO box once you're free to answer.
+func _offer_if_free() -> void:
+	if _incoming.is_empty() or _box != null or _busy():
+		return
+	var from := str(_incoming["from"])
+	var d: Dictionary = _incoming["d"]
+	var waited := float(_incoming["t"])
+	_incoming = {}
+	if not net.peers.has(from):
 		return
 	var seed := int(d.get("seed", 0))
 	var theirs: Variant = d.get("spec", {})
+	_boxed = {"from": from, "seed": seed, "t": waited}
 	_show_box("BATTLE!", "%s wants to battle! Your team against theirs. Nothing in either save changes." % _peer_name(from), [
 		["YES", func():
+			_boxed = {}
 			_close_box()
+			var mine := VersusBattle.team_spec(_story())
+			_accepted = {"from": from, "seed": seed, "theirs": theirs, "mine": mine, "t": 0.0}
 			net.say({"k": "vs_yes", "spec": mine, "seed": seed}, from)
-			_start_battle(from, 1, theirs, mine, seed)],
+			_toast("Starting the battle with %s..." % _peer_name(from))],
 		["NO", func():
+			_boxed = {}
 			_close_box()
 			net.say({"k": "vs_no", "why": "no"}, from)],
 	])
+
+
+## Clocks on challenges: requests run out on both screens, and nothing waits forever.
+func _tick_challenges(delta: float) -> void:
+	if not _ask.is_empty():
+		_ask["t"] = float(_ask["t"]) + delta
+		var gone := not net.peers.has(str(_ask.get("id", "")))
+		if float(_ask["t"]) > ASK_WAIT or gone:
+			if not gone:
+				net.say({"k": "vs_cancel", "seed": int(_ask["seed"])}, str(_ask["id"]))
+			_toast("%s didn't answer the battle request. You can ask again." % _peer_name(str(_ask["id"])) if not gone else "Your friend left the room.")
+			_ask = {}
+	if not _incoming.is_empty():
+		_incoming["t"] = float(_incoming["t"]) + delta
+		if float(_incoming["t"]) > ASK_WAIT - 2.0 or not net.peers.has(str(_incoming["from"])):
+			_incoming = {}
+		else:
+			_offer_if_free()
+	if not _boxed.is_empty():
+		_boxed["t"] = float(_boxed["t"]) + delta
+		if float(_boxed["t"]) > ASK_WAIT - 1.0 or not net.peers.has(str(_boxed["from"])):
+			_toast("%s's battle request ran out." % _peer_name(str(_boxed["from"])))
+			_boxed = {}
+			_close_box()
+	if not _accepted.is_empty():
+		_accepted["t"] = float(_accepted["t"]) + delta
+		if float(_accepted["t"]) > GO_WAIT or not net.peers.has(str(_accepted["from"])):
+			_toast("The battle with %s couldn't start. Ask again." % _peer_name(str(_accepted["from"])))
+			_accepted = {}
 
 
 func _start_battle(peer: String, viewer: int, host_spec: Variant, guest_spec: Variant, seed: int) -> void:
@@ -431,11 +559,8 @@ func wave(id := "") -> void:
 
 
 func _update_badge() -> void:
-	if not _ask.is_empty():
-		_ask["t"] = float(_ask["t"]) + get_process_delta_time()
-		if float(_ask["t"]) > ASK_WAIT or not net.peers.has(str(_ask["id"])):
-			_toast("%s didn't answer the battle." % _peer_name(str(_ask["id"])))
-			_ask = {}
+	if net != null and net.in_room():
+		_tick_challenges(get_process_delta_time())
 	if _badge == null:
 		return
 	var show := net != null and (net.in_room() or net.status == "reconnecting") and not _busy()
@@ -486,6 +611,7 @@ func _make_ghost(id: String, cell: Vector2i, facing: String) -> Dictionary:
 
 
 func _remove(id: String) -> void:
+	sync_clock.call_deferred()   # the host may have left: someone else's clock leads now
 	var g: Dictionary = ghosts.get(id, {})
 	if g.is_empty():
 		return
@@ -500,6 +626,14 @@ func _remove(id: String) -> void:
 func _exit_tree() -> void:
 	if net == null:
 		return
+	if net.has_meta("layer") and net.get_meta("layer") == self:
+		net.remove_meta("layer")
+	if not _ask.is_empty() and net.in_room():
+		net.say({"k": "vs_cancel", "seed": int(_ask["seed"])}, str(_ask["id"]))   # leaving the map takes the request back
+	if not _boxed.is_empty() and net.in_room():
+		net.say({"k": "vs_no", "why": "away"}, str(_boxed["from"]))
+	if not _accepted.is_empty() and net.in_room():
+		net.say({"k": "vs_no", "why": "away"}, str(_accepted["from"]))
 	for sig in [[net.joined, _on_joined], [net.peer_joined, _on_peer], [net.peer_left, _remove], [net.peer_state, _on_state], [net.said, _on_said]]:
 		if (sig[0] as Signal).is_connected(sig[1]):
 			(sig[0] as Signal).disconnect(sig[1])

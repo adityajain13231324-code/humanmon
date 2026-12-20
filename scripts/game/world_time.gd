@@ -12,6 +12,46 @@ const DUSK_TINT := Color(1.0, 0.80, 0.66)
 const DAWN_TINT := Color(1.0, 0.86, 0.84)
 const WEATHERS := ["clear", "cloudy", "rain", "storm"]
 
+## Playing online: everyone in the room follows one clock, the room host's (OnlineLayer keeps this up to date and
+## clears it when you leave). {"day", "clock" (minutes), "rate" (game minutes per real second), "wx" (weather on),
+## "ms" (when it was set)} or {} offline. Your own story clock keeps its own time underneath and is back when you leave.
+static var shared: Dictionary = {}
+
+
+static func share(day: int, clock: float, rate: float, wx: bool) -> void:
+	shared = {"day": maxi(1, day), "clock": clampf(clock, 0.0, 1439.99), "rate": clampf(rate, 0.0, 10.0), "wx": wx, "ms": Time.get_ticks_msec()}
+
+
+static func unshare() -> void:
+	shared = {}
+
+
+## The shared clock right now: [day, minute].
+static func _shared_now() -> Array:
+	var m := float(shared["clock"]) + (Time.get_ticks_msec() - int(shared["ms"])) / 1000.0 * float(shared["rate"])
+	var d := int(shared["day"])
+	while m >= 1440.0:
+		m -= 1440.0
+		d += 1
+	return [d, m]
+
+
+## The day number to show (the shared one while online).
+static func day(story: Dictionary) -> int:
+	if not shared.is_empty():
+		return int(_shared_now()[0])
+	return int(story.get("day", 1))
+
+
+## How fast the clock runs in a mode (game minutes per real second): what the host sends friends.
+static func rate(settings: Dictionary) -> float:
+	match mode(settings):
+		"pc":
+			return 1.0 / 60.0
+		"day":
+			return 0.0
+	return GAME_MINUTES_PER_SECOND
+
 
 static func mode(settings: Dictionary) -> String:
 	var m := str(settings.get("clock", "game"))
@@ -20,6 +60,13 @@ static func mode(settings: Dictionary) -> String:
 
 ## Minutes since midnight right now.
 static func now(story: Dictionary, settings: Dictionary) -> float:
+	if not shared.is_empty():
+		return float(_shared_now()[1])
+	return own_now(story, settings)
+
+
+## Your own clock, whatever the room shares (what you send friends when you're the host).
+static func own_now(story: Dictionary, settings: Dictionary) -> float:
 	match mode(settings):
 		"pc":
 			var t := Time.get_time_dict_from_system()
@@ -76,16 +123,18 @@ static func weather_tint(w: String) -> Color:
 ## The weather for this part of the day. It changes every 6 hours and is the same every time you look.
 ## The very first morning of a story is always clear.
 static func weather(story: Dictionary, settings: Dictionary) -> String:
-	if not bool(settings.get("weather", true)):
+	if not shared.is_empty() and not bool(shared["wx"]):
+		return "clear"   # the host plays with weather off
+	if shared.is_empty() and not bool(settings.get("weather", true)):
 		return "clear"
 	if str(story.get("weather_force", "")) in WEATHERS:   # set by the preview tool to show a chosen weather
 		return str(story["weather_force"])
-	var day := int(story.get("day", 1))
+	var day_n := day(story)
 	var block := int(now(story, settings) / 360.0)
-	if day == 1 and block <= 2:
+	if day_n == 1 and block <= 2:
 		return "clear"
 	var rng := RandomNumberGenerator.new()
-	rng.seed = day * 1009 + block * 37 + 11
+	rng.seed = day_n * 1009 + block * 37 + 11
 	var r := rng.randf()
 	if r < 0.55:
 		return "clear"

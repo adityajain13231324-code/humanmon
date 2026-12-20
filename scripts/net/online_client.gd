@@ -144,6 +144,12 @@ func prewake() -> void:
 		req.queue_free()
 
 
+## A game (not a test helper) answers friend battle requests itself while no map is on screen (set by OnlineLayer).
+var answer_away := false
+## True when this game made the room (its clock is the one everyone in the room shares).
+var hosted := false
+
+
 func in_room() -> bool:
 	return status == "in_room" and room != ""
 
@@ -154,16 +160,24 @@ func busy() -> bool:
 
 ## Makes a new room. Its 4 letter code arrives with `joined`.
 func host(player_name: String, state: Dictionary) -> void:
-	_start("", player_name, state, false)
+	hosted = true
+	var s := state.duplicate(true)
+	s["host"] = true
+	_start("", player_name, s, false)
 
 
 ## Joins a friend's room by its code.
 func join(code: String, player_name: String, state: Dictionary) -> void:
-	_start(code.strip_edges().to_upper(), player_name, state, false)
+	hosted = false
+	var s := state.duplicate(true)
+	s["host"] = false
+	_start(code.strip_edges().to_upper(), player_name, s, false)
 
 
 func leave() -> void:
 	_gen += 1
+	hosted = false
+	WorldTime.unshare()   # back to your own clock and weather
 	if transport == "ws" and _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		_ws.send_text(JSON.stringify({"t": "leave"}))
 		_ws.close(1000, "left")
@@ -419,6 +433,10 @@ func _on_message(m: Dictionary) -> void:
 		"say":
 			var d: Variant = m.get("d", {})
 			if typeof(d) == TYPE_DICTIONARY:
+				var layer: Variant = get_meta("layer") if has_meta("layer") else null
+				if answer_away and str((d as Dictionary).get("k", "")) == "vs_ask" and not (is_instance_valid(layer) and (layer as Node).is_inside_tree()):
+					# no map on screen (a battle, the title, a menu screen): answer at once, so the friend isn't left waiting
+					say({"k": "vs_no", "why": "away"}, str(m.get("from", "")))
 				said.emit(str(m.get("from", "")), d)
 		"error":
 			var code := str(m.get("code", "error"))

@@ -263,11 +263,37 @@ func run() -> void:
 	else:
 		scr.queue_free()
 
+	# one clock for the room: the host's time of day and weather (Adi: "set time same for both players")
+	var own_story: Dictionary = world.get("story")
+	var st: Dictionary = main.get("settings")
+	own_story["day"] = 2
+	own_story["clock"] = 480.0
+	var rainy_day := 7
+	for d in range(3, 80):
+		if WorldTime.weather({"day": d, "clock": 1300.0}, {"clock": "game", "weather": true}) == "rain":
+			rainy_day = d
+			break
+	friend.set_state({"map": Story.TOWN, "cell": [1, 1], "facing": "down", "host": true, "t": [rainy_day, 1300.0, 0.0, true]})
+	check(await wait_for(func(): return WorldTime.day(own_story) == rainy_day, 3.0), "you see the host's day (%d, not your own 2)" % rainy_day)
+	check(absf(WorldTime.now(own_story, st) - 1300.0) < 0.5, "...and the host's time of day (%.1f)" % WorldTime.now(own_story, st))
+	var expect_story := {"day": rainy_day, "clock": 1300.0}
+	WorldTime.unshare()
+	var expect_weather := WorldTime.weather(expect_story, {"clock": "game", "weather": true})
+	await wait_for(func(): return not WorldTime.shared.is_empty(), 3.0)
+	friend.set_state({"map": Story.TOWN, "cell": [1, 1], "facing": "down", "host": true, "t": [rainy_day, 1300.0, 0.0, true]})
+	await wait_for(func(): return not WorldTime.shared.is_empty(), 3.0)
+	check(WorldTime.weather(own_story, st) == expect_weather, "...and the host's weather (%s)" % expect_weather)
+	check(own_story["day"] == 2 and float(own_story["clock"]) >= 480.0 and float(own_story["clock"]) < 600.0, "your own saved clock is left alone underneath")
+	friend.set_state({"map": Story.TOWN, "cell": [1, 1], "facing": "down", "host": true, "t": [rainy_day, 1300.0, 0.0, false]})
+	check(await wait_for(func(): return WorldTime.weather(own_story, st) == "clear", 3.0), "a host with weather off gives everyone clear skies")
+	check(layer().call("my_state").get("t") is Array and (layer().call("my_state")["t"] as Array)[0] == 2, "you send your own clock too (for when you host)")
+
 	# leaving
 	friend.leave()
 	check(await wait_for(func(): return ghost() == null, 5.0), "a friend who leaves the room disappears")
 	net.leave()
 	await frames(2)
+	check(WorldTime.shared.is_empty() and WorldTime.day(own_story) == 2, "leaving the room brings back your own day and time")
 	_finish()
 
 

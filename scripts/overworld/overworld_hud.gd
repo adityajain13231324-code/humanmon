@@ -71,7 +71,7 @@ func _draw() -> void:
 	var f := _font
 	var place := ("Cave" if map.id == "sable_ink_cave" else "Indoors") if inside else WorldTime.weather_name(w, dark)
 	draw_string(f, r.position + Vector2(27, 13), WorldTime.clock_text(minute), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, a))
-	draw_string(f, r.position + Vector2(27, 24), "Day %d  %s" % [int(story.get("day", 1)), place], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(INK_DIM, a))
+	draw_string(f, r.position + Vector2(27, 24), "Day %d  %s" % [WorldTime.day(story), place], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(INK_DIM, a))
 	if bool(ow.call("_running")):
 		# running: two small gold chevrons on the chip's right edge instead of a separate badge
 		var c := Vector2(r.end.x - 9, r.position.y + 10)

@@ -345,23 +345,26 @@ func _part_screen() -> void:
 	var heard: Array = []
 	friend.said.connect(func(_f, d): heard.append(d))
 
+	await _requests(main, net, friend, heard)
+
 	# the friend challenges you: a YES/NO box comes up on your map
 	var friend_spec := spec("Riya", ["iron_man"], 8)
+	heard.clear()
 	friend.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(content), "spec": friend_spec, "seed": 31}, net.my_id)
-	check(await wait_for(func(): return main.get("current").get_node_or_null("OnlineChoice") != null, 5.0), "a friend's challenge shows a YES / NO box")
-	var box: Node = main.get("current").get_node_or_null("OnlineChoice")
-	var yes: Button = null
-	if box != null:
-		for c in box.get_children():
-			if c is Button and (c as Button).text == "YES":
-				yes = c
-	if yes == null:
+	check(await wait_for(func(): return _box(main) != null, 5.0), "a friend's challenge shows a YES / NO box")
+	if not _press(main, "YES"):
 		check(false, "the box has a YES button")
 		return
-	yes.pressed.emit()
-	check(await wait_for(func(): return heard.any(func(d): return str(d.get("k", "")) == "vs_yes"), 5.0), "YES tells the friend")
+	check(await wait_for(func(): return _heard(heard, "vs_yes"), 5.0), "YES tells the friend")
+	await create_timer(0.3).timeout
+	check(str(main.get("battle_context")) != "versus", "...but the battle waits for the friend's go (so both start, or neither)")
+	friend.say({"k": "vs_go", "seed": 31}, net.my_id)
 	check(await wait_for(func(): return str(main.get("battle_context")) == "versus", 3.0), "the friend battle starts")
-	var answer: Dictionary = heard.filter(func(d): return str(d.get("k", "")) == "vs_yes")[0] if heard.any(func(d): return str(d.get("k", "")) == "vs_yes") else {}
+	var answer: Dictionary = heard.filter(func(d): return str(d.get("k", "")) == "vs_yes")[0] if _heard(heard, "vs_yes") else {}
+	# a challenge while you're in a battle gets an answer at once (no waiting 30 s)
+	heard.clear()
+	friend.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(content), "spec": friend_spec, "seed": 77}, net.my_id)
+	check(await wait_for(func(): return heard.any(func(d): return str(d.get("k", "")) == "vs_no" and str(d.get("why", "")) == "away"), 5.0), "a challenge during a battle is answered right away: in a battle")
 	var my_id := net.my_id
 	var fl := VersusLink.start(friend, my_id, 0, content, VersusBattle.clean_spec(content, friend_spec), VersusBattle.clean_spec(content, answer.get("spec", {})), 31)
 	var rng := RandomNumberGenerator.new()
@@ -398,6 +401,33 @@ func _part_screen() -> void:
 	screen.call("_leave", false)
 	await create_timer(0.4).timeout
 	check(main.get("current") is OverworldScreen, "Back to your world returns to the map")
+	await create_timer(0.4).timeout
+	heard.clear()
+	friend.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(content), "spec": friend_spec, "seed": 32}, net.my_id)
+	check(await wait_for(func(): return _box(main) != null, 5.0), "after a battle, the next challenge comes through")
+	_press(main, "NO")
+	check(await wait_for(func(): return _heard(heard, "vs_no"), 5.0), "...and NO answers it")
+	# now you ask, the friend says YES: your game confirms with "go" and the battle starts
+	await create_timer(0.3).timeout
+	heard.clear()
+	var lay2: Node = main.get("current").get_node_or_null("OnlineLayer")
+	lay2.call("challenge", friend.my_id)
+	check(await wait_for(func(): return _heard(heard, "vs_ask"), 5.0), "you can send a request again after a battle")
+	var ask_seed := int(heard.filter(func(d): return str(d.get("k", "")) == "vs_ask")[0].get("seed", 0)) if _heard(heard, "vs_ask") else 0
+	friend.say({"k": "vs_yes", "seed": ask_seed, "spec": friend_spec}, net.my_id)
+	check(await wait_for(func(): return _heard(heard, "vs_go"), 5.0) and await wait_for(func(): return str(main.get("battle_context")) == "versus", 3.0), "the friend's YES starts your battle and tells them to go")
+	friend.say({"k": "vs_quit", "n": 0}, net.my_id)
+	var scr2: Node = main.get("current")
+	await wait_for(func(): return str(scr2.get("mode")) == "end" or (scr2.get("state") as BattleState).result != "", 20.0)
+	check((scr2.get("state") as BattleState).result == "victory", "a friend who gives up hands you the win")
+	await wait_for(func():
+		if bool(scr2.get("_waiting")):
+			scr2.call("_do_advance")
+		return str(scr2.get("mode")) == "end", 20.0)
+	scr2.set("_end_lock_until", 0)
+	scr2.call("_leave", false)
+	await create_timer(0.4).timeout
+	check(main.get("current") is OverworldScreen, "...and you're back on the map")
 	var back_layer: Node = main.get("current").get_node_or_null("OnlineLayer")
 	check(back_layer != null and AvatarLook.clean(back_layer.call("my_state").get("look", {})) == AvatarLook.clean(story.get("avatar")), "friends online get your saved Custom Hero look")
 	check(var_to_str([story["humanmons"], story["hp"], story["bag"], story["party"]]) == before, "nothing in the save changed (levels, XP, HP, items, team)")
@@ -405,6 +435,111 @@ func _part_screen() -> void:
 	net.leave()
 	friend.leave()
 	await create_timer(0.3).timeout
+
+
+func _box(main: Node) -> Node:
+	var cur: Node = main.get("current")
+	return cur.get_node_or_null("OnlineChoice") if cur != null else null
+
+
+func _press(main: Node, label: String) -> bool:
+	var b := _box(main)
+	if b == null:
+		return false
+	for c in b.get_children():
+		if c is Button and (c as Button).text == label:
+			(c as Button).pressed.emit()
+			return true
+	return false
+
+
+func _heard(heard: Array, kind: String) -> bool:
+	return heard.any(func(d): return str(d.get("k", "")) == kind)
+
+
+func _ask_from(friend: OnlineClient, to: String, seed: int) -> void:
+	friend.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(content), "spec": spec("Riya", ["iron_man"], 8), "seed": seed}, to)
+
+
+## Every way a battle request can go, both directions (Adi: "after sending one time, it isn't coming").
+func _requests(main: Node, net: OnlineClient, friend: OnlineClient, heard: Array) -> void:
+	var me := net.my_id
+	var friend_id := friend.my_id
+	var layer: Node = main.get("current").get_node_or_null("OnlineLayer")
+	# 1. NO, then ask again: the second request comes through
+	heard.clear()
+	_ask_from(friend, me, 1)
+	check(await wait_for(func(): return _box(main) != null, 5.0), "requests: the first request shows YES / NO")
+	_press(main, "NO")
+	check(await wait_for(func(): return _heard(heard, "vs_no"), 5.0), "requests: NO is sent back")
+	await create_timer(0.2).timeout
+	_ask_from(friend, me, 2)
+	check(await wait_for(func(): return _box(main) != null, 5.0), "requests: a second request after NO comes through")
+	# 2. the friend gives up waiting: the box closes, and the next one comes through
+	friend.say({"k": "vs_cancel", "seed": 2}, me)
+	check(await wait_for(func(): return _box(main) == null, 5.0), "requests: a request the friend took back closes the box")
+	_ask_from(friend, me, 3)
+	check(await wait_for(func(): return _box(main) != null, 5.0), "requests: and the next request comes through")
+	# 3. a request nobody answers runs out on your screen too
+	var world: Node = main.get("current")
+	if layer != null and not (layer.get("_boxed") as Dictionary).is_empty():
+		(layer.get("_boxed") as Dictionary)["t"] = OnlineLayer.ASK_WAIT
+	check(await wait_for(func(): return _box(main) == null, 3.0), "requests: an unanswered request runs out (the box closes)")
+	# 4. YES to a request the friend already dropped: no lonely battle
+	heard.clear()
+	_ask_from(friend, me, 4)
+	await wait_for(func(): return _box(main) != null, 5.0)
+	_press(main, "YES")
+	await wait_for(func(): return _heard(heard, "vs_yes"), 5.0)
+	friend.say({"k": "vs_gone", "seed": 4}, me)
+	await create_timer(0.4).timeout
+	check(str(main.get("battle_context")) != "versus" and (layer.get("_accepted") as Dictionary).is_empty(), "requests: YES to a request that ran out starts nothing")
+	# 5. a request while you're in the Esc menu waits, then shows when the menu closes
+	world.call("_open_menu")
+	await create_timer(0.2).timeout
+	var menu_open: bool = world.get("menu") != null
+	_ask_from(friend, me, 5)
+	await create_timer(0.5).timeout
+	if menu_open:
+		check(_box(main) == null, "requests: no box pops over the Esc menu")
+		(world.get("menu") as Node).call("_close", "close")
+	check(await wait_for(func(): return _box(main) != null, 5.0), "requests: the request shows once the menu is closed" if menu_open else "requests: a request while free shows at once")
+	_press(main, "NO")
+	await create_timer(0.2).timeout
+	# 6. you ask: the friend says busy, and you can ask again at once
+	heard.clear()
+	var got: Array = []
+	friend.said.connect(func(_f, d): got.append(d))
+	layer.call("challenge", friend_id)
+	check(await wait_for(func(): return got.any(func(d): return str(d.get("k", "")) == "vs_ask"), 5.0), "requests: BATTLE sends the request")
+	var seed := int(got.filter(func(d): return str(d.get("k", "")) == "vs_ask")[0].get("seed", 0)) if got.any(func(d): return str(d.get("k", "")) == "vs_ask") else 0
+	friend.say({"k": "vs_no", "why": "busy"}, me)
+	check(await wait_for(func(): return (layer.get("_ask") as Dictionary).is_empty(), 5.0), "requests: a busy answer clears your request")
+	got.clear()
+	layer.call("challenge", friend_id)
+	check(await wait_for(func(): return got.any(func(d): return str(d.get("k", "")) == "vs_ask"), 5.0), "requests: you can ask again right away")
+	seed = int(got.filter(func(d): return str(d.get("k", "")) == "vs_ask")[0].get("seed", 0)) if got.any(func(d): return str(d.get("k", "")) == "vs_ask") else 0
+	# 7. an answer to an old request is turned down, not started
+	got.clear()
+	friend.say({"k": "vs_yes", "seed": seed + 1, "spec": spec("Riya", ["iron_man"], 8)}, me)
+	check(await wait_for(func(): return got.any(func(d): return str(d.get("k", "")) == "vs_gone"), 5.0) and str(main.get("battle_context")) != "versus", "requests: a YES to an old request is answered 'gone' and starts nothing")
+	# 8. nobody answers: your request runs out, the friend is told, and you can ask again
+	(layer.get("_ask") as Dictionary)["t"] = OnlineLayer.ASK_WAIT
+	check(await wait_for(func(): return got.any(func(d): return str(d.get("k", "")) == "vs_cancel"), 5.0) and (layer.get("_ask") as Dictionary).is_empty(), "requests: an unanswered request runs out and takes itself back")
+	# 9. both ask at once: one request wins, the other player gets the YES / NO box (never both stuck)
+	got.clear()
+	layer.call("challenge", friend_id)
+	await wait_for(func(): return got.any(func(d): return str(d.get("k", "")) == "vs_ask"), 5.0)
+	_ask_from(friend, me, 9)
+	await create_timer(0.5).timeout
+	if me < friend_id:
+		check(_box(main) == null and not (layer.get("_ask") as Dictionary).is_empty(), "requests: both at once: yours stands (lower id), theirs waits for your answer")
+		friend.say({"k": "vs_no", "why": "no"}, me)
+	else:
+		check(_box(main) != null and (layer.get("_ask") as Dictionary).is_empty(), "requests: both at once: you get their YES / NO box (their id is lower)")
+		_press(main, "NO")
+	await create_timer(0.3).timeout
+	check((layer.get("_ask") as Dictionary).is_empty() and _box(main) == null, "requests: everything is clear afterwards")
 
 
 func _finish() -> void:
