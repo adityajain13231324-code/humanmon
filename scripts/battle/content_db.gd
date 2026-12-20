@@ -204,6 +204,9 @@ func _cross_check() -> void:
 		var e: EncounterDef = encounters[eid]
 		if not e.phases.is_empty() and not e.enemy_ids.all(func(id: String): return characters.has(id) and (characters[id] as CharacterDef).kind == "boss"):
 			errors.append("encounter '%s' phases require boss fighters" % eid)
+		for phase: Dictionary in e.phases:
+			if str(phase.get("enemy", "")) != "" and not e.enemy_ids.has(str(phase["enemy"])):
+				errors.append("encounter '%s' has a phase for '%s', who isn't in it" % [eid, phase["enemy"]])
 		for id in e.bag:
 			if not items.has(id):
 				errors.append("encounter '%s' bag uses unknown item '%s'" % [eid, id])

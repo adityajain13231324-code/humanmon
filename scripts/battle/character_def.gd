@@ -28,6 +28,11 @@ var charge_every := 0
 ## Boss only (the Clock Warden): every `rewind_every` turns, whatever damage it took that turn is wound back.
 ## The turn before, the battle warns you, so you can GUARD, heal or power up instead of wasting a big hit.
 var rewind_every := 0
+## Optional boss words (the hidden Creator): what the battle says when it rewinds ("rewind_text"), the warning the turn
+## before ("rewind_warn") and when it comes out ("arrival"). %s is the boss's name. Empty = the Clock Warden's words.
+var rewind_text := ""
+var rewind_warn := ""
+var arrival := ""
 ## Art (optional; a placeholder box is drawn when empty).
 ## `sheet`: a 384x256 sprite sheet from the Arcade Sprite Studio (6 columns x 4 rows of 64x64:
 ## idle, attack, hurt, defeat), facing right. `sheet_transform`: the same layout for the Transform look.
@@ -101,6 +106,11 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))
 	c.rewind_every = int(d.get("rewind_every", 0))
+	c.rewind_text = str(d.get("rewind_text", ""))
+	c.rewind_warn = str(d.get("rewind_warn", ""))
+	c.arrival = str(d.get("arrival", ""))
+	if (c.rewind_text != "" or c.rewind_warn != "" or c.arrival != "") and c.kind != "boss":
+		errors.append("%s: only bosses can have their own rewind or arrival words" % where)
 	c.transform_name = str(d.get("transform_name", ""))
 	if c.transform_name != "" and c.kind != "humanmon":
 		errors.append("%s: only Humanmons can have a transform_name" % where)

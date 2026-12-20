@@ -851,3 +851,12 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - **Pagoda HP after a climb:** HP 0 exists only during a climb. `Pagoda.reset` raises it to 1, as a reload already did.
 - **Roster balance** is a guard rail (every hero's 1 on 1 score between 35 and 65), not a target; see
   `docs/BALANCE_ROSTER.md` for the numbers and the stat changes of 2026-12-19.
+- **The hidden Creator boss** (`docs/CREATOR_BOSS.md`): a two-enemy boss encounter, so his second form gets a fresh
+  HP bar the classic way (the hooded form is knocked out, the unmasked one comes out). Encounter phases can now name
+  one enemy (`"enemy"`) so each form has its own; a phase with no enemy still applies to every boss in the fight.
+  Bosses can carry their own `arrival`, `rewind_text` and `rewind_warn` words (`%s` is the name); without them the
+  Clock Warden's words are used. The rewind warning event now carries `"rewind_warn": true`. His voice lines are
+  shown as words in the message box every time; a recording plays with them only when its file is in
+  (`res://assets/voice/creator/` or `user://voice/creator/`), so nothing waits on the recordings. He unlocks after
+  every story boss (`CreatorScenes.UNLOCK_FLAGS`); a new chapter's final boss should be added to that list so he
+  stays the last challenge. His level (34) was picked from `tests/creator_boss_test.gd`'s win rates.

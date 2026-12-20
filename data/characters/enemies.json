@@ -140,6 +140,49 @@
    "description": "The Storm Unbound, an old storm god of the high north. He meets the Stone bearers on the Windline Ropeway to teach them what a real storm is.",
    "charge_move": "valgrim_storms_end",
    "charge_every": 6
+  },
+  {
+   "id": "the_creator",
+   "sheet": "res://assets/battle/sheets/the_creator.png",
+   "name": "Creator",
+   "kind": "boss",
+   "stone": "reality",
+   "hp": 250,
+   "atk": 14,
+   "def": 13,
+   "spd": 12,
+   "moves": [
+    "creator_erase",
+    "creator_scribble",
+    "creator_plot_hole"
+   ],
+   "charge_move": "creator_final_draft",
+   "charge_every": 3,
+   "arrival": "The %s puts down his pen and stands up.",
+   "description": "Secret boss. The one who drew the world, in a hood of crumpled pages. Every 3rd turn he gathers power for the Final Draft: GUARD that turn."
+  },
+  {
+   "id": "creator_unmasked",
+   "sheet": "res://assets/battle/sheets/creator_unmasked.png",
+   "name": "Adi",
+   "kind": "boss",
+   "stone": "mind",
+   "hp": 280,
+   "atk": 15,
+   "def": 14,
+   "spd": 13,
+   "moves": [
+    "creator_red_pen",
+    "creator_delete",
+    "creator_plot_twist"
+   ],
+   "charge_move": "creator_the_end",
+   "charge_every": 4,
+   "rewind_every": 5,
+   "arrival": "The hood burns away. The pages say his name: %s.",
+   "rewind_text": "%s presses UNDO! His wounds un-happen.",
+   "rewind_warn": "%s reaches for UNDO! Next turn's damage will be undone. GUARD or heal!",
+   "description": "Secret boss, second form: the Creator without his hood. Every 4th turn he writes The End (GUARD), and every 5th turn he presses UNDO on the damage you just did."
   }
  ]
 }

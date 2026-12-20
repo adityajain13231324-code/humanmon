@@ -218,6 +218,7 @@ func _ready() -> void:
 # ================================================================== building
 
 var _warden_charge := false
+var _creator_mem := {}   # the hidden Creator boss: which of his lines this battle has used (CreatorVoice)
 var _warden_ring: Texture2D
 var _warden_glyph: Texture2D
 
@@ -852,6 +853,10 @@ func _play(events: Array) -> void:
 			log_lines.append(txt)
 			if i > merged_through or t not in ["effect", "damage"]:
 				await _say(txt, automatic_move)
+		# the hidden Creator boss speaks (his recording if it's in; his words always show)
+		var creator_cue := CreatorVoice.battle_cue(state, e, _creator_mem)
+		if creator_cue != "":
+			await _creator_line(creator_cue)
 		# Quick text advance must not leave a pending sprite swap that can
 		# reset the next attack to idle or change its form mid-animation.
 		if transform_tween != null and transform_tween.is_running():
@@ -870,6 +875,17 @@ func _play(events: Array) -> void:
 			log_lines.append(joined)
 			await _say(joined)
 	_busy = false
+
+
+## One of the Creator's lines: his voice (when the recording is in) and his words in the message box.
+func _creator_line(id: String) -> void:
+	var words := CreatorVoice.text(id)
+	if words == "":
+		return
+	CreatorVoice.play(main, id)
+	var line := "%s: \"%s\"" % ["ADI" if CreatorVoice.form(id) == "unmasked" else "CREATOR", words]
+	log_lines.append(line)
+	await _say(line)
 
 
 # ================================================================== catching (Infinity Stones)

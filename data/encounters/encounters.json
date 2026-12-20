@@ -454,6 +454,48 @@
    ],
    "description": "The storm god's lesson on the Windline Ropeway. You are not meant to win this one.",
    "story_only": true
+  },
+  {
+   "id": "creator_boss",
+   "name": "SECRET BOSS: The Creator",
+   "enemies": [
+    "the_creator",
+    "creator_unmasked"
+   ],
+   "phases": [
+    {
+     "enemy": "the_creator",
+     "at_hp": 50,
+     "text": "The hood smokes. Gold light leaks out from under it.",
+     "effect": {
+      "stat": "atk",
+      "stages": 1,
+      "target": "self"
+     }
+    },
+    {
+     "enemy": "creator_unmasked",
+     "at_hp": 50,
+     "text": "The pages around him spin faster and faster.",
+     "effect": {
+      "stat": "spd",
+      "stages": 1,
+      "target": "self"
+     }
+    },
+    {
+     "enemy": "creator_unmasked",
+     "at_hp": 25,
+     "text": "He stops drawing. For the first time, he just looks at you.",
+     "effect": {
+      "stat": "atk",
+      "stages": 1,
+      "target": "self"
+     }
+    }
+   ],
+   "description": "The hidden boss in the Margin, after every boss in the story so far. Two forms: GUARD the Final Draft and The End, and don't waste big hits the turn before he presses UNDO.",
+   "story_only": true
   }
  ]
 }

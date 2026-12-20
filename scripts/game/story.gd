@@ -28,7 +28,8 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"windline_cable_trail", "skystep_haven", "skysteps",
 		"north_rail", "clockspire", "clockspire_clockshop", "clockspire_bakery", "stopped_tower", "stopped_tower_top", "clockspire_old_quarter", "haven_workshop", "haven_lodge",
 		"library_atrium", "library_stacks", "library_hidden", "library_observatory",
-		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
+		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof",
+		"the_margin"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge",
 		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower", "clockspire_old_quarter"]
 const FACINGS := ["down", "up", "left", "right"]

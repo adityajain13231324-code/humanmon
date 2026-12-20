@@ -98,6 +98,7 @@ const SPLASH := {
 	"skysteps_rift_warden": ["rift_warden", "Rift Warden", "Lv %d  ·  Keeper of the Space Stone", Color("5aa0e0")],
 	"tower_clock_warden": ["clock_warden", "Clock Warden", "Lv %d  ·  Keeper of the Time Stone", Color("3fae5a")],
 	"cs_dio": ["dio_brando", "Dio Brando", "Lv %d  ·  The World Stands Still", Color("e8c040")],
+	"margin_creator": ["the_creator", "The Creator", "Lv %d  ·  The One Who Drew Everything", Color("f2c14e")],
 }
 var _step_alt := 0
 var hud: OverworldHud
@@ -885,6 +886,8 @@ func _on_enter() -> void:
 		await WardenScenes.after(main, self)
 	if ClockspireScenes.waiting(main):
 		await ClockspireScenes.after(main, self)
+	if CreatorScenes.waiting(main):
+		await CreatorScenes.after(main, self)
 	if RivalScenes.departing(main):
 		await RivalScenes.depart(main, self)
 	if session.has("after_battle"):
@@ -894,6 +897,9 @@ func _on_enter() -> void:
 		session["pending"] = []
 		await dialog.say(StoryText.fill_all(pending, _vars()))
 	if await ClockspireScenes.on_enter(main, self):   # Chapter 3's arrivals, Dio, the town waking, plaza moments
+		busy = false
+		return
+	if await CreatorScenes.on_enter(main, self):   # the first look round the Margin
 		busy = false
 		return
 	if Pagoda.is_inside(map.id):
@@ -1631,6 +1637,9 @@ func _trainer_walk_up(a: Actor) -> void:
 func _talk(a: Actor) -> void:
 	busy = true
 	_queued_turn = ""
+	if a.actor_id == CreatorScenes.ACTOR:
+		await CreatorScenes.meet(main, self, a)   # the hidden Creator turns round in his own time
+		return
 	a.face(OPPOSITE[player.facing])
 	if a.actor_id == "route1_goku" and not Story.has(story, "route1_spar_complete"):
 		if await main.call("route1_goku_cutscene", self):
@@ -1887,6 +1896,10 @@ func _read_sign(id: String) -> void:
 	_sfx("menu_select")
 	if GrandLibrary.handles(id):
 		await GrandLibrary.use(id, main, self)
+		busy = false
+		return
+	if CreatorScenes.handles(id, main):
+		await CreatorScenes.use(id, main, self)   # the console that turns itself on (the hidden Creator)
 		busy = false
 		return
 	var lines: Array = text.section("signs").get(id, ["..."])
