@@ -178,9 +178,13 @@ static func battle_options(progress: Dictionary, party: Array) -> Dictionary:
 	var flags: Dictionary = progress.get("flags", {})
 	# Story saves already record the Warden victory. Arena uses its own toggle.
 	var can_transform := bool(flags.get("transform_unlocked", false)) or bool(flags.get("sable_ink_warden_defeated", false))
+	var specials: Array = ["transform"] if can_transform else []
+	# REWIND: the Clock Warden's power, once per battle, after you beat it (Chapter 3)
+	if bool(flags.get("clock_warden_defeated", false)):
+		specials.append("rewind")
 	return {
 		"levels": levels,
-		"specials": ["transform"] if can_transform else [],
+		"specials": specials,
 	}
 
 

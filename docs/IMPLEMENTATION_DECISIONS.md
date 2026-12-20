@@ -860,3 +860,12 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   (`res://assets/voice/creator/` or `user://voice/creator/`), so nothing waits on the recordings. He unlocks after
   every story boss (`CreatorScenes.UNLOCK_FLAGS`); a new chapter's final boss should be added to that list so he
   stays the last challenge. His level (34) was picked from `tests/creator_boss_test.gd`'s win rates.
+- **REWIND** (`docs/REWIND.md`): the Clock Warden's power, earned with `clock_warden_defeated`
+  (`Progression.battle_options` adds the `rewind` special). Once per battle the whole field goes back to the start of
+  the last turn (a full `BattleState` copy saved each turn while REWIND is unused; `BattleState.restore` copies the
+  values back into the same Fighter objects so the screen keeps its references). It is a free action: the opponent
+  doesn't move. Luck is wound back too (same seed, same hit counter), so the same choice gives the same result; that
+  keeps it from being a free reroll. Allowed in wild, trainer, boss and 2v2 battles, and on the "who's next" screen
+  after a knock-out. Not in training or Valgrim's storm lesson (a story loss). A finished battle (win or loss) can't
+  be rewound. A hero who stepped in during the rewound turn keeps their share of XP. There are no player-vs-player
+  battles yet; when they come, REWIND should stay off there (both players would have to agree to undo).

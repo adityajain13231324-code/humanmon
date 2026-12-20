@@ -91,33 +91,38 @@ func out_of_moves() -> bool:
 
 func clone() -> Fighter:
 	var f := Fighter.new()
-	f.uid = uid
-	f.def = def
-	f.side = side
-	f.index = index
-	f.level = level
-	f.free = free
-	f.max_hp = max_hp
-	f.atk = atk
-	f.def_stat = def_stat
-	f.spd = spd
-	f.moves = moves.duplicate()
-	f.special_moves = special_moves.duplicate()
-	f.arts = arts.duplicate()
-	f.hp = hp
-	f.pp = pp.duplicate()
-	f.last_dodge_turn = last_dodge_turn
-	f.dodging = dodging
-	f.countering = countering
-	f.guarding = guarding
-	f.last_guard_turn = last_guard_turn
-	f.charging = charging
-	f.transformed = transformed
-	f.fought = fought
-	f.status = status
-	f.sleep_turns = sleep_turns
-	f.heal_moves_used = heal_moves_used
-	f.ultimate_meter = ultimate_meter
-	f.phases_used = phases_used.duplicate()
-	f.stages = stages.duplicate()
+	f.copy_from(self)
 	return f
+
+
+## Takes every value from `o` (REWIND puts a fighter back the way it was).
+func copy_from(o: Fighter) -> void:
+	uid = o.uid
+	def = o.def
+	side = o.side
+	index = o.index
+	level = o.level
+	free = o.free
+	max_hp = o.max_hp
+	atk = o.atk
+	def_stat = o.def_stat
+	spd = o.spd
+	moves = o.moves.duplicate()
+	special_moves = o.special_moves.duplicate()
+	arts = o.arts.duplicate()
+	hp = o.hp
+	pp = o.pp.duplicate()
+	last_dodge_turn = o.last_dodge_turn
+	dodging = o.dodging
+	countering = o.countering
+	guarding = o.guarding
+	last_guard_turn = o.last_guard_turn
+	charging = o.charging
+	transformed = o.transformed
+	fought = o.fought
+	status = o.status
+	sleep_turns = o.sleep_turns
+	heal_moves_used = o.heal_moves_used
+	ultimate_meter = o.ultimate_meter
+	phases_used = o.phases_used.duplicate()
+	stages = o.stages.duplicate()

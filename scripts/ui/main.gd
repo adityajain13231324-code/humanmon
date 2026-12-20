@@ -58,7 +58,7 @@ const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_do
 ## played as "ch3_<name>". Optional like Chapter 2's: until a file is in, nothing plays.
 const SFX_CHAPTER3 := ["ch3_step_blink", "ch3_cart_roll", "ch3_clock_restart"]
 ## Game-feel sounds made by tools/make_sfx_feel.py.
-const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll"]
+const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll", "time_rewind"]   # time_rewind: REWIND (ElevenLabs, tools/import_rewind_sfx.py)
 ## Valgrim's storm (assets/sfx/storm/, made by tools/make_storm_sfx.py).
 const SFX_STORM := ["storm_thunder", "storm_rumble", "storm_charge", "storm_crack", "storm_zap", "storm_whoosh",
 	"storm_impact", "storm_howl"]
@@ -1480,6 +1480,9 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 					said.append_array(FieldPowers.TIME_WOKE)
 					sfx("clock_chime")
 					sfx("ch3_clock_restart")   # the owner's sound, if it's in
+			if flag == "clock_warden_defeated":
+				# REWIND (BattleEngine.use_rewind): the Warden's own power is yours now, once per battle
+				said.append("You learned REWIND! Once per battle, SPECIAL > REWIND undoes the last turn.")
 			if scene != "":
 				story_session["after_scene"] = {"kind": scene, "lines": said, "stone": woke}
 			else:

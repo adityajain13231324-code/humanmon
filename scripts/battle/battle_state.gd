@@ -43,6 +43,11 @@ var hits := 0                 # attacks so far: keeps each attack's roll differe
 ## being looked at right now; slots is the field.
 var double := false
 var slots: Array = [[0, -1], [0, -1]]
+## REWIND (earned by beating the Clock Warden): once per battle the player winds the whole field back to the start
+## of the last turn. rewind_point is the field as it was then (BattleEngine saves it each turn); rewind_used stays
+## true even when time goes back, so it really is once per battle.
+var rewind_used := false
+var rewind_point: BattleState = null
 
 
 func fighter(side: int) -> Fighter:
@@ -68,38 +73,55 @@ func get_by_uid(uid: String) -> Fighter:
 func clone() -> BattleState:
 	var s := BattleState.new()
 	s.content = content
-	s.encounter_id = encounter_id
-	s.training = training
-	s.trust = trust
-	s.guardian = guardian
-	s.trust_yields = trust_yields
-	s.turn = turn
 	s.teams = [[], []]
 	for side in 2:
 		for f in teams[side]:
 			s.teams[side].append((f as Fighter).clone())
-	s.active = active.duplicate()
-	s.phase = phase
-	s.result = result
-	s.specials = specials.duplicate()
-	s.scan_used = scan_used.duplicate()
-	s.teamup_used = teamup_used
-	s.bag = bag.duplicate()
-	s.enemy_bag = enemy_bag.duplicate()
-	s.trainer_name = trainer_name
-	s.trainer_switched = trainer_switched
-	s.trainer_healed = trainer_healed.duplicate()
-	s.wild = wild
-	s.wild_mood = wild_mood
-	s.stones = stones.duplicate()
-	s.stones_used = stones_used.duplicate()
-	s.awake_stones = awake_stones.duplicate()
-	s.seed = seed
-	s.luck = luck
-	s.hits = hits
-	s.double = double
-	s.slots = [(slots[0] as Array).duplicate(), (slots[1] as Array).duplicate()]
+	s._copy_fields(self)
+	s.rewind_used = rewind_used
 	return s
+
+
+## REWIND: puts the field back the way `past` (a clone made earlier) had it. The Fighter objects stay the same ones,
+## so the battle screen keeps its references; only their values go back. rewind_used is not wound back.
+func restore(past: BattleState) -> void:
+	for side in 2:
+		for i in mini(teams[side].size(), past.teams[side].size()):
+			var f: Fighter = teams[side][i]
+			var fought := f.fought
+			f.copy_from(past.teams[side][i])
+			f.fought = f.fought or fought   # a hero who stepped in still earns their share of XP
+	_copy_fields(past)
+
+
+func _copy_fields(o: BattleState) -> void:
+	encounter_id = o.encounter_id
+	training = o.training
+	trust = o.trust
+	guardian = o.guardian
+	trust_yields = o.trust_yields
+	turn = o.turn
+	active = o.active.duplicate()
+	phase = o.phase
+	result = o.result
+	specials = o.specials.duplicate()
+	scan_used = o.scan_used.duplicate()
+	teamup_used = o.teamup_used
+	bag = o.bag.duplicate()
+	enemy_bag = o.enemy_bag.duplicate()
+	trainer_name = o.trainer_name
+	trainer_switched = o.trainer_switched
+	trainer_healed = o.trainer_healed.duplicate()
+	wild = o.wild
+	wild_mood = o.wild_mood
+	stones = o.stones.duplicate()
+	stones_used = o.stones_used.duplicate()
+	awake_stones = o.awake_stones.duplicate()
+	seed = o.seed
+	luck = o.luck
+	hits = o.hits
+	double = o.double
+	slots = [(o.slots[0] as Array).duplicate(), (o.slots[1] as Array).duplicate()]
 
 
 ## Plain-data copy, used by tests to compare states.

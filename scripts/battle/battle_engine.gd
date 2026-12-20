@@ -52,7 +52,7 @@ const STORM_SUPER_HIT := 70
 ## Transform costs this percent of max HP (rounded to the nearest whole number) and needs more HP than that.
 const TRANSFORM_COST_PERCENT := 20
 ## Campaign unlock flags accepted by battle setup. Character-specific Special attacks use their own level gates.
-const SPECIALS := ["transform", "scan", "ultimate", "teamup"]
+const SPECIALS := ["transform", "scan", "ultimate", "teamup", "rewind"]
 const ULTIMATE_MAX := 100
 const ULTIMATE_PER_HIT := 25   # owner, 2026-12-20 (was 10: the meter almost never filled; see docs/BALANCE_ROSTER.md)
 ## Catching (see the top of this file).
@@ -397,7 +397,65 @@ static func special_options(state: BattleState) -> Array:
 		var reason := _teamup_problem(state)
 		out.append({"id": "teamup", "name": "TEAM-UP", "enabled": reason == "", "reason": reason,
 			"info": "Once per battle, attack together with a healthy partner."})
+	if rewind_offered(state):
+		var reason := rewind_problem(state)
+		out.append({"id": "rewind", "name": "REWIND", "enabled": reason == "", "reason": reason,
+			"info": "Undo the last turn. Everything comes back. Once per battle."})
 	return out
+
+
+# ------------------------------------------------------------------ REWIND
+
+## REWIND is the Clock Warden's power, earned when you beat it (flag clock_warden_defeated, see
+## Progression.battle_options). Once per battle, the player winds the whole field back to the start of the last turn
+## and chooses again. It is a free action: the opponent doesn't move. Luck is wound back too, so the same choice gives
+## the same result; the point is to try something else. Off in training and in Valgrim's storm lesson (a story loss).
+static func rewind_offered(state: BattleState) -> bool:
+	return state.specials.has("rewind") and not state.training and not is_storm_lesson(state)
+
+
+static func rewind_problem(state: BattleState) -> String:
+	if not state.specials.has("rewind"):
+		return "Beat the Clock Warden to earn REWIND."
+	if state.training:
+		return "REWIND is off in training."
+	if is_storm_lesson(state):
+		return "Nothing can rewind Valgrim's storm."
+	if state.result != "" or state.phase not in ["choose", "replace"]:
+		return "Not now."
+	if state.rewind_used:
+		return "REWIND is used up for this battle."
+	if state.rewind_point == null:
+		return "No turn to rewind yet."
+	return ""
+
+
+## Saved at the start of every turn while REWIND is still unused.
+static func _save_rewind_point(state: BattleState) -> void:
+	if rewind_offered(state) and not state.rewind_used:
+		state.rewind_point = state.clone()
+
+
+static func use_rewind(state: BattleState) -> Array:
+	var problem := rewind_problem(state)
+	if problem != "":
+		return [_ev("error", problem, {})]
+	var past := state.rewind_point
+	var before := {}
+	for side in 2:
+		for f: Fighter in state.teams[side]:
+			before[f.uid] = f.hp
+	state.restore(past)
+	state.rewind_used = true
+	state.rewind_point = null
+	var hp := {}
+	for side in 2:
+		for f: Fighter in state.teams[side]:
+			hp[f.uid] = f.hp
+	return [
+		_ev("rewind_time", "REWIND! Time winds backwards...", {"hp_before": before, "hp_after": hp, "turn": state.turn}),
+		_ev("tip", "The last turn never happened. Same moment, new choice: the same move gives the same result, so try something else!", {}),
+	]
 
 
 ## Extra attacks spend their own PP and share standard attack ordering/damage.
@@ -511,6 +569,8 @@ static func team_options(state: BattleState) -> Array:
 
 ## "" if the action is allowed, otherwise a plain-language reason.
 static func check_action(state: BattleState, action: Dictionary) -> String:
+	if str(action.get("kind", "")) == "rewind":
+		return rewind_problem(state)
 	if state.phase != "choose":
 		return "Not your turn to choose an action."
 	var f := state.fighter(0)
@@ -713,6 +773,8 @@ static func _trainer_support(state: BattleState, actor: Fighter, target: Fighter
 
 ## Plays one whole turn. Returns the list of messages/events in order.
 static func take_turn(state: BattleState, action: Dictionary) -> Array:
+	if str(action.get("kind", "")) == "rewind":
+		return use_rewind(state)
 	if state.double:
 		# a double battle is played by DoubleBattle; one action here is for the hero acting now, the other
 		# hero takes the autopilot's best move
@@ -725,6 +787,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 	if err != "":
 		ev.append(_ev("error", err, {}))
 		return ev
+	_save_rewind_point(state)
 	var opposing := state.fighter(1)
 	var hp_before := opposing.hp
 	var enemy_plan := {} if state.training else enemy_action(state)

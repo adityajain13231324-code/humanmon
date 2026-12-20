@@ -15,7 +15,7 @@ extends RefCounted
 ## tests and Training are always single.
 
 ## What a hero may do in a double battle (others, like switching or catching, are single-battle only).
-const KINDS := ["move", "special_move", "art", "ultimate", "guard", "item"]
+const KINDS := ["move", "special_move", "art", "ultimate", "guard", "item", "rewind"]
 
 ## Spread moves hit both foes in a double battle, each for SPREAD_PERCENT of the damage (like Pokemon's 75%).
 ## Waves, storms, quakes and spins. In a single battle they are ordinary moves.
@@ -152,6 +152,7 @@ static func _enemy_plan(s: BattleState, slot: int) -> Dictionary:
 ## "target": the foe's place). Returns the events, like BattleEngine.take_turn.
 static func take_turn(s: BattleState, actions: Array) -> Array:
 	var ev: Array = []
+	BattleEngine._save_rewind_point(s)
 	for side in 2:
 		for f: Fighter in s.teams[side]:
 			f.guarding = false

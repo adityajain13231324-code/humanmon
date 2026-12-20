@@ -478,6 +478,9 @@ func _double_focus(e: Dictionary) -> void:
 
 ## Your heroes pick one after the other; an attack then asks which foe it hits.
 func _double_choose(action: Dictionary) -> void:
+	if str(action.get("kind", "")) == "rewind":
+		await _do_rewind()   # winds the whole field back: no second hero to wait for
+		return
 	var err := DoubleBattle.check_action(state, _dbl_slot, action)
 	if err != "":
 		await _say(err)
@@ -837,6 +840,8 @@ func _play(events: Array) -> void:
 				_catch_break(e)
 			"wild_fled":
 				_show_wild_departure()
+			"rewind_time":
+				await _rewind_time(e)
 			"victory":
 				_shown_stages.clear()
 				_shown_ultimate.clear()
@@ -2321,7 +2326,9 @@ func _show_special(focus_id: String = "") -> void:
 			cb = _show_teamup
 		elif id == "arts":
 			cb = _show_arts
-		var r := _slot(i if columns == 2 else i * 2)
+		elif id == "rewind":
+			cb = _do_rewind
+		var r := _special_slot(i, opts.size(), columns)
 		var b := _button(str(o["name"]), r.position, r.size, cb, bool(o["enabled"]), "card", Color("a050e0"))
 		b.set_meta("special_id", id)
 		if id in BattleEngine.SPECIALS:
@@ -2339,6 +2346,16 @@ func _show_special(focus_id: String = "") -> void:
 			return
 	if _focus_first(buttons) == null:
 		back.grab_focus()
+
+
+## SPECIAL can list up to 7 things (TRANSFORM, JUTSU, SPECIAL MOVES, SCAN, ULTIMATE, TEAM-UP, REWIND). The normal
+## 2x2 cards fit four; with more, the rows get slimmer so every option stays on screen.
+func _special_slot(i: int, n: int, columns: int) -> Rect2:
+	if n <= 4:
+		return _slot(i if columns == 2 else i * 2)
+	if n <= 6:
+		return Rect2(16 + (i % 2) * 178, 289 + (i / 2) * 21, 172, 20)
+	return Rect2(16 + (i % 2) * 178, 288 + (i / 2) * 16, 172, 15)
 
 
 func _show_teamup() -> void:
@@ -2621,6 +2638,17 @@ func _show_team(forced: bool) -> void:
 			return _do_replace.bind(int(o["index"]))
 		return _do_action.bind({"kind": "switch", "to": int(o["index"])})
 	_team_panel(prompt, BattleEngine.team_options(state), make_cb, not forced)
+	if forced and BattleEngine.rewind_problem(state) == "":
+		# your hero just went down: REWIND can still undo the turn that knocked them out
+		var r := Rect2(RIGHT.end.x - 150, RIGHT.end.y - 26, 146, 24)
+		var rw := _button("REWIND the last turn", r.position, r.size, _do_rewind, true, "wide")
+		rw.set_meta("special_id", "rewind")
+		_menu_area.add_child(rw)
+		for c in _menu_area.get_children():
+			if c is Button and c != rw and not (c as Button).disabled:
+				(c as Button).focus_neighbor_bottom = rw.get_path()
+				if rw.focus_neighbor_top == NodePath(""):
+					rw.focus_neighbor_top = (c as Button).get_path()
 
 
 func _training_or_yield() -> void:
@@ -2721,6 +2749,21 @@ func _do_action(action: Dictionary) -> void:
 		return
 	_busy = true
 	var ev := BattleEngine.take_turn(state, action)
+	await _play(ev)
+	_after_events()
+
+
+## REWIND: the field winds back to the start of the last turn (BattleEngine.use_rewind), then you choose again.
+func _do_rewind() -> void:
+	if _busy:
+		return
+	var err := BattleEngine.rewind_problem(state)
+	if err != "":
+		await _say(err)
+		_show_main()
+		return
+	_busy = true
+	var ev := BattleEngine.take_turn(state, {"kind": "rewind"})
 	await _play(ev)
 	_after_events()
 
@@ -3192,8 +3235,10 @@ func _draw_special_icon(ci: CanvasItem, b: Button, r: Rect2, dim: float) -> bool
 	var tex: Texture2D = b.get_meta("special_icon", null) if b.has_meta("special_icon") else null
 	if tex == null:
 		return false
-	var pos := r.position + Vector2(8, (r.size.y - tex.get_height()) * 0.5)
-	ci.draw_texture(tex, pos.round(), Color(1, 1, 1, dim))
+	# slim rows (a long SPECIAL list) shrink the 24 px icon to fit
+	var side := minf(float(tex.get_height()), r.size.y - 2.0)
+	var pos := r.position + Vector2(8 + (tex.get_height() - side) * 0.5, (r.size.y - side) * 0.5)
+	ci.draw_texture_rect(tex, Rect2(pos.round(), Vector2(side, side)), false, Color(1, 1, 1, dim))
 	return true
 
 
@@ -3587,6 +3632,62 @@ func _draw_stat_box(ci: CanvasItem) -> void:
 ## One of Valgrim's moves: a long set piece (StormGodFX) instead of the usual attack. The hit lands at the
 ## climax of the set piece; the HP cards fade out while it plays and come back just before the hit.
 ## A hero's SPECIAL MOVE: the long cinematic from scripts/ui/special_art_fx.gd, then the hit lands at its impact.
+## REWIND plays: the screen winds backwards, and at the turning point every card and sprite goes back to where the
+## field was at the start of the last turn (HP bars wind back up, knocked-out heroes stand again).
+func _rewind_time(e: Dictionary) -> void:
+	_clear_menu()
+	_msg.visible_ratio = 1.0
+	_msg.text = ""
+	var fx := RewindFX.new()
+	fx.quick = _reduced()
+	add_child(fx)
+	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sfx("time_rewind")
+	fx.restore.connect(_rewind_display.bind(e))
+	await fx.play()
+	fx.queue_free()
+
+
+func _rewind_display(e: Dictionary) -> void:
+	var before: Dictionary = e.get("hp_before", {})
+	_shown_stages.clear()
+	_popups.clear()
+	_warden_charge = background == "sable_ink_cave" and not state.double and state.fighter(1).charging
+	for side in 2:
+		for tw in [_bar_tween[side], _fade_tween[side], _knock_tween[side]]:
+			if tw != null and (tw as Tween).is_valid():
+				(tw as Tween).kill()
+	if state.double:
+		for side in 2:
+			for sp: Dictionary in _slot_sp[side]:
+				var root: Control = sp["root"]
+				root.position = sp["home"]
+				root.scale = Vector2.ONE
+	else:
+		for side in 2:
+			var root: Control = _sprite[side]["root"]
+			root.position = _sprite[side]["home"]
+			root.scale = Vector2.ONE
+			_anim(side, "idle")
+	_sync_display()
+	for side in 2:
+		for f: Fighter in state.teams[side]:
+			if not f.stages.is_empty():
+				_shown_stages[f.uid] = f.stages.duplicate()
+	if _reduced():
+		return
+	# the bars of the heroes on screen wind back from what they showed
+	for side in 2:
+		var f := state.get_by_uid(str(_disp_uid[side]))
+		if f == null or not before.has(f.uid) or int(before[f.uid]) == f.hp:
+			continue
+		var from := float(before[f.uid])
+		var bt := _battle_tween()
+		bt.tween_method(func(v: float): _set_bar(side, int(round(v)), f.max_hp), from, float(f.hp), 0.6)
+		_bar_tween[side] = bt
+		_burst(_sprite_center(side), Color("7cf0d8"), 14, 110.0)
+
+
 func _art_super(mid: String, side: int, events: Array, i: int, early: Dictionary) -> void:
 	var m := state.content.get_move(mid)
 	var di := _damage_for_move(events, i)

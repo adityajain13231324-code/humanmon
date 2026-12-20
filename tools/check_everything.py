@@ -52,6 +52,7 @@ TESTS = [
     ("storm_lesson_test.gd", "Valgrim's lesson on the ropeway: the storm, his supers, the fight you lose, his mercy", 8),
     ("creator_boss_test.gd", "the hidden Creator boss: unlock, the Margin, both forms, UNDO, his voice lines, balance", 10),
     ("hero_specials_test.gd", "SPECIAL MOVES: every hero's 1 PP signature attacks, their rules and their cinematics", 8),
+    ("rewind_test.gd", "REWIND: earned from the Clock Warden, once per battle, rules, 2v2, replace screen and the screen effect", 4),
     ("double_battle_test.gd", "double battles: two heroes a side, targets, who steps in next", 6),
     ("attack_staging_test.gd", "staged attacks: dash in and hit, shots that fly to the target", 6),
     ("grand_library_test.gd", "the Grand Library: the clock crank, moving shelves, the red book, the pages", 8),
