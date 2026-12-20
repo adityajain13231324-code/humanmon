@@ -235,10 +235,7 @@ func _build_world() -> void:
 		if map.id == Story.TOWN:
 			WestTrail.mount_foreground(_world, above_tex)
 		else:
-			var above := Sprite2D.new()
-			above.texture = above_tex
-			above.centered = false
-			_world.add_child(above)
+			_world.add_child(SparseSprite.make(above_tex))   # only the parts with roofs and treetops (same picture, less work)
 	_build_overlays(true)   # overlays marked "front" go over the map's above layer (windmill sails)
 	for r: Array in map.foreground_regions:
 		var foreground := Sprite2D.new()

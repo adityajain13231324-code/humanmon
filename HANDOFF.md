@@ -8,6 +8,11 @@
 
 **2026-12-20 (main):** walk grids fixed round town buildings. Kogane's house plots blocked 2-3 rows of empty grass above the low roofs (you were stopped on the road above houses 5 and 6); 49 such cells in Kogane and Hopewell are now walkable, and the town makers keep it that way (`tools/plot_walk_cells.py`). See IMPLEMENTATION_DECISIONS "Walk grids round town buildings". Also: the Grand Library's moving shelves, the Clockspire fountain and the bakery cake are sorted with people now (you pass behind them, and a shelf turns see-through while you're behind it). Tests: `tests/walk_grid_test.py`, `tests/walk_grid_live.gd`.
 
+**2026-12-20 (main):** smoother browser play. Fewer draw calls (shapes drawn together with `ShapeBatch`), roofs and
+night lights drawn only where they show (`SparseSprite`), lighter rain and fewer needless redraws. Same look, checked
+pixel for pixel by `tests/fast_draw_test.gd`. Measure with `tools/perf_bench.gd`. See IMPLEMENTATION_DECISIONS
+"Smoother browser play".
+
 **2026-12-20 (branch `expansion`):** a hidden post-game boss, **the Creator**. Once every story boss has fallen, the
 game console in your bedroom turns itself on; PRESS START to step into the Margin, a sketchbook page outside the drawn
 world, and face the one who drew it: he copies your team exactly and plays it smarter, then steps in himself as a

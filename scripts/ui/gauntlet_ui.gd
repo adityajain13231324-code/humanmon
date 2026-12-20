@@ -91,10 +91,12 @@ static func plate(ci: CanvasItem, r: Rect2, a := 1.0, glow := 0.0, rivets := tru
 	if glow > 0.0:
 		ci.draw_rect(r.grow(1), Color(GOLD_HI, 0.55 * glow * a), false, 2.0)
 	if rivets and r.size.x > 40 and r.size.y > 30:
+		var b := ShapeBatch.new()   # the 12 rivet circles in one draw call
 		for p in [r.position + Vector2(8, 8), Vector2(r.end.x - 8, r.position.y + 8), Vector2(r.position.x + 8, r.end.y - 8), r.end - Vector2(8, 8)]:
-			ci.draw_circle(p, 2.6, Color(GOLD_INK, a))
-			ci.draw_circle(p, 2.0, Color(GOLD, a))
-			ci.draw_circle(p + Vector2(-0.6, -0.6), 0.9, Color(GOLD_HI, a))
+			b.circle(p, 2.6, Color(GOLD_INK, a))
+			b.circle(p, 2.0, Color(GOLD, a))
+			b.circle(p + Vector2(-0.6, -0.6), 0.9, Color(GOLD_HI, a))
+		b.flush(ci)
 
 
 ## Shared focus frame. The small moving chevron stays in the top-left gutter.
@@ -144,47 +146,52 @@ static func text(ci: CanvasItem, p: Vector2, s: String, size := 14, col := TEXT,
 
 ## A cut gem (hexagon with facets). `lit` 0..1 adds a glow halo and a moving sparkle.
 static func gem(ci: CanvasItem, c: Vector2, r: float, col: Color, lit := 0.0, t := 0.0, a := 1.0, empty := false) -> void:
+	var b := ShapeBatch.new()   # the whole gem in one draw call (was up to 16)
 	if empty:
-		ci.draw_circle(c, r * 0.95, Color(PLATE_LO, a))
-		ci.draw_circle(c + Vector2(0, r * 0.15), r * 0.75, Color(0, 0, 0, 0.4 * a))
+		b.circle(c, r * 0.95, Color(PLATE_LO, a))
+		b.circle(c + Vector2(0, r * 0.15), r * 0.75, Color(0, 0, 0, 0.4 * a))
+		b.flush(ci)
 		return
 	if lit > 0.0:
 		for i in 3:
-			ci.draw_circle(c, r * (1.5 + i * 0.35), Color(col.lightened(0.2), 0.10 * lit * a))
+			b.circle(c, r * (1.5 + i * 0.35), Color(col.lightened(0.2), 0.10 * lit * a))
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()
 	for i in 6:
 		var ang := TAU * i / 6.0 - PI / 2.0
 		outer.append(c + Vector2(cos(ang), sin(ang)) * r)
 		inner.append(c + Vector2(cos(ang), sin(ang)) * r * 0.55 + Vector2(0, -r * 0.05))
-	ci.draw_colored_polygon(outer, Color(col.darkened(0.35), a))
+	b.polygon(outer, Color(col.darkened(0.35), a))
 	# facets: the top-left half is lighter
 	for i in 6:
 		var shade: float = [0.25, 0.05, -0.15, -0.25, -0.05, 0.15][i]
 		var fc := col.lightened(shade) if shade > 0 else col.darkened(-shade)
-		ci.draw_colored_polygon(PackedVector2Array([outer[i], outer[(i + 1) % 6], inner[(i + 1) % 6], inner[i]]), Color(fc, a))
-	ci.draw_colored_polygon(inner, Color(col.lightened(0.18), a))
-	ci.draw_colored_polygon(PackedVector2Array([inner[5], inner[0], inner[1], c]), Color(col.lightened(0.45), a))
-	ci.draw_circle(c + Vector2(-r * 0.25, -r * 0.3), r * 0.14, Color(1, 1, 1, 0.85 * a))
+		b.polygon(PackedVector2Array([outer[i], outer[(i + 1) % 6], inner[(i + 1) % 6], inner[i]]), Color(fc, a))
+	b.polygon(inner, Color(col.lightened(0.18), a))
+	b.polygon(PackedVector2Array([inner[5], inner[0], inner[1], c]), Color(col.lightened(0.45), a))
+	b.circle(c + Vector2(-r * 0.25, -r * 0.3), r * 0.14, Color(1, 1, 1, 0.85 * a))
 	if lit > 0.0:
 		var k := fmod(t * 0.8, 1.0)
 		var sp := c + Vector2(-r * 0.5 + r * k, -r * 0.45 + r * 0.9 * k)
 		var s := r * 0.32 * sin(k * PI) * lit
-		ci.draw_line(sp - Vector2(s, 0), sp + Vector2(s, 0), Color(1, 1, 1, a), 1.5)
-		ci.draw_line(sp - Vector2(0, s), sp + Vector2(0, s), Color(1, 1, 1, a), 1.5)
+		b.line(sp - Vector2(s, 0), sp + Vector2(s, 0), Color(1, 1, 1, a), 1.5)
+		b.line(sp - Vector2(0, s), sp + Vector2(0, s), Color(1, 1, 1, a), 1.5)
+	b.flush(ci)
 
 
 ## A gold ring setting for a gem.
 static func socket(ci: CanvasItem, c: Vector2, r: float, a := 1.0) -> void:
-	ci.draw_circle(c + Vector2(0, 2), r + 4, Color(0, 0, 0, 0.35 * a))
-	ci.draw_circle(c, r + 4, Color(GOLD_INK, a))
-	ci.draw_circle(c, r + 3, Color(GOLD_LO, a))
-	ci.draw_arc(c, r + 2, PI * 1.05, PI * 1.95, 16, Color(GOLD_HI, a), 1.5)
-	ci.draw_arc(c, r + 2, PI * 0.05, PI * 0.95, 16, Color(GOLD, a), 1.5)
-	ci.draw_circle(c, r + 0.5, Color(GOLD_INK, a))
+	var b := ShapeBatch.new()   # the whole ring in one draw call (was 12)
+	b.circle(c + Vector2(0, 2), r + 4, Color(0, 0, 0, 0.35 * a))
+	b.circle(c, r + 4, Color(GOLD_INK, a))
+	b.circle(c, r + 3, Color(GOLD_LO, a))
+	b.arc(c, r + 2, PI * 1.05, PI * 1.95, 16, Color(GOLD_HI, a), 1.5)
+	b.arc(c, r + 2, PI * 0.05, PI * 0.95, 16, Color(GOLD, a), 1.5)
+	b.circle(c, r + 0.5, Color(GOLD_INK, a))
 	for i in 6:
 		var ang := TAU * i / 6.0 - PI / 2.0
-		ci.draw_circle(c + Vector2(cos(ang), sin(ang)) * (r + 1), 1.6, Color(GOLD_HI, a))
+		b.circle(c + Vector2(cos(ang), sin(ang)) * (r + 1), 1.6, Color(GOLD_HI, a))
+	b.flush(ci)
 
 
 ## An HP / XP bar: dark well, a pale "ghost" that trails behind after damage, the coloured fill and a shine.

@@ -29,6 +29,7 @@ Owner does not code. Private, PC-only, no deadline. Art comes later from Gemini/
 - Rules tests: `"$G" --headless --path . -s res://tests/run_tests.gd`
 - UI smoke: `"$G" --path . res://tests/ui_smoke.tscn` (add `--headless` to skip screenshots)
 - Whole-game sweep: `"$G" --headless --max-fps 60 --path . -s res://tests/every_scene_test.gd` (about 4 minutes)
+- Frame-time check (busy maps and a battle; numbers depend on the PC): `"$G" --path . --max-fps 0 -s res://tools/perf_bench.gd`
 - Everything: `python tools/check_everything.py` (all tests, about 30 minutes; writes `check_report.txt`). Run before every merge.
 - Play: double-click `Play-Humanmon.bat`
 

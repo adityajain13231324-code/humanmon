@@ -38,7 +38,11 @@ func _process(_delta: float) -> void:
 	modulate.a = lerpf(1.0, 0.3, clampf(night, 0.0, 1.0))
 
 
+var _batch: ShapeBatch
+
+
 func _draw() -> void:
+	_batch = ShapeBatch.new()   # every building's shading in one draw call (was 5 calls per building)
 	for i in boxes.size():
 		var r: Rect2 = boxes[i]
 		var l := r.position.x + 4.0     # the walls sit a few pixels inside the footprint
@@ -62,10 +66,11 @@ func _draw() -> void:
 		# 4. contact shadow where the wall meets the ground
 		_quad(Vector2(l, bot - 7), Vector2(rr, bot - 7), Vector2(rr, bot), Vector2(l, bot),
 				_c(0.0), _c(0.0), _c(0.18), _c(0.18))
+	_batch.flush(self)
 
 
 func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
-	draw_polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([ca, cb, cc, cd]))
+	_batch.polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([ca, cb, cc, cd]))
 
 
 func _c(alpha: float) -> Color:

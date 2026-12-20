@@ -88,6 +88,7 @@ TESTS = [
     ("avatar_test.gd", "Custom Hero: the creator, every part, saves, the story as your own hero", 5),
     ("battle_ui_regressions.gd", "the battle screen", 8),
     ("battle_render_layers.gd", "how fighters are drawn in battle", 5),
+    ("fast_draw_test.gd", "faster drawing (shapes in one draw call, roofs and lights drawn only where they show) looks exactly the same (opens a window)", 3),
     ("battle_impact_accessibility.gd", "hit flashes and Reduced Motion", 5),
     ("combat_speed_regressions.gd", "battle speed settings", 8),
     ("combat_fidelity_render.gd", "Arena menus and timing", 8),
@@ -113,7 +114,7 @@ SCENES = [
 ]
 SLOW = {"shinobi_studio_regressions.gd", "move_strips.gd", "shinobi_studio_live.gd"}
 # These look at real drawn pixels, so they always open a small game window for a moment.
-NEEDS_WINDOW = {"pose_repair_regressions.gd", "ui_smoke.tscn", "menu_look_test.gd"}
+NEEDS_WINDOW = {"pose_repair_regressions.gd", "ui_smoke.tscn", "menu_look_test.gd", "fast_draw_test.gd"}
 
 # Lines the engine prints that are not bugs (shutdown bookkeeping in test runs).
 HARMLESS = [

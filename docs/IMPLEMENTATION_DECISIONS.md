@@ -972,3 +972,24 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   Jun's lead uses its first one on turn 2 whatever its level, holding back (at most 35% of your hero's HP), then
   two lines explain specials. Tests: tests/enemy_specials_test.gd.
 
+
+## Smoother browser play (Dec 20 2026)
+- Measured with `tools/perf_bench.gd` (9 busy maps by day, night and rain, plus a battle). Two costs stood out for the
+  browser build: separate draw calls (Godot sends every `draw_circle`, `draw_polygon` and `draw_arc` on its own, and
+  WebGL pays for each) and blending big see-through pictures over the whole screen.
+- `ShapeBatch` (scripts/ui/shape_batch.gd) collects circles, polygons, lines and arcs and draws them in one call. It
+  makes the same triangles RenderingServer makes (64-sided circles, the same line quads and arc strips with the same
+  joints) in the same order, so the picture is unchanged. Used for fireflies, chimney smoke, rain splashes, building
+  shadows, wild heroes' glow, and the gauntlet rivets, gems and sockets. Only consecutive shapes are batched, so
+  nothing changes what is drawn over what. Battle menu: 126 draw calls to about 50. Bamboo Grove at night: 97 to 18.
+- `SparseSprite` (scripts/overworld/sparse_sprite.gd) draws a map's roof/treetop picture and its night-lights picture
+  only where they have visible pixels (64-pixel squares, worked out once per picture per game). Kogane's roofs are
+  35% of the picture, its lights 21%. Skipped squares are fully transparent, so nothing on screen changes.
+- Rain keeps its drops in packed arrays and draws its streaks with one `draw_multiline`. The light/shade layer and
+  the corner clock only redraw when something changed; fireflies stop redrawing when none are out.
+- Check: `tests/fast_draw_test.gd` (needs a window) renders both ways and compares pixels: shapes may differ by at
+  most 1/255 on a few pixels (Godot rounds per-corner colours a hair differently), roof and light pictures must
+  match exactly on every map.
+- Not changed: the look, the rules, effects, and how sharp the game is drawn. Drawing the game at its 640x360 size
+  and scaling the picture up would make it faster still on phones and high-resolution screens, but text would turn
+  blocky, so that is the owner's call.

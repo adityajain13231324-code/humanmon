@@ -266,17 +266,19 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	if kind != "wild" and kind != "hero":
 		return
-	# a shadow and a slow pulse of its Stone's colour under its feet
-	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.35))
-	draw_circle(Vector2.ZERO, 15.0, Color(0, 0, 0, 0.28))
+	# a shadow and a slow pulse of its Stone's colour under its feet (one draw call for all of it)
+	var b := ShapeBatch.new()
+	b.set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.35))
+	b.circle(Vector2.ZERO, 15.0, Color(0, 0, 0, 0.28))
 	var p := 0.5 + 0.5 * sin(_t * 3.0)
-	draw_arc(Vector2.ZERO, 16.0 + p * 4.0, 0, TAU, 32, Color(glow, 0.55 - p * 0.35), 2.5)
-	draw_set_transform(Vector2.ZERO)
+	b.arc(Vector2.ZERO, 16.0 + p * 4.0, 0, TAU, 32, Color(glow, 0.55 - p * 0.35), 2.5)
+	b.set_transform(Vector2.ZERO)
 	# little sparkles rising around it
 	for i in 3:
 		var k := fmod(_t * 0.6 + i * 0.33, 1.0)
 		var x := sin(_t * 2.0 + i * 2.1) * 14.0
-		draw_circle(Vector2(x, -8.0 - k * 50.0), 1.5, Color(glow.lightened(0.4), 0.8 * (1.0 - k)))
+		b.circle(Vector2(x, -8.0 - k * 50.0), 1.5, Color(glow.lightened(0.4), 0.8 * (1.0 - k)))
+	b.flush(self)
 
 
 ## Speech-bubble emotes (owner's Gemini art in assets/ui/emotes/). "!" "?" "..." or a file name such as "heart".

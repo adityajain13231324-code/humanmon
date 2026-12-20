@@ -21,7 +21,7 @@ var rain := 0.0                # 0 dry ... 0.6 rain ... 1 storm (smoothed)
 var _tint := Color.WHITE
 
 var _shade: ShadeLayer
-var _lights: Sprite2D
+var _lights: Node2D
 var _smoke: SmokeLayer
 var _flies: FireflyLayer
 var _screen: RainLayer
@@ -53,9 +53,7 @@ func setup(p_main: Node, p_map: TownMap, p_story: Dictionary, world: Node2D, scr
 	_shade.outdoors = outdoors
 	world.add_child(_shade)
 	if map.lights_path != "" and ResourceLoader.exists(map.lights_path):
-		_lights = Sprite2D.new()
-		_lights.texture = load(map.lights_path)
-		_lights.centered = false
+		_lights = SparseSprite.make(load(map.lights_path))   # only the lit parts of the picture are drawn
 		var add := CanvasItemMaterial.new()
 		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		_lights.material = add
@@ -319,8 +317,12 @@ class ShadeLayer extends Node2D:
 			_clouds.append({"pos": Vector2(r.randf() * map_size.x, r.randf() * map_size.y),
 				"size": Vector2(r.randf_range(320, 520), r.randf_range(150, 240)), "speed": r.randf_range(7, 13)})
 
+	var _drawn_tint := Color(-1, -1, -1)
+	var _drawn_clouds := -1.0
+
 	func _process(delta: float) -> void:
-		if not reduced and cloud_amount > 0.05:
+		var moving := not reduced and cloud_amount > 0.05
+		if moving:
 			for c in _clouds:
 				c["pos"].x += c["speed"] * wind * delta
 				c["pos"].y += c["speed"] * 0.35 * wind * delta
@@ -328,9 +330,13 @@ class ShadeLayer extends Node2D:
 					c["pos"].x = -c["size"].x - 40
 				if c["pos"].y > map_size.y + 40:
 					c["pos"].y = -c["size"].y - 40
-		queue_redraw()
+		# redraw only when something changed (drifting clouds, the light's colour), not every frame
+		if moving or tint != _drawn_tint or cloud_amount != _drawn_clouds:
+			queue_redraw()
 
 	func _draw() -> void:
+		_drawn_tint = tint
+		_drawn_clouds = cloud_amount
 		if tint != Color.WHITE:
 			draw_rect(Rect2(Vector2(-200, -200), map_size + Vector2(400, 400)), tint)
 		if cloud_amount > 0.05:
@@ -386,12 +392,14 @@ class SmokeLayer extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		var b := ShapeBatch.new()   # every puff in one draw call (the browser build pays per call)
 		for p in _puffs:
 			var k: float = p["age"] / p["life"]
 			var r := lerpf(2.5, 8.0, k)
 			var a := (1.0 - k) * 0.55 * minf(p["age"] * 4.0, 1.0)
-			draw_circle(p["p"], r, Color(0.78, 0.78, 0.80, a) * tint)
-			draw_circle(p["p"] + Vector2(-r * 0.3, -r * 0.3), r * 0.55, Color(0.95, 0.95, 0.96, a * 0.8) * tint)
+			b.circle(p["p"], r, Color(0.78, 0.78, 0.80, a) * tint)
+			b.circle(p["p"] + Vector2(-r * 0.3, -r * 0.3), r * 0.55, Color(0.95, 0.95, 0.96, a * 0.8) * tint)
+		b.flush(self)
 
 
 ## Little green-gold lights over the flowers and grass on warm, dry nights.
@@ -418,65 +426,88 @@ class FireflyLayer extends Node2D:
 			_flies.append({"base": Vector2(c * m.tile) + Vector2(r.randf_range(0, 32), r.randf_range(-8, 24)),
 				"ph": r.randf() * TAU, "sp": r.randf_range(0.5, 1.1)})
 
+	var _drawn_lit := false
+
 	func _process(delta: float) -> void:
 		_t += delta
-		if amount > 0.01:
-			queue_redraw()
-		elif visible:
+		# redraw while they glow, and once more when they go out (not every frame of every day)
+		if amount > 0.01 or _drawn_lit:
 			queue_redraw()
 
 	func _draw() -> void:
+		_drawn_lit = amount > 0.01
 		if amount <= 0.01:
 			return
+		var b := ShapeBatch.new()   # all 40 flies in one draw call instead of 80
 		for f in _flies:
 			var t: float = _t * f["sp"] + f["ph"]
 			var p: Vector2 = f["base"] + Vector2(sin(t * 0.8) * 12.0, cos(t * 1.3) * 7.0 + sin(t * 0.4) * 4.0)
 			var glow := (0.5 + 0.5 * sin(t * 3.0)) * amount
-			draw_circle(p, 5.0, Color(0.55, 0.85, 0.25, 0.18 * glow))
-			draw_circle(p, 1.6, Color(0.95, 1.0, 0.55, 0.9 * glow))
+			b.circle(p, 5.0, Color(0.55, 0.85, 0.25, 0.18 * glow))
+			b.circle(p, 1.6, Color(0.95, 1.0, 0.55, 0.9 * glow))
+		b.flush(self)
 
 
 ## Rain on the screen: slanted streaks and small splashes. 0.6 = rain, 1 = storm.
+## The drops live in packed arrays (not one Dictionary each): the same rain, a lot less work per frame
+## for the browser build.
 class RainLayer extends Control:
 	var amount := 0.0
 	var wind := 0.3
 	var reduced := false
-	var _drops: Array = []
-	var _splash: Array = []
+	var _pos := PackedVector2Array()      # each drop's position
+	var _speed := PackedFloat32Array()    # pixels per second
+	var _len := PackedFloat32Array()      # streak length
+	var _splash_pos := PackedVector2Array()
+	var _splash_age := PackedFloat32Array()
+	var _lines := PackedVector2Array()    # this frame's streaks, two points each
 	var _had_rain := false
 	var _r := RandomNumberGenerator.new()
 
 	func _ready() -> void:
 		_r.seed = 11
 		for i in Atmosphere.RAIN_DROPS:
-			_drops.append({"p": Vector2(_r.randf() * 700 - 30, _r.randf() * 400 - 20), "s": _r.randf_range(380, 560), "l": _r.randf_range(6, 11)})
+			_pos.append(Vector2(_r.randf() * 700 - 30, _r.randf() * 400 - 20))
+			_speed.append(_r.randf_range(380, 560))
+			_len.append(_r.randf_range(6, 11))
 
 	func _process(delta: float) -> void:
 		if amount <= 0.01:
 			if _had_rain:
 				_had_rain = false
-				_splash.clear()
+				_splash_pos.clear()
+				_splash_age.clear()
 				queue_redraw()
 			return
 		_had_rain = true
 		if reduced:
-			_splash.clear()
+			_splash_pos.clear()
+			_splash_age.clear()
 			queue_redraw()
 			return
-		var count := int(_drops.size() * amount)
+		var count := int(_pos.size() * amount)
+		var fall := Vector2(wind, 1.0)
+		var dir := fall.normalized()
+		_lines.resize(count * 2)
 		for i in count:
-			var d: Dictionary = _drops[i]
-			d["p"] += Vector2(wind, 1.0) * d["s"] * delta
-			if d["p"].y > 370:
+			var p := _pos[i] + fall * _speed[i] * delta
+			if p.y > 370:
 				if _r.randf() < 0.35:
-					_splash.append({"p": Vector2(d["p"].x - 20, _r.randf_range(40, 356)), "age": 0.0})
-				d["p"] = Vector2(_r.randf() * 700 - 60, _r.randf_range(-30, -5))
-		var keep: Array = []
-		for s in _splash:
-			s["age"] += delta
-			if s["age"] < 0.28:
-				keep.append(s)
-		_splash = keep
+					_splash_pos.append(Vector2(p.x - 20, _r.randf_range(40, 356)))
+					_splash_age.append(0.0)
+				p = Vector2(_r.randf() * 700 - 60, _r.randf_range(-30, -5))
+			_pos[i] = p
+			_lines[i * 2] = p
+			_lines[i * 2 + 1] = p + dir * _len[i]
+		var keep_pos := PackedVector2Array()
+		var keep_age := PackedFloat32Array()
+		for j in _splash_age.size():
+			var age := _splash_age[j] + delta
+			if age < 0.28:
+				keep_pos.append(_splash_pos[j])
+				keep_age.append(age)
+		_splash_pos = keep_pos
+		_splash_age = keep_age
 		queue_redraw()
 
 	func _draw() -> void:
@@ -485,12 +516,18 @@ class RainLayer extends Control:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.35, 0.40, 0.55, 0.10 * amount))
 		if reduced:
 			return
-		var count := int(_drops.size() * amount)
-		for i in count:
-			var d: Dictionary = _drops[i]
+		var count := int(_pos.size() * amount)
+		if _lines.size() != count * 2:   # drawn before the first _process of this rain amount
 			var dir := Vector2(wind, 1.0).normalized()
-			draw_line(d["p"], d["p"] + dir * d["l"], Color(0.78, 0.85, 1.0, 0.42), 1.0)
-		for s in _splash:
-			var k: float = s["age"] / 0.28
+			_lines.resize(count * 2)
+			for i in count:
+				_lines[i * 2] = _pos[i]
+				_lines[i * 2 + 1] = _pos[i] + dir * _len[i]
+		if count > 0:
+			draw_multiline(_lines, Color(0.78, 0.85, 1.0, 0.42), 1.0)   # the same 1-pixel streaks, one call
+		var b := ShapeBatch.new()   # all the splashes in one draw call (each was its own)
+		for j in _splash_age.size():
+			var k := _splash_age[j] / 0.28
 			var w := lerpf(2.0, 7.0, k)
-			draw_arc(s["p"], w, PI, TAU, 8, Color(0.85, 0.9, 1.0, 0.5 * (1.0 - k)), 1.0)
+			b.arc(_splash_pos[j], w, PI, TAU, 8, Color(0.85, 0.9, 1.0, 0.5 * (1.0 - k)), 1.0)
+		b.flush(self)

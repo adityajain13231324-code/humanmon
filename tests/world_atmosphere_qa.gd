@@ -111,9 +111,9 @@ func _run() -> void:
 	_check(flashes.color.a > 0.0, "Normal storms can show a flash")
 	_mix.settings["reduced_motion"] = true
 	_atmo.tick(0.01, Vector2i(10, 10))
-	var rain_before: Vector2 = rain_layer._drops[0]["p"]
+	var rain_before: Vector2 = rain_layer._pos[0]
 	rain_layer._process(0.2)
-	_check(rain_layer._drops[0]["p"] == rain_before, "Reduced Motion removes moving rain streaks")
+	_check(rain_layer._pos[0] == rain_before, "Reduced Motion removes moving rain streaks")
 	smoke._process(1.0)
 	_check(smoke._puffs.is_empty(), "Reduced Motion removes chimney particles")
 	_check(flashes.color.a == 0.0, "Reduced Motion cancels an in-flight flash")
@@ -128,7 +128,8 @@ func _run() -> void:
 	rain_layer.amount = 0.55
 	rain_layer.set_process(false)
 	rain_layer._process(0.0)
-	rain_layer._splash.clear()
+	rain_layer._splash_pos.clear()
+	rain_layer._splash_age.clear()
 	await process_frame
 	await process_frame
 	var draws := [0]

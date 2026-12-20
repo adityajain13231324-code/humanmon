@@ -31,10 +31,15 @@ func _process(delta: float) -> void:
 	_still_for = 0.0 if player != null and player.moving else minf(1.0, _still_for + delta)
 	var target := (1.0 if _still_for >= 1.0 else 0.35) if show else 0.0
 	_alpha = target if bool(st.get("reduced_motion", false)) else move_toward(_alpha, target, delta * 5.0)
-	queue_redraw()
+	if _alpha > 0.01 or _drawn_shown:   # hidden: draw the empty chip once, then rest
+		queue_redraw()
+
+
+var _drawn_shown := false
 
 
 func _draw() -> void:
+	_drawn_shown = _alpha > 0.01
 	if _alpha <= 0.01:
 		return
 	var a := _alpha
