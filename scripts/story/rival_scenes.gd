@@ -126,6 +126,7 @@ static func approach(main: Node, ow: Control) -> bool:
 		"prize": PRIZE,
 		"background": "route1_spar",
 		"tutorial": "transform",   # his shard wakes your gauntlet's power: the battle teaches TRANSFORM
+		"special_lesson": true,    # and he shows the first SPECIAL MOVE anyone uses on you
 	})
 	return true
 

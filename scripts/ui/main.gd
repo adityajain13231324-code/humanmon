@@ -1157,6 +1157,10 @@ func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String,
 		o["trust"] = true
 	o["hp"] = (story.get("hp", {}) as Dictionary).duplicate()
 	o["pp"] = (story.get(Story.PP_KEY, {}) as Dictionary).duplicate(true)   # uses left; only healing refills them
+	# Enemy heroes use their SPECIAL MOVES too, once Jun has shown you one (his first fight is the lesson)
+	o["enemy_specials"] = Story.has(story, RivalScenes.DONE_FLAG)
+	if bool(route_trial.get("special_lesson", false)):
+		o["special_lesson"] = true
 	battle_context = "story"
 	_story_blot = blot_id
 	var b: Control = BATTLE_SCENE.instantiate()

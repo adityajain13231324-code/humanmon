@@ -956,3 +956,11 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   From a room the Rift can take you out into its own town. The first trip sets `used_rift_travel`.
 - Players who beat the Rift Warden from now on hear one more line with STEP saying where the Rift travel is.
   Older saves past the Warden simply find the button on the map. Test: `tests/rift_travel_test.gd`.
+- Owner: "make the enemies use special sometimes too, first special will be used by jun". Enemy heroes in story
+  battles (trainers, Pagoda guardians, other story fights; not wild heroes, trust tests or the Creator, who has his
+  own rules) know their SPECIAL MOVES at the same levels yours do (8, 14, 26), 1 use each per battle. AI
+  (`BattleEngine._enemy_special`): use it when it would knock your hero out, half the time when below 40% HP,
+  otherwise 8% a turn from turn 2. They're on once Jun's first fight is done (`rival_jun_1_done`). In that fight
+  Jun's lead uses its first one on turn 2 whatever its level, holding back (at most 35% of your hero's HP), then
+  two lines explain specials. Tests: tests/enemy_specials_test.gd.
+

@@ -92,6 +92,7 @@ TESTS = [
     ("combat_speed_regressions.gd", "battle speed settings", 8),
     ("combat_fidelity_render.gd", "Arena menus and timing", 8),
     ("arena_roster_regressions.gd", "the Arena roster", 6),
+    ("enemy_specials_test.gd", "enemy SPECIAL MOVES and Jun's lesson", 2),
     ("training_mode_regressions.gd", "Training Mode", 6),
     ("pose_repair_regressions.gd", "fighter pose fixes (opens a window)", 5),
     ("shinobi_roster_qa.gd", "the Shinobi fighters", 8),

@@ -75,6 +75,13 @@ const CATCH_WEAK_STONE := 0.6
 ## Nothing is unlocked and the bag is empty by default. Without "levels" the battle is in free mode:
 ## every Humanmon is level 1 with all its moves and every GUARD style (used by tests).
 ## Enemies are level 1 unless "enemy_level" says otherwise.
+## Enemy SPECIAL MOVES (owner, 2026-12-20): a trainer's hero sometimes uses one. Each has 1 use per battle.
+const ENEMY_SPECIAL_CHANCE := 8       # % per turn to use one when nothing else calls for it
+const ENEMY_SPECIAL_LOW_HP := 40      # at or below this % HP an enemy hero may spend its special (half the time)
+const SPECIAL_LESSON_HIT := 35        # Jun's lesson special takes at most this % of your hero's max HP
+const SPECIAL_LESSON_TURN := 2
+
+
 static func create_battle(content: ContentDB, party_ids: Array, encounter_id: String, options: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
 	if not content.is_valid():
@@ -221,7 +228,53 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		DoubleBattle.setup(s, ev)
 	if s.tutorial == "transform" and not training:
 		_transform_lesson_intro(s, ev)
+	if not training and wild == "" and not route_spar and not s.mirror and not s.trust:
+		s.special_lesson = bool(options.get("special_lesson", false))
+		s.enemy_specials = s.special_lesson or bool(options.get("enemy_specials", false))
+		if s.enemy_specials:
+			_give_enemy_specials(s)
 	return {"state": s, "errors": errors, "events": ev}
+
+
+## Enemy heroes learn their SPECIAL MOVES at the same levels yours do (ContentDB.ART_LEVELS), 1 use each.
+## In Jun's lesson his lead knows its first one whatever its level.
+static func _give_enemy_specials(s: BattleState) -> void:
+	for f: Fighter in s.teams[1]:
+		if f.def.kind != "humanmon":
+			continue
+		var ids: Array = s.content.specials_of(f.def.id)
+		for i in ids.size():
+			var mid := str(ids[i])
+			var lesson := s.special_lesson and f.index == 0 and i == 0
+			if (lesson or f.level >= ContentDB.art_level(i)) and not f.arts.has(mid):
+				f.arts.append(mid)
+				f.pp[mid] = s.content.get_move(mid).pp
+
+
+## The SPECIAL MOVE an enemy hero uses this turn, or "". Jun's lesson: his on turn 2. Otherwise one with a use left
+## when it would knock your hero out, often when the enemy is low on HP, or now and then (ENEMY_SPECIAL_CHANCE).
+static func _enemy_special(state: BattleState, e: Fighter, target: Fighter) -> String:
+	if not state.enemy_specials or e.side != 1 or e.charging:
+		return ""
+	var ready: Array = e.arts.filter(func(mid: String) -> bool: return int(e.pp.get(mid, 0)) > 0)
+	if ready.is_empty():
+		return ""
+	if state.special_lesson:
+		return str(ready[0]) if not state.special_lesson_done and state.turn >= SPECIAL_LESSON_TURN else ""
+	var best := ""
+	var best_dmg := -1
+	for mid: String in ready:
+		var d := int(damage_against(state.content, e, mid, target)["damage"])
+		if d > best_dmg:
+			best_dmg = d
+			best = mid
+	if best_dmg >= target.hp:
+		return best
+	if e.hp * 100 <= e.max_hp * ENEMY_SPECIAL_LOW_HP and chance_roll(state, e, "ai_special_low", 50):
+		return best
+	if state.turn >= 2 and chance_roll(state, e, "ai_special", ENEMY_SPECIAL_CHANCE):
+		return best
+	return ""
 
 
 ## Jun's first fight teaches TRANSFORM (RivalScenes): his shard wakes the gauntlet, and the battle screen
@@ -762,6 +815,9 @@ static func enemy_action(state: BattleState) -> Dictionary:
 		if state.turn % e.def.charge_every == 0:
 			return {"kind": "charge"}
 	var target := state.fighter(0)
+	var special := _enemy_special(state, e, target)
+	if special != "":
+		return {"kind": "move", "move": special}
 	if state.trainer_name != "":
 		var finish := _priority_finisher(state, e, target)
 		if finish != "":
@@ -1236,7 +1292,7 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if ultimate:
 		actor.ultimate_meter = 0
 		_ultimate_meter_event(actor, ev)
-	elif teamup_scale == 0 and not state.training and (actor.side == 0 or m.heal > 0 or (state.mirror and is_art(mid))) and mid != MoveDef.WILD_SWING:
+	elif teamup_scale == 0 and not state.training and (actor.side == 0 or m.heal > 0 or is_art(mid)) and mid != MoveDef.WILD_SWING:
 		actor.pp[mid] = int(actor.pp[mid]) - 1
 	# A transformed form can power a move up (it still spends the base move's uses, above).
 	var up := state.content.form_move(actor.def.id, mid, actor.transformed)
@@ -1280,6 +1336,8 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 		dmg = mini(dmg, maxi(1, target.max_hp * (60 if state.turn == 1 else 45) / 100))
 	if storm:
 		dmg = _storm_lesson_damage(state, actor, mid, target, dmg)
+	if state.special_lesson and actor.side == 1 and is_art(mid):
+		dmg = mini(dmg, maxi(1, target.max_hp * SPECIAL_LESSON_HIT / 100))   # Jun shows it, he doesn't end it
 	if state.trust and actor.side == 1:
 		# A trust test: a far stronger hero holds back (at most TRUST_HIT % of your HP per hit).
 		dmg = mini(dmg, maxi(1, target.max_hp * TRUST_HIT / 100))
@@ -1304,6 +1362,10 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	elif storm and target.side == 0 and target.hp == 1 and mid != STORM_FINALE:
 		txt = "%s took %d damage... and is still standing!" % [target.def.name, hp_lost]
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
+	if state.special_lesson and actor.side == 1 and is_art(mid) and not state.special_lesson_done:
+		state.special_lesson_done = true
+		ev.append(_ev("special_lesson", "Jun: That's a SPECIAL MOVE. One use, and it only comes back when you heal.", {}))
+		ev.append(_ev("tip", "Tip: Your heroes learn theirs at Lv 8, 14 and 26. Open SPECIAL, then SPECIAL MOVES. Save them for when it counts!", {}))
 	_charge_ultimate(state, actor, target, hp_lost, ev, ultimate)
 	if storm and mid == STORM_FINALE and actor.side == 1:
 		_storm_wipe(state, target, ev)

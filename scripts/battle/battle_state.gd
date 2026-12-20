@@ -39,6 +39,11 @@ var guardian := false
 ## Transform costs no HP (see BattleEngine.transform_cost_now).
 var tutorial := ""
 var tutorial_transformed := false
+## Enemy heroes in story battles can use their SPECIAL MOVES (1 use each) once Jun has shown them (owner, 2026-12-20).
+var enemy_specials := false
+## Jun's first fight: he uses a SPECIAL MOVE on you (holding back) and explains them.
+var special_lesson := false
+var special_lesson_done := false
 ## In a trust test, false means the hero never yields: you have to bring them to 0 HP (Kratos).
 var trust_yields := true
 var hits := 0                 # attacks so far: keeps each attack's roll different within a turn
