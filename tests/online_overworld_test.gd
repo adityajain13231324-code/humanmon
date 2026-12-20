@@ -107,6 +107,17 @@ func run() -> void:
 		return
 	check(g.cell == Vector2i(32, 22), "...where they stand (%s)" % g.cell)
 	check(g.facing == "left", "...facing the way they face")
+	# a friend's Custom Hero (title menu -> Custom Hero) travels with their state as "look"
+	var lk := AvatarLook.default_look()
+	lk["hair"] = "afro"
+	friend.set_state({"map": Story.TOWN, "cell": [32, 22], "facing": "left", "look": lk})
+	check(await wait_for(func(): return g.sprite.texture is ImageTexture, 5.0), "a friend playing a Custom Hero shows as their own hero")
+	friend.set_state({"map": Story.TOWN, "cell": [32, 22], "facing": "left"})
+	check(await wait_for(func(): return not (g.sprite.texture is ImageTexture), 5.0), "...and as the usual hero once they drop it")
+	var my_story: Dictionary = world.get("story")
+	my_story["avatar"] = lk
+	check(layer().my_state().get("look") == AvatarLook.clean(lk), "your own Custom Hero is shared with friends")
+	my_story.erase("avatar")
 	var tag: Label = layer().ghosts.values()[0]["tag"]
 	check(tag.text == "Riya", "...with their name over their head")
 	check(world.call("_occupant", g.cell) == null, "a friend never blocks a tile (you can walk through them)")
