@@ -2643,6 +2643,10 @@ func _show_bag(pocket: int, focus_label := "") -> void:
 	if first != null:
 		(tabs[_bag_pocket] as Button).focus_neighbor_bottom = (tabs[_bag_pocket] as Button).get_path_to(first)
 	var back := _add_menu_back(rows, 2)
+	# Back lives inside the bag panel (bottom right, beside the key hint) instead of hanging off the corner of
+	# the bottom plate, so the item's description gets the whole info box.
+	back.position = Vector2(BAG_PANEL.end.x - back.size.x - 14, BAG_PANEL.end.y - back.size.y - 8)
+	_side_info.size.x = RIGHT.size.x - 20
 	if first == null:
 		(tabs[_bag_pocket] as Button).focus_neighbor_bottom = (tabs[_bag_pocket] as Button).get_path_to(back)
 	if focus_label == "#tab" or first == null:
@@ -3329,7 +3333,7 @@ func _draw_hud(ci: Control) -> void:
 		else:
 			GauntletUI.plate(ci, BAG_PANEL)
 			GauntletUI.ribbon(ci, Rect2(260, 14, 120, 24), "BAG", 14)
-		GauntletUI.text(ci, Vector2(BAG_PANEL.position.x, BAG_PANEL.end.y - 8), "Left / Right on the tabs: pocket     Esc: close the bag", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, BAG_PANEL.size.x)
+		GauntletUI.text(ci, Vector2(BAG_PANEL.position.x, BAG_PANEL.end.y - 14), "Left / Right on the tabs: pocket     Esc: close the bag", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, BAG_PANEL.size.x)
 	# the buttons
 	var fo := get_viewport().gui_get_focus_owner()
 	for b in _menu_area.get_children():
