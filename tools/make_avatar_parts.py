@@ -21,6 +21,20 @@ from avatar_heads import H, HAIR, HATS, W      # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'avatar')
+# Gemini-painted layers, already fitted (tools/fit_gemini_avatar.py): R = which ink (channel id), G = its shade.
+ART = os.path.join(ROOT, 'tools', 'avatar_art')
+
+
+def art_pen(path):
+    """A Pen filled from a fitted art file instead of drawn by code."""
+    from PIL import Image
+    im = Image.open(path).convert('RGBA')
+    p = Pen(*im.size)
+    r, g, _, a = im.split()
+    mask = a.point(lambda v: 255 if v else 0)
+    p.cid.paste(r, (0, 0), mask)
+    p.val.paste(g, (0, 0), mask)
+    return p
 FW, FH = 32, 48
 DIRS = ['down', 'up', 'left', 'right']
 
@@ -1279,10 +1293,11 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     parts = []
 
-    def save(view, slot, option, layer, pen, build='', z=None, outline='-', extra_name=''):
+    def save(view, slot, option, layer, pen, build='', z=None, outline='-', extra_name='', shaded=False):
         if pen.empty():
             return
-        _shade(view, layer, pen)
+        if not shaded:
+            _shade(view, layer, pen)
         img, chans, fixed = pen.panels()
         name = option + ('_' + build if build else '') + ('_' + layer if layer and layer != slot else '') + extra_name
         rel = '%s/%s/%s.png' % (view, slot, name)
@@ -1351,7 +1366,11 @@ def main():
     for f in FACIAL:
         save('portrait', 'facial', f, 'facial', pp(p_facial(f)))
     for k, (_, fn) in HAIR.items():
-        save('portrait', 'hair', k, 'hair', pp(p_hair(fn)))
+        art = os.path.join(ART, 'portrait_hair', k + '.png')
+        if os.path.exists(art):
+            save('portrait', 'hair', k, 'hair', art_pen(art), shaded=True)
+        else:
+            save('portrait', 'hair', k, 'hair', pp(p_hair(fn)))
     for k, (_, fn) in HATS.items():
         if fn:
             save('portrait', 'hat', k, 'hat', pp(p_hat(fn)))

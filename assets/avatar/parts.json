@@ -1587,8 +1587,7 @@
    "outline": "hair",
    "file": "portrait/hair/messy.png",
    "channels": [
-    "hair",
-    "hair2"
+    "hair"
    ],
    "fixed": false,
    "outline_mode": "outside"
@@ -1603,8 +1602,7 @@
    "outline": "hair",
    "file": "portrait/hair/mohawk.png",
    "channels": [
-    "hair",
-    "hair2"
+    "hair"
    ],
    "fixed": false,
    "outline_mode": "outside"

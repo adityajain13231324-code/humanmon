@@ -66,3 +66,14 @@ sprite on your screen. No networking is built yet.
 - New dialogue faces: a narrower chin, ears closer in, bigger eyes with a shaded iris and two lights.
 - On the map, scarf, cape, wings and backpack straps are smaller, long hair stops at the shoulders, and glasses are
   just rims, so the body and face still show at play size.
+
+## Gemini hair (2026-12-20, owner picked "Repaint with Gemini")
+- The 13 dialogue hair styles are Gemini-painted. A sheet of the code-drawn portraits (grey hair, green shine,
+  red ties, magenta background) went to Gemini, which repainted only the hair and kept faces in place.
+- `tools/fit_gemini_avatar.py <sheet.png>` cuts each cell, shrinks it 4x, lines it up with the head, keeps the hair
+  pixels, turns them into recolorable grey (128 = picked color, green = Streak) and drops Gemini's own outline.
+  It writes `tools/avatar_art/portrait_hair/<style>.png`, which `make_avatar_parts.py` uses instead of drawing.
+  Delete a file there to go back to the code drawing for that style.
+- Map and battle hair are still code-drawn (too small for painted detail). Messy and mohawk have no Streak now.
+- The script loads through `gemini_open()` when scipy is installed; without it, it skips the bottom-right cell,
+  where Gemini's sparkle mark sits (that cell is an unused bald face).
