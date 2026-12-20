@@ -15,7 +15,7 @@ extends RefCounted
 ## tests and Training are always single.
 
 ## What a hero may do in a double battle (others, like switching or catching, are single-battle only).
-const KINDS := ["move", "special_move", "ultimate", "guard", "item"]
+const KINDS := ["move", "special_move", "art", "ultimate", "guard", "item"]
 
 ## Spread moves hit both foes in a double battle, each for SPREAD_PERCENT of the damage (like Pokemon's 75%).
 ## Waves, storms, quakes and spins. In a single battle they are ordinary moves.
@@ -193,7 +193,7 @@ static func take_turn(s: BattleState, actions: Array) -> Array:
 			"guard":
 				if BattleEngine._can_act_through_sleep(actor, ev):
 					_guard(s, actor, str(plan.get("style", "block")), ev)
-			"move", "special_move":
+			"move", "special_move", "art":
 				var tech := s.content.get_move(str(plan["move"]))
 				if (actor.status != "sleep" or actor.sleep_turns == 0) and tech.turn_trait == "brace":
 					actor.guarding = true
@@ -203,7 +203,7 @@ static func take_turn(s: BattleState, actions: Array) -> Array:
 					actor.last_guard_turn = s.turn
 	# attacks: highest priority first, then the fastest (the player's side first on a tie)
 	var order: Array = plans.filter(func(en: Dictionary) -> bool:
-		return str(en["plan"].get("kind", "")) in ["move", "special_move", "ultimate", "charge"])
+		return str(en["plan"].get("kind", "")) in ["move", "special_move", "art", "ultimate", "charge"])
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var pa := _priority(s, a["plan"])
 		var pb := _priority(s, b["plan"])
@@ -344,7 +344,7 @@ static func _spread_hit(s: BattleState, actor: Fighter, mid: String, target: Fig
 
 
 static func _priority(s: BattleState, plan: Dictionary) -> int:
-	if str(plan.get("kind", "")) in ["move", "special_move", "ultimate"] and s.content.moves.has(str(plan.get("move", ""))):
+	if str(plan.get("kind", "")) in ["move", "special_move", "art", "ultimate"] and s.content.moves.has(str(plan.get("move", ""))):
 		return s.content.get_move(str(plan["move"])).priority
 	return 0
 

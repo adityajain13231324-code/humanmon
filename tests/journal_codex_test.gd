@@ -187,7 +187,7 @@ func _run() -> void:
 	await tap(KEY_ESCAPE)
 	check(w.menu != null and PauseMenu.ITEMS[1] == "JOURNAL", "JOURNAL sits under GAUNTLET in the Esc menu")
 	var last: Rect2 = w.menu.call("_item_rect", PauseMenu.ITEMS.size() - 1)
-	check(last.end.y <= PauseMenu.LIST.end.y - 4, "all nine menu rows fit inside the panel")
+	check(last.end.y <= PauseMenu.LIST.end.y - 4, "all ten menu rows fit inside the panel")
 	await tap(KEY_DOWN)
 	await tap(KEY_Z)
 	var j: Control = child_of(w.menu, JOURNAL_SCREEN)

@@ -843,3 +843,11 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - Custom Hero is a title button after the story buttons. With 8 buttons the title rows are 24 px apart (was 27/26)
   so the last one still ends above y=322.
 - Details: `docs/CUSTOM_HERO.md`. Test: `tests/avatar_test.gd`.
+- **Bot playthrough** (`tests/bot_playthrough.gd`): the Journal picks the next step and a short per-step plan says who
+  to talk to; walking, doors, exits and the ropeway are found live from the maps. It taps the arrow keys through the
+  overworld's own input path (`_press_direction` / `_release_direction`) rather than teleporting. It levels up on wild
+  heroes when a boss is due, heals at the nearest Mom / Center / nurse, and saves + loads at every Journal step.
+  Each run keeps the story at every step in `user://bot_checkpoints/` so `BOT_FROM=<chapter.step>` can restart there.
+- **Pagoda HP after a climb:** HP 0 exists only during a climb. `Pagoda.reset` raises it to 1, as a reload already did.
+- **Roster balance** is a guard rail (every hero's 1 on 1 score between 35 and 65), not a target; see
+  `docs/BALANCE_ROSTER.md` for the numbers and the stat changes of 2026-12-19.

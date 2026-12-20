@@ -87,6 +87,10 @@ func set_sheet(tex: Texture2D) -> void:
 	play("idle")
 
 
+func sheet_texture() -> Texture2D:
+	return _atlas.atlas
+
+
 func has_sheet() -> bool:
 	return _atlas.atlas != null
 

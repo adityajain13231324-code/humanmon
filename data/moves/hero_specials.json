@@ -1,0 +1,3636 @@
+{
+ "_about": "Made by tools/make_hero_specials.py. SPECIAL MOVES: 1 PP each, once per battle.",
+ "moves": [
+  {
+   "id": "art_iron_man_1",
+   "name": "Unibeam Max",
+   "full_name": "Arc Reactor Overload",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "Every reactor in the suit pours into one chest beam that cuts the whole field in two.",
+   "art": {
+    "style": "beam",
+    "motif": "orb",
+    "c1": "8fe8ff",
+    "c2": "ffffff",
+    "c3": "ff5a3c",
+    "sky": "0b1424"
+   }
+  },
+  {
+   "id": "art_iron_man_2",
+   "name": "Missile Rain",
+   "full_name": "Jericho Swarm",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "Sixty micro-missiles hang in the sky over the foe, lock on, and all come down at once.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "ffb347",
+    "c2": "fff2c4",
+    "c3": "ff4a2a",
+    "sky": "1a0f14"
+   }
+  },
+  {
+   "id": "art_iron_man_3",
+   "name": "Suit Legion",
+   "full_name": "House Party Protocol",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A dozen armors drop out of the clouds and hit from every side at the same time.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "ff4040",
+    "c2": "ffd36a",
+    "c3": "8fe8ff",
+    "sky": "140a10"
+   }
+  },
+  {
+   "id": "art_captain_america_1",
+   "name": "Ricochet",
+   "full_name": "Star Ricochet",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "The shield bounces off everything in sight, faster and faster, then comes home with a crash.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "4f8cff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0c1430"
+   }
+  },
+  {
+   "id": "art_captain_america_2",
+   "name": "Liberty Rush",
+   "full_name": "Charge of Liberty",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "Three charges through the foe behind the shield, and a last blow that shakes the ground.",
+   "art": {
+    "style": "rush",
+    "motif": "star",
+    "c1": "5fa0ff",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "0c1430"
+   }
+  },
+  {
+   "id": "art_captain_america_3",
+   "name": "Last Stand",
+   "full_name": "Last Stand",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "A giant of blue light rises behind him and brings its fist down on the foe.",
+   "art": {
+    "style": "summon",
+    "motif": "star",
+    "c1": "6fa8ff",
+    "c2": "ffffff",
+    "c3": "ff5a5a",
+    "sky": "0a1228"
+   }
+  },
+  {
+   "id": "art_thor_1",
+   "name": "Bifrost",
+   "full_name": "Bifrost Blast",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "The rainbow bridge opens in his hand and fires straight through the foe.",
+   "art": {
+    "style": "beam",
+    "motif": "star",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "ffb3ff",
+    "sky": "0a0a2a"
+   }
+  },
+  {
+   "id": "art_thor_2",
+   "name": "God Thunder",
+   "full_name": "God of Thunder",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "Lightning runs along the ground, five bolts rise, and the sixth swallows the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0b1030"
+   }
+  },
+  {
+   "id": "art_thor_3",
+   "name": "Skyfall",
+   "full_name": "Skyfall Hammer",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "He calls a sphere of storm down from the sky and drops it on the foe.",
+   "art": {
+    "style": "meteor",
+    "motif": "bolt",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "081030"
+   }
+  },
+  {
+   "id": "art_spider_man_1",
+   "name": "Web Tsunami",
+   "full_name": "Web Tsunami",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "Seventy web shots fill the air, hang there, then all hit at once.",
+   "art": {
+    "style": "rain",
+    "motif": "ring",
+    "c1": "ffffff",
+    "c2": "dff4ff",
+    "c3": "ff3b3b",
+    "sky": "0b0f22"
+   }
+  },
+  {
+   "id": "art_spider_man_2",
+   "name": "Spider Fury",
+   "full_name": "Spider Frenzy",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "He swings in from every angle, too fast to follow, and finishes with a two-handed smash.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "3b6bff",
+    "sky": "0b0f22"
+   }
+  },
+  {
+   "id": "art_spider_man_3",
+   "name": "Swing Smash",
+   "full_name": "Maximum Swing",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "Three full-speed swings through the foe and a kick at the bottom of the last one.",
+   "art": {
+    "style": "rush",
+    "motif": "ring",
+    "c1": "ff4848",
+    "c2": "ffffff",
+    "c3": "4f7bff",
+    "sky": "0b0f22"
+   }
+  },
+  {
+   "id": "art_edward_elric_1",
+   "name": "Earth Spires",
+   "full_name": "Earth Spires",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "He claps, slaps the ground, and a forest of stone spikes runs at the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "shard",
+    "c1": "c8a878",
+    "c2": "fff1cf",
+    "c3": "4fd0ff",
+    "sky": "1a1410",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_edward_elric_2",
+   "name": "Colossus",
+   "full_name": "Stone Colossus",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "A stone giant pulls itself out of the floor and punches the foe flat.",
+   "art": {
+    "style": "summon",
+    "motif": "sand",
+    "c1": "b89a72",
+    "c2": "ffeac0",
+    "c3": "6fd0ff",
+    "sky": "1a1410"
+   }
+  },
+  {
+   "id": "art_edward_elric_3",
+   "name": "Full Circle",
+   "full_name": "Full Circle",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "A transmutation circle covers the whole field and turns it against the foe.",
+   "art": {
+    "style": "domain",
+    "motif": "ring",
+    "c1": "7fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0b1424",
+    "shape": "eye"
+   }
+  },
+  {
+   "id": "art_flash_1",
+   "name": "Mass Punch",
+   "full_name": "Infinite Mass Punch",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "He laps the world to build speed and lands one punch with all of it.",
+   "art": {
+    "style": "rush",
+    "motif": "bolt",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff3b2a",
+    "sky": "1a0c06"
+   }
+  },
+  {
+   "id": "art_flash_2",
+   "name": "Speed Force",
+   "full_name": "Speed Force",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "A thousand hits in a second, from every side, in a storm of lightning.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "ffe04a",
+    "c2": "ffffff",
+    "c3": "ff5a2a",
+    "sky": "1a0c06"
+   }
+  },
+  {
+   "id": "art_flash_3",
+   "name": "Speed Twist",
+   "full_name": "Lightning Twister",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "He runs circles so fast a tornado forms, then throws it at the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "bolt",
+    "c1": "ffd84a",
+    "c2": "ffffff",
+    "c3": "ff6a3a",
+    "sky": "1a0c06"
+   }
+  },
+  {
+   "id": "art_batman_1",
+   "name": "Bat Swarm",
+   "full_name": "Bat Swarm",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "He calls a cloud of bats over the foe, and they all dive at once.",
+   "art": {
+    "style": "rain",
+    "motif": "feather",
+    "c1": "8a8ab0",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "07070f"
+   }
+  },
+  {
+   "id": "art_batman_2",
+   "name": "Takedown",
+   "full_name": "Shadow Takedown",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "The lights go out. When they come back, every hit has already landed.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "9aa0c8",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "07070f"
+   }
+  },
+  {
+   "id": "art_batman_3",
+   "name": "Gel Blast",
+   "full_name": "Explosive Gel",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "Gel he sprayed across the floor goes off in a chain of blasts.",
+   "art": {
+    "style": "pillar",
+    "motif": "flame",
+    "c1": "ff8a3a",
+    "c2": "fff0c0",
+    "c3": "ffd23f",
+    "sky": "0c0806"
+   }
+  },
+  {
+   "id": "art_black_widow_1",
+   "name": "Widow Storm",
+   "full_name": "Widow's Storm",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "Kicks, flips and stun shocks from every direction, then a stinger to finish.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "6fd8ff",
+    "c2": "ffffff",
+    "c3": "ff3b4a",
+    "sky": "10080c"
+   }
+  },
+  {
+   "id": "art_black_widow_2",
+   "name": "Red Ledger",
+   "full_name": "Red Ledger",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "Twenty cuts in the dark, and they all open at once.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "ff4a5a",
+    "c2": "ffffff",
+    "c3": "6fd8ff",
+    "sky": "10080c"
+   }
+  },
+  {
+   "id": "art_black_widow_3",
+   "name": "Electro Web",
+   "full_name": "Electro Web",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "A spinning net of electric wire wraps the foe and lights up.",
+   "art": {
+    "style": "vortex",
+    "motif": "ring",
+    "c1": "7fe0ff",
+    "c2": "ffffff",
+    "c3": "ff4a5a",
+    "sky": "10080c"
+   }
+  },
+  {
+   "id": "art_deadpool_1",
+   "name": "Bullet Party",
+   "full_name": "Bullet Bonanza",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "He empties every gun he owns into the air, and somehow every shot comes down on target.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "ffcf3a",
+    "c2": "fff6d8",
+    "c3": "ff3b3b",
+    "sky": "1a0606"
+   }
+  },
+  {
+   "id": "art_deadpool_2",
+   "name": "Katana Show",
+   "full_name": "Katana Ballet",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "Two katanas, one spin, a lot of cuts. He takes a bow before they land.",
+   "art": {
+    "style": "slash",
+    "motif": "petal",
+    "c1": "ff4040",
+    "c2": "ffffff",
+    "c3": "ffcf3a",
+    "sky": "140404"
+   }
+  },
+  {
+   "id": "art_deadpool_3",
+   "name": "Holy Grenade",
+   "full_name": "Very Holy Grenade",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "He pulls the pin on something far too big and lobs it into the sky.",
+   "art": {
+    "style": "meteor",
+    "motif": "orb",
+    "c1": "ff7a2a",
+    "c2": "fff0c0",
+    "c3": "ff3b3b",
+    "sky": "1a0806"
+   }
+  },
+  {
+   "id": "art_kratos_1",
+   "name": "Chaos Fire",
+   "full_name": "Chaos Inferno",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "The Blades of Chaos spin into a ring of fire that swallows the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "flame",
+    "c1": "ff6a2a",
+    "c2": "ffe0a0",
+    "c3": "ffd36a",
+    "sky": "1a0806",
+    "shape": "shuriken"
+   }
+  },
+  {
+   "id": "art_kratos_2",
+   "name": "Frost Rain",
+   "full_name": "Leviathan Fury",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "He throws the axe into the sky and it brings down a storm of ice.",
+   "art": {
+    "style": "rain",
+    "motif": "shard",
+    "c1": "9fdcff",
+    "c2": "ffffff",
+    "c3": "c8f0ff",
+    "sky": "0a1424"
+   }
+  },
+  {
+   "id": "art_kratos_3",
+   "name": "Spartan Rage",
+   "full_name": "Spartan Rage",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "Pure fury: three charges and a final blow that cracks the ground.",
+   "art": {
+    "style": "rush",
+    "motif": "flame",
+    "c1": "ff4a2a",
+    "c2": "ffd36a",
+    "c3": "ffffff",
+    "sky": "1a0806"
+   }
+  },
+  {
+   "id": "art_aerith_gainsborough_1",
+   "name": "Planet Bloom",
+   "full_name": "Planet's Bloom",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "A field of glowing flowers covers everything, then bursts into light over the foe.",
+   "art": {
+    "style": "domain",
+    "motif": "petal",
+    "c1": "ff9ad8",
+    "c2": "ffffff",
+    "c3": "9fffb0",
+    "sky": "1a0c1a",
+    "shape": "bloom"
+   }
+  },
+  {
+   "id": "art_aerith_gainsborough_2",
+   "name": "Lifestream",
+   "full_name": "Lifestream",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "The green light of the planet rises through her staff and pours out in a river.",
+   "art": {
+    "style": "beam",
+    "motif": "leaf",
+    "c1": "8fffb0",
+    "c2": "ffffff",
+    "c3": "ff9ad8",
+    "sky": "06140c"
+   }
+  },
+  {
+   "id": "art_aerith_gainsborough_3",
+   "name": "Seraph Rain",
+   "full_name": "Seraph Rain",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "White feathers of light fill the sky and fall on the foe.",
+   "art": {
+    "style": "rain",
+    "motif": "feather",
+    "c1": "ffffff",
+    "c2": "fff0ff",
+    "c3": "ff9ad8",
+    "sky": "140c1a"
+   }
+  },
+  {
+   "id": "art_goku_1",
+   "name": "Spirit Bomb",
+   "full_name": "Spirit Bomb",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "He raises both hands and gathers energy from everything alive into one huge sphere.",
+   "art": {
+    "style": "meteor",
+    "motif": "orb",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "c3": "ffe36a",
+    "sky": "081430"
+   }
+  },
+  {
+   "id": "art_goku_2",
+   "name": "Warp Rush",
+   "full_name": "Instant Transmission Rush",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "He blinks in and out around the foe, hitting from everywhere at once.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "8fd8ff",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_goku_3",
+   "name": "Dragon Fist",
+   "full_name": "Dragon Fist",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "A golden dragon of energy coils around him and lunges through the foe.",
+   "art": {
+    "style": "summon",
+    "motif": "flame",
+    "c1": "ffcf3a",
+    "c2": "fff4c0",
+    "c3": "ff6a2a",
+    "sky": "140c02",
+    "shape": "dragon"
+   }
+  },
+  {
+   "id": "art_loki_1",
+   "name": "Illusions",
+   "full_name": "Illusion Legion",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "Twenty Lokis appear around the foe. Every one of them stabs.",
+   "art": {
+    "style": "barrage",
+    "motif": "shard",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06140c"
+   }
+  },
+  {
+   "id": "art_loki_2",
+   "name": "Frost Giant",
+   "full_name": "Frost Giant Wrath",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "His true blood wakes. Spikes of ice tear out of the ground.",
+   "art": {
+    "style": "pillar",
+    "motif": "shard",
+    "c1": "9fdcff",
+    "c2": "ffffff",
+    "c3": "4fe08a",
+    "sky": "0a1424",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_loki_3",
+   "name": "Glory",
+   "full_name": "Glorious Purpose",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "A green world of watching eyes closes around the foe.",
+   "art": {
+    "style": "domain",
+    "motif": "shard",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06140c",
+    "shape": "eye"
+   }
+  },
+  {
+   "id": "art_boba_fett_1",
+   "name": "Rocket Storm",
+   "full_name": "Rocket Barrage",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "Every launcher in the armor fires into the sky, and the rockets curve down on the foe.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "ffb347",
+    "c2": "fff2c4",
+    "c3": "6fd0ff",
+    "sky": "120c08"
+   }
+  },
+  {
+   "id": "art_boba_fett_2",
+   "name": "Seismic",
+   "full_name": "Seismic Charge",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "A charge drops, a beat of silence, then a ring of sound splits the ground.",
+   "art": {
+    "style": "pillar",
+    "motif": "ring",
+    "c1": "6fd0ff",
+    "c2": "ffffff",
+    "c3": "ffb347",
+    "sky": "0a1018"
+   }
+  },
+  {
+   "id": "art_boba_fett_3",
+   "name": "Bounty Hunt",
+   "full_name": "Bounty Hunt",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "Jetpack at full burn: three passes and a flying kick.",
+   "art": {
+    "style": "rush",
+    "motif": "flame",
+    "c1": "ff8a3a",
+    "c2": "fff0c0",
+    "c3": "6fd0ff",
+    "sky": "120c08"
+   }
+  },
+  {
+   "id": "art_darth_vader_1",
+   "name": "Dark Grip",
+   "full_name": "Dark Side Grip",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "The dark closes in from every side and crushes the foe in the middle.",
+   "art": {
+    "style": "domain",
+    "motif": "orb",
+    "c1": "ff2a2a",
+    "c2": "ffffff",
+    "c3": "ff8a8a",
+    "sky": "100404",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_darth_vader_2",
+   "name": "Saber Storm",
+   "full_name": "Saber Storm",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "He throws the saber spinning, and it grows into a red storm around the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "blade",
+    "c1": "ff3030",
+    "c2": "ffffff",
+    "c3": "ffa0a0",
+    "sky": "100404",
+    "shape": "shuriken"
+   }
+  },
+  {
+   "id": "art_darth_vader_3",
+   "name": "Force Crush",
+   "full_name": "Force Crush",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "He pulls rock out of the ground into one great boulder and drops it.",
+   "art": {
+    "style": "meteor",
+    "motif": "sand",
+    "c1": "ff3a3a",
+    "c2": "ffd0d0",
+    "c3": "ffffff",
+    "sky": "100404",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_dio_brando_1",
+   "name": "Road Roller",
+   "full_name": "Road Roller",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "Something very heavy falls out of the sky, and he is standing on it.",
+   "art": {
+    "style": "meteor",
+    "motif": "star",
+    "c1": "ffd23f",
+    "c2": "fff6c0",
+    "c3": "8a4aff",
+    "sky": "140a20",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_dio_brando_2",
+   "name": "Still World",
+   "full_name": "Stopped World",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "Time stops. Everything happens to the foe at once when it starts again.",
+   "art": {
+    "style": "domain",
+    "motif": "ring",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "0a0a1a",
+    "shape": "clock"
+   }
+  },
+  {
+   "id": "art_dio_brando_3",
+   "name": "Knife Storm",
+   "full_name": "Knife Storm",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "Hundreds of knives hang frozen in the air around the foe. Then time moves.",
+   "art": {
+    "style": "rain",
+    "motif": "blade",
+    "c1": "dfe8ff",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0a0a1a"
+   }
+  },
+  {
+   "id": "art_hulk_1",
+   "name": "Worldbreaker",
+   "full_name": "World Breaker",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "He tears up a piece of the land the size of a house and throws it.",
+   "art": {
+    "style": "meteor",
+    "motif": "sand",
+    "c1": "6fe04a",
+    "c2": "e8ffd0",
+    "c3": "ffd23f",
+    "sky": "061006",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_hulk_2",
+   "name": "Earth Split",
+   "full_name": "Earth Splitter",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "One stomp, and the ground breaks open in a line all the way to the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "sand",
+    "c1": "a08a5a",
+    "c2": "e8ffd0",
+    "c3": "6fe04a",
+    "sky": "0c0a06",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_hulk_3",
+   "name": "Rage Rush",
+   "full_name": "Rage Rush",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "The angrier he gets, the faster he goes. Three hits and one huge one.",
+   "art": {
+    "style": "rush",
+    "motif": "shard",
+    "c1": "6fe04a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "061006"
+   }
+  },
+  {
+   "id": "art_gojo_satoru_1",
+   "name": "Hollow Pulse",
+   "full_name": "Hollow Purple",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "Blue and red meet in his hand and fire as a purple light that erases a line through the field.",
+   "art": {
+    "style": "beam",
+    "motif": "orb",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "0a0618"
+   }
+  },
+  {
+   "id": "art_gojo_satoru_2",
+   "name": "Endless Void",
+   "full_name": "Endless Void",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "His domain opens: endless stars, endless information, and the foe can't move.",
+   "art": {
+    "style": "domain",
+    "motif": "star",
+    "c1": "4f8cff",
+    "c2": "ffffff",
+    "c3": "b06aff",
+    "sky": "02020a",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_gojo_satoru_3",
+   "name": "Blue Crush",
+   "full_name": "Blue Collapse",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "A point of blue pulls everything in, the foe first.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "4f8cff",
+    "c2": "dff0ff",
+    "c3": "ff4a4a",
+    "sky": "02020a"
+   }
+  },
+  {
+   "id": "art_luffy_1",
+   "name": "Gatling Max",
+   "full_name": "Gatling Storm",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "A hundred stretching punches, from a hundred angles, all at once.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ff4a3a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "140806"
+   }
+  },
+  {
+   "id": "art_luffy_2",
+   "name": "Giant Pistol",
+   "full_name": "Giant Pistol",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "He blows his arm up to giant size and drops a fist the size of a ship.",
+   "art": {
+    "style": "summon",
+    "motif": "star",
+    "c1": "ff6a4a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "140806"
+   }
+  },
+  {
+   "id": "art_luffy_3",
+   "name": "King Haki",
+   "full_name": "King's Haki",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "His will spreads out like a storm, and the foe can't stay standing.",
+   "art": {
+    "style": "domain",
+    "motif": "bolt",
+    "c1": "c03aff",
+    "c2": "ffffff",
+    "c3": "ff4a3a",
+    "sky": "0c0418",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_saitama_1",
+   "name": "Serious Fury",
+   "full_name": "Serious Flurry",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "Serious punches. So many, so fast, that the air turns white.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_saitama_2",
+   "name": "Big Sneeze",
+   "full_name": "Serious Sneeze",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "He sneezes. Seriously. The clouds over the whole field are gone.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "dff4ff",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0a0c14"
+   }
+  },
+  {
+   "id": "art_saitama_3",
+   "name": "One Punch",
+   "full_name": "One Punch",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "He stops being bored for a second and walks through the foe with one punch.",
+   "art": {
+    "style": "rush",
+    "motif": "star",
+    "c1": "fff0a0",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_wonder_woman_1",
+   "name": "Godkiller",
+   "full_name": "Godkiller",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "The god-slaying sword moves once. The cuts appear everywhere.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "ffd36a",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "140a04"
+   }
+  },
+  {
+   "id": "art_wonder_woman_2",
+   "name": "Lasso Storm",
+   "full_name": "Lasso Storm",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "The golden lasso spins into a burning ring that pulls the foe in.",
+   "art": {
+    "style": "vortex",
+    "motif": "ring",
+    "c1": "ffd23f",
+    "c2": "fff6c0",
+    "c3": "ff4a4a",
+    "sky": "140a04"
+   }
+  },
+  {
+   "id": "art_wonder_woman_3",
+   "name": "Amazon Bolt",
+   "full_name": "Amazon Thunder",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "She crosses her bracers, and lightning answers from the ground up.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0b1030"
+   }
+  },
+  {
+   "id": "art_sukuna_1",
+   "name": "World Slash",
+   "full_name": "World Slash",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "One cut that splits the space itself. Then the rest arrive.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0c0202"
+   }
+  },
+  {
+   "id": "art_sukuna_2",
+   "name": "Furnace",
+   "full_name": "Open Furnace",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "A bow of fire forms in his hands and fires a burning line across the field.",
+   "art": {
+    "style": "beam",
+    "motif": "flame",
+    "c1": "ff6a2a",
+    "c2": "fff0c0",
+    "c3": "ff3b3b",
+    "sky": "140604"
+   }
+  },
+  {
+   "id": "art_sukuna_3",
+   "name": "Shrine",
+   "full_name": "Cursed Shrine",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A shrine of blades rises, and everything inside it is cut, over and over.",
+   "art": {
+    "style": "domain",
+    "motif": "blade",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0c0202",
+    "shape": "shrine"
+   }
+  },
+  {
+   "id": "art_levi_ackerman_1",
+   "name": "Titan Hunt",
+   "full_name": "Titan Hunter",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "Steel wire, two blades and one blur. The cuts open a second later.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "dff0ff",
+    "c2": "ffffff",
+    "c3": "6fd08a",
+    "sky": "0a100c"
+   }
+  },
+  {
+   "id": "art_levi_ackerman_2",
+   "name": "Spin Storm",
+   "full_name": "Spin Storm",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "He spins on his wires into a whirl of blades and drives it into the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "blade",
+    "c1": "dff0ff",
+    "c2": "ffffff",
+    "c3": "6fd08a",
+    "sky": "0a100c",
+    "shape": "shuriken"
+   }
+  },
+  {
+   "id": "art_levi_ackerman_3",
+   "name": "Spear Volley",
+   "full_name": "Thunder Spears",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "Thunder spears fill the air over the foe, and they all go off.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "ffb347",
+    "c2": "fff2c4",
+    "c3": "6fd08a",
+    "sky": "0a100c"
+   }
+  },
+  {
+   "id": "art_geralt_1",
+   "name": "Igni Blaze",
+   "full_name": "Igni Inferno",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "The sign of fire, cast at full strength: columns of flame race to the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "flame",
+    "c1": "ff7a2a",
+    "c2": "fff0c0",
+    "c3": "ffd36a",
+    "sky": "140806"
+   }
+  },
+  {
+   "id": "art_geralt_2",
+   "name": "Aard Storm",
+   "full_name": "Aard Tempest",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "A wall of force spins into a storm and slams the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "0a1018"
+   }
+  },
+  {
+   "id": "art_geralt_3",
+   "name": "Silver Dance",
+   "full_name": "Silver Dance",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A witcher's whirl, too fast to see. The silver shines once.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "dff0ff",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "0a0a0c"
+   }
+  },
+  {
+   "id": "art_master_chief_1",
+   "name": "Orbit Drop",
+   "full_name": "Orbital Drop",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "A drop pod falls from orbit, and it is aimed at the foe.",
+   "art": {
+    "style": "meteor",
+    "motif": "shard",
+    "c1": "6fd0ff",
+    "c2": "ffffff",
+    "c3": "4fe08a",
+    "sky": "06101a",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_master_chief_2",
+   "name": "Grenade Rain",
+   "full_name": "Grenade Storm",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "Plasma grenades, everywhere, sticking to everything.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "6fd8ff",
+    "c2": "ffffff",
+    "c3": "ffb347",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_master_chief_3",
+   "name": "Spartan Rush",
+   "full_name": "Spartan Charge",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "Half a ton of armor at full sprint, three times, then a shoulder that ends it.",
+   "art": {
+    "style": "rush",
+    "motif": "shard",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "6fd0ff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_tanjiro_1",
+   "name": "Fire Wheel",
+   "full_name": "Fire Wheel",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "His blade turns in a wheel of fire that rolls straight into the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "flame",
+    "c1": "ff6a2a",
+    "c2": "ffe0a0",
+    "c3": "4f8cff",
+    "sky": "140806"
+   }
+  },
+  {
+   "id": "art_tanjiro_2",
+   "name": "Water Dragon",
+   "full_name": "Constant Flux",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "His water form grows into a dragon that winds across the field.",
+   "art": {
+    "style": "summon",
+    "motif": "bubble",
+    "c1": "4fa8ff",
+    "c2": "ffffff",
+    "c3": "9fe8ff",
+    "sky": "06101a",
+    "shape": "dragon"
+   }
+  },
+  {
+   "id": "art_tanjiro_3",
+   "name": "Sun Dance",
+   "full_name": "Dance of the Sun",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "Thirteen forms in one breath, each a line of burning sunlight.",
+   "art": {
+    "style": "slash",
+    "motif": "flame",
+    "c1": "ffb347",
+    "c2": "fff6d8",
+    "c3": "ff4a2a",
+    "sky": "140a04"
+   }
+  },
+  {
+   "id": "art_sung_jinwoo_1",
+   "name": "Shadow Army",
+   "full_name": "Shadow Legion",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "His soldiers rise from his shadow and pile onto the foe.",
+   "art": {
+    "style": "barrage",
+    "motif": "shard",
+    "c1": "8a4aff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "06040e"
+   }
+  },
+  {
+   "id": "art_sung_jinwoo_2",
+   "name": "Monarch Void",
+   "full_name": "Monarch's Void",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "The shadow realm opens around the foe, and it has no way out.",
+   "art": {
+    "style": "domain",
+    "motif": "star",
+    "c1": "8a4aff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "02020a",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_sung_jinwoo_3",
+   "name": "Shadow Wyrm",
+   "full_name": "Shadow Wyrm",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A dragon made of shadow rises behind him and dives at the foe.",
+   "art": {
+    "style": "summon",
+    "motif": "shard",
+    "c1": "6a3aff",
+    "c2": "e0d8ff",
+    "c3": "4f8cff",
+    "sky": "06040e",
+    "shape": "dragon"
+   }
+  },
+  {
+   "id": "art_cloud_strife_1",
+   "name": "Meteorain",
+   "full_name": "Meteorain",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "He leaps, and a rain of glowing meteors follows him down.",
+   "art": {
+    "style": "rain",
+    "motif": "shard",
+    "c1": "8fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0a1018"
+   }
+  },
+  {
+   "id": "art_cloud_strife_2",
+   "name": "Climhazzard",
+   "full_name": "Climhazzard",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "One upward cut through the foe that lights the field from below.",
+   "art": {
+    "style": "pillar",
+    "motif": "shard",
+    "c1": "8fe8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0a1018"
+   }
+  },
+  {
+   "id": "art_cloud_strife_3",
+   "name": "Final Touch",
+   "full_name": "Finishing Touch",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "The Buster Sword spins up a tornado and sends the foe into it.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "0a1018"
+   }
+  },
+  {
+   "id": "art_ryu_1",
+   "name": "Denjin Hado",
+   "full_name": "Denjin Hadoken",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "He charges with lightning around his hands and fires one huge fireball.",
+   "art": {
+    "style": "beam",
+    "motif": "orb",
+    "c1": "4fa8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_ryu_2",
+   "name": "Tatsu Storm",
+   "full_name": "Tatsumaki Storm",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "A hurricane kick so fast it becomes a real hurricane.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "dff0ff",
+    "c2": "ffffff",
+    "c3": "4fa8ff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_ryu_3",
+   "name": "Rise Dragon",
+   "full_name": "Rising Dragon",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "Three uppercuts that each go higher, the last one into the clouds.",
+   "art": {
+    "style": "rush",
+    "motif": "flame",
+    "c1": "ff8a3a",
+    "c2": "fff0c0",
+    "c3": "4fa8ff",
+    "sky": "120804"
+   }
+  },
+  {
+   "id": "art_dante_1",
+   "name": "Million Stab",
+   "full_name": "Million Stab",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "His sword is everywhere at once.",
+   "art": {
+    "style": "barrage",
+    "motif": "blade",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "140404"
+   }
+  },
+  {
+   "id": "art_dante_2",
+   "name": "Jackpot",
+   "full_name": "Jackpot",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "Ebony and Ivory, a whole sky of bullets, and a last shot. Jackpot.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "ffd23f",
+    "c2": "fff6c0",
+    "c3": "ff3b3b",
+    "sky": "140404"
+   }
+  },
+  {
+   "id": "art_dante_3",
+   "name": "Sin Trigger",
+   "full_name": "Sin Devil Trigger",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "His devil form rises behind him with a sword the length of a street.",
+   "art": {
+    "style": "summon",
+    "motif": "blade",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "140404",
+    "shape": "sword"
+   }
+  },
+  {
+   "id": "art_wesker_1",
+   "name": "Uroboros",
+   "full_name": "Black Uroboros",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "Black tendrils whip out of the ground and wind into a storm around the foe.",
+   "art": {
+    "style": "vortex",
+    "motif": "leaf",
+    "c1": "ff8a2a",
+    "c2": "fff0c0",
+    "c3": "4a3a2a",
+    "sky": "0c0806"
+   }
+  },
+  {
+   "id": "art_wesker_2",
+   "name": "Phantom Wave",
+   "full_name": "Phantom Strike",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "He moves faster than the eye, and the hits arrive before he does.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ff8a2a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0c0806"
+   }
+  },
+  {
+   "id": "art_wesker_3",
+   "name": "Burst Kill",
+   "full_name": "Burst Kill",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "Three dashes through the foe and a palm strike that ends it.",
+   "art": {
+    "style": "rush",
+    "motif": "shard",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff8a2a",
+    "sky": "0c0806"
+   }
+  },
+  {
+   "id": "art_kazuya_1",
+   "name": "Devil Beam",
+   "full_name": "Devil Beam",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "His devil eye charges and fires a purple beam across the field.",
+   "art": {
+    "style": "beam",
+    "motif": "orb",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0a0418"
+   }
+  },
+  {
+   "id": "art_kazuya_2",
+   "name": "Thunder God",
+   "full_name": "Thunder God Gate",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "Purple lightning comes up out of the ground under the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "8a6aff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0a0418"
+   }
+  },
+  {
+   "id": "art_kazuya_3",
+   "name": "Devil Rising",
+   "full_name": "Devil Rising",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "His devil form rises behind him, huge, and brings a fist down.",
+   "art": {
+    "style": "summon",
+    "motif": "bolt",
+    "c1": "8a4aff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0a0418"
+   }
+  },
+  {
+   "id": "art_gon_1",
+   "name": "Limit Rock",
+   "full_name": "Limit Rock",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "He gives everything to one punch, and it is a lot.",
+   "art": {
+    "style": "rush",
+    "motif": "orb",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "4fe08a",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_gon_2",
+   "name": "Paper Storm",
+   "full_name": "Paper Storm",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "Nen bullets fill the air, then he lets go of all of them.",
+   "art": {
+    "style": "rain",
+    "motif": "orb",
+    "c1": "ffe04a",
+    "c2": "ffffff",
+    "c3": "4fe08a",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_gon_3",
+   "name": "Vow of Rage",
+   "full_name": "Vow of Rage",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "A promise made in anger: a sphere of aura the size of a house.",
+   "art": {
+    "style": "meteor",
+    "motif": "orb",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_killua_1",
+   "name": "Narukami",
+   "full_name": "Narukami",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "Lightning walks along the ground and climbs into the sky under the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_killua_2",
+   "name": "Thunderclaw",
+   "full_name": "Thunderclaw",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "Sharp hands and lightning speed. The cuts glow white.",
+   "art": {
+    "style": "slash",
+    "motif": "bolt",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_killua_3",
+   "name": "Bolt Run",
+   "full_name": "Speed of Lightning",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "He moves as fast as his own lightning and hits from every side.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_deku_1",
+   "name": "Delaware Max",
+   "full_name": "Delaware Burst",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "A finger flick at full power, and the wind becomes a storm.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "061006"
+   }
+  },
+  {
+   "id": "art_deku_2",
+   "name": "One For All",
+   "full_name": "One For All",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "The power of every holder before him rises up and strikes at once.",
+   "art": {
+    "style": "summon",
+    "motif": "bolt",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "061006"
+   }
+  },
+  {
+   "id": "art_deku_3",
+   "name": "Blackwhip",
+   "full_name": "Blackwhip",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "Dark whips fill the sky over the foe and lash down together.",
+   "art": {
+    "style": "rain",
+    "motif": "bolt",
+    "c1": "2adf7a",
+    "c2": "e8ffe8",
+    "c3": "ffd23f",
+    "sky": "020a04"
+   }
+  },
+  {
+   "id": "art_all_might_1",
+   "name": "United Smash",
+   "full_name": "United Smash",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "He tells you it is fine now, because he is here. Then he hits the foe very hard.",
+   "art": {
+    "style": "rush",
+    "motif": "star",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "0c0c14"
+   }
+  },
+  {
+   "id": "art_all_might_2",
+   "name": "Symbol Fist",
+   "full_name": "Symbol of Peace",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "A giant fist of light rises behind him, and it comes down with him.",
+   "art": {
+    "style": "summon",
+    "motif": "star",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "0c0c14"
+   }
+  },
+  {
+   "id": "art_all_might_3",
+   "name": "Typhoon",
+   "full_name": "Typhoon Smash",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "One punch at the air makes a typhoon.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "dff4ff",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0c0c14"
+   }
+  },
+  {
+   "id": "art_asta_1",
+   "name": "Meteorite",
+   "full_name": "Black Meteorite",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "He leaps into the sky and comes down as a black meteor with his sword first.",
+   "art": {
+    "style": "meteor",
+    "motif": "shard",
+    "c1": "6fffa0",
+    "c2": "ffffff",
+    "c3": "2a2a2a",
+    "sky": "020a04",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_asta_2",
+   "name": "Demon Slayer",
+   "full_name": "Demon Dweller",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "The anti-magic sword cuts through everything, magic included.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "6fffa0",
+    "c2": "ffffff",
+    "c3": "2a2a2a",
+    "sky": "020a04"
+   }
+  },
+  {
+   "id": "art_asta_3",
+   "name": "Anti Storm",
+   "full_name": "Anti-Magic Storm",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "Five swords spin into a black storm that eats the foe's power.",
+   "art": {
+    "style": "vortex",
+    "motif": "blade",
+    "c1": "6fffa0",
+    "c2": "ffffff",
+    "c3": "2a2a2a",
+    "sky": "020a04",
+    "shape": "shuriken"
+   }
+  },
+  {
+   "id": "art_bane_1",
+   "name": "Venom Rage",
+   "full_name": "Venom Rage",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "Full venom pump: three charges and a body slam that shakes the city.",
+   "art": {
+    "style": "rush",
+    "motif": "shard",
+    "c1": "6fe04a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "060c04"
+   }
+  },
+  {
+   "id": "art_bane_2",
+   "name": "Breaker",
+   "full_name": "The Breaker",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "He grows twice his size and brings both fists down.",
+   "art": {
+    "style": "summon",
+    "motif": "sand",
+    "c1": "6fe04a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "060c04"
+   }
+  },
+  {
+   "id": "art_bane_3",
+   "name": "Earthshaker",
+   "full_name": "Earthshaker",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "He punches the ground and it breaks in a line to the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "sand",
+    "c1": "a08a5a",
+    "c2": "ffffff",
+    "c3": "6fe04a",
+    "sky": "0c0a06",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_harley_quinn_1",
+   "name": "Confetti",
+   "full_name": "Confetti Bomb",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "Party time! Bombs shaped like presents rain down on the foe.",
+   "art": {
+    "style": "rain",
+    "motif": "card",
+    "c1": "ff4ab0",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "140612"
+   }
+  },
+  {
+   "id": "art_harley_quinn_2",
+   "name": "Mega Mallet",
+   "full_name": "Mega Mallet",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "Where did she keep a mallet that big? It doesn't matter.",
+   "art": {
+    "style": "summon",
+    "motif": "card",
+    "c1": "ff4ab0",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "140612"
+   }
+  },
+  {
+   "id": "art_harley_quinn_3",
+   "name": "Puddin Pop",
+   "full_name": "Pop Pop Pop",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "Cartwheels, bat swings and a pop gun from every side.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ff4ab0",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "140612"
+   }
+  },
+  {
+   "id": "art_vergil_1",
+   "name": "Sword Spiral",
+   "full_name": "Spiral Swords",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "Blue phantom swords form a ring over the foe and fall like rain.",
+   "art": {
+    "style": "rain",
+    "motif": "blade",
+    "c1": "6fa8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "040814"
+   }
+  },
+  {
+   "id": "art_vergil_2",
+   "name": "World Sever",
+   "full_name": "Severed World",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "He sheathes the Yamato. Only then does the world fall apart.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "6fa8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "040814"
+   }
+  },
+  {
+   "id": "art_vergil_3",
+   "name": "Doppelganger",
+   "full_name": "Doppelganger",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "His shadow fights beside him, and they strike from both sides at once.",
+   "art": {
+    "style": "barrage",
+    "motif": "blade",
+    "c1": "6fa8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "040814"
+   }
+  },
+  {
+   "id": "art_heihachi_1",
+   "name": "Sky Hammer",
+   "full_name": "Heaven's Hammer",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "His fist hits the ground and pillars of lightning rise up.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_heihachi_2",
+   "name": "Wind God",
+   "full_name": "Wind God Rush",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "A chain of wind god fists, each one faster, the last one the hardest.",
+   "art": {
+    "style": "rush",
+    "motif": "star",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "9fd8ff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_heihachi_3",
+   "name": "Mishima Fury",
+   "full_name": "Mishima Wrath",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "A giant of lightning rises behind him and punches like he does.",
+   "art": {
+    "style": "summon",
+    "motif": "bolt",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_scorpion_1",
+   "name": "Netherrealm",
+   "full_name": "Netherrealm Gate",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "The floor opens to the realm of fire, and it comes up in columns.",
+   "art": {
+    "style": "pillar",
+    "motif": "flame",
+    "c1": "ff6a2a",
+    "c2": "fff0c0",
+    "c3": "ffd23f",
+    "sky": "140602"
+   }
+  },
+  {
+   "id": "art_scorpion_2",
+   "name": "Kunai Storm",
+   "full_name": "Kunai Storm",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "Kunai on chains fill the air over the foe. Get over here.",
+   "art": {
+    "style": "rain",
+    "motif": "blade",
+    "c1": "ffd23f",
+    "c2": "fff6c0",
+    "c3": "ff6a2a",
+    "sky": "140602"
+   }
+  },
+  {
+   "id": "art_scorpion_3",
+   "name": "Hell Blink",
+   "full_name": "Hell Blink",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "He teleports again and again, a burst of fire at every hit.",
+   "art": {
+    "style": "barrage",
+    "motif": "flame",
+    "c1": "ff6a2a",
+    "c2": "ffe0a0",
+    "c3": "ffd23f",
+    "sky": "140602"
+   }
+  },
+  {
+   "id": "art_green_lantern_1",
+   "name": "Green Legion",
+   "full_name": "Green Legion",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "Constructs of soldiers, planes and fists hit from every side.",
+   "art": {
+    "style": "barrage",
+    "motif": "ring",
+    "c1": "4fff7a",
+    "c2": "ffffff",
+    "c3": "e8ffe8",
+    "sky": "021004"
+   }
+  },
+  {
+   "id": "art_green_lantern_2",
+   "name": "Mega Fist",
+   "full_name": "Mega Construct",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "His ring builds a green giant, and the giant swings.",
+   "art": {
+    "style": "summon",
+    "motif": "ring",
+    "c1": "4fff7a",
+    "c2": "ffffff",
+    "c3": "e8ffe8",
+    "sky": "021004"
+   }
+  },
+  {
+   "id": "art_green_lantern_3",
+   "name": "Willpower",
+   "full_name": "Willpower Beam",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "All of his will in one green beam.",
+   "art": {
+    "style": "beam",
+    "motif": "ring",
+    "c1": "4fff7a",
+    "c2": "ffffff",
+    "c3": "e8ffe8",
+    "sky": "021004"
+   }
+  },
+  {
+   "id": "art_black_adam_1",
+   "name": "Shazam Storm",
+   "full_name": "Shazam Storm",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "He calls the old lightning, and it comes down in columns.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "9fe8ff",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_black_adam_2",
+   "name": "God Descent",
+   "full_name": "God's Descent",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "He flies up out of sight and comes back down like a falling star.",
+   "art": {
+    "style": "meteor",
+    "motif": "bolt",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "9fe8ff",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_black_adam_3",
+   "name": "Champion",
+   "full_name": "Champion's Rush",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "Three strikes at the speed of lightning and one that ends it.",
+   "art": {
+    "style": "rush",
+    "motif": "bolt",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "9fe8ff",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_lex_luthor_1",
+   "name": "Satellite",
+   "full_name": "Satellite Strike",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "His satellite fires down from orbit, again and again.",
+   "art": {
+    "style": "pillar",
+    "motif": "orb",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "040c06"
+   }
+  },
+  {
+   "id": "art_lex_luthor_2",
+   "name": "Warsuit Fire",
+   "full_name": "Warsuit Barrage",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "Every weapon in the warsuit fires at once.",
+   "art": {
+    "style": "rain",
+    "motif": "bullet",
+    "c1": "8a4aff",
+    "c2": "ffffff",
+    "c3": "4fe08a",
+    "sky": "06040e"
+   }
+  },
+  {
+   "id": "art_lex_luthor_3",
+   "name": "Kryptonova",
+   "full_name": "Kryptonite Nova",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "A field of green radiation opens around the foe.",
+   "art": {
+    "style": "domain",
+    "motif": "shard",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "020a04",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_sub_zero_1",
+   "name": "Polar Blast",
+   "full_name": "Polar Blast",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "A beam of cold that freezes the air it passes through.",
+   "art": {
+    "style": "beam",
+    "motif": "shard",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_sub_zero_2",
+   "name": "Glacier",
+   "full_name": "Glacier Spikes",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "Ice tears out of the ground in a line of spikes.",
+   "art": {
+    "style": "pillar",
+    "motif": "shard",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "06101a",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_sub_zero_3",
+   "name": "Zero Domain",
+   "full_name": "Absolute Zero",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "Everything goes still and white, and the foe freezes in place.",
+   "art": {
+    "style": "domain",
+    "motif": "shard",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "dff0ff",
+    "sky": "02060c",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_jotaro_1",
+   "name": "Stop Time",
+   "full_name": "Star Platinum: Stop",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "Time stops for everyone but him. A lot happens in that second.",
+   "art": {
+    "style": "domain",
+    "motif": "ring",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0a0418",
+    "shape": "clock"
+   }
+  },
+  {
+   "id": "art_jotaro_2",
+   "name": "Ora Storm",
+   "full_name": "Ora Storm",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "His stand punches faster than the eye can follow, from every side.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0a0418"
+   }
+  },
+  {
+   "id": "art_jotaro_3",
+   "name": "Star Smash",
+   "full_name": "Star Smash",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "Three huge punches, then a fourth that sends the foe through the floor.",
+   "art": {
+    "style": "rush",
+    "motif": "star",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "0a0418"
+   }
+  },
+  {
+   "id": "art_raiden_1",
+   "name": "Storm God",
+   "full_name": "God of Storms",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "He raises his hand and the lightning answers in columns.",
+   "art": {
+    "style": "pillar",
+    "motif": "bolt",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "ffffff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_raiden_2",
+   "name": "Electric Fly",
+   "full_name": "Electric Fly",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "He flies through the foe as a bolt of lightning, three times.",
+   "art": {
+    "style": "rush",
+    "motif": "bolt",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_raiden_3",
+   "name": "Elder Storm",
+   "full_name": "Elder Storm",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "He gathers the storm into one sphere and drops it on the foe.",
+   "art": {
+    "style": "meteor",
+    "motif": "bolt",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_chun_li_1",
+   "name": "Kikosho",
+   "full_name": "Kikosho",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "A sphere of chi swells around her and catches the foe in it.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "6fb0ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_chun_li_2",
+   "name": "Phoenix Kick",
+   "full_name": "Phoenix Kick",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "She flips through the foe on a trail of fire.",
+   "art": {
+    "style": "rush",
+    "motif": "flame",
+    "c1": "ff8a3a",
+    "c2": "fff0c0",
+    "c3": "6fb0ff",
+    "sky": "120804"
+   }
+  },
+  {
+   "id": "art_chun_li_3",
+   "name": "1000 Kicks",
+   "full_name": "Thousand Kick",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "So many kicks it looks like a hundred legs.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "6fb0ff",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_lara_croft_1",
+   "name": "Firestorm",
+   "full_name": "Firestorm Volley",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "She fills the sky with fire arrows and lets them fall.",
+   "art": {
+    "style": "rain",
+    "motif": "flame",
+    "c1": "ff7a2a",
+    "c2": "fff0c0",
+    "c3": "ffd36a",
+    "sky": "140806"
+   }
+  },
+  {
+   "id": "art_lara_croft_2",
+   "name": "Lost Relic",
+   "full_name": "Lost Relic",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "An old relic wakes up and the tomb's power fills the field.",
+   "art": {
+    "style": "domain",
+    "motif": "star",
+    "c1": "ffd36a",
+    "c2": "ffffff",
+    "c3": "4fe08a",
+    "sky": "100c02",
+    "shape": "eye"
+   }
+  },
+  {
+   "id": "art_lara_croft_3",
+   "name": "Gun Kata",
+   "full_name": "Gun Kata",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "Two pistols, flips and rolls, and bullets from every angle.",
+   "art": {
+    "style": "barrage",
+    "motif": "bullet",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff7a2a",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_shao_kahn_1",
+   "name": "Emperor Fall",
+   "full_name": "Emperor's Wrath",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "The sky over Outworld drops a mountain on the foe.",
+   "art": {
+    "style": "meteor",
+    "motif": "sand",
+    "c1": "ff3b3b",
+    "c2": "ffd0a0",
+    "c3": "ffd23f",
+    "sky": "140202",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_shao_kahn_2",
+   "name": "Soul Harvest",
+   "full_name": "Soul Harvest",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "A storm of souls swirls around the foe and pulls at its strength.",
+   "art": {
+    "style": "vortex",
+    "motif": "orb",
+    "c1": "8aff6a",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "060c04"
+   }
+  },
+  {
+   "id": "art_shao_kahn_3",
+   "name": "Kahn Hammer",
+   "full_name": "Kahn's Hammer",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "A giant emperor of fire rises and swings a hammer.",
+   "art": {
+    "style": "summon",
+    "motif": "sand",
+    "c1": "ff3b3b",
+    "c2": "ffd0a0",
+    "c3": "ffd23f",
+    "sky": "140202"
+   }
+  },
+  {
+   "id": "art_akuma_1",
+   "name": "Armageddon",
+   "full_name": "Demon Armageddon",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "A sphere of dark power falls from the sky and the ground opens.",
+   "art": {
+    "style": "meteor",
+    "motif": "flame",
+    "c1": "ff3b3b",
+    "c2": "ffd0a0",
+    "c3": "8a4aff",
+    "sky": "140206"
+   }
+  },
+  {
+   "id": "art_akuma_2",
+   "name": "Messatsu",
+   "full_name": "Messatsu Rush",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "A demon's fists, too many to count, too fast to see.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "140206"
+   }
+  },
+  {
+   "id": "art_akuma_3",
+   "name": "Tenma Fire",
+   "full_name": "Tenma Fireballs",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "From high in the air he throws dark fireballs, dozens of them.",
+   "art": {
+    "style": "rain",
+    "motif": "orb",
+    "c1": "8a4aff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0a0414"
+   }
+  },
+  {
+   "id": "art_naruto_1",
+   "name": "Beast Bomb",
+   "full_name": "Tailed Beast Bomb",
+   "stone": "soul",
+   "power": 130,
+   "pp": 1,
+   "description": "A sphere of chakra so big and so bright it turns night to day.",
+   "art": {
+    "style": "meteor",
+    "motif": "orb",
+    "c1": "ff8a3a",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "140a04"
+   }
+  },
+  {
+   "id": "art_naruto_2",
+   "name": "Clone Army",
+   "full_name": "Clone Army",
+   "stone": "soul",
+   "power": 160,
+   "pp": 1,
+   "description": "A thousand clones, a thousand punches.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "ff8a3a",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "140a04"
+   }
+  },
+  {
+   "id": "art_naruto_3",
+   "name": "Nine Tails",
+   "full_name": "Nine Tails Chakra",
+   "stone": "soul",
+   "power": 190,
+   "pp": 1,
+   "description": "The fox's chakra rises behind him like a giant and strikes.",
+   "art": {
+    "style": "summon",
+    "motif": "flame",
+    "c1": "ff8a3a",
+    "c2": "ffe0a0",
+    "c3": "ffd23f",
+    "sky": "140a04"
+   }
+  },
+  {
+   "id": "art_sasuke_1",
+   "name": "Indra Arrow",
+   "full_name": "Indra's Arrow",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "A bow of purple flame, an arrow of lightning, and one shot across the field.",
+   "art": {
+    "style": "beam",
+    "motif": "bolt",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "0a0418"
+   }
+  },
+  {
+   "id": "art_sasuke_2",
+   "name": "Black Blaze",
+   "full_name": "Blaze Release",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "Black-purple flames climb out of the ground and do not go out.",
+   "art": {
+    "style": "pillar",
+    "motif": "flame",
+    "c1": "8a4aff",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "06020c"
+   }
+  },
+  {
+   "id": "art_sasuke_3",
+   "name": "Susanoo",
+   "full_name": "Perfect Susanoo",
+   "stone": "space",
+   "power": 190,
+   "pp": 1,
+   "description": "A purple armored giant rises around him and swings its sword.",
+   "art": {
+    "style": "summon",
+    "motif": "flame",
+    "c1": "b06aff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "0a0418",
+    "shape": "sword"
+   }
+  },
+  {
+   "id": "art_kakashi_1",
+   "name": "Violet Bolt",
+   "full_name": "Purple Lightning",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "Lightning cuts from every angle in the time it takes to blink.",
+   "art": {
+    "style": "slash",
+    "motif": "bolt",
+    "c1": "b8a0ff",
+    "c2": "ffffff",
+    "c3": "9fd8ff",
+    "sky": "0a0818"
+   }
+  },
+  {
+   "id": "art_kakashi_2",
+   "name": "Kamui Rift",
+   "full_name": "Kamui Rift",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "A swirling hole in space opens around the foe.",
+   "art": {
+    "style": "domain",
+    "motif": "star",
+    "c1": "8a6aff",
+    "c2": "ffffff",
+    "c3": "9fd8ff",
+    "sky": "02020a",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_kakashi_3",
+   "name": "Hound Rush",
+   "full_name": "Lightning Hound",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A hound made of lightning runs through the foe three times.",
+   "art": {
+    "style": "rush",
+    "motif": "bolt",
+    "c1": "9fd8ff",
+    "c2": "ffffff",
+    "c3": "b8a0ff",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_itachi_1",
+   "name": "Totsuka",
+   "full_name": "Totsuka Seal",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "A red giant rises around him with a sword that seals what it cuts.",
+   "art": {
+    "style": "summon",
+    "motif": "flame",
+    "c1": "ff4a4a",
+    "c2": "ffffff",
+    "c3": "ffd36a",
+    "sky": "140404",
+    "shape": "sword"
+   }
+  },
+  {
+   "id": "art_itachi_2",
+   "name": "Crow Storm",
+   "full_name": "Crow Storm",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "The sky fills with crows, and they all dive.",
+   "art": {
+    "style": "rain",
+    "motif": "feather",
+    "c1": "8a8aa8",
+    "c2": "ffffff",
+    "c3": "ff4a4a",
+    "sky": "06060c"
+   }
+  },
+  {
+   "id": "art_itachi_3",
+   "name": "Moon Dream",
+   "full_name": "Moon Dream",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A red moon world where one second lasts three days.",
+   "art": {
+    "style": "domain",
+    "motif": "orb",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "1a1a1a",
+    "sky": "0c0202",
+    "shape": "eye"
+   }
+  },
+  {
+   "id": "art_madara_1",
+   "name": "Susanoo Cut",
+   "full_name": "Susanoo Cleave",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "A giant blue armored warrior rises and brings its sword down.",
+   "art": {
+    "style": "summon",
+    "motif": "flame",
+    "c1": "6fa8ff",
+    "c2": "ffffff",
+    "c3": "8a4aff",
+    "sky": "040814",
+    "shape": "sword"
+   }
+  },
+  {
+   "id": "art_madara_2",
+   "name": "Twin Meteors",
+   "full_name": "Twin Meteors",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "One meteor would be enough. He brings two.",
+   "art": {
+    "style": "meteor",
+    "motif": "sand",
+    "c1": "ff8a3a",
+    "c2": "ffe0a0",
+    "c3": "ff3b3b",
+    "sky": "140804",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_madara_3",
+   "name": "Fire Sea",
+   "full_name": "Fire Annihilation",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "The whole field becomes a sea of fire.",
+   "art": {
+    "style": "pillar",
+    "motif": "flame",
+    "c1": "ff6a2a",
+    "c2": "fff0c0",
+    "c3": "ffd23f",
+    "sky": "140602"
+   }
+  },
+  {
+   "id": "art_minato_1",
+   "name": "Flash Dance",
+   "full_name": "Flash Formation",
+   "stone": "time",
+   "power": 130,
+   "pp": 1,
+   "description": "He teleports to every marker at once. Each one is a hit.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "ffe04a",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_minato_2",
+   "name": "Reaper Seal",
+   "full_name": "Reaper Seal",
+   "stone": "time",
+   "power": 160,
+   "pp": 1,
+   "description": "A sealing world closes around the foe.",
+   "art": {
+    "style": "domain",
+    "motif": "ring",
+    "c1": "8a8aa8",
+    "c2": "ffffff",
+    "c3": "ffe04a",
+    "sky": "02020a",
+    "shape": "void"
+   }
+  },
+  {
+   "id": "art_minato_3",
+   "name": "Spiral Flash",
+   "full_name": "Spiral Flash",
+   "stone": "time",
+   "power": 190,
+   "pp": 1,
+   "description": "A spinning sphere in his hand, delivered from three directions.",
+   "art": {
+    "style": "rush",
+    "motif": "orb",
+    "c1": "4f8cff",
+    "c2": "ffffff",
+    "c3": "ffe04a",
+    "sky": "06101a"
+   }
+  },
+  {
+   "id": "art_rock_lee_1",
+   "name": "Night Guy",
+   "full_name": "Night Guy",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "The eighth gate. A red trail of steam and a kick that bends the air.",
+   "art": {
+    "style": "rush",
+    "motif": "flame",
+    "c1": "ff3b3b",
+    "c2": "ffd0a0",
+    "c3": "ffd23f",
+    "sky": "140202"
+   }
+  },
+  {
+   "id": "art_rock_lee_2",
+   "name": "Hidden Lotus",
+   "full_name": "Hidden Lotus",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "He opens the gates and kicks the foe into the air, again and again.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "061006"
+   }
+  },
+  {
+   "id": "art_rock_lee_3",
+   "name": "Leaf Cyclone",
+   "full_name": "Leaf Cyclone",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "He spins so hard the leaves around him become a cyclone.",
+   "art": {
+    "style": "vortex",
+    "motif": "leaf",
+    "c1": "4fe08a",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "061006"
+   }
+  },
+  {
+   "id": "art_gaara_1",
+   "name": "Sand Tsunami",
+   "full_name": "Sand Tsunami",
+   "stone": "reality",
+   "power": 130,
+   "pp": 1,
+   "description": "The sand rises in waves and spikes and crashes onto the foe.",
+   "art": {
+    "style": "pillar",
+    "motif": "sand",
+    "c1": "c8a060",
+    "c2": "fff0c0",
+    "c3": "8a6a4a",
+    "sky": "140c06",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_gaara_2",
+   "name": "Sand Meteor",
+   "full_name": "Desert Meteor",
+   "stone": "reality",
+   "power": 160,
+   "pp": 1,
+   "description": "All the sand in the field packs into one ball and falls from the sky.",
+   "art": {
+    "style": "meteor",
+    "motif": "sand",
+    "c1": "c8a060",
+    "c2": "fff0c0",
+    "c3": "8a6a4a",
+    "sky": "140c06",
+    "shape": "rock"
+   }
+  },
+  {
+   "id": "art_gaara_3",
+   "name": "Sand Spears",
+   "full_name": "Sand Spears",
+   "stone": "reality",
+   "power": 190,
+   "pp": 1,
+   "description": "Spears of hard sand form over the foe and fall.",
+   "art": {
+    "style": "rain",
+    "motif": "sand",
+    "c1": "c8a060",
+    "c2": "fff0c0",
+    "c3": "ff6a4a",
+    "sky": "140c06"
+   }
+  },
+  {
+   "id": "art_joker_1",
+   "name": "Last Laugh",
+   "full_name": "Last Laugh",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "Green gas, purple flowers, and a laugh you hear in your bones.",
+   "art": {
+    "style": "domain",
+    "motif": "petal",
+    "c1": "8aff6a",
+    "c2": "ffffff",
+    "c3": "b06aff",
+    "sky": "060c04",
+    "shape": "bloom"
+   }
+  },
+  {
+   "id": "art_joker_2",
+   "name": "Wild Cards",
+   "full_name": "Wild Cards",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "A whole deck of razor cards hangs in the air, then flies.",
+   "art": {
+    "style": "rain",
+    "motif": "card",
+    "c1": "ffffff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "06060c"
+   }
+  },
+  {
+   "id": "art_joker_3",
+   "name": "Joy Buzz",
+   "full_name": "Joy Buzzer",
+   "stone": "mind",
+   "power": 190,
+   "pp": 1,
+   "description": "A handshake, a buzz, another handshake, another buzz.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "8aff6a",
+    "c2": "ffffff",
+    "c3": "b06aff",
+    "sky": "060c04"
+   }
+  },
+  {
+   "id": "art_superman_1",
+   "name": "Heat Vision",
+   "full_name": "Heat Vision",
+   "stone": "power",
+   "power": 130,
+   "pp": 1,
+   "description": "His eyes glow red and burn a line across the field.",
+   "art": {
+    "style": "beam",
+    "motif": "orb",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "140404"
+   }
+  },
+  {
+   "id": "art_superman_2",
+   "name": "Arctic Blow",
+   "full_name": "Arctic Breath",
+   "stone": "power",
+   "power": 160,
+   "pp": 1,
+   "description": "One breath, and the field freezes into spikes of ice.",
+   "art": {
+    "style": "pillar",
+    "motif": "shard",
+    "c1": "9fe8ff",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "06101a",
+    "shape": "spikes"
+   }
+  },
+  {
+   "id": "art_superman_3",
+   "name": "Solar Flare",
+   "full_name": "Solar Flare",
+   "stone": "power",
+   "power": 190,
+   "pp": 1,
+   "description": "He lets out every bit of sunlight he has stored, all at once.",
+   "art": {
+    "style": "meteor",
+    "motif": "orb",
+    "c1": "ffd23f",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "100c02"
+   }
+  },
+  {
+   "id": "art_miles_morales_1",
+   "name": "Venom Strike",
+   "full_name": "Venom Strike",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "His venom charge builds until it bursts out as a bolt.",
+   "art": {
+    "style": "beam",
+    "motif": "bolt",
+    "c1": "ffe04a",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0a0806"
+   }
+  },
+  {
+   "id": "art_miles_morales_2",
+   "name": "Camo Strike",
+   "full_name": "Camo Strike",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "He vanishes, and the hits come from nowhere.",
+   "art": {
+    "style": "barrage",
+    "motif": "bolt",
+    "c1": "ffe04a",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "0a0806"
+   }
+  },
+  {
+   "id": "art_spider_man_2099_1",
+   "name": "Talon Storm",
+   "full_name": "Talon Storm",
+   "stone": "space",
+   "power": 130,
+   "pp": 1,
+   "description": "Talons from the future, a hundred cuts in a second.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "ff3b3b",
+    "c2": "ffffff",
+    "c3": "4f8cff",
+    "sky": "06081a"
+   }
+  },
+  {
+   "id": "art_spider_man_2099_2",
+   "name": "Future Web",
+   "full_name": "Future Web",
+   "stone": "space",
+   "power": 160,
+   "pp": 1,
+   "description": "Webs from the year 2099 fill the sky and fall.",
+   "art": {
+    "style": "rain",
+    "motif": "ring",
+    "c1": "4f8cff",
+    "c2": "ffffff",
+    "c3": "ff3b3b",
+    "sky": "06081a"
+   }
+  },
+  {
+   "id": "art_batman_arkham_1",
+   "name": "Freeflow",
+   "full_name": "Freeflow Combo",
+   "stone": "mind",
+   "power": 130,
+   "pp": 1,
+   "description": "He moves from blow to blow and never stops.",
+   "art": {
+    "style": "barrage",
+    "motif": "star",
+    "c1": "9aa0c8",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "07070f"
+   }
+  },
+  {
+   "id": "art_batman_arkham_2",
+   "name": "Silent Hit",
+   "full_name": "Silent Knight",
+   "stone": "mind",
+   "power": 160,
+   "pp": 1,
+   "description": "Smoke, silence, and then every hit at once.",
+   "art": {
+    "style": "slash",
+    "motif": "blade",
+    "c1": "9aa0c8",
+    "c2": "ffffff",
+    "c3": "ffd23f",
+    "sky": "07070f"
+   }
+  }
+ ],
+ "hero_specials": {
+  "iron_man": [
+   "art_iron_man_1",
+   "art_iron_man_2",
+   "art_iron_man_3"
+  ],
+  "captain_america": [
+   "art_captain_america_1",
+   "art_captain_america_2",
+   "art_captain_america_3"
+  ],
+  "thor": [
+   "art_thor_1",
+   "art_thor_2",
+   "art_thor_3"
+  ],
+  "spider_man": [
+   "art_spider_man_1",
+   "art_spider_man_2",
+   "art_spider_man_3"
+  ],
+  "edward_elric": [
+   "art_edward_elric_1",
+   "art_edward_elric_2",
+   "art_edward_elric_3"
+  ],
+  "flash": [
+   "art_flash_1",
+   "art_flash_2",
+   "art_flash_3"
+  ],
+  "batman": [
+   "art_batman_1",
+   "art_batman_2",
+   "art_batman_3"
+  ],
+  "black_widow": [
+   "art_black_widow_1",
+   "art_black_widow_2",
+   "art_black_widow_3"
+  ],
+  "deadpool": [
+   "art_deadpool_1",
+   "art_deadpool_2",
+   "art_deadpool_3"
+  ],
+  "kratos": [
+   "art_kratos_1",
+   "art_kratos_2",
+   "art_kratos_3"
+  ],
+  "aerith_gainsborough": [
+   "art_aerith_gainsborough_1",
+   "art_aerith_gainsborough_2",
+   "art_aerith_gainsborough_3"
+  ],
+  "goku": [
+   "art_goku_1",
+   "art_goku_2",
+   "art_goku_3"
+  ],
+  "loki": [
+   "art_loki_1",
+   "art_loki_2",
+   "art_loki_3"
+  ],
+  "boba_fett": [
+   "art_boba_fett_1",
+   "art_boba_fett_2",
+   "art_boba_fett_3"
+  ],
+  "darth_vader": [
+   "art_darth_vader_1",
+   "art_darth_vader_2",
+   "art_darth_vader_3"
+  ],
+  "dio_brando": [
+   "art_dio_brando_1",
+   "art_dio_brando_2",
+   "art_dio_brando_3"
+  ],
+  "hulk": [
+   "art_hulk_1",
+   "art_hulk_2",
+   "art_hulk_3"
+  ],
+  "gojo_satoru": [
+   "art_gojo_satoru_1",
+   "art_gojo_satoru_2",
+   "art_gojo_satoru_3"
+  ],
+  "luffy": [
+   "art_luffy_1",
+   "art_luffy_2",
+   "art_luffy_3"
+  ],
+  "saitama": [
+   "art_saitama_1",
+   "art_saitama_2",
+   "art_saitama_3"
+  ],
+  "wonder_woman": [
+   "art_wonder_woman_1",
+   "art_wonder_woman_2",
+   "art_wonder_woman_3"
+  ],
+  "sukuna": [
+   "art_sukuna_1",
+   "art_sukuna_2",
+   "art_sukuna_3"
+  ],
+  "levi_ackerman": [
+   "art_levi_ackerman_1",
+   "art_levi_ackerman_2",
+   "art_levi_ackerman_3"
+  ],
+  "geralt": [
+   "art_geralt_1",
+   "art_geralt_2",
+   "art_geralt_3"
+  ],
+  "master_chief": [
+   "art_master_chief_1",
+   "art_master_chief_2",
+   "art_master_chief_3"
+  ],
+  "tanjiro": [
+   "art_tanjiro_1",
+   "art_tanjiro_2",
+   "art_tanjiro_3"
+  ],
+  "sung_jinwoo": [
+   "art_sung_jinwoo_1",
+   "art_sung_jinwoo_2",
+   "art_sung_jinwoo_3"
+  ],
+  "cloud_strife": [
+   "art_cloud_strife_1",
+   "art_cloud_strife_2",
+   "art_cloud_strife_3"
+  ],
+  "ryu": [
+   "art_ryu_1",
+   "art_ryu_2",
+   "art_ryu_3"
+  ],
+  "dante": [
+   "art_dante_1",
+   "art_dante_2",
+   "art_dante_3"
+  ],
+  "wesker": [
+   "art_wesker_1",
+   "art_wesker_2",
+   "art_wesker_3"
+  ],
+  "kazuya": [
+   "art_kazuya_1",
+   "art_kazuya_2",
+   "art_kazuya_3"
+  ],
+  "gon": [
+   "art_gon_1",
+   "art_gon_2",
+   "art_gon_3"
+  ],
+  "killua": [
+   "art_killua_1",
+   "art_killua_2",
+   "art_killua_3"
+  ],
+  "deku": [
+   "art_deku_1",
+   "art_deku_2",
+   "art_deku_3"
+  ],
+  "all_might": [
+   "art_all_might_1",
+   "art_all_might_2",
+   "art_all_might_3"
+  ],
+  "asta": [
+   "art_asta_1",
+   "art_asta_2",
+   "art_asta_3"
+  ],
+  "bane": [
+   "art_bane_1",
+   "art_bane_2",
+   "art_bane_3"
+  ],
+  "harley_quinn": [
+   "art_harley_quinn_1",
+   "art_harley_quinn_2",
+   "art_harley_quinn_3"
+  ],
+  "vergil": [
+   "art_vergil_1",
+   "art_vergil_2",
+   "art_vergil_3"
+  ],
+  "heihachi": [
+   "art_heihachi_1",
+   "art_heihachi_2",
+   "art_heihachi_3"
+  ],
+  "scorpion": [
+   "art_scorpion_1",
+   "art_scorpion_2",
+   "art_scorpion_3"
+  ],
+  "green_lantern": [
+   "art_green_lantern_1",
+   "art_green_lantern_2",
+   "art_green_lantern_3"
+  ],
+  "black_adam": [
+   "art_black_adam_1",
+   "art_black_adam_2",
+   "art_black_adam_3"
+  ],
+  "lex_luthor": [
+   "art_lex_luthor_1",
+   "art_lex_luthor_2",
+   "art_lex_luthor_3"
+  ],
+  "sub_zero": [
+   "art_sub_zero_1",
+   "art_sub_zero_2",
+   "art_sub_zero_3"
+  ],
+  "jotaro": [
+   "art_jotaro_1",
+   "art_jotaro_2",
+   "art_jotaro_3"
+  ],
+  "raiden": [
+   "art_raiden_1",
+   "art_raiden_2",
+   "art_raiden_3"
+  ],
+  "chun_li": [
+   "art_chun_li_1",
+   "art_chun_li_2",
+   "art_chun_li_3"
+  ],
+  "lara_croft": [
+   "art_lara_croft_1",
+   "art_lara_croft_2",
+   "art_lara_croft_3"
+  ],
+  "shao_kahn": [
+   "art_shao_kahn_1",
+   "art_shao_kahn_2",
+   "art_shao_kahn_3"
+  ],
+  "akuma": [
+   "art_akuma_1",
+   "art_akuma_2",
+   "art_akuma_3"
+  ],
+  "naruto": [
+   "art_naruto_1",
+   "art_naruto_2",
+   "art_naruto_3"
+  ],
+  "sasuke": [
+   "art_sasuke_1",
+   "art_sasuke_2",
+   "art_sasuke_3"
+  ],
+  "kakashi": [
+   "art_kakashi_1",
+   "art_kakashi_2",
+   "art_kakashi_3"
+  ],
+  "itachi": [
+   "art_itachi_1",
+   "art_itachi_2",
+   "art_itachi_3"
+  ],
+  "madara": [
+   "art_madara_1",
+   "art_madara_2",
+   "art_madara_3"
+  ],
+  "minato": [
+   "art_minato_1",
+   "art_minato_2",
+   "art_minato_3"
+  ],
+  "rock_lee": [
+   "art_rock_lee_1",
+   "art_rock_lee_2",
+   "art_rock_lee_3"
+  ],
+  "gaara": [
+   "art_gaara_1",
+   "art_gaara_2",
+   "art_gaara_3"
+  ],
+  "joker": [
+   "art_joker_1",
+   "art_joker_2",
+   "art_joker_3"
+  ],
+  "superman": [
+   "art_superman_1",
+   "art_superman_2",
+   "art_superman_3"
+  ],
+  "miles_morales": [
+   "art_miles_morales_1",
+   "art_miles_morales_2"
+  ],
+  "spider_man_2099": [
+   "art_spider_man_2099_1",
+   "art_spider_man_2099_2"
+  ],
+  "batman_arkham": [
+   "art_batman_arkham_1",
+   "art_batman_arkham_2"
+  ]
+ }
+}

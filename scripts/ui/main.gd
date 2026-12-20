@@ -147,6 +147,7 @@ var _help_rich: RichTextLabel
 
 
 func _ready() -> void:
+	_save_from_command_line()
 	theme = UIKit.make_theme()
 	_setup_sfx()
 	get_tree().node_added.connect(_on_node_added)
@@ -210,6 +211,18 @@ func _process(delta: float) -> void:
 
 
 ## Writes levels, unlocks and settings. An empty result means the save succeeded.
+## "--save-file=friend" after "--" on the command line plays from user://friend.json instead of the usual save,
+## so two game windows on one PC (Play-Online-Test.bat) never write over each other's progress.
+func _save_from_command_line() -> void:
+	if save_path != SaveGame.DEFAULT_PATH:
+		return   # a test chose its own file
+	for arg in OS.get_cmdline_user_args():
+		if str(arg).begins_with("--save-file="):
+			var n := str(arg).trim_prefix("--save-file=").validate_filename().replace(".", "_").left(32)
+			if n != "":
+				save_path = "user://%s.json" % n
+
+
 func save_now() -> String:
 	progress["settings"] = settings.duplicate()
 	var err := SaveGame.save_file(save_path, progress, StorySlots.valid_profile_payload.bind(content))

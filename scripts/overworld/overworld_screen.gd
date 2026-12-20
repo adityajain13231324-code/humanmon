@@ -265,6 +265,7 @@ func _build_world() -> void:
 	if map.id == "route1" and not Story.awake_stones(story).is_empty():
 		load("res://scripts/overworld/pedestal_glow.gd").mount(_world, _actors, story)
 	partner = PartnerFollower.mount(self, _actors)   # your lead hero walks behind you outdoors
+	OnlineLayer.mount(self, _actors)                  # friends in your online room (scripts/net/online_layer.gd)
 	field_fx = FieldFx.mount(_world, _actors)        # dust, splashes and grass bits under your feet
 	lab_crystals = LabCrystals.mount(_world, _actors, map.id, story, _starter_stone())   # Hale's stone table
 	if lab_crystals != null:

@@ -9,15 +9,16 @@ extends Control
 
 signal finished(result: String)
 
-const ITEMS := ["TEAM", "JOURNAL", "BAG", "DEX", "SAVE", "OPTIONS", "TITLE", "LOAD", "CLOSE"]
-const LABELS := ["GAUNTLET", "JOURNAL", "BAG", "HUMANDEX", "SAVE GAME", "OPTIONS", "TITLE", "LOAD GAME", "CLOSE"]
-const SUBS := ["Your six stones", "What to do next", "Items you carry", "Story field notes", "Create a manual checkpoint", "Sound, text, display", "Back to the start", "Resume a checkpoint", "Back to the field"]
-const ICONS := [Color("f0c040"), Color("e8d8a0"), Color("f09430"), Color("52bcbc"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("559eae"), Color("58607a")]
+const ITEMS := ["TEAM", "JOURNAL", "BAG", "DEX", "ONLINE", "SAVE", "OPTIONS", "TITLE", "LOAD", "CLOSE"]
+const LABELS := ["GAUNTLET", "JOURNAL", "BAG", "HUMANDEX", "ONLINE", "SAVE GAME", "OPTIONS", "TITLE", "LOAD GAME", "CLOSE"]
+const SUBS := ["Your six stones", "What to do next", "Items you carry", "Story field notes", "Play with friends", "Create a manual checkpoint", "Sound, text, display", "Back to the start", "Resume a checkpoint", "Back to the field"]
+const ICONS := [Color("f0c040"), Color("e8d8a0"), Color("f09430"), Color("52bcbc"), Color("58d070"), Color("3c88e8"), Color("8a94a8"), Color("a050e0"), Color("559eae"), Color("58607a")]
 const ROW_GLYPHS := [
 	["..###..", ".#.#.#.", "#######", "##.#.##", ".#####."],
 	["###.###", "#.#.#.#", "###.###", "#.#.#.#", "###.###"],
 	["..###..", ".#...#.", "#######", "#.###.#", "#######"],
 	["#######", "#..#..#", "#.###.#", "#..#..#", "#######"],
+	[".#...#.", "###.###", ".#...#.", "###.###", "###.###"],
 	["#######", "#.###.#", "#######", "#.....#", "#######"],
 	[".#...#.", "######.", ".#.#...", ".######", "...#.#."],
 	["..###..", ".#...#.", "##...##", "#.###.#", "##...##"],
@@ -25,7 +26,7 @@ const ROW_GLYPHS := [
 	["#.....#", ".#...#.", "..###..", ".#...#.", "#.....#"],
 ]
 const LIST := Rect2(416, 18, 210, 308)
-const ROW_H := 29.0
+const ROW_H := 26.4   # ten rows (ONLINE added) still fit with bottom padding
 const JOURNAL := preload("res://scripts/overworld/humandex_screen.gd")
 const STORY_JOURNAL := preload("res://scripts/overworld/journal_screen.gd")
 const WORLD_MAP := preload("res://scripts/overworld/world_map_screen.gd")
@@ -62,6 +63,7 @@ var _xp_tween: Tween
 var _settings_open := false
 var _journal_open := false
 var _slots_open := false
+var _online_open := false
 
 
 func _ready() -> void:
@@ -92,7 +94,7 @@ func _process(delta: float) -> void:
 # ================================================================== input
 
 func _input(event: InputEvent) -> void:
-	if _settings_open or _journal_open or _slots_open or not is_visible_in_tree() or Engine.get_process_frames() == _opened_frame:
+	if _settings_open or _journal_open or _slots_open or _online_open or not is_visible_in_tree() or Engine.get_process_frames() == _opened_frame:
 		return
 	if event is InputEventMouseMotion:
 		var i := _hit(event.position)
@@ -245,6 +247,8 @@ func _accept() -> void:
 					_open_story_journal()
 				"DEX":
 					_open_journal()
+				"ONLINE":
+					_open_online()
 				"SAVE":
 					if Pagoda.is_inside(str(story.get("map", ""))):
 						main.call("sfx", "error")
@@ -359,6 +363,20 @@ func _open_settings() -> void:
 	var scr: SettingsScreen = main.call("open_settings", null)
 	await scr.closed
 	_settings_open = false
+	_opened_frame = Engine.get_process_frames()
+
+
+## PLAY WITH FRIENDS (scripts/net/online_screen.gd): host or join a room. You keep your own story.
+func _open_online() -> void:
+	_online_open = true
+	var scr := OnlineScreen.new()
+	scr.main = main
+	scr.ow = ow
+	scr.story = story
+	scr.name = "Online"
+	main.add_child(scr)
+	await scr.closed
+	_online_open = false
 	_opened_frame = Engine.get_process_frames()
 
 

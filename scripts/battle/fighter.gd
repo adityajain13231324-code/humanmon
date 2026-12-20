@@ -15,6 +15,7 @@ var def_stat := 0
 var spd := 0
 var moves: Array[String] = []   # moves this fighter knows (unlocked by level)
 var special_moves: Array[String] = []  # currently unlocked, shown in SPECIAL only
+var arts: Array[String] = []    # SPECIAL MOVES unlocked (1 PP each, SPECIAL -> SPECIAL MOVES)
 var status := ""
 var sleep_turns := 0
 var heal_moves_used := 0
@@ -50,7 +51,11 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	for i in d.special_moves.size():
 		if free_ or all_moves or f.level >= d.special_move_level(i):
 			f.special_moves.append(d.special_moves[i])
-	for mid in f.moves + f.special_moves:
+	var specials: Array = content.specials_of(d.id) if side_ == 0 else []
+	for i in specials.size():
+		if free_ or all_moves or f.level >= ContentDB.art_level(i):
+			f.arts.append(str(specials[i]))
+	for mid in f.moves + f.special_moves + f.arts:
 		f.pp[mid] = content.get_move(mid).pp
 	return f
 
@@ -98,6 +103,7 @@ func clone() -> Fighter:
 	f.spd = spd
 	f.moves = moves.duplicate()
 	f.special_moves = special_moves.duplicate()
+	f.arts = arts.duplicate()
 	f.hp = hp
 	f.pp = pp.duplicate()
 	f.last_dodge_turn = last_dodge_turn
