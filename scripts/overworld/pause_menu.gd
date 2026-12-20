@@ -997,6 +997,11 @@ func _draw_team() -> void:
 			GauntletUI.gem(self, mr.position + Vector2(13, 14), 6.0, Stones.color(mv.stone), 0.0, 0.0, k)
 			GauntletUI.text(self, mr.position + Vector2(25, 13), mv.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, mr.size.x - 28, k)
 			GauntletUI.text(self, mr.position + Vector2(25, 24), "SPECIAL  PWR %d" % mv.power if special else "%s  PWR %d" % [Stones.display_name(mv.stone), mv.power], 9, GauntletUI.GOLD_HI if special else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+			# uses left (they carry between battles until the team is healed: Story.PP_KEY)
+			if mv.pp > 0:
+				var left := clampi(int(((story.get(Story.PP_KEY, {}) as Dictionary).get(id, {}) as Dictionary).get(mv.id, mv.pp)), 0, mv.pp)
+				var pp_col := GauntletUI.TEXT_DIM if left * 4 > mv.pp else (Color("ff8a7a") if left == 0 else GauntletUI.GOLD_HI)
+				GauntletUI.text(self, mr.position + Vector2(0, 24), "%d/%d" % [left, mv.pp], 9, pp_col, HORIZONTAL_ALIGNMENT_RIGHT, mr.size.x - 6, k)
 		else:
 			GauntletUI.gem(self, mr.position + Vector2(13, 14), 6.0, Color.WHITE, 0.0, 0.0, k, true)
 			var next := _summary_next(d, lv) if m == known.size() else ""
