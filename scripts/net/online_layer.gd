@@ -34,6 +34,7 @@ var _incoming: Dictionary = {}
 var _boxed: Dictionary = {}
 var _accepted: Dictionary = {}
 var _clock_t := 0.0
+var _trade: TradeScreen
 const CLOCK_EVERY := 15.0
 var _box: GoldDialog
 var _was_busy := false
@@ -243,9 +244,13 @@ func _on_said(from: String, d: Dictionary) -> void:
 			var seed := int(d.get("seed", -1))
 			if str(_ask.get("id", "")) == from and seed == int(_ask.get("seed", -2)):
 				var spec: Dictionary = _ask["spec"]
+				var kind := str(_ask.get("kind", "battle"))
 				_ask = {}
 				net.say({"k": "vs_go", "seed": seed}, from)   # the friend starts only on this, so both start or neither does
-				_start_battle(from, 0, spec, d.get("spec", {}), seed)
+				if kind == "trade":
+					_start_trade(from, d.get("own", []))
+				else:
+					_start_battle(from, 0, spec, d.get("spec", {}), seed)
 			else:
 				net.say({"k": "vs_gone", "seed": seed}, from)   # an old request (it ran out, or I asked again): don't start
 			return
@@ -253,12 +258,15 @@ func _on_said(from: String, d: Dictionary) -> void:
 			if str(_accepted.get("from", "")) == from and int(d.get("seed", -1)) == int(_accepted.get("seed", -2)):
 				var a := _accepted
 				_accepted = {}
-				_start_battle(from, 1, a["theirs"], a["mine"], int(a["seed"]))
+				if str(a.get("kind", "battle")) == "trade":
+					_start_trade(from, a.get("own", []))
+				else:
+					_start_battle(from, 1, a["theirs"], a["mine"], int(a["seed"]))
 			return
 		"vs_gone":
 			if str(_accepted.get("from", "")) == from:
 				_accepted = {}
-				_toast("That battle request had already run out. Ask %s again." % _peer_name(from))
+				_toast("That request had already run out. Ask %s again." % _peer_name(from))
 			return
 		"vs_cancel":
 			var seed := int(d.get("seed", -1))
@@ -267,7 +275,7 @@ func _on_said(from: String, d: Dictionary) -> void:
 			if str(_boxed.get("from", "")) == from and int(_boxed.get("seed", -2)) == seed:
 				_boxed = {}
 				_close_box()
-				_toast("%s's battle request ran out." % _peer_name(from))
+				_toast("%s's request ran out." % _peer_name(from))
 			return
 		"vs_no":
 			if str(_ask.get("id", "")) == from:
@@ -276,7 +284,7 @@ func _on_said(from: String, d: Dictionary) -> void:
 				_toast("%s %s" % [_peer_name(from), {"busy": "is busy right now. Try again in a moment.",
 						"away": "is in a battle or away from the map. Ask again in a bit.",
 						"version": "has a different version of the game. Both of you reload the page, then try again.",
-						"team": "has no team to battle with yet."}.get(why, "said no to a battle this time.")])
+						"team": "has no team to battle with yet."}.get(why, "said no this time.")])
 			return
 	if str(d.get("k", "")) == "emote":
 		var e := str(d.get("e", ""))
@@ -387,12 +395,13 @@ func ghost_at(screen_pos: Vector2) -> String:
 
 ## Facing a friend and pressing Z: WAVE, BATTLE or CANCEL.
 func open_choice(id: String) -> void:
-	_show_box(_peer_name(id).to_upper(), "Say hi, or battle %s team against team?" % _peer_name(id),
-			[["WAVE", func(): _close_box(); wave(id)], ["BATTLE", func(): _close_box(); challenge(id)], ["CANCEL", _close_box]])
+	_show_box(_peer_name(id).to_upper(), "Say hi, battle %s team against team, or trade a hero?" % _peer_name(id),
+			[["WAVE", func(): _close_box(); wave(id)], ["BATTLE", func(): _close_box(); challenge(id)],
+			["TRADE", func(): _close_box(); challenge(id, "trade")], ["CANCEL", _close_box]])
 
 
 ## Sends a friend a challenge with your team. The battle starts when they say yes (and both games agree).
-func challenge(id: String) -> void:
+func challenge(id: String, kind := "battle") -> void:
 	if not _ask.is_empty():
 		var left := int(ASK_WAIT - float(_ask["t"]))
 		_toast("Still waiting for %s to answer (%ds)." % [_peer_name(str(_ask["id"])), maxi(1, left)])
@@ -400,13 +409,16 @@ func challenge(id: String) -> void:
 	if not net.peers.has(id):
 		_toast("Your friend isn't in the room any more.")
 		return
-	var spec := VersusBattle.team_spec(_story())
+	var spec := VersusBattle.team_spec(_story(), _content())
 	if (spec["ids"] as Array).is_empty():
-		_toast("You need a team before you can battle.")
+		_toast("You need a team before you can %s." % ("trade" if kind == "trade" else "battle"))
 		return
-	_ask = {"id": id, "seed": randi() % 1000000000, "spec": spec, "t": 0.0}
-	net.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(_content()), "spec": spec, "seed": _ask["seed"]}, id)
-	_toast("Battle request sent to %s. Waiting for an answer..." % _peer_name(id))
+	_ask = {"id": id, "seed": randi() % 1000000000, "spec": spec, "t": 0.0, "kind": kind}
+	var msg := {"k": "vs_ask", "kind": kind, "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(_content()), "spec": spec, "seed": _ask["seed"]}
+	if kind == "trade":
+		msg["own"] = Trade.owned(_story())
+	net.say(msg, id)
+	_toast("%s request sent to %s. Waiting for an answer..." % ["Trade" if kind == "trade" else "Battle", _peer_name(id)])
 
 
 func _on_challenge(from: String, d: Dictionary) -> void:
@@ -415,14 +427,14 @@ func _on_challenge(from: String, d: Dictionary) -> void:
 		if net.my_id < from:
 			return
 		_ask = {}
-	if not _boxed.is_empty() or not _accepted.is_empty() or not _ask.is_empty() or (not _incoming.is_empty() and str(_incoming["from"]) != from):
+	if is_instance_valid(_trade) or not _boxed.is_empty() or not _accepted.is_empty() or not _ask.is_empty() or (not _incoming.is_empty() and str(_incoming["from"]) != from):
 		net.say({"k": "vs_no", "why": "busy"}, from)   # already sorting out another battle
 		return
 	if int(d.get("v", 0)) != VersusBattle.VERSION or int(d.get("cv", 0)) != VersusBattle.content_version(_content()):
 		net.say({"k": "vs_no", "why": "version"}, from)
-		_toast("%s wants to battle, but your games are different versions. Both of you reload the page." % _peer_name(from))
+		_toast("%s wants to %s, but your games are different versions. Both of you reload the page." % [_peer_name(from), "trade" if str(d.get("kind", "")) == "trade" else "battle"])
 		return
-	if (VersusBattle.team_spec(_story())["ids"] as Array).is_empty():
+	if Trade.owned(_story()).is_empty():
 		net.say({"k": "vs_no", "why": "team"}, from)
 		return
 	# in a menu, a talk box or a scene: the question waits until you're free (or the request runs out)
@@ -442,15 +454,22 @@ func _offer_if_free() -> void:
 		return
 	var seed := int(d.get("seed", 0))
 	var theirs: Variant = d.get("spec", {})
+	var kind := "trade" if str(d.get("kind", "battle")) == "trade" else "battle"
 	_boxed = {"from": from, "seed": seed, "t": waited}
-	_show_box("BATTLE!", "%s wants to battle! Your team against theirs. Nothing in either save changes." % _peer_name(from), [
+	var question := "%s wants to battle! Your team against theirs. Nothing in either save changes." % _peer_name(from)
+	if kind == "trade":
+		question = "%s wants to trade heroes! You each pick one, and nothing swaps until you both confirm." % _peer_name(from)
+	_show_box("TRADE?" if kind == "trade" else "BATTLE!", question, [
 		["YES", func():
 			_boxed = {}
 			_close_box()
-			var mine := VersusBattle.team_spec(_story())
-			_accepted = {"from": from, "seed": seed, "theirs": theirs, "mine": mine, "t": 0.0}
-			net.say({"k": "vs_yes", "spec": mine, "seed": seed}, from)
-			_toast("Starting the battle with %s..." % _peer_name(from))],
+			var mine := VersusBattle.team_spec(_story(), _content())
+			_accepted = {"from": from, "seed": seed, "theirs": theirs, "mine": mine, "t": 0.0, "kind": kind, "own": d.get("own", [])}
+			var yes := {"k": "vs_yes", "spec": mine, "seed": seed}
+			if kind == "trade":
+				yes["own"] = Trade.owned(_story())
+			net.say(yes, from)
+			_toast("Starting the %s with %s..." % [kind, _peer_name(from)])],
 		["NO", func():
 			_boxed = {}
 			_close_box()
@@ -466,7 +485,7 @@ func _tick_challenges(delta: float) -> void:
 		if float(_ask["t"]) > ASK_WAIT or gone:
 			if not gone:
 				net.say({"k": "vs_cancel", "seed": int(_ask["seed"])}, str(_ask["id"]))
-			_toast("%s didn't answer the battle request. You can ask again." % _peer_name(str(_ask["id"])) if not gone else "Your friend left the room.")
+			_toast("%s didn't answer. You can ask again." % _peer_name(str(_ask["id"])) if not gone else "Your friend left the room.")
 			_ask = {}
 	if not _incoming.is_empty():
 		_incoming["t"] = float(_incoming["t"]) + delta
@@ -477,13 +496,13 @@ func _tick_challenges(delta: float) -> void:
 	if not _boxed.is_empty():
 		_boxed["t"] = float(_boxed["t"]) + delta
 		if float(_boxed["t"]) > ASK_WAIT - 1.0 or not net.peers.has(str(_boxed["from"])):
-			_toast("%s's battle request ran out." % _peer_name(str(_boxed["from"])))
+			_toast("%s's request ran out." % _peer_name(str(_boxed["from"])))
 			_boxed = {}
 			_close_box()
 	if not _accepted.is_empty():
 		_accepted["t"] = float(_accepted["t"]) + delta
 		if float(_accepted["t"]) > GO_WAIT or not net.peers.has(str(_accepted["from"])):
-			_toast("The battle with %s couldn't start. Ask again." % _peer_name(str(_accepted["from"])))
+			_toast("That couldn't start with %s. Ask again." % _peer_name(str(_accepted["from"])))
 			_accepted = {}
 
 
@@ -496,6 +515,27 @@ func _start_battle(peer: String, viewer: int, host_spec: Variant, guest_spec: Va
 		return
 	var link := VersusLink.start(net, peer, viewer, content, h, g, seed)
 	ow.get("main").call("start_versus", link)
+
+
+## Both said yes to a trade: the TRADE screen opens over the map (scripts/net/trade_screen.gd).
+func _start_trade(peer: String, friend_owned: Variant) -> void:
+	if not net.peers.has(peer):
+		_toast("Your friend left. No trade.")
+		return
+	_close_box()
+	_was_busy = bool(ow.get("busy"))
+	ow.set("busy", true)
+	var t := TradeScreen.new()
+	t.main = ow.get("main")
+	t.story = _story()
+	t.net = net
+	t.peer = peer
+	t.friend_owned = (friend_owned as Array).map(func(x): return str(x)) if friend_owned is Array else []
+	t.tree_exited.connect(func():
+		if is_instance_valid(ow):
+			ow.set("busy", _was_busy))
+	_trade = t
+	ow.add_child(t)
 
 
 func _show_box(title_: String, text: String, buttons: Array) -> void:

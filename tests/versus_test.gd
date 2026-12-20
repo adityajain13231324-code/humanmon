@@ -144,8 +144,13 @@ func _part_lockstep() -> void:
 	check(VersusBattle.clean_spec(content, {"ids": []}).is_empty(), "an empty team can't battle")
 	var story := Story.new_story("Adi")
 	Story.give_starter(story, "thor")
-	var my := VersusBattle.team_spec(story)
+	var my := VersusBattle.team_spec(story, content)
 	check(my["ids"] == ["thor"] and my["name"] == "Adi", "your save brings your team and name")
+	var four: Array = Array(Progression.moveset_of(story, content, "thor"))
+	check((my["mv"] as Dictionary).get("thor") == four, "...and the four moves each hero knows")
+	var with_moves := VersusBattle.create(content, spec("A", ["goku"], 20), VersusBattle.clean_spec(content, my), 1)
+	var guest_moves: Array = Array(with_moves.teams[1][0].moves) + Array(with_moves.teams[1][0].arts)
+	check(guest_moves.size() == four.size() and four.all(func(m): return guest_moves.has(m)), "the friend fights with exactly those four moves")
 
 
 # ------------------------------------------------------------------ 3

@@ -182,7 +182,7 @@ func run() -> void:
 	release.action = "ui_accept"
 	release.pressed = false
 	Input.parse_input_event(release)
-	check(await wait_for(func(): return world.get_node_or_null("OnlineChoice") != null, 3.0), "Z while facing a friend opens WAVE / BATTLE / CANCEL")
+	check(await wait_for(func(): return world.get_node_or_null("OnlineChoice") != null, 3.0), "Z while facing a friend opens WAVE / BATTLE / TRADE / CANCEL")
 	var choice := world.get_node_or_null("OnlineChoice")
 	var labels: Array = []
 	var wave_btn: Button = null
@@ -192,7 +192,7 @@ func run() -> void:
 				labels.append((c as Button).text)
 				if (c as Button).text == "WAVE":
 					wave_btn = c
-	check(labels == ["WAVE", "BATTLE", "CANCEL"], "...with those three buttons (%s)" % [labels])
+	check(labels == ["WAVE", "BATTLE", "TRADE", "CANCEL"], "...with those four buttons (%s)" % [labels])
 	check(not world.call("_movement_allowed"), "...and you stand still while it is open")
 	if wave_btn != null:
 		wave_btn.pressed.emit()
@@ -215,7 +215,7 @@ func run() -> void:
 	click.pressed = true
 	click.position = at
 	layer().call("_unhandled_input", click)
-	check(world.get_node_or_null("OnlineChoice") != null, "clicking the friend opens WAVE / BATTLE / CANCEL")
+	check(world.get_node_or_null("OnlineChoice") != null, "clicking the friend opens WAVE / BATTLE / TRADE / CANCEL")
 	var esc := InputEventAction.new()
 	esc.action = "ui_cancel"
 	esc.pressed = true

@@ -27,16 +27,19 @@ static func content_version(content: ContentDB) -> int:
 	return hash(var_to_str([heroes, moves])) & 0x7fffffff
 
 
-## What your save brings to a friend battle: your team (up to 6) and their levels.
-static func team_spec(story: Dictionary) -> Dictionary:
+## What your save brings to a friend battle: your team (up to 6), their levels and the four moves each one knows.
+static func team_spec(story: Dictionary, content: ContentDB = null) -> Dictionary:
 	var ids: Array = []
 	var lv := {}
+	var mv := {}
 	for id in story.get("party", []):
 		if ids.size() >= MAX_TEAM:
 			break
 		ids.append(str(id))
 		lv[str(id)] = Progression.battle_level_of(story, str(id))
-	return {"ids": ids, "lv": lv, "name": str(story.get("name", Story.DEFAULT_NAME))}
+		if content != null and content.characters.has(str(id)):
+			mv[str(id)] = Array(Progression.moveset_of(story, content, str(id)))
+	return {"ids": ids, "lv": lv, "mv": mv, "name": str(story.get("name", Story.DEFAULT_NAME))}
 
 
 ## A team spec from the network, checked: real, battle-ready heroes, no repeats, sane levels. {} if unusable.
@@ -60,8 +63,20 @@ static func clean_spec(content: ContentDB, spec: Variant) -> Dictionary:
 		lv[sid] = clampi(level, 1, Progression.MAX_LEVEL)
 	if ids.is_empty():
 		return {}
+	# the four moves each hero knows (checked against what it can know at its level when the battle is made)
+	var mv := {}
+	var moves_in: Variant = (spec as Dictionary).get("mv", {})
+	if typeof(moves_in) == TYPE_DICTIONARY:
+		for sid in ids:
+			var known: Variant = (moves_in as Dictionary).get(sid)
+			if known is Array:
+				var four: Array = []
+				for mid in known:
+					if typeof(mid) == TYPE_STRING and content.moves.has(mid) and not four.has(mid) and four.size() < Progression.MOVE_SLOTS:
+						four.append(str(mid))
+				mv[sid] = four
 	var name := str((spec as Dictionary).get("name", "Friend")).strip_edges().left(12)
-	return {"ids": ids, "lv": lv, "name": name if name != "" else "Friend"}
+	return {"ids": ids, "lv": lv, "mv": mv, "name": name if name != "" else "Friend"}
 
 
 ## The canon battle (host = side 0). Both games build exactly the same one from the same two specs and seed.
@@ -81,23 +96,16 @@ static func create(content: ContentDB, host_spec: Dictionary, guest_spec: Dictio
 		var ids: Array = spec["ids"]
 		for i in ids.size():
 			var d := content.get_character(str(ids[i]))
-			var f := Fighter.create(d, content, side, i, int((spec["lv"] as Dictionary).get(str(ids[i]), 1)), false)
+			var known: Variant = (spec.get("mv", {}) as Dictionary).get(str(ids[i]))
+			# both players' heroes are made the way your own team is (their own four moves), then placed on their side
+			var f := Fighter.create(d, content, 0, i, int((spec["lv"] as Dictionary).get(str(ids[i]), 1)), false, false, known)
 			if side == 1:
-				_give_arts(content, f)   # Fighter.create only gives SPECIAL MOVES to side 0: both players get theirs
+				f.side = 1
+				f.uid = swap_uid(f.uid)
 			s.teams[side].append(f)
 	s.fighter(0).fought = true
 	s.fighter(1).fought = true
 	return s
-
-
-static func _give_arts(content: ContentDB, f: Fighter) -> void:
-	var specials: Array = content.specials_of(f.def.id)
-	for i in specials.size():
-		if f.level >= ContentDB.art_level(i):
-			var mid := str(specials[i])
-			if not f.arts.has(mid):
-				f.arts.append(mid)
-				f.pp[mid] = content.get_move(mid).pp
 
 
 ## The opening lines, for the player on `viewer` (0 = host, 1 = guest), in that player's own view (they are side 0).
