@@ -3108,8 +3108,7 @@ func _draw() -> void:
 	if _neon:
 		# night glass: the scene darkened, a navy glow from the bottom
 		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.02, 0.02, 0.09, 0.45))
-		for i in 8:
-			draw_rect(Rect2(off + Vector2(0, 200 + i * 14), Vector2(640, 160 - i * 14)), Color(0.03, 0.02, 0.12, 0.07))
+		draw_bands(self, off, 200.0, 14.0, 8, Color(0.03, 0.02, 0.12, 0.07))
 		if state != null and state.double:
 			for side in 2:
 				for sp: Dictionary in _slot_sp[side]:
@@ -3120,8 +3119,7 @@ func _draw() -> void:
 	else:
 		# soft vignette and a darker band behind the bottom plate
 		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.05, 0.04, 0.12, 0.10))
-		for i in 6:
-			draw_rect(Rect2(off + Vector2(0, 230 + i * 8), Vector2(640, 130 - i * 8)), Color(0.04, 0.03, 0.10, 0.05))
+		draw_bands(self, off, 230.0, 8.0, 6, Color(0.04, 0.03, 0.10, 0.05))
 		if state != null and state.double:
 			for side in 2:
 				for sp: Dictionary in _slot_sp[side]:
@@ -3136,6 +3134,17 @@ func _draw() -> void:
 			GauntletUI.gem(self, c, float(sp["size"]) * 0.28, Stones.color(str(sp["stone"])), 0.6, _t, (sp["root"] as Control).modulate.a)
 
 
+## The darker band behind the bottom plate: `count` see-through strips that all reach the bottom of the screen,
+## the first starting at `top`, each next one `step` pixels lower, so it darkens step by step towards the bottom.
+## Drawn as side-by-side strips with the stacked darkness worked out (1 - (1 - a)^k), so every pixel is painted
+## once instead of up to `count` times: the same picture, much less blending for the browser.
+static func draw_bands(ci: CanvasItem, off: Vector2, top: float, step: float, count: int, col: Color) -> void:
+	for k in range(1, count + 1):
+		var y0 := top + (k - 1) * step
+		var y1 := top + k * step if k < count else 360.0
+		ci.draw_rect(Rect2(off + Vector2(0, y0), Vector2(640, y1 - y0)), Color(col, 1.0 - pow(1.0 - col.a, k)))
+
+
 ## Neon theme: a glowing ring on the ground in the fighter's Stone colour.
 ## Where a fighter's feet are (double battles draw a platform under each of the four).
 func _feet(sp: Dictionary) -> Vector2:
@@ -3143,23 +3152,25 @@ func _feet(sp: Dictionary) -> Vector2:
 
 
 func _neon_platform(c: Vector2, rx: float, col: Color) -> void:
-	draw_set_transform(c, 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2(0, 10), rx + 10, Color(0, 0, 0, 0.35))
-	draw_circle(Vector2.ZERO, rx, Color(col.darkened(0.7), 0.55))
-	draw_arc(Vector2.ZERO, rx + 6, 0, TAU, 64, Color(col, 0.22 + 0.08 * sin(_t * 2.0)), 8.0)
-	draw_arc(Vector2.ZERO, rx, 0, TAU, 64, Color(col.lightened(0.2), 0.9), 4.0)
-	draw_arc(Vector2.ZERO, rx * 0.62, 0, TAU, 48, Color(col, 0.3), 2.0)
-	draw_set_transform(Vector2.ZERO)
+	var b := ShapeBatch.new()   # one draw call for the whole ring
+	b.set_transform(c, 0.0, Vector2(1.0, 0.22))
+	b.circle(Vector2(0, 10), rx + 10, Color(0, 0, 0, 0.35))
+	b.circle(Vector2.ZERO, rx, Color(col.darkened(0.7), 0.55))
+	b.arc(Vector2.ZERO, rx + 6, 0, TAU, 64, Color(col, 0.22 + 0.08 * sin(_t * 2.0)), 8.0)
+	b.arc(Vector2.ZERO, rx, 0, TAU, 64, Color(col.lightened(0.2), 0.9), 4.0)
+	b.arc(Vector2.ZERO, rx * 0.62, 0, TAU, 48, Color(col, 0.3), 2.0)
+	b.flush(self)
 
 
 func _platform(c: Vector2, r: Vector2) -> void:
-	draw_set_transform(c, 0.0, Vector2(1.0, r.y / r.x))
-	draw_circle(Vector2(0, 6), r.x + 4, Color(0, 0, 0, 0.28))
-	draw_circle(Vector2.ZERO, r.x, Color("7a6a58"))
-	draw_circle(Vector2(0, -3), r.x - 6, Color("a89478"))
-	draw_circle(Vector2(-r.x * 0.15, -8), r.x * 0.55, Color(1, 1, 1, 0.08))
-	draw_arc(Vector2.ZERO, r.x, 0, TAU, 48, Color("4a3e34"), 3.0)
-	draw_set_transform(Vector2.ZERO)
+	var b := ShapeBatch.new()   # one draw call for the whole platform
+	b.set_transform(c, 0.0, Vector2(1.0, r.y / r.x))
+	b.circle(Vector2(0, 6), r.x + 4, Color(0, 0, 0, 0.28))
+	b.circle(Vector2.ZERO, r.x, Color("7a6a58"))
+	b.circle(Vector2(0, -3), r.x - 6, Color("a89478"))
+	b.circle(Vector2(-r.x * 0.15, -8), r.x * 0.55, Color(1, 1, 1, 0.08))
+	b.arc(Vector2.ZERO, r.x, 0, TAU, 48, Color("4a3e34"), 3.0)
+	b.flush(self)
 
 
 ## In front of the sprites: the cards, the bottom plate, the menus, damage numbers and the flash.

@@ -220,6 +220,8 @@ func _battle() -> void:
 	if b == null or not b.has_method("_do_action"):
 		print("battle: could not open")
 		return
+	if dump:
+		_dump(main, 0)
 	if blame:
 		await _blame("battle")
 	if sblame:
@@ -262,19 +264,27 @@ func _dump(n: Node, depth: int) -> void:
 		_dump(c, depth + 1)
 
 
+var render_ms := 0.0   # set by _draws(): the drawing time per frame over the same frames
+
+
 func _draws() -> float:
 	var t := 0.0
 	for _i in range(3):
 		await process_frame
-	for _i in range(4):
+	_cpu_draw = 0.0
+	_counting = true
+	for _i in range(12):
 		await process_frame
 		t += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-	return t / 4.0
+	_counting = false
+	render_ms = _cpu_draw / 12.0
+	return t / 12.0
 
 
 ## Hides each drawing node in turn and prints how many draw calls it was costing (the biggest first).
 func _blame(label: String) -> void:
 	var base: float = await _draws()
+	var base_ms := render_ms
 	var found: Array = []
 	var nodes: Array[Node] = []
 	_collect(main, nodes)
@@ -285,11 +295,11 @@ func _blame(label: String) -> void:
 		ci.visible = false
 		var d: float = await _draws()
 		ci.visible = true
-		if base - d >= 2.0:
+		if base - d >= 2.0 or base_ms - render_ms >= 1.0:
 			var scr: Script = n.get_script()
-			found.append([base - d, "%s %s %s" % [n.get_class(), n.name, scr.resource_path.get_file() if scr != null else ""], n.get_path()])
+			found.append([base - d, "%s %s %s  (drawing %.1f ms less)" % [n.get_class(), n.name, scr.resource_path.get_file() if scr != null else "", base_ms - render_ms], n.get_path()])
 	found.sort_custom(func(a, b): return a[0] > b[0])
-	print("blame %s: %.0f draws" % [label, base])
+	print("blame %s: %.0f draws, drawing %.1f ms" % [label, base, base_ms])
 	for f in found.slice(0, 25):
 		print("   -%4.0f  %s  (%s)" % [f[0], f[1], f[2]])
 

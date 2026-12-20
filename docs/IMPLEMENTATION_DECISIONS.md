@@ -987,9 +987,13 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   35% of the picture, its lights 21%. Skipped squares are fully transparent, so nothing on screen changes.
 - Rain keeps its drops in packed arrays and draws its streaks with one `draw_multiline`. The light/shade layer and
   the corner clock only redraw when something changed; fireflies stop redrawing when none are out.
+- The battle background's dark band (6 strips, 8 in the neon theme, stacked on each other) is painted as
+  side-by-side strips with the stacked darkness worked out (`BattleScreen.draw_bands`), so each pixel is blended once.
+  The plain background behind every screen is hidden while the map or a battle is showing, since both paint the
+  whole screen themselves.
 - Check: `tests/fast_draw_test.gd` (needs a window) renders both ways and compares pixels: shapes may differ by at
   most 1/255 on a few pixels (Godot rounds per-corner colours a hair differently), roof and light pictures must
-  match exactly on every map.
+  match exactly on every map; the battle band may differ by at most 3/255 (it measures 1/255).
 - Not changed: the look, the rules, effects, and how sharp the game is drawn. Drawing the game at its 640x360 size
   and scaling the picture up would make it faster still on phones and high-resolution screens, but text would turn
   blocky, so that is the owner's call.

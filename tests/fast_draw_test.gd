@@ -136,6 +136,7 @@ func _run() -> void:
 		# 1 step out of 255 apart (invisible). Anything more means the shapes themselves differ.
 		check(diff == 0, "set %d: the batched shapes match the normal ones (%d pixels differ by more than 1/255; largest gap %.4f)" % [seed_value, diff, worst])
 	await _sparse_pictures()
+	await _bands()
 	var many := ShapeBatch.new()
 	check(many.is_empty(), "a new batch is empty")
 	print("FAST DRAW: %d checks, %d failures" % [checks, failures])
@@ -210,3 +211,52 @@ func _render_picture(tex: Texture2D, sparse: bool, add: bool, offset: Vector2) -
 	vp.queue_free()
 	await process_frame
 	return img
+
+
+class Bands extends Node2D:
+	var merged := false
+	var neon := false
+
+	func _draw() -> void:
+		for x in range(0, 640, 20):   # a busy background
+			draw_rect(Rect2(x, 0, 20, 360), Color.from_hsv(x / 640.0, 0.6, 0.4 + 0.5 * float(x % 60) / 60.0))
+		var top := 200.0 if neon else 230.0
+		var step := 14.0 if neon else 8.0
+		var count := 8 if neon else 6
+		var col := Color(0.03, 0.02, 0.12, 0.07) if neon else Color(0.04, 0.03, 0.10, 0.05)
+		if merged:
+			preload("res://scripts/ui/battle_screen.gd").draw_bands(self, Vector2.ZERO, top, step, count, col)
+		else:
+			for i in count:
+				draw_rect(Rect2(Vector2(0, top + i * step), Vector2(640, 360.0 - top - i * step)), col)
+
+
+## The battle background's darker band, painted once per pixel, against the old way (one strip over another).
+## Stacking see-through strips rounds a little at each layer, so up to 3/255 is allowed (invisible).
+func _bands() -> void:
+	for neon in [false, true]:
+		var imgs: Array[Image] = []
+		for merged in [false, true]:
+			var vp := SubViewport.new()
+			vp.size = Vector2i(640, 360)
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			vp.transparent_bg = false
+			root.add_child(vp)
+			var b := Bands.new()
+			b.merged = merged
+			b.neon = neon
+			vp.add_child(b)
+			for _i in range(3):
+				await process_frame
+			await RenderingServer.frame_post_draw
+			imgs.append(vp.get_texture().get_image())
+			vp.queue_free()
+			await process_frame
+		var worst := 0.0
+		for y in range(0, 360):
+			for x in range(0, 640, 3):
+				var ca := imgs[0].get_pixel(x, y)
+				var cb := imgs[1].get_pixel(x, y)
+				worst = maxf(worst, maxf(maxf(absf(ca.r - cb.r), absf(ca.g - cb.g)), absf(ca.b - cb.b)))
+		check(worst <= 3.5 / 255.0, "%s battle band: painted once it looks the same (largest gap %.1f/255)" % ["neon" if neon else "classic", worst * 255.0])
+		print("  %s band: largest gap %.1f/255" % ["neon" if neon else "classic", worst * 255.0])

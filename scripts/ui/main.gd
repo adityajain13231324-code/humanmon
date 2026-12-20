@@ -152,6 +152,7 @@ var _story_slots_panel: SaveSlotsScreen
 var pending_avatar: Dictionary = {}
 var _last_focus: Control
 var _help_rich: RichTextLabel
+var _bg: ColorRect   # the plain background behind every screen
 
 
 func _ready() -> void:
@@ -167,6 +168,7 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	_bg = bg
 	ui_root = Control.new()
 	ui_root.name = "UIRoot"
 	ui_root.size = Vector2(320, 180)
@@ -210,6 +212,12 @@ func item_toast(id: String, amount: int) -> void:
 
 
 func _process(delta: float) -> void:
+	# The map and battle screens paint the whole screen themselves: skip the plain background under them
+	# (one less full-screen layer to blend each frame; nothing on screen changes).
+	if _bg != null:
+		var c: CanvasItem = current if is_instance_valid(current) else null
+		_bg.visible = not (c != null and c.is_inside_tree() and c.visible and c.modulate.a >= 1.0 and c.self_modulate.a >= 1.0
+				and (c is OverworldScreen or c.has_method("_do_action")))
 	if _options_box != null:
 		return
 	var on_field := current is OverworldScreen and (current as OverworldScreen).menu == null
