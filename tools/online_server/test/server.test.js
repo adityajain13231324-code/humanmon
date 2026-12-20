@@ -228,3 +228,11 @@ test("a game that lost its connection gets its room code back", async () => {
   again.close();
   await stop(server);
 });
+
+test("a browser preflight may ask for any header", async () => {
+  const { server, port } = await start();
+  const r = await fetch(`http://127.0.0.1:${port}/`, { method: "OPTIONS", headers: { "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "cache-control,x-godot" } });
+  assert.equal(r.status, 204);
+  assert.equal(r.headers.get("access-control-allow-headers"), "cache-control,x-godot");
+  await stop(server);
+});

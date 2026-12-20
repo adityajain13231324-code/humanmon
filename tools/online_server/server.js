@@ -277,7 +277,14 @@ function createServer(opts = {}) {
 
   const server = http.createServer((req, res) => {
     const url = (req.url || "/").split("?")[0];
-    if (req.method === "OPTIONS") { res.writeHead(204, corsHeaders()); return res.end(); }
+    if (req.method === "OPTIONS") {
+      // allow whatever headers the browser asks about (games and engines add their own)
+      const asked = req.headers["access-control-request-headers"];
+      const h = corsHeaders();
+      if (asked) h["Access-Control-Allow-Headers"] = String(asked).slice(0, 500);
+      res.writeHead(204, h);
+      return res.end();
+    }
     if (req.method === "GET" && (url === "/" || url === "/health")) {
       return sendJson(res, 200, { ok: true, game: "humanmon", v: VERSION, up_s: Math.round((now() - started) / 1000), ...hub.stats() });
     }

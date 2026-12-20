@@ -217,7 +217,9 @@ func _wake(gen: int) -> bool:
 		req.timeout = 20.0
 		add_child(req)
 		# "/" and not "/health": browser ad blockers (Brave's own shields) block requests to other sites' /health
-		var err := req.request(server + "/", ["Cache-Control: no-cache"], HTTPClient.METHOD_GET)
+		# no extra headers: in a browser any header makes this a cross-site "preflight" request (the server answers
+		# with no-store anyway)
+		var err := req.request(server + "/", [], HTTPClient.METHOD_GET)
 		if err == OK:
 			var r: Array = await req.request_completed
 			req.queue_free()
