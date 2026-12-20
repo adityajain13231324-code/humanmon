@@ -1,4 +1,4 @@
-# HUMANMON online room server on Render (free plan).
+# HUMANMON on Render (free plan): the online room server and the browser game itself.
 # In Render: New > Blueprint > pick this repo, then deploy. Render reads this file.
 # Only changes inside tools/online_server/ redeploy it, so other game commits
 # don't restart the server and drop rooms.
@@ -20,3 +20,36 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+
+  # The browser game (main web address): a free static site built from main with
+  # web/vercel_build.sh (official Godot 4.7.2, checked by SHA-512). The web export
+  # has no threads, so no cross-origin isolation headers are needed.
+  - type: web
+    name: humanmon
+    runtime: static
+    branch: main
+    buildCommand: bash web/vercel_build.sh
+    staticPublishPath: web/dist
+    autoDeploy: true
+    buildFilter:
+      ignoredPaths:
+        - docs/**
+        - tests/**
+        - tools/**
+        - models/**
+        - old_2v2_prototype/**
+        - "*.md"
+        - "*.bat"
+        - "*.txt"
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /index.*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+    envVars:
+      - key: HUMANMON_PREGZIP
+        value: "0"
+      - key: HUMANMON_SITE_URL
+        value: https://humanmon.onrender.com

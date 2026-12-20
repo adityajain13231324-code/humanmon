@@ -4,6 +4,8 @@
 
 **Branches (2026-12-20):** `main` now matches `expansion`, and from now on all HUMANMON work happens on `main`. The old main is kept as the branch `main-backup-2026-12-20`. `expansion` is left in place but is no longer the working branch. Older notes below that say "branch `expansion`" describe where that work was first built.
 
+**Web address (2026-12-20):** the browser game's main address is now on Render (free static site `humanmon` in `render.yaml`, built from `main` by `web/vercel_build.sh`). The Vercel playtest (humanmon.vercel.app) still works and is deployed by hand.
+
 **2026-12-20 (branch `expansion`):** a hidden post-game boss, **the Creator**. Once every story boss has fallen, the
 game console in your bedroom turns itself on; PRESS START to step into the Margin, a sketchbook page outside the drawn
 world, and face the one who drew it: he copies your team exactly and plays it smarter, then steps in himself as a

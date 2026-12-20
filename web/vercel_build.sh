@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Builds the HUMANMON browser playtest on Vercel's build machine.
+# Builds the HUMANMON browser playtest on Vercel's or Render's build machine.
+# Render runs it with HUMANMON_PREGZIP=0 (Render's CDN compresses the files itself)
+# and HUMANMON_SITE_URL set to its own address (used for link previews).
 # Downloads the official Godot 4.7.2 editor and export templates (checked against
 # Godot's published SHA-512 sums), exports the "Web" preset, then adds the
 # playtest page extras from web/shell.
@@ -52,11 +54,11 @@ python3 "$ROOT/web/split_presets.py" "$ROOT"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Music" "$DIST/index.music.pck"
 test -s "$DIST/index.pck" && test -s "$DIST/index.wasm" && test -s "$DIST/index.music.pck"
 
-python3 "$ROOT/web/patch_index.py" "$DIST/index.html"
+python3 "$ROOT/web/patch_index.py" "$DIST/index.html" "${HUMANMON_SITE_URL:-https://humanmon.vercel.app}"
 cp "$ROOT"/web/shell/* "$DIST/"
-# The engine and game files go out gzipped (vercel.json sends Content-Encoding: gzip for them):
-# the engine shrinks from about 40 MB to 10 MB.
-python3 - "$DIST/index.wasm" "$DIST/index.pck" <<'PY'
+# On Vercel the engine and game files go out gzipped (vercel.json sends Content-Encoding: gzip for them):
+# the engine shrinks from about 40 MB to 10 MB. Render compresses on its own, so it skips this step.
+[ "${HUMANMON_PREGZIP:-1}" = "1" ] && python3 - "$DIST/index.wasm" "$DIST/index.pck" <<'PY'
 import gzip, os, shutil, sys
 for path in sys.argv[1:]:
     with open(path, "rb") as src, gzip.GzipFile(path + ".gz", "wb", 9, mtime=0) as dst:
