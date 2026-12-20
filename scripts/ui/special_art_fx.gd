@@ -14,12 +14,13 @@ extends Control
 signal impact
 signal finished
 
-const STYLES := ["beam", "barrage", "meteor", "slash", "domain", "pillar", "vortex", "summon", "rush", "rain"]
+const STYLES := ["beam", "barrage", "meteor", "slash", "domain", "pillar", "vortex", "summon", "rush", "rain", "cyclone"]
 const MOTIFS := ["orb", "shard", "petal", "flame", "star", "blade", "bolt", "leaf", "card", "feather", "bubble", "sand", "ring", "bullet", "note"]
 ## [duration, hit time] for each style.
 const TIMING := {
 	"beam": [6.2, 3.45], "barrage": [6.4, 4.1], "meteor": [7.0, 4.2], "slash": [6.0, 3.7], "domain": [7.4, 4.6],
 	"pillar": [6.2, 3.7], "vortex": [6.6, 3.5], "summon": [7.0, 4.0], "rush": [6.2, 3.9], "rain": [6.6, 3.3],
+	"cyclone": [9.4, 7.2],
 }
 
 var art: Dictionary = {}
@@ -59,6 +60,8 @@ var _white := 0.0
 var _last_flash := -10.0
 var _font: Font
 var _hero_hidden := false
+var _trail: Array = []            # cyclone: recent blade positions
+var _last_cut := -1.0
 
 
 func hero_center() -> Vector2:
@@ -241,18 +244,38 @@ func _shatter() -> void:
 
 # ------------------------------------------------------------------ the script of each style
 
+## The element sound under the charge and the hit, from the special's particles.
+func _element() -> String:
+	match motif:
+		"flame":
+			return "sp_fire"
+		"bolt":
+			return "sp_zap"
+		"bubble":
+			return "sp_water"
+		"leaf", "petal", "feather", "sand":
+			return "sp_wind"
+		"shard":
+			return "sp_ice" if c1.b > c1.r else "sp_magic"
+	return "sp_magic"
+
+
+func _hit_sound() -> void:
+	_sound(["sp_hit1", "sp_hit2", "sp_hit3"][_rng.randi() % 3])
+
+
 func _events() -> void:
 	var H := hero_center()
 	var F := foe_center()
 	if _at(0.0, "start"):
-		_sound("charge")
+		_sound("sp_charge_short" if quick else "sp_whoosh")
 	if quick:
 		if _at(hit_at - 0.05, "q_hit"):
-			_sound("hit_super")
+			_sound("sp_boom")
 			_burst(F, 24, 180.0)
 		return
-	if _at(0.5, "title"):
-		_sound("storm_whoosh")
+	if _at(0.45, "title"):
+		_sound("sp_title")
 	match style:
 		"beam":
 			if t > 0.8 and t < 3.0 and _rng.randf() < 0.55:
@@ -261,13 +284,15 @@ func _events() -> void:
 				_shake(lerpf(0.5, 5.0, _u(0.8, 3.1)))
 			if _at(1.0, "b1"):
 				_hero_anim("attack")
-				_sound("storm_charge")
+				_sound("sp_charge_long")
+			if _at(1.6, "b1e"):
+				_sound(_element())
 			if _at(3.1, "b2"):
-				_sound("storm_crack")
+				_sound("sp_beam")
 				_flash(0.5)
 				_shake(10.0)
 			if _at(hit_at, "b3"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.8)
 				_shake(18.0)
 				_burst(F, 70, 520.0)
@@ -276,7 +301,7 @@ func _events() -> void:
 				_burst(F + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-40, 40)), 4, 300.0)
 		"barrage":
 			if _at(0.9, "r0"):
-				_sound("storm_whoosh")
+				_sound("sp_zip")
 				_hide_hero(true)
 				_burst(H, 30, 260.0)
 			if t > 1.1 and t < 3.7:
@@ -288,12 +313,14 @@ func _events() -> void:
 						"flip": _rng.randf() < 0.5, "frame": _rng.randi_range(2, 5)})
 					_burst(p, 5, 180.0)
 					_shake(3.0)
-					if _rng.randf() < 0.35:
-						_sound("hit")
-			if _at(3.8, "r1"):
-				_sound("storm_charge")
+					if _rng.randf() < 0.45:
+						_hit_sound()
+			if _at(1.4, "r0e"):
+				_sound(_element())
+			if _at(3.75, "r1"):
+				_sound("sp_charge_short")
 			if _at(hit_at, "r2"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.8)
 				_shake(20.0)
 				_burst(F, 80, 560.0)
@@ -301,28 +328,37 @@ func _events() -> void:
 				_crack_screen(F)
 			if _at(5.2, "r3"):
 				_hide_hero(false)
+				_sound("sp_zip")
 				_burst(H, 20, 200.0)
 		"meteor":
 			if _at(0.8, "m0"):
 				_hero_anim("attack")
-				_sound("storm_rumble")
+				_sound("sp_rumble")
+			if _at(1.0, "m0c"):
+				_sound("sp_charge_long")
+			if _at(2.0, "m0e"):
+				_sound(_element())
 			if t > 1.0 and t < 3.2 and _rng.randf() < 0.7:
 				_gather(_meteor_pos(), 2, 300.0, 0.9)
 			if t > 1.0 and t < 4.2:
 				_shake(lerpf(1.0, 7.0, _u(1.0, 4.2)))
-			if _at(3.1, "m1"):
-				_sound("storm_howl")
+			if _at(3.05, "m1"):
+				_sound("sp_fall")
 			if _at(hit_at, "m2"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.85)
 				_shake(22.0)
 				_burst(foe_feet, 90, 600.0)
 				_rocks(foe_feet, 30)
 				_crack_screen(Vector2(foe_feet.x, foe_feet.y - 10))
+			if _at(hit_at + 0.4, "m3"):
+				_sound("sp_rumble")
 		"slash":
 			if _at(0.8, "s0"):
-				_sound("storm_whoosh")
+				_sound("sp_zip")
 				_hide_hero(true)
+			if _at(1.0, "s0f"):
+				_sound("sp_freeze")
 			if t > 1.0 and t < 3.3:
 				var want := int(_u(1.0, 3.2) * 26.0)
 				while _lines.size() < want:
@@ -331,11 +367,12 @@ func _events() -> void:
 					var d := Vector2(cos(ang), sin(ang)) * _rng.randf_range(260, 520)
 					_lines.append({"a": c - d, "b": c + d, "t": t})
 					if _lines.size() % 3 == 0:
-						_sound("attack")
-			if _at(3.35, "s1"):
-				_sound("storm_charge")
+						_sound("sp_slice")
+			if _at(3.3, "s1"):
+				_sound("sp_charge_short")
 			if _at(hit_at, "s2"):
-				_sound("storm_crack")
+				_sound("sp_shatter")
+				_sound("sp_boom")
 				_flash(0.85)
 				_shake(18.0)
 				_shatter()
@@ -345,24 +382,29 @@ func _events() -> void:
 		"domain":
 			if _at(0.7, "d0"):
 				_hero_anim("attack")
-				_sound("storm_rumble")
-			if _at(1.0, "d1"):
-				_sound("storm_charge")
+			if _at(0.95, "d1"):
+				_sound("sp_domain_open")
+			if _at(2.2, "d1e"):
+				_sound(_element())
+			if _at(2.5, "d1r"):
+				_sound("sp_rumble")
 			if t > 2.4 and t < 4.4:
 				_shake(lerpf(1.0, 6.0, _u(2.4, 4.4)))
 				if _rng.randf() < 0.5:
 					_gather(F, 3, 260.0, 0.5)
-			if _at(4.3, "d2"):
-				_sound("storm_crack")
+			if _at(hit_at - 0.35, "d2"):
+				_sound("sp_domain_close")
 			if _at(hit_at, "d3"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.85)
 				_shake(20.0)
 				_burst(F, 90, 600.0)
 		"pillar":
 			if _at(0.8, "p0"):
 				_hero_anim("attack")
-				_sound("storm_rumble")
+				_sound("sp_rumble")
+			if _at(1.2, "p0e"):
+				_sound(_element())
 			if t > 1.0 and t < 3.6:
 				_shake(lerpf(1.0, 6.0, _u(1.0, 3.6)))
 			for i in 5:
@@ -371,10 +413,10 @@ func _events() -> void:
 					var x := lerpf(hero_feet.x + 70, foe_feet.x + 90, float(i) / 4.0) + _rng.randf_range(-20, 20)
 					_pillars.append({"x": x, "t": t, "w": _rng.randf_range(22, 34), "big": false})
 					_burst(Vector2(x, foe_feet.y), 12, 260.0)
-					_sound("hit")
+					_sound("sp_erupt")
 			if _at(hit_at, "p1"):
 				_pillars.append({"x": foe_feet.x, "t": t, "w": 70.0, "big": true})
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.85)
 				_shake(22.0)
 				_burst(foe_feet, 80, 560.0)
@@ -382,36 +424,41 @@ func _events() -> void:
 		"vortex":
 			if _at(0.7, "v0"):
 				_hero_anim("attack")
-				_sound("storm_charge")
+				_sound("sp_spin")
+			if _at(1.0, "v0e"):
+				_sound(_element())
 			if t > 0.8 and t < 2.4 and _rng.randf() < 0.6:
 				_gather(_vortex_pos(), 3, 140.0, 0.5)
 			if _at(2.5, "v1"):
-				_sound("storm_whoosh")
+				_sound("sp_whoosh")
 			if _at(hit_at, "v2"):
-				_sound("storm_impact")
+				_sound("sp_hit1")
+				_sound("sp_wind")
 				_flash(0.7)
 				_shake(14.0)
 			if t > hit_at and t < 5.4:
 				_shake(6.0)
 				if _rng.randf() < 0.5:
 					_gather(F, 2, 220.0, 0.4)
-				if _rng.randf() < 0.3:
-					_sound("hit")
+				if _rng.randf() < 0.25:
+					_hit_sound()
 			if _at(5.4, "v3"):
-				_sound("storm_thunder")
+				_sound("sp_boom")
 				_flash(0.6)
 				_burst(F, 70, 520.0)
 		"summon":
 			if _at(0.6, "u0"):
-				_sound("storm_rumble")
+				_sound("sp_rumble")
+			if _at(0.85, "u1"):
+				_sound("sp_giant")
+			if _at(1.8, "u1e"):
+				_sound(_element())
 			if t > 0.8 and t < 3.0:
 				_shake(lerpf(1.0, 5.0, _u(0.8, 3.0)))
-			if _at(2.4, "u1"):
-				_sound("storm_howl")
-			if _at(3.4, "u2"):
-				_sound("storm_whoosh")
+			if _at(3.35, "u2"):
+				_sound("sp_swing")
 			if _at(hit_at, "u3"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.85)
 				_shake(22.0)
 				_burst(F, 80, 560.0)
@@ -419,21 +466,24 @@ func _events() -> void:
 				_crack_screen(F)
 		"rush":
 			if _at(0.5, "h0"):
-				_sound("storm_charge")
+				_sound("sp_charge_long")
+			if _at(0.8, "h0e"):
+				_sound(_element())
 			if t > 0.6 and t < 2.2:
 				_shake(lerpf(1.0, 6.0, _u(0.6, 2.2)))
 				if _rng.randf() < 0.6:
 					_gather(H, 3, 120.0, 0.45)
 			if _at(2.2, "h1"):
 				_hide_hero(true)
-				_sound("storm_whoosh")
+				_sound("sp_comet")
 			for i in 3:
 				if _at(2.5 + i * 0.4, "hp%d" % i):
 					_burst(F, 22, 340.0)
 					_shake(9.0)
-					_sound("hit")
+					_hit_sound()
+					_sound("sp_comet")
 			if _at(hit_at, "h2"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.85)
 				_shake(24.0)
 				_burst(F, 90, 620.0)
@@ -445,7 +495,9 @@ func _events() -> void:
 		"rain":
 			if _at(0.7, "a0"):
 				_hero_anim("attack")
-				_sound("storm_charge")
+				_sound("sp_charge_short")
+			if _at(1.1, "a0e"):
+				_sound(_element())
 			if t > 0.9 and t < 2.8:
 				var want := int(_u(0.9, 2.6) * 70.0)
 				while _proj.size() < want:
@@ -459,16 +511,18 @@ func _events() -> void:
 					p["hit"] = true
 					_burst(p["to"], 4, 200.0)
 					_shake(5.0)
-					if _rng.randf() < 0.25:
-						_sound("hit")
 			if _at(2.9, "a1"):
-				_sound("storm_whoosh")
+				_sound("sp_launch")
+			if _at(3.1, "a1r"):
+				_sound("sp_rattle")
 			if _at(4.7, "a2"):
-				_sound("storm_impact")
+				_sound("sp_boom")
 				_flash(0.75)
 				_shake(18.0)
 				_burst(F, 70, 520.0)
 				_rocks(foe_feet, 18)
+		"cyclone":
+			_events_cyclone(H, F)
 
 
 # ------------------------------------------------------------------ positions used by several layers
@@ -666,6 +720,8 @@ func _draw() -> void:
 				_glow(self, foe_feet + Vector2(0, -6), 70.0 * reach, 0.8 * g, c1)
 		"summon":
 			_draw_avatar(self)
+		"cyclone":
+			_cyclone_layer(self, false)
 		"rush":
 			var a := _env(0.6, 1.6, 2.2, 2.4)
 			_glow(self, H, 120.0, a, c1)
@@ -881,6 +937,8 @@ func _draw_front() -> void:
 			_front_rush(ci, H, F)
 		"rain":
 			_front_rain(ci, F)
+		"cyclone":
+			_cyclone_layer(ci, true)
 	# charge particles flying in
 	for o in _orbit:
 		var u := float(o["t"]) / float(o["life"])
@@ -1095,3 +1153,163 @@ func _front_rain(ci: CanvasItem, F: Vector2) -> void:
 		var a := _env(0.9, 1.4, 2.6, 3.0)
 		ci.draw_arc(Vector2(F.x, 60), 240, 0, TAU, 64, Color(c1, 0.3 * a), 2.0)
 	_shock(ci, F, t - 4.7, 1.0, 560.0, 1.0)
+
+
+# ------------------------------------------------------------------ CYCLONE (Levi's Ackerman Cyclone)
+## The hero shoots out on wires, circles the foe faster and faster in a storm of blades, rises above it, everything
+## freezes, then one diving cross-cut through the foe. Behind the foe on the far side of each turn, in front on the near.
+
+func _cyc_theta() -> float:
+	# angle travelled: speed climbs from about 4 to 32 radians a second between 1.6 and 6.2
+	var a := clampf(t - 1.6, 0.0, 4.6)
+	return 4.0 * a + 28.0 * a * a / (2.0 * 4.6)
+
+
+func _cyc_pos() -> Dictionary:
+	var F := foe_center()
+	if t < 1.5:
+		return {"p": hero_feet + Vector2(0, -60), "far": false, "rot": 0.0, "frame": 1}
+	if t < 1.6:
+		var u := (t - 1.5) / 0.1
+		return {"p": (hero_feet + Vector2(0, -60)).lerp(F + Vector2(-110, 0), u) + Vector2(0, -sin(u * PI) * 60.0), "far": false, "rot": 0.0, "frame": 3}
+	if t < 6.2:
+		var th := _cyc_theta() + PI
+		var k := _u(1.6, 6.2)
+		var rx := lerpf(120.0, 82.0, k)
+		var ry := lerpf(46.0, 30.0, k)
+		var p := F + Vector2(cos(th) * rx, sin(th) * ry - 10.0 - k * 20.0)
+		return {"p": p, "far": sin(th) < 0.0, "rot": th * 0.5, "frame": 2 + int(t * 20.0) % 4}
+	if t < hit_at:
+		var u := _u(6.2, 6.9)
+		return {"p": F.lerp(F + Vector2(0, -150), u), "far": false, "rot": t * 30.0 * (1.0 - _u(6.7, 7.0)), "frame": 5}
+	if t < hit_at + 0.6:
+		var u := _u(hit_at, hit_at + 0.18)
+		return {"p": (F + Vector2(-20, -150)).lerp(foe_feet + Vector2(120, -40), u), "far": false, "rot": 0.0, "frame": 5}
+	return {"p": foe_feet + Vector2(120, -40), "far": false, "rot": 0.0, "frame": 0}
+
+
+func _events_cyclone(H: Vector2, F: Vector2) -> void:
+	if _at(0.6, "c0"):
+		_hero_anim("attack")
+		_sound("sp_charge_short")
+	if _at(1.35, "c1"):
+		_sound("sp_zip")
+		_hide_hero(true)
+	if _at(1.55, "c2"):
+		_sound("sp_cyclone")
+	if _at(2.4, "c2w"):
+		_sound("sp_wind")
+	if t > 1.6 and t < 6.2:
+		var k := _u(1.6, 6.2)
+		_shake(lerpf(1.0, 7.0, k))
+		var cyc := _cyc_pos()
+		_trail.append({"p": cyc["p"], "t": t})
+		# a cut on the foe every half turn, more and more often
+		var half := int((_cyc_theta()) / PI)
+		if half != int(_last_cut):
+			_last_cut = half
+			var at := F + Vector2(_rng.randf_range(-45, 45), _rng.randf_range(-60, 50))
+			_hits.append({"p": at, "t": t})
+			_burst(at, 6, 260.0)
+			if t - float(_played.get("_last_slice_t", -1.0)) > 0.11:
+				_played["_last_slice_t"] = t
+				_sound("sp_slice" if half % 2 == 0 else ["sp_hit1", "sp_hit2", "sp_hit3"][half % 3])
+		if _rng.randf() < 0.7:
+			var ang := _rng.randf_range(0, TAU)
+			_sparks.append({"p": F + Vector2(cos(ang) * 150, sin(ang) * 60), "v": Vector2(-sin(ang), cos(ang) * 0.4) * 420.0, "t": 0.0,
+				"life": 0.6, "c": c1, "s": 3.0, "r": ang, "w": 6.0, "g": 0.0})
+	_trail = _trail.filter(func(e): return t - float(e["t"]) < 0.22)
+	if _at(6.2, "c3"):
+		_sound("sp_whoosh")
+	if _at(6.45, "c4"):
+		_sound("sp_charge_short")
+	if _at(6.85, "c5"):
+		_sound("sp_freeze")
+	if _at(hit_at, "c6"):
+		_sound("sp_slice")
+		_sound("sp_boom")
+		_sound("sp_shatter")
+		_flash(0.85)
+		_shake(26.0)
+		_burst(F, 110, 680.0)
+		_rocks(foe_feet, 34)
+		_crack_screen(F)
+	if _at(8.5, "c7"):
+		_sound("sp_zip")
+		_hide_hero(false)
+		_burst(foe_feet + Vector2(120, -40), 16, 200.0)
+
+
+func _cyclone_layer(ci: CanvasItem, front_layer: bool) -> void:
+	var F := foe_center()
+	var storm := _env(1.6, 2.6, 6.4, 7.0)
+	if not front_layer:
+		# the wind: rings of air around the foe, faster as the spin builds
+		if storm > 0.0:
+			_glow(ci, F, 170.0, storm * 0.6, c1)
+			for i in 6:
+				var rr := 70.0 + i * 22.0
+				var start := _cyc_theta() * (1.0 + i * 0.12) + i
+				ci.draw_set_transform(F + Vector2(0, -10 - i * 6), 0.0, Vector2(1.4, 0.42))
+				ci.draw_arc(Vector2.ZERO, rr, start, start + 2.6, 24, Color(c1, 0.35 * storm), 3.0)
+				ci.draw_arc(Vector2.ZERO, rr, start + PI, start + PI + 1.6, 18, Color(c2, 0.3 * storm), 1.5)
+				ci.draw_set_transform(Vector2.ZERO)
+			ci.draw_set_transform(foe_feet, 0.0, Vector2(1.0, 0.3))
+			ci.draw_arc(Vector2.ZERO, 130.0, 0, TAU, 48, Color(c1, 0.5 * storm), 4.0)
+			ci.draw_set_transform(Vector2.ZERO)
+		# wires shooting out at the start
+		var w := _env(0.9, 1.1, 1.5, 1.7)
+		if w > 0.0:
+			var hc := hero_center()
+			ci.draw_line(hc, hc.lerp(Vector2(560, -20), _u(0.9, 1.1)), Color(c2, 0.9 * w), 1.5)
+			ci.draw_line(hc, hc.lerp(Vector2(380, -20), _u(0.95, 1.15)), Color(c2, 0.9 * w), 1.5)
+	var cyc := _cyc_pos()
+	var hero_on := t >= 1.35 and t < 8.5
+	# blade trail
+	if storm > 0.0 and front_layer:
+		for i in range(1, _trail.size()):
+			var a: Dictionary = _trail[i - 1]
+			var b: Dictionary = _trail[i]
+			var fade := 1.0 - (t - float(b["t"])) / 0.22
+			ci.draw_line(a["p"], b["p"], Color(c1, 0.6 * fade), 10.0 * fade)
+			ci.draw_line(a["p"], b["p"], Color(c2, fade), 2.5 * fade)
+	if hero_on and bool(cyc["far"]) != front_layer:
+		var sc := 0.8 if bool(cyc["far"]) else 0.95
+		var tint := Color(0.75, 0.8, 0.9) if bool(cyc["far"]) else Color.WHITE
+		_pose(ci, 1, int(cyc["frame"]), (cyc["p"] as Vector2) + Vector2(0, 66), sc, sin(_cyc_theta()) > 0.0, 1.0, tint, float(cyc["rot"]))
+	if not front_layer:
+		return
+	for h in _hits:
+		var age := t - float(h["t"])
+		if age < 0.2:
+			var d := Vector2(cos(float(h["t"]) * 13.0), sin(float(h["t"]) * 13.0))
+			ci.draw_line(h["p"] - d * 40.0, h["p"] + d * 40.0, Color(c2, 1.0 - age / 0.2), 3.0)
+			draw_motif(ci, "star", h["p"], 10.0 * (1.0 - age / 0.2) + 3.0, float(h["t"]) * 9.0, c2, 1.0 - age / 0.2)
+	# the funnel as he rises, then the freeze
+	var funnel := _env(6.2, 6.5, 6.9, 7.1)
+	if funnel > 0.0:
+		for i in 10:
+			var y := F.y - i * 18.0
+			var rr := 40.0 + i * 12.0
+			var s0 := t * 20.0 + i
+			ci.draw_set_transform(Vector2(F.x, y), 0.0, Vector2(1.0, 0.3))
+			ci.draw_arc(Vector2.ZERO, rr, s0, s0 + 4.0, 20, Color(c2, 0.6 * funnel), 2.0)
+			ci.draw_set_transform(Vector2.ZERO)
+	var frz := _env(6.75, 6.85, hit_at - 0.02, hit_at)
+	if frz > 0.0:
+		ci.draw_rect(Rect2(-40, -40, 720, 440), Color(0, 0, 0, 0.6 * frz))
+		_speed_lines(ci, F + Vector2(0, -150), frz, 40)
+		_pose(ci, 1, 5, F + Vector2(0, -84), 1.1, false, frz, c2, 0.0)
+	# the cross cut
+	var e := t - hit_at
+	if e >= 0.0 and e < 1.4:
+		var a := 1.0 - e / 1.4
+		var grow := minf(1.0, e / 0.08)
+		for k in 2:
+			var d := Vector2(1, 0.62 if k == 0 else -0.62).normalized()
+			var p0 := F - d * 420.0
+			var p1 := p0.lerp(F + d * 420.0, grow)
+			ci.draw_line(p0, p1, Color(c1, 0.5 * a), 26.0 * a)
+			ci.draw_line(p0, p1, Color(c2, a), 6.0 * a)
+		_shock(ci, F, e, 1.1, 640.0, 1.0)
+		_shock(ci, foe_feet, e - 0.1, 1.2, 680.0, 0.3)

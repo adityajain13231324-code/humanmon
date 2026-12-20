@@ -1,0 +1,6817 @@
+{
+ "about": "Custom Hero parts. Made by tools/make_avatar_parts.py; read by scripts/game/avatar_painter.gd.",
+ "channels": [
+  "skin",
+  "hair",
+  "hair2",
+  "eyes",
+  "top",
+  "trim",
+  "bottom",
+  "shoes",
+  "hat",
+  "extra",
+  "emblem"
+ ],
+ "views": {
+  "walk": [
+   96,
+   192
+  ],
+  "portrait": [
+   64,
+   64
+  ],
+  "summon": [
+   320,
+   80
+  ]
+ },
+ "slots": [
+  {
+   "id": "build",
+   "name": "Build",
+   "options": [
+    {
+     "id": "average",
+     "name": "Average"
+    },
+    {
+     "id": "slim",
+     "name": "Slim"
+    },
+    {
+     "id": "sturdy",
+     "name": "Sturdy"
+    }
+   ],
+   "colors": [
+    "skin"
+   ]
+  },
+  {
+   "id": "hair",
+   "name": "Hair",
+   "options": [
+    {
+     "id": "spiky",
+     "name": "Spiky"
+    },
+    {
+     "id": "short",
+     "name": "Short"
+    },
+    {
+     "id": "messy",
+     "name": "Messy"
+    },
+    {
+     "id": "swoop",
+     "name": "Swept"
+    },
+    {
+     "id": "buzz",
+     "name": "Buzz cut"
+    },
+    {
+     "id": "long",
+     "name": "Long"
+    },
+    {
+     "id": "ponytail",
+     "name": "Ponytail"
+    },
+    {
+     "id": "twintails",
+     "name": "Twin tails"
+    },
+    {
+     "id": "bun",
+     "name": "Top bun"
+    },
+    {
+     "id": "braid",
+     "name": "Braid"
+    },
+    {
+     "id": "mohawk",
+     "name": "Mohawk"
+    },
+    {
+     "id": "afro",
+     "name": "Big curls"
+    },
+    {
+     "id": "wild",
+     "name": "Wild mane"
+    },
+    {
+     "id": "bald",
+     "name": "Bald"
+    }
+   ],
+   "colors": [
+    "hair",
+    "hair2"
+   ]
+  },
+  {
+   "id": "eyes",
+   "name": "Eyes",
+   "options": [
+    {
+     "id": "round",
+     "name": "Round"
+    },
+    {
+     "id": "big",
+     "name": "Big"
+    },
+    {
+     "id": "sharp",
+     "name": "Sharp"
+    },
+    {
+     "id": "sleepy",
+     "name": "Sleepy"
+    },
+    {
+     "id": "happy",
+     "name": "Happy"
+    },
+    {
+     "id": "narrow",
+     "name": "Narrow"
+    }
+   ],
+   "colors": [
+    "eyes"
+   ]
+  },
+  {
+   "id": "brows",
+   "name": "Brows",
+   "options": [
+    {
+     "id": "normal",
+     "name": "Normal"
+    },
+    {
+     "id": "thick",
+     "name": "Thick"
+    },
+    {
+     "id": "thin",
+     "name": "Thin"
+    },
+    {
+     "id": "angry",
+     "name": "Fierce"
+    },
+    {
+     "id": "worried",
+     "name": "Worried"
+    },
+    {
+     "id": "raised",
+     "name": "Raised"
+    },
+    {
+     "id": "none",
+     "name": "None"
+    }
+   ],
+   "colors": []
+  },
+  {
+   "id": "mouth",
+   "name": "Mouth",
+   "options": [
+    {
+     "id": "smile",
+     "name": "Smile"
+    },
+    {
+     "id": "grin",
+     "name": "Big grin"
+    },
+    {
+     "id": "neutral",
+     "name": "Calm"
+    },
+    {
+     "id": "smirk",
+     "name": "Smirk"
+    },
+    {
+     "id": "fang",
+     "name": "Fang"
+    },
+    {
+     "id": "open",
+     "name": "Open"
+    },
+    {
+     "id": "frown",
+     "name": "Frown"
+    }
+   ],
+   "colors": []
+  },
+  {
+   "id": "face",
+   "name": "Face",
+   "options": [
+    {
+     "id": "blush",
+     "name": "Rosy cheeks"
+    },
+    {
+     "id": "none",
+     "name": "Plain"
+    },
+    {
+     "id": "freckles",
+     "name": "Freckles"
+    },
+    {
+     "id": "scar",
+     "name": "Scar"
+    },
+    {
+     "id": "bandage",
+     "name": "Bandage"
+    },
+    {
+     "id": "paint",
+     "name": "Face paint"
+    },
+    {
+     "id": "whiskers",
+     "name": "Whisker marks"
+    }
+   ],
+   "colors": [
+    "extra"
+   ]
+  },
+  {
+   "id": "facial",
+   "name": "Facial hair",
+   "options": [
+    {
+     "id": "none",
+     "name": "None"
+    },
+    {
+     "id": "stubble",
+     "name": "Stubble"
+    },
+    {
+     "id": "mustache",
+     "name": "Mustache"
+    },
+    {
+     "id": "goatee",
+     "name": "Goatee"
+    },
+    {
+     "id": "beard",
+     "name": "Full beard"
+    }
+   ],
+   "colors": []
+  },
+  {
+   "id": "top",
+   "name": "Top",
+   "options": [
+    {
+     "id": "hoodie",
+     "name": "Hoodie"
+    },
+    {
+     "id": "tee",
+     "name": "T-shirt"
+    },
+    {
+     "id": "jacket",
+     "name": "Open jacket"
+    },
+    {
+     "id": "varsity",
+     "name": "Varsity jacket"
+    },
+    {
+     "id": "gi",
+     "name": "Fighter gi"
+    },
+    {
+     "id": "tank",
+     "name": "Tank top"
+    },
+    {
+     "id": "suit",
+     "name": "Suit"
+    },
+    {
+     "id": "coat",
+     "name": "Long coat"
+    },
+    {
+     "id": "armor",
+     "name": "Armor"
+    },
+    {
+     "id": "robe",
+     "name": "Mage robe"
+    },
+    {
+     "id": "dress",
+     "name": "Dress"
+    }
+   ],
+   "colors": [
+    "top",
+    "trim"
+   ]
+  },
+  {
+   "id": "emblem",
+   "name": "Chest mark",
+   "options": [
+    {
+     "id": "none",
+     "name": "None"
+    },
+    {
+     "id": "star",
+     "name": "Star"
+    },
+    {
+     "id": "bolt",
+     "name": "Bolt"
+    },
+    {
+     "id": "heart",
+     "name": "Heart"
+    },
+    {
+     "id": "ring",
+     "name": "Ring"
+    },
+    {
+     "id": "flame",
+     "name": "Flame"
+    },
+    {
+     "id": "stripe",
+     "name": "Stripe"
+    }
+   ],
+   "colors": [
+    "emblem"
+   ]
+  },
+  {
+   "id": "bottom",
+   "name": "Bottoms",
+   "options": [
+    {
+     "id": "pants",
+     "name": "Pants"
+    },
+    {
+     "id": "cargo",
+     "name": "Cargo pants"
+    },
+    {
+     "id": "shorts",
+     "name": "Shorts"
+    },
+    {
+     "id": "skirt",
+     "name": "Skirt"
+    },
+    {
+     "id": "wide",
+     "name": "Wide trousers"
+    }
+   ],
+   "colors": [
+    "bottom"
+   ]
+  },
+  {
+   "id": "shoes",
+   "name": "Shoes",
+   "options": [
+    {
+     "id": "sneakers",
+     "name": "Sneakers"
+    },
+    {
+     "id": "shoes",
+     "name": "Plain shoes"
+    },
+    {
+     "id": "hightops",
+     "name": "High-tops"
+    },
+    {
+     "id": "boots",
+     "name": "Boots"
+    },
+    {
+     "id": "sandals",
+     "name": "Sandals"
+    },
+    {
+     "id": "barefoot",
+     "name": "Barefoot"
+    }
+   ],
+   "colors": [
+    "shoes"
+   ]
+  },
+  {
+   "id": "hat",
+   "name": "Headwear",
+   "options": [
+    {
+     "id": "none",
+     "name": "None"
+    },
+    {
+     "id": "cap",
+     "name": "Cap"
+    },
+    {
+     "id": "backcap",
+     "name": "Cap, backwards"
+    },
+    {
+     "id": "beanie",
+     "name": "Beanie"
+    },
+    {
+     "id": "bucket",
+     "name": "Bucket hat"
+    },
+    {
+     "id": "headband",
+     "name": "Headband"
+    },
+    {
+     "id": "ninja",
+     "name": "Ninja band"
+    },
+    {
+     "id": "bandana",
+     "name": "Bandana"
+    },
+    {
+     "id": "hood",
+     "name": "Hood up"
+    },
+    {
+     "id": "crown",
+     "name": "Crown"
+    },
+    {
+     "id": "wizard",
+     "name": "Wizard hat"
+    }
+   ],
+   "colors": [
+    "hat",
+    "trim"
+   ]
+  },
+  {
+   "id": "glasses",
+   "name": "Eyewear",
+   "options": [
+    {
+     "id": "none",
+     "name": "None"
+    },
+    {
+     "id": "round",
+     "name": "Round glasses"
+    },
+    {
+     "id": "square",
+     "name": "Square glasses"
+    },
+    {
+     "id": "shades",
+     "name": "Shades"
+    },
+    {
+     "id": "goggles",
+     "name": "Goggles"
+    },
+    {
+     "id": "mask",
+     "name": "Hero mask"
+    },
+    {
+     "id": "eyepatch",
+     "name": "Eyepatch"
+    }
+   ],
+   "colors": [
+    "extra"
+   ]
+  },
+  {
+   "id": "acc",
+   "name": "Extra",
+   "options": [
+    {
+     "id": "none",
+     "name": "None"
+    },
+    {
+     "id": "scarf",
+     "name": "Scarf"
+    },
+    {
+     "id": "cape",
+     "name": "Cape"
+    },
+    {
+     "id": "backpack",
+     "name": "Backpack"
+    },
+    {
+     "id": "katana",
+     "name": "Sword on back"
+    },
+    {
+     "id": "wings",
+     "name": "Wings"
+    }
+   ],
+   "colors": [
+    "extra"
+   ]
+  }
+ ],
+ "color_names": {
+  "skin": "Skin",
+  "hair": "Hair",
+  "hair2": "Streak",
+  "eyes": "Eyes",
+  "top": "Top",
+  "trim": "Trim",
+  "bottom": "Bottoms",
+  "shoes": "Shoes",
+  "hat": "Headwear",
+  "extra": "Extra",
+  "emblem": "Mark"
+ },
+ "presets": {
+  "skin": [
+   "ffe4cc",
+   "f8d0a8",
+   "eab48a",
+   "e0a878",
+   "c88c60",
+   "b07850",
+   "8f5c3a",
+   "7a5034",
+   "5a3a26",
+   "3e281c",
+   "c8e0a0",
+   "a0b8f0"
+  ],
+  "hair": [
+   "1c1418",
+   "3a2818",
+   "6a4028",
+   "8a5030",
+   "b06a30",
+   "d89040",
+   "f0d070",
+   "f4f0e0",
+   "c8c8d0",
+   "5a5a68",
+   "c83030",
+   "f06a9a",
+   "9060c0",
+   "3c78d8",
+   "30a8c0",
+   "48a060"
+  ],
+  "eyes": [
+   "282030",
+   "5a3a20",
+   "3a7a40",
+   "2c5ca8",
+   "7090c0",
+   "9a7a30",
+   "b03030",
+   "8040b0",
+   "e0a020",
+   "c8d0e0"
+  ],
+  "cloth": [
+   "3c78d8",
+   "2c3868",
+   "30a8c0",
+   "48a060",
+   "2a5a30",
+   "c8b088",
+   "f0d040",
+   "f09838",
+   "d84040",
+   "8a2028",
+   "f06a9a",
+   "9060c0",
+   "f4f4f0",
+   "a0a0a8",
+   "404048",
+   "1c1c24",
+   "8a5a38",
+   "5a3a28"
+  ]
+ },
+ "default": {
+  "build": "average",
+  "hair": "spiky",
+  "eyes": "round",
+  "brows": "normal",
+  "mouth": "smile",
+  "face": "blush",
+  "facial": "none",
+  "top": "hoodie",
+  "emblem": "star",
+  "bottom": "pants",
+  "shoes": "sneakers",
+  "hat": "none",
+  "glasses": "none",
+  "acc": "none",
+  "colors": {
+   "skin": "f8d0a8",
+   "hair": "6a4028",
+   "hair2": "8f6a50",
+   "eyes": "282030",
+   "top": "3c78d8",
+   "trim": "f0f0f0",
+   "bottom": "34405c",
+   "shoes": "d84040",
+   "hat": "d84040",
+   "extra": "e04848",
+   "emblem": "ffe060"
+  }
+ },
+ "parts": [
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "katana",
+   "build": "average",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "portrait/acc/katana_average_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "katana",
+   "build": "slim",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "portrait/acc/katana_slim_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "katana",
+   "build": "sturdy",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "portrait/acc/katana_sturdy_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "wings",
+   "build": "average",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "portrait/acc/wings_average_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "wings",
+   "build": "slim",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "portrait/acc/wings_slim_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "wings",
+   "build": "sturdy",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "portrait/acc/wings_sturdy_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "armor",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/armor_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "armor",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/armor_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "armor",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/armor_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "coat",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/coat_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "coat",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/coat_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "coat",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/coat_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "dress",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/dress_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "dress",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/dress_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "dress",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/dress_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "gi",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/gi_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "gi",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/gi_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "gi",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/gi_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/hoodie_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/hoodie_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/hoodie_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "jacket",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/jacket_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "jacket",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/jacket_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "jacket",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/jacket_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "robe",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/robe_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "robe",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/robe_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "robe",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/robe_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "suit",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/suit_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "suit",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/suit_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "suit",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/suit_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "tank",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/tank_average_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "tank",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/tank_slim_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "tank",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/tank_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "tee",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/tee_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "tee",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/tee_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "tee",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/tee_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "varsity",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/varsity_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "varsity",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/varsity_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "top",
+   "option": "varsity",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "portrait/top/varsity_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "emblem",
+   "option": "bolt",
+   "build": "",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "portrait/emblem/bolt.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "emblem",
+   "option": "flame",
+   "build": "",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "portrait/emblem/flame.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "emblem",
+   "option": "heart",
+   "build": "",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "portrait/emblem/heart.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "emblem",
+   "option": "ring",
+   "build": "",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "portrait/emblem/ring.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "emblem",
+   "option": "star",
+   "build": "",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "portrait/emblem/star.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "emblem",
+   "option": "stripe",
+   "build": "",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "portrait/emblem/stripe.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "body",
+   "option": "base",
+   "build": "",
+   "layer": "head",
+   "z": 60,
+   "outline": "skin",
+   "file": "portrait/body/base_head.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/backpack_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/backpack_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/backpack_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "cape",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/cape_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "cape",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/cape_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "cape",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/cape_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/scarf_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/scarf_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "portrait/acc/scarf_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "afro",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/afro.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "bald",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/bald.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "braid",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/braid.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "bun",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/bun.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "buzz",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/buzz.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "long",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/long.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "messy",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/messy.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "mohawk",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/mohawk.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "ponytail",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/ponytail.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "short",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/short.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "spiky",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/spiky.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "swoop",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/swoop.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "twintails",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/twintails.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "hair",
+   "option": "wild",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "portrait/hair/wild.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "portrait",
+   "slot": "face",
+   "option": "bandage",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "portrait/face/bandage.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "face",
+   "option": "blush",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "portrait/face/blush.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "face",
+   "option": "freckles",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "portrait/face/freckles.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "face",
+   "option": "paint",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "portrait/face/paint.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "face",
+   "option": "scar",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "portrait/face/scar.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "face",
+   "option": "whiskers",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "portrait/face/whiskers.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "big",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/big.png",
+   "channels": [
+    "skin",
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "happy",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/happy.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "narrow",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/narrow.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "round",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/round.png",
+   "channels": [
+    "skin",
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "sharp",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/sharp.png",
+   "channels": [
+    "skin",
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "sleepy",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/sleepy.png",
+   "channels": [
+    "skin",
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "eyes",
+   "option": "wide",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "portrait/eyes/wide.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "brows",
+   "option": "angry",
+   "build": "",
+   "layer": "brows",
+   "z": 71,
+   "outline": null,
+   "file": "portrait/brows/angry.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "brows",
+   "option": "normal",
+   "build": "",
+   "layer": "brows",
+   "z": 71,
+   "outline": null,
+   "file": "portrait/brows/normal.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "brows",
+   "option": "raised",
+   "build": "",
+   "layer": "brows",
+   "z": 71,
+   "outline": null,
+   "file": "portrait/brows/raised.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "brows",
+   "option": "thick",
+   "build": "",
+   "layer": "brows",
+   "z": 71,
+   "outline": null,
+   "file": "portrait/brows/thick.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "brows",
+   "option": "thin",
+   "build": "",
+   "layer": "brows",
+   "z": 71,
+   "outline": null,
+   "file": "portrait/brows/thin.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "brows",
+   "option": "worried",
+   "build": "",
+   "layer": "brows",
+   "z": 71,
+   "outline": null,
+   "file": "portrait/brows/worried.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "fang",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/fang.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "frown",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/frown.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "grin",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/grin.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "neutral",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/neutral.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "open",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/open.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "smile",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/smile.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "mouth",
+   "option": "smirk",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "portrait/mouth/smirk.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "facial",
+   "option": "beard",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "portrait/facial/beard.png",
+   "channels": [
+    "skin",
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "facial",
+   "option": "goatee",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "portrait/facial/goatee.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "facial",
+   "option": "mustache",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "portrait/facial/mustache.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "facial",
+   "option": "stubble",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "portrait/facial/stubble.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "glasses",
+   "option": "eyepatch",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "portrait/glasses/eyepatch.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "glasses",
+   "option": "goggles",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "portrait/glasses/goggles.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "glasses",
+   "option": "mask",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "portrait/glasses/mask.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "glasses",
+   "option": "round",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "portrait/glasses/round.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "glasses",
+   "option": "shades",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "portrait/glasses/shades.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "glasses",
+   "option": "square",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "portrait/glasses/square.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "backcap",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/backcap.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "bandana",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/bandana.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "beanie",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/beanie.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "bucket",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/bucket.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "cap",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/cap.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "crown",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/crown.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "headband",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/headband.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "hood",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/hood.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "ninja",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/ninja.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "portrait",
+   "slot": "hat",
+   "option": "wizard",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "portrait/hat/wizard.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "cargo",
+   "build": "average",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/cargo_average_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "cargo",
+   "build": "slim",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/cargo_slim_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "cargo",
+   "build": "sturdy",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/cargo_sturdy_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "pants",
+   "build": "average",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/pants_average_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "pants",
+   "build": "slim",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/pants_slim_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "pants",
+   "build": "sturdy",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/pants_sturdy_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "shorts",
+   "build": "average",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/shorts_average_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "shorts",
+   "build": "slim",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/shorts_slim_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "shorts",
+   "build": "sturdy",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/shorts_sturdy_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "skirt",
+   "build": "average",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/skirt_average_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "skirt",
+   "build": "slim",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/skirt_slim_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "skirt",
+   "build": "sturdy",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/skirt_sturdy_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "wide",
+   "build": "average",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/wide_average_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "wide",
+   "build": "slim",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/wide_slim_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "bottom",
+   "option": "wide",
+   "build": "sturdy",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "summon/bottom/wide_sturdy_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "armor",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/armor_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "armor",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/armor_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "armor",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/armor_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "coat",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/coat_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "coat",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/coat_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "coat",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/coat_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "dress",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/dress_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "dress",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/dress_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "dress",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/dress_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "gi",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/gi_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "gi",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/gi_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "gi",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/gi_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/hoodie_average_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/hoodie_slim_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/hoodie_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "jacket",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/jacket_average_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "jacket",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/jacket_slim_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "jacket",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/jacket_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "robe",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/robe_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "robe",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/robe_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "robe",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/robe_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "suit",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/suit_average_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "suit",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/suit_slim_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "suit",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/suit_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "tank",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/tank_average_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "tank",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/tank_slim_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "tank",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/tank_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "tee",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/tee_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "tee",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/tee_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "tee",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/tee_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "varsity",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/varsity_average_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "varsity",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/varsity_slim_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "top",
+   "option": "varsity",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "summon/top/varsity_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "body",
+   "option": "base",
+   "build": "",
+   "layer": "head",
+   "z": 60,
+   "outline": "skin",
+   "file": "summon/body/base_head.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/backpack_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/backpack_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/backpack_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "cape",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/cape_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "cape",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/cape_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "cape",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/cape_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "katana",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/katana_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "katana",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/katana_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "katana",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/katana_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/scarf_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/scarf_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/scarf_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "wings",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/wings_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "wings",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/wings_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "acc",
+   "option": "wings",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "summon/acc/wings_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "afro",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/afro.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "bald",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/bald.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "braid",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/braid.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "bun",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/bun.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "buzz",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/buzz.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "long",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/long.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "messy",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/messy.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "mohawk",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/mohawk.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "ponytail",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/ponytail.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "short",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/short.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "spiky",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/spiky.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "swoop",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/swoop.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "twintails",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/twintails.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hair",
+   "option": "wild",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "summon/hair/wild.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "backcap",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/backcap.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "bandana",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/bandana.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "beanie",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/beanie.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "bucket",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/bucket.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "cap",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/cap.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "crown",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/crown.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "headband",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/headband.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "hood",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/hood.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "ninja",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/ninja.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "hat",
+   "option": "wizard",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "summon/hat/wizard.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "summon",
+   "slot": "gauntlet",
+   "option": "on",
+   "build": "average",
+   "layer": "gauntlet",
+   "z": 95,
+   "outline": "#b07818",
+   "file": "summon/gauntlet/on_average.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "gauntlet",
+   "option": "on",
+   "build": "slim",
+   "layer": "gauntlet",
+   "z": 95,
+   "outline": "#b07818",
+   "file": "summon/gauntlet/on_slim.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "summon",
+   "slot": "gauntlet",
+   "option": "on",
+   "build": "sturdy",
+   "layer": "gauntlet",
+   "z": 95,
+   "outline": "#b07818",
+   "file": "summon/gauntlet/on_sturdy.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "average",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/backpack_average_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "slim",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/backpack_slim_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "sturdy",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/backpack_sturdy_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "cape",
+   "build": "average",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/cape_average_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "cape",
+   "build": "slim",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/cape_slim_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "cape",
+   "build": "sturdy",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/cape_sturdy_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "katana",
+   "build": "average",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/katana_average_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "katana",
+   "build": "slim",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/katana_slim_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "katana",
+   "build": "sturdy",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/katana_sturdy_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "wings",
+   "build": "average",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/wings_average_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "wings",
+   "build": "slim",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/wings_slim_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "wings",
+   "build": "sturdy",
+   "layer": "acc_back",
+   "z": 5,
+   "outline": "extra",
+   "file": "walk/acc/wings_sturdy_acc_back.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/armor_average_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/armor_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/armor_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/coat_average_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/coat_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/coat_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/dress_average_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/dress_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/dress_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/gi_average_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/gi_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/gi_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/hoodie_average_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/hoodie_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/hoodie_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/jacket_average_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/jacket_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/jacket_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/robe_average_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/robe_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/robe_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/suit_average_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/suit_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/suit_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/tank_average_backarm.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/tank_slim_backarm.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/tank_sturdy_backarm.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/tee_average_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/tee_slim_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/tee_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "average",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/varsity_average_backarm.png",
+   "channels": [
+    "skin",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "slim",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/varsity_slim_backarm.png",
+   "channels": [
+    "skin",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "sturdy",
+   "layer": "backarm",
+   "z": 10,
+   "outline": "top",
+   "file": "walk/top/varsity_sturdy_backarm.png",
+   "channels": [
+    "skin",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "bottom",
+   "option": "cargo",
+   "build": "",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "walk/bottom/cargo_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "bottom",
+   "option": "pants",
+   "build": "",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "walk/bottom/pants_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "bottom",
+   "option": "shorts",
+   "build": "",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "walk/bottom/shorts_legs.png",
+   "channels": [
+    "skin",
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "bottom",
+   "option": "skirt",
+   "build": "",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "walk/bottom/skirt_legs.png",
+   "channels": [
+    "skin",
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "bottom",
+   "option": "wide",
+   "build": "",
+   "layer": "legs",
+   "z": 20,
+   "outline": "bottom",
+   "file": "walk/bottom/wide_legs.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "shoes",
+   "option": "barefoot",
+   "build": "",
+   "layer": "shoes",
+   "z": 25,
+   "outline": "shoes",
+   "file": "walk/shoes/barefoot.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "shoes",
+   "option": "boots",
+   "build": "",
+   "layer": "shoes",
+   "z": 25,
+   "outline": "shoes",
+   "file": "walk/shoes/boots.png",
+   "channels": [
+    "shoes"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "shoes",
+   "option": "hightops",
+   "build": "",
+   "layer": "shoes",
+   "z": 25,
+   "outline": "shoes",
+   "file": "walk/shoes/hightops.png",
+   "channels": [
+    "shoes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "shoes",
+   "option": "sandals",
+   "build": "",
+   "layer": "shoes",
+   "z": 25,
+   "outline": "shoes",
+   "file": "walk/shoes/sandals.png",
+   "channels": [
+    "skin",
+    "shoes"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "shoes",
+   "option": "shoes",
+   "build": "",
+   "layer": "shoes",
+   "z": 25,
+   "outline": "shoes",
+   "file": "walk/shoes/shoes.png",
+   "channels": [
+    "shoes"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "shoes",
+   "option": "sneakers",
+   "build": "",
+   "layer": "shoes",
+   "z": 25,
+   "outline": "shoes",
+   "file": "walk/shoes/sneakers.png",
+   "channels": [
+    "shoes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/armor_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/armor_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/armor_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/coat_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/coat_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/coat_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/dress_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/dress_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/dress_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/gi_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/gi_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/gi_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/hoodie_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/hoodie_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/hoodie_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/jacket_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/jacket_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/jacket_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/robe_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/robe_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/robe_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/suit_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/suit_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/suit_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/tank_average_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/tank_slim_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/tank_sturdy_torso.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/tee_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/tee_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/tee_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "average",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/varsity_average_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "slim",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/varsity_slim_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "sturdy",
+   "layer": "torso",
+   "z": 40,
+   "outline": "top",
+   "file": "walk/top/varsity_sturdy_torso.png",
+   "channels": [
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "bottom",
+   "option": "skirt",
+   "build": "",
+   "layer": "skirt",
+   "z": 45,
+   "outline": "bottom",
+   "file": "walk/bottom/skirt_skirt.png",
+   "channels": [
+    "bottom"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "bolt",
+   "build": "average",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/bolt_average.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "bolt",
+   "build": "slim",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/bolt_slim.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "bolt",
+   "build": "sturdy",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/bolt_sturdy.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "flame",
+   "build": "average",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/flame_average.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "flame",
+   "build": "slim",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/flame_slim.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "flame",
+   "build": "sturdy",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/flame_sturdy.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "heart",
+   "build": "average",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/heart_average.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "heart",
+   "build": "slim",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/heart_slim.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "heart",
+   "build": "sturdy",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/heart_sturdy.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "ring",
+   "build": "average",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/ring_average.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "ring",
+   "build": "slim",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/ring_slim.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "ring",
+   "build": "sturdy",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/ring_sturdy.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "star",
+   "build": "average",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/star_average.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "star",
+   "build": "slim",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/star_slim.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "star",
+   "build": "sturdy",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/star_sturdy.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "stripe",
+   "build": "average",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/stripe_average.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "stripe",
+   "build": "slim",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/stripe_slim.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "emblem",
+   "option": "stripe",
+   "build": "sturdy",
+   "layer": "emblem",
+   "z": 46,
+   "outline": null,
+   "file": "walk/emblem/stripe_sturdy.png",
+   "channels": [
+    "emblem"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/armor_average_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/armor_slim_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "armor",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/armor_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/coat_average_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/coat_slim_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "coat",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/coat_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/dress_average_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/dress_slim_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "dress",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/dress_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/gi_average_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/gi_slim_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "gi",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/gi_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/hoodie_average_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/hoodie_slim_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "hoodie",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/hoodie_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/jacket_average_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/jacket_slim_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "jacket",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/jacket_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/robe_average_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/robe_slim_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "robe",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/robe_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/suit_average_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/suit_slim_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "suit",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/suit_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/tank_average_arms.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/tank_slim_arms.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tank",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/tank_sturdy_arms.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/tee_average_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/tee_slim_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "tee",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/tee_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "top"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "average",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/varsity_average_arms.png",
+   "channels": [
+    "skin",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "slim",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/varsity_slim_arms.png",
+   "channels": [
+    "skin",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "top",
+   "option": "varsity",
+   "build": "sturdy",
+   "layer": "arms",
+   "z": 50,
+   "outline": "top",
+   "file": "walk/top/varsity_sturdy_arms.png",
+   "channels": [
+    "skin",
+    "trim"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "gauntlet",
+   "option": "on",
+   "build": "average",
+   "layer": "gauntlet",
+   "z": 52,
+   "outline": "#b07818",
+   "file": "walk/gauntlet/on_average.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "gauntlet",
+   "option": "on",
+   "build": "slim",
+   "layer": "gauntlet",
+   "z": 52,
+   "outline": "#b07818",
+   "file": "walk/gauntlet/on_slim.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "gauntlet",
+   "option": "on",
+   "build": "sturdy",
+   "layer": "gauntlet",
+   "z": 52,
+   "outline": "#b07818",
+   "file": "walk/gauntlet/on_sturdy.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "body",
+   "option": "base",
+   "build": "",
+   "layer": "head",
+   "z": 60,
+   "outline": "skin",
+   "file": "walk/body/base_head.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/backpack_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/backpack_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "backpack",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/backpack_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "cape",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/cape_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "cape",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/cape_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "cape",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/cape_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "katana",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/katana_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "katana",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/katana_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "katana",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/katana_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/scarf_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/scarf_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "scarf",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/scarf_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "wings",
+   "build": "average",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/wings_average_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "wings",
+   "build": "slim",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/wings_slim_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "acc",
+   "option": "wings",
+   "build": "sturdy",
+   "layer": "acc_front",
+   "z": 62,
+   "outline": "extra",
+   "file": "walk/acc/wings_sturdy_acc_front.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "afro",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/afro.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "bald",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/bald.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "braid",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/braid.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "bun",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/bun.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "buzz",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/buzz.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "long",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/long.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "messy",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/messy.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "mohawk",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/mohawk.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "ponytail",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/ponytail.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "short",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/short.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "spiky",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/spiky.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "swoop",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/swoop.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "twintails",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/twintails.png",
+   "channels": [
+    "hair",
+    "hair2",
+    "extra"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "hair",
+   "option": "wild",
+   "build": "",
+   "layer": "hair",
+   "z": 64,
+   "outline": "hair",
+   "file": "walk/hair/wild.png",
+   "channels": [
+    "hair",
+    "hair2"
+   ],
+   "fixed": false,
+   "outline_mode": "outside"
+  },
+  {
+   "view": "walk",
+   "slot": "face",
+   "option": "bandage",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "walk/face/bandage.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "face",
+   "option": "blush",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "walk/face/blush.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "face",
+   "option": "freckles",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "walk/face/freckles.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "face",
+   "option": "paint",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "walk/face/paint.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "face",
+   "option": "scar",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "walk/face/scar.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "face",
+   "option": "whiskers",
+   "build": "",
+   "layer": "face",
+   "z": 66,
+   "outline": null,
+   "file": "walk/face/whiskers.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "big",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/big.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "happy",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/happy.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "narrow",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/narrow.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "round",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/round.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "sharp",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/sharp.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "sleepy",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/sleepy.png",
+   "channels": [
+    "eyes"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "eyes",
+   "option": "wide",
+   "build": "",
+   "layer": "eyes",
+   "z": 70,
+   "outline": null,
+   "file": "walk/eyes/wide.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "fang",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/fang.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "frown",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/frown.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "grin",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/grin.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "neutral",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/neutral.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "open",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/open.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "smile",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/smile.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "mouth",
+   "option": "smirk",
+   "build": "",
+   "layer": "mouth",
+   "z": 72,
+   "outline": null,
+   "file": "walk/mouth/smirk.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "facial",
+   "option": "beard",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "walk/facial/beard.png",
+   "channels": [
+    "skin",
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "facial",
+   "option": "goatee",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "walk/facial/goatee.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "facial",
+   "option": "mustache",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "walk/facial/mustache.png",
+   "channels": [
+    "hair"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "facial",
+   "option": "stubble",
+   "build": "",
+   "layer": "facial",
+   "z": 74,
+   "outline": null,
+   "file": "walk/facial/stubble.png",
+   "channels": [
+    "skin"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "glasses",
+   "option": "eyepatch",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "walk/glasses/eyepatch.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "glasses",
+   "option": "goggles",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "walk/glasses/goggles.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "glasses",
+   "option": "mask",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "walk/glasses/mask.png",
+   "channels": [
+    "extra"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "glasses",
+   "option": "round",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "walk/glasses/round.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "glasses",
+   "option": "shades",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "walk/glasses/shades.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "glasses",
+   "option": "square",
+   "build": "",
+   "layer": "glasses",
+   "z": 85,
+   "outline": null,
+   "file": "walk/glasses/square.png",
+   "channels": [],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "backcap",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/backcap.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "bandana",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/bandana.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "beanie",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/beanie.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "bucket",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/bucket.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "cap",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/cap.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "crown",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/crown.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "headband",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/headband.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "hood",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/hood.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": false
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "ninja",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/ninja.png",
+   "channels": [
+    "hat"
+   ],
+   "fixed": true
+  },
+  {
+   "view": "walk",
+   "slot": "hat",
+   "option": "wizard",
+   "build": "",
+   "layer": "hat",
+   "z": 90,
+   "outline": "hat",
+   "file": "walk/hat/wizard.png",
+   "channels": [
+    "trim",
+    "hat"
+   ],
+   "fixed": false
+  }
+ ]
+}

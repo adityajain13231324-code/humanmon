@@ -462,6 +462,9 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			set_flag(out, "has_starter", false)
 		else:
 			set_flag(out, "stones")
+	# The Custom Hero's look (title menu -> Custom Hero). Only the player's pictures use it.
+	if typeof(d.get("avatar")) == TYPE_DICTIONARY:
+		out["avatar"] = AvatarLook.clean(d["avatar"])
 	# A Pagoda climb never survives a reload: back outside the door, climb forgotten (scripts/game/pagoda.gd).
 	Pagoda.clean(out)
 	return out

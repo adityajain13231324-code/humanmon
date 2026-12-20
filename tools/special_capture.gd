@@ -11,11 +11,25 @@ class FixtureMain extends Node:
 	var progress := {"story": {}}
 	var settings := {"battle_theme": "classic", "text_speed": "fast", "reduced_motion": false, "battle_speed": "2x"}
 
-	func sfx(_n: String) -> void:
-		pass
+	## Plays the game's sounds into the recording (each on its own player, so they overlap like in the game).
+	func sfx(n: String) -> void:
+		sfx_pitched(n, 1.0)
 
-	func sfx_pitched(_n: String, _p: float) -> void:
-		pass
+	func sfx_pitched(n: String, p: float) -> void:
+		var path := "res://assets/sfx/%s.wav" % n
+		if n.begins_with("sp_"):
+			path = "res://assets/sfx/special/%s.wav" % n
+		elif n.begins_with("storm_"):
+			path = "res://assets/sfx/storm/%s.wav" % n
+		if not ResourceLoader.exists(path):
+			return
+		var a := AudioStreamPlayer.new()
+		a.stream = load(path)
+		a.pitch_scale = p
+		a.volume_db = -4.0
+		add_child(a)
+		a.play()
+		a.finished.connect(a.queue_free)
 
 	func music(_n: String, _f := 0.0) -> void:
 		pass

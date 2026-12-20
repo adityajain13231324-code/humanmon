@@ -77,6 +77,7 @@ TESTS = [
     ("world_atmosphere_qa.gd", "day, night and weather", 5),
     ("settings_screen_regressions.gd", "OPTIONS", 5),
     ("title_look_regressions.gd", "the title screen", 5),
+    ("avatar_test.gd", "Custom Hero: the creator, every part, saves, the story as your own hero", 5),
     ("battle_ui_regressions.gd", "the battle screen", 8),
     ("battle_render_layers.gd", "how fighters are drawn in battle", 5),
     ("battle_impact_accessibility.gd", "hit flashes and Reduced Motion", 5),

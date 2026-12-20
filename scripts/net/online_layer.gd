@@ -88,8 +88,8 @@ func my_state() -> Dictionary:
 	if p != null:
 		s["cell"] = [p.cell.x, p.cell.y]
 	var story: Variant = ow.get("story")
-	if typeof(story) == TYPE_DICTIONARY and typeof(story.get("look")) == TYPE_DICTIONARY:
-		s["look"] = story["look"]   # from the character creator, when there is one
+	if typeof(story) == TYPE_DICTIONARY and typeof(story.get("avatar")) == TYPE_DICTIONARY:
+		s["look"] = AvatarLook.clean(story["avatar"])   # the Custom Hero's look, when there is one
 	return s
 
 
@@ -163,6 +163,23 @@ func _on_state(id: String, s: Dictionary) -> void:
 	if not a.moving:
 		a.face(str(s.get("facing", a.facing)))
 	(g["busy"] as Label).visible = bool(s.get("busy", false))
+	_apply_look(g, s.get("look"))
+
+
+## A friend playing as a Custom Hero shows as their own hero (no tint); everyone else as the usual one, tinted.
+func _apply_look(g: Dictionary, look: Variant) -> void:
+	var clean := AvatarLook.clean(look) if typeof(look) == TYPE_DICTIONARY and not (look as Dictionary).is_empty() else {}
+	var key := AvatarLook.key(clean) if not clean.is_empty() else ""
+	if str(g.get("look_key", "")) == key:
+		return
+	g["look_key"] = key
+	var a: Actor = g["actor"]
+	if clean.is_empty():
+		a.sprite.texture = load(PEOPLE % "player")
+		a.sprite.modulate = TINTS[int(_colour.get(str(g.get("id", "")), 0))]
+	else:
+		a.sprite.texture = AvatarPainter.texture(clean, "walk")
+		a.sprite.modulate = Color.WHITE
 
 
 func _on_said(from: String, d: Dictionary) -> void:
@@ -293,7 +310,7 @@ func _make_ghost(id: String, cell: Vector2i, facing: String) -> Dictionary:
 	dots.position = a.position + Vector2(-16, -80)
 	dots.visible = false
 	_tags.add_child(dots)
-	var g := {"actor": a, "queue": [], "tag": tag, "busy": dots}
+	var g := {"actor": a, "queue": [], "tag": tag, "busy": dots, "id": id}
 	ghosts[id] = g
 	return g
 

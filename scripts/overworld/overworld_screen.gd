@@ -246,7 +246,7 @@ func _build_world() -> void:
 	if map.is_blocked(c) or map.warp_at(c).get("kind", "") == "step":
 		var sp := map.spawn("home" if map.spawns.has("home") else "entrance")
 		c = Vector2i(int(sp[0]), int(sp[1]))
-	player = _make_actor("player", "person", load(PEOPLE % "player"), c, str(story.get("facing", "down")))
+	player = _make_actor("player", "person", AvatarPainter.player_walk(), c, str(story.get("facing", "down")))
 	# townspeople (some only live here before or after a story milestone)
 	_place_npcs_for_flags()
 	# Blots (beaten ones stay away until you leave Story Mode)

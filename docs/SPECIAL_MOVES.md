@@ -28,8 +28,20 @@ calm version with no flashes or shaking. Ten styles:
 | summon | a giant warrior (`shape: sword` for a blade) or a dragon (`shape: dragon`) rises behind the hero and strikes |
 | rush | the hero charges up and streaks through the foe three times, then the last blow |
 | rain | a ring of projectiles fills the sky over the foe and they all come down |
+| cyclone | the hero fires wires and spins around the foe faster and faster in a storm of blades, rises, everything freezes, then one diving cross-cut (9.4 s; Levi's Ackerman Cyclone) |
 
 Each special also picks colours (`c1` main, `c2` hot core, `c3` accent, `sky`) and a particle `motif`.
+
+## Sounds
+
+Every special has sound in sync with its animation: a title sting, a charge, the style's own sounds (beam roar, blade
+slices, a meteor falling, pillars bursting, a spinning disc, a giant rising, comet passes, a volley), an element layer
+picked from the motif (fire, ice, lightning, water, wind or magic) and a big impact. They are in `assets/sfx/special/`.
+`tools/make_special_sfx.py` makes all of them in code; `tools/import_special_sfx.py RAW_DIR` then puts the ElevenLabs
+takes (explosion, punches, sword, glass, ice) over the code-made ones of the same name.
+
+Levi's third special, Ackerman Cyclone, has power 200 (the highest a move can have). At the same level it takes about
+80 to 85% of a foe's HP, and a critical hit knocks it out.
 
 ## Changing them
 

@@ -266,7 +266,7 @@ func t_ultimate() -> void:
 	foe.max_hp = 999
 	foe.hp = 999
 	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
-	eq(actor.ultimate_meter, 20, "one exchange charges on damage dealt and received")
+	eq(actor.ultimate_meter, 2 * BattleEngine.ULTIMATE_PER_HIT, "one exchange charges on damage dealt and received")
 	actor.ultimate_meter = 95
 	BattleEngine.take_turn(s, {"kind": "move", "move": "punch"})
 	eq(actor.ultimate_meter, 100, "meter caps at 100")

@@ -1159,28 +1159,10 @@
   },
   {
    "id": "art_levi_ackerman_2",
-   "name": "Spin Storm",
-   "full_name": "Spin Storm",
-   "stone": "time",
-   "power": 160,
-   "pp": 1,
-   "description": "He spins on his wires into a whirl of blades and drives it into the foe.",
-   "art": {
-    "style": "vortex",
-    "motif": "blade",
-    "c1": "dff0ff",
-    "c2": "ffffff",
-    "c3": "6fd08a",
-    "sky": "0a100c",
-    "shape": "shuriken"
-   }
-  },
-  {
-   "id": "art_levi_ackerman_3",
    "name": "Spear Volley",
    "full_name": "Thunder Spears",
    "stone": "time",
-   "power": 190,
+   "power": 160,
    "pp": 1,
    "description": "Thunder spears fill the air over the foe, and they all go off.",
    "art": {
@@ -1188,6 +1170,23 @@
     "motif": "bullet",
     "c1": "ffb347",
     "c2": "fff2c4",
+    "c3": "6fd08a",
+    "sky": "0a100c"
+   }
+  },
+  {
+   "id": "art_levi_ackerman_3",
+   "name": "Cyclone",
+   "full_name": "Ackerman Cyclone",
+   "stone": "time",
+   "power": 200,
+   "pp": 1,
+   "description": "He fires his wires and spins around the foe, faster and faster, until he is a storm of blades. Then one last diving cross-cut. His most powerful attack.",
+   "art": {
+    "style": "cyclone",
+    "motif": "blade",
+    "c1": "dff0ff",
+    "c2": "ffffff",
     "c3": "6fd08a",
     "sky": "0a100c"
    }

@@ -114,18 +114,20 @@ func _run() -> void:
 	if title == null:
 		quit(1)
 		return
-	_check(_layout(title, 5, 220.0), "five choices centered with nonoverlapping click targets")
+	_check(_layout(title, 6, 220.0), "six choices centered with nonoverlapping click targets")
 	_check(root.gui_get_focus_owner() == title.buttons[0] and title.buttons[0].text == "Story Mode", "new story receives first focus")
 	await _capture("classic-fresh")
 	await _key(KEY_DOWN)
-	_check(root.gui_get_focus_owner() == title.buttons[1] and title.buttons[1].text == "Test Arena", "Down reaches Test Arena")
+	_check(root.gui_get_focus_owner() == title.buttons[1] and title.buttons[1].text == "Custom Hero", "Down reaches Custom Hero")
+	await _key(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == title.buttons[2] and title.buttons[2].text == "Test Arena", "Down again reaches Test Arena")
 	await _key(KEY_ENTER)
 	_check(str((_main.get("current") as Control).name) == "Arena", "Enter opens Test Arena")
 	_main.call("show_launch")
 	await _frames(5)
 	title = _main.get("current") as TitleMenu
 	await _set_in_options(title, "coastal", KEY_RIGHT, "options")
-	_check(_layout(title, 5, 32.0), "coastal fresh choices remain left-aligned")
+	_check(_layout(title, 6, 32.0), "coastal fresh choices remain left-aligned")
 	title.buttons[0].grab_focus()
 	await _capture("coastal-fresh")
 	var settings := _main.get("settings") as Dictionary
@@ -137,14 +139,14 @@ func _run() -> void:
 	_main.call("show_launch")
 	await _frames(5)
 	title = _main.get("current") as TitleMenu
-	_check(_layout(title, 7, 32.0) and title.buttons[0].text == "Continue Story", "coastal Continue and New Story fit")
+	_check(_layout(title, 8, 32.0) and title.buttons[0].text == "Continue Story", "coastal Continue and New Story fit")
 	await _capture("coastal-continue")
 	await _set_in_options(title, "classic", KEY_LEFT)
-	_check(_layout(title, 7, 220.0) and title.buttons[0].text == "Continue Story", "classic Continue and New Story fit")
+	_check(_layout(title, 8, 220.0) and title.buttons[0].text == "Continue Story", "classic Continue and New Story fit")
 	title.buttons[0].grab_focus()
 	await _capture("classic-continue")
 	title = await _boot()
-	_check(title.look == "classic" and _layout(title, 7, 220.0), "classic selection and story survive a restart")
+	_check(title.look == "classic" and _layout(title, 8, 220.0), "classic selection and story survive a restart")
 	var old := {"settings": {"battle_theme": "neon"}}
 	_check(SaveGame.save_file(_save_path, old) == "", "write disposable old-schema fixture")
 	title = await _boot()

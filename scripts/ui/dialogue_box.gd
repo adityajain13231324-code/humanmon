@@ -428,9 +428,12 @@ func _show_face(id: String, tag: String) -> void:
 			path = PORTRAIT_DIR + id + "_" + tag + ".png"
 		elif ResourceLoader.exists(PORTRAIT_DIR + id + ".png"):
 			path = PORTRAIT_DIR + id + ".png"
-	var has := path != ""
+	var custom: Texture2D = AvatarPainter.player_portrait(tag) if id == "player" else null
+	var has := path != "" or custom != null
 	_face_frame.visible = has
-	if has:
+	if custom != null:
+		_face.texture = custom
+	elif has:
 		_face.texture = load(path)
 	# the words move right to make room for the picture
 	var left := FACE_RECT.end.x + 12 if has else 18.0

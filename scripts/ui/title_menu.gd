@@ -57,6 +57,8 @@ func _row() -> Vector2:
 
 
 func _gap() -> float:
+	if buttons.size() > 7:   # Continue, Load, New Story, Custom Hero and the four others
+		return 24.0
 	return 27.0 if look == "classic" else 26.0
 
 
@@ -66,6 +68,8 @@ func _left() -> float:
 
 func _top() -> float:
 	var mid := (227.0 if buttons.size() > 6 else 231.0) if look == "classic" else 228.0
+	if buttons.size() > 7:
+		mid = 225.0
 	return roundf(mid - buttons.size() * _gap() * 0.5)
 
 

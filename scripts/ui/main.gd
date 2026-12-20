@@ -62,6 +62,11 @@ const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll"]
 ## Valgrim's storm (assets/sfx/storm/, made by tools/make_storm_sfx.py).
 const SFX_STORM := ["storm_thunder", "storm_rumble", "storm_charge", "storm_crack", "storm_zap", "storm_whoosh",
 	"storm_impact", "storm_howl"]
+## SPECIAL MOVES (assets/sfx/special/: tools/make_special_sfx.py, then ElevenLabs takes via tools/import_special_sfx.py).
+const SFX_SPECIAL := ["sp_title", "sp_charge_short", "sp_charge_long", "sp_beam", "sp_whoosh", "sp_zip", "sp_hit1", "sp_hit2",
+	"sp_hit3", "sp_boom", "sp_rumble", "sp_fall", "sp_slice", "sp_freeze", "sp_shatter", "sp_domain_open", "sp_domain_close",
+	"sp_erupt", "sp_spin", "sp_cyclone", "sp_giant", "sp_swing", "sp_comet", "sp_launch", "sp_rattle", "sp_fire", "sp_ice",
+	"sp_zap", "sp_magic", "sp_wind", "sp_water"]
 ## The owner's GBA-style sound pack (assets/sfx/gba/, from gba_rpg_sfx_pack_38.zip). A game sound listed here
 ## plays the pack's file instead of the built-in one; anything missing falls back to assets/sfx/<name>.wav.
 const SFX_PACK_DIR := "res://assets/sfx/gba/%s.wav"
@@ -140,6 +145,8 @@ var _help: Control
 var _options_box: Control
 var _toast_overlay := preload("res://scripts/ui/ui_toast.gd").new()
 var _story_slots_panel: SaveSlotsScreen
+## The Custom Hero picked in the creator, waiting for the new story to begin ({} = the usual hero).
+var pending_avatar: Dictionary = {}
 var _last_focus: Control
 var _help_rich: RichTextLabel
 
@@ -294,7 +301,7 @@ func _setup_sfx() -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
 			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
-		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL + SFX_STORM
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL + SFX_STORM + SFX_SPECIAL
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
@@ -306,6 +313,8 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/chapter2/%s.wav" % str(n).trim_prefix("ch2_")
 		if str(n).begins_with("storm_"):
 			path = "res://assets/sfx/storm/%s.wav" % n
+		if str(n).begins_with("sp_"):
+			path = "res://assets/sfx/special/%s.wav" % n
 		if str(n).begins_with("ch3_"):
 			path = "res://assets/sfx/chapter3/%s.wav" % str(n).trim_prefix("ch3_")
 		if n == "sable_charge_warning":
@@ -754,6 +763,8 @@ func show_errors(errors: Array) -> void:
 
 func show_launch() -> void:
 	_reset_story_session()
+	pending_avatar = {}
+	AvatarPainter.set_active({})
 	music("title")
 	ambience_stop()
 	battle_context = ""
@@ -789,6 +800,10 @@ func show_launch() -> void:
 		b_load.text = "Load Game"
 		b_load.pressed.connect(func(): open_story_slots("load", b_load))
 		story_buttons.insert(1, b_load)
+	var b_custom := Button.new()
+	b_custom.text = "Custom Hero"
+	b_custom.pressed.connect(show_character_creator)
+	story_buttons.append(b_custom)
 	var b_arena := Button.new()
 	b_arena.text = "Test Arena"
 	b_arena.pressed.connect(show_arena)
@@ -866,10 +881,39 @@ func show_story_intro() -> void:
 	_set_screen(s, true)
 
 
+## The Custom Hero screen (scripts/ui/character_creator.gd). Its START STORY button begins a new story,
+## name entry and opening included, as that hero. The look is all that changes.
+func show_character_creator() -> void:
+	music("menu" if has_music("menu") else "title")
+	ambience_stop()
+	var c := CharacterCreator.new()
+	c.main = self
+	c.name = "CharacterCreator"
+	c.finished.connect(func(look: Dictionary):
+		if has_active_story():
+			_confirm("Start a new story as this hero? Your current game moves to Previous Story. Manual slots stay untouched.",
+					func(): start_custom_story(look), c.bottom[-1])
+		else:
+			start_custom_story(look))
+	c.cancelled.connect(show_launch)
+	_set_screen(c, true)
+	GauntletUI.menu_enter(c, self)
+
+
+## Name entry and the opening, then the story, as a Custom Hero.
+func start_custom_story(look: Dictionary) -> void:
+	pending_avatar = AvatarLook.clean(look)
+	AvatarPainter.set_active(pending_avatar)
+	show_story_intro()
+
+
 ## Starts a fresh story only after safely stashing the current story, if present.
 func begin_story(player_name: String) -> void:
 	var story := Story.new_story(player_name)
 	Story.set_flag(story, "intro_done")
+	if not pending_avatar.is_empty():
+		story["avatar"] = pending_avatar.duplicate(true)
+		pending_avatar = {}
 	var err := _activate_story(story)
 	if not err.is_empty():
 		save_warning = "Couldn't start a new story. Your current game was kept."
@@ -984,6 +1028,7 @@ func show_overworld() -> void:
 	# the overworld picks its own music and background sounds (town, night, rain, rooms): see Atmosphere
 	battle_context = ""
 	ambience_hushed = false
+	AvatarPainter.set_active((progress.get("story", {}) as Dictionary).get("avatar"))
 	var o: Control = OVERWORLD_SCRIPT.new()
 	o.set("main", self)
 	_set_screen(o, true)

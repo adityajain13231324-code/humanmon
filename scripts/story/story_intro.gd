@@ -7,8 +7,6 @@ extends Control
 ## Esc skips the cutscene. Pictures: assets/story/ (made by tools/make_cutscene.py).
 
 const LAYOUT_PATH := "res://data/story/cutscene.json"
-const PLAYER_PLAIN := preload("res://assets/overworld/people/player_plain.png")
-const PLAYER := preload("res://assets/overworld/people/player.png")
 const TOWN_TEX := preload("res://assets/story/night_town.png")
 const NIGHT_TEX := preload("res://assets/story/bedroom_night.png")
 const MORNING_TEX := preload("res://assets/story/bedroom_morning.png")
@@ -521,7 +519,7 @@ func _bedroom(night: bool) -> Dictionary:
 	room.texture = NIGHT_TEX if night else MORNING_TEX
 	_stage.add_child(room)
 	var boy := Sprite2D.new()
-	boy.texture = PLAYER_PLAIN if night else PLAYER
+	boy.texture = AvatarPainter.player_walk(night)   # the usual hero, or the Custom Hero being started
 	boy.hframes = 3
 	boy.vframes = 4
 	boy.frame = 3 if night else 0      # night: looking out of the window. Morning: facing you.

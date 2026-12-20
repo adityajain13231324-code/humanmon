@@ -134,6 +134,7 @@ func run() -> void:
 	await shot("01_launch")
 	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Story Mode", "the start screen focuses Story Mode first")
 	await key(KEY_DOWN)
+	await key(KEY_DOWN)   # past Custom Hero
 	await key(KEY_ENTER)
 	check(screen().name == "Arena", "Down + Enter on the start screen opens the arena")
 	var enc_desc: Label = screen().get("_enc_desc")
@@ -366,8 +367,8 @@ func run() -> void:
 	# Help from the start screen
 	main.call("show_launch")
 	await frames(3)
-	await key(KEY_DOWN)
-	await key(KEY_DOWN)
+	for i in 3:   # past Custom Hero and Test Arena
+		await key(KEY_DOWN)
 	await key(KEY_Z)
 	await shot("12_help")
 	var hr: RichTextLabel = main.get("_help_rich")
@@ -380,7 +381,7 @@ func run() -> void:
 	# OPTIONS screen: rows of settings, changed with the keys
 	main.call("show_launch")
 	await frames(3)
-	for i in 3:
+	for i in 4:   # Custom Hero, Test Arena, Controls & Help, Options
 		await key(KEY_DOWN)
 	await key(KEY_Z)
 	await frames(2)

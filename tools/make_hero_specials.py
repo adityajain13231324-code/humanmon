@@ -102,8 +102,8 @@ S = {
   ("Shrine", "Cursed Shrine", "domain", "blade", "shrine", "ff3b3b", "ffffff", "ffd36a", "0c0202", "A shrine of blades rises, and everything inside it is cut, over and over.")],
  "levi_ackerman": [
   ("Titan Hunt", "Titan Hunter", "slash", "blade", "", "dff0ff", "ffffff", "6fd08a", "0a100c", "Steel wire, two blades and one blur. The cuts open a second later."),
-  ("Spin Storm", "Spin Storm", "vortex", "blade", "shuriken", "dff0ff", "ffffff", "6fd08a", "0a100c", "He spins on his wires into a whirl of blades and drives it into the foe."),
-  ("Spear Volley", "Thunder Spears", "rain", "bullet", "", "ffb347", "fff2c4", "6fd08a", "0a100c", "Thunder spears fill the air over the foe, and they all go off.")],
+  ("Spear Volley", "Thunder Spears", "rain", "bullet", "", "ffb347", "fff2c4", "6fd08a", "0a100c", "Thunder spears fill the air over the foe, and they all go off."),
+  ("Cyclone", "Ackerman Cyclone", "cyclone", "blade", "", "dff0ff", "ffffff", "6fd08a", "0a100c", "He fires his wires and spins around the foe, faster and faster, until he is a storm of blades. Then one last diving cross-cut. His most powerful attack.", 200)],
  "geralt": [
   ("Igni Blaze", "Igni Inferno", "pillar", "flame", "", "ff7a2a", "fff0c0", "ffd36a", "140806", "The sign of fire, cast at full strength: columns of flame race to the foe."),
   ("Aard Storm", "Aard Tempest", "vortex", "orb", "", "9fd8ff", "ffffff", "dff0ff", "0a1018", "A wall of force spins into a storm and slams the foe."),
@@ -281,13 +281,14 @@ def main():
         assert hid in chars, hid
         ids = []
         for i, r in enumerate(rows):
-            name, full, style, motif, shape, c1, c2, c3, sky, text = r
+            name, full, style, motif, shape, c1, c2, c3, sky, text = r[:10]
+            power = r[10] if len(r) > 10 else POWER[i]
             assert len(name) <= 12, name
             mid = "art_%s_%d" % (hid, i + 1)
             art = {"style": style, "motif": motif, "c1": c1, "c2": c2, "c3": c3, "sky": sky}
             if shape:
                 art["shape"] = shape
-            moves.append({"id": mid, "name": name, "full_name": full, "stone": chars[hid]["stone"], "power": POWER[i], "pp": 1,
+            moves.append({"id": mid, "name": name, "full_name": full, "stone": chars[hid]["stone"], "power": power, "pp": 1,
                           "description": text, "art": art})
             ids.append(mid)
         heroes[hid] = ids
