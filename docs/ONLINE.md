@@ -36,15 +36,14 @@ The game finds the server in this order: `--online-server=URL` after `--` on the
 `HUMANMON_SERVER` environment variable, `?server=URL` on the web page, then `"server"` in `data/online.json`.
 Empty means online play is off and the ONLINE screen says so.
 
-### Put it online (Render, free)
+### The live server
 
-`render.yaml` is ready. In Render: **New > Blueprint**, pick the `humanmon` repo, and deploy. It runs on the free
-plan in Singapore (closest to India), from the `main` branch, and only redeploys when files in
-`tools/online_server/` change. Then put its address (like `https://humanmon-online.onrender.com`) into
-`data/online.json` as `"server"`.
+Running on Render (free plan, Singapore) at `https://humanmon-online.onrender.com`, set up from `render.yaml`
+on Dec 20 2026. It deploys from `main` and only redeploys when files in `tools/online_server/` change.
+`data/online.json` points the game at it. `/health` answers with the number of rooms and players.
 
 Free plan limits: it sleeps after 15 minutes with nobody connected and takes about a minute to wake. 750 free
-hours a month, which is more than one always-on server uses.
+hours a month are shared by every free service in the Render workspace.
 
 ### Try it on one PC
 

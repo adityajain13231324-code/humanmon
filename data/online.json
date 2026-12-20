@@ -1,4 +1,4 @@
 {
-  "server": "",
-  "note": "Address of the HUMANMON room server (tools/online_server), like https://humanmon-online.onrender.com. Empty = online play is off. For testing on one PC, run the server and start the game with --online-server=http://localhost:8080"
+  "server": "https://humanmon-online.onrender.com",
+  "note": "Address of the HUMANMON room server (tools/online_server, hosted on Render, free plan). Empty = online play is off. For testing on one PC without it, run the server and start the game with --online-server=http://localhost:8080"
 }
