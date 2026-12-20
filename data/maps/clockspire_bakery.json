@@ -123,6 +123,7 @@
  "overlays": [
   {
    "texture": "res://assets/overworld/kit/chapter3/props/cake.png",
+   "foot": 6,
    "x": 220,
    "y": 152,
    "show_if": "clock_warden_defeated"

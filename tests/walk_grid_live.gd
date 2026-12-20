@@ -126,6 +126,40 @@ func run() -> void:
 	w = await setup("clockspire_old_quarter", Vector2i(5, 23), "up")
 	if w != null:
 		await walk_line(w, Vector2i(5, 23), ["up", "up", "down", "down"], "Up beside the Old Quarter clocks")
+	# --- Grand Library Stacks: a tall rolling shelf stands in front of you when you pass behind it (the owner's
+	# second report: the player was drawn on top of the east shelf after the crank turned it to nine o'clock)
+	Story.set_flag(story, "library_hour_9")
+	w = await setup("library_stacks", Vector2i(11, 6), "right")
+	if w != null:
+		var shelf: Sprite2D = null
+		for pair: Array in w.get("_overlays"):
+			var o: Dictionary = pair[1]
+			if o.get("shelf", "") == "east" and o.get("show_if", "") == "library_hour_9":
+				shelf = pair[0]
+		check(shelf != null and shelf.visible and shelf.get_parent() == w.get("_actors"), "The rolled east shelf is sorted with the people")
+		check(w.map.is_blocked(Vector2i(12, 7)) and w.map.is_blocked(Vector2i(12, 8)), "The rolled shelf's foot is solid")
+		await step(w, "right")
+		check(w.player.cell == Vector2i(12, 6), "You can squeeze behind the rolled shelf to the east nook")
+		check(shelf != null and shelf.position.y > w.player.position.y, "Behind the shelf, the shelf is drawn over you")
+		for _i in 12:
+			await process_frame
+		check(shelf != null and shelf.self_modulate.a < 0.6, "The shelf turns see-through while you stand behind it")
+		await shot("03_library_behind_east_shelf")
+		w.player.place(Vector2i(12, 9))
+		check(shelf != null and shelf.position.y < w.player.position.y, "In front of the shelf, you are drawn over it")
+		for _i in 12:
+			await process_frame
+		check(shelf != null and is_equal_approx(shelf.self_modulate.a, 1.0), "The shelf is solid again once you step out")
+		await shot("04_library_in_front_of_east_shelf")
+	# --- Clockspire: the fountain's spray stands in front of you when you walk behind it
+	w = await setup("clockspire", Vector2i(21, 16), "down")
+	if w != null:
+		var fountain: Sprite2D = null
+		for pair: Array in w.get("_overlays"):
+			if str((pair[1] as Dictionary)["texture"]).ends_with("fountain_frozen.png"):
+				fountain = pair[0]
+		check(fountain != null and fountain.get_parent() == w.get("_actors") and fountain.position.y > w.player.position.y,
+			"Behind the Clockspire fountain, its spray is drawn over you")
 	_end()
 
 

@@ -707,12 +707,14 @@
   },
   {
    "texture": "res://assets/overworld/kit/chapter3/props/fountain_frozen.png",
+   "foot": 18,
    "x": 648,
    "y": 508,
    "hide_if": "clock_warden_defeated"
   },
   {
    "texture": "res://assets/overworld/kit/chapter3/props/fountain_running.png",
+   "foot": 18,
    "x": 648,
    "y": 508,
    "show_if": "clock_warden_defeated",

@@ -922,6 +922,14 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   pocket).
 - Tests: `tests/walk_grid_test.py` (no blocked empty plot cell, the owner's spot) and `tests/walk_grid_live.gd`
   (walks those spots on the real overworld screen; windowed with `HUMANMON_TEST_ARTIFACTS` it saves pictures).
+- Second report (same day): in the Grand Library Stacks the player stood on top of the east rolling shelf. The
+  moving shelves are map overlays drawn under everyone, so walking behind their tall part drew you over them. Now an
+  overlay with "blocks" (or a "foot" row) is sorted with the people at its foot row: behind it you are hidden, in
+  front of it you are drawn over it, and it turns half see-through while it covers you (the east nook is still
+  reached by squeezing behind the rolled shelf). "foot" was added to the Clockspire fountain (row 18) and the
+  bakery's cake (row 6), and the parked rail cart on the North Rail siding now "blocks" (19,2) and (20,2).
+  Static tall furniture in the rooms and towns already puts its top in the map's above layer, so it was fine.
+  Test: `tests/walk_grid_live.gd` (the shelf, the fountain).
 
 ## Battle music everywhere (Dec 20 2026)
 - Every battle start goes through `main.battle_music(wants)`: the fighter's own song first (a Warden's, a guardian's,

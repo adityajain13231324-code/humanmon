@@ -317,6 +317,7 @@
   },
   {
    "texture": "res://assets/overworld/kit/chapter3/props/handcar.png",
+   "blocks": [[19, 2], [20, 2]],
    "x": 624,
    "y": 44,
    "show_if": "rail_span3_fixed"

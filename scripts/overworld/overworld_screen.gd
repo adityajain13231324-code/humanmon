@@ -66,6 +66,8 @@ var _actors: Node2D
 var _anim: AnimLayer
 var _flash: ColorRect
 var _overlays: Array = []   # [Sprite2D, map entry] for the map's story overlays
+var _furniture: Array[Sprite2D] = []   # overlays with "blocks", waiting for the y-sorted actor layer
+var _sorted_props: Array[Sprite2D] = []   # those overlays once sorted: they turn see-through while you stand behind them
 var _door_textures: Array[Texture2D] = []   # the town pictures a DoorOpening copies the door from
 var _banner: PanelContainer
 var _held_keys: Dictionary = {}       # physical input -> direction
@@ -220,6 +222,11 @@ func _build_world() -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	_world.add_child(_actors)
+	_sorted_props.clear()
+	for sp: Sprite2D in _furniture:
+		_actors.add_child(sp)
+		_sorted_props.append(sp)
+	_furniture.clear()
 	_build_reveal_walls()
 	_refresh_step_gaps()
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
@@ -786,6 +793,7 @@ func _place_npcs_for_flags() -> void:
 ## Pictures on the map that come and go with the story (a map's "overlays"): the Rift over the Skysteps shows until
 ## its Warden is beaten, then a thin scar shows instead. "pulse" makes one breathe gently and "spin" turns one about
 ## its middle (degrees per second); neither moves with Reduced Motion. "front" draws one over the map's above layer.
+## "blocks" cells are solid while it shows, and "foot" (or the lowest "blocks" row) sorts it with the people.
 func _build_overlays(front: bool) -> void:
 	for o: Dictionary in map.overlays:
 		if bool(o.get("front", false)) != front:
@@ -797,7 +805,19 @@ func _build_overlays(front: bool) -> void:
 		sp.texture = tex
 		sp.centered = false
 		sp.position = Vector2(float(o.get("x", 0)), float(o.get("y", 0)))
-		_world.add_child(sp)
+		if not front and (o.has("foot") or not (o.get("blocks", []) as Array).is_empty()):
+			# Solid furniture (the Grand Library's tall moving shelves, the Clockspire fountain) is sorted with the
+			# people: its "foot" row (else its bottom row of "blocks" cells) is where it stands, so you pass behind
+			# the tall part above it and in front of it below.
+			var foot := int(o.get("foot", 0))
+			for c in o.get("blocks", []):
+				foot = maxi(foot, int(c[1]))
+			var foot_y := Actor.feet(Vector2i(0, foot)).y
+			sp.offset = Vector2(0, sp.position.y - foot_y)
+			sp.position.y = foot_y
+			_furniture.append(sp)
+		else:
+			_world.add_child(sp)
 		if o.has("spin"):   # turns about its middle, degrees per second (windmill sails); still with Reduced Motion
 			sp.centered = true
 			sp.position += tex.get_size() / 2.0
@@ -810,6 +830,18 @@ func _build_overlays(front: bool) -> void:
 			tw.tween_property(sp, "modulate", Color(1, 1, 1, 1), 1.2).set_trans(Tween.TRANS_SINE)
 		_overlays.append([sp, o])
 	_refresh_overlays()
+
+
+## A tall prop sorted with the people (a rolling shelf) hides you completely when you step behind it, so it turns
+## half see-through while it covers you.
+func _see_through_props() -> void:
+	var me := Rect2(player.position + Vector2(-12, -44), Vector2(24, 44))
+	for sp: Sprite2D in _sorted_props:
+		var covers := sp.visible and sp.position.y > player.position.y \
+			and Rect2(sp.position + sp.offset, sp.texture.get_size()).intersects(me)
+		var a := 0.5 if covers else 1.0
+		if not is_equal_approx(sp.self_modulate.a, a):
+			sp.self_modulate.a = move_toward(sp.self_modulate.a, a, 0.08)
 
 
 func _refresh_overlays(animate := false) -> void:
@@ -965,6 +997,7 @@ func _process(delta: float) -> void:
 		_flash.visible = _flash.color.a > 0.002   # an unseen full-screen rect still costs a full-screen draw
 	if player == null:
 		return
+	_see_through_props()
 	for dir: String in _suppressed_dirs.keys():
 		if not Input.is_action_pressed("ui_" + dir):
 			_suppressed_dirs.erase(dir)
