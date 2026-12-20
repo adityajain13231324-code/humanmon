@@ -125,6 +125,16 @@ func advance_until(modes: Array, cap: int = 60) -> void:
 		n += 1
 
 
+## Presses Down on the start screen until the button with this text has focus (the list grows as features are
+## added, so the walkthrough looks for its button instead of counting presses).
+func down_to(text: String) -> void:
+	for _i in 12:
+		var f := main.get_viewport().gui_get_focus_owner()
+		if f is Button and (f as Button).text == text:
+			return
+		await key(KEY_DOWN)
+
+
 func run() -> void:
 	# battle messages type out; the test reads each message whole, so the arena part uses instant text
 	(main.get("settings") as Dictionary)["text_speed"] = "instant"
@@ -133,8 +143,7 @@ func run() -> void:
 	(main.get("settings") as Dictionary)["battle_speed"] = "2x"
 	await shot("01_launch")
 	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Story Mode", "the start screen focuses Story Mode first")
-	await key(KEY_DOWN)
-	await key(KEY_DOWN)   # past Custom Hero
+	await down_to("Test Arena")
 	await key(KEY_ENTER)
 	check(screen().name == "Arena", "Down + Enter on the start screen opens the arena")
 	var enc_desc: Label = screen().get("_enc_desc")
@@ -367,8 +376,7 @@ func run() -> void:
 	# Help from the start screen
 	main.call("show_launch")
 	await frames(3)
-	for i in 3:   # past Custom Hero and Test Arena
-		await key(KEY_DOWN)
+	await down_to("Controls & Help")
 	await key(KEY_Z)
 	await shot("12_help")
 	var hr: RichTextLabel = main.get("_help_rich")
@@ -381,8 +389,7 @@ func run() -> void:
 	# OPTIONS screen: rows of settings, changed with the keys
 	main.call("show_launch")
 	await frames(3)
-	for i in 4:   # Custom Hero, Test Arena, Controls & Help, Options
-		await key(KEY_DOWN)
+	await down_to("Options")
 	await key(KEY_Z)
 	await frames(2)
 	var opts: Variant = main.get("_options_box")
