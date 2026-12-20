@@ -135,6 +135,33 @@ func down_to(text: String) -> void:
 		await key(KEY_DOWN)
 
 
+## On the battle screen's main ring, waits until the screen is ready for input, then moves the cursor with the arrow
+## keys until `label` (FIGHT, GUARD, SPECIAL, TEAM, ITEMS, YIELD) has focus. Counting presses from wherever the cursor
+## happened to be made this walkthrough fail now and then when the screen was slow to settle.
+const RING := ["FIGHT", "GUARD", "SPECIAL", "TEAM", "ITEMS", "YIELD"]
+
+
+func ring_to(label: String) -> void:
+	for _i in 240:
+		if mode() == "main" and not bool(screen().get("_busy")) and not bool(screen().get("_waiting")):
+			break
+		await frames(1)
+	await frames(3)
+	# the ring is two rows of three: FIGHT GUARD SPECIAL / TEAM ITEMS YIELD. Go to FIGHT, then across and down.
+	var at := RING.find(label)
+	await key(KEY_LEFT)
+	await key(KEY_LEFT)
+	var now := main.get_viewport().gui_get_focus_owner()
+	if now is Button and RING.find((now as Button).text) >= 3:
+		await key(KEY_UP)
+	for _i in at % 3:
+		await key(KEY_RIGHT)
+	if at >= 3:
+		await key(KEY_DOWN)
+	var f := main.get_viewport().gui_get_focus_owner()
+	check(f is Button and (f as Button).text == label, "the arrow keys reach %s on the battle ring" % label)
+
+
 func run() -> void:
 	# battle messages type out; the test reads each message whole, so the arena part uses instant text
 	(main.get("settings") as Dictionary)["text_speed"] = "instant"
@@ -266,7 +293,7 @@ func run() -> void:
 	eq_check(labels, ["FIGHT", "GUARD", "SPECIAL", "TEAM", "ITEMS", "YIELD"], "main menu has the 6 buttons")
 
 	# GUARD -> Block / Dodge / Counter (Dodge and Counter still locked at level 2)
-	await key(KEY_RIGHT)
+	await ring_to("GUARD")
 	await key(KEY_Z)
 	check(mode() == "guard", "GUARD opens the guard menu")
 	var gb: Array = []
@@ -282,8 +309,7 @@ func run() -> void:
 	check(mode() == "main", "Esc leaves the guard menu")
 
 	# SPECIAL -> TRANSFORM
-	await key(KEY_RIGHT)
-	await key(KEY_RIGHT)
+	await ring_to("SPECIAL")
 	await key(KEY_Z)
 	check(mode() == "special", "SPECIAL opens the special menu")
 	check((screen().get("_side_info") as RichTextLabel).text.contains("War Machine Armor"), "Transform info names the new form")
@@ -299,8 +325,7 @@ func run() -> void:
 	check(st().fighter(0).transformed, "Iron Man stays transformed")
 
 	# ITEMS -> Small Potion -> Iron Man
-	await key(KEY_DOWN)
-	await key(KEY_RIGHT)
+	await ring_to("ITEMS")
 	await key(KEY_Z)
 	check(mode() == "items", "ITEMS opens the bag")
 	await shot("15_items")
@@ -314,9 +339,7 @@ func run() -> void:
 	check(int(st().bag.get("small_potion", 0)) == 2, "one Small Potion used")
 
 	# YIELD -> confirm -> arena
-	await key(KEY_DOWN)
-	await key(KEY_RIGHT)
-	await key(KEY_RIGHT)
+	await ring_to("YIELD")
 	await key(KEY_Z)
 	check(mode() == "confirm_quit", "YIELD asks to confirm")
 	await key(KEY_DOWN)
@@ -330,7 +353,7 @@ func run() -> void:
 	(arena.get("_start") as Button).grab_focus()
 	await key(KEY_Z)
 	await advance_until(["main"])
-	await key(KEY_DOWN)
+	await ring_to("TEAM")
 	await key(KEY_Z)
 	check(mode() == "team", "TEAM opens the team list")
 	await shot("08_team")
@@ -341,9 +364,7 @@ func run() -> void:
 	check(st().fighter(0).def.id == "captain_america", "Captain America is now fighting")
 
 	# Boss, keyboard only: always press Z (FIGHT -> first move, or first Humanmon when one is knocked out).
-	await key(KEY_DOWN)
-	await key(KEY_RIGHT)
-	await key(KEY_RIGHT)
+	await ring_to("YIELD")
 	await key(KEY_Z)
 	await key(KEY_DOWN)
 	await key(KEY_Z)
@@ -896,6 +917,10 @@ func gemini_rooms(story: Dictionary) -> void:
 	story["facing"] = "left"
 	main.call("show_overworld")
 	await frames(20)
+	for _i in 240:   # a door fade or a line said on arrival can still be running: the walk starts once it's done
+		if not ow().busy and not ow().player.moving:
+			break
+		await frames(1)
 	var start: Vector2i = ow().player.cell
 	Input.action_press("ui_left")
 	var gaps := 0
