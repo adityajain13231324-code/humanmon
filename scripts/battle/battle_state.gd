@@ -46,6 +46,9 @@ var hits := 0                 # attacks so far: keeps each attack's roll differe
 ## hero in each of the two places on each side (-1 = empty). In a double battle `active` is only who is acting or
 ## being looked at right now; slots is the field.
 var double := false
+## The hidden Creator's mirror match (scripts/battle/creator_mirror.gd): his copies of your team, his smarter play.
+var mirror := false
+var mirror_switches := 0
 var slots: Array = [[0, -1], [0, -1]]
 
 
@@ -104,6 +107,8 @@ func clone() -> BattleState:
 	s.luck = luck
 	s.hits = hits
 	s.double = double
+	s.mirror = mirror
+	s.mirror_switches = mirror_switches
 	s.slots = [(slots[0] as Array).duplicate(), (slots[1] as Array).duplicate()]
 	return s
 

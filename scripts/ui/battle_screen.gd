@@ -898,7 +898,12 @@ func _creator_line(id: String) -> void:
 	if words == "":
 		return
 	CreatorVoice.play(main, id)
-	var line := "%s: \"%s\"" % ["ADI" if CreatorVoice.form(id) == "unmasked" else "CREATOR", words]
+	var speaker := "CREATOR"
+	if CreatorVoice.form(id) == "unmasked":
+		for f: Fighter in state.teams[1]:
+			if f.def.id == CreatorVoice.UNMASKED:
+				speaker = f.def.name.to_upper()   # his void form has your name
+	var line := "%s: \"%s\"" % [speaker, words]
 	log_lines.append(line)
 	await _say(line)
 

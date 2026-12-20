@@ -6,12 +6,12 @@
    "talk": [
     {
      "lines": [
-      "(He's busy drawing. Talk to him again.)"
+      "(He keeps drawing. He knows you're there.)"
      ]
     }
    ],
    "after_battle": [
-    "(He laughs and sits down on the floor of his own page.)"
+    "(He doesn't look at you. The ink at his feet is still moving.)"
    ]
   }
  },
@@ -24,11 +24,11 @@
    "A desk lamp. It's the only warm light in the whole Margin."
   ],
   "margin_notes": [
-   "Sticky notes, covered in tiny writing:",
-   "\"Fix the bug where Pip walks through walls.\" \"More heroes!!\" \"Sleep???\" (That one is crossed out.)"
+   "Sticky notes, covered in tiny red writing:",
+   "\"They're getting stronger.\" \"Too strong.\" \"Erase them?\" (That last one is underlined twice.)"
   ],
   "margin_page_a": [
-   "A crumpled page. You smooth it out: a hero drawn as a sandwich, with a cape.",
+   "A crumpled page: a hero, drawn and then scribbled out so hard the pen tore through the paper.",
    "Across it, in red: \"NO.\""
   ],
   "margin_page_b": [

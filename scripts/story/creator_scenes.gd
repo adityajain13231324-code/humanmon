@@ -122,7 +122,7 @@ static func meet(main: Node, ow: Control, a: Actor) -> bool:
 	if Story.has(story, FLAG):
 		a.face(TownMap.dir_name(_toward(player.cell - a.cell)))
 		await speak(main, dialog, "creator_after")
-		await dialog.say(["(He goes back to his drawing. You think he's smiling.)"])
+		await dialog.say(["(He goes back to his drawing. The pen scratches louder than it should.)"])
 		a.face("up")
 		ow.set("busy", false)
 		return true
@@ -133,11 +133,9 @@ static func meet(main: Node, ow: Control, a: Actor) -> bool:
 	a.face(TownMap.dir_name(_toward(player.cell - a.cell)))
 	a.show_emote("...", 0.8)
 	await speak(main, dialog, "creator_intro_1")
-	await dialog.say(["(Two points of gold light look out from under the hood.)"])
-	await speak(main, dialog, "creator_intro_2")
-	await speak(main, dialog, "creator_intro_3")
+	await dialog.say(["(Two points of gold light look out from under the hood. They don't blink.)"])
 	await dialog.say(["(He lifts the gold pen. It's as tall as he is. Every line on the page leans toward it.)"])
-	await speak(main, dialog, "creator_intro_4")
+	await speak(main, dialog, "creator_intro_2")
 	var party: Array = story.get("party", [])
 	var choice := 1
 	if not party.is_empty():
@@ -148,6 +146,10 @@ static func meet(main: Node, ow: Control, a: Actor) -> bool:
 		await _end(main, ow)
 		ow.set("busy", false)
 		return true
+	# his copies come in at full strength, so he fills your team back in first: a fair fight
+	ow.call("_heal_team")
+	await dialog.say(["(He flicks the pen. Your team's wounds fill back in, like ink soaking into paper.)",
+		"(Then the ink keeps moving. It pools at his feet and starts to take the shape of your team.)"])
 	if not (ow.call("_save") as String).is_empty():
 		await dialog.say(["The challenge could not be saved. Try again when saving is available."])
 		a.face("up")
@@ -178,11 +180,11 @@ static func after(main: Node, ow: Control) -> void:
 		a.face(TownMap.dir_name(_toward(player.cell - a.cell)))
 	await dialog.say([
 		"(The pages stop spinning and drift down like snow.)",
-		"(The ink around him settles. Without the hood he just looks... tired. And kind of happy.)",
+		"(The ink around him settles. The red in his eyes dims to a low ember. He is already sketching the rematch.)",
 	])
-	await speak(main, dialog, "creator_defeat_2")
+	await speak(main, dialog, "creator_after")
 	await dialog.say([
-		"(He holds out the gold pen, then thinks better of it and gives you a handful of supplies instead.)",
+		"(Without looking up, he flicks a handful of supplies across the floor to you.)",
 	])
 	var story := _story(main)
 	var bag: Dictionary = story.get_or_add("bag", {})

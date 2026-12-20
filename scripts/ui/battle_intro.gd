@@ -48,7 +48,7 @@ class Front extends Control:
 func setup(trainer: String, feet: Vector2, player_spot: Vector2, speed_scale: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	speed = maxf(0.1, speed_scale)
-	var path := TRAINER_DIR % trainer.to_lower()
+	var path := TRAINER_DIR % trainer.to_lower().replace(" ", "_")
 	if trainer != "" and ResourceLoader.exists(path):
 		trainer_tex = load(path)
 	player_tex = AvatarPainter.player_summon()   # PLAYER_STRIP, or the Custom Hero's own strip

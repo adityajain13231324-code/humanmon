@@ -179,7 +179,7 @@
    "charge_move": "creator_the_end",
    "charge_every": 4,
    "rewind_every": 5,
-   "arrival": "The hood burns away. The pages say his name: %s.",
+   "arrival": "The ink rises, eyes burning red. It wears your name: %s.",
    "rewind_text": "%s presses UNDO! His wounds un-happen.",
    "rewind_warn": "%s reaches for UNDO! Next turn's damage will be undone. GUARD or heal!",
    "description": "Secret boss, second form: the Creator without his hood. Every 4th turn he writes The End (GUARD), and every 5th turn he presses UNDO on the damage you just did."

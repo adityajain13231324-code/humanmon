@@ -5,6 +5,7 @@
  "height": 14,
  "tile": 32,
  "indoor": true,
+ "ambience": "the_margin",
  "music": "the_margin",
  "music_fallback": "grand_library",
  "ground": "res://assets/overworld/creator/the_margin_ground.png",
