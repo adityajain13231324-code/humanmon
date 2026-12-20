@@ -1,10 +1,12 @@
 extends SceneTree
 ## Exercises an authored trainer interrupted before a result using a disposable save.
+## Trainers start their battle straight after their lines, with no YES / NOT YET question (owner, 2026-12-20).
 const MAIN := preload("res://scenes/boot/main.tscn")
 var checks := 0
 var failures := 0
 var save := "user://route_checkpoint_%d.json" % Time.get_ticks_usec()
 var main: Control
+var questions := 0   # YES / NOT YET boxes seen
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -20,6 +22,7 @@ func settle(w: OverworldScreen, choice := 0) -> void:
 		if not is_instance_valid(w) or main.get("current") != w or not w.busy:
 			break
 		if bool(w.dialog.get("_choosing")):
+			questions += 1
 			w.dialog.emit_signal("_picked", choice)
 		elif w.dialog.active:
 			w.dialog.emit_signal("_next")
@@ -63,11 +66,7 @@ func _run() -> void:
 	# Moving already updates in-memory position, but there is no auto-save on ordinary steps.
 	story["pos"] = [near.x, near.y]
 	story["facing"] = "up"
-	w.call("_interact")
-	await settle(w, 1)
-	var declined: Dictionary = SaveGame.load_file(save, content)["progress"]["story"]
-	check(main.get("current") == w and not Story.has(declined, "route1_mara_won"), "Decline stays in the field and does not mark a victory")
-	# Recreate a first approach without the checkpoint written by the earlier dialogue.
+	# A first approach without the checkpoint written by any earlier dialogue.
 	story["pos"] = [23, 34]
 	main.call("save_now")
 	story["pos"] = [near.x, near.y]
@@ -75,11 +74,15 @@ func _run() -> void:
 	w.call("_interact")
 	await settle(w, 0)
 	check(main.get("current") == w and not w.busy, "A blocked save cannot start an uncheckpointed trial")
+	var declined: Dictionary = SaveGame.load_file(save, content)["progress"]["story"]
+	check(not Story.has(declined, "route1_mara_won"), "A blocked start does not mark a victory")
 	main.set("save_path", save)
+	questions = 0
 	w.call("_interact")
 	await settle(w, 0)
 	var trial: Variant = main.get("current")
-	check(trial != w and trial.get("encounter_id") == "route1_mara", "Accept enters the authored battle")
+	check(trial != w and trial.get("encounter_id") == "route1_mara", "Talking to Mara starts her battle")
+	check(questions == 0, "No YES / NOT YET question before a trainer battle (%d asked)" % questions)
 	var loaded: Dictionary = SaveGame.load_file(save, content)["progress"]["story"]
 	check(loaded["map"] == "route1" and loaded["pos"] == [near.x, near.y] and loaded["facing"] == "up", "An interruption restarts in front of the trainer, not at the trail entrance")
 	check(not Story.has(loaded, "route1_mara_won") and int(loaded["hp"]["iron_man"]) == 7 and loaded["bag"] == story["bag"], "Checkpoint grants no victory, healing, or item use")
