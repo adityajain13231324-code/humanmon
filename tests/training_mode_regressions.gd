@@ -86,7 +86,7 @@ func _engine(db: ContentDB) -> void:
 	var dummy := s.fighter(1)
 	_check(s.clone().training and dummy.def.name == "Training Dummy" and s.teams[1].size() == 1, "target is separate from regular encounters; clones keep mode")
 	_check(s.bag.is_empty() and hero.hp == hero.max_hp and hero.level == BattleEngine.FREE_LEVEL and hero.free, "training ignores caller save-like overrides")
-	_check(BattleEngine.move_options(s).size() == 4 and hero.special_moves.size() == 4 and hero.knows_guard("counter"), "all four regular, all four Arkham vehicle moves and guards are unlocked at level 1")
+	_check(BattleEngine.move_options(s).size() == hero.def.moves.size() and hero.def.moves.size() == 4 + db.hero_new_moves.get("batman_arkham", []).size() and hero.special_moves.size() == 4 and hero.knows_guard("counter"), "all regular moves (four plus the two new ones), all four Arkham vehicle moves and guards are unlocked at level 1")
 	_check(db.encounter_order.find(TARGET) == -1 and not db.encounters.has(TARGET), "dummy never appears in standard encounter list")
 	_check(BattleEngine.create_battle(db, ["iron_man", "thor"], TARGET, {"training":true})["state"] == null, "training allows one chosen fighter")
 	var hp := hero.hp
@@ -159,7 +159,7 @@ func _ui(main: Control) -> void:
 	var fight_btn := _menu_button(fight, "FIGHT")
 	await _click(fight, fight_btn)
 	var move_area := fight.get("_menu_area") as Control
-	_check(move_area.get_children().filter(func(b: Button) -> bool: return b.get_meta("sub", "") == "UNL.").size() == 4, "all four Fight cards show unlimited PP")
+	_check(move_area.get_children().filter(func(b: Button) -> bool: return b.get_meta("sub", "") == "UNL.").size() == state.fighter(0).def.moves.size(), "every Fight card shows unlimited PP")
 	var pp_before := int(state.fighter(0).pp["punch"])
 	await _key(KEY_Z)
 	await _until_main(fight)
