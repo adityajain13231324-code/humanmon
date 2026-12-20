@@ -11,7 +11,8 @@
 **2026-12-20 (main):** smoother browser play. Fewer draw calls (shapes drawn together with `ShapeBatch`), roofs and
 night lights drawn only where they show (`SparseSprite`), lighter rain and fewer needless redraws. Same look, checked
 pixel for pixel by `tests/fast_draw_test.gd`. Measure with `tools/perf_bench.gd`. See IMPLEMENTATION_DECISIONS
-"Smoother browser play".
+"Smoother browser play". Options > Display > Graphics: Quality, Balanced (the old Low effects) or Performance
+(draws at 640x360, fastest).
 
 **2026-12-20 (main):** four moves per hero, like Pokemon. FIGHT moves and SPECIAL MOVES share four slots; a fifth asks
 which to forget (or to give it up); forgotten moves come back at the Move Reminder (Center nurse, after healing).

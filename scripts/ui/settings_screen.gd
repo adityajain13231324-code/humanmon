@@ -37,7 +37,7 @@ const ROWS := [
 	["fullscreen", "Fullscreen", "bool", [], "Fill the whole screen (F11 also works)."],
 	["run_style", "Running", "choice", [["toggle", "Toggle"], ["hold", "Hold"]], "Toggle: tap Shift to switch. Hold: run while Shift is held."],
 	["partner", "Partner follows", "bool", [], "Your lead hero walks behind you outdoors. Face them and press Z to talk."],
-	["low_effects", "Low effects", "bool", [], "Smoother on slow laptops and phones: fewer particles and moving effects."],
+	["graphics", "Graphics", "choice", [["quality", "Quality"], ["balanced", "Balanced"], ["performance", "Performance"]], "Balanced: fewer effects. Performance: fastest, pixel-size text."],
 	["", "Back", "back", [], "Close the options."],
 ]
 
@@ -266,6 +266,9 @@ static func step_volume(key: String, vol: int, dir: int) -> int:
 
 
 func _applied(key: String) -> void:
+	if key == "graphics":
+		# Balanced and Performance both use fewer moving effects (the setting the game has always read)
+		_settings()["low_effects"] = str(_settings()["graphics"]) != "quality"
 	main.call("apply_settings")
 	if key == "fullscreen":
 		main.call("apply_window_mode")

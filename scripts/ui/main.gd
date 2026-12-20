@@ -16,7 +16,8 @@ var content: ContentDB
 ## clock: "game" (a day lasts 24 minutes), "pc" (your computer's clock) or "day" (always daytime).
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
 	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "partner": false, "partner_v2": true, "fullscreen": false,
-	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle", "low_effects": false}
+	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle", "low_effects": false,
+	"graphics": "quality"}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -191,6 +192,9 @@ func _ready() -> void:
 		if not bool(progress["settings"].get("partner_v2", false)):
 			settings["partner"] = false
 			settings["partner_v2"] = true
+		# Saves from before the Graphics setting: "Low effects" on becomes Balanced (same look as before).
+		if not progress["settings"].has("graphics"):
+			settings["graphics"] = "balanced" if bool(settings.get("low_effects", false)) else "quality"
 	apply_settings()
 	if OS.has_feature("web"):
 		settings["fullscreen"] = false  # a browser page always opens in a window; the page's button or the setting goes full screen
@@ -489,6 +493,7 @@ func _vol_db(key: String) -> float:
 
 ## Sets volumes from `settings` (call after changing them). Full screen is apply_window_mode().
 func apply_settings() -> void:
+	apply_graphics()
 	if not bool(settings.get("music", true)):
 		if _music_tween != null and _music_tween.is_valid():
 			_music_tween.kill()
@@ -522,6 +527,20 @@ func apply_settings() -> void:
 			var p: AudioStreamPlayer = _amb[slot]
 			if not str(_amb_now.get(slot, "")).is_empty():
 				_adjust_ambience_gain(slot, p, float(p.get_meta("base_db", 0.0)) + _vol_db("ambience_vol"))
+
+
+## Options > Graphics. Quality draws everything at the screen's own sharpness. Balanced is the same with
+## fewer moving effects (the old "Low effects"). Performance also draws the game at its pixel size (640x360)
+## and scales that picture up, so the graphics card fills far fewer pixels: much faster on phones and
+## high-resolution screens, but text looks blockier. Saved as settings["graphics"]; "low_effects" follows it.
+func apply_graphics() -> void:
+	if not is_inside_tree():
+		return
+	var win := get_window()
+	var want := Window.CONTENT_SCALE_MODE_VIEWPORT if str(settings.get("graphics", "quality")) == "performance" \
+			else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	if win.content_scale_mode != want:
+		win.content_scale_mode = want
 
 
 ## True when the game window is full screen right now. In the browser the player can also go full

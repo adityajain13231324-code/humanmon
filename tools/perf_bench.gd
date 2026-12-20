@@ -5,7 +5,7 @@ extends SceneTree
 ## scripts each frame, and the draw calls / canvas items the renderer had to send.
 ## Run windowed (a real renderer is needed for draw calls), with no frame cap:
 ##   godot --path . --rendering-driver opengl3 --max-fps 0 --disable-vsync -s res://tools/perf_bench.gd
-## Extra user args after "--":  --only=<scene>   --seconds=<n>   --low-effects
+## Extra user args after "--":  --only=<scene>   --seconds=<n>   --low-effects   --performance
 ##   --blame    hide each drawing node in turn and list how many draw calls it costs
 ##   --sblame   pause each kind of script in turn and list how much time per frame it takes
 ##   --dump     list every visible thing that draws
@@ -32,6 +32,7 @@ var main: Control
 var seconds := 6.0
 var only := ""
 var low := false
+var perf := false   # Options > Graphics > Performance (draws at 640x360)
 var dump := false
 var blame := false
 var sblame := false
@@ -52,6 +53,8 @@ func _initialize() -> void:
 			seconds = float(a.trim_prefix("--seconds="))
 		elif a == "--low-effects":
 			low = true
+		elif a == "--performance":
+			perf = true
 		elif a == "--dump":
 			dump = true
 		elif a == "--blame":
@@ -181,8 +184,12 @@ func _run() -> void:
 	s["weather"] = true
 	if low:
 		s["low_effects"] = true
+	if perf:
+		s["graphics"] = "performance"
+		s["low_effects"] = true
+		main.call("apply_settings")
 	print("renderer: ", RenderingServer.get_video_adapter_name(), " / ", RenderingServer.get_current_rendering_driver_name(),
-		"  window ", DisplayServer.window_get_size(), "  low effects: ", low)
+		"  window ", DisplayServer.window_get_size(), "  low effects: ", low, "  performance: ", perf)
 	for sc in SCENES:
 		if only != "" and not str(sc[0]).contains(only):
 			continue

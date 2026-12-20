@@ -994,9 +994,14 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - Check: `tests/fast_draw_test.gd` (needs a window) renders both ways and compares pixels: shapes may differ by at
   most 1/255 on a few pixels (Godot rounds per-corner colours a hair differently), roof and light pictures must
   match exactly on every map; the battle band may differ by at most 3/255 (it measures 1/255).
-- Not changed: the look, the rules, effects, and how sharp the game is drawn. Drawing the game at its 640x360 size
-  and scaling the picture up would make it faster still on phones and high-resolution screens, but text would turn
-  blocky, so that is the owner's call.
+- Not changed: the look, the rules, effects, and how sharp the game is drawn.
+- Options > Display > Graphics (owner's choice, Dec 20 2026: "keep a graphics option and performance mode"), saved
+  as `settings["graphics"]`: Quality (default, as before), Balanced (the old Low effects: fewer moving effects) and
+  Performance (Low effects too, and the window draws the game at 640x360 with `CONTENT_SCALE_MODE_VIEWPORT`, then
+  scales the picture up by whole pixels; text is pixel-size). `low_effects` stays the switch the game reads and
+  follows the Graphics choice; an old save with Low effects on opens as Balanced. On the software renderer,
+  Performance roughly halves frame time (battle about 21 to 11 ms, Kogane night rain about 19 to 9 ms at 1280x720).
+  Checks: `tests/settings_screen_regressions.gd`.
 
 ## Four moves per hero, the Move Reminder, full-team catches and the battle bag (Dec 20 2026)
 Owner's ask: "have 4 moves only for each character, just like in pokemon, ask them to replace a move", plus "when we

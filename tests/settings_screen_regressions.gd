@@ -243,5 +243,39 @@ func _run() -> void:
 	for path in [_save, _save + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await _graphics()
 	print("SETTINGS RESULT checks=", _checks, " failures=", _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+## Options > Graphics: an old save with Low effects on opens as Balanced; Performance draws the game at
+## 640x360 and keeps fewer effects; Quality goes back to sharp drawing; the choice is saved.
+func _graphics() -> void:
+	var path := "user://settings-graphics-%d.json" % OS.get_process_id()
+	_check(SaveGame.save_file(path, {"settings": {"low_effects": true}}) == "", "write an old save with Low effects on")
+	var m: Control = BOOT.instantiate()
+	m.set("save_path", path)
+	root.add_child(m)
+	await _frames(5)
+	var s: Dictionary = m.get("settings")
+	_check(s["graphics"] == "balanced" and bool(s["low_effects"]), "an old save with Low effects on opens as Graphics: Balanced")
+	var opts: SettingsScreen = m.call("open_settings")
+	await _frames(2)
+	opts.index = SettingsScreen.ROWS.find(SettingsScreen.ROWS.filter(func(r): return r[0] == "graphics")[0])
+	opts.call("_change", 1, false)   # Balanced -> Performance
+	await _frames(2)
+	_check(s["graphics"] == "performance" and bool(s["low_effects"]), "Performance keeps fewer effects")
+	_check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT, "Performance draws the game at its pixel size")
+	var saved: Dictionary = SaveGame.load_file(path, m.get("content"))["progress"]["settings"]
+	_check(saved.get("graphics") == "performance", "Performance is saved")
+	opts.call("_change", -1, false)
+	opts.call("_change", -1, false)   # back to Quality
+	await _frames(2)
+	_check(s["graphics"] == "quality" and not bool(s["low_effects"]), "Quality brings back every effect")
+	_check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS, "Quality draws sharp again")
+	opts.close()
+	m.queue_free()
+	await _frames(2)
+	for f in [path, path + ".bak"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))

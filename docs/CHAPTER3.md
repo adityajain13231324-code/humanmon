@@ -241,7 +241,7 @@ America and Thor. Time beats Mind and Space, so Tamsin and Clementine point Iron
   ten times speed under a dark screen with no sounds, so flags and positions end up exactly as if watched; a question
   in the middle stops the skip. Scenes are named by their map and first line (`progress.seen_scenes`).
   Test: `tests/scene_skip_test.gd`.
-- Options > Display > Low effects: no drifting cloud shadows, chimney smoke, fireflies, rain streaks or lightning
+- Options > Display > Graphics: Balanced or Performance (was Low effects): no drifting cloud shadows, chimney smoke, fireflies, rain streaks or lightning
   flashes, fewer route birds and leaves, half the battle sparks. Light and weather colour stay.
 - `tools/perf_probe.gd` measures each busy place. Game logic is 1 to 2 ms a frame; drawing is the cost. The screen
   fade and the lightning flash were drawn over the whole screen every frame even when clear; they are now hidden
