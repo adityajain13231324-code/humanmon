@@ -13,6 +13,12 @@ night lights drawn only where they show (`SparseSprite`), lighter rain and fewer
 pixel for pixel by `tests/fast_draw_test.gd`. Measure with `tools/perf_bench.gd`. See IMPLEMENTATION_DECISIONS
 "Smoother browser play".
 
+**2026-12-20 (main):** four moves per hero, like Pokemon. FIGHT moves and SPECIAL MOVES share four slots; a fifth asks
+which to forget (or to give it up); forgotten moves come back at the Move Reminder (Center nurse, after healing).
+Enemies and bosses know at most four. Old saves keep their default four. A catch with a full team goes to the PC box,
+and ITEMS in battle opens the bag with pockets. See IMPLEMENTATION_DECISIONS "Four moves per hero". Test:
+`tests/four_moves_test.gd`.
+
 **2026-12-20 (branch `expansion`):** a hidden post-game boss, **the Creator**. Once every story boss has fallen, the
 game console in your bedroom turns itself on; PRESS START to step into the Margin, a sketchbook page outside the drawn
 world, and face the one who drew it: he copies your team exactly and plays it smarter, then steps in himself as a

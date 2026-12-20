@@ -769,6 +769,15 @@ func _summary_access(d: CharacterDef, move_index: int, level: int) -> String:
 	return "Learns at Lv %d" % unlock if level < unlock else ""
 
 
+## The next move a hero will learn by levelling ("Next: Mega Beam at Lv 12"), or "" when it has learned them all.
+func _summary_next(d: CharacterDef, level: int) -> String:
+	var content: ContentDB = main.get("content")
+	for r in Progression.learned_at(d, content, Progression.MAX_LEVEL):
+		if int(r["level"]) > level:
+			return "Next: %s at Lv %d" % [content.get_move(str(r["id"])).name, int(r["level"])]
+	return ""
+
+
 const SUMMARY_FRAME := "res://assets/ui/summary_frame.png"   # Gemini pack 6 (a stage on the left, three panels)
 var _summary_tex: Texture2D
 
@@ -821,24 +830,23 @@ func _draw_summary() -> void:
 		y += 24
 	if y == 148 and not max_level:
 		GauntletUI.text(self, Vector2(337, y), "%d XP to next level" % maxi(0, target - xp), 12, GauntletUI.TEXT_DIM)
-	# panel 3: the moves, two by two (six moves use three shorter rows)
-	var compact := d.moves.size() > 4
-	for i in d.moves.size():
-		var move := content.get_move(d.moves[i])
-		var cell := Rect2(330 + (i % 2) * 140, 216 + (i / 2) * (40 if compact else 61), 134, 37 if compact else 56)
+	# panel 3: the four moves it knows, two by two (a hero carries Progression.MOVE_SLOTS, like Pokemon)
+	var known := Progression.moveset_of(story, content, id)
+	for i in Progression.MOVE_SLOTS:
+		var cell := Rect2(330 + (i % 2) * 140, 216 + (i / 2) * 61, 134, 56)
 		GauntletUI.card(self, cell, false)
-		GauntletUI.gem(self, cell.position + Vector2(12, 11 if compact else 14), 4, Stones.color(move.stone))
-		GauntletUI.text(self, cell.position + Vector2(22, 15 if compact else 18), move.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 26)
-		var power := "Heal %d%%" % move.heal if move.heal > 0 else "Pow %d" % move.power
-		var access := _summary_access(d, i, level)
-		if compact:
-			# one line under the name: when it opens, or what it is
-			var line := access if access != "" else "%s  •  %s  •  %d%%" % [Stones.display_name(move.stone), power, move.accuracy]
-			GauntletUI.text(self, cell.position + Vector2(10, 30), line, 9, GauntletUI.GOLD_HI if access != "" else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 14)
+		if i >= known.size():
+			GauntletUI.text(self, cell.position + Vector2(0, 26), "-", 12, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, cell.size.x)
+			if i == known.size():
+				GauntletUI.text(self, cell.position + Vector2(8, 46), _summary_next(d, level), 9, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 12)
 			continue
+		var move := content.get_move(known[i])
+		var special := Progression.is_special_move(d, content, move.id)
+		GauntletUI.gem(self, cell.position + Vector2(12, 14), 4, Stones.color(move.stone))
+		GauntletUI.text(self, cell.position + Vector2(22, 18), move.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 26)
+		var power := "Heal %d%%" % move.heal if move.heal > 0 else "Pow %d" % move.power
 		GauntletUI.text(self, cell.position + Vector2(10, 34), "%s  •  %s  •  %d%%" % [Stones.display_name(move.stone), power, move.accuracy], 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 14)
-		if access != "":
-			GauntletUI.text(self, cell.position + Vector2(10, 49), access, 9, GauntletUI.GOLD_HI)
+		GauntletUI.text(self, cell.position + Vector2(10, 49), "SPECIAL  •  once a battle" if special else "%d PP" % move.pp, 9, GauntletUI.GOLD_HI if special else GauntletUI.TEXT_DIM)
 	GauntletUI.text(self, Vector2(0, 356), "Left / Right: Team   %d / %d       Esc / X: Back" % [_sub + 1, party.size()], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 640)
 
 
@@ -977,20 +985,22 @@ func _draw_team() -> void:
 		GauntletUI.card(self, Rect2(sx, sy - 16, 88, 24), false, k)
 		GauntletUI.text(self, Vector2(sx + 8, sy + 1), str(stats[i][0]), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 		GauntletUI.text(self, Vector2(sx, sy + 1), str(stats[i][1]), 14, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 80, k)
-	# moves (locked ones show the level they open at)
+	# the four moves it knows (an empty slot says what it learns next)
 	GauntletUI.text(self, Vector2(card.position.x + 18, sy + 32), "MOVES", 11, GauntletUI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
-	for m in d.moves.size():
-		var mv := content.get_move(d.moves[m])
-		var open := lv >= d.move_level(m)
+	var known := Progression.moveset_of(story, content, id)
+	for m in Progression.MOVE_SLOTS:
 		var mr := Rect2(card.position.x + 18 + (m % 2) * 138, sy + 40 + (m / 2) * 34, 132, 28)
 		GauntletUI.card(self, mr, false, k)
-		if open:
+		if m < known.size():
+			var mv := content.get_move(known[m])
+			var special := Progression.is_special_move(d, content, mv.id)
 			GauntletUI.gem(self, mr.position + Vector2(13, 14), 6.0, Stones.color(mv.stone), 0.0, 0.0, k)
 			GauntletUI.text(self, mr.position + Vector2(25, 13), mv.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, mr.size.x - 28, k)
-			GauntletUI.text(self, mr.position + Vector2(25, 24), "%s  PWR %d" % [Stones.display_name(mv.stone), mv.power], 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+			GauntletUI.text(self, mr.position + Vector2(25, 24), "SPECIAL  PWR %d" % mv.power if special else "%s  PWR %d" % [Stones.display_name(mv.stone), mv.power], 9, GauntletUI.GOLD_HI if special else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
 		else:
 			GauntletUI.gem(self, mr.position + Vector2(13, 14), 6.0, Color.WHITE, 0.0, 0.0, k, true)
-			GauntletUI.text(self, mr.position + Vector2(25, 18), "Opens at Lv %d" % d.move_level(m), 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, -1, k)
+			var next := _summary_next(d, lv) if m == known.size() else ""
+			GauntletUI.text(self, mr.position + Vector2(25, 18), next.trim_prefix("Next: ") if next != "" else "-", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, mr.size.x - 28, k)
 
 
 func _draw_bag_target() -> void:

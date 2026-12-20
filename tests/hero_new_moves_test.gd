@@ -114,7 +114,7 @@ func _form_rules() -> void:
 	for hid in plain:
 		_check(not (db.transform_of(hid).get("upgrade", {}) as Dictionary).is_empty(), "%s's plain-looking form powers up a move" % hid)
 	# Flash: Speed Force gives SPD +2 and turns Quick Hit into Lightning Toss.
-	var r := BattleEngine.create_battle(db, ["flash"], "first_fight", {"specials": ["transform"], "levels": {"flash": 20}, "enemy_level": 5})
+	var r := BattleEngine.create_battle(db, ["flash"], "first_fight", {"specials": ["transform"], "levels": {"flash": 20}, "moves": {"flash": ["quick_hit", "speed_tornado"]}, "enemy_level": 5})
 	var s: BattleState = r["state"]
 	var before := BattleEngine.move_options(s)
 	_check(not before[0].has("as"), "base Flash shows plain Quick Hit")
@@ -218,7 +218,7 @@ func _every_choreography_on_screen() -> void:
 	for ch in picks:
 		var hid := str(picks[ch][0])
 		var mid := str(picks[ch][1])
-		var pair := await _start([hid], "first_fight")
+		var pair := await _start([hid], "first_fight", {"moves": {hid: [mid]}})   # the move to show is one of its four
 		var b: Control = pair[1]
 		var sp: Dictionary = (b.get("_sprite") as Array)[0]
 		var foe: Dictionary = (b.get("_sprite") as Array)[1]

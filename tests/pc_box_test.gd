@@ -123,8 +123,9 @@ func run() -> void:
 	pc._sort_box()
 	check(consistent(clean) and pc._sort_index == 2, "third sort cycles to Stone")
 	var hero := db.get_character("iron_man")
-	var moves := " ".join(pc._move_lines(hero, 5)).to_lower()
+	var moves := " ".join(pc._move_lines(hero, 3)).to_lower()
 	check(moves.contains("opens at lv") and not moves.contains("effective") and not moves.contains("weak"), "details explain level gates without effectiveness")
+	check(pc._move_lines(hero, 30).size() == Progression.MOVE_SLOTS, "a hero shows the four moves it knows")
 	pc._pick("box", 0)
 	pc._action_buttons[1].pressed.emit()
 	await process_frame

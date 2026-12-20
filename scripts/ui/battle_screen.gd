@@ -56,6 +56,8 @@ var _attack_finish_time := 0.0
 var _attack_impact := Callable()
 var _advance_after_attack := false
 signal advance
+## A choice in the move-learning prompts (Pokemon's "forget a move"): the index of the button pressed, or -1.
+signal _learn_answer(value: int)
 
 # nodes
 var _info: Array = []          # [player card dict, enemy card dict]
@@ -114,6 +116,11 @@ var _end_lock_until := 0
 const END_LOCK_MS := 250
 
 var _item_return_focus := ""
+## ITEMS opens the bag, with the same pockets as the Esc menu's BAG: 0 SUPPLIES, 1 STONES, 2 KEY ITEMS.
+const BAG_POCKETS := ["SUPPLIES", "STONES", "KEY ITEMS"]
+const BAG_PANEL := Rect2(14, 10, 612, 248)
+var _bag_pocket := -1          # -1: not chosen yet this battle (STONES first in a wild battle)
+var _bag_open := false
 var _item_refill_id := ""
 
 const BG_PATH := "res://assets/battle/backgrounds/hopewell_background.png"
@@ -1795,6 +1802,11 @@ func _chars_per_sec() -> float:
 
 
 func _do_advance() -> void:
+	if mode in ["learn_ask", "learn_pick"] and not _waiting:
+		var fo := get_viewport().gui_get_focus_owner()
+		if fo is Button and fo.get_parent() == _menu_area and not (fo as Button).disabled:
+			(fo as Button).pressed.emit()
+		return
 	if not _waiting or Engine.get_process_frames() == _wait_frame:
 		return
 	if _typing:
@@ -2036,6 +2048,7 @@ func _after_events() -> void:
 
 
 func _clear_menu() -> void:
+	_bag_open = false
 	for ch in _menu_area.get_children():
 		_menu_area.remove_child(ch)
 		ch.queue_free()
@@ -2144,39 +2157,7 @@ func _refuse_guardian_stone() -> void:
 
 ## The six Infinity Stones (3 x 2). Used ones are dark until the next battle.
 func _show_stones() -> void:
-	mode = "stones"
-	_clear_menu()
-	_msg.text = ""
-	_side_info.visible = true
-	var buttons: Array = []
-	for i in STONE_ORDER.size():
-		var st: String = STONE_ORDER[i]
-		var r := Rect2(16 + (i % 3) * 118, 292 + (i / 3) * 29, 114, 27)
-		var has := state.stones.has(st)
-		var b := _button(Stones.display_name(st).to_upper(), r.position, r.size, _do_action.bind({"kind": "catch", "stone": st}),
-			has and not state.stones_used.has(st), "stone", Stones.color(st), "used" if state.stones_used.has(st) else "")
-		b.set_meta("stone", st)
-		if state.awake_stones.has(st):
-			var mark := Label.new()
-			mark.text = "✦"
-			mark.position = Vector2(r.size.x - 15, 0)
-			mark.add_theme_font_size_override("font_size", 10)
-			mark.add_theme_color_override("font_color", Stones.color(st).lightened(0.45))
-			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			b.accessibility_name = "%s Stone, awake" % Stones.display_name(st)
-			b.tooltip_text = "Awake Stone"
-			b.add_child(mark)
-		b.focus_entered.connect(_show_stone_info.bind(st))
-		_menu_area.add_child(b)
-		buttons.append(b)
-	_grid(buttons, 3)
-	var back := _add_menu_back(buttons, 3)
-	var f := _focus_first(buttons)
-	if f == null:
-		back.grab_focus()
-		_side_info.text = "Every Stone has been used. They recharge after this battle."
-	else:
-		_show_stone_info(str(f.get_meta("stone")))
+	_show_bag(1)
 
 
 ## What the Stone is best at, plus a rough idea of the odds right now (no exact numbers).
@@ -2541,55 +2522,150 @@ func _show_special_info(o: Dictionary) -> void:
 
 
 func _show_items(focus_label: String = "") -> void:
-	mode = "items"
-	_clear_menu()
-	var opts := BattleEngine.item_options(state)
-	# A Pagoda guardian shows the Stones too, so the player learns why they can't be caught.
-	var stones := (state.wild != "" or state.guardian or BattleEngine.is_route1_spar(state)) and not state.stones.is_empty()
-	if opts.is_empty() and not stones:
-		_msg.text = "No items needed in Training." if state.training else "Your bag is empty."
+	if state.training:
+		mode = "items"
+		_clear_menu()
+		_msg.text = "No items needed in Training."
 		_add_menu_back().grab_focus()
 		return
-	_msg.text = ""
+	var pocket := _bag_pocket
+	if focus_label == "Infinity Stones":
+		pocket = 1
+	elif focus_label != "":
+		pocket = 0
+	elif pocket < 0:
+		pocket = 1 if _stones_shown() else 0
+	_show_bag(pocket, focus_label)
+
+
+## The Infinity Stones show in a wild battle, a spar and against a Pagoda guardian (to say why they can't catch).
+func _stones_shown() -> bool:
+	return (state.wild != "" or state.guardian or BattleEngine.is_route1_spar(state)) and not state.stones.is_empty()
+
+
+## The bag (ITEMS): pocket tabs on top (Left / Right moves between them), the pocket's things below, what the one
+## you're on does in the panel at the bottom right. Supplies open their target menu; a Stone is thrown at once.
+func _show_bag(pocket: int, focus_label := "") -> void:
+	_bag_pocket = clampi(pocket, 0, BAG_POCKETS.size() - 1)
+	mode = "stones" if _bag_pocket == 1 else "items"
+	_clear_menu()
+	_bag_open = true
+	for card in _info:
+		(card["node"] as Control).hide()   # the bag covers the HP cards (like the team panel)
 	_side_info.visible = true
-	var buttons: Array = []
-	var n := opts.size() + (1 if stones else 0)
-	var first := 0
-	if stones:
-		var left := state.stones.size() - state.stones_used.size()
-		var sb := _button("Infinity Stones", _item_slot(0, n).position, _item_slot(0, n).size, func(): _refuse_guardian_stone() if state.guardian else _show_stones(), true, "card", Color("c070ff"), "%d ready" % left)
-		sb.set_meta("label", "Infinity Stones")
-		sb.focus_entered.connect(func():
-			if state.guardian:
-				_side_info.text = "[b]Infinity Stones[/b]\n" + Pagoda.NO_CATCH
-			else:
-				_side_info.text = "[b]Infinity Stones[/b]\nGoku is sparring. Catch odds: 0%." if BattleEngine.is_route1_spar(state) else "[b]Infinity Stones[/b]\nThrow one to catch the wild %s. Each Stone works once per battle." % state.fighter(1).def.name)
-		_menu_area.add_child(sb)
-		buttons.append(sb)
-		first = 1
-	for i in opts.size():
-		var o: Dictionary = opts[i]
-		var it: ItemDef = o["item"]
-		var r := _item_slot(i + first, n)
-		var b := _button("%s x%d" % [it.name, int(o["count"])], r.position, r.size, _show_item_target.bind(it.id), true, "card",
-			GauntletUI.GOLD, "x%d" % int(o["count"]))
-		var icon := it.kind
-		if it.restore_all or it.kind in ["cure", "tonic"]:
-			icon = "item_" + it.id
-		elif it.kind == "heal":
-			icon = "heal" if it.amount < 50 else "big_heal"
-		b.set_meta("icon", icon)
-		b.set_meta("label", it.name)
-		b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [it.name, it.description])
+	_msg.text = ""
+	var tabs: Array = []
+	for i in BAG_POCKETS.size():
+		var tr := Rect2(BAG_PANEL.position.x + 46 + i * 182, 44, 170, 24)
+		var t := _button(BAG_POCKETS[i], tr.position, tr.size, _show_bag.bind(i), true, "wide")
+		t.set_meta("tab_on", i == _bag_pocket)
+		t.set_meta("pocket", i)
+		t.focus_entered.connect(func():
+			if _bag_open and _bag_pocket != i:
+				_show_bag.call_deferred(i, "#tab"))
+		_menu_area.add_child(t)
+		tabs.append(t)
+	for i in tabs.size():
+		var t: Button = tabs[i]
+		t.focus_neighbor_left = t.get_path_to(tabs[i - 1]) if i > 0 else NodePath(".")
+		t.focus_neighbor_right = t.get_path_to(tabs[i + 1]) if i < tabs.size() - 1 else NodePath(".")
+		t.focus_neighbor_top = NodePath(".")
+	var rows: Array = []
+	match _bag_pocket:
+		0:
+			for o: Dictionary in BattleEngine.item_options(state):
+				var it: ItemDef = o["item"]
+				var b := _bag_row(rows.size(), "%s x%d" % [it.name, int(o["count"])], _show_item_target.bind(it.id), true, "card", GauntletUI.GOLD, "x%d" % int(o["count"]))
+				var icon := it.kind
+				if it.restore_all or it.kind in ["cure", "tonic"]:
+					icon = "item_" + it.id
+				elif it.kind == "heal":
+					icon = "heal" if it.amount < 50 else "big_heal"
+				b.set_meta("icon", icon)
+				b.set_meta("label", it.name)
+				b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [it.name, it.description])
+				rows.append(b)
+			if rows.is_empty():
+				_side_info.text = "Your Supplies pocket is empty.\nPotions and tonics you pick up go here."
+		1:
+			if state.stones.is_empty():
+				_side_info.text = "No Stones yet. The gauntlet's Stones come with your first partner."
+			for st: String in STONE_ORDER:
+				if not state.stones.has(st):
+					continue
+				var used := state.stones_used.has(st)
+				var b := _bag_row(rows.size(), Stones.display_name(st).to_upper(), _throw_stone.bind(st), not used, "stone", Stones.color(st), "used" if used else "")
+				b.set_meta("stone", st)
+				if state.awake_stones.has(st):
+					var mark := Label.new()
+					mark.text = "✦"
+					mark.position = Vector2(b.size.x - 15, 0)
+					mark.add_theme_font_size_override("font_size", 10)
+					mark.add_theme_color_override("font_color", Stones.color(st).lightened(0.45))
+					mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					b.accessibility_name = "%s Stone, awake" % Stones.display_name(st)
+					b.tooltip_text = "Awake Stone"
+					b.add_child(mark)
+				b.focus_entered.connect(_show_stone_info.bind(st))
+				rows.append(b)
+			if not rows.is_empty() and rows.all(func(b: Button) -> bool: return b.disabled):
+				_side_info.text = "Every Stone has been used. They recharge after this battle."
+		2:
+			for key: Array in [["The Gauntlet", "A gold gauntlet with six sockets for the heroes who trust you."], ["Town Map", "See where you are and where the Journal's next step leads."]]:
+				var b := _bag_row(rows.size(), str(key[0]), _key_item_note.bind(str(key[0]), str(key[1])), true, "card", GauntletUI.GOLD_HI, "Key")
+				if key[0] == "Town Map":
+					b.set_meta("icon", "item_town_map")
+				b.focus_entered.connect(func(): _side_info.text = "[b]%s[/b]\n%s" % [key[0], key[1]])
+				rows.append(b)
+	for b: Button in rows:
 		_menu_area.add_child(b)
-		buttons.append(b)
-	_grid(buttons, 2)
-	_add_menu_back(buttons, 2)
-	for b: Button in buttons:
-		if not focus_label.is_empty() and str(b.get_meta("label", b.text)) == focus_label:
+	_grid(rows, 2)
+	for i in rows.size():
+		var b: Button = rows[i]
+		if i < 2 and not b.disabled:
+			b.focus_neighbor_top = b.get_path_to(tabs[_bag_pocket])
+	var first: Button = _focus_first(rows) if not rows.is_empty() else null
+	if first != null:
+		(tabs[_bag_pocket] as Button).focus_neighbor_bottom = (tabs[_bag_pocket] as Button).get_path_to(first)
+	var back := _add_menu_back(rows, 2)
+	if first == null:
+		(tabs[_bag_pocket] as Button).focus_neighbor_bottom = (tabs[_bag_pocket] as Button).get_path_to(back)
+	if focus_label == "#tab" or first == null:
+		(tabs[_bag_pocket] as Button).grab_focus()
+		if first == null and _side_info.text == "":
+			_side_info.text = "Key items can't be used in battle." if _bag_pocket == 2 else ""
+		return
+	for b: Button in rows:
+		if not b.disabled and (str(b.get_meta("label", b.text)) == focus_label or str(b.get_meta("stone", "")) == focus_label):
 			b.grab_focus()
 			return
-	_focus_first(buttons)
+	first.grab_focus()
+
+
+## One row of the open pocket: two columns of up to six rows under the tabs.
+func _bag_row(i: int, text: String, cb: Callable, enabled: bool, style: String, col: Color, sub: String) -> Button:
+	var r := Rect2(BAG_PANEL.position.x + 30 + (i % 2) * 282, 82 + (i / 2) * 28, 270, 25)
+	return _button(text, r.position, r.size, cb, enabled, style, col, sub)
+
+
+## A Stone from the STONES pocket: thrown at once, or the reason it can't be (a guardian, a trainer's hero).
+func _throw_stone(st: String) -> void:
+	if state.guardian:
+		_refuse_guardian_stone()
+		return
+	var problem := BattleEngine.catch_problem(state, st)
+	if problem != "" and not BattleEngine.is_route1_spar(state):
+		_side_info.text = "[color=#ff8a7a]%s[/color]" % problem
+		if main != null:
+			main.call("sfx", "error")
+		return
+	_do_action({"kind": "catch", "stone": st})
+
+
+func _key_item_note(name: String, about: String) -> void:
+	_side_info.text = "[b]%s[/b]\n%s\n[color=#ffcf88]Key items can't be used in battle.[/color]" % [name, about]
+	if main != null:
+		main.call("sfx", "error")
 
 
 func _show_item_target(item_id: String) -> void:
@@ -2941,7 +3017,10 @@ func _cancel_menu() -> bool:
 			_show_items(_item_return_focus)
 		"stones":
 			_sfx("menu_back")
-			_show_items("Infinity Stones")
+			_show_main()
+		"learn_ask", "learn_pick":
+			_sfx("menu_back")
+			_learn_answer.emit(-1)
 		_:
 			# A forced replacement or result screen cannot be bypassed.
 			return false
@@ -3025,7 +3104,7 @@ func _process(delta: float) -> void:
 		var r: Rect2 = ui["rect"]
 		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
-		(ui["node"] as Control).visible = _team_prompt == "" and _overlay == null and (side == 0 or not (_opponent_caught or _opponent_fled))
+		(ui["node"] as Control).visible = _team_prompt == "" and not _bag_open and _overlay == null and (side == 0 or not (_opponent_caught or _opponent_fled))
 	for p in _popups:
 		p["t"] = float(p["t"]) + fx_delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)
@@ -3226,6 +3305,14 @@ func _draw_hud(ci: Control) -> void:
 		else:
 			GauntletUI.plate(ci, tp)
 			GauntletUI.ribbon(ci, Rect2(220, 14, 200, 24), _team_prompt, 14)
+	if _bag_open:
+		if _neon:
+			_neon_box(ci, BAG_PANEL, Color(NEON_CYAN, 0.7), 16, 0.3)
+			GauntletUI.text(ci, Vector2(14, 33), "BAG", 14, NEON_CYAN, HORIZONTAL_ALIGNMENT_CENTER, 612)
+		else:
+			GauntletUI.plate(ci, BAG_PANEL)
+			GauntletUI.ribbon(ci, Rect2(260, 14, 120, 24), "BAG", 14)
+		GauntletUI.text(ci, Vector2(BAG_PANEL.position.x, BAG_PANEL.end.y - 8), "Left / Right on the tabs: pocket     Esc: close the bag", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, BAG_PANEL.size.x)
 	# the buttons
 	var fo := get_viewport().gui_get_focus_owner()
 	for b in _menu_area.get_children():
@@ -3423,7 +3510,7 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 			if used != "":
 				GauntletUI.text(ci, r.position + Vector2(0, r.size.y - 4), used, 9, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 1.0)
 		"wide":
-			GauntletUI.card(ci, r, false, 1.0)
+			GauntletUI.card(ci, r, bool(b.get_meta("tab_on", false)), 1.0)
 			if focused:
 				_draw_cursor(ci, 0.15)
 			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 5), b.text, 14, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
@@ -3672,12 +3759,122 @@ func _play_xp_events(events: Array) -> void:
 				if mine:
 					done_levels += 1
 					await _fill_xp(1.0 if done_levels < my_levels else _xp_frac(int(gain["to_level"]), int(gain["to_xp"])))
+			"learn":
+				await _learn_move(e)
 			_:
 				if not bool(main.call("jingle", "move_jingle")):
 					_sfx("level_up")
 				log_lines.append(txt)
 				await _say(txt)
 	_xp_show = -1.0
+
+
+## Pokemon's move learning (a "learn" event from Progression.give_xp_events): the hero already knows 4 moves, so
+## it asks whether to forget one. YES opens the four moves (and the new one) to pick from; NO, or backing out, asks
+## "Stop trying to teach it?". The answer is saved through main.teach_move. A forgotten move can come back at the
+## Move Reminder in any Center.
+func _learn_move(e: Dictionary) -> void:
+	var id := str(e["id"])
+	var d := content.get_character(id)
+	var m := content.get_move(str(e["move"]))
+	var what := ("the SPECIAL MOVE " if bool(e.get("special", false)) else "") + m.name
+	log_lines.append(str(e["text"]))
+	await _say(str(e["text"]))
+	var was_busy := _busy
+	while true:
+		await _say("But %s can only know %d moves." % [d.name, Progression.MOVE_SLOTS])
+		var forget := ""
+		_busy = false
+		if await _learn_choice("Forget a move to make room for %s?" % m.name, ["YES, forget a move", "NO, keep its moves"]) == 0:
+			forget = await _learn_pick(id, m)
+		_busy = was_busy
+		if forget != "":
+			var err := str(main.call("teach_move", id, m.id, forget)) if main != null and main.has_method("teach_move") else "There is no save to teach it in."
+			if err == "":
+				await _say("1, 2 and... Poof!")
+				await _say("%s forgot %s." % [d.name, content.get_move(forget).name])
+				if not bool(main.call("jingle", "move_jingle")):
+					_sfx("level_up")
+				var learned := "And... %s learned %s!" % [d.name, what]
+				log_lines.append(learned)
+				await _say(learned)
+				return
+			await _say(err)
+		_busy = false
+		var stop := await _learn_choice("Stop trying to teach %s %s?" % [d.name, m.name], ["YES, give it up", "NO, keep trying"]) == 0
+		_busy = was_busy
+		if stop:
+			var gave_up := "%s did not learn %s." % [d.name, m.name]
+			log_lines.append(gave_up)
+			await _say(gave_up)
+			return
+
+
+## A YES / NO question in the bottom plate, like Run away. Returns the index of the answer (Esc picks the last).
+func _learn_choice(question: String, answers: Array) -> int:
+	mode = "learn_ask"
+	_clear_menu()
+	_msg.visible_ratio = 1.0
+	_msg.text = question
+	var buttons: Array = []
+	for i in answers.size():
+		var b := _button(str(answers[i]), RIGHT.position + Vector2(0, 1 + i * 30), Vector2(RIGHT.size.x, 27), func(): _learn_answer.emit(i), true, "wide")
+		b.set_meta("answer", i)
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 1)
+	(buttons[0] as Button).grab_focus()
+	var v: int = await _learn_answer
+	_clear_menu()
+	return v if v >= 0 else answers.size() - 1
+
+
+## Which move to forget: the four it knows, then the new one (picking that keeps the four). Returns the move to
+## forget, or "" for keeping its moves (the new move, Back or Esc).
+func _learn_pick(id: String, new_move: MoveDef) -> String:
+	mode = "learn_pick"
+	_clear_menu()
+	var d := content.get_character(id)
+	_team_prompt = "Forget which move?"
+	for card in _info:
+		(card["node"] as Control).hide()
+	_side_info.visible = true
+	_msg.visible_ratio = 1.0
+	_msg.text = "%s wants %s. Pick the move to forget." % [d.name, new_move.name]
+	var known: Array = main.call("moveset_of", id) if main != null and main.has_method("moveset_of") else []
+	var ids: Array = known.duplicate()
+	ids.append(new_move.id)
+	var buttons: Array = []
+	for i in ids.size():
+		var mv := content.get_move(str(ids[i]))
+		var is_new: bool = i == ids.size() - 1
+		var special := Progression.is_special_move(d, content, mv.id)
+		var sub := "NEW" if is_new else ("SPECIAL" if special else "Pow %d" % mv.power)
+		var r := Rect2(48, 50 + i * 38, 300, 33)
+		var b := _button(mv.name, r.position, r.size, (func(): _learn_answer.emit(-2)) if is_new else _learn_answer.emit.bind(i), true, "card", Stones.color(mv.stone), sub)
+		b.set_meta("move_id", mv.id)
+		b.set_meta("label", ("Don't learn %s" % mv.name) if is_new else mv.name)
+		b.focus_entered.connect(_show_learn_info.bind(mv, special, is_new))
+		_menu_area.add_child(b)
+		buttons.append(b)
+	_grid(buttons, 1)
+	(buttons[0] as Button).grab_focus()
+	var v: int = await _learn_answer
+	_clear_menu()
+	return str(known[v]) if v >= 0 and v < known.size() else ""
+
+
+func _show_learn_info(m: MoveDef, special: bool, is_new: bool) -> void:
+	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
+	var t := "[color=#%s][b]%s[/b][/color]  " % [sc, Stones.display_name(m.stone).to_upper()]
+	t += "Heal %d%%" % m.heal if m.heal > 0 else "Power %d" % m.power
+	t += "  ·  %d PP" % m.pp
+	if special:
+		t += "  ·  SPECIAL MOVE, once per battle"
+	t += "\n" + m.description
+	if is_new:
+		t = "[color=#ffcf88]New move. Pick it to keep the four you have.[/color]\n" + t
+	_side_info.text = t
 
 
 ## FireRed rule: a level-up raises max HP and current HP by the same amount (a knocked-out Humanmon stays out).

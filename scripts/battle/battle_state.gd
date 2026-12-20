@@ -26,6 +26,8 @@ var wild_mood := ""
 ## Infinity Stones the player carries (stone ids) and the ones already used in this battle (each recharges after the battle).
 var stones: Array = []
 var stones_used: Array = []
+## Story wild battles: the PC box has room, so a hero caught with a full team of six goes there.
+var box_room := false
 var awake_stones: Array = []
 ## Seed for the catch roll (the only luck in a battle). The same seed and choices always give the same result.
 var seed := 0
@@ -140,6 +142,7 @@ func _copy_fields(o: BattleState) -> void:
 	wild_mood = o.wild_mood
 	stones = o.stones.duplicate()
 	stones_used = o.stones_used.duplicate()
+	box_room = o.box_room
 	awake_stones = o.awake_stones.duplicate()
 	seed = o.seed
 	luck = o.luck

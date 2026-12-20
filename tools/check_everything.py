@@ -59,6 +59,7 @@ TESTS = [
     ("pp_carry_test.gd", "move uses carry between Story battles: Wild Swing when all are spent, SPECIAL MOVES text, heals, old saves", 3),
     ("rewind_test.gd", "REWIND: earned from the Clock Warden, once per battle, rules, 2v2, replace screen and the screen effect", 4),
     ("hero_new_moves_test.gd", "new normal moves, Transform forms and the Transform lesson in Jun's first fight", 10),
+    ("four_moves_test.gd", "four moves per hero: forget-a-move prompt, Move Reminder, enemies, old saves, full-team catches to the PC, the battle bag", 8),
     ("double_battle_test.gd", "double battles: two heroes a side, targets, who steps in next", 6),
     ("attack_staging_test.gd", "staged attacks: dash in and hit, shots that fly to the target", 6),
     ("grand_library_test.gd", "the Grand Library: the clock crank, moving shelves, the red book, the pages", 8),

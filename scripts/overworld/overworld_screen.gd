@@ -2352,13 +2352,34 @@ func _nurse_heal(nurse: Actor) -> void:
 	await _offer_pc_box(who)
 
 
-## After healing, the Center offers its PC box when there is anyone to move around.
+## After healing, the Center offers its PC box when there is anyone to move around, and its Move Reminder when a
+## hero in the team has a move it learned and no longer knows (a hero carries 4, Progression.MOVE_SLOTS).
 func _offer_pc_box(who: String) -> void:
-	if (story.get("party", []) as Array).size() <= 1 and (story.get("box", []) as Array).is_empty():
+	var options: Array = []
+	if (story.get("party", []) as Array).size() > 1 or not (story.get("box", []) as Array).is_empty():
+		options.append("PC BOX")
+	if _can_remember_moves():
+		options.append("MOVES")
+	if options.is_empty():
 		return
-	var pick: int = await dialog.choose(["PC BOX", "NO THANKS"], 1, "Would you like to use the PC box?", who)
-	if pick == 0:
-		await _open_overlay(PcBoxScreen.new(), {})
+	options.append("NO THANKS")
+	var ask := "Would you like to use the PC box?"
+	if options.has("MOVES"):
+		ask = "Would you like the PC box, or the Move Reminder for a move your team has forgotten?" if options.has("PC BOX") else "Would you like the Move Reminder? It brings back a move a hero has forgotten."
+	var pick: int = await dialog.choose(options, options.size() - 1, ask, who)
+	match str(options[pick]) if pick >= 0 and pick < options.size() else "":
+		"PC BOX":
+			await _open_overlay(PcBoxScreen.new(), {})
+		"MOVES":
+			await _open_overlay(MoveReminderScreen.new(), {})
+
+
+func _can_remember_moves() -> bool:
+	var content: ContentDB = main.get("content")
+	for id in story.get("party", []):
+		if content.characters.has(str(id)) and not Progression.forgotten_moves(story, content, str(id)).is_empty():
+			return true
+	return false
 
 
 ## Opens a full-screen menu (shop, PC box) over the field and waits for it to close.

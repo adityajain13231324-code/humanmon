@@ -72,7 +72,7 @@ func run() -> void:
 	# 2. The uses left are kept after the battle and the next battle starts with them.
 	var story := {"party": [hero], "humanmons": {hero: {"level": 30, "xp": 0}}}
 	var b := story_battle(party, "first_fight", {}, 3)
-	var used := str(def.moves[0])
+	var used := str(b.fighter(0).moves[0])   # one of the four moves it knows
 	b.fighter(0).pp[used] = 1
 	Story.keep_pp(story, b.teams[0], db)
 	check(int(story[Story.PP_KEY][hero][used]) == 1, "uses left are saved after a battle")
@@ -84,7 +84,7 @@ func run() -> void:
 	# 3. SPECIAL MOVES: 1 use, spent until a heal in Story; once per battle in the Arena.
 	var arts: Array = db.specials_of(hero)
 	if not arts.is_empty():
-		var art := str(arts[0])
+		var art := str(arts[arts.size() - 1])   # its newest SPECIAL MOVE: the one in its default four
 		var high := {hero: 60}
 		var st := story_battle(high, "first_fight", {hero: {art: 0}}, 3)
 		var reason := BattleEngine.check_action(st, {"kind": "art", "move": art})

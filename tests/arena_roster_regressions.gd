@@ -101,7 +101,7 @@ func _validation(content: ContentDB) -> void:
 		_check(battle != null and BattleEngine.check_action(battle, {"kind": "transform"}) == "", "%s enters Arena and can transform when enabled" % id)
 		if battle != null:
 			var defs := BattleEngine.move_options(battle)
-			_check(defs.size() == 4 + content.hero_new_moves.get(id, []).size(), "%s exposes the whole kit at level 12" % id)
+			_check(defs.size() + battle.fighter(0).arts.size() == Progression.MOVE_SLOTS, "%s fights with four moves at level 12 (the four-move rule)" % id)
 			BattleEngine.take_turn(battle, {"kind": "transform"})
 			_check(battle.fighter(0).transformed, "%s actually transforms" % id)
 
@@ -121,7 +121,7 @@ func _verify_batman_variants(content: ContentDB) -> void:
 	for mid: String in low.fighter(0).moves:
 		low.fighter(0).pp[mid] = 0
 	_check(BattleEngine.move_options(low)[0]["move"].id == MoveDef.WILD_SWING, "normal moves alone determine Wild Swing fallback")
-	var high := BattleEngine.create_battle(content, ["batman_arkham"], "first_fight", {"levels":{"batman_arkham":12},"bag":{"ether":1}})["state"] as BattleState
+	var high := BattleEngine.create_battle(content, ["batman_arkham"], "first_fight", {"levels":{"batman_arkham":12},"moves":{"batman_arkham":["punch"]},"bag":{"ether":1}})["state"] as BattleState
 	var f := high.fighter(0)
 	var foe := high.fighter(1)
 	foe.hp = 600

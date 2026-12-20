@@ -37,8 +37,23 @@ func check(ok: bool, title: String) -> void:
 
 func battle(content: ContentDB, hero: String, level: int, foe_level := 30) -> BattleState:
 	var r := BattleEngine.create_battle(content, [hero], "clock_warden",
-		{"levels": {hero: level}, "enemy_level": foe_level, "story": true, "seed": 7, "specials": ["ultimate"]})
+		{"levels": {hero: level}, "moves": {hero: arts_first(content, hero, level)}, "enemy_level": foe_level, "story": true, "seed": 7, "specials": ["ultimate"]})
 	return r["state"]
+
+
+## Four moves with every SPECIAL MOVE the hero has learned by `level` in them (a hero carries 4: they share the
+## slots with its FIGHT moves), the rest its newest FIGHT moves.
+static func arts_first(content: ContentDB, hero: String, level: int) -> Array:
+	var d := content.get_character(hero)
+	var out: Array = []
+	for r in Progression.learned_at(d, content, level):
+		if bool(r["art"]):
+			out.append(str(r["id"]))
+	var normal := Progression.default_moveset(d, content, level, false)
+	for i in range(normal.size() - 1, -1, -1):
+		if out.size() < Progression.MOVE_SLOTS:
+			out.append(normal[i])
+	return out
 
 
 func data_test() -> void:
@@ -68,9 +83,9 @@ func rules_test() -> void:
 	var s := battle(content, "goku", 7)
 	check(s.fighter(0).arts.is_empty(), "no SPECIAL MOVES before level 8")
 	var menu := BattleEngine.special_options(s)
-	check(menu.any(func(o): return str(o["id"]) == "arts"), "the SPECIAL tab still shows SPECIAL MOVES (locked) at level 7")
-	var opts := BattleEngine.art_options(s)
-	check(opts.size() == 3 and not bool(opts[0]["enabled"]) and str(opts[0]["reason"]).contains("level 8"), "a locked special says the level it unlocks at")
+	check(not menu.any(func(o): return str(o["id"]) == "arts"), "no SPECIAL MOVES among its four moves at level 7: SPECIAL doesn't list them")
+	check(BattleEngine.art_options(s).is_empty(), "SPECIAL MOVES lists only the ones it knows")
+	check(BattleEngine.check_action(s, {"kind": "art", "move": content.specials_of("goku")[0]}).contains("level 8"), "a locked special says the level it unlocks at")
 	s = battle(content, "goku", 8)
 	check(s.fighter(0).arts.size() == 1, "one special at level 8")
 	s = battle(content, "goku", 13)
@@ -120,7 +135,7 @@ func screen(hero: String, n: int, reduced: bool) -> Dictionary:
 	b.set("main", proxy)
 	b.set("party_ids", [hero])
 	b.set("encounter_id", "clock_warden")
-	b.set("options", {"levels": {hero: 50}, "enemy_level": 30, "story": true, "seed": 3, "specials": ["ultimate"]})
+	b.set("options", {"levels": {hero: 50}, "moves": {hero: arts_first(proxy.content, hero, 50)}, "enemy_level": 30, "story": true, "seed": 3, "specials": ["ultimate"]})
 	b.set("story", true)
 	proxy.add_child(b)
 	await settle(b, 6000)

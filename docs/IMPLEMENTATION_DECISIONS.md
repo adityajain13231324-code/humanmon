@@ -997,3 +997,36 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
 - Not changed: the look, the rules, effects, and how sharp the game is drawn. Drawing the game at its 640x360 size
   and scaling the picture up would make it faster still on phones and high-resolution screens, but text would turn
   blocky, so that is the owner's call.
+
+## Four moves per hero, the Move Reminder, full-team catches and the battle bag (Dec 20 2026)
+Owner's ask: "have 4 moves only for each character, just like in pokemon, ask them to replace a move", plus "when we
+catch someone when we dont have space, make them go to pc" and "when we go to items, have us open the bag".
+- **Four slots** (`Progression.MOVE_SLOTS`). A hero's FIGHT moves and its SPECIAL MOVES (the 1 PP signature attacks)
+  share them. FIGHT shows the FIGHT moves among the four; SPECIAL > SPECIAL MOVES shows the SPECIAL MOVES among
+  them (and is hidden when none is). ULTIMATE (the meter super), Transform, REWIND and a Shinobi's JUTSU are powers,
+  not moves, and take no slot; ULTIMATE works even when its move isn't one of the four.
+- **The save keeps the four** in `"moves"` on the hero's record (story and Arena). `Progression.resolve_moveset`
+  reads them: anything the hero can't know at its level is dropped, and an empty slot fills from the default.
+- **Default four** (`Progression.default_moveset`): a new recruit, a catch with no record, an old save. Its newest
+  SPECIAL MOVE (if it has one) and the FIGHT moves it learned most recently, like Pokemon's "last four learned".
+  Old saves get this when they load (`Story.clean`), so a Lv 30 hero that knew 6 moves and 3 SPECIAL MOVES keeps 4
+  and can remember the other 5 at the Move Reminder.
+- **Learning a fifth** (`"learn"` event from `give_xp_events`): the battle screen says "X wants to learn Y. But X can
+  only know 4 moves.", asks "Forget a move?" (YES first, like Pokemon), shows the four and the new one, and "1, 2
+  and... Poof!". NO, Esc or picking the new move asks "Stop trying to teach it?". Answers save through
+  `main.teach_move`. The new move takes the forgotten one's slot; the forgotten move's spent PP are dropped
+  (`Story.forget_pp`), so it comes back full if it's ever learned again.
+- **Enemies**: trainers' heroes and wild heroes know the four FIGHT moves they learned most recently at their level
+  (no SPECIAL MOVES, as before); Arena enemies in free mode the newest four. Blots and bosses list at most 4
+  (ContentDB refuses more). Goku's Route 1 spar uses exactly its four spar moves. The Creator copies your four.
+- **Free mode** (tests and Training) still knows every move: Training is the place to try every animation.
+- **Move Reminder** (`scripts/ui/move_reminder_screen.gd`): after healing, a Center nurse offers MOVES when a hero
+  in the team has a move it learned and doesn't know. Pick the hero, the move, then the move to forget. Free.
+- **Full team catch**: a wild battle passes `box_room`; with six heroes a Stone still works and the catch goes to the
+  first empty PC box slot, healed, keeping the four moves it fought with ("Your team is full, so X was sent to the PC
+  box."). `Story.add_caught` now returns "party", "box" or "".
+- **Battle bag**: ITEMS opens a BAG panel with the Esc menu's pockets (SUPPLIES, STONES, KEY ITEMS). Left / Right on
+  the tabs changes pocket. A wild battle opens on STONES; a Stone is thrown straight from the pocket (or says why
+  not). Key items say they can't be used in battle. Esc closes the bag.
+- Test: `tests/four_moves_test.gd` (rules, every hero at every level, every encounter's enemies, saves, the real
+  battle screen's prompts and bag, the Move Reminder, the nurse's offer, the full-team catch message).

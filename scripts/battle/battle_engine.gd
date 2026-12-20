@@ -152,7 +152,8 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		var pid := str(party_ids[i])
 		var hero := content.get_character(pid)
 		var level := int(levels.get(pid, FREE_LEVEL if free else 1))
-		s.teams[0].append(Fighter.create(hero, content, 0, i, level, free, not story and hero.special_group == "jutsu"))
+		var known: Variant = (options.get("moves", {}) as Dictionary).get(pid)
+		s.teams[0].append(Fighter.create(hero, content, 0, i, level, free, not story and hero.special_group == "jutsu", known))
 	# The Pagoda keeps fainted party members out until a revive or the keeper's tea.
 	var hp_in: Dictionary = {} if training else options.get("hp", {})
 	var minimum_hp := 0 if s.guardian else 1
@@ -180,6 +181,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 	s.luck = options.has("levels") and not training
 	(s.teams[0][s.active[0]] as Fighter).fought = true
 	s.seed = int(options.get("seed", 0))
+	s.box_room = bool(options.get("box_room", false))
 	for st in options.get("stones", []):
 		if not s.stones.has(str(st)):
 			s.stones.append(str(st))
@@ -188,7 +190,12 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		s.teams[1].append(Fighter.create(content.get_character(TRAINING_ENCOUNTER), content, 1, 0, s.fighter(0).level))
 		ev.append(_ev("send_out", "Training: every move is unlocked. The dummy will not fight back.", {"side": 1, "uid": s.fighter(1).uid}))
 	elif route_spar:
-		s.teams[1].append(Fighter.create(content.get_character(ROUTE1_SPARRING_FIGHTER), content, 1, 0, ROUTE1_SPAR_LEVEL, true))
+		var goku := Fighter.create(content.get_character(ROUTE1_SPARRING_FIGHTER), content, 1, 0, ROUTE1_SPAR_LEVEL, true)
+		goku.moves.assign(ROUTE1_SPAR_MOVES)   # the four moves his spar is written around
+		goku.pp.clear()
+		for mid in goku.moves + goku.special_moves:
+			goku.pp[mid] = content.get_move(mid).pp
+		s.teams[1].append(goku)
 		ev.append(_ev("send_out", "Goku wants to test you!", {"side": 1, "uid": s.fighter(1).uid}))
 	elif wild != "":
 		s.wild = wild
@@ -237,18 +244,29 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 
 
 ## Enemy heroes learn their SPECIAL MOVES at the same levels yours do (ContentDB.ART_LEVELS), 1 use each.
-## In Jun's lesson his lead knows its first one whatever its level.
+## Like yours, they carry four moves in all (Progression.MOVE_SLOTS): their default four, which holds their newest
+## SPECIAL MOVE once they have one. In Jun's lesson his lead knows its first one whatever its level (in place of
+## its oldest move).
 static func _give_enemy_specials(s: BattleState) -> void:
 	for f: Fighter in s.teams[1]:
 		if f.def.kind != "humanmon":
 			continue
+		var four := Progression.default_moveset(f.def, s.content, f.level)
 		var ids: Array = s.content.specials_of(f.def.id)
-		for i in ids.size():
-			var mid := str(ids[i])
-			var lesson := s.special_lesson and f.index == 0 and i == 0
-			if (lesson or f.level >= ContentDB.art_level(i)) and not f.arts.has(mid):
+		if s.special_lesson and f.index == 0 and not ids.is_empty() and not four.has(str(ids[0])):
+			if four.size() >= Progression.MOVE_SLOTS:
+				four.remove_at(0)
+			four.append(str(ids[0]))
+		f.moves.clear()
+		f.arts.clear()
+		for mid in four:
+			if Progression.is_special_move(f.def, s.content, mid):
 				f.arts.append(mid)
-				f.pp[mid] = s.content.get_move(mid).pp
+			else:
+				f.moves.append(mid)
+		f.pp.clear()
+		for mid in f.moves + f.special_moves + f.arts:
+			f.pp[mid] = s.content.get_move(mid).pp
 
 
 ## The SPECIAL MOVE an enemy hero uses this turn, or "". Jun's lesson: his on turn 2. Otherwise one with a use left
@@ -483,14 +501,14 @@ static func special_options(state: BattleState) -> Array:
 			if f.def.transform_name == "" or f.def.sheet_transform == "":
 				info += " %s has no alternate form." % f.def.name
 			out.append({"id": "jutsu", "name": "JUTSU", "enabled": true, "reason": "", "info": info})
-	if not state.content.specials_of(f.def.id).is_empty():
-		var n := state.content.specials_of(f.def.id).size()
+	if not f.arts.is_empty():
+		var n := f.arts.size()
 		var left := 0
 		for mid in f.arts:
 			left += 1 if state.training or int(f.pp.get(mid, 0)) > 0 else 0
 		out.append({"id": "arts", "name": "SPECIAL MOVES", "enabled": true, "reason": "",
-			"info": ("%s's %d deadly signature attacks. Each has 1 use, and only healing your team gives it back (%d ready now)."
-				if state.pp_carries else "%s's %d deadly signature attacks. Each one can be used once per battle (%d ready now).") % [f.def.name, n, left]})
+			"info": ("%s's %s. Each has 1 use, and only healing your team gives it back (%d ready now)."
+				if state.pp_carries else "%s's %s. Each one can be used once per battle (%d ready now).") % [f.def.name, "deadly signature attack" if n == 1 else "%d deadly signature attacks" % n, left]})
 	if state.specials.has("scan") and not state.training:
 		var reason := scan_problem(state, 0)
 		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
@@ -575,13 +593,16 @@ static func special_move_options(state: BattleState) -> Array:
 	return out
 
 
-## SPECIAL MOVES: [{"move", "pp", "level", "unlocked", "enabled", "reason"}] for the hero out now.
+## SPECIAL MOVES: [{"move", "pp", "level", "unlocked", "enabled", "reason"}] for the hero out now: the ones among its
+## four moves (Training and free mode: all of them).
 static func art_options(state: BattleState) -> Array:
 	var out: Array = []
 	var f := state.fighter(0)
 	var ids: Array = state.content.specials_of(f.def.id)
 	for i in ids.size():
 		var mid := str(ids[i])
+		if not f.arts.has(mid):
+			continue
 		var reason := check_action(state, {"kind": "art", "move": mid})
 		out.append({"move": state.content.get_move(mid), "pp": int(f.pp.get(mid, 0)), "level": ContentDB.art_level(i),
 			"unlocked": f.arts.has(mid), "enabled": reason.is_empty(), "reason": reason})
@@ -715,6 +736,8 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "%s doesn't have that SPECIAL MOVE." % f.def.name
 			var m := state.content.get_move(mid)
 			if not f.arts.has(mid):
+				if f.level >= ContentDB.art_level(i):
+					return "%s isn't one of %s's %d moves." % [m.name, f.def.name, Progression.MOVE_SLOTS]
 				return "%s unlocks at level %d." % [m.name, ContentDB.art_level(i)]
 			if not state.training and int(f.pp.get(mid, 0)) <= 0:
 				return ("%s is used up. Heal your team to get it back." if state.pp_carries else "%s is used up for this battle.") % m.name
@@ -1114,7 +1137,7 @@ static func catch_problem(state: BattleState, stone: String) -> String:
 		return "You don't have the %s Stone." % Stones.display_name(stone)
 	if state.stones_used.has(stone):
 		return "The %s Stone is still recharging. It works again after this battle." % Stones.display_name(stone)
-	if not spar and state.teams[0].size() >= 6:
+	if not spar and state.teams[0].size() >= 6 and not state.box_room:
 		return "Your gauntlet is full! All six sockets hold a Humanmon."
 	if not state.fighter(1).alive():
 		return "There's nothing to catch."

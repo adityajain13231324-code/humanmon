@@ -476,11 +476,18 @@ func _draw_wallpaper_mark(p: Vector2, c: Color) -> void:
 			draw_rect(Rect2(p, Vector2(6, 3)), c, false)
 
 
+## The four moves the hero knows (SPECIAL MOVES marked), and with an empty slot, the level its next move comes at.
 func _move_lines(hero: CharacterDef, level: int) -> Array[String]:
 	var lines: Array[String] = []
-	for i in hero.moves.size():
-		var move := _db.get_move(hero.moves[i])
-		lines.append(move.name if level >= hero.move_level(i) else "Opens at Lv %d" % hero.move_level(i))
+	var rec: Variant = (story.get("humanmons", {}) as Dictionary).get(hero.id, {})
+	var known := Progression.resolve_moveset(hero, _db, level, (rec as Dictionary).get("moves") if rec is Dictionary else null)
+	for mid in known:
+		lines.append(("SP " if Progression.is_special_move(hero, _db, mid) else "") + _db.get_move(mid).name)
+	if known.size() < Progression.MOVE_SLOTS:
+		for r in Progression.learned_at(hero, _db, Progression.MAX_LEVEL):
+			if int(r["level"]) > level:
+				lines.append("Opens at Lv %d" % int(r["level"]))
+				break
 	return lines
 
 

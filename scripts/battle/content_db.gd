@@ -202,6 +202,8 @@ func _cross_check() -> void:
 				errors.append("character '%s' cannot list '%s' as a normal move" % [cid, mid])
 		if c.ultimate != "" and moves.has(c.ultimate) and (moves[c.ultimate] as MoveDef).heal > 0:
 			errors.append("character '%s' ultimate needs to deal damage" % cid)
+		if c.kind != "humanmon" and c.moves.size() > Progression.MOVE_SLOTS:
+			errors.append("'%s' lists %d moves; enemies and bosses know at most %d" % [cid, c.moves.size(), Progression.MOVE_SLOTS])
 		if c.charge_move != "" and not moves.has(c.charge_move):
 			errors.append("boss '%s' has unknown charge_move '%s'" % [cid, c.charge_move])
 	for hid in hero_specials:

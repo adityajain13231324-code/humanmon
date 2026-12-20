@@ -95,6 +95,7 @@ func check_hero_summary(story: Dictionary) -> void:
 	check(menu.page == "summary" and menu._sprite_for == "iron_man", "summary opens on the selected hero")
 	var d := (main.get("content") as ContentDB).get_character("iron_man")
 	check(menu._summary_access(d, d.moves.find("mega_beam"), 5) == "Learns at Lv 12", "summary shows the locked move level")
+	check(menu._summary_next(d, 5) == "Next: Flight Dive at Lv 8", "summary names the next move it will learn")
 	await capture("batch5_hero_summary")
 	await tap(KEY_RIGHT)
 	check(menu._sub == 1 and menu._sprite_for == "thor", "Right shows the next hero")

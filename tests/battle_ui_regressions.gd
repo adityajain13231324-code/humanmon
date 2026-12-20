@@ -432,20 +432,20 @@ func _exercise_theme(theme: String) -> void:
 	await _click(b, "Back (Esc)")
 
 	await _click(b, "ITEMS")
+	_check(bool(b.get("_bag_open")) and b.get("mode") == "stones", "%s: ITEMS opens the bag on its STONES pocket in a wild battle" % theme)
+	await _click(b, "SUPPLIES")
 	var turn := state.turn
 	await _click(b, "Small Potion x2")
 	_check(b.get("mode") == "items" and side.text.contains("Everyone is already at full HP."), "%s: full-health potion remains in Items" % theme)
 	_check(state.turn == turn and int(state.bag["small_potion"]) == 2, "%s: impossible potion does not consume the item or turn" % theme)
 	for code: Key in [KEY_ESCAPE, KEY_X]:
-		await _click(b, "Infinity Stones")
-		_check(b.get("mode") == "stones", "%s: Stones can be opened" % theme)
+		await _click(b, "STONES")
+		_check(b.get("mode") == "stones", "%s: the STONES pocket opens" % theme)
 		await _key(code)
-		_check(b.get("mode") == "items" and root.gui_get_focus_owner() == _button(b, "Infinity Stones"), "%s: %s restores Infinity Stones focus" % [theme, OS.get_keycode_string(code)])
-	await _click(b, "Infinity Stones")
+		_check(b.get("mode") == "main" and not bool(b.get("_bag_open")), "%s: %s closes the bag" % [theme, OS.get_keycode_string(code)])
+		await _click(b, "ITEMS")
 	await _click(b, "Back (Esc)")
-	_check(b.get("mode") == "items" and root.gui_get_focus_owner() == _button(b, "Infinity Stones"), "%s: visible Stones Back restores focus" % theme)
-
-	await _click(b, "Back (Esc)")
+	_check(b.get("mode") == "main" and not bool(b.get("_bag_open")), "%s: the bag's visible Back closes it" % theme)
 	await _click(b, "TEAM")
 	var team_focus := root.gui_get_focus_owner()
 	await _key(KEY_RIGHT)

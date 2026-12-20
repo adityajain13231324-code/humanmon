@@ -253,6 +253,9 @@ func t_priority_and_heal() -> void:
 	foe.heal_moves_used = 2
 	check(BattleEngine.enemy_action(trainer)["move"] != "qa_recover", "trainer cannot use a third heal move")
 	trainer.fighter(0).hp = 1
+	if not foe.moves.has("quick_hit"):
+		foe.moves[0] = "quick_hit"   # a trainer's hero carries 4 moves; make sure this one is among them
+		foe.pp["quick_hit"] = 10
 	eq(BattleEngine.enemy_action(trainer)["move"], "quick_hit", "trainer finishes with a lethal priority move")
 
 
@@ -297,7 +300,7 @@ func t_ultimate() -> void:
 func t_boss_phase() -> void:
 	var db := ContentDB.load_default()
 	for leveled in [false, true]:
-		var o := {"levels": {"iron_man": 8}, "enemy_level": 9, "seed": 15} if leveled else {}
+		var o := {"levels": {"iron_man": 8}, "moves": {"iron_man": ["punch", "laser", "missiles", "flight_dive"]}, "enemy_level": 9, "seed": 15} if leveled else {}
 		var s: BattleState = BattleEngine.create_battle(db, ["iron_man"], "boss", o)["state"]
 		var foe := s.fighter(1)
 		foe.atk = 1
@@ -587,7 +590,7 @@ func t_luck() -> void:
 	var amounts := []
 	var crits := 0
 	for seed in 40:
-		var r := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 30}, "enemy_level": 30, "seed": seed})
+		var r := BattleEngine.create_battle(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 30}, "moves": {"iron_man": ["punch", "laser"]}, "enemy_level": 30, "seed": seed})
 		var st: BattleState = r["state"]
 		check(st.luck, "leveled battle has luck")
 		var full := int(BattleEngine.damage_against(db, st.fighter(0), "punch", st.fighter(1))["damage"])
@@ -1090,7 +1093,7 @@ func t_give_xp() -> void:
 	eq(int(p["humanmons"]["iron_man"]["xp"]), 0, "no XP stored at the top level")
 	check(msgs.has("Iron Man can now DODGE!"), "Dodge announced at level 8")
 	check(msgs.has("Iron Man can now COUNTER!"), "Counter announced at level 15")
-	check(msgs.has("Iron Man learned Mega Beam!") or msgs.any(func(m): return str(m).contains("learned") and str(m).begins_with("Iron Man")), "big move announced at level 12")
+	check(msgs.has("Iron Man wants to learn Mega Beam."), "big move offered at level 12 (four moves known: it asks)")
 	eq(Progression.give_xp(p, db, ["thor"], 0).size(), 0, "0 XP = no messages")
 	# The FireRed staging data: the XP bar's start and end, stat gains per level, and each new move as its own event.
 	var p2 := Progression.new_progress(db)
@@ -1135,7 +1138,7 @@ func t_levels_in_battle() -> void:
 	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "counter"}), "Counter unlocks at level 15.", "Counter locked at level 1")
 	eq(BattleEngine.check_action(s, {"kind": "guard"}), "", "Block works at level 1")
 	# Level 10 stats
-	var t := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 10}, "enemy_level": 5})
+	var t := battle_opt(db, ["iron_man"], "t_slow", {"levels": {"iron_man": 10}, "moves": {"iron_man": ["punch", "laser", "missiles", "flight_dive"]}, "enemy_level": 5})
 	var im := t.fighter(0)
 	eq(im.max_hp, Progression.hp_at(95, 10), "HP grows with level")
 	eq(im.hp, im.max_hp, "starts at full HP")
@@ -1145,7 +1148,7 @@ func t_levels_in_battle() -> void:
 	var foe := t.fighter(1)
 	eq(foe.level, 5, "enemy level from options")
 	eq(foe.max_hp, Progression.hp_at(500, 5), "enemy HP grows too")
-	eq(foe.moves.size(), foe.def.moves.size(), "enemies know all their moves")
+	check(foe.moves.size() <= Progression.MOVE_SLOTS and foe.moves == foe.def.moves.slice(0, foe.moves.size()), "a Blot knows its own (at most 4) moves")
 	# Higher level hits harder
 	var hit1 := int(of_type(BattleEngine.take_turn(s, {"kind": "move", "move": "punch"}), "damage")[0]["amount"])
 	var hit10 := int(of_type(BattleEngine.take_turn(t, {"kind": "move", "move": "punch"}), "damage")[0]["amount"])
@@ -1170,7 +1173,7 @@ func t_guard_menu() -> void:
 
 func t_dodge() -> void:
 	var db := content()
-	var s := battle_opt(db, ["spider_man"], "t_slow", {"levels": {"spider_man": 8}, "enemy_level": 8})
+	var s := battle_opt(db, ["spider_man"], "t_slow", {"levels": {"spider_man": 8}, "moves": {"spider_man": ["flip_kick", "web_shot"]}, "enemy_level": 8})
 	eq(BattleEngine.check_action(s, {"kind": "guard", "style": "dodge"}), "", "level 8 + faster = can Dodge")
 	var ev := BattleEngine.take_turn(s, {"kind": "guard", "style": "dodge"})
 	eq(of_type(ev, "dodged").size(), 1, "the attack is dodged")
@@ -1701,10 +1704,12 @@ func t_story_shinobi() -> void:
 		BattleEngine.take_turn(s, {"kind": "catch", "stone": d.stone})
 		eq(s.result, "caught", id + " is catchable")
 		var story := {"party": ["iron_man"]}
-		check(Story.add_caught(story, id, s.fighter(1).level, s.fighter(1).hp), id + " joins the Story team")
+		check(Story.add_caught(story, id, s.fighter(1).level, s.fighter(1).hp) == "party", id + " joins the Story team")
 		eq(Progression.level_of(story, id), 11, id + " keeps its catch level")
 		var gains := Progression.give_xp_events(story, db, [id], Progression.xp_to_next(11))
-		check(gains.any(func(e: Dictionary) -> bool: return e["kind"] == "move" and e["move"] == d.moves[3]), id + " learns its fourth move at Lv 12")
+		check(gains.any(func(e: Dictionary) -> bool: return e["kind"] == "learn" and e["move"] == d.moves[3]), id + " wants its fourth FIGHT move at Lv 12 (its 4 slots hold 3 moves and a SPECIAL MOVE)")
+		eq(Progression.teach_move(story, db, id, d.moves[3], d.moves[0]), "", id + " forgets its first move for it")
+		eq(Progression.moveset_of(story, db, id).size(), 4, id + " still knows exactly 4")
 		var player: BattleState = BattleEngine.create_battle(db, [id, "iron_man"], "t_slow", {
 			"story": true, "levels": {id: 12, "iron_man": 10}, "specials": ["transform", "ultimate", "teamup"]
 		})["state"]

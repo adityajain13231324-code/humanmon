@@ -788,13 +788,9 @@ func wild_catch(story: Dictionary) -> void:
 	await key(KEY_DOWN)
 	await key(KEY_RIGHT)
 	await key(KEY_Z)
-	check(mode() == "items", "ITEMS opens")
-	var f := main.get_viewport().gui_get_focus_owner()
-	check(f is Button and (f as Button).text == "Infinity Stones", "the Infinity Stones come first in a wild battle")
-	await key(KEY_Z)
-	check(mode() == "stones", "the six Stones are shown")
+	check(mode() == "stones" and bool(screen().get("_bag_open")), "ITEMS opens the bag on its STONES pocket in a wild battle")
 	await shot("story_13d_stones")
-	f = main.get_viewport().gui_get_focus_owner()
+	var f := main.get_viewport().gui_get_focus_owner()
 	check(f is Button and str((f as Button).get_meta("stone", "")) == "soul", "the Soul Stone is first")
 	var info: RichTextLabel = screen().get("_side_info")
 	check(info.text.contains("Catch odds"), "the Stone shows rough catch odds")
@@ -814,10 +810,9 @@ func wild_catch(story: Dictionary) -> void:
 	check(mode() == "main", "the failed catch and enemy response return to the command menu")
 	if mode() != "main":
 		return
-	# ITEMS -> Stones -> Space (catches)
+	# ITEMS (the bag opens on STONES) -> Space (catches)
 	await key(KEY_DOWN)
 	await key(KEY_RIGHT)
-	await key(KEY_Z)
 	await key(KEY_Z)
 	var soul_btn: Button = null
 	var space_btn: Button = null

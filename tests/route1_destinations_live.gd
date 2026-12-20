@@ -156,6 +156,7 @@ func cave_test() -> void:
 	var line := await interact(w, Vector2i(7, 8), "up", 1)
 	check(line.contains("Guard") and main.get("current") == w, "Warden warns about the ring; decline is safe")
 	story["humanmons"]["iron_man"]["level"] = 11   # about the level a Lv12 Warden asks for
+	story["humanmons"]["iron_man"]["moves"] = ["punch", "laser", "repulsor_jab", "missiles"]   # Laser among its four
 	story.erase("hp")   # a full-health team, whatever the town test left behind
 	await interact(w, Vector2i(7, 8), "up", 0)
 	var b: Control = main.get("current")

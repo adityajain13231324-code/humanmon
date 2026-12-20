@@ -70,7 +70,10 @@ func _start(party: Array, enc: String, reduced: bool) -> Array:
 	var levels := {}
 	for p in party:
 		levels[p] = 30
-	b.set("options", {"levels": levels, "enemy_level": 12, "story": true, "seed": 5})
+	var moves := {}
+	for p in party:
+		moves[p] = ["gum_gum_whip", "rifle_burst"]   # the moves staged below are among its four (others dropped)
+	b.set("options", {"levels": levels, "moves": moves, "enemy_level": 12, "story": true, "seed": 5})
 	b.set("story", true)
 	proxy.add_child(b)
 	var deadline := Time.get_ticks_msec() + 15000

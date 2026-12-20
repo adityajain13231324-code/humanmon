@@ -59,7 +59,8 @@ func _run() -> void:
 		var b: BattleState = BattleEngine.create_battle(content, ["thor", "iron_man"], "rival_jun_1_vs_thor",
 				{"story": true, "levels": {"thor": 20, "iron_man": 20}, "enemy_level": 16, "enemy_specials": true, "seed": seed})["state"]
 		if seed == 0:
-			_check(b.fighter(1).arts.size() == 2, "a Lv 16 enemy hero knows 2 SPECIAL MOVES (Lv 8 and 14)")
+			_check(b.fighter(1).arts.size() == 1 and b.fighter(1).moves.size() + b.fighter(1).arts.size() == Progression.MOVE_SLOTS,
+				"a Lv 16 enemy hero carries four moves, its newest SPECIAL MOVE among them (the four-move rule)")
 		var counts := {}
 		for t in 40:
 			if b.result != "":

@@ -34,7 +34,9 @@ var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the res
 var fought := false         # player side: was sent into this battle (full XP; the bench gets half)
 
 
-static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int, level_: int = 1, free_: bool = true, all_moves := false) -> Fighter:
+## `known`: the player's four moves from the save (Progression.resolve_moveset); null gives the default four.
+## Free mode (tests, Training) knows every move. Everyone else carries at most Progression.MOVE_SLOTS, enemies too.
+static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int, level_: int = 1, free_: bool = true, all_moves := false, known: Variant = null) -> Fighter:
 	var f := Fighter.new()
 	f.def = d
 	f.side = side_
@@ -46,15 +48,27 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	f.atk = Progression.stat_at(d.atk, f.level)
 	f.def_stat = Progression.stat_at(d.def, f.level)
 	f.spd = Progression.stat_at(d.spd, f.level)
-	f.moves = d.moves.duplicate() if free_ or all_moves or d.kind != "humanmon" else Progression.moves_at(d, f.level)
 	f.hp = f.max_hp
 	for i in d.special_moves.size():
 		if free_ or all_moves or f.level >= d.special_move_level(i):
 			f.special_moves.append(d.special_moves[i])
-	var specials: Array = content.specials_of(d.id) if side_ == 0 else []
-	for i in specials.size():
-		if free_ or all_moves or f.level >= ContentDB.art_level(i):
-			f.arts.append(str(specials[i]))
+	if d.kind != "humanmon":
+		f.moves = d.moves.duplicate()   # Blots and bosses: their data lists at most four (ContentDB checks)
+	elif side_ == 1:
+		# An enemy hero knows the four FIGHT moves it learned most recently, like a Pokemon trainer's team.
+		f.moves = Progression.default_moveset(d, content, Progression.MAX_LEVEL if free_ or all_moves else f.level, false)
+	elif free_:
+		f.moves = d.moves.duplicate()
+		for mid in content.specials_of(d.id):
+			f.arts.append(str(mid))
+	elif all_moves and known == null:
+		f.moves = Progression.default_moveset(d, content, Progression.MAX_LEVEL, false)   # an Arena Shinobi: its four FIGHT moves
+	else:
+		for mid in Progression.resolve_moveset(d, content, Progression.MAX_LEVEL if all_moves else f.level, known):
+			if Progression.is_special_move(d, content, mid):
+				f.arts.append(mid)
+			else:
+				f.moves.append(mid)
 	for mid in f.moves + f.special_moves + f.arts:
 		f.pp[mid] = content.get_move(mid).pp
 	return f

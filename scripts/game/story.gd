@@ -252,6 +252,17 @@ static func clear_party_hp(story: Dictionary) -> void:
 	clear_pp(story, story.get("party", []))
 
 
+## A forgotten move loses its spent uses: learned again later, it comes back full.
+static func forget_pp(story: Dictionary, id: String, mid: String) -> void:
+	var pp: Dictionary = story.get(PP_KEY, {})
+	if pp.get(id) is Dictionary:
+		(pp[id] as Dictionary).erase(mid)
+		if (pp[id] as Dictionary).is_empty():
+			pp.erase(id)
+	if pp.is_empty():
+		story.erase(PP_KEY)
+
+
 ## Refills every move of these heroes (PP_KEY).
 static func clear_pp(story: Dictionary, ids: Array) -> void:
 	var pp: Dictionary = story.get(PP_KEY, {})
@@ -266,7 +277,12 @@ static func keep_pp(story: Dictionary, fighters: Array, content: ContentDB) -> v
 	var pp: Dictionary = story.get(PP_KEY, {})
 	for f: Fighter in fighters:
 		var spent := {}
+		# a move forgotten at a level-up after the battle (a hero keeps four) leaves its spent uses behind
+		var known := Progression.moveset_of(story, content, f.def.id) if f.side == 0 and f.def.kind == "humanmon" else []
+		var learnable := Progression.learnable_ids(f.def, content, Progression.MAX_LEVEL) if not known.is_empty() else []
 		for mid in f.pp:
+			if learnable.has(str(mid)) and not known.has(str(mid)):
+				continue
 			var m := content.get_move(str(mid))
 			if m != null and m.pp > 0 and int(f.pp[mid]) < m.pp:
 				spent[str(mid)] = maxi(0, int(f.pp[mid]))
@@ -367,19 +383,42 @@ static func awaken_for_flag(story: Dictionary, flag: String) -> String:
 	return stone if stone != "" and awaken_stone(story, stone) else ""
 
 
-## A caught Humanmon joins the team at its level, with the HP it had left. Returns false if the team is full.
-static func add_caught(story: Dictionary, id: String, level: int, hp: int) -> bool:
+## A caught Humanmon joins the team at its level, with the HP it had left, keeping the moves it fought with
+## (`moves`, its four). With six in the team it goes to the PC box instead, like Pokemon (healed, as the box does).
+## Returns "party", "box", or "" if it couldn't be added (already yours, or the box is full too).
+static func add_caught(story: Dictionary, id: String, level: int, hp: int, moves: Array = []) -> String:
 	var party: Array = story.get_or_add("party", [])
-	if party.has(id) or party.size() >= MAX_PARTY:
-		return false
-	party.append(id)
-	(story.get_or_add("humanmons", {}) as Dictionary)[id] = {"level": clampi(level, 1, Progression.MAX_LEVEL), "xp": 0}
-	(story.get_or_add("hp", {}) as Dictionary)[id] = maxi(1, hp)
+	var box: Array = story.get_or_add("box", [])
+	if party.has(id) or box.has(id):
+		return ""
+	var pages: Array = []
+	var empty := Vector2i(-1, -1)
+	if party.size() >= MAX_PARTY:
+		pages = box_layout(story)
+		empty = box_address(pages, "")
+		if empty.x < 0:
+			return ""
+	var rec := {"level": clampi(level, 1, Progression.MAX_LEVEL), "xp": 0}
+	if not moves.is_empty():
+		rec["moves"] = moves.duplicate()
+	(story.get_or_add("humanmons", {}) as Dictionary)[id] = rec
 	clear_pp(story, [id])
 	var caught: Array = story.get_or_add("caught", [])
 	if not caught.has(id):
 		caught.append(id)
-	return true
+	if empty.x >= 0:
+		(story.get_or_add("hp", {}) as Dictionary).erase(id)
+		pages[empty.x][empty.y] = id
+		sync_box(story, pages)
+		return "box"
+	party.append(id)
+	(story.get_or_add("hp", {}) as Dictionary)[id] = maxi(1, hp)
+	return "party"
+
+
+## Is there an empty PC box slot (a hero caught with a full team goes there)?
+static func box_has_room(story: Dictionary) -> bool:
+	return box_address(box_layout(story), "").x >= 0
 
 
 ## JSON numbers decode as floats; verify type and clamp before converting to int.
@@ -392,10 +431,19 @@ static func bounded_int(value: Variant, fallback: int, minimum: int, maximum: in
 
 
 static func clean_progress_entry(record: Dictionary) -> Dictionary:
-	return {
+	var out := {
 		"level": bounded_int(record.get("level"), 1, 1, Progression.MAX_LEVEL),
 		"xp": bounded_int(record.get("xp"), 0, 0, 1000000),
 	}
+	# The four moves it knows (Progression.MOVE_SLOTS): short move ids only. Whether the hero can know them is
+	# checked when they're read (Progression.resolve_moveset); an old save without them gets its default four.
+	if typeof(record.get("moves")) == TYPE_ARRAY:
+		var moves: Array = []
+		for mid in record["moves"]:
+			if typeof(mid) == TYPE_STRING and str(mid).length() <= 60 and not moves.has(mid) and moves.size() < Progression.MOVE_SLOTS:
+				moves.append(str(mid))
+		out["moves"] = moves
+	return out
 
 
 ## Makes loaded story data safe: known Humanmons only, levels 1-50, sane position and facing.
@@ -432,6 +480,9 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 	if typeof(d.get("humanmons")) == TYPE_DICTIONARY:
 		for id in d["humanmons"]:
 			if content.characters.has(id) and (content.characters[id] as CharacterDef).kind == "humanmon" and typeof(d["humanmons"][id]) == TYPE_DICTIONARY:
+				# A save from before the four-move rule has no "moves": the hero fights with its default four
+				# (Progression.resolve_moveset) and the rest wait at the Move Reminder. They're written down the first
+				# time it levels up or changes a move, so a save and load changes nothing.
 				out["humanmons"][id] = clean_progress_entry(d["humanmons"][id])
 	if typeof(d.get("party")) == TYPE_ARRAY:
 		for id in d["party"]:

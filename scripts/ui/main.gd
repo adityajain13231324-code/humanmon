@@ -298,6 +298,28 @@ func award_xp_events(state: BattleState, party: Array) -> Array[Dictionary]:
 	return events
 
 
+## The save a battle's XP went to: the story's own (Story Mode) or the Arena's.
+func _xp_target() -> Dictionary:
+	return progress["story"] if battle_context == "story" and progress.has("story") else progress
+
+
+## The four moves hero `id` knows in the save the last battle used (the forget-a-move prompt shows them).
+func moveset_of(id: String) -> Array:
+	return Progression.moveset_of(_xp_target(), content, id)
+
+
+## Pokemon's "forget a move" after a level-up: hero `id` learns `mid` in place of `forget`. "" when done, or why not.
+## The forgotten move's spent uses are dropped, so it comes back full if it's ever learned again.
+func teach_move(id: String, mid: String, forget := "") -> String:
+	var target := _xp_target()
+	var err := Progression.teach_move(target, content, id, mid, forget)
+	if err == "" and forget != "" and target != progress:
+		Story.forget_pp(target, id, forget)
+	if err == "" and target == progress:
+		save_now()   # Story saves with the rest of the battle results on Continue
+	return err
+
+
 ## Resets levels and XP to a fresh save (keeps settings).
 func reset_progress() -> void:
 	var story: Variant = progress.get("story")
@@ -1484,6 +1506,7 @@ func start_wild_battle(wild_id: String, level: int, key: String, mood := "") -> 
 	o["pp"] = (story.get(Story.PP_KEY, {}) as Dictionary).duplicate(true)
 	o["wild"] = wild_id
 	o["wild_mood"] = mood
+	o["box_room"] = Story.box_has_room(story)   # a sixth catch goes to the PC box
 	o["stones"] = Story.stones(story)
 	o["awake_stones"] = Story.awake_stones(story)
 	o["seed"] = wild_seed if wild_seed != 0 else randi()
@@ -1646,8 +1669,12 @@ func _wild_done(story: Dictionary, state: BattleState, fled: bool) -> void:
 	var wild_list: Array = story_session.get_or_add("wild", [])
 	var enemy := state.fighter(1)
 	if state.result == "caught":
-		Story.add_caught(story, enemy.def.id, enemy.level, enemy.hp)
-		(story_session["pending"] as Array).append("%s is now in your gauntlet! Press Esc and pick GAUNTLET to see your team." % enemy.def.name)
+		var known: Array = enemy.moves.duplicate()
+		var went := Story.add_caught(story, enemy.def.id, enemy.level, enemy.hp, known)
+		if went == "box":
+			(story_session["pending"] as Array).append("Your team is full, so %s was sent to the PC box. Swap heroes at any Center PC." % enemy.def.name)
+		else:
+			(story_session["pending"] as Array).append("%s is now in your gauntlet! Press Esc and pick GAUNTLET to see your team." % enemy.def.name)
 		if not Story.has(story, "first_catch"):
 			Story.set_flag(story, "first_catch")
 	if state.result in ["caught", "victory", "wild_fled"]:

@@ -90,7 +90,7 @@ func _rewind_rule() -> void:
 	while s.result == "" and s.turn <= 5:
 		var before := foe.hp
 		var t := s.turn
-		var ev := BattleEngine.take_turn(s, {"kind": "move", "move": str(s.fighter(0).def.moves[0])})
+		var ev := BattleEngine.take_turn(s, {"kind": "move", "move": str(s.fighter(0).moves[0])})   # one of its four
 		for e: Dictionary in ev:
 			if str(e.get("text", "")).contains("start to spin backwards"):
 				warned = warned or t == 4

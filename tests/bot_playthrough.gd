@@ -235,6 +235,11 @@ func finish() -> void:
 	for b: Dictionary in battles:
 		all_ults += int(b["ults"])
 	print("  ULTIMATEs used in all battles: %d" % all_ults)
+	print("  moves swapped at the forget-a-move prompt: %d" % learned)
+	for id in story().get("party", []):
+		var known: Array = Progression.moveset_of(story(), main.get("content"), str(id))
+		check(known.size() <= Progression.MOVE_SLOTS, "%s knows at most %d moves" % [id, Progression.MOVE_SLOTS])
+		print("    %s: %s" % [id, ", ".join(known)])
 	print("  story battles (encounter, result, turns, team lead level):")
 	for b: Dictionary in story_fights:
 		print("    %-28s %-8s %3d turns  lead Lv%d  %d ULTIMATEs  (%s)" % [b["encounter"], b["result"], b["turns"], b["lead"], b["ults"], b["step"]])
@@ -398,6 +403,8 @@ func play_battle(b: Control) -> void:
 				if bool(o.get("enabled", false)):
 					b.call("_do_replace", int(o["index"]))
 					break
+		elif mode == "learn_pick":
+			learn_pick(b)
 		elif mode == "end":
 			if Time.get_ticks_msec() >= int(b.get("_end_lock_until")):
 				b.call("_leave", false)
@@ -416,6 +423,33 @@ func play_battle(b: Control) -> void:
 	battles.append({"encounter": enc, "result": result, "turns": turns, "map": map_id, "step": step_id, "lead": lead, "ults": ults})
 	if enc != "wild":
 		say("   battle %s: %s in %d turns (lead Lv%d)" % [enc, result, turns, lead])
+
+
+## A hero that knows 4 moves wants a new one: forget the weakest FIGHT move if the new one hits harder, else keep the four.
+var learned := 0
+func learn_pick(b: Control) -> void:
+	var content: ContentDB = main.get("content")
+	var area: Control = b.get("_menu_area")
+	var buttons: Array = area.get_children().filter(func(c: Node) -> bool: return c is Button and c.has_meta("move_id"))
+	if buttons.is_empty():
+		return
+	var new_button: Button = buttons.back()
+	var new_power := content.get_move(str(new_button.get_meta("move_id"))).power
+	var weakest: Button = null
+	for i in buttons.size() - 1:
+		var bt: Button = buttons[i]
+		var m := content.get_move(str(bt.get_meta("move_id")))
+		if m.pp > 1 and (weakest == null or m.power < content.get_move(str(weakest.get_meta("move_id"))).power):
+			weakest = bt
+	var pick := new_button
+	var new_id := str(new_button.get_meta("move_id"))
+	var specials_known := buttons.slice(0, buttons.size() - 1).filter(func(bt: Button) -> bool: return content.get_move(str(bt.get_meta("move_id"))).pp == 1).size()
+	if content.get_move(new_id).pp == 1 and specials_known >= 1:
+		weakest = null   # one 1 PP SPECIAL MOVE is enough: keep three FIGHT moves with PP to spend
+	if weakest != null and content.get_move(str(weakest.get_meta("move_id"))).power < new_power:
+		pick = weakest
+		learned += 1
+	pick.pressed.emit()
 
 
 func hp_list(st: BattleState, side: int) -> String:

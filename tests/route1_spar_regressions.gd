@@ -53,7 +53,7 @@ func _engine(content: ContentDB) -> BattleState:
 
 	var elite := BattleEngine.create_battle(content, ["iron_man"], BattleEngine.ROUTE1_SPAR, {"levels": {"iron_man": 50}})["state"] as BattleState
 	elite.fighter(1).hp = 1
-	BattleEngine.take_turn(elite, {"kind": "move", "move": "laser"})
+	BattleEngine.take_turn(elite, {"kind": "move", "move": str(elite.fighter(0).moves[0])})
 	_check(elite.result == "victory", "spar doesn't force a false loss when a player legitimately wins")
 	return state
 
@@ -74,7 +74,7 @@ func _playback(main: Control, state: BattleState) -> void:
 		await process_frame
 	_check(b.get("mode") == "main", "spar UI opens without content errors")
 	b.call("_show_items")
-	_check(b.get("mode") == "items", "Infinity Stones are reachable in spar Items")
+	_check(b.get("mode") == "stones" and bool(b.get("_bag_open")), "Infinity Stones are reachable in spar Items (the bag opens on STONES)")
 	b.call("_show_stones")
 	b.call("_show_stone_info", "power")
 	var details: RichTextLabel = b.get("_side_info")
