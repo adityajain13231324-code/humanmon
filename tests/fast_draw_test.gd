@@ -137,6 +137,7 @@ func _run() -> void:
 		check(diff == 0, "set %d: the batched shapes match the normal ones (%d pixels differ by more than 1/255; largest gap %.4f)" % [seed_value, diff, worst])
 	await _sparse_pictures()
 	await _bands()
+	await _plates()
 	var many := ShapeBatch.new()
 	check(many.is_empty(), "a new batch is empty")
 	print("FAST DRAW: %d checks, %d failures" % [checks, failures])
@@ -224,14 +225,16 @@ class Bands extends Node2D:
 		var step := 14.0 if neon else 8.0
 		var count := 8 if neon else 6
 		var col := Color(0.03, 0.02, 0.12, 0.07) if neon else Color(0.04, 0.03, 0.10, 0.05)
+		var tint := Color(0.02, 0.02, 0.09, 0.45) if neon else Color(0.05, 0.04, 0.12, 0.10)
 		if merged:
-			preload("res://scripts/ui/battle_screen.gd").draw_bands(self, Vector2.ZERO, top, step, count, col)
+			preload("res://scripts/ui/battle_screen.gd").draw_shade(self, Vector2.ZERO, tint, top, step, count, col)
 		else:
+			draw_rect(Rect2(0, 0, 640, 360), tint)
 			for i in count:
 				draw_rect(Rect2(Vector2(0, top + i * step), Vector2(640, 360.0 - top - i * step)), col)
 
 
-## The battle background's darker band, painted once per pixel, against the old way (one strip over another).
+## The battle background's tint and darker band, painted once per pixel, against the old way (layer over layer).
 ## Stacking see-through strips rounds a little at each layer, so up to 3/255 is allowed (invisible).
 func _bands() -> void:
 	for neon in [false, true]:
@@ -260,3 +263,69 @@ func _bands() -> void:
 				worst = maxf(worst, maxf(maxf(absf(ca.r - cb.r), absf(ca.g - cb.g)), absf(ca.b - cb.b)))
 		check(worst <= 3.5 / 255.0, "%s battle band: painted once it looks the same (largest gap %.1f/255)" % ["neon" if neon else "classic", worst * 255.0])
 		print("  %s band: largest gap %.1f/255" % ["neon" if neon else "classic", worst * 255.0])
+
+
+class Plates extends Node2D:
+	var fast := false
+
+	func _draw() -> void:
+		for x in range(0, 640, 16):   # a busy background
+			draw_rect(Rect2(x, 0, 16, 360), Color.from_hsv(x / 640.0, 0.5, 0.3 + 0.6 * float(x % 48) / 48.0))
+		for r in [Rect2(14, 10, 612, 248), Rect2(40.5, 270.25, 200.5, 60.5), Rect2(300, 280, 46, 32), Rect2(400, 290, 200, 40)]:
+			if fast:
+				GauntletUI.plate(self, r)
+			else:
+				_old_plate(r)
+
+	## GauntletUI.plate as it was drawn before (every layer painted in full).
+	func _old_plate(r: Rect2) -> void:
+		var a := 1.0
+		draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.35 * a))
+		draw_rect(r, Color(GauntletUI.GOLD_INK, a))
+		var outer := r.grow(-1)
+		draw_rect(outer, Color(GauntletUI.GOLD_LO, a))
+		draw_rect(Rect2(outer.position, Vector2(outer.size.x, 1)), Color(GauntletUI.GOLD_HI, a))
+		draw_rect(Rect2(outer.position, Vector2(1, outer.size.y)), Color(GauntletUI.GOLD, a))
+		var inner := r.grow(-3)
+		draw_rect(inner, Color(GauntletUI.GOLD_INK, a))
+		var body := r.grow(-4)
+		draw_rect(body, Color(GauntletUI.PLATE, a))
+		draw_rect(Rect2(body.position, Vector2(body.size.x, body.size.y * 0.45)), Color(GauntletUI.PLATE_HI, 0.55 * a))
+		draw_rect(Rect2(body.position + Vector2(0, body.size.y - 3), Vector2(body.size.x, 3)), Color(GauntletUI.PLATE_LO, a))
+		draw_rect(Rect2(body.position, Vector2(body.size.x, 1)), Color(1, 1, 1, 0.10 * a))
+		if r.size.x > 40 and r.size.y > 30:
+			for p in [r.position + Vector2(8, 8), Vector2(r.end.x - 8, r.position.y + 8), Vector2(r.position.x + 8, r.end.y - 8), r.end - Vector2(8, 8)]:
+				draw_circle(p, 2.6, Color(GauntletUI.GOLD_INK, a))
+				draw_circle(p, 2.0, Color(GauntletUI.GOLD, a))
+				draw_circle(p + Vector2(-0.6, -0.6), 0.9, Color(GauntletUI.GOLD_HI, a))
+
+
+## The gold plate (menus, battle cards, the bottom plate) painted once per pixel looks like the old full layers.
+func _plates() -> void:
+	var imgs: Array[Image] = []
+	for fast in [false, true]:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(640, 360)
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		vp.transparent_bg = false
+		root.add_child(vp)
+		var p := Plates.new()
+		p.fast = fast
+		vp.add_child(p)
+		for _i in range(3):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		imgs.append(vp.get_texture().get_image())
+		vp.queue_free()
+		await process_frame
+	var diff := 0
+	var worst := 0.0
+	for y in 360:
+		for x in 640:
+			var ca := imgs[0].get_pixel(x, y)
+			var cb := imgs[1].get_pixel(x, y)
+			var d := maxf(maxf(absf(ca.r - cb.r), absf(ca.g - cb.g)), absf(ca.b - cb.b))
+			worst = maxf(worst, d)
+			if d > 1.5 / 255.0:
+				diff += 1
+	check(diff == 0, "gold plates painted once per pixel look the same (%d pixels differ by more than 1/255; largest gap %.1f/255)" % [diff, worst * 255.0])

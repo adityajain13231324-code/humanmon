@@ -74,15 +74,27 @@ static func font() -> Font:
 static func plate(ci: CanvasItem, r: Rect2, a := 1.0, glow := 0.0, rivets := true) -> void:
 	if a <= 0.0:
 		return
-	ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.35 * a))
-	ci.draw_rect(r, Color(GOLD_INK, a))
 	var outer := r.grow(-1)
-	ci.draw_rect(outer, Color(GOLD_LO, a))
-	ci.draw_rect(Rect2(outer.position, Vector2(outer.size.x, 1)), Color(GOLD_HI, a))
-	ci.draw_rect(Rect2(outer.position, Vector2(1, outer.size.y)), Color(GOLD, a))
 	var inner := r.grow(-3)
-	ci.draw_rect(inner, Color(GOLD_INK, a))
 	var body := r.grow(-4)
+	if a >= 1.0:
+		# Fully opaque: paint only the parts of each layer that stay visible (the drop shadow outside the plate,
+		# the gold rings around the body), so each pixel is painted once. Same picture, less work per frame.
+		var shadow := Rect2(r.position + Vector2(3, 5), r.size)
+		ci.draw_rect(Rect2(r.end.x, shadow.position.y, shadow.end.x - r.end.x, shadow.size.y), Color(0, 0, 0, 0.35))
+		ci.draw_rect(Rect2(shadow.position.x, r.end.y, r.end.x - shadow.position.x, shadow.end.y - r.end.y), Color(0, 0, 0, 0.35))
+		_ring(ci, r, outer, GOLD_INK)
+		_ring(ci, outer, inner, GOLD_LO)
+		ci.draw_rect(Rect2(outer.position, Vector2(outer.size.x, 1)), GOLD_HI)
+		ci.draw_rect(Rect2(outer.position, Vector2(1, outer.size.y)), GOLD)
+		_ring(ci, inner, body, GOLD_INK)
+	else:
+		ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.35 * a))
+		ci.draw_rect(r, Color(GOLD_INK, a))
+		ci.draw_rect(outer, Color(GOLD_LO, a))
+		ci.draw_rect(Rect2(outer.position, Vector2(outer.size.x, 1)), Color(GOLD_HI, a))
+		ci.draw_rect(Rect2(outer.position, Vector2(1, outer.size.y)), Color(GOLD, a))
+		ci.draw_rect(inner, Color(GOLD_INK, a))
 	ci.draw_rect(body, Color(PLATE, a))
 	# a gentle top light and a darker bottom
 	ci.draw_rect(Rect2(body.position, Vector2(body.size.x, body.size.y * 0.45)), Color(PLATE_HI, 0.55 * a))
@@ -97,6 +109,14 @@ static func plate(ci: CanvasItem, r: Rect2, a := 1.0, glow := 0.0, rivets := tru
 			b.circle(p, 2.0, Color(GOLD, a))
 			b.circle(p + Vector2(-0.6, -0.6), 0.9, Color(GOLD_HI, a))
 		b.flush(ci)
+
+
+## The band between two rectangles (`outer` minus `inner`), as four non-overlapping strips.
+static func _ring(ci: CanvasItem, outer: Rect2, inner: Rect2, col: Color) -> void:
+	ci.draw_rect(Rect2(outer.position, Vector2(outer.size.x, inner.position.y - outer.position.y)), col)
+	ci.draw_rect(Rect2(outer.position.x, inner.end.y, outer.size.x, outer.end.y - inner.end.y), col)
+	ci.draw_rect(Rect2(outer.position.x, inner.position.y, inner.position.x - outer.position.x, inner.size.y), col)
+	ci.draw_rect(Rect2(inner.end.x, inner.position.y, outer.end.x - inner.end.x, inner.size.y), col)
 
 
 ## Shared focus frame. The small moving chevron stays in the top-left gutter.

@@ -3186,8 +3186,7 @@ func _draw() -> void:
 		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.03, 0.02, 0.08, 0.22 * _ult_a))   # keeps the fighters readable
 	if _neon:
 		# night glass: the scene darkened, a navy glow from the bottom
-		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.02, 0.02, 0.09, 0.45))
-		draw_bands(self, off, 200.0, 14.0, 8, Color(0.03, 0.02, 0.12, 0.07))
+		draw_shade(self, off, Color(0.02, 0.02, 0.09, 0.45), 200.0, 14.0, 8, Color(0.03, 0.02, 0.12, 0.07))
 		if state != null and state.double:
 			for side in 2:
 				for sp: Dictionary in _slot_sp[side]:
@@ -3197,8 +3196,7 @@ func _draw() -> void:
 			_neon_platform(Vector2(_player_home.x + PLAYER_SIZE * 0.5, _ground_y - 4), 84.0, Stones.color(str(_info[0]["stone"])) if _info.size() > 0 else NEON_CYAN)
 	else:
 		# soft vignette and a darker band behind the bottom plate
-		draw_rect(Rect2(off, Vector2(640, 360)), Color(0.05, 0.04, 0.12, 0.10))
-		draw_bands(self, off, 230.0, 8.0, 6, Color(0.04, 0.03, 0.10, 0.05))
+		draw_shade(self, off, Color(0.05, 0.04, 0.12, 0.10), 230.0, 8.0, 6, Color(0.04, 0.03, 0.10, 0.05))
 		if state != null and state.double:
 			for side in 2:
 				for sp: Dictionary in _slot_sp[side]:
@@ -3213,15 +3211,19 @@ func _draw() -> void:
 			GauntletUI.gem(self, c, float(sp["size"]) * 0.28, Stones.color(str(sp["stone"])), 0.6, _t, (sp["root"] as Control).modulate.a)
 
 
-## The darker band behind the bottom plate: `count` see-through strips that all reach the bottom of the screen,
-## the first starting at `top`, each next one `step` pixels lower, so it darkens step by step towards the bottom.
-## Drawn as side-by-side strips with the stacked darkness worked out (1 - (1 - a)^k), so every pixel is painted
-## once instead of up to `count` times: the same picture, much less blending for the browser.
-static func draw_bands(ci: CanvasItem, off: Vector2, top: float, step: float, count: int, col: Color) -> void:
+## The whole-screen tint (`tint`) with the darker band behind the bottom plate over it: `count` see-through
+## strips that all reach the bottom, the first at `top`, each next one `step` lower. Painted as one layer of
+## side-by-side strips whose colour is what the stacked strips over the tint give (1 - (1 - a)^k), so every
+## pixel is blended once instead of up to count + 1 times.
+static func draw_shade(ci: CanvasItem, off: Vector2, tint: Color, top: float, step: float, count: int, band: Color) -> void:
+	ci.draw_rect(Rect2(off, Vector2(640, top)), tint)
 	for k in range(1, count + 1):
 		var y0 := top + (k - 1) * step
 		var y1 := top + k * step if k < count else 360.0
-		ci.draw_rect(Rect2(off + Vector2(0, y0), Vector2(640, y1 - y0)), Color(col, 1.0 - pow(1.0 - col.a, k)))
+		var ab := 1.0 - pow(1.0 - band.a, k)
+		var a := 1.0 - (1.0 - tint.a) * (1.0 - ab)
+		var rgb := (Color(band.r, band.g, band.b) * ab + Color(tint.r, tint.g, tint.b) * tint.a * (1.0 - ab)) / a
+		ci.draw_rect(Rect2(off + Vector2(0, y0), Vector2(640, y1 - y0)), Color(rgb.r, rgb.g, rgb.b, a))
 
 
 ## Neon theme: a glowing ring on the ground in the fighter's Stone colour.

@@ -987,13 +987,17 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   35% of the picture, its lights 21%. Skipped squares are fully transparent, so nothing on screen changes.
 - Rain keeps its drops in packed arrays and draws its streaks with one `draw_multiline`. The light/shade layer and
   the corner clock only redraw when something changed; fireflies stop redrawing when none are out.
-- The battle background's dark band (6 strips, 8 in the neon theme, stacked on each other) is painted as
-  side-by-side strips with the stacked darkness worked out (`BattleScreen.draw_bands`), so each pixel is blended once.
+- The battle background's tint and dark band (a full-screen tint, then 6 strips, 8 in the neon theme, stacked on
+  each other) are painted as one layer of side-by-side strips with the stacked colour worked out
+  (`BattleScreen.draw_shade`), so each pixel is blended once. A fully opaque gold plate (`GauntletUI.plate`, every
+  menu and battle card) paints only the visible part of each layer: the drop shadow outside the plate and the gold
+  rings around the body, not full rectangles under it.
   The plain background behind every screen is hidden while the map or a battle is showing, since both paint the
   whole screen themselves.
 - Check: `tests/fast_draw_test.gd` (needs a window) renders both ways and compares pixels: shapes may differ by at
   most 1/255 on a few pixels (Godot rounds per-corner colours a hair differently), roof and light pictures must
-  match exactly on every map; the battle band may differ by at most 3/255 (it measures 1/255).
+  match exactly on every map; the battle tint and band may differ by at most 3/255 (it measures 1/255); plates
+  match to 1/255.
 - Not changed: the look, the rules, effects, and how sharp the game is drawn.
 - Options > Display > Graphics (owner's choice, Dec 20 2026: "keep a graphics option and performance mode"), saved
   as `settings["graphics"]`: Quality (default, as before), Balanced (the old Low effects: fewer moving effects) and
