@@ -275,10 +275,11 @@ def build_plan():
         kind[c] = k
 
     for bid, bx, by, bw, bh, rend, spec, warp in BUILDINGS:
+        empty = set(FITTED[bid].empty_cells) if bid in FITTED else set()
         for x in range(bx, bx + bw):
-            if bid in FITTED and x - bx in FITTED[bid].empty_cols:
-                continue           # the Gemini picture leaves this column empty: keep it walkable
             for y in range(by, by + bh):
+                if (x - bx, y - by) in empty:
+                    continue       # the Gemini picture leaves this cell empty (grass above a low roof): walkable
                 solid((x, y), 'building')
         objs.append(dict(kind=rend, x=bx, y=by, w=bw, h=bh, spec=dict(spec, w=bw, h=bh), bid=bid, warp=warp))
     for (x, y) in SAKURA:

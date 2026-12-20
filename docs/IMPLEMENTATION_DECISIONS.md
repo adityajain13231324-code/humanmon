@@ -900,3 +900,25 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   Pagoda floors 1-5 ("Face the guardian?").
 - Owner: Minato on the Pagoda roof "was too ez": Lv 15 -> Lv 20 (map JSON and `Pagoda.FLOORS`). He joins at Lv 20 as before.
 - Owner: "make the rift warden lvl 26": the Skysteps Rift Warden is Lv 26 (was 19). The Warden Echoes in Chapter 3 are unchanged.
+
+## Walk grids round town buildings (Claude, 2026-12-20, main)
+- The owner's report: on Kogane's dirt road above houses 5 and 6, the step down onto the grass was blocked "far from
+  the house". Each Hopewell and Kogane building stands on a square plot, and the town makers blocked the whole square
+  (only fully empty columns were left open). The Gemini pictures are shorter or narrower than their plots: Kogane's
+  low-roofed houses leave two or three rows of plain grass above the roof, so those rows were invisible walls.
+- Rule: a plot cell is walkable when the picture covers at most 10% of it and you can reach it from outside the plot
+  (`gemini_buildings.empty_cells`, which knows how the makers place a picture: centred across, bottom on the plot's
+  bottom row). A cell with a roof edge in it (more than 10%) stays solid, so you stop where the roof starts and never
+  stand on top of it. Enclosed gaps inside a building stay as they were.
+- `make_town.py` and `make_kogane_art.py` use the rule, so rebuilding a town keeps it. `tools/plot_walk_cells.py`
+  lists such cells and `--fix` opens them in the map files (it rewrites only the grid rows). This opened 49 cells:
+  43 in Kogane (above houses 3, 5 and 9, beside house 6, the clinic, the inn, the mill, the bathhouse, the shrine
+  and the Pagoda) and 6 in Hopewell (beside the school and the library). By hand: the cobbles right of the Old
+  Quarter's two clocks (5,21).
+- Every other map was checked against its art (a picture of each grid on its map, plus a colour check for blocked
+  cells that look like open ground). What looked like a wall but isn't one: the Clockspire fountain and the Comet
+  Hollow device (drawn by the game, not in the map picture), the route signboards (drawn by the game), island edges
+  in Skystep Haven and the Skysteps (a one-step margin before the drop), and the Stopped Tower's ink alcove (a REVEAL
+  pocket).
+- Tests: `tests/walk_grid_test.py` (no blocked empty plot cell, the owner's spot) and `tests/walk_grid_live.gd`
+  (walks those spots on the real overworld screen; windowed with `HUMANMON_TEST_ARTIFACTS` it saves pictures).

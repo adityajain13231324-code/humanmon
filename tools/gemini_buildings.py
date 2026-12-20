@@ -235,6 +235,7 @@ class Fitted:
         self.glass = glass_mask       # bool array the size of img (Hopewell), or None
         self.over = 0                 # pixels above the plot, set by fit()
         self.empty_cols = []          # plot columns with no building in them (left walkable), set by fit()
+        self.empty_cells = []         # (column, row) plot cells the picture leaves (nearly) empty, set by fit()
         self.shadow = silhouette_shadow(img)   # place at the picture's top-left corner
 
 
@@ -288,7 +289,42 @@ def fit(name, w, h, extra=56, flip=False, sign=None, sign_c=None, recolor=None):
     out = Fitted(img, doors, smoke, lamps, wins, glass(img) if name.startswith('hw_') else None)
     out.over = max(0, sh - Hp)
     out.empty_cols = empty_columns(img, w, h)
+    out.empty_cells = empty_cells(img, w, h)
     return out
+
+
+def cell_cover(img, w, h):
+    """How much of each plot cell (rows x columns, 0 to 1) the picture covers. The picture sits on the plot the way
+    the town makers draw it: centred across, its bottom on the plot's bottom row (a tall roof rises above the plot)."""
+    a = np.array(img)[..., 3] > 0
+    left = (w * T - img.width) // 2
+    top = h * T - img.height
+    cover = np.zeros((h, w))
+    for r in range(h):
+        for c in range(w):
+            y0, y1 = max(0, r * T - top), max(0, (r + 1) * T - top)
+            x0, x1 = max(0, c * T - left), max(0, (c + 1) * T - left)
+            cover[r, c] = a[y0:y1, x0:x1].sum() / float(T * T)
+    return cover
+
+
+def empty_cells(img, w, h, least=0.10):
+    """Plot cells with (almost) nothing of the building drawn in them, that you can reach from outside the plot
+    without walking through the building. The plots are squares, but most pictures are shorter or narrower (a low
+    roof leaves the top rows as plain grass), and a blocked empty cell is an invisible wall: you bump into grass far
+    from the house. The town makers leave these cells walkable. least: the share of a cell the picture may cover
+    (a roof tip, a lamp) and still count as empty."""
+    cover = cell_cover(img, w, h)
+    empty = {(c, r) for r in range(h) for c in range(w) if cover[r, c] <= least}
+    todo = [(c, r) for (c, r) in empty if c in (0, w - 1) or r in (0, h - 1)]
+    seen = set(todo)
+    while todo:
+        c, r = todo.pop()
+        for n in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)):
+            if n in empty and n not in seen:
+                seen.add(n)
+                todo.append(n)
+    return sorted(seen)
 
 
 def empty_columns(img, w, h, least=0.08):

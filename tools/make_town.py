@@ -1506,10 +1506,9 @@ def main():
     os.makedirs(os.path.dirname(MAP_PATH), exist_ok=True)
     os.makedirs(PREV_DIR, exist_ok=True)
     t = layout()
-    for b in t.buildings:          # plot columns the Gemini picture leaves empty stay walkable
-        for c in FITTED[b['id']].empty_cols if b['id'] in FITTED else []:
-            for yy in range(b['y'], b['y'] + b['h']):
-                t.occ[yy][b['x'] + c] = None
+    for b in t.buildings:          # plot cells the Gemini picture leaves empty stay walkable
+        for c, r in FITTED[b['id']].empty_cells if b['id'] in FITTED else []:
+            t.occ[b['y'] + r][b['x'] + c] = None
     ground, above = compose(t)
     ground.save(os.path.join(IMG_DIR, 'hopewell_ground.png'), optimize=True)
     above.save(os.path.join(IMG_DIR, 'hopewell_above.png'), optimize=True)

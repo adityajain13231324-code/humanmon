@@ -6,6 +6,8 @@
 
 **Web address (2026-12-20):** the browser game's main address is now on Render (free static site `humanmon` in `render.yaml`, built from `main` by `web/vercel_build.sh`). The Vercel playtest (humanmon.vercel.app) still works and is deployed by hand.
 
+**2026-12-20 (main):** walk grids fixed round town buildings. Kogane's house plots blocked 2-3 rows of empty grass above the low roofs (you were stopped on the road above houses 5 and 6); 49 such cells in Kogane and Hopewell are now walkable, and the town makers keep it that way (`tools/plot_walk_cells.py`). See IMPLEMENTATION_DECISIONS "Walk grids round town buildings". Tests: `tests/walk_grid_test.py`, `tests/walk_grid_live.gd`.
+
 **2026-12-20 (branch `expansion`):** a hidden post-game boss, **the Creator**. Once every story boss has fallen, the
 game console in your bedroom turns itself on; PRESS START to step into the Margin, a sketchbook page outside the drawn
 world, and face the one who drew it: he copies your team exactly and plays it smarter, then steps in himself as a
