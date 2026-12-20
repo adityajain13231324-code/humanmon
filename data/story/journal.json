@@ -262,7 +262,7 @@
     },
     {
      "id": "tamsin",
-     "goal": "Find Tamsin, Pell's friend. She keeps the clock shop.",
+     "goal": "Get the tower key from Tamsin, Pell's friend. Her clock shop is the sparkling door on the west side of the plaza.",
      "log": "Tamsin gave you the key to the Stopped Tower.",
      "where": "clockspire",
      "show": [

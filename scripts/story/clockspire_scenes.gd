@@ -8,6 +8,7 @@ extends RefCounted
 ##                with Tamsin's key: the colour drains out of the plaza and Dio Brando is suddenly at the door.
 ##                after the Clock Warden: the town wakes (bells, the fountain, the pigeons), and Jun walks in.
 ##                after that: now and then a small random moment in the plaza.
+##   clockspire_clockshop  without the tower key: Tamsin calls you over and hands it to you.
 ##   stopped_tower first visit: the hall's dead pendulum, and the hint about STEP.
 ## after() is the Clock Warden's after-battle scene: the face cracks, a green light flies into your gauntlet.
 ## sign_lines() gives the plaza's clocks, fountain and pigeons lines that change with the story.
@@ -69,6 +70,10 @@ static func on_enter(main: Node, ow: Control) -> bool:
 				await arrival(main, ow)
 				return true
 			return await random_moment(main, ow)
+		"clockspire_clockshop":
+			if not Story.has(story, "tower_key"):
+				await tamsin_calls(main, ow)
+				return true
 		"clockspire_old_quarter":
 			hide_kids(main, ow)
 			if not Story.has(story, "oq_arrival_seen"):
@@ -79,6 +84,18 @@ static func on_enter(main: Node, ow: Control) -> bool:
 				await tower_hall(main, ow)
 				return true
 	return false
+
+
+## Walking into the clock shop without the tower key: Tamsin spots you and talks to you at once, so the key
+## (her normal talk entry, which sets tower_key) can't be missed (owner, 2026-12-20: "make it easier").
+static func tamsin_calls(main: Node, ow: Control) -> void:
+	var tamsin := _npc(ow, "cs_tamsin")
+	if tamsin == null:
+		return
+	tamsin.show_emote("!", 0.8, 30.0)
+	main.call("sfx", "alert")
+	await _wait(main, 0.5)
+	await ow.call("_talk", tamsin)
 
 
 # ------------------------------------------------------------------ the North Rail

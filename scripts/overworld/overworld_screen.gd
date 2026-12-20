@@ -217,7 +217,7 @@ func _build_world() -> void:
 	_anim = AnimLayer.new()
 	_anim.flowers = map.flowers
 	_anim.flower_texture = HOPEWELL_FLOWERS_TEX if map.id == Story.TOWN else FLOWERS_TEX
-	_anim.sparkles = map.sparkles
+	_anim.sparkles = _visible_sparkles()
 	_world.add_child(_anim)
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
@@ -717,7 +717,21 @@ static func npc_for_story(n: Dictionary, story_data: Dictionary) -> Dictionary:
 	return out
 
 
+## A map's sparkles: [x px, y px, phase] always shows; a 4th entry "until:<flag>" hides it once the flag is set
+## (a hint, like the glint on Clockspire's clock shop door until Tamsin gives you the tower key).
+func _visible_sparkles() -> Array:
+	var out: Array = []
+	for sp in map.sparkles:
+		var cond := str(sp[3]) if (sp as Array).size() > 3 else ""
+		if cond.begins_with("until:") and Story.has(story, cond.trim_prefix("until:")):
+			continue
+		out.append(sp)
+	return out
+
+
 func _place_npcs_for_flags() -> void:
+	if _anim != null:
+		_anim.sparkles = _visible_sparkles()
 	var story_session: Dictionary = main.get("story_session")
 	var spot: Dictionary = story_session.get("actor_spot", {})
 	if not spot.is_empty() and str(spot.get("map", "")) != map.id:

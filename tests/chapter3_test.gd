@@ -207,18 +207,21 @@ func town_test() -> void:
 	await walk_into(w, Vector2i(21, 13), "up")
 	w = main.get("current") as OverworldScreen
 	check(w.map.id == "clockspire" and not w.npcs.has("cs_dio"), "the tower is locked and nobody's at the door yet")
+	check((w.get("_anim").get("sparkles") as Array).size() == 2, "the clock shop door sparkles before you have the key")
 	await walk_into(w, Vector2i(7, 17), "up")
 	w = await ready_at("clockspire_clockshop")
 	if w == null:
 		return
+	check(Story.has(story, "tower_key"), "walking into the shop, Tamsin calls you over and hands over the tower key")
 	var t := await talk_to(w, "cs_tamsin")
-	check(t.contains("key") and Story.has(story, "tower_key"), "Tamsin hands over the tower key")
+	check(t.contains("Clock Room"), "talking to her again, she tells you about the Clock Room")
 	var b1 := await talk_to(w, "cs_ticker")
 	check(b1.contains("Ticker") and Story.has(story, "ticker_1"), "you can wind up Ticker")
 	w = await setup("clockspire", "from_clockshop")
 	if w == null:
 		return
 	check(w.npcs.has("cs_dio") and w.npcs["cs_dio"].cell == Vector2i(21, 13), "Dio stands in front of the tower door")
+	check((w.get("_anim").get("sparkles") as Array).is_empty(), "the shop door stops sparkling once you have the key")
 	check(Story.has(story, "cs_dio_intro"), "Dio's entrance plays when you come out with the key")
 	Story.set_flag(story, "dio_trusted")   # as if you won his trust test
 	w.call("_place_npcs_for_flags")

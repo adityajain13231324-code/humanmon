@@ -86,6 +86,7 @@
   "....................======..................",
   "....................======.................."
  ],
+ "sparkles": [[234, 522, 0, "until:tower_key"], [248, 508, 4, "until:tower_key"]],
  "warps": [
   {
    "x": 20,
@@ -159,7 +160,7 @@
    "to": "stopped_tower",
    "spawn": "entrance",
    "require_flag": "tower_key",
-   "blocked_line": "The great door is locked. A brass plate says: 'KEEPER'S KEY ONLY. T. T.'"
+   "blocked_line": "The great door is locked. A brass plate says: 'KEEPER'S KEY ONLY. T. T.' (T. T. is Tic-Tac Tamsin. Her clock shop is the door on the west side of the plaza.)"
   },
   {
    "x": 7,
