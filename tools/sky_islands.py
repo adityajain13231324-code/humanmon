@@ -72,13 +72,34 @@ def sky(W, H, seed=1, sea_from=0.72):
     return img
 
 
-def puffs(img, W, H, seed=2, n=10, sea_from=0.72):
-    """Shaded pixel cumulus drifting between the islands (drawn on the sky, under the islands), and a few birds."""
+def puffs(img, W, H, seed=2, n=10, sea_from=0.72, avoid=None):
+    """Shaded pixel cumulus drifting between the islands (drawn on the sky, under the islands), and a few birds.
+    `avoid` is the set of island cells: no cloud is placed within a cell of an island, so none ever looks as if it
+    were sitting on the grass."""
     d = ImageDraw.Draw(img)
     r = rng('puff', seed)
-    for k in range(n):
+    block = None
+    if avoid:
+        m = np.zeros((H, W), bool)
+        for (x, y) in avoid:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if 0 <= x + dx < W and 0 <= y + dy < H:
+                        m[y + dy, x + dx] = True
+        block = np.kron(m, np.ones((T, T), bool))
+    placed = 0
+    for k in range(n * 8):
+        if placed >= n:
+            break
         x, y = r.randint(-20, W * T), r.randint(40, int(H * T * sea_from) - 20)
-        dp.cumulus(d, x, y, r.randint(50, 110), seed=('puff', seed, k))
+        w = r.randint(50, 110)
+        if block is not None:
+            x0, x1 = max(0, x - 4), min(W * T, x + w + 4)
+            y0, y1 = max(0, y - 44), min(H * T, y + 4)
+            if x1 > x0 and block[y0:y1, x0:x1].any():
+                continue
+        dp.cumulus(d, x, y, w, seed=('puff', seed, k))
+        placed += 1
     for k in range(3):
         dp.birds(d, r.randint(40, W * T - 80), r.randint(20, int(H * T * 0.5)), n=r.randint(2, 4), seed=(seed, k),
                  col=hexc('3e5a80'))

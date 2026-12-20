@@ -230,7 +230,7 @@ def main():
     dp.path(ground, [mt.P['path']], seed='skyq11')
     above = new(W * T, H * T)
     sky = sk.sky(W, H, seed=11, sea_from=0.86)
-    sk.puffs(sky, W, H, seed=11, n=14, sea_from=0.86)
+    sk.puffs(sky, W, H, seed=11, n=14, sea_from=0.86, avoid=isl)
     sk.apply_sky(ground, isl, sky, W, H)
     sk.undersides(ground, isl, W, H, seed=11)
     sk.chains(ground, [(20 * T, 31 * T, 70), (31 * T, 22 * T, 90), (8 * T, 22 * T, 80)])
