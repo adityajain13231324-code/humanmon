@@ -43,7 +43,7 @@ const SFX_OPTIONAL := ["menu_open", "menu_close", "text_blip", "text_next", "err
 	# the Pagoda Trial's sounds (the owner's Gemini sound pack 10; levels in data/audio/sfx_levels.json)
 	"pagoda_gong", "stairs_wood", "rope_drop", "tea_pour", "lantern_light"]
 ## Songs with an intro that plays once: after the end they loop back to this many seconds in, not to the start.
-const MUSIC_LOOP_START := {"rift_warden_battle": 4.51, "skystep_haven": 10.44,
+const MUSIC_LOOP_START := {"rift_warden_battle": 5.53, "valgrim_battle": 4.51, "skystep_haven": 10.44,
 	# Chapter 3 (tools/make_ch3_flow_music.py): each plays its opening once, then loops from here
 	"clockspire": 4.5, "clockspire_awake": 0.75, "north_rail": 2.25,
 	"grand_library": 1.55, "stopped_tower": 1.7, "clock_warden_battle": 3.5, "clockspire_battle": 1.1,
@@ -113,6 +113,9 @@ var _last_step_player: AudioStreamPlayer
 ## Music loops: assets/music/<name>.wav, made by tools/make_music.py. `music_now` = what's playing ("" = silence).
 var music_now := ""
 var _music: AudioStreamPlayer
+## The battle songs this fight would like, best first (see battle_music()). The browser build can start a battle
+## before the owner's songs have downloaded; music_pack_arrived() then picks again from this list.
+var _battle_music_wants: Array = []
 ## Every sound the game asked for, in order (the UI smoke test reads this).
 var sfx_log: Array[String] = []
 var muted_for_skip := false   # a seen cutscene is being skipped: no sounds while it races through
@@ -378,7 +381,8 @@ func has_music(track: String) -> bool:
 ## Starts a music loop, or stops the music with "". `fade` (seconds) fades the old track out first.
 func music(track: String, fade := 0.0) -> void:
 	if track == music_now and (track == "" or _music.playing or not bool(settings.get("music", true))):
-		return
+		if not _stand_in_playing(track) or (_music_tween != null and _music_tween.is_valid()):
+			return   # (a swap that is already fading in is left to finish)
 	music_now = track
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
@@ -402,6 +406,46 @@ func _start_music(track: String) -> void:
 		return
 	_music.stream = st
 	_music.play(minf(float(MUSIC_ONE_SHOT.get(track, 0.0)), maxf(0.0, st.get_length() - 1.0)))
+
+
+## True while the built-in .wav of `track` plays although the owner's .ogg/.mp3 of it is now in (the browser build
+## gets most songs a little after the start): music() then swaps it for the real song.
+func _stand_in_playing(track: String) -> bool:
+	if track == "" or not _music.playing or not (_music.stream is AudioStreamWAV):
+		return false
+	return ResourceLoader.exists("res://assets/music/%s.ogg" % track) or ResourceLoader.exists("res://assets/music/%s.mp3" % track)
+
+
+## Starts the first song in `wants` whose file is in ("" entries are skipped), e.g. a boss's own song, then the
+## shared one. If none is in yet (the browser build is still downloading the songs), the last one is asked for,
+## and music_pack_arrived() picks again from the list once the songs arrive.
+func battle_music(wants: Array, fade := 0.0) -> void:
+	_battle_music_wants = []
+	for t in wants:
+		if str(t) != "" and not _battle_music_wants.has(str(t)):
+			_battle_music_wants.append(str(t))
+	for t in _battle_music_wants:
+		if has_music(t):
+			music(t, fade)
+			return
+	music(str(_battle_music_wants.back()) if not _battle_music_wants.is_empty() else "", fade)
+
+
+## Browser build only: scripts/web/web_music_loader.gd calls this once the owner's songs have downloaded. A fight
+## that started before they arrived switches to its own song now (nothing else asks for battle music until it ends).
+## On the map, Atmosphere asks for its song twice a second, so music() swaps a stand-in .wav there by itself.
+func music_pack_arrived() -> void:
+	if music_now == "":
+		return
+	var want := music_now
+	if not _battle_music_wants.is_empty() and battle_context != "":
+		for t in _battle_music_wants:
+			if has_music(str(t)):
+				want = str(t)
+				break
+	if want != music_now or not _music.playing or _music.stream is AudioStreamWAV:
+		music_now = ""   # so music() starts it again even when the name is the same
+		music(want, 0.4)
 
 
 func _music_db() -> float:
@@ -1037,6 +1081,7 @@ func _reset_story_session() -> void:
 func show_overworld() -> void:
 	# the overworld picks its own music and background sounds (town, night, rain, rooms): see Atmosphere
 	battle_context = ""
+	_battle_music_wants = []
 	ambience_hushed = false
 	AvatarPainter.set_active((progress.get("story", {}) as Dictionary).get("avatar"))
 	var o: Control = OVERWORLD_SCRIPT.new()
@@ -1047,12 +1092,9 @@ func show_overworld() -> void:
 ## A Blot battle from the town map. The story team fights at its own levels with the story bag.
 func start_story_battle(encounter_id: String, enemy_level: int, blot_id: String, route_trial: Dictionary = {}) -> void:
 	_story_route_trial = route_trial.duplicate()
-	var track := "boss" if encounter_id == "boss" and has_music("boss") else "battle"
-	if str(route_trial.get("music", "")) != "" and has_music(str(route_trial["music"])):
-		track = str(route_trial["music"])
-	elif str(route_trial.get("music_fallback", "")) != "" and has_music(str(route_trial["music_fallback"])):
-		track = str(route_trial["music_fallback"])   # the boss's own song isn't in yet: use the shared one
-	music(track)
+	# the fighter's own song (a Warden's, a guardian's), then the shared one if that file isn't in
+	battle_music([str(route_trial.get("music", "")), str(route_trial.get("music_fallback", "")),
+			"boss" if encounter_id == "boss" else "", "battle"])
 	ambience_stop()
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
@@ -1098,10 +1140,7 @@ func start_storm_lesson() -> void:
 	o["pp"] = (story.get(Story.PP_KEY, {}) as Dictionary).duplicate(true)
 	o["enemy_level"] = BattleEngine.STORM_LESSON_LEVEL
 	o["seed"] = int(Time.get_ticks_usec() % 1000000)
-	for track in ["valgrim_battle", "rift_warden_battle", "boss", "battle"]:
-		if has_music(track):
-			music(track, 0.3)
-			break
+	battle_music(["valgrim_battle", "boss", "battle"], 0.3)   # Valgrim's own song (the Rift Warden has its own)
 	ambience_stop()
 	save_now()
 	battle_context = "story"
@@ -1210,7 +1249,7 @@ func route1_goku_cutscene(overworld: Control) -> bool:
 	o["bag"] = (story.get("bag", {}) as Dictionary).duplicate()
 	o["stones"] = Story.stones(story)
 	o["seed"] = int(Time.get_ticks_usec() % 1000000)
-	music("spar_goku_battle", 0.22)
+	battle_music(["spar_goku_battle", "battle"], 0.22)
 	ambience_stop()
 	battle_context = "story"
 	_story_blot = ""
@@ -1379,7 +1418,7 @@ func _spar_fx(at: Node2D, name: String, frames: int, offset: Vector2, duration: 
 ## A wild Humanmon from the grass (see OverworldScreen and data/story/wild_humanmons.json).
 ## Same as a Blot battle, plus the Infinity Stones so it can be caught. `key` is its id on the map.
 func start_wild_battle(wild_id: String, level: int, key: String, mood := "") -> void:
-	music(wild_battle_track())
+	battle_music([_wild_music_for_map(), "battle"])
 	ambience_stop()
 	var story: Dictionary = progress["story"]
 	var party: Array = story.get("party", [])
@@ -1662,7 +1701,7 @@ func start_training(fighter_id: String) -> void:
 	if fighter_id not in ContentDB.ROSTER or content.get_character(fighter_id).preview_only:
 		return
 	training_choice["fighter"] = fighter_id
-	music("battle")
+	battle_music(["battle"])
 	var b: Control = BATTLE_SCENE.instantiate()
 	b.set("main", self)
 	b.set("party_ids", [fighter_id])
@@ -1674,7 +1713,7 @@ func start_training(fighter_id: String) -> void:
 
 
 func start_battle(party: Array, encounter_id: String) -> void:
-	music("boss" if encounter_id == "boss" and has_music("boss") else "battle")
+	battle_music(["boss" if encounter_id == "boss" else "", "battle"])
 	arena_choice["party"] = party.duplicate()
 	arena_choice["encounter"] = encounter_id
 	var b: Control = BATTLE_SCENE.instantiate()
@@ -1704,8 +1743,12 @@ const WILD_MUSIC := {"north_rail": "clockspire_wild_battle", "clockspire": "cloc
 
 ## The song for a wild battle on the map you are on: the map's own wild theme if it has one and the file is in.
 func wild_battle_track() -> String:
-	var t := str(WILD_MUSIC.get(str((progress.get("story", {}) as Dictionary).get("map", "")), ""))
+	var t := _wild_music_for_map()
 	return t if t != "" and has_music(t) else "battle"
+
+
+func _wild_music_for_map() -> String:
+	return str(WILD_MUSIC.get(str((progress.get("story", {}) as Dictionary).get("map", "")), ""))
 
 
 func story_background() -> String:

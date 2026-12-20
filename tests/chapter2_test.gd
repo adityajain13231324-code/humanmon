@@ -203,12 +203,12 @@ func trail_test() -> void:
 
 func ride_test() -> void:
 	# the owner's Chapter 2 songs: all present, loops start where the song's intro ends, the ride cue plays once
-	for t in ["kogane_approach", "cable_trail", "ropeway_ride", "skystep_haven", "skysteps", "rift_warden_battle", "stone_awaken_jingle"]:
+	for t in ["kogane_approach", "cable_trail", "ropeway_ride", "skystep_haven", "skysteps", "rift_warden_battle", "valgrim_battle", "stone_awaken_jingle"]:
 		check(bool(main.call("has_music", t)), "the %s song is in the game" % t)
 	var haven_song := main.call("music_stream", "skystep_haven", true) as AudioStreamOggVorbis
 	check(haven_song != null and haven_song.loop and is_equal_approx(haven_song.loop_offset, 10.44), "the Haven song plays its intro once, then loops")
 	var boss_song := main.call("music_stream", "rift_warden_battle", true) as AudioStreamOggVorbis
-	check(boss_song != null and is_equal_approx(boss_song.loop_offset, 4.51), "the Rift Warden theme loops after its opening hit")
+	check(boss_song != null and is_equal_approx(boss_song.loop_offset, 5.53), "the Rift Warden theme loops after its opening hit")
 	Story.set_flag(story, StormLesson.FLAG)   # the plain ride: Valgrim's storm has its own test (storm_lesson_test)
 	var w := await setup("windline_ridge", "from_ropeway")
 	if w == null:

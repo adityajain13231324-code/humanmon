@@ -1,0 +1,131 @@
+extends SceneTree
+## Battle music: every normal battle (wild heroes in every grass area, every route trainer on every map) starts a song,
+## the Rift Warden and Valgrim each have their own, and the browser build's stand-ins swap for the real songs when the
+## music file arrives (Main.battle_music(), Main.music(), Main.music_pack_arrived()).
+## godot --headless --path . -s tests/battle_music_test.gd
+
+const MAIN := preload("res://scenes/boot/main.tscn")
+const MAPS := "res://data/maps/"
+
+var main: Control
+var story: Dictionary
+var checks := 0
+var failures := 0
+var file := "user://battle_music_test_%d.json" % Time.get_ticks_usec()
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func check(ok: bool, title: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		printerr("FAIL: ", title)
+
+
+func player() -> AudioStreamPlayer:
+	return main.get("_music") as AudioStreamPlayer
+
+
+func song_is_on(where: String) -> void:
+	var now := str(main.get("music_now"))
+	check(now != "" and main.call("music_stream", now, true) != null, "%s: a battle song plays (heard '%s')" % [where, now])
+	check(player().stream != null and player().playing, "%s: the music player is playing" % where)
+
+
+func run() -> void:
+	AudioServer.set_bus_mute(0, true)
+	main = MAIN.instantiate()
+	main.set("save_path", file)
+	root.add_child(main)
+	await process_frame
+	var settings: Dictionary = main.get("settings")
+	settings["text_speed"] = "instant"
+	settings["music"] = true   # muted on the bus above, but the songs really start
+	settings["sound"] = false
+	settings["reduced_motion"] = true
+	story = Story.new_story("Music QA")
+	Story.give_starter(story, "iron_man")
+	(main.get("progress") as Dictionary)["story"] = story
+	main.set("wild_spawns", false)
+
+	# 1. Wild heroes in every grass area.
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
+	for area: String in wild["areas"]:
+		var a: Dictionary = wild["areas"][area]
+		story["map"] = str(a["map"])
+		main.call("music", "", 0.0)
+		main.call("start_wild_battle", str(a["pool"][0]["id"]), 5, "qa_" + area)
+		await process_frame
+		song_is_on("wild battle in " + area)
+		var expected := "clockspire_wild_battle" if str(a["map"]) in ["north_rail", "clockspire"] else "battle"
+		check(str(main.get("music_now")) == expected, "wild battle in %s plays %s (heard %s)" % [area, expected, main.get("music_now")])
+
+	# 2. Every route trainer and Warden on every map.
+	var trainers := 0
+	for name in DirAccess.get_files_at(MAPS):
+		if not name.ends_with(".json"):
+			continue
+		var m := TownMap.load_file(MAPS + name)
+		for n: Dictionary in m.npcs:
+			if str(n.get("event", "")) not in ["route_battle", "trust_battle"] or str(n.get("encounter", "")) == "":
+				continue
+			trainers += 1
+			story["map"] = m.id
+			var trial := {"flag": "qa_never", "prize": 0}
+			if n.has("music"):
+				trial["music"] = str(n["music"])
+				trial["music_fallback"] = str(n.get("music_fallback", ""))
+			main.call("music", "", 0.0)
+			main.call("start_story_battle", str(n["encounter"]), 5, str(n.get("id", "")), trial)
+			await process_frame
+			song_is_on("%s on %s" % [n.get("id", "?"), m.id])
+			if n.has("music") and bool(main.call("has_music", str(n["music"]))):
+				check(str(main.get("music_now")) == str(n["music"]), "%s fights to its own song %s" % [n.get("id", "?"), n["music"]])
+	check(trainers > 10, "found the route trainers (%d)" % trainers)
+
+	# 3. The Rift Warden and Valgrim each have their own song.
+	check(bool(main.call("has_music", "rift_warden_battle")) and bool(main.call("has_music", "valgrim_battle")), "both boss songs are in")
+	var rw := main.call("music_stream", "rift_warden_battle", true) as AudioStreamOggVorbis
+	var vg := main.call("music_stream", "valgrim_battle", true) as AudioStreamOggVorbis
+	check(rw != null and vg != null and rw.resource_path != vg.resource_path, "the Rift Warden and Valgrim play different songs")
+	check(rw != null and is_equal_approx(rw.loop_offset, 5.53), "the Rift Warden's theme loops after its opening hit")
+	check(vg != null and is_equal_approx(vg.loop_offset, 4.51), "Valgrim's song keeps its loop point")
+	main.call("music", "", 0.0)
+	main.call("start_storm_lesson")
+	await process_frame
+	check(str(main.get("music_now")) == "valgrim_battle", "Valgrim's lesson plays his song (heard %s)" % main.get("music_now"))
+
+	# 4. Browser build: a stand-in .wav swaps for the real song once the music file is in.
+	main.call("music", "", 0.0)
+	main.set("music_now", "battle")
+	player().stream = load("res://assets/music/battle.wav")
+	player().play()
+	main.call("music", "battle", 0.0)
+	check(player().stream is AudioStreamMP3, "music() swaps the chiptune stand-in for the owner's battle song")
+	main.call("music", "", 0.0)
+	main.set("battle_context", "story")
+	main.set("_battle_music_wants", ["clockspire_wild_battle", "battle"])
+	main.set("music_now", "battle")
+	player().stream = load("res://assets/music/battle.wav")
+	player().play()
+	main.call("music_pack_arrived")
+	check(str(main.get("music_now")) == "clockspire_wild_battle", "a battle started before the songs arrived switches to its own song")
+	# the old title song left in the player (not playing) no longer hides the swap
+	main.set("music_now", "battle")
+	player().stop()
+	player().stream = load("res://assets/music/title.mp3")
+	main.set("_battle_music_wants", ["battle"])
+	main.call("music_pack_arrived")
+	await process_frame
+	check(player().playing and str(main.get("music_now")) == "battle", "a silent battle starts its song when the music file arrives")
+
+	main.queue_free()
+	await process_frame
+	for p in [file, file + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	print("battle music: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures > 0 else 0)

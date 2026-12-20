@@ -1,8 +1,9 @@
 extends Node
 ## Browser playtest only: the web build ships most music in a second file, index.music.pck, so the
 ## game starts without waiting for ~45 MB of songs. This downloads that file in the background and
-## adds it to the game. Until it arrives, Main.music_stream() falls back to the chiptune .wav or
-## silence, as it already does for a song that isn't there. On desktop builds this does nothing.
+## adds it to the game. Until it arrives, Main.music_stream() falls back to the chiptune .wav that
+## web/split_presets.py keeps in the main file (battle, town and the jingles), or to silence.
+## On desktop builds this does nothing.
 ## web/vercel_build.sh makes the split; the desktop build keeps every song in one file.
 
 const PACK_NAME := "index.music.pck"
@@ -44,9 +45,8 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, _body: Packed
 		push_warning("web music: could not open the music file")
 		return
 	print("web music: loaded")
-	# Swap the stand-in tune for the real song if one is playing now.
+	# Swap the stand-ins (the chiptune .wav, or silence) for the real songs: a battle that is on picks its own song
+	# again, and the map's song upgrades itself on Atmosphere's next sound check (Main.music()).
 	var main := get_tree().root.get_node_or_null("Main")
-	if main != null and str(main.get("music_now")) != "" and main.has_method("_start_music"):
-		var player = main.get("_music")
-		if player == null or not (player.stream is AudioStreamOggVorbis or player.stream is AudioStreamMP3):
-			main.call("_start_music", main.get("music_now"))
+	if main != null and main.has_method("music_pack_arrived"):
+		main.call("music_pack_arrived")

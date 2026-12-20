@@ -5,7 +5,9 @@ Rewrites export_presets.cfg (web/vercel_build.sh restores the original afterward
 - a new "Web Music" preset packs those songs into index.music.pck, which
   scripts/web/web_music_loader.gd downloads in the background;
 - songs that a higher-priority file of the same name hides (Main.music_stream() plays .ogg, then .mp3,
-  then .wav) are left out of both, since the game never plays them.
+  then .wav) are left out of both, since the game never plays them. The exceptions are the chiptune
+  .wav stand-ins in KEEP_STAND_IN: they stay in the main file, so battles, the map and the jingles
+  have music while index.music.pck is still downloading (Main.music() swaps them for the real song).
 Usage: python3 web/split_presets.py <project root>
 """
 import os
@@ -14,6 +16,10 @@ import sys
 
 ROOT = sys.argv[1]
 KEEP_IN_MAIN = {"title", "menu"}   # heard before the music file can arrive
+# Small chiptune stand-ins kept while their real song streams in: every normal battle falls back to "battle",
+# every map to "town" (Atmosphere.music_track()), and the jingles play over both. About 2.5 MB gzipped.
+KEEP_STAND_IN = {"battle", "town", "heal_jingle", "item_jingle", "level_jingle", "move_jingle",
+                 "partner_jingle", "save_jingle"}
 ORDER = ["ogg", "mp3", "wav"]
 
 music_dir = os.path.join(ROOT, "assets", "music")
@@ -29,8 +35,10 @@ shadowed, streamed = [], []
 for stem, exts in sorted(by_stem.items()):
     ranked = sorted(exts, key=ORDER.index)
     winner = ranked[0]
-    shadowed += [f"assets/music/{stem}.{e}" for e in ranked[1:]]
-    if winner in ("ogg", "mp3") and stem not in KEEP_IN_MAIN:
+    is_streamed = winner in ("ogg", "mp3") and stem not in KEEP_IN_MAIN
+    keep = {"wav"} if is_streamed and stem in KEEP_STAND_IN else set()
+    shadowed += [f"assets/music/{stem}.{e}" for e in ranked[1:] if e not in keep]
+    if is_streamed:
         streamed.append(f"assets/music/{stem}.{winner}")
 
 path = os.path.join(ROOT, "export_presets.cfg")

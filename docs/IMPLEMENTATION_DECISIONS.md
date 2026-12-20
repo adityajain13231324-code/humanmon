@@ -922,3 +922,17 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   pocket).
 - Tests: `tests/walk_grid_test.py` (no blocked empty plot cell, the owner's spot) and `tests/walk_grid_live.gd`
   (walks those spots on the real overworld screen; windowed with `HUMANMON_TEST_ARTIFACTS` it saves pictures).
+
+## Battle music everywhere (Dec 20 2026)
+- Every battle start goes through `main.battle_music(wants)`: the fighter's own song first (a Warden's, a guardian's,
+  the map's wild theme), then the shared `battle` song. If none is in yet, it still asks for the last one.
+- The browser build streams most songs in `index.music.pck`. `web/split_presets.py` used to drop the chiptune `.wav`
+  of every streamed song, so until that file arrived every normal battle was silent (bosses still had `boss.wav`), and
+  a battle that started silent stayed silent: the loader only restarted the music when the player's old stream wasn't
+  an .ogg/.mp3, and the title song left in the player is an .mp3. Now `battle.wav`, `town.wav` and the jingle `.wav`s
+  stay in the main file (about 2.5 MB gzipped), `music()` swaps a playing stand-in `.wav` for the real song as soon as
+  it is in (the map asks twice a second), and `main.music_pack_arrived()` picks a running battle's own song again.
+  `tests/battle_music_test.gd` covers it.
+- The Rift Warden and Valgrim's ropeway lesson shared one song (`valgrim_battle` didn't exist, so the lesson fell
+  back to the Rift Warden's). That first Flow song is now `valgrim_battle.ogg`, and the Rift Warden has a new Flow
+  theme (`tools/make_rift_warden_theme.py`).

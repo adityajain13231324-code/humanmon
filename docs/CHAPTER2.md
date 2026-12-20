@@ -47,7 +47,7 @@ the cable. Then a scripted fight you cannot win (encounter `ropeway_storm_lesson
 - Losing costs nothing: back on the ride he explains the lesson (GUARD, wait, run), heals the team, flies off, and the
   ride finishes at Skystep Haven. Flag `valgrim_lesson_done`; later rides are normal.
 
-Music: `valgrim_battle` if it exists, otherwise the Rift Warden song. Sounds: `tools/make_storm_sfx.py`. Background:
+Music: `valgrim_battle` (the first Flow "Rift Warden" song, Dec 18; the Rift Warden got its own theme on Dec 20). Sounds: `tools/make_storm_sfx.py`. Background:
 `tools/make_storm_bg.py assets/battle/backgrounds/ropeway_storm_background.png`. Clips of every move:
 `tools/storm_capture.gd` and `tools/storm_ride_capture.gd` (see their headers). Test: `tests/storm_lesson_test.gd`.
 
