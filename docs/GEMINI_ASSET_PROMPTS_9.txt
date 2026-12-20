@@ -74,3 +74,11 @@ TIPS
   - If a picture comes out with a grey or cream background, ask: "same picture on a pure white background".
   - If the pixels look soft or blurry, ask: "redraw with hard square pixels on an exact pixel grid, no blur".
   - Make 2 tries of each and keep the sharper one.
+
+FISHER'S HOUSE FIX (Dec 20 2026, attach the old kg9_house_fisher.png and kg9_house_slate.png)
+  Redraw the fisher's house as a clean, polished 16-bit pixel art building in the same 3/4 top-down RPG view as
+  image 2. Single-storey wooden machiya, cream plaster, dark timber posts, dark slate-blue tiled roof, fishing nets
+  and a float on a drying rack on the left, a bucket and coiled rope, a light blue noren over a sliding door on the
+  right half, a rectangular grey stone foundation with two steps. One clean symmetrical hip-and-gable roof, no extra
+  roof pieces behind; a straight rectangular plinth. Crisp pixels, no text, flat magenta (#FF00FF) background.
+  Then: python tools/use_gemini_fisher_v2.py <picture> and python tools/make_kogane_art.py

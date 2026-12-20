@@ -64,7 +64,7 @@ LOOK = {
     'kg9_house_garden': dict(door=0.35, windows=[(0.33, 0.41, 0.58, 0.54), (0.54, 0.66, 0.70, 0.78)]),
     'kg9_house_potter': dict(door=0.355, windows=[(0.28, 0.25, 0.48, 0.35), (0.10, 0.61, 0.23, 0.73),
                                                   (0.51, 0.61, 0.64, 0.73)]),
-    'kg9_house_fisher': dict(door=0.69, windows=[(0.17, 0.59, 0.56, 0.71)]),
+    'kg9_house_fisher': dict(door=0.70, windows=[(0.18, 0.58, 0.55, 0.72)]),
     'kg9_house_corner': dict(door=0.475, windows=[(0.29, 0.42, 0.50, 0.53), (0.21, 0.72, 0.31, 0.81),
                                                   (0.66, 0.54, 0.76, 0.61)]),
     'kg9_house_small': dict(door=0.60, lamps=[(0.10, 0.60)], windows=[(0.22, 0.57, 0.41, 0.76)]),
