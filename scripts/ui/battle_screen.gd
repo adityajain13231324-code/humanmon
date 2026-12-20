@@ -111,6 +111,7 @@ var _mfx: Array = []                   # MoveChoreo effects: new moves' staging 
 var _wild_lines: Dictionary = {}
 var _opponent_caught := false
 var _opponent_fled := false
+var _opponent_beaten := false   # the last enemy fell and the battle is won: its HP box goes away (_hide_beaten_card)
 ## Ticks (ms) until the end screen's buttons accept presses, so mashing through the XP lines can't skip "YOU WON!" / "CAUGHT!".
 var _end_lock_until := 0
 const END_LOCK_MS := 250
@@ -845,6 +846,7 @@ func _play(events: Array) -> void:
 				await _ko_hit_stop(int(e["side"]))
 				_sfx("faint")
 				_faint(int(e["side"]))
+				_hide_beaten_card(int(e["side"]))
 			"catch_throw":
 				_catch_throw(e)
 			"catch_pull":
@@ -1935,6 +1937,19 @@ func _faint(side: int) -> void:
 	tw.tween_property(root, "modulate:a", 0.0, 0.35)
 
 
+## Like FireRed: when the last enemy falls and the battle is won, its HP box slides away with it, so the level-up
+## and new-move questions that follow aren't read under an empty red bar. Single battles only.
+func _hide_beaten_card(side: int) -> void:
+	if side != 1 or state == null or state.double or state.result != "victory":
+		return
+	if _reduced():
+		_opponent_beaten = true
+		return
+	var tw := _battle_tween()
+	tw.tween_interval(0.8)
+	tw.tween_callback(func(): _opponent_beaten = true)
+
+
 func _stop_fade(side: int) -> void:
 	if _fade_tween[side] != null and (_fade_tween[side] as Tween).is_valid():
 		(_fade_tween[side] as Tween).kill()
@@ -2057,7 +2072,7 @@ func _clear_menu() -> void:
 	_cursor = Rect2()
 	_side_info.size = RIGHT.size - Vector2(20, 5)
 	for side in _info.size():
-		(_info[side]["node"] as Control).visible = side == 0 or not (_opponent_caught or _opponent_fled)
+		(_info[side]["node"] as Control).visible = side == 0 or not (_opponent_caught or _opponent_fled or _opponent_beaten)
 
 
 ## An invisible button: it handles focus, the keyboard and the mouse; the HUD draws it from its metadata.
@@ -3104,7 +3119,7 @@ func _process(delta: float) -> void:
 		var r: Rect2 = ui["rect"]
 		var off := (1.0 - _intro) * (-300.0 if ui["player"] else 300.0)
 		(ui["node"] as Control).position = r.position + Vector2(off, 0)
-		(ui["node"] as Control).visible = _team_prompt == "" and not _bag_open and _overlay == null and (side == 0 or not (_opponent_caught or _opponent_fled))
+		(ui["node"] as Control).visible = _team_prompt == "" and not _bag_open and _overlay == null and (side == 0 or not (_opponent_caught or _opponent_fled or _opponent_beaten))
 	for p in _popups:
 		p["t"] = float(p["t"]) + fx_delta
 	_popups = _popups.filter(func(p): return float(p["t"]) < 1.1)
@@ -3851,7 +3866,7 @@ func _learn_pick(id: String, new_move: MoveDef) -> String:
 		var mv := content.get_move(str(ids[i]))
 		var is_new: bool = i == ids.size() - 1
 		var special := Progression.is_special_move(d, content, mv.id)
-		var sub := "NEW" if is_new else ("SPECIAL" if special else "Pow %d" % mv.power)
+		var sub := "SKIP" if is_new else ("SPECIAL" if special else "Pow %d" % mv.power)   # the new move's row keeps the four
 		var r := Rect2(48, 50 + i * 38, 300, 33)
 		var b := _button(mv.name, r.position, r.size, (func(): _learn_answer.emit(-2)) if is_new else _learn_answer.emit.bind(i), true, "card", Stones.color(mv.stone), sub)
 		b.set_meta("move_id", mv.id)
@@ -3872,7 +3887,7 @@ func _show_learn_info(m: MoveDef, special: bool, is_new: bool) -> void:
 	t += "Heal %d%%" % m.heal if m.heal > 0 else "Power %d" % m.power
 	t += "  ·  %d PP" % m.pp
 	if special:
-		t += "  ·  SPECIAL MOVE, once per battle"
+		t += "  ·  SPECIAL MOVE, 1 use until you heal" if state.pp_carries else "  ·  SPECIAL MOVE, once per battle"
 	t += "\n" + m.description
 	if is_new:
 		t = "[color=#ffcf88]New move. Pick it to keep the four you have.[/color]\n" + t
