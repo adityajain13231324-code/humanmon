@@ -2,7 +2,7 @@
 
 Each row: hero, short name (max 12 letters), full name, style, motif, shape, main colour, hot colour, accent, sky, text.
 Styles and motifs are drawn in code by scripts/ui/special_art_fx.gd. Power goes up with the unlock order
-(first at Lv 12, second at Lv 24, third at Lv 36, see ContentDB.ART_LEVELS).
+(first at Lv 2, second at Lv 14, third at Lv 26, see ContentDB.ART_LEVELS).
 Run: python tools/make_hero_specials.py
 """
 import json

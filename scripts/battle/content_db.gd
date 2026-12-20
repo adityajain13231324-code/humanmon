@@ -33,7 +33,7 @@ const ROSTER := ["iron_man", "captain_america", "thor", "spider_man", "edward_el
 	"cloud_strife", "ryu", "dante", "wesker", "kazuya", "gon", "killua", "deku", "all_might", "asta", "bane", "harley_quinn", "vergil", "heihachi", "scorpion", "green_lantern", "black_adam", "lex_luthor", "sub_zero", "jotaro", "raiden", "chun_li", "lara_croft", "shao_kahn", "akuma"]
 
 ## The levels at which a hero's first, second and third SPECIAL MOVE unlock.
-const ART_LEVELS := [12, 24, 36]
+const ART_LEVELS := [2, 14, 26]
 const SpecialArtStyles := preload("res://scripts/battle/special_art_styles.gd")
 
 var moves: Dictionary = {}        # id -> MoveDef

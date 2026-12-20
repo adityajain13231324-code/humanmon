@@ -4,7 +4,7 @@ Every hero has 2 or 3 deadly signature attacks under **SPECIAL > SPECIAL MOVES**
 
 - **1 PP each, so once per battle.** PP comes back at the start of every battle. Items that refill uses don't refill
   them.
-- **Unlocks:** the first at Lv 12, the second at Lv 24, the third at Lv 36 (`ContentDB.ART_LEVELS`). Locked ones show
+- **Unlocks:** the first at Lv 2, the second at Lv 14, the third at Lv 26 (`ContentDB.ART_LEVELS`). Locked ones show
   their level in the menu.
 - **Power:** 130, 160 and 190. At the same level that is roughly half, two thirds and most of a foe's HP: about twice
   the best normal move, but not a sure knockout at full HP.
