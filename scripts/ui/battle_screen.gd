@@ -2479,13 +2479,13 @@ func _show_extra_moves(group: String) -> void:
 		back.grab_focus()
 
 
-## SPECIAL -> SPECIAL MOVES: the hero's deadly signature attacks, once each per battle.
+## SPECIAL -> SPECIAL MOVES: the hero's deadly signature attacks, 1 use each (in Story, only healing refills them).
 func _show_arts() -> void:
 	mode = "arts"
 	_clear_menu()
 	_msg.text = ""
 	_side_info.visible = true
-	_side_info.text = "Deadly signature attacks.\nEach one works once per battle."
+	_side_info.text = "Deadly signature attacks.\n" + ("1 use each. Healing your team gives it back." if state.pp_carries else "Each one works once per battle.")
 	var buttons: Array = []
 	var opts := BattleEngine.art_options(state)
 	for i in opts.size():

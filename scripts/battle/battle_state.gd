@@ -53,6 +53,9 @@ var slots: Array = [[0, -1], [0, -1]]
 ## REWIND (earned by beating the Clock Warden): once per battle the player winds the whole field back to the start
 ## of the last turn. rewind_point is the field as it was then (BattleEngine saves it each turn); rewind_used stays
 ## true even when time goes back, so it really is once per battle.
+## Story battles: move uses (PP) carry over from the last battle and only healing refills them (Story.PP_KEY),
+## so the menus must not say "once per battle" there. Arena and Training battles start every move full.
+var pp_carries := false
 var rewind_used := false
 var rewind_point: BattleState = null
 ## A friend battle (online PvP, scripts/battle/versus_battle.gd): both sides are real players. versus_need says which
@@ -110,6 +113,7 @@ func restore(past: BattleState) -> void:
 func _copy_fields(o: BattleState) -> void:
 	encounter_id = o.encounter_id
 	training = o.training
+	pp_carries = o.pp_carries
 	trust = o.trust
 	guardian = o.guardian
 	tutorial = o.tutorial

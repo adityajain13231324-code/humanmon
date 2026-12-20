@@ -157,6 +157,7 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 			first_healthy = f.index
 	# Pagoda guardians: moves keep the uses spent on the floors below (Pagoda.PP_KEY).
 	var pp_in: Dictionary = {} if training else options.get("pp", {})
+	s.pp_carries = not training and options.has("pp")
 	for f: Fighter in s.teams[0]:
 		var left: Variant = pp_in.get(f.def.id)
 		if left is Dictionary:
@@ -435,7 +436,8 @@ static func special_options(state: BattleState) -> Array:
 		for mid in f.arts:
 			left += 1 if state.training or int(f.pp.get(mid, 0)) > 0 else 0
 		out.append({"id": "arts", "name": "SPECIAL MOVES", "enabled": true, "reason": "",
-			"info": "%s's %d deadly signature attacks. Each one can be used once per battle (%d ready now)." % [f.def.name, n, left]})
+			"info": ("%s's %d deadly signature attacks. Each has 1 use, and only healing your team gives it back (%d ready now)."
+				if state.pp_carries else "%s's %d deadly signature attacks. Each one can be used once per battle (%d ready now).") % [f.def.name, n, left]})
 	if state.specials.has("scan") and not state.training:
 		var reason := scan_problem(state, 0)
 		out.append({"id": "scan", "name": "SCAN", "enabled": reason == "", "reason": reason,
@@ -662,7 +664,7 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 			if not f.arts.has(mid):
 				return "%s unlocks at level %d." % [m.name, ContentDB.art_level(i)]
 			if not state.training and int(f.pp.get(mid, 0)) <= 0:
-				return "%s is used up for this battle." % m.name
+				return ("%s is used up. Heal your team to get it back." if state.pp_carries else "%s is used up for this battle.") % m.name
 			return ""
 		"guard":
 			var style := str(action.get("style", "block"))

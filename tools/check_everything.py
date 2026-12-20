@@ -55,6 +55,7 @@ TESTS = [
     ("storm_lesson_test.gd", "Valgrim's lesson on the ropeway: the storm, his supers, the fight you lose, his mercy", 8),
     ("creator_boss_test.gd", "the hidden Creator boss: unlock, the Margin, the mirror match, the void form, UNDO, his voice lines, balance", 10),
     ("hero_specials_test.gd", "SPECIAL MOVES: every hero's 1 PP signature attacks, their rules and their cinematics", 8),
+    ("pp_carry_test.gd", "move uses carry between Story battles: Wild Swing when all are spent, SPECIAL MOVES text, heals, old saves", 3),
     ("rewind_test.gd", "REWIND: earned from the Clock Warden, once per battle, rules, 2v2, replace screen and the screen effect", 4),
     ("hero_new_moves_test.gd", "new normal moves, Transform forms and the Transform lesson in Jun's first fight", 10),
     ("double_battle_test.gd", "double battles: two heroes a side, targets, who steps in next", 6),
