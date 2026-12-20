@@ -209,14 +209,15 @@ func _start(code: String, player_name: String, state: Dictionary, reconnect: boo
 	_pump_tx()
 
 
-## A plain GET of /health, retried until the server answers or WAKE_TIMEOUT runs out.
+## A plain GET of the server's front page (same answer as /health), retried until the server answers or WAKE_TIMEOUT runs out.
 func _wake(gen: int) -> bool:
 	var started := Time.get_ticks_msec()
 	while gen == _gen and Time.get_ticks_msec() - started < WAKE_TIMEOUT * 1000.0:
 		var req := HTTPRequest.new()
 		req.timeout = 20.0
 		add_child(req)
-		var err := req.request(server + "/health", ["Cache-Control: no-cache"], HTTPClient.METHOD_GET)
+		# "/" and not "/health": browser ad blockers (Brave's own shields) block requests to other sites' /health
+		var err := req.request(server + "/", ["Cache-Control: no-cache"], HTTPClient.METHOD_GET)
 		if err == OK:
 			var r: Array = await req.request_completed
 			req.queue_free()

@@ -40,7 +40,7 @@ Empty means online play is off and the ONLINE screen says so.
 
 Running on Render (free plan, Singapore) at `https://humanmon-online.onrender.com`, set up from `render.yaml`
 on Dec 20 2026. It deploys from `main` and only redeploys when files in `tools/online_server/` change.
-`data/online.json` points the game at it. `/health` answers with the number of rooms and players.
+`data/online.json` points the game at it. `/` and `/health` answer with the number of rooms and players. The game wakes the server with `/`, because Brave's shields block requests to another site's `/health`.
 
 Free plan limits: it sleeps after 15 minutes with nobody connected and takes about a minute to wake. 750 free
 hours a month are shared by every free service in the Render workspace.
