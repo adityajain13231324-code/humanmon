@@ -532,7 +532,9 @@ func talk(npc_id: String, where: Array) -> void:
 			return
 	if str(Journal.next_step(story()).get("id", "")) != step_at_start:
 		return    # a battle or scene on the way finished the step (they've gone, their job is done)
-	fail("could not find or reach %s (looked on %s)" % [npc_id, str(where)])
+	# not a failure by itself: a wild hero or a scene can get in the way, and the step is tried again. A step that
+	# never finishes is the failure (see run).
+	notes.append("[%s] one try could not find or reach %s (looked on %s)" % [step_id, npc_id, str(where)])
 
 
 ## Cells to stand on to talk to `a`: next to them, or across a counter. -> {cell: facing}
