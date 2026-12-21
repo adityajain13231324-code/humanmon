@@ -17,3 +17,19 @@
 .hm-corner .hm-quick-fullscreen {position:static;}
 .hm-credits-link {display:inline-flex; align-items:center; min-height:40px; padding:0 10px; border:1px solid #5d4c34; border-radius:8px; background:#172239; color:#e9dcc0; font:600 12px/1 system-ui,sans-serif; text-decoration:none;}
 .hm-credits-link:hover {border-color:#a87d44; color:#fff1cb;}
+
+/* Where the page buttons sit (fullscreen.js sets data-place): never on top of the game's own clock and HUD. */
+.hm-corner-items {display:flex; gap:6px; align-items:center;}
+.hm-corner-more {display:none; min-width:34px; min-height:34px; border:1px solid #5d4c34; border-radius:8px; background:#172239cc; color:#fff1cb; font:700 16px/1 system-ui,sans-serif; touch-action:manipulation; opacity:.55;}
+.hm-corner-more:hover, .hm-corner-more:focus-visible {opacity:1; outline:2px solid white; outline-offset:2px;}
+.hm-corner[data-place="side"] {flex-direction:column; align-items:stretch;}
+.hm-corner[data-place="side"] .hm-corner-items {flex-direction:column; align-items:stretch;}
+.hm-corner[data-place="side"] .hm-credits-link, .hm-corner[data-place="side"] .hm-quick-fullscreen {width:44px; padding:0; justify-content:center; font-size:0; overflow:hidden;}
+.hm-corner[data-place="side"] .hm-credits-link::before {content:"i"; font:700 15px/1 Georgia,serif;}
+.hm-corner[data-place="side"] .hm-quick-fullscreen::before {content:"⛶"; font-size:17px;}
+.hm-corner[data-place="side"] .hm-quick-fullscreen[aria-pressed="true"]::before {content:"↙";}
+.hm-corner[data-place="fold"] {flex-direction:column; align-items:flex-end;}
+.hm-corner[data-place="fold"] .hm-corner-more {display:block;}
+.hm-corner[data-place="fold"] .hm-corner-items {display:none; flex-direction:column; align-items:stretch;}
+.hm-corner[data-place="fold"].hm-corner-open .hm-corner-items {display:flex;}
+.hm-corner[data-place="fold"].hm-corner-open .hm-corner-more {opacity:1;}

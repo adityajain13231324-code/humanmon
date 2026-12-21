@@ -81,7 +81,24 @@
     html.style.setProperty('--game-width',width+'px');
     html.style.setProperty('--game-height',height+'px');
   }
-  window.addEventListener('resize',()=>{releaseAll();resize();});
+  // Phones held upright show the game very small (playtest review, Dec 21 2026). Say so plainly, once a visit,
+  // with a way to keep playing upright; turning the phone sideways closes it by itself.
+  const turn=document.createElement('div');
+  turn.className='hm-turn';
+  turn.setAttribute('role','dialog');
+  turn.setAttribute('aria-label','Turn your phone sideways');
+  turn.innerHTML='<div class="hm-turn-card"><div class="hm-turn-icon" aria-hidden="true">📱↻</div><h2>Turn your phone sideways</h2><p>HUMANMON is made for a wide screen. Sideways, the game is bigger and the buttons sit beside it.</p><button type="button">Play upright anyway</button></div>';
+  document.body.append(turn);
+  let upright=false;
+  try {upright=sessionStorage.getItem('humanmon-upright-ok')==='1';} catch {}
+  turn.querySelector('button').addEventListener('click',()=>{
+    upright=true;
+    try {sessionStorage.setItem('humanmon-upright-ok','1');} catch {}
+    showTurn();canvas.focus({preventScroll:true});
+  });
+  function showTurn(){ turn.hidden=upright || window.innerWidth>=window.innerHeight; }
+  window.addEventListener('resize',()=>{releaseAll();resize();showTurn();});
+  showTurn();
   window.addEventListener('blur',releaseAll);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
   document.addEventListener('contextmenu',e=>{if(dock.contains(e.target)) e.preventDefault();});

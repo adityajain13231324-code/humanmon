@@ -34,3 +34,11 @@ html.hm-touch #status { z-index:5; }
 
 .hm-fullscreen { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); min-height:36px; border:1px solid #a87d44; border-radius:8px; padding:0 9px; color:#fff1cb; background:#172239; pointer-events:auto; font:600 11px/1 system-ui,sans-serif; touch-action:manipulation; }
 @media (orientation:portrait) { .hm-brand { top:max(58px,calc(env(safe-area-inset-top) + 48px)); } }
+
+.hm-turn {position:fixed; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; background:#040817e6; padding:24px;}
+.hm-turn[hidden] {display:none;}
+.hm-turn-card {max-width:320px; text-align:center; color:#fff1cb; background:#111a2c; border:2px solid #d3a85a; border-radius:12px; padding:22px 18px; font:15px/1.45 system-ui,sans-serif;}
+.hm-turn-card h2 {margin:8px 0; font-size:21px;}
+.hm-turn-card p {margin:6px 0 16px; color:#e8dece;}
+.hm-turn-icon {font-size:34px;}
+.hm-turn-card button {width:100%; min-height:44px; border:1px solid #796648; border-radius:8px; background:#1b2842; color:#fff1cb; font:700 14px/1.1 system-ui,sans-serif; touch-action:manipulation;}
