@@ -88,6 +88,11 @@ var _t := 0.0
 var _intro := 0.0
 var _intro_fx: BattleIntro     # Story opening: the trainer, the player's gauntlet, heroes coming out of their Stone
 var _cursor := Rect2()                 # the gold highlight glides to the focused button
+var _menu_born := -10.0                # when the current menu opened: its cards slide up into place
+var _move_head: Dictionary = {}        # move menus: the info header chips {stone, power, heal, bonus, uses}
+var _learn_card: Dictionary = {}       # Forget which move?: the focused move, shown big on the right {m, special, new}
+const MOVE_MODES := ["fight", "batmobile", "jutsu", "arts", "item_move"]
+const HEAD_H := 18.0                   # move menus: the chip row above the description
 var _team_prompt := ""
 var _popups: Array = []                # floating damage numbers: {text, pos, t, col}
 var _flash := 0.0
@@ -2074,6 +2079,10 @@ func _clear_menu() -> void:
 	_side_info.visible = false
 	_team_prompt = ""
 	_cursor = Rect2()
+	_menu_born = _t
+	_move_head = {}
+	_learn_card = {}
+	_side_info.position = RIGHT.position + Vector2(10, 3)
 	_side_info.size = RIGHT.size - Vector2(20, 5)
 	for side in _info.size():
 		(_info[side]["node"] as Control).visible = side == 0 or not (_opponent_caught or _opponent_fled or _opponent_beaten)
@@ -2094,6 +2103,9 @@ func _button(text: String, pos: Vector2, sz: Vector2, cb: Callable, enabled: boo
 	b.position = pos
 	b.custom_minimum_size = sz
 	b.size = sz
+	# Its text's minimum size reads the 1 px font only once it is in the tree; until then a long label
+	# stretches it (Back grew to 84 x 31 over the info panel). Size it again once that is right.
+	(func(): if is_instance_valid(b): b.size = sz).call_deferred()
 	b.disabled = not enabled
 	b.set_meta("style", style)
 	b.set_meta("color", col)
@@ -2228,13 +2240,16 @@ func _back_slot() -> Rect2:
 ## Every cancellable submenu routes its visible Back button through the same input handler.
 func _add_menu_back(buttons: Array = [], cols: int = 1) -> Button:
 	var r := _back_slot()
-	if mode == "special" and buttons.size() < 4:
+	var chip := mode in MOVE_MODES
+	if chip:
+		r = Rect2(RIGHT.end.x - 64, RIGHT.position.y + 2, 60, 15)   # a small chip in the move panel's chip row
+	elif mode == "special" and buttons.size() < 4:
 		# Special uses only the left column. Set Back next to the options so the
 		# description can use the whole right panel.
 		r.position = Vector2(_slot(3).end.x - r.size.x, r.position.y)
-	if _side_info.visible and (mode != "special" or buttons.size() >= 4):
+	if _side_info.visible and not chip and (mode != "special" or buttons.size() >= 4):
 		_side_info.size.x = r.position.x - _side_info.position.x - 6.0
-	var back := _button("Back (Esc)", r.position, r.size, _cancel_menu, true, "wide")
+	var back := _button("Back (Esc)", r.position, r.size, _cancel_menu, true, "chip" if chip else "wide")
 	_menu_area.add_child(back)
 	var last: Button = null
 	var bottom_row := -1
@@ -2308,7 +2323,7 @@ func _show_fight() -> void:
 	mode = "fight"
 	_clear_menu()
 	_msg.text = ""
-	_side_info.visible = true
+	_move_layout()
 	var buttons: Array = []
 	var opts := BattleEngine.move_options(state)
 	for i in opts.size():
@@ -2320,6 +2335,7 @@ func _show_fight() -> void:
 		var b := _button(shown.name, r.position, r.size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
 			Stones.color(shown.stone), "UNL." if state.training else ("%d/%d" % [pp, m.pp] if pp >= 0 else "--"))
 		b.tooltip_text = shown.full_name + "\n" + shown.description
+		_uses_meta(b, pp, m.pp)
 		b.focus_entered.connect(_show_move_info.bind(shown, pp, m.pp))
 		_menu_area.add_child(b)
 		buttons.append(b)
@@ -2330,20 +2346,57 @@ func _show_fight() -> void:
 
 
 ## Owner rule (ideas.txt): the effect of a move on the enemy is NOT shown before you pick it.
-## Like FireRed, you only see the Stone and uses here; "It's super effective!" appears after the hit.
+## Like FireRed, you only see the Stone, power and uses here; "It's super effective!" appears after the hit.
+## The panel is a row of chips (Stone, power, your own Stone's bonus) over one short description.
 func _show_move_info(m: MoveDef, pp: int, max_pp := -1) -> void:
-	var me := state.fighter(0)
-	var sc := Stones.color(m.stone).lightened(0.3).to_html(false)
-	var t := "[color=#%s][b]%s[/b][/color]\n" % [sc, Stones.display_name(m.stone).to_upper()]
-	t += "Unlimited uses\n" if state.training else ("Uses %d/%d\n" % [pp, m.pp if max_pp < 0 else max_pp] if pp >= 0 else "Never runs out\n")
-	t += "Restores %d%% max HP" % m.heal if m.heal > 0 else "Power %d" % m.power
+	var uses := "Unlimited" if state.training else ("%d/%d" % [pp, m.pp if max_pp < 0 else max_pp] if pp >= 0 else "Never runs out")
+	_set_move_head(m, uses)
+	var t := _short_line(m.description)
 	if m.turn_trait == "brace":
-		t += "\nHalves incoming damage"
+		t = "Halves incoming damage. " + t
 	elif m.turn_trait == "counter":
-		t += "\nCounters incoming damage"
-	if m.stone == me.def.stone:
-		t += "   [color=#7fe08f]+bonus[/color]"
-	_side_info.text = t
+		t = "Counters incoming damage. " + t
+	_side_info.text = _desc_bbcode(_short_line(t, 84 - m.full_name.length() if m.full_name != m.name else 84), m)
+
+
+## Move menus: the description sits under the chip row, with Back as a small chip in the row's right end.
+func _move_layout() -> void:
+	_side_info.visible = true
+	_side_info.position = RIGHT.position + Vector2(10, HEAD_H)
+	_side_info.size = Vector2(RIGHT.size.x - 20, RIGHT.end.y - RIGHT.position.y - HEAD_H)
+
+
+func _set_move_head(m: MoveDef, uses: String) -> void:
+	var me := state.fighter(0)
+	_move_head = {"stone": m.stone, "power": m.power, "heal": m.heal, "bonus": me != null and m.stone == me.def.stone, "uses": uses}
+
+
+## One short line for the info panel: the first sentence, cut at a word if it is still long.
+static func _short_line(s: String, most := 84) -> String:
+	s = s.strip_edges()
+	var dot := s.find(". ")
+	if dot > 0 and dot + 1 <= most:
+		s = s.substr(0, dot + 1)
+	if s.length() <= most:
+		return s
+	var cut := s.substr(0, most - 3)
+	var sp := cut.rfind(" ")
+	return (cut.substr(0, sp) if sp > 20 else cut).rstrip(",;:") + "..."
+
+
+## The description, after the move's full name when the card shows a shorter one.
+func _desc_bbcode(s: String, m: MoveDef = null) -> String:
+	var title := ""
+	if m != null and m.full_name != "" and m.full_name != m.name:
+		title = "[color=#%s]%s[/color]  " % [(NEON_CYAN if _neon else GauntletUI.GOLD_HI).to_html(false), m.full_name]
+	return "[font_size=11]%s[color=#%s]%s[/color][/font_size]" % [title, (NEON_DIM if _neon else GauntletUI.TEXT_DIM).lightened(0.25).to_html(false), s]
+
+
+## A move card shows its uses left as pips (or a thin bar for many uses) under the name.
+func _uses_meta(b: Button, left: int, most: int) -> void:
+	if left >= 0 and most > 0 and not state.training:
+		b.set_meta("uses_k", clampf(float(left) / float(most), 0.0, 1.0))
+		b.set_meta("uses_max", most)
 
 
 func _show_guard() -> void:
@@ -2470,7 +2523,7 @@ func _show_extra_moves(group: String) -> void:
 	mode = group
 	_clear_menu()
 	_msg.text = ""
-	_side_info.visible = true
+	_move_layout()
 	_side_info.text = "Deploy the Batmobile for one attack.\nBatman stays your fighter." if group == "batmobile" else "Signature jutsu. Uses separate PP."
 	var buttons: Array = []
 	var opts := BattleEngine.special_move_options(state)
@@ -2481,6 +2534,8 @@ func _show_extra_moves(group: String) -> void:
 		var status := "UNL." if state.training else ("%d/%d PP" % [int(o["pp"]), m.pp] if bool(o["unlocked"]) else "Lv%d" % int(o["level"]))
 		var b := _button(m.name, r.position, r.size, _do_action.bind({"kind": "special_move", "move": m.id}), bool(o["enabled"]), "card", Stones.color(m.stone), status)
 		b.set_meta("move_id", m.id)
+		if bool(o["unlocked"]):
+			_uses_meta(b, int(o["pp"]), m.pp)
 		b.tooltip_text = m.full_name + "\n" + m.description
 		b.focus_entered.connect(_show_extra_move_info.bind(o))
 		b.mouse_entered.connect(_show_extra_move_info.bind(o))
@@ -2497,7 +2552,7 @@ func _show_arts() -> void:
 	mode = "arts"
 	_clear_menu()
 	_msg.text = ""
-	_side_info.visible = true
+	_move_layout()
 	_side_info.text = "Deadly signature attacks.\n" + ("1 use each. Healing your team gives it back." if state.pp_carries else "Each one works once per battle.")
 	var buttons: Array = []
 	var opts := BattleEngine.art_options(state)
@@ -2508,6 +2563,8 @@ func _show_arts() -> void:
 		var status := "UNL." if state.training else (("%d/%d PP" % [int(o["pp"]), m.pp]) if bool(o["unlocked"]) else "Lv%d" % int(o["level"]))
 		var b := _button(m.name, r.position, r.size, _do_action.bind({"kind": "art", "move": m.id}), bool(o["enabled"]), "card", Stones.color(m.stone), status)
 		b.set_meta("move_id", m.id)
+		if bool(o["unlocked"]):
+			_uses_meta(b, int(o["pp"]), m.pp)
 		b.tooltip_text = m.full_name + "\n" + m.description
 		b.focus_entered.connect(_show_art_info.bind(o))
 		b.mouse_entered.connect(_show_art_info.bind(o))
@@ -2520,18 +2577,17 @@ func _show_arts() -> void:
 
 
 func _show_art_info(o: Dictionary) -> void:
-	var m: MoveDef = o["move"]
-	var head := "%s  ·  %d power  ·  %s\n" % [m.full_name, m.power, Stones.display_name(m.stone)]
-	if not str(o["reason"]).is_empty():
-		_side_info.text = head + "[color=#ff8a7a]%s[/color]" % o["reason"]
-	else:
-		_side_info.text = head + m.description
+	_show_extra_move_info(o)
 
 
+## SPECIAL MOVES, JUTSU, the Batmobile: the same chip row and one short line as FIGHT (or why it is locked).
 func _show_extra_move_info(o: Dictionary) -> void:
 	var m: MoveDef = o["move"]
-	var warning_text := "[color=#ff8a7a]%s[/color]" % o["reason"] if not str(o["reason"]).is_empty() else ""
-	_side_info.text = ((m.full_name + "\n" if m.full_name != m.name else "") + m.description) if warning_text.is_empty() else warning_text
+	_set_move_head(m, "Unlimited" if state.training else "%d/%d" % [int(o.get("pp", 0)), m.pp])
+	if not str(o["reason"]).is_empty():
+		_side_info.text = "[font_size=11][color=#ff8a7a]%s[/color][/font_size]" % _short_line(str(o["reason"]))
+	else:
+		_side_info.text = _desc_bbcode(_short_line(m.description, 84 - m.full_name.length() if m.full_name != m.name else 84), m)
 
 
 
@@ -2764,7 +2820,7 @@ func _show_item_move(item_id: String, target: int, deploy: bool = false) -> void
 	mode = "item_move"
 	_clear_menu()
 	_msg.text = ""
-	_side_info.visible = true
+	_move_layout()
 	_side_info.text = "Refill which move?"
 	var f: Fighter = state.teams[0][target]
 	var buttons: Array = []
@@ -2776,6 +2832,7 @@ func _show_item_move(item_id: String, target: int, deploy: bool = false) -> void
 		var b := _button(m.name, r.position, r.size,
 			_do_action.bind({"kind": "item", "item": item_id, "target": target, "move": m.id}), left < m.pp and BattleEngine.ether_can_refill(f, m.id), "card", Stones.color(m.stone), "%d/%d" % [left, m.pp])
 		b.set_meta("label", m.name)
+		_uses_meta(b, left, m.pp)
 		_menu_area.add_child(b)
 		buttons.append(b)
 	_grid(buttons, 2)
@@ -3176,6 +3233,7 @@ func _process(delta: float) -> void:
 		camera_shift += (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * pixel_scale).round() / pixel_scale
 	if position != camera_shift:
 		position = camera_shift
+	_side_info.modulate.a = _appear(1)
 	# the gold cursor glides to the focused button
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is Button and fo.get_parent() == _menu_area:
@@ -3356,10 +3414,19 @@ func _draw_hud(ci: Control) -> void:
 			GauntletUI.ribbon(ci, Rect2(260, 14, 120, 24), "BAG", 14)
 		GauntletUI.text(ci, Vector2(BAG_PANEL.position.x, BAG_PANEL.end.y - 14), "Left / Right on the tabs: pocket     Esc: close the bag", 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, BAG_PANEL.size.x)
 	# the buttons
+	_draw_move_head(ci, right)
 	var fo := get_viewport().gui_get_focus_owner()
+	var n := 0
 	for b in _menu_area.get_children():
 		if b is Button:
+			var k := _appear(n)
+			n += 1
+			if k < 1.0:
+				ci.draw_set_transform(Vector2(0, (1.0 - k) * 7.0))
 			_draw_button(ci, b as Button, b == fo)
+			if k < 1.0:
+				ci.draw_set_transform(Vector2.ZERO)
+	_draw_learn_card(ci)
 	_draw_coach_arrow(ci)
 	_draw_stat_box(ci)
 	# damage numbers
@@ -3534,9 +3601,10 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 				GauntletUI.gem(ci, r.position + Vector2(18, r.size.y * 0.5), 6.0, col, 0.8 if focused else 0.0, _t, dim)
 				x += 14
 			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 5), label, 13, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - (43 if str(b.get_meta("sub", "")) != "" else 6), dim)
-			var sub := str(b.get_meta("sub", ""))
-			if sub != "":
-				GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 5), sub, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
+			if not _draw_uses(ci, b, r, dim, col, false):
+				var sub := str(b.get_meta("sub", ""))
+				if sub != "":
+					GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 5), sub, 11, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
 		"stone":
 			GauntletUI.card(ci, r, false, dim)
 			if focused:
@@ -3558,6 +3626,12 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 			if focused:
 				_draw_cursor(ci, 0.15)
 			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 5), b.text, 14, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		"chip":
+			ci.draw_rect(r, Color(0.07, 0.06, 0.13, 0.9))
+			ci.draw_rect(r, Color(GauntletUI.GOLD, 0.55 if not focused else 1.0), false, 1.0)
+			if focused:
+				_draw_cursor(ci, 0.1)
+			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 4), b.text, 10, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		"slot":
 			var f: Fighter = b.get_meta("fighter")
 			GauntletUI.card(ci, r, false, dim)
@@ -3662,9 +3736,10 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 				GauntletUI.gem(ci, r.position + Vector2(16, r.size.y * 0.5), 5.0, col, 0.8 if focused else 0.0, _t, dim)
 				x += 14
 			GauntletUI.text(ci, Vector2(x, r.position.y + r.size.y * 0.5 + 4), label, 12, txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (x - r.position.x) - (41 if str(b.get_meta("sub", "")) != "" else 6), dim)
-			var sub := str(b.get_meta("sub", ""))
-			if sub != "":
-				GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 4), sub, 10, NEON_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
+			if not _draw_uses(ci, b, r, dim, col, true):
+				var sub := str(b.get_meta("sub", ""))
+				if sub != "":
+					GauntletUI.text(ci, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 4), sub, 10, NEON_DIM, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, dim)
 		"stone":
 			var gc := r.position + Vector2(16, r.size.y * 0.5)
 			if b.disabled:
@@ -3679,6 +3754,8 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 				GauntletUI.text(ci, r.position + Vector2(0, r.size.y - 3), used, 8, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 1.0)
 		"wide":
 			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 4), b.text, 13, txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		"chip":
+			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 4), b.text, 10, txt if focused else NEON_DIM, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		"slot":
 			var f: Fighter = b.get_meta("fighter")
 			var c := r.position + Vector2(26, r.size.y * 0.5)
@@ -3690,6 +3767,115 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 			var why := str(b.get_meta("sub", ""))
 			if why != "":
 				GauntletUI.text(ci, r.position + Vector2(50, 55), why, 10, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 58, 1.0)
+
+
+## Uses left on a move card: the number over a row of pips (a thin bar when the move has many uses).
+## Returns false when the card has no uses to show (the caller draws its plain label instead).
+func _draw_uses(ci: CanvasItem, b: Button, r: Rect2, dim: float, col: Color, neon: bool) -> bool:
+	if not b.has_meta("uses_k"):
+		return false
+	var k := float(b.get_meta("uses_k"))
+	var most := int(b.get_meta("uses_max", 10))
+	var low := k <= 0.25
+	var num_col: Color = Color("ff9a8a") if low else (NEON_DIM if neon else GauntletUI.TEXT_DIM)
+	var slim := r.size.y < 22.0
+	var w := 34.0
+	var x0 := r.end.x - w - 7.0
+	var ny := r.position.y + (r.size.y * 0.5 + 4.0 if slim else 11.0)
+	GauntletUI.text(ci, Vector2(x0, ny), str(b.get_meta("sub", "")), 10 if not slim else 9, num_col, HORIZONTAL_ALIGNMENT_RIGHT, w, dim)
+	if slim:
+		return true
+	var y := r.position.y + 15.0
+	var fill := (Color("ff7a6a") if low else col.lightened(0.25))
+	if most <= 10:
+		var gap := 1.0
+		var pw := (w - gap * (most - 1)) / float(most)
+		var lit := int(round(k * most))
+		for i in most:
+			var pr := Rect2(x0 + i * (pw + gap), y, pw, 4)
+			ci.draw_rect(pr, Color(fill, dim) if i < lit else Color(0.02, 0.02, 0.06, 0.7 * dim))
+	else:
+		ci.draw_rect(Rect2(x0, y, w, 4), Color(0.02, 0.02, 0.06, 0.7 * dim))
+		if k > 0.0:
+			ci.draw_rect(Rect2(x0, y, maxf(2.0, w * k), 4), Color(fill, dim))
+	return true
+
+
+## The move panel's chip row: the Stone, the power (or how much it heals), and your own Stone's bonus.
+## Never how well it works on the enemy (owner rule).
+func _draw_move_head(ci: CanvasItem, right: Rect2) -> void:
+	if _move_head.is_empty() or not _side_info.visible:
+		return
+	var a := _appear(0)
+	var p := right.position + Vector2(8, 3)
+	var x := _stone_pill(ci, p, str(_move_head["stone"]), a) + 7
+	var heal := int(_move_head["heal"])
+	var pw := ("HEALS %d%%" % heal) if heal > 0 else ("POWER %d" % int(_move_head["power"]))
+	GauntletUI.text(ci, Vector2(x, p.y + 11), pw, 10, NEON_TEXT if _neon else GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+	x += GauntletUI.font().get_string_size(pw, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 7
+	if bool(_move_head["bonus"]):
+		var bw := 38.0
+		var br := Rect2(Vector2(x, p.y + 1), Vector2(bw, 12))
+		ci.draw_rect(br, Color(0.1, 0.3, 0.16, 0.9 * a))
+		GauntletUI.text(ci, br.position + Vector2(0, 9), "+BONUS", 8, Color("8af0a0"), HORIZONTAL_ALIGNMENT_CENTER, bw, a)
+
+
+## A small Stone chip (gem and name on the Stone's colour). Returns where it ends on the right.
+func _stone_pill(ci: CanvasItem, p: Vector2, st: String, a := 1.0) -> float:
+	var sc := Stones.color(st)
+	var sname := Stones.display_name(st).to_upper()
+	var nw := GauntletUI.font().get_string_size(sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var pill := Rect2(p, Vector2(nw + 22, 14))
+	ci.draw_rect(pill, Color(sc.darkened(0.55), 0.95 * a))
+	ci.draw_rect(pill, Color(sc.lightened(0.1), 0.9 * a), false, 1.0)
+	GauntletUI.gem(ci, pill.position + Vector2(8, 7), 4.5, sc, 0.0, 0.0, a)
+	GauntletUI.text(ci, pill.position + Vector2(15, 11), sname, 9, sc.lightened(0.5), HORIZONTAL_ALIGNMENT_LEFT, -1, a)
+	return pill.end.x
+
+
+## Forget which move?: the focused move as one big card on the empty right half of the panel.
+func _draw_learn_card(ci: CanvasItem) -> void:
+	if mode != "learn_pick" or _learn_card.is_empty():
+		return
+	var m: MoveDef = _learn_card["m"]
+	var r := Rect2(370, 50, 238, 186)
+	_inset(ci, r)
+	var y := r.position.y + 10
+	if bool(_learn_card["new"]):
+		GauntletUI.text(ci, Vector2(r.position.x + 12, y + 9), "NEW MOVE", 10, Color("ffcf88"))
+		y += 14
+	GauntletUI.text(ci, Vector2(r.position.x + 12, y + 16), m.full_name if m.full_name != "" else m.name, 16, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24)
+	y += 26
+	var x := _stone_pill(ci, Vector2(r.position.x + 12, y), m.stone) + 8
+	GauntletUI.text(ci, Vector2(x, y + 11), ("HEALS %d%%" % m.heal) if m.heal > 0 else ("POWER %d" % m.power), 11, GauntletUI.GOLD_HI)
+	y += 24
+	GauntletUI.text(ci, Vector2(r.position.x + 12, y + 8), "%d USES" % m.pp, 9, GauntletUI.TEXT_DIM)
+	var most := maxi(1, m.pp)
+	var bx := r.position.x + 62
+	var bw := r.size.x - 74
+	if most <= 10:
+		var pw := (bw - (most - 1)) / float(most)
+		for i in most:
+			ci.draw_rect(Rect2(bx + i * (pw + 1), y + 3, pw, 5), Stones.color(m.stone).lightened(0.25))
+	else:
+		ci.draw_rect(Rect2(bx, y + 3, bw, 5), Stones.color(m.stone).lightened(0.25))
+	y += 18
+	if bool(_learn_card["special"]):
+		GauntletUI.text(ci, Vector2(r.position.x + 12, y + 9), "SPECIAL MOVE: 1 use until you heal" if state.pp_carries else "SPECIAL MOVE: once per battle", 10, GauntletUI.GOLD)
+		y += 16
+	var f := GauntletUI.font()
+	f.draw_multiline_string(ci.get_canvas_item(), Vector2(r.position.x + 12, y + 10), m.description, HORIZONTAL_ALIGNMENT_LEFT,
+		r.size.x - 24, 12, maxi(1, int((r.end.y - y - (22.0 if bool(_learn_card["new"]) else 6.0)) / 15.0)), GauntletUI.TEXT)
+	if bool(_learn_card["new"]):
+		GauntletUI.text(ci, Vector2(r.position.x, r.end.y - 8), "Pick it to keep the four you have.", 10, Color("ffcf88"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+
+
+## Menus open with a short rise (each card a beat after the one before); reduced motion skips it.
+func _appear(i: int) -> float:
+	if _reduced():
+		return 1.0
+	var k := clampf((_t - _menu_born - i * 0.025) / 0.16, 0.0, 1.0)
+	return 1.0 - pow(1.0 - k, 3.0)
 
 
 func _draw_cursor(ci: CanvasItem, fill: float) -> void:
@@ -3921,6 +4107,8 @@ func _show_learn_info(m: MoveDef, special: bool, is_new: bool) -> void:
 	if is_new:
 		t = "[color=#ffcf88]New move. Pick it to keep the four you have.[/color]\n" + t
 	_side_info.text = t
+	_learn_card = {"m": m, "special": special, "new": is_new}
+	_side_info.visible = false   # the big card on the right shows all of it
 
 
 ## FireRed rule: a level-up raises max HP and current HP by the same amount (a knocked-out Humanmon stays out).

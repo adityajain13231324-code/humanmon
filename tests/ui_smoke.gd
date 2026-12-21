@@ -211,7 +211,9 @@ func run() -> void:
 	var info: RichTextLabel = screen().get("_side_info")
 	var lower := info.text.to_lower()
 	check(not lower.contains("effective") and not lower.contains("damage on"), "the FIGHT menu hides how well a move works (ideas.txt) (got '%s')" % info.text)
-	check(info.text.contains("Uses 15/15"), "Laser shows its uses 15/15")
+	check(str((screen().get("_move_head") as Dictionary).get("uses", "")) == "15/15", "Laser shows its uses 15/15 (the card's pips, Dec 21 2026 simpler move cards)")
+	var laser_card: Button = main.get_viewport().gui_get_focus_owner() as Button
+	check(laser_card != null and is_equal_approx(float(laser_card.get_meta("uses_k", -1.0)), 1.0), "the Laser card draws its uses as full pips")
 	check(info.visible and info.size.x >= 90 and info.size.y >= 40, "the move info box is visible (size %s)" % str(info.size))
 	await shot("05_fight_menu")
 	await key(KEY_ESCAPE)

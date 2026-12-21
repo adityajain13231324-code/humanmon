@@ -844,11 +844,26 @@ func _draw_summary() -> void:
 			continue
 		var move := content.get_move(known[i])
 		var special := Progression.is_special_move(d, content, move.id)
-		GauntletUI.gem(self, cell.position + Vector2(12, 14), 4, Stones.color(move.stone))
-		GauntletUI.text(self, cell.position + Vector2(22, 18), move.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 26)
-		var power := "Heal %d%%" % move.heal if move.heal > 0 else "Pow %d" % move.power
-		GauntletUI.text(self, cell.position + Vector2(10, 34), "%s  •  %s  •  %d%%" % [Stones.display_name(move.stone), power, move.accuracy], 9, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 14)
-		GauntletUI.text(self, cell.position + Vector2(10, 49), "SPECIAL  •  once a battle" if special else "%d PP" % move.pp, 9, GauntletUI.GOLD_HI if special else GauntletUI.TEXT_DIM)
+		# the same look as a battle move card (Dec 21 2026): Stone strip, name, Stone and power, uses as pips
+		var sc := Stones.color(move.stone)
+		draw_rect(Rect2(cell.position, Vector2(4, cell.size.y)), sc)
+		GauntletUI.gem(self, cell.position + Vector2(14, 14), 4, sc)
+		GauntletUI.text(self, cell.position + Vector2(24, 18), move.name, 12, GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, cell.size.x - 28)
+		var power := "Heals %d%%" % move.heal if move.heal > 0 else "Power %d" % move.power
+		GauntletUI.text(self, cell.position + Vector2(10, 34), Stones.display_name(move.stone).to_upper(), 9, sc.lightened(0.4))
+		GauntletUI.text(self, cell.position + Vector2(0, 34), power, 9, GauntletUI.GOLD_HI, HORIZONTAL_ALIGNMENT_RIGHT, cell.size.x - 8)
+		if special:
+			GauntletUI.text(self, cell.position + Vector2(10, 49), "SPECIAL: once a battle", 9, GauntletUI.GOLD_HI)
+		elif move.pp > 0:
+			var left := clampi(int(((story.get(Story.PP_KEY, {}) as Dictionary).get(id, {}) as Dictionary).get(move.id, move.pp)), 0, move.pp)
+			GauntletUI.text(self, cell.position + Vector2(10, 49), "%d/%d" % [left, move.pp], 9, GauntletUI.TEXT_DIM if left * 4 > move.pp else Color("ff8a7a"))
+			var bx := cell.position.x + 44
+			var bw := cell.size.x - 52
+			var most := mini(move.pp, 10)
+			var lit := int(round(float(left) / float(move.pp) * most))
+			var pw := (bw - (most - 1)) / float(most)
+			for p in most:
+				draw_rect(Rect2(bx + p * (pw + 1), cell.position.y + 44, pw, 4), sc.lightened(0.25) if p < lit else Color(0.02, 0.02, 0.06, 0.7))
 	GauntletUI.text(self, Vector2(0, 356), "Left / Right: Team   %d / %d       Esc / X: Back" % [_sub + 1, party.size()], 10, GauntletUI.TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER, 640)
 
 
