@@ -1138,7 +1138,7 @@ static func catch_problem(state: BattleState, stone: String) -> String:
 	if state.stones_used.has(stone):
 		return "The %s Stone is still recharging. It works again after this battle." % Stones.display_name(stone)
 	if not spar and state.teams[0].size() >= 6 and not state.box_room:
-		return "Your gauntlet is full! All six sockets hold a Humanmon."
+		return "Your team and PC boxes are all full."
 	if not state.fighter(1).alive():
 		return "There's nothing to catch."
 	return ""

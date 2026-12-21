@@ -1899,7 +1899,7 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				if where == "party":
 					joined.append("%s joined your team at Lv %d!" % [rname, int(recruit.get("level", 1))])
 				elif where == "box":
-					joined.append("Your team is full, so %s went to the Center PC box." % rname)
+					joined.append("%s went to the PC box." % rname)
 			# The person you beat says their piece where they stand (and a partner hero joins you there).
 			if rival == "" and scene == "" and _story_blot != "":
 				story_session["after_battle"] = {"id": _story_blot, "joined": joined, "hero": str(recruit.get("id", ""))}
@@ -1932,7 +1932,7 @@ func _wild_done(story: Dictionary, state: BattleState, fled: bool) -> void:
 		var known: Array = enemy.moves.duplicate()
 		var went := Story.add_caught(story, enemy.def.id, enemy.level, enemy.hp, known)
 		if went == "box":
-			(story_session["pending"] as Array).append("Your team is full, so %s was sent to the PC box. Swap heroes at any Center PC." % enemy.def.name)
+			(story_session["pending"] as Array).append("%s went to the PC box." % enemy.def.name)
 		else:
 			(story_session["pending"] as Array).append("%s is now in your gauntlet! Press Esc and pick GAUNTLET to see your team." % enemy.def.name)
 		if not Story.has(story, "first_catch"):

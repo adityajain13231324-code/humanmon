@@ -287,7 +287,7 @@ func catch_full_team_test() -> void:
 	for id in story["party"]:
 		o["levels"][id] = 10
 	var no_room: BattleState = BattleEngine.create_battle(db, story["party"], "wild", o)["state"]
-	eq(BattleEngine.catch_problem(no_room, "power"), "Your gauntlet is full! All six sockets hold a Humanmon.", "no PC room: the old message")
+	eq(BattleEngine.catch_problem(no_room, "power"), "Your team and PC boxes are all full.", "no PC room: the only full-team block")
 	o["box_room"] = Story.box_has_room(story)
 	check(bool(o["box_room"]), "the PC box has room")
 	var s: BattleState = BattleEngine.create_battle(db, story["party"], "wild", o)["state"]
@@ -570,5 +570,5 @@ func wild_done_test() -> void:
 	main.set("story_session", {"beaten": [], "pending": [], "banner_map": "", "wild": []})
 	main.call("_wild_done", story, s, false)
 	var pending: Array = (main.get("story_session") as Dictionary)["pending"]
-	check(pending.any(func(t): return str(t).contains("sent to the PC box")), "the field says the catch went to the PC box (%s)" % str(pending))
+	check(pending.any(func(t): return str(t).contains("went to the PC box")), "the field says the catch went to the PC box (%s)" % str(pending))
 	check((story["box"] as Array).has("hulk") and (story["party"] as Array).size() == 6, "Hulk is in the box, the team still six")
