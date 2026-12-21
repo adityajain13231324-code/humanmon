@@ -66,6 +66,23 @@ func run() -> void:
 	check(KeyBindings.fill("Face them and press {talk} to talk.") == "Face them and press Space to talk.", "{talk} in a line becomes Space")
 	check(FileAccess.get_file_as_string("res://data/story/hopewell_dialogue.json").contains("{talk}: talk"), "the first walking tip names the talk key, not Z")
 
+	# Device-aware hints: the browser's touch buttons and a controller get their own names
+	KeyBindings.device = "touch"
+	check(KeyBindings.hint("ui_accept") == "OK" and KeyBindings.hint("ui_cancel") == "Back" and KeyBindings.fill("press {talk}") == "press OK", "on touch the hints name the OK and Back buttons")
+	KeyBindings.device = "pad"
+	check(KeyBindings.hint("ui_accept") == "A" and KeyBindings.hint("ui_cancel") == "B", "with a controller the hints name A and B")
+	var key_press := InputEventKey.new()
+	key_press.pressed = true
+	key_press.physical_keycode = KEY_SPACE
+	KeyBindings.note_event(key_press)
+	check(KeyBindings.current_device() == "keyboard" and KeyBindings.hint("ui_accept") == "Space", "a key press switches the hints back to keys")
+	var pad_press := InputEventJoypadButton.new()
+	pad_press.pressed = true
+	pad_press.button_index = JOY_BUTTON_A
+	KeyBindings.note_event(pad_press)
+	check(KeyBindings.current_device() == "pad", "a controller button switches the hints to the controller")
+	KeyBindings.device = "keyboard"
+
 	# Rebinding
 	check(KeyBindings.bind_key(s, "ui_accept", KEY_K) == "", "K can be the talk key")
 	main.call("apply_settings")

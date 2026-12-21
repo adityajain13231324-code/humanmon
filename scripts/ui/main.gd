@@ -1851,6 +1851,7 @@ func close_help() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	KeyBindings.note_event(event)
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
 		settings["fullscreen"] = not is_fullscreen()
 		apply_window_mode()

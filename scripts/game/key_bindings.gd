@@ -92,9 +92,47 @@ static func pad_name(button: int) -> String:
 	return str(PAD_NAMES.get(button, "Button %d" % button))
 
 
+## What the player is holding, so every hint names the right control: "keyboard", "touch" (the browser's on-screen
+## buttons) or "pad" (the last button pressed was on a controller). Tests can set it directly.
+static var device := ""
+
+## The on-screen button names in the browser touch layout (web/shell/touch.js).
+const TOUCH_NAMES := {"ui_accept": "OK", "ui_cancel": "Back", "field_menu": "Menu", "field_run": "Run",
+	"ui_up": "Up", "ui_down": "Down", "ui_left": "Left", "ui_right": "Right"}
+
+
+static func current_device() -> String:
+	if device == "":
+		device = "keyboard"
+		if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
+			var js: Object = Engine.get_singleton("JavaScriptBridge")
+			if bool(js.call("eval", "document.documentElement.classList.contains('hm-touch')", true)):
+				device = "touch"
+	return device
+
+
+## main._input calls this: a controller button switches the hints to controller names, a real key press back to
+## keys. The touch buttons send key presses, so touch stays touch.
+static func note_event(event: InputEvent) -> void:
+	var now := current_device()
+	if event is InputEventJoypadButton and event.pressed and now != "pad":
+		device = "pad"
+	elif event is InputEventKey and event.pressed and now == "pad":
+		device = "keyboard"
+
+
 ## The key the game names for an action in its hints: the player's first changeable key, else a fixed one.
+## On touch it names the on-screen button, with a controller the controller button.
 static func hint(action: String, settings: Variant = null) -> String:
 	var s: Dictionary = settings if settings is Dictionary else _settings
+	match current_device():
+		"touch":
+			if TOUCH_NAMES.has(action):
+				return str(TOUCH_NAMES[action])
+		"pad":
+			var buttons := pads(s, action)
+			if not buttons.is_empty():
+				return pad_name(int(buttons[0]))
 	var list := keys(s, action)
 	if list.is_empty():
 		list = DEFAULTS[action]["fixed"]

@@ -158,10 +158,22 @@ func _draw_classic() -> void:
 		GauntletUI.gem(self, Vector2(rect.end.x - 12, rect.get_center().y), 6.0, Color("3c88e8"), 1.0, _t + 0.5)
 	for btn in buttons:
 		var selected := btn == _last_focus
-		draw_string(OPENING.BOLD if selected else OPENING.REGULAR, btn.position + Vector2(0, _row().y - 7.0),
-			btn.text, HORIZONTAL_ALIGNMENT_CENTER, CLASSIC_ROW.x, 12, GauntletUI.GOLD_HI if selected else GauntletUI.TEXT)
-	draw_string(OPENING.REGULAR, Vector2(0, 350), "UP / DOWN  CHOOSE     ENTER  SELECT",
+		var primary := btn == buttons[0]
+		if primary and not selected:
+			# the main way in (Play Story / Continue Story) stays gold with a soft gem, so it reads as the first choice
+			draw_rect(Rect2(btn.position + Vector2(18, 3), _row() - Vector2(36, 6)), Color(GauntletUI.GOLD_HI, 0.10 + 0.05 * sin(_t * 2.5)))
+			GauntletUI.gem(self, Vector2(btn.position.x + 12, btn.position.y + _row().y * 0.5), 4.0, Color("e8483c"), 0.8, _t)
+		draw_string(OPENING.BOLD if selected or primary else OPENING.REGULAR, btn.position + Vector2(0, _row().y - 7.0),
+			btn.text, HORIZONTAL_ALIGNMENT_CENTER, CLASSIC_ROW.x, 12, GauntletUI.GOLD_HI if selected or primary else GauntletUI.TEXT)
+	draw_string(OPENING.REGULAR, Vector2(0, 350), help_line(),
 		HORIZONTAL_ALIGNMENT_CENTER, 640, 12, GauntletUI.GOLD_HI)
+
+
+## The key line at the bottom names the control the player is using (keyboard, touch OK button or controller).
+static func help_line() -> String:
+	var device := KeyBindings.current_device()
+	var move := "UP / DOWN" if device != "pad" else "D-PAD"
+	return "%s  CHOOSE     %s  SELECT" % [move, KeyBindings.hint("ui_accept").to_upper() if device != "keyboard" else "ENTER"]
 
 
 func _draw_coastal() -> void:
@@ -186,10 +198,12 @@ func _draw_coastal() -> void:
 		GauntletUI.card(self, rect, true, 1.0, _t)
 	for btn in buttons:
 		var selected := btn == _last_focus
-		OPENING.pixel_label(self, btn.position + Vector2(11, _row().y - 7.0), btn.text, 12, GauntletUI.choice_text(selected), selected)
+		var primary := btn == buttons[0]
+		OPENING.pixel_label(self, btn.position + Vector2(11, _row().y - 7.0), btn.text, 12,
+			GauntletUI.choice_text(selected) if not primary or selected else OPENING.GOLD, selected or primary)
 		if selected:
 			OPENING.pixel_label(self, btn.position + Vector2(218, _row().y - 7.0), ">", 12, OPENING.ICE)
-	OPENING.pixel_label(self, Vector2(32, 346), "UP / DOWN  CHOOSE     ENTER  SELECT", 12, OPENING.ICE, false)
+	OPENING.pixel_label(self, Vector2(32, 346), help_line(), 12, OPENING.ICE, false)
 
 
 func _add_save_notice() -> void:
