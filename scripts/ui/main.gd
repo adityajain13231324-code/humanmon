@@ -254,6 +254,100 @@ func _save_from_command_line() -> void:
 				save_path = "user://%s.json" % n
 
 
+## OPTIONS > GAME > Back up save: the whole save (your story, levels and settings) as one file. In the browser it
+## downloads; on a PC it goes to Documents. Returns the line the toast shows. (Playtest review, Dec 21 2026.)
+func export_save() -> String:
+	save_now()
+	var text := FileAccess.get_file_as_string(save_path)
+	if text.strip_edges() == "":
+		return "There's no save to back up yet."
+	var file_name := "humanmon_backup_%s.json" % Time.get_date_string_from_system()
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), file_name, "application/json")
+		return "Backup downloading: %s" % file_name
+	var folder := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	if folder == "" or DisplayServer.get_name() == "headless":
+		folder = ProjectSettings.globalize_path("user://")
+	var path := folder.path_join(file_name)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return "Couldn't write the backup file."
+	f.store_string(text)
+	f.close()
+	return "Backup saved: %s" % path
+
+
+## OPTIONS > GAME > Restore save: pick a backup file, check it, ask, then load it. The game you had becomes the
+## previous save (.bak), so a wrong pick can still be undone by restoring that.
+func import_save() -> void:
+	var text := await _pick_backup_text()
+	if text == "":
+		return
+	var check_path := "user://restore_check.json"
+	var f := FileAccess.open(check_path, FileAccess.WRITE)
+	if f == null:
+		toast("Couldn't read that file.")
+		return
+	f.store_string(text)
+	f.close()
+	var loaded := SaveGame.load_file(check_path, content, StorySlots.valid_profile_payload.bind(content))
+	for leftover in DirAccess.get_files_at("user://"):
+		if leftover.begins_with("restore_check"):
+			DirAccess.remove_absolute("user://" + leftover)
+	if str(loaded["warning"]) != "":
+		sfx("error")
+		toast("That file isn't a HUMANMON save.")
+		return
+	var story: Dictionary = (loaded["progress"] as Dictionary).get("story", {})
+	var who := "%s's story" % str(story.get("name", "")) if not story.is_empty() else "this backup"
+	var apply := func() -> void:
+		var err := SaveGame.save_file(save_path, loaded["progress"], StorySlots.valid_profile_payload.bind(content))
+		if err != "":
+			toast("Couldn't load the backup: %s" % err)
+			return
+		if get_tree().current_scene == self:
+			get_tree().reload_current_scene()   # starts again from the title with the restored save
+		else:
+			progress = loaded["progress"]
+			show_launch()
+	_confirm("Load %s? Your current game becomes the previous save." % who, apply, get_viewport().gui_get_focus_owner())
+
+
+## The text of the backup file the player picks: the browser's file picker on the web, the system one on a PC.
+## Returns "" if they cancel.
+func _pick_backup_text() -> String:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("""(function(){window.__hmRestore=null;const i=document.createElement('input');
+			i.type='file';i.accept='.json,application/json';
+			i.addEventListener('cancel',()=>{window.__hmRestore='';});
+			i.addEventListener('change',()=>{const f=i.files&&i.files[0];if(!f){window.__hmRestore='';return;}
+			f.text().then(t=>{window.__hmRestore=t;},()=>{window.__hmRestore='';});});
+			i.click();})()""", true)
+		var until := Time.get_ticks_msec() + 180000
+		while Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+			var got: Variant = JavaScriptBridge.eval("window.__hmRestore", true)
+			if got != null:
+				JavaScriptBridge.eval("window.__hmRestore=null", true)
+				return str(got)
+		return ""
+	var dialog := FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.filters = PackedStringArray(["*.json ; HUMANMON backup"])
+	dialog.use_native_dialog = true
+	dialog.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	add_child(dialog)
+	var picked := [""]
+	dialog.file_selected.connect(func(p: String): picked[0] = p)
+	dialog.popup_centered_ratio(0.7)
+	while is_instance_valid(dialog) and dialog.visible:
+		await get_tree().process_frame
+	if is_instance_valid(dialog):
+		dialog.queue_free()
+	return FileAccess.get_file_as_string(picked[0]) if picked[0] != "" else ""
+
+
 func save_now() -> String:
 	progress["settings"] = settings.duplicate()
 	var err := SaveGame.save_file(save_path, progress, StorySlots.valid_profile_payload.bind(content))

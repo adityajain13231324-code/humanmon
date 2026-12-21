@@ -14,8 +14,8 @@ const ROWS_TOP := 98.0
 const INFO := Rect2(87, 313, 466, 24)
 const FONT_SIZE := 14
 const HELP_SIZE := 12
-const TABS := ["SOUND", "TEXT", "DISPLAY", "BATTLE", "CONTROLS"]
-const TAB_ROWS := [[0, 1, 2, 3, 19, 4], [5, 8], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
+const TABS := ["SOUND", "GAME", "DISPLAY", "BATTLE", "CONTROLS"]
+const TAB_ROWS := [[0, 1, 2, 3, 19, 4], [5, 8, 20, 21], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -41,6 +41,8 @@ const ROWS := [
 	["keys", "Change keys", "open", [], "See every action's key and controller button, and pick your own."],
 	["keys_reset", "Reset keys", "reset", [], "Put every key and button back to how the game came."],
 	["sfx_style", "Sound style", "choice", [["cute", "Cute"], ["classic", "Classic"]], "Cute: soft new menu, item and level-up sounds. Classic: the retro set."],
+	["save_export", "Back up save", "export", [], "Save a copy of your game as a file, to keep safe or move to another browser or PC."],
+	["save_import", "Restore save", "import", [], "Load a backup file. Your current game is kept as the previous save first."],
 	["", "Back", "back", [], "Close the options."],
 ]
 
@@ -231,6 +233,17 @@ func _change(dir: int, press: bool) -> void:
 			if press or dir > 0:
 				open_keys()
 			return
+		"export":
+			if press:
+				main.call("sfx", "menu_select")
+				main.call("toast", str(main.call("export_save")))
+			return
+		"import":
+			if press:
+				main.call("sfx", "menu_select")
+				close()
+				main.call("import_save")
+			return
 		"reset":
 			if not press:
 				return
@@ -355,6 +368,9 @@ func _draw() -> void:
 			"open":
 				var shown := "%s: talk   >" % KeyBindings.hint("ui_accept", s)
 				draw_string(_font, Vector2(v.position.x, _baseline(v)), shown, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK)
+			"export", "import":
+				var shown := "%s: %s   >" % [KeyBindings.hint("ui_accept", s), "save a file" if str(row[2]) == "export" else "pick a file"]
+				draw_string(_font, Vector2(v.position.x, _baseline(v)), shown, HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK if sel else Color("d4c5ac"))
 			"reset":
 				draw_string(_font, Vector2(v.position.x, _baseline(v)), "All default" if KeyBindings.is_default(s) else "Your own keys", HORIZONTAL_ALIGNMENT_RIGHT, v.size.x - 6, FONT_SIZE, INK if sel else Color("d4c5ac"))
 	draw_rect(INFO, Color("20364f"))

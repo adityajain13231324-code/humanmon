@@ -232,7 +232,7 @@ func _run() -> void:
 		for i: int in SettingsScreen.TAB_ROWS[t]:
 			_opts.index = i
 			var row: Array = SettingsScreen.ROWS[i]
-			if row[2] == "open" or row[2] == "reset":
+			if row[2] in ["open", "reset", "export", "import"]:   # actions, not stored settings
 				continue
 			var name: String = row[0]
 			var before: Variant = _s()[name]
