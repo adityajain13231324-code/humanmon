@@ -15,7 +15,12 @@ extends RefCounted
 
 const TIME := Color("3fae5a")
 const WARDEN := "tower_clock_warden"
+const ECHOES := "tower_echoes"
 const WARDEN_SCENE := "clock_warden"
+const WARDEN_CELL := Vector2i(7, 6)
+## Where you stand for the Warden's last moments: right below it, so the camera (the Clock Room is a screen tall) shows
+## you above the talk box instead of half under it (owner's screenshot, 2026-12-21).
+const FACE_OFF := Vector2i(7, 8)
 
 
 static func _story(main: Node) -> Dictionary:
@@ -232,9 +237,9 @@ static func town_wakes(main: Node, ow: Control) -> void:
 		await dialog.say(["HEY! %s!" % who], "Jun")
 		await ow.call("walk_up_to_player", jun)
 		await dialog.say([
-			"I heard the bells from halfway up the rail line. The whole ridge heard them.",
-			"Took the long way round. Your shard's not the only one that's been busy.",
-			"Rematch. Right here, by the fountain, when you're ready. Don't make me wait a year.",
+			"I heard the bells from halfway up the rail. The whole ridge heard them.",
+			"[smug] Took the long way round. You're not the only one who's been busy.",
+			"Rematch. Right here, by the fountain. Don't make me wait a year.",
 		], "Jun")
 	await dialog.say(["(Clockspire is moving again. Everyone in town will want a word with you.)"])
 	await _end(main, ow)
@@ -375,13 +380,37 @@ static func after(main: Node, ow: Control) -> void:
 	var lines: Array = info.get("lines", [])
 	if dialog == null or player == null:
 		return
-	var at := Actor.feet(Vector2i(7, 6))
+	var quick := _quick(main)
+	var warden := _npc(ow, WARDEN)
+	var echoes := _npc(ow, ECHOES)
+	if echoes != null:
+		echoes.hide()   # the Echoes rise out of the ink only once the Warden is gone
+	var at := warden.position if warden != null else Actor.feet(WARDEN_CELL)
 	await _begin(main, ow)
+	# Step up in front of the Warden so you are on screen with it, above the talk box.
+	var map: TownMap = ow.get("map")
+	if map != null and player.cell.y > FACE_OFF.y:
+		await _walk_player(main, player, map.find_path(player.cell, FACE_OFF), quick)
+	player.face("up")
 	await ow.call("pan_camera", (at + player.position) / 2.0 + Vector2(0, -20), 0.8)
 	main.call("sfx", "hit_weak")
-	ow.set("cam_shake", 0.0 if _quick(main) else 3.0)
+	ow.set("cam_shake", 0.0 if quick else 3.0)
+	if warden != null and not quick:
+		var x0 := warden.position.x
+		var shake := warden.create_tween()
+		for i in 6:
+			shake.tween_property(warden, "position:x", x0 + (3.0 if i % 2 == 0 else -3.0), 0.05)
+		shake.tween_property(warden, "position:x", x0, 0.05)
 	await dialog.say(said)
-	await WardenScenes.stone_light(main, ow, at + Vector2(0, -16), player, _quick(main), TIME)
+	# The broken Warden fades out in a green shimmer, and its light flies into your gauntlet.
+	if warden != null:
+		if not quick:
+			var fade := warden.create_tween().set_parallel()
+			fade.tween_property(warden, "modulate", Color(0.7, 1.8, 0.9, 0.0), 0.7)
+			fade.tween_property(warden, "scale", Vector2(1.25, 0.6), 0.7).set_trans(Tween.TRANS_SINE)
+			await fade.finished
+		warden.hide()
+	await WardenScenes.stone_light(main, ow, at + Vector2(0, -16), player, quick, TIME)
 	main.call("sfx", "charge")
 	await ow.call("screen_flash", 0.7, 0.5)
 	await dialog.say(lines)
@@ -389,7 +418,14 @@ static func after(main: Node, ow: Control) -> void:
 		"(The back of the great clock face glows. Through the glass numbers you can see the plaza far below...)",
 		"(...and the fountain, moving.)",
 	])
+	if echoes != null and is_instance_valid(echoes):
+		# What's left of the ink pools where the Warden fell (the optional Warden Echoes, talk to it any time).
+		echoes.modulate.a = 0.0
+		echoes.show()
+		var pool := echoes.create_tween()
+		pool.tween_property(echoes, "modulate:a", 1.0, 0.05 if quick else 0.8)
 	await _end(main, ow)
+	ow.call("_place_npcs_for_flags")
 
 
 # ------------------------------------------------------------------ things in the plaza
@@ -423,6 +459,27 @@ static func sign_lines(id: String, main: Node, ow: Control) -> Array:
 				return ["A pigeon hangs in mid-air, wings spread, one beady eye fixed on a breadcrumb it will never reach."]
 			return ["The pigeons coo and waddle about. One of them is definitely following you."]
 	return []
+
+
+## Walks the player along `path` in a scene (a tween per tile with the walking frames; the field's own walking is
+## off while a scene runs). The save keeps the new spot.
+static func _walk_player(main: Node, player: Actor, path: Array, quick: bool) -> void:
+	for c: Vector2i in path:
+		if c == player.cell:
+			continue
+		var dir := TownMap.dir_name(c - player.cell)
+		player.face(dir)
+		if not quick:
+			var row := int(Actor.ROWS.get(dir, 0))
+			player.sprite.frame = row * 3 + 1 + (player.cell.x + player.cell.y) % 2
+			var tw := player.create_tween()
+			tw.tween_property(player, "position", Actor.feet(c), 16 * Actor.TICK)
+			await tw.finished
+		player.place(c)
+		player.face(dir)
+	var story := _story(main)
+	story["pos"] = [player.cell.x, player.cell.y]
+	story["facing"] = player.facing
 
 
 static func _toward(d: Vector2i) -> Vector2i:
