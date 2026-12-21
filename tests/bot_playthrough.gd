@@ -62,7 +62,8 @@ const PLAN := {
 	"tamsin": [["talk", "cs_tamsin", ["clockspire_clockshop"]]],
 	"dio": [["level", 22, ["north_rail"]], ["heal"], ["talk", "cs_dio", ["clockspire"]]],
 	"warden@chapter3": [["level", 28, ["north_rail"]], ["heal"], ["travel", "stopped_tower_top"], ["talk", "tower_clock_warden", ["stopped_tower_top"]]],
-	"jun_rematch": [["heal"], ["talk", "cs_jun", ["clockspire"]]],
+	# Down from the Clock Room: the Tock Blots in the Gear Hall spot you on the way, so beat them first, then heal.
+	"jun_rematch": [["talk", "tower_tock_blot", ["stopped_tower"]], ["heal"], ["talk", "cs_jun", ["clockspire"]]],
 }
 ## Ways between maps that aren't doors: talk to someone and say YES. [from map, person, to map, flag needed]
 const RIDES := [["windline_ridge", "windline_tetsu", "skystep_haven", "ropeway_fixed"],

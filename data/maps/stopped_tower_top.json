@@ -105,6 +105,7 @@
    "event": "route_battle",
    "encounter": "warden_echoes",
    "level": 29,
+   "sight": 0,
    "flag": "warden_echoes_won",
    "show_if": "clock_warden_defeated",
    "hide_if": "warden_echoes_won",
