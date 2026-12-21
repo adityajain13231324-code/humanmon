@@ -663,10 +663,24 @@ func _start_wild(a: Actor) -> void:
 	await _encounter_transition(a, a.glow, 3, 0.8)
 	Story.note_seen(story, d.id, str(_wild_area.get("name", map.display_name)))
 	_save()
-	var args := [str(w["id"]), int(w["level"]), a.actor_id]
+	var args := [str(w["id"]), _wild_level(int(w["level"])), a.actor_id]
 	if _wild_battle_takes_mood():
 		args.append(str(w.get("mood", "")))   # the battle side (ChatGPT batch 6) plays the mood out
 	main.callv("start_wild_battle", args)
+
+
+## Until the first catch, an early wild hero is a little below your lead hero, so the first try at catching
+## doesn't punish the player before it teaches them (playtest review, Dec 21 2026).
+func _wild_level(level: int) -> int:
+	if Story.has(story, "first_catch"):
+		return level
+	var party: Array = story.get("party", [])
+	if party.is_empty():
+		return level
+	var lead := Progression.level_of(story, str(party[0]))
+	if lead >= 10:
+		return level
+	return mini(level, maxi(2, lead - 2))
 
 
 func _wild_battle_takes_mood() -> bool:

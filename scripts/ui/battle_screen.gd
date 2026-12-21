@@ -32,6 +32,8 @@ var _stat_box: Dictionary = {}    # FireRed level-up box: {name, before, after, 
 var _waiting := false
 var _wait_frame := 0
 var _auto_advance_left := -1.0
+## Event types whose line advances by itself at 2x and faster (see _play).
+const ROUTINE_EVENTS := ["move", "damage", "effect", "miss", "ko", "send_out", "stat", "victory"]
 var _busy := false
 ## A friend battle (options["versus"], scripts/net/versus_link.gd): the friend picks for the other side over the room.
 var _link: VersusLink
@@ -694,7 +696,9 @@ func _play(events: Array) -> void:
 		var t := str(e["type"])
 		if state.double:
 			_double_focus(e)
-		var automatic_move := t == "move" and _combat_speed >= 1.0
+		# At 2x and faster the routine lines (attacks, hits, knock-outs, send-outs, the win) go by on their own and
+		# stay in the battle log; choices, catches, boss lines and new moves still wait (playtest review, Dec 21 2026).
+		var automatic_move := t in ROUTINE_EVENTS and _combat_speed >= 1.0 and not (t == "send_out" and state.guardian)
 		var transform_tween: Tween
 		match t:
 			"send_out", "switch":
@@ -2201,7 +2205,20 @@ func _show_stone_info(st: String) -> void:
 			word = "Low"
 			wc = "f09a50"
 		t += "Catch odds: [color=#%s]%s[/color]" % [wc, word]
+		if _is_matching_stone(st):
+			t += "\n[color=#7fe08f]Matches its Stone: the best choice.[/color]"
+		var target := state.fighter(1)
+		if target != null and target.hp * 2 > target.max_hp:
+			t += "\nWeaken it first for better odds."
 	_side_info.text = t
+
+
+## True when `st` is a wild hero's own Stone (the one that works best on it).
+func _is_matching_stone(st: String) -> bool:
+	if state == null or str(state.wild) == "" or BattleEngine.is_route1_spar(state):
+		return false
+	var target := state.fighter(1)
+	return target != null and target.def != null and target.def.stone == st
 
 
 func _back_slot() -> Rect2:
@@ -2609,7 +2626,11 @@ func _show_bag(pocket: int, focus_label := "") -> void:
 				if not state.stones.has(st):
 					continue
 				var used := state.stones_used.has(st)
-				var b := _bag_row(rows.size(), Stones.display_name(st).to_upper(), _throw_stone.bind(st), not used, "stone", Stones.color(st), "used" if used else "")
+				# The Stone that matches a wild hero's own Stone says so on its row (playtest review: show the best
+				# choice where the choice is made, not only after the throw).
+				var matching := _is_matching_stone(st)
+				var b := _bag_row(rows.size(), Stones.display_name(st).to_upper(), _throw_stone.bind(st), not used, "stone", Stones.color(st), "used" if used else ("match" if matching else ""))
+				b.set_meta("matching", matching)
 				b.set_meta("stone", st)
 				if state.awake_stones.has(st):
 					var mark := Label.new()
@@ -3528,7 +3549,9 @@ func _draw_button(ci: CanvasItem, b: Button, focused: bool) -> void:
 				GauntletUI.gem(ci, gc + Vector2(0, -1.5 * pulse if focused else 0.0), 8.0, col, 1.0 if focused else 0.3, _t)
 			GauntletUI.text(ci, r.position + Vector2(31, r.size.y * 0.5 + 5), b.text, 12, GauntletUI.GOLD_HI if focused else GauntletUI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 38, dim)
 			var used := str(b.get_meta("sub", ""))
-			if used != "":
+			if used == "match":
+				GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 4), "BEST MATCH", 9, Color("7fe08f"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, 1.0)
+			elif used != "":
 				GauntletUI.text(ci, r.position + Vector2(0, r.size.y - 4), used, 9, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 1.0)
 		"wide":
 			GauntletUI.card(ci, r, bool(b.get_meta("tab_on", false)), 1.0)
@@ -3650,7 +3673,9 @@ func _draw_button_neon(ci: CanvasItem, b: Button, focused: bool) -> void:
 				GauntletUI.gem(ci, gc + Vector2(0, -2.0 * pulse if focused else 0.0), 8.0, col, 1.0 if focused else 0.3, _t)
 			GauntletUI.text(ci, r.position + Vector2(30, r.size.y * 0.5 + 4), b.text, 11, txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 34, dim)
 			var used := str(b.get_meta("sub", ""))
-			if used != "":
+			if used == "match":
+				GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 4), "BEST MATCH", 8, Color("7fe08f"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 8, 1.0)
+			elif used != "":
 				GauntletUI.text(ci, r.position + Vector2(0, r.size.y - 3), used, 8, Color("ff9a8a"), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 1.0)
 		"wide":
 			GauntletUI.text(ci, r.position + Vector2(0, r.size.y * 0.5 + 4), b.text, 13, txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
@@ -3762,7 +3787,7 @@ func _play_xp_events(events: Array) -> void:
 				continue
 			"xp":
 				log_lines.append(txt)
-				await _say(txt)
+				await _say(txt, _combat_speed >= 1.0)   # "Your team got 21 XP!" goes by on its own at 2x and faster
 				if not gain.is_empty():
 					await _fill_xp(1.0 if my_levels > 0 else _xp_frac(int(gain["to_level"]), int(gain["to_xp"])))
 			"level":
