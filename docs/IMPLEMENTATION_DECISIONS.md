@@ -1087,3 +1087,15 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   which hands each whole song to the browser up front (owner: "while battling theres no music"). Bigger web audio buffer
   (`audio/driver/output_latency.web=100`). The browser console logs "music: <track>" for each song. Not checked in a real
   browser here (no export templates or browser in the build box): check the console on the next web playtest.
+
+## Dec 21 2026: simpler move menus and open trading (owner playtest)
+- Move menus (FIGHT, SPECIAL MOVES, JUTSU, ether pick): each move is a card with its Stone strip and uses as pips
+  (a thin bar over 10 uses); the info panel is a chip row (Stone, power or heal, +BONUS for your own Stone) over one
+  short description line. Back is a small chip in that row. Effectiveness is still never shown before the pick.
+- Menus rise in over 0.16 s, card by card; reduced motion turns it off. The gold highlight still glides.
+- Forget which move? shows the focused move as a big card on the right. Team SUMMARY move cells match the battle cards.
+- Battle menu buttons are sized again once in the tree: a label's minimum size reads the 1 px ghost font only then,
+  so Back used to grow to 84 x 31 and sit over the info panel.
+- Trade: any hero can be traded. Getting a hero you already have joins the two copies (the stronger record stays,
+  healed, in your copy's spot; see scripts/game/trade.gd). Messages are unchanged, so old builds stay compatible:
+  an old build still ignores an offer of a hero it owns, which only means nothing can be confirmed.
