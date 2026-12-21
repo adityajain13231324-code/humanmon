@@ -136,7 +136,9 @@ CONFIRMED = {'12_hopewell_mart': 'undo', '05_town_hall_lobby': 'rebuild', '10_pr
              # pack 2 mood sheet: the star sits on Kenji's vest at (904, 904), the same spot as on sheet B
              'portraits_sheet_D_moods': 'undo',
              # Clockspire houses sheet 1: the star sits on the Mend house's window box at (904, 904)
-             'clockspire_1': 'undo'}
+             'clockspire_1': 'undo',
+             # Skystep Haven houses sheet: the star sits by the lodge's right corner at (904, 904)
+             'haven': 'undo'}
 POWER = 0.8      # the star's outline: |x|^0.8 + |y|^0.8 <= 1 (measured on the neon arena picture)
 
 
