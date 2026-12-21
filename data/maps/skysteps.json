@@ -178,7 +178,8 @@
    "hide_if": "rift_warden_defeated",
    "background": "skysteps",
    "music": "rift_warden_battle",
-   "music_fallback": "boss"
+   "music_fallback": "boss",
+   "after_scene": "rift_warden"
   },
   {
    "id": "skysteps_jun",
@@ -187,7 +188,8 @@
    "y": 7,
    "facing": "up",
    "move": "still",
-   "show_if": "rift_warden_defeated"
+   "show_if": "rift_warden_defeated",
+   "hide_if": "skysteps_jun_left"
   }
  ],
  "overlays": [
