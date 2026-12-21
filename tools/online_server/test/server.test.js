@@ -4,7 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const WebSocket = require("ws");
-const { createServer, VERSION } = require("../server.js");
+const { createServer, Hub, VERSION } = require("../server.js");
 
 function start(opts = {}) {
   return new Promise((resolve) => {
@@ -222,11 +222,26 @@ test("a game that lost its connection gets its room code back", async () => {
   await new Promise((r) => setTimeout(r, 100));
   const again = await wsPlayer(port);
   again.send({ t: "join", v: VERSION, room, name: "A" });
-  assert.equal((await again.next((m) => m.t === "error")).code, "no_room");
-  again.send({ t: "join", v: VERSION, room, name: "A", make: true });
-  assert.equal((await again.next((m) => m.t === "joined")).room, room);
+  assert.equal((await again.next((m) => m.t === "joined")).room, room, "an empty room stays open for a while");
   again.close();
   await stop(server);
+});
+
+test("an empty room waits for its host, then closes with its own message", () => {
+  const hub = new Hub({ graceMs: 0 });
+  const sent = [];
+  const mk = (id) => ({ id, kind: "ws", room: "", send: (m) => sent.push([id, m]), allow: () => true });
+  const a = mk("a");
+  hub.add(a);
+  hub.join(a, { v: VERSION, room: "", name: "A" });
+  const room = sent.find(([, m]) => m.t === "joined")[1].room;
+  hub.leaveRoom(a);
+  const b = mk("b");
+  hub.add(b);
+  hub.join(b, { v: VERSION, room, name: "B" });
+  assert.equal(sent.filter(([id, m]) => id === "b" && m.t === "error").pop()[1].code, "room_closed");
+  hub.join(b, { v: VERSION, room: "ZZZZ", name: "B" });
+  assert.equal(sent.filter(([id, m]) => id === "b" && m.t === "error").pop()[1].code, "no_room");
 });
 
 test("a browser preflight may ask for any header", async () => {

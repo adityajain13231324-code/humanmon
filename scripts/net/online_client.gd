@@ -31,7 +31,8 @@ const RECONNECT_TRIES := 4
 const MESSAGES := {
 	"no_server": "No online server is set up yet.",
 	"unreachable": "The online server didn't answer in time. It naps when nobody has played for a while: press HOST or JOIN again in a few seconds. If it keeps failing, check your internet (on college wifi, open any web page first).",
-	"no_room": "No room with that code. Check the letters with your friend.",
+	"no_room": "No room with that code yet. Check the letters, or wait until your friend's screen shows the code, then press JOIN again.",
+	"room_closed": "That room has closed. Ask your friend to HOST A ROOM again and send you the new code.",
 	"room_full": "That room already has 4 players.",
 	"version": "Your game and the online server are different versions. Get the newest game.",
 	"server_full": "The online server is full right now. Try again soon.",

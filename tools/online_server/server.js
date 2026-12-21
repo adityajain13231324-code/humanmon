@@ -22,6 +22,8 @@ const { WebSocketServer } = require("ws");
 const VERSION = 1;                 // protocol version; games with another number are told to update
 const MAX_PLAYERS = 4;             // like Union Circle
 const MAX_ROOMS = 500;
+const ROOM_GRACE_MS = 10 * 60 * 1000;     // an empty room waits this long for its players to come back
+const CLOSED_MEMORY_MS = 3 * 60 * 60 * 1000;
 const MAX_MSG_BYTES = 4096;
 const MAX_MSGS_PER_SEC = 40;       // running sends about 8 steps a second; plenty of headroom
 const NAME_MAX = 12;
@@ -63,6 +65,27 @@ class Hub {
     this.sessions = new Map();     // id -> Session
     this.log = opts.log || (() => {});
     this.random = opts.random || ((n) => crypto.randomInt(n));
+    // An empty room stays open for a while, so a host whose connection is waking or reconnecting doesn't make a
+    // friend's code fail as "no room" (playtest review, Dec 21 2026). Codes of rooms that did close are remembered
+    // for a while too, so the friend hears "that room has closed" instead of "check the letters".
+    this.graceMs = opts.graceMs ?? ROOM_GRACE_MS;
+    this.emptySince = new Map();   // code -> time the room became empty
+    this.closedCodes = new Map();  // code -> time the room closed
+  }
+
+  sweepRooms() {
+    const t = now();
+    for (const [code, since] of this.emptySince) {
+      if (t - since >= this.graceMs) {
+        this.emptySince.delete(code);
+        const members = this.rooms.get(code);
+        if (members && members.size === 0) {
+          this.rooms.delete(code);
+          this.closedCodes.set(code, t);
+        }
+      }
+    }
+    for (const [code, when] of this.closedCodes) if (t - when >= CLOSED_MEMORY_MS) this.closedCodes.delete(code);
   }
 
   newCode() {
@@ -104,7 +127,7 @@ class Hub {
     if (!members) return;
     members.delete(s);
     if (members.size === 0) {
-      this.rooms.delete(code);
+      this.emptySince.set(code, now());
     } else {
       for (const m of members) m.send({ t: "peer_leave", id: s.id });
     }
@@ -153,6 +176,7 @@ class Hub {
     this.leaveRoom(s);
     s.name = cleanName(msg.name);
     s.state = cleanState(msg.s);
+    this.sweepRooms();
     let code = cleanCode(msg.room);
     if (code === "") {
       if (this.rooms.size >= MAX_ROOMS) return s.send({ t: "error", code: "server_full" });
@@ -163,8 +187,10 @@ class Hub {
       // a game coming back after its connection dropped: it gets its old room code back, even if it was empty
       this.rooms.set(code, new Set());
     } else if (code.length !== CODE_LEN || !this.rooms.has(code)) {
-      return s.send({ t: "error", code: "no_room", room: code });
+      return s.send({ t: "error", code: this.closedCodes.has(code) ? "room_closed" : "no_room", room: code });
     }
+    this.emptySince.delete(code);
+    this.closedCodes.delete(code);
     const members = this.rooms.get(code);
     if (members.size >= MAX_PLAYERS) return s.send({ t: "error", code: "room_full", room: code });
     const peers = [...members].map((m) => this.peerInfo(m));
@@ -181,6 +207,7 @@ class Hub {
       if (s.kind === "ws" && t - s.lastSeen > WS_IDLE_MS) { s.close(); this.remove(s, "silent"); }
       if (s.kind === "poll" && !s.pending && t - s.lastSeen > POLL_GONE_MS) this.remove(s, "stopped polling");
     }
+    this.sweepRooms();
   }
 
   stats() {
