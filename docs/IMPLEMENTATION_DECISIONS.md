@@ -1074,3 +1074,16 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - Each cute file gets its own "cute/<name>" level from `tools/level_sfx.py`, on the same loudness targets as the
   Classic sound it replaces, and the Sound volume slider scales it the same way. Test: `tests/cute_sfx_test.gd`.
 
+## Wild heroes everywhere, PC catches, browser music (Dec 21 2026)
+- Owner: "the new characters should roam around everywhere ... as we go up the map the new character spawn chance
+  increase, but even in route 1 theres a chance". `tools/spread_wild_heroes.py` keeps each newer hero's home area and adds
+  it to every other grass area as a visitor (`"visitor": true`): common heroes from Route 1 (weight 1), uncommon from the
+  Fork, rare (Saitama, Sukuna, Akuma...) from the Bamboo Grove at weight 1. Share of new heroes: Route 1 12%, Fork 39%,
+  Cave 42%, Grove 46%, Ridge 49%, Skysteps 55%, North Rail 60%, Clockspire 62%. Hopewell stays original cast; trust
+  heroes stay out. More out at once (`max_out` 3 to 6), `start_out` heroes already there when you arrive, respawn every
+  5 to 11 s. The Humandex lists home areas first, so its order is unchanged.
+- A catch with a full team goes to the PC box with no warning; the walk-up note only shows when the PC is full too.
+- Browser music: songs and jingles use stream playback (`main.MUSIC_PLAYBACK`), not the web's default sample playback,
+  which hands each whole song to the browser up front (owner: "while battling theres no music"). Bigger web audio buffer
+  (`audio/driver/output_latency.web=100`). The browser console logs "music: <track>" for each song. Not checked in a real
+  browser here (no export templates or browser in the build box): check the console on the next web playtest.
