@@ -327,7 +327,15 @@
    "y": 9,
    "facing": "up",
    "move": "look",
-   "hide_if": "rift_warden_defeated"
+   "hide_if": "rift_warden_defeated",
+   "stages": [
+    {
+     "if": [
+      "haven_jun_left"
+     ],
+     "move": "hidden"
+    }
+   ]
   },
   {
    "id": "haven_lou",

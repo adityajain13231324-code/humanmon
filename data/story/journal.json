@@ -297,12 +297,24 @@
      ]
     },
     {
-     "id": "next",
-     "goal": "Jun is waiting in the plaza. Something about a marsh to the west...",
-     "log": "",
+     "id": "jun_rematch",
+     "goal": "Jun wants a rematch by the fountain in the plaza.",
+     "log": "Beat Jun again. He told you about a gap at the back of Sable Ink Cave.",
      "where": "clockspire",
      "show": [
       "clock_warden_defeated"
+     ],
+     "done": [
+      "cs_jun_left"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "Jun found a gap at the back of Sable Ink Cave. It smells of marsh water...",
+     "log": "",
+     "where": "sable_ink_cave",
+     "show": [
+      "cs_jun_left"
      ],
      "end": true
     }

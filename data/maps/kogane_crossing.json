@@ -477,6 +477,12 @@
       "pagoda_cleared"
      ],
      "move": "hidden"
+    },
+    {
+     "if": [
+      "kogane_jun_left"
+     ],
+     "move": "hidden"
     }
    ]
   },

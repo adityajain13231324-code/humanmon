@@ -780,6 +780,13 @@ func _place_npcs_for_flags() -> void:
 			visible_here = true
 		if str((story_session.get("after_battle", {}) as Dictionary).get("id", "")) == id:
 			visible_here = true   # a partner hero stays for their joining scene
+		# A beaten Warden stays for its after-battle scene (it breaks up on screen), and the Warden Echoes wait until
+		# the Clock Warden's scene is over instead of standing in its place while it cracks.
+		var after_kind := str((story_session.get("after_scene", {}) as Dictionary).get("kind", ""))
+		if (after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.WARDEN) or (after_kind == RiftScenes.SCENE and id == RiftScenes.WARDEN):
+			visible_here = true
+		elif after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.ECHOES:
+			visible_here = false
 		var a: Actor = npcs.get(id)
 		if not visible_here:
 			if str(spot.get("id", "")) == id:   # they've left: forget where they stood
@@ -936,6 +943,7 @@ func _build_hud() -> void:
 	add_child(field_buttons)
 	dialog = DialogueBox.new()
 	dialog.main = main
+	dialog.portrait_overrides[RivalScenes.NAME] = RivalScenes.ACTOR   # Jun has one face (and voice) on every map
 	add_child(dialog)
 	_flash = ColorRect.new()
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -986,6 +994,8 @@ func _on_enter() -> void:
 		await WardenScenes.after(main, self)
 	if ClockspireScenes.waiting(main):
 		await ClockspireScenes.after(main, self)
+	if RiftScenes.waiting(main):
+		await RiftScenes.after(main, self)
 	if CreatorScenes.waiting(main):
 		await CreatorScenes.after(main, self)
 	if RivalScenes.departing(main):
@@ -1764,6 +1774,10 @@ func _talk(a: Actor) -> void:
 		await AnchorLift.play(main, self, entry)   # Kratos lifts the ropeway cable (its own lines, in film bars)
 	else:
 		await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
+	if entry.has("leave"):
+		# Someone whose part is over (Jun moving on) walks away and is gone; the entry's "set" flag hides them for good.
+		var to: Array = entry["leave"]
+		await walk_off(a, Vector2i(int(to[0]), int(to[1])))
 	var event_ready := not a.data.has("event_if") or Story.has(story, str(a.data["event_if"]))   # Kratos: a Stone must be awake
 	if event_ready and str(a.data.get("event", "")) in ["route_battle", "route_boss", "trust_battle", "pagoda_battle"]:
 		var trust := str(a.data.get("event", "")) == "trust_battle"
@@ -1828,7 +1842,7 @@ func _talk(a: Actor) -> void:
 	if str(a.data.get("event", "")) == "shop":
 		await _open_overlay(ShopScreen.new(), {"shop_id": str(a.data.get("shop", "hopewell"))})
 		await dialog.say(["Please come again!"], text.npc_name(a.actor_id))
-	if str(a.data.get("move", "still")) == "still":
+	if is_instance_valid(a) and a.visible and str(a.data.get("move", "still")) == "still":
 		a.face(str(a.data.get("after_facing", a.data["facing"])) if a.data.has("after_flag") and Story.has(story, str(a.data["after_flag"])) else str(a.data["facing"]))
 	_save()
 	busy = false
@@ -1896,7 +1910,14 @@ func _after_battle_scene() -> void:
 		await get_tree().create_timer(0.5).timeout
 	if not lines.is_empty():
 		await dialog.say(StoryText.fill_all(lines, _vars()), text.npc_name(a.actor_id))
-	if hero == "" and a.data.has("hide_if") and Story.has(story, str(a.data["hide_if"])):
+	if hero == "" and a.data.has("leaves") and not Story.has(story, str((a.data["leaves"] as Dictionary).get("flag", ""))):
+		# A rival who has said their piece walks off (Jun in Clockspire), and the "flag" keeps them gone.
+		var leaves: Dictionary = a.data["leaves"]
+		var to: Array = leaves.get("to", [a.cell.x, a.cell.y + 4])
+		await walk_off(a, Vector2i(int(to[0]), int(to[1])))
+		Story.set_flag(story, str(leaves.get("flag", a.actor_id + "_left")))
+		_place_npcs_for_flags()
+	elif hero == "" and a.data.has("hide_if") and Story.has(story, str(a.data["hide_if"])):
 		# an ink creature you beat (the Cable Trail's gear blob) bursts into flakes and is gone
 		_sfx("charge")
 		FieldPowers.melt_flakes(_world, a.position, _reduced_motion())
@@ -3013,6 +3034,32 @@ func walk_up_to_player(a: Actor) -> void:
 	if absi(d.x) + absi(d.y) == 1:
 		a.face(TownMap.dir_name(d))
 		player.face(OPPOSITE[TownMap.dir_name(d)])
+
+
+## Someone walks away toward `to` (a few steps at most, never through you) and fades out over the last two steps,
+## like Jun leaving the Route 1 fork. They stay hidden; the caller sets the flag that keeps them off the map.
+func walk_off(a: Actor, to: Vector2i, max_steps := 6) -> void:
+	if a == null or not is_instance_valid(a):
+		return
+	var route: Array[Vector2i] = []
+	for c in map.find_path(a.cell, to):
+		if c == a.cell:
+			continue
+		if c == player.cell or _occupant(c) != null or route.size() >= max_steps:
+			break
+		route.append(c)
+	var quick := _reduced_motion()
+	for i in route.size():
+		if i == maxi(0, route.size() - 2) and not quick:
+			var tw := a.create_tween()
+			tw.tween_property(a, "modulate:a", 0.0, 16 * Actor.TICK * float(route.size() - i))
+		await a.step(TownMap.dir_name(route[i] - a.cell), 16)
+	if route.is_empty() and not quick:
+		var fade := a.create_tween()
+		fade.tween_property(a, "modulate:a", 0.0, 0.35)
+		await fade.finished
+	a.modulate.a = 0.0
+	a.hide()
 
 
 # ================================================================== the menu

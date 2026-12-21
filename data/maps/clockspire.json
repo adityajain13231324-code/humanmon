@@ -550,6 +550,14 @@
    "facing": "down",
    "move": "still",
    "show_if": "clock_warden_defeated",
+   "hide_if": "cs_jun_left",
+   "leaves": {
+    "to": [
+     21,
+     31
+    ],
+    "flag": "cs_jun_left"
+   },
    "event": "route_battle",
    "encounter": "clockspire_jun",
    "level": 23,

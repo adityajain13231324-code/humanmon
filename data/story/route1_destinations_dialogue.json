@@ -332,16 +332,23 @@
       "skysteps_open"
      ],
      "lines": [
-      "Pell let you through? Fine. I'm going first anyway.",
-      "My crystal hums louder the closer I get to that tear. Like it's homesick.",
-      "If I don't come back, don't come looking. If I do come back, also don't look. Just... be around."
+      "[smug] Pell let you through? Fine. I'm still going first.",
+      "[worried] My crystal hums louder the closer I get to that tear. Like it wants to go home.",
+      "Don't wait up."
+     ],
+     "leave": [
+      25,
+      3
+     ],
+     "set": [
+      "haven_jun_left"
      ]
     },
     {
      "lines": [
-      "Took you long enough. I climbed up the cable towers. All three. Don't tell Tetsu.",
-      "The colourless crystal. It hums up here. It never hummed in Kogane.",
-      "Something up on those islands is calling it. I'm going to find out what."
+      "Took you long enough. I climbed the cable towers. All three. Don't tell Tetsu.",
+      "My crystal never hummed in Kogane. Up here it won't stop.",
+      "Something on those islands is calling it. I'm going to find out what."
      ]
     }
    ]
@@ -422,10 +429,17 @@
    "talk": [
     {
      "lines": [
-      "You beat it. I was going to. You were just faster.",
-      "When the tear closed, my crystal went warm. For one second I saw a place. A whole other world, folded up behind the sky.",
-      "I think I came from there. I think that's why nobody in Kogane remembers me as a baby.",
-      "There's a clock tower up the north rail. Pell says it stopped writing. Clocks don't write. But I'm going anyway."
+      "[angry] You beat it. I was going to. You were just faster.",
+      "When the tear closed, my crystal went warm. For one second I saw a whole other world, folded up behind the sky.",
+      "[sad] I think I came from there. Maybe that's why nobody in Kogane remembers me as a baby.",
+      "[determined] Pell says a clock tower up the north rail has gone quiet. I'm going. Try to keep up."
+     ],
+     "leave": [
+      8,
+      12
+     ],
+     "set": [
+      "skysteps_jun_left"
      ]
     }
    ]
@@ -731,10 +745,17 @@
    "talk": [
     {
      "lines": [
-      "Jun is staring at the broken north rail with the colourless crystal clenched in one fist.",
-      "Oh. You again. I heard you beat the thing in the cave.",
+      "Jun is staring at the broken north rail, a colourless crystal clenched in one fist.",
+      "Oh. You. I heard you beat the thing in the cave.",
       "My crystal went cold that night. Not dim. Cold. Like it was listening.",
-      "Doesn't matter. The rail's out, so I'm going up instead. The sky is the only road left."
+      "[determined] Whatever. The rail's out, so I'm going up instead. The sky's the only road left."
+     ],
+     "leave": [
+      30,
+      4
+     ],
+     "set": [
+      "kogane_jun_left"
      ]
     }
    ]

@@ -61,7 +61,8 @@ const PLAN := {
 	"town": [["travel", "clockspire"]],
 	"tamsin": [["talk", "cs_tamsin", ["clockspire_clockshop"]]],
 	"dio": [["level", 22, ["north_rail"]], ["heal"], ["talk", "cs_dio", ["clockspire"]]],
-	"warden@chapter3": [["level", 25, ["north_rail"]], ["heal"], ["travel", "stopped_tower_top"], ["talk", "tower_clock_warden", ["stopped_tower_top"]]],
+	"warden@chapter3": [["level", 28, ["north_rail"]], ["heal"], ["travel", "stopped_tower_top"], ["talk", "tower_clock_warden", ["stopped_tower_top"]]],
+	"jun_rematch": [["heal"], ["talk", "cs_jun", ["clockspire"]]],
 }
 ## Ways between maps that aren't doors: talk to someone and say YES. [from map, person, to map, flag needed]
 const RIDES := [["windline_ridge", "windline_tetsu", "skystep_haven", "ropeway_fixed"],

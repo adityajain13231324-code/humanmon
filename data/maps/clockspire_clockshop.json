@@ -108,7 +108,15 @@
    "x": 7,
    "y": 4,
    "facing": "down",
-   "move": "still"
+   "move": "still",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "hidden"
+    }
+   ]
   },
   {
    "id": "cs_ticker",

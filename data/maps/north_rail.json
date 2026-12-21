@@ -185,7 +185,15 @@
    "x": 15,
    "y": 33,
    "facing": "right",
-   "move": "look"
+   "move": "look",
+   "stages": [
+    {
+     "if": [
+      "clock_warden_defeated"
+     ],
+     "move": "hidden"
+    }
+   ]
   },
   {
    "id": "rail_mags",

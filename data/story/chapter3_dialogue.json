@@ -470,24 +470,33 @@
       "rival_jun_2_won"
      ],
      "lines": [
-      "Two for two. Okay, okay. I'll catch up.",
-      "Listen. While I was crossing the Sable Ink Cave I saw a gap at the back I couldn't get past. A gap like the gorge on the rail.",
-      "Wind blows out of it. It smells like marsh water. You can STEP now, right? Bet there's another Warden down there.",
-      "One more thing. In the cave, I saw someone. Hooded, no face, writing on the wall with ink. When I got closer, they just... weren't there.",
-      "My shard went ice cold. It's never done that before."
+      "[angry] Two for two. Fine. I'll catch up.",
+      "Listen. At the back of Sable Ink Cave there's a gap I couldn't get across. Like the gorge on the rail.",
+      "Wind blows out of it. Smells like marsh water. You can STEP now, right? Bet there's another Warden down there.",
+      "And I saw someone in that cave. Hooded, writing on the wall in ink. I got closer, and they just... weren't there.",
+      "[worried] My crystal went ice cold. It's never done that. See you down there."
+     ],
+     "leave": [
+      21,
+      31
+     ],
+     "set": [
+      "cs_jun_left"
      ]
     },
     {
      "lines": [
-      "You did it! The clocks are moving! I heard the bells from halfway up the rail line.",
-      "I took the long way here. Got a new teammate and everything.",
-      "Rematch. Right here, in front of the fountain. Ready?"
+      "Rematch. Right here, by the fountain.",
+      "[smug] I've got a new teammate, and I'm done losing to you. Ready?"
      ]
     }
    ],
    "after_battle": [
-    "Ugh. You're getting really good at this.",
-    "Fine. Next time I'm ready."
+    "[angry] Two for two. Fine. I'll catch up.",
+    "Listen. At the back of Sable Ink Cave there's a gap I couldn't get across. Like the gorge on the rail.",
+    "Wind blows out of it. Smells like marsh water. You can STEP now, right? Bet there's another Warden down there.",
+    "And I saw someone in that cave. Hooded, writing on the wall in ink. I got closer, and they just... weren't there.",
+    "[worried] My crystal went ice cold. It's never done that. See you down there."
    ]
   },
   "cs_bram": {
@@ -879,8 +888,9 @@
     },
     {
      "lines": [
-      "I had to come outside and listen. The whole town is ticking. Listen!",
-      "...Isn't it lovely? Like a heartbeat."
+      "Every clock in my shop is ticking at once. I had to come out and listen to the whole town do it.",
+      "I'm writing to Pell tonight. Fifty pages. He'll pretend to complain.",
+      "Thank you, {name}. Really."
      ]
     }
    ]
