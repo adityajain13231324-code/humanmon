@@ -15,7 +15,7 @@ const POTIONS := 3
 const POTION_BELOW := 0.5
 const STARTERS := ["iron_man", "captain_america", "thor"]
 ## Levels as on the maps (data/maps/*.json). Try others without editing: WARDEN=26 DIO=26 "$G" ...
-var WARDEN := int(OS.get_environment("WARDEN")) if OS.get_environment("WARDEN") != "" else 24
+var WARDEN := int(OS.get_environment("WARDEN")) if OS.get_environment("WARDEN") != "" else 29
 var JUN := int(OS.get_environment("JUN")) if OS.get_environment("JUN") != "" else 23
 var DIO := int(OS.get_environment("DIO")) if OS.get_environment("DIO") != "" else 30
 
@@ -24,8 +24,12 @@ const BANDS := {
 	"trainers": [45, 100],       # optional trainers: winnable, not free
 	"dio": [45, 100],            # the trust test: a real fight with the team you arrive with
 	"florian": [40, 100],
-	"warden_rushed": [30, 100],  # the boss with a team that skipped everything: a real chance
-	"warden_usual": [65, 100],   # a team that fought on the way should usually win
+	# The Clock Warden is Lv 29 since 2026-12-21 (owner: "have clock warden at lvl 29"; it was 24). It is meant to be
+	# the wall of Chapter 3 now: a team that skipped everything should mostly lose, the usual team wins about half
+	# the time, and a team that trained a few levels in the Clockspire grass should usually win.
+	"warden_rushed": [5, 100],
+	"warden_usual": [35, 100],
+	"warden_ready": [65, 100],
 	"jun": [45, 100],
 	"echoes": [30, 98],          # the optional double boss after the Warden: hard, but a good team can do it
 }
@@ -55,6 +59,8 @@ func _initialize() -> void:
 		_fight("trainers", "%s usual team vs Tock Blots Lv23" % st, usual, "tower_tock_blots", 23)
 		_fight("warden_rushed", "RUSHED %s Lv20 + Kratos 23 + Dio 23 vs Clock Warden Lv%d" % [st, WARDEN], {st: 20, "kratos": 23, "dio_brando": 23}, "clock_warden", WARDEN)
 		_fight("warden_usual", "USUAL %s Lv22 + Kratos 24 + Dio 23 + 2x Lv20 vs Warden" % st, usual, "clock_warden", WARDEN)
+		_fight("warden_ready", "READY %s Lv26 + Kratos 27 + Dio 26 + 2x Lv24 vs Warden" % st,
+				{st: 26, "kratos": 27, "dio_brando": 26, "spider_man": 24, "black_widow": 24}, "clock_warden", WARDEN)
 		_fight("", "%s Lv22 alone vs Clock Warden Lv%d" % [st, WARDEN], {st: 22}, "clock_warden", WARDEN)
 		_fight("", "HINTED %s usual team with Aerith 20 instead of Widow vs Warden" % st,
 				{st: 22, "kratos": 24, "dio_brando": 23, "spider_man": 20, "aerith_gainsborough": 20}, "clock_warden", WARDEN)

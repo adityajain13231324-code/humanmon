@@ -30,7 +30,7 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
 6. **The Stopped Tower** (`stopped_tower`, the Gear Hall): a gear pit to STEP across, the dead pendulum, an inked alcove
    to REVEAL (a Revive Shard), Bellringer Florian (Lv 23, three heroes) and three Tick-Tock Blots. Stairs lead up to
    **the Clock Room** (`stopped_tower_top`).
-7. **The Clock Warden** (Lv 24, boss music): every 4th turn it winds up Midnight (GUARD that turn), and every 5th turn
+7. **The Clock Warden** (Lv 29 since 2026-12-21, was 24; boss music): every 4th turn it winds up Midnight (GUARD that turn), and every 5th turn
    its hands spin backwards and undo the damage you did that turn. The turn before, it warns you. Beating it wakes the
    **Time Stone** (`clock_warden_defeated`).
 8. **The town wakes.** The tower hands turn (the minute hand goes round once a minute), the fountain flows and shimmers,

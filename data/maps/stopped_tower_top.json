@@ -86,7 +86,7 @@
    "move": "still",
    "event": "route_battle",
    "encounter": "clock_warden",
-   "level": 24,
+   "level": 29,
    "flag": "clock_warden_defeated",
    "hide_if": "clock_warden_defeated",
    "background": "stopped_tower",
