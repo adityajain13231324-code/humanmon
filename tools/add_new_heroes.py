@@ -20,7 +20,8 @@ from add_chapter3_data import load, save, upsert
 WILD = {
     "clockspire": [("wesker", 5, None), ("sukuna", 4, "proud"), ("harley_quinn", 5, None), ("vergil", 3, "proud"),
                    ("akuma", 2, "proud")],
-    # Hopewell and Route 1's Windbreak Trail keep the owner's original cast, so the new heroes start at the Fork.
+    # Home areas. Hopewell keeps the owner's original cast; tools/spread_wild_heroes.py then adds every new hero as a
+    # visitor to the other grass areas (Route 1 included, owner 2026-12-21), so run that one after this one.
     "route1_fork": [("ryu", 8, None), ("levi_ackerman", 6, "shy"), ("luffy", 8, None), ("tanjiro", 4, "shy"),
                     ("gon", 6, None), ("killua", 4, "shy")],
     "sable_ink_cave": [("scorpion", 5, "proud"), ("sub_zero", 5, None)],
@@ -44,15 +45,15 @@ LINES = {
     "wonder_woman": {"appear": ["Wonder Woman: Stand where you are. Show me your heart, not just your fists."],
                      "escape": ["Wonder Woman: A bracer turns that light aside. Try again, honestly."],
                      "caught": ["Wonder Woman: You fight with purpose. I'll stand with you.", "Wonder Woman: Very well. Lead, and I'll guard."],
-                     "flee": ["Wonder Woman leapt from the cliff edge and was gone on the wind."]},
+                     "flee": ["Wonder Woman leapt into the air and was gone on the wind."]},
     "sukuna": {"appear": ["Sukuna: Hm. A brat with a shiny rock. Entertain me before I get bored."],
                "escape": ["Sukuna: That cage? Cute. Try one with teeth."],
                "caught": ["Sukuna: ...I'll go with you. For now. Don't forget who let you win.", "Sukuna: Interesting. Fine. Amuse me."],
-               "flee": ["Sukuna laughed and dissolved into the crowd like smoke."]},
+               "flee": ["Sukuna laughed and dissolved into thin air like smoke."]},
     "levi_ackerman": {"appear": ["Levi: Tch. Filthy grass. Let's make this quick and clean."],
                       "escape": ["Levi: Too slow. Clean your form and try again."],
                       "caught": ["Levi: Fine. But your bag is a mess. We're fixing that.", "Levi: Don't waste my time and I won't waste yours."],
-                      "flee": ["Levi was a blur between the trees, and then nothing."]},
+                      "flee": ["Levi was a blur of blades and wire, and then nothing."]},
     "geralt": {"appear": ["Geralt: Hm. Wind's wrong today. You. You're the trouble, then?"],
                "escape": ["Geralt: Hm. Seen stronger spells on a tavern wall."],
                "caught": ["Geralt: Fine. Pay's terrible, I'll bet. Let's go.", "Geralt: Hm. You'll do."],
@@ -64,7 +65,7 @@ LINES = {
     "tanjiro": {"appear": ["Tanjiro: Oh! Sorry, I smelled something strong here. Was it you? Then let's spar!"],
                 "escape": ["Tanjiro: I won't give up that easily! Breathe... and again!"],
                 "caught": ["Tanjiro: You smell kind. I'll come with you.", "Tanjiro: Thank you! I'll do my very best!"],
-                "flee": ["Tanjiro bowed politely and hurried off down the meadow."]},
+                "flee": ["Tanjiro bowed politely and hurried off down the path."]},
     "sung_jinwoo": {"appear": ["Sung Jinwoo: ...You're at a higher level than I expected. Good."],
                     "escape": ["Sung Jinwoo: Not enough. Level up and come back."],
                     "caught": ["Sung Jinwoo: Fine. I'll keep getting stronger with you.", "Sung Jinwoo: ...Arise. Let's go."],
@@ -72,15 +73,15 @@ LINES = {
     "cloud_strife": {"appear": ["Cloud: ...Not interested. Unless you're looking for a fight."],
                      "escape": ["Cloud: ...Not happening."],
                      "caught": ["Cloud: ...Fine. I'll stick around.", "Cloud: Let's mosey."],
-                     "flee": ["Cloud shouldered his sword and walked off along the cloud bridge."]},
+                     "flee": ["Cloud shouldered his sword and walked off without looking back."]},
     "ryu": {"appear": ["Ryu: The answer lies in the heart of battle. Show me yours."],
             "escape": ["Ryu: A good try. Train, and meet me again."],
             "caught": ["Ryu: I'll walk this road with you for a while.", "Ryu: There is always a stronger opponent. Let's find them together."],
             "flee": ["Ryu tightened his headband and walked on down the road."]},
-    "dante": {"appear": ["Dante: Well, well. Party on the rails? Count me in."],
+    "dante": {"appear": ["Dante: Well, well. A party out here? Count me in."],
               "escape": ["Dante: Nice try, kid. Gotta be more stylish than that."],
               "caught": ["Dante: Okay, you got me. Just keep the pizza coming.", "Dante: Fine. This should be a blast."],
-              "flee": ["Dante flipped backwards off the rail cart, laughing."]},
+              "flee": ["Dante flipped backwards out of sight, laughing."]},
     "wesker": {"appear": ["Wesker: How predictable. You came straight to me."],
                "escape": ["Wesker: Seven seconds. That's all you had. Disappointing."],
                "caught": ["Wesker: Interesting. I'll observe you... from the inside.", "Wesker: Very well. For now."],
@@ -88,7 +89,7 @@ LINES = {
     "kazuya": {"appear": ["Kazuya: You dare stand in my way? Then fall."],
                "escape": ["Kazuya: Pathetic. Power is everything, and you have too little."],
                "caught": ["Kazuya: Hmph. Use my power, then. Don't waste it.", "Kazuya: I'll go. Prove you're worth it."],
-               "flee": ["Kazuya turned his back and walked into the bamboo without a sound."]},
+               "flee": ["Kazuya turned his back and walked into the shadows without a sound."]},
 }
 
 CODEX = {
@@ -129,12 +130,12 @@ VIKTOR_LINES = {"name": "Collector Viktor", "talk": [
 
 # the second wave of twenty
 LINES.update({
-    'gon': {"appear": ["Gon: Whoa, you've got heroes too? Let's see who's stronger!", 'Gon: I smelled you coming from the river. Want to fight?'], "escape": ['Gon: Ha! Missed me!'], "caught": ["Gon: Okay! I'll come along. Where are we going next?"], "flee": ['Gon scrambled up a tree and swung away on a branch.']},
+    'gon': {"appear": ["Gon: Whoa, you've got heroes too? Let's see who's stronger!", 'Gon: I smelled you coming a mile off. Want to fight?'], "escape": ['Gon: Ha! Missed me!'], "caught": ["Gon: Okay! I'll come along. Where are we going next?"], "flee": ['Gon scrambled up a tree and swung away on a branch.']},
     'killua': {"appear": ["Killua: Huh. You don't look like much. Prove me wrong.", 'Killua: I was bored anyway.'], "escape": ['Killua: Too slow.'], "caught": ["Killua: Fine. But I'm only staying because it's interesting."], "flee": ['Killua vanished in a crackle of blue sparks.']},
     'deku': {"appear": ['Deku: A-a real trainer! Can I see your heroes? Then... can we fight?', "Deku: I've been taking notes on you. Let's test them!"], "escape": ['Deku: Full Cowl! I can still move!'], "caught": ["Deku: I'll do my best! Plus Ultra!"], "flee": ['Deku leapt off in a flash of green lightning.']},
-    'all_might': {"appear": ['All Might: Fear not! Why? Because I am here!', 'All Might: HA HA HA! A worthy challenger!'], "escape": ['All Might: Is that all? Then I shall stand a little longer!'], "caught": ['All Might: Very well! Let us go beyond, together!'], "flee": ['All Might gave a thumbs-up and bounded away over the ridge.']},
+    'all_might': {"appear": ['All Might: Fear not! Why? Because I am here!', 'All Might: HA HA HA! A worthy challenger!'], "escape": ['All Might: Is that all? Then I shall stand a little longer!'], "caught": ['All Might: Very well! Let us go beyond, together!'], "flee": ['All Might gave a thumbs-up and bounded away in a single leap.']},
     'asta': {"appear": ["Asta: I'm gonna be the strongest! Starting with you!", "Asta: I don't have magic, but I've got muscles!"], "escape": ["Asta: I'm not giving up! Not ever!"], "caught": ["Asta: Yes! A new squad! I won't let you down!"], "flee": ['Asta ran off yelling about training.']},
-    'bane': {"appear": ["Bane: You've walked into the wrong rail yard, little trainer.", "Bane: Let's see how long you last."], "escape": ['Bane: Pain only makes me stronger.'], "caught": ['Bane: Interesting. You may keep me... for now.'], "flee": ['Bane snapped a rusted chain and stalked off into the dark.']},
+    'bane': {"appear": ["Bane: You've walked into the wrong patch of grass, little trainer.", "Bane: Let's see how long you last."], "escape": ['Bane: Pain only makes me stronger.'], "caught": ['Bane: Interesting. You may keep me... for now.'], "flee": ['Bane snapped a rusted chain and stalked off into the dark.']},
     'harley_quinn': {"appear": ["Harley Quinn: Ooh, a new friend! Let's play!", 'Harley Quinn: Hiya! Wanna see my mallet?'], "escape": ["Harley Quinn: Ha! Nice try, puddin'!"], "caught": ['Harley Quinn: Aw, you got me. I like you, kid.'], "flee": ['Harley Quinn cartwheeled away, laughing.']},
     'vergil': {"appear": ['Vergil: You are not worthy. Show me otherwise.', 'Vergil: Power. Show me yours.'], "escape": ['Vergil: Weak.'], "caught": ['Vergil: Very well. I will see where your strength leads.'], "flee": ['Vergil sheathed his blade, and was gone.']},
     'heihachi': {"appear": ['Heihachi: Ha! A young upstart! Let me teach you some manners!', 'Heihachi: The King of Iron Fist does not hold back!'], "escape": ["Heihachi: Hmph! You'll need more than that!"], "caught": ["Heihachi: You've earned my respect. A little."], "flee": ['Heihachi walked off, laughing like thunder.']},
@@ -142,7 +143,7 @@ LINES.update({
     'green_lantern': {"appear": ["Green Lantern: In brightest day... hey, you've got a Stone glow on you. Let's test it.", "Green Lantern: The ring says you're brave. Show me."], "escape": ['Green Lantern: Light shield! Close one.'], "caught": ['Green Lantern: Okay. The ring says I should stick with you.'], "flee": ['Green Lantern shot into the sky in a streak of green light.']},
     'black_adam': {"appear": ["Black Adam: Kneel, or fight. I don't mind which.", 'Black Adam: You have my attention. That is rarely good.'], "escape": ["Black Adam: Lightning doesn't miss twice."], "caught": ['Black Adam: Hm. You are stronger than you look. I will come.'], "flee": ['Black Adam rose into the clouds with a crack of thunder.']},
     'lex_luthor': {"appear": ["Lex Luthor: Ah, the Stone-bearer. I've read about you.", 'Lex Luthor: Let me show you what real power costs.'], "escape": ['Lex Luthor: My suit was designed for exactly that.'], "caught": ['Lex Luthor: A clever trap. I respect clever.'], "flee": ["Lex Luthor's suit thrummed and lifted him away."]},
-    'sub_zero': {"appear": ['Sub-Zero: The cold keeps me calm. Do not test it.', "Sub-Zero: You've found the Lin Kuei's training ground."], "escape": ['Sub-Zero: Ice Klone! You struck my shadow.'], "caught": ['Sub-Zero: You fight with honour. I will go with you.'], "flee": ['Sub-Zero slid away on a ramp of ice.']},
+    'sub_zero': {"appear": ['Sub-Zero: The cold keeps me calm. Do not test it.', "Sub-Zero: You've stumbled into Lin Kuei business."], "escape": ['Sub-Zero: Ice Klone! You struck my shadow.'], "caught": ['Sub-Zero: You fight with honour. I will go with you.'], "flee": ['Sub-Zero slid away on a ramp of ice.']},
     'jotaro': {"appear": ['Jotaro: Yare yare. Another one.', 'Jotaro: You want a fight? Fine.'], "escape": ['Jotaro: Star Platinum caught that.'], "caught": ["Jotaro: ...Fine. Don't make it a hassle."], "flee": ['Jotaro tipped his cap and walked off.']},
     'raiden': {"appear": ['Raiden: The thunder told me you were coming.', 'Raiden: Show me the strength of your realm.'], "escape": ['Raiden: You will need more than that against a god.'], "caught": ['Raiden: Earthrealm needs champions. Lead on.'], "flee": ['Raiden became a bolt of lightning and was gone.']},
     'chun_li': {"appear": ["Chun-Li: I'm the strongest woman in the world. Want to try?", 'Chun-Li: Your stance is wide open. Let me show you.'], "escape": ['Chun-Li: Yatta! Not that easy!'], "caught": ["Chun-Li: Okay! Let's train together."], "flee": ['Chun-Li spun up into the air and away.']},
@@ -183,8 +184,8 @@ def main():
             if mood:
                 entry["mood"] = mood
             upsert(pool, entry)
-    for area in w['areas'].values():   # an earlier run put Tanjiro in Hopewell
-        if area['map'] in ('hopewell_town', 'route1'):
+    for area in w['areas'].values():   # an earlier run put Tanjiro in Hopewell (Route 1 gets visitors from spread_wild_heroes.py)
+        if area['map'] == 'hopewell_town':
             area['pool'] = [p for p in area['pool'] if p['id'] not in LINES]
     w['lines'].update(LINES)
     save(('data', 'story', 'wild_humanmons.json'), w)

@@ -409,6 +409,10 @@ func _setup_wild() -> void:
 			_make_wild(w, c)
 			keep.append(w)
 	session["wild"] = keep
+	# a few are already out in the grass when you arrive (start_out), so a route never looks empty
+	if _wild_on():
+		for i in maxi(0, int(_wild_area.get("start_out", 0)) - wilds.size()):
+			_spawn_wild(false)
 
 
 func _wild_cell_safe(c: Vector2i) -> bool:
@@ -455,7 +459,8 @@ func _make_wild(w: Dictionary, c: Vector2i) -> Actor:
 
 
 ## Picks who appears (weighted, never someone already in the team or already out) and where.
-func _spawn_wild() -> void:
+## `pop_in` = fade in with a little hop (off when the map opens with heroes already out).
+func _spawn_wild(pop_in := true) -> void:
 	if wilds.size() >= int(_wild_area.get("max_out", 2)):
 		return
 	var out_ids: Array = []
@@ -471,6 +476,9 @@ func _spawn_wild() -> void:
 	var min_d := float(_wild_area.get("min_distance", 5))
 	var cells: Array = _wild_cells.filter(func(c: Vector2i): return _occupant(c) == null and (c - player.cell).length() >= min_d)
 	if cells.is_empty():
+		# a small patch you're standing in: still appear, just not right next to you
+		cells = _wild_cells.filter(func(c: Vector2i): return _occupant(c) == null and (c - player.cell).length() >= 2.0)
+	if cells.is_empty():
 		return
 	var cell: Vector2i = cells[_rng.randi() % cells.size()]
 	var lv: Array = _wild_area.get("level", [3, 5])
@@ -483,6 +491,8 @@ func _spawn_wild() -> void:
 	if a == null:
 		return
 	(session["wild"] as Array).append(w)
+	if not pop_in:
+		return
 	# it fades in with a little hop
 	a.sprite.modulate.a = 0.0
 	var tw := create_tween()
@@ -655,8 +665,9 @@ func _start_wild(a: Actor) -> void:
 	_pause_requested = false
 	var w: Dictionary = a.data
 	var d: CharacterDef = (main.get("content") as ContentDB).get_character(str(w["id"]))
-	if (story.get("party", []) as Array).size() >= Story.MAX_PARTY:
-		await dialog.say(["(%s is here... but all six sockets of your gauntlet are full.)" % d.name, "(You can still battle it, but you can't catch it.)"])
+	# a catch with a full team goes to the PC box, so only warn when the boxes are full too
+	if (story.get("party", []) as Array).size() >= Story.MAX_PARTY and not Story.box_has_room(story):
+		await dialog.say(["(Your team and PC boxes are all full. You can battle %s, but not catch it.)" % d.name])
 	player.face(TownMap.dir_name(a.cell - player.cell) if (a.cell - player.cell).length() == 1 else player.facing)
 	if a.cell.x != player.cell.x:
 		a.face("left" if a.cell.x > player.cell.x else "right")

@@ -39,9 +39,12 @@ static func catalog(db: ContentDB) -> Dictionary:
 		add.call(id, str(TRUST_HEROES[id]))
 	var field: Variant = JSON.parse_string(FileAccess.get_file_as_string(FIELD_PATH)) if FileAccess.file_exists(FIELD_PATH) else null
 	if field is Dictionary:
-		for area: Dictionary in field.get("areas", {}).values():
-			for candidate: Dictionary in area.get("pool", []):
-				add.call(str(candidate.get("id", "")), str(area.get("name", "Wild")) + when_text(str(candidate.get("when", ""))))
+		# home areas first (they set the Humandex order), then the areas a hero only visits now and then
+		for visitors in [false, true]:
+			for area: Dictionary in field.get("areas", {}).values():
+				for candidate: Dictionary in area.get("pool", []):
+					if bool(candidate.get("visitor", false)) == visitors:
+						add.call(str(candidate.get("id", "")), str(area.get("name", "Wild")) + when_text(str(candidate.get("when", ""))))
 	return {"ids": ids, "where": where}
 
 

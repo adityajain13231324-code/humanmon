@@ -4,21 +4,21 @@
   "skysteps": {
    "map": "skysteps",
    "name": "The Skysteps",
-   "max_out": 2,
-   "first_delay": 4,
+   "max_out": 4,
+   "first_delay": 1.5,
    "respawn": [
-    12,
-    24
+    5,
+    10
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     13,
     17
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "patches": [
     [
      4,
@@ -95,27 +95,184 @@
      "id": "lara_croft",
      "weight": 6,
      "mood": "shy"
+    },
+    {
+     "id": "luffy",
+     "weight": 5,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 5,
+     "visitor": true
+    },
+    {
+     "id": "master_chief",
+     "weight": 5,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 5,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 5,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 5,
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 5,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 5,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 5,
+     "visitor": true
+    },
+    {
+     "id": "tanjiro",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "killua",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "heihachi",
+     "weight": 3,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "bane",
+     "weight": 3,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "scorpion",
+     "weight": 3,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sub_zero",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "chun_li",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "jotaro",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "raiden",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "wesker",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "saitama",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "black_adam",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "lex_luthor",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "vergil",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "all_might",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "shao_kahn",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "akuma",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sukuna",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 2
   },
   "north_meadow": {
    "map": "hopewell_town",
    "name": "North Meadow",
-   "max_out": 3,
-   "first_delay": 3,
+   "max_out": 4,
+   "first_delay": 1.5,
    "respawn": [
-    10,
-    22
+    5,
+    10
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     3,
     6
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "pool": [
     {
      "id": "batman",
@@ -141,26 +298,27 @@
      "weight": 3,
      "mood": "proud"
     }
-   ]
+   ],
+   "start_out": 2
   },
   "windbreak_trail": {
    "map": "route1",
    "name": "Windbreak Trail",
-   "max_out": 3,
-   "first_delay": 4,
+   "max_out": 5,
+   "first_delay": 1.5,
    "respawn": [
-    12,
-    24
+    5,
+    10
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     4,
     7
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "pool": [
     {
      "id": "edward_elric",
@@ -187,27 +345,103 @@
      "id": "iron_man",
      "weight": 3,
      "mood": "proud"
+    },
+    {
+     "id": "luffy",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "master_chief",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 1,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 1,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 1,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 1,
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 2
   },
   "route1_fork": {
    "map": "route1_fork",
    "name": "Three-Way Fork",
-   "max_out": 2,
-   "first_delay": 4,
+   "max_out": 4,
+   "first_delay": 1.5,
    "respawn": [
-    12,
-    24
+    5,
+    10
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     6,
     9
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "patches": [
     [
      14,
@@ -273,27 +507,135 @@
      "id": "killua",
      "weight": 4,
      "mood": "shy"
+    },
+    {
+     "id": "master_chief",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "heihachi",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "bane",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "green_lantern",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "scorpion",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sub_zero",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "chun_li",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "jotaro",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "raiden",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "wesker",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 1,
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 2
   },
   "sable_ink_cave": {
    "map": "sable_ink_cave",
    "name": "Sable Ink Cave",
-   "max_out": 1,
-   "first_delay": 4,
+   "max_out": 3,
+   "first_delay": 1.5,
    "respawn": [
-    12,
-    24
+    6,
+    11
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     8,
     11
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "patches": [
     [
      4,
@@ -336,27 +678,157 @@
     {
      "id": "sub_zero",
      "weight": 5
+    },
+    {
+     "id": "luffy",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "master_chief",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 3,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 3,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "tanjiro",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "killua",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "heihachi",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "bane",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "green_lantern",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "chun_li",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "jotaro",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "raiden",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "wesker",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 2,
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 1
   },
   "windline_ridge": {
    "map": "windline_ridge",
    "name": "Windline Ridge",
-   "max_out": 1,
-   "first_delay": 4,
+   "max_out": 3,
+   "first_delay": 1.5,
    "respawn": [
-    12,
-    24
+    6,
+    11
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     10,
     13
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "patches": [
     [
      13,
@@ -404,27 +876,194 @@
      "id": "all_might",
      "weight": 2,
      "mood": "proud"
+    },
+    {
+     "id": "luffy",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "master_chief",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "tanjiro",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "killua",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "heihachi",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "bane",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "green_lantern",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "scorpion",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sub_zero",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "jotaro",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "raiden",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "wesker",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "black_adam",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "lex_luthor",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "vergil",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "shao_kahn",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "akuma",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sukuna",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 1
   },
   "kogane_bamboo_grove": {
    "map": "kogane_bamboo_grove",
    "name": "Bamboo Grove",
-   "max_out": 3,
-   "first_delay": 3,
+   "max_out": 6,
+   "first_delay": 1.5,
    "respawn": [
-    10,
-    22
+    5,
+    10
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     9,
     12
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "pool": [
     {
      "id": "naruto",
@@ -469,27 +1108,192 @@
     {
      "id": "raiden",
      "weight": 5
+    },
+    {
+     "id": "luffy",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "master_chief",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 3,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 3,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 3,
+     "visitor": true
+    },
+    {
+     "id": "tanjiro",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "killua",
+     "weight": 2,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "bane",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "green_lantern",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "scorpion",
+     "weight": 2,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sub_zero",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "chun_li",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "jotaro",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "wesker",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 2,
+     "visitor": true
+    },
+    {
+     "id": "saitama",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "black_adam",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "lex_luthor",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "vergil",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "all_might",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "shao_kahn",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "akuma",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sukuna",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 3
   },
   "north_rail": {
    "map": "north_rail",
    "name": "North Rail",
-   "max_out": 2,
-   "first_delay": 4,
+   "max_out": 5,
+   "first_delay": 1.5,
    "respawn": [
-    12,
-    24
+    5,
+    10
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     18,
     21
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "patches": [
     [
      4,
@@ -566,27 +1370,175 @@
      "id": "shao_kahn",
      "weight": 2,
      "mood": "proud"
+    },
+    {
+     "id": "luffy",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 6,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 6,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 6,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 6,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 6,
+     "visitor": true
+    },
+    {
+     "id": "tanjiro",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "killua",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "heihachi",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "green_lantern",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "scorpion",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sub_zero",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "chun_li",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "raiden",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "wesker",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "saitama",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "vergil",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "all_might",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "akuma",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sukuna",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 2
   },
   "clockspire": {
    "map": "clockspire",
    "name": "Clock Garden",
-   "max_out": 2,
-   "first_delay": 5,
+   "max_out": 3,
+   "first_delay": 1.5,
    "respawn": [
-    14,
-    26
+    6,
+    11
    ],
    "stay": [
-    70,
-    120
+    90,
+    150
    ],
    "level": [
     20,
     23
    ],
-   "min_distance": 5,
+   "min_distance": 4,
    "patches": [
     [
      3,
@@ -637,8 +1589,168 @@
      "id": "akuma",
      "weight": 2,
      "mood": "proud"
+    },
+    {
+     "id": "luffy",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "ryu",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "master_chief",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "dante",
+     "weight": 7,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "levi_ackerman",
+     "weight": 7,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "gon",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "geralt",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "asta",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "lara_croft",
+     "weight": 7,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "kazuya",
+     "weight": 7,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 7,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "deku",
+     "weight": 7,
+     "visitor": true
+    },
+    {
+     "id": "tanjiro",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "killua",
+     "weight": 4,
+     "mood": "shy",
+     "visitor": true
+    },
+    {
+     "id": "heihachi",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "bane",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "green_lantern",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "scorpion",
+     "weight": 4,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "sub_zero",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "chun_li",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "jotaro",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "raiden",
+     "weight": 4,
+     "visitor": true
+    },
+    {
+     "id": "saitama",
+     "weight": 1,
+     "visitor": true
+    },
+    {
+     "id": "black_adam",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "lex_luthor",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "all_might",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
+    },
+    {
+     "id": "shao_kahn",
+     "weight": 1,
+     "mood": "proud",
+     "visitor": true
     }
-   ]
+   ],
+   "start_out": 1
   }
  },
  "lines": {
@@ -1025,7 +2137,7 @@
     "Wonder Woman: Very well. Lead, and I'll guard."
    ],
    "flee": [
-    "Wonder Woman leapt from the cliff edge and was gone on the wind."
+    "Wonder Woman leapt into the air and was gone on the wind."
    ]
   },
   "sukuna": {
@@ -1040,7 +2152,7 @@
     "Sukuna: Interesting. Fine. Amuse me."
    ],
    "flee": [
-    "Sukuna laughed and dissolved into the crowd like smoke."
+    "Sukuna laughed and dissolved into thin air like smoke."
    ]
   },
   "levi_ackerman": {
@@ -1055,7 +2167,7 @@
     "Levi: Don't waste my time and I won't waste yours."
    ],
    "flee": [
-    "Levi was a blur between the trees, and then nothing."
+    "Levi was a blur of blades and wire, and then nothing."
    ]
   },
   "geralt": {
@@ -1100,7 +2212,7 @@
     "Tanjiro: Thank you! I'll do my very best!"
    ],
    "flee": [
-    "Tanjiro bowed politely and hurried off down the meadow."
+    "Tanjiro bowed politely and hurried off down the path."
    ]
   },
   "sung_jinwoo": {
@@ -1130,7 +2242,7 @@
     "Cloud: Let's mosey."
    ],
    "flee": [
-    "Cloud shouldered his sword and walked off along the cloud bridge."
+    "Cloud shouldered his sword and walked off without looking back."
    ]
   },
   "ryu": {
@@ -1150,7 +2262,7 @@
   },
   "dante": {
    "appear": [
-    "Dante: Well, well. Party on the rails? Count me in."
+    "Dante: Well, well. A party out here? Count me in."
    ],
    "escape": [
     "Dante: Nice try, kid. Gotta be more stylish than that."
@@ -1160,7 +2272,7 @@
     "Dante: Fine. This should be a blast."
    ],
    "flee": [
-    "Dante flipped backwards off the rail cart, laughing."
+    "Dante flipped backwards out of sight, laughing."
    ]
   },
   "wesker": {
@@ -1190,13 +2302,13 @@
     "Kazuya: I'll go. Prove you're worth it."
    ],
    "flee": [
-    "Kazuya turned his back and walked into the bamboo without a sound."
+    "Kazuya turned his back and walked into the shadows without a sound."
    ]
   },
   "gon": {
    "appear": [
     "Gon: Whoa, you've got heroes too? Let's see who's stronger!",
-    "Gon: I smelled you coming from the river. Want to fight?"
+    "Gon: I smelled you coming a mile off. Want to fight?"
    ],
    "escape": [
     "Gon: Ha! Missed me!"
@@ -1250,7 +2362,7 @@
     "All Might: Very well! Let us go beyond, together!"
    ],
    "flee": [
-    "All Might gave a thumbs-up and bounded away over the ridge."
+    "All Might gave a thumbs-up and bounded away in a single leap."
    ]
   },
   "asta": {
@@ -1270,7 +2382,7 @@
   },
   "bane": {
    "appear": [
-    "Bane: You've walked into the wrong rail yard, little trainer.",
+    "Bane: You've walked into the wrong patch of grass, little trainer.",
     "Bane: Let's see how long you last."
    ],
    "escape": [
@@ -1391,7 +2503,7 @@
   "sub_zero": {
    "appear": [
     "Sub-Zero: The cold keeps me calm. Do not test it.",
-    "Sub-Zero: You've found the Lin Kuei's training ground."
+    "Sub-Zero: You've stumbled into Lin Kuei business."
    ],
    "escape": [
     "Sub-Zero: Ice Klone! You struck my shadow."

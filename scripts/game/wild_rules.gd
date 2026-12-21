@@ -3,7 +3,8 @@ extends RefCounted
 ## Who can be out in the grass right now (data/story/wild_humanmons.json pools). Pure rules, tested in
 ## tests/wild_moods_test.gd; the map (overworld_screen.gd) does the walking.
 ##
-## A pool entry: {"id", "weight", optional "when": "day" | "night" | "rain", optional "mood": "shy" | "proud" | "sleepy"}
+## A pool entry: {"id", "weight", optional "when": "day" | "night" | "rain", optional "mood": "shy" | "proud" | "sleepy",
+## optional "visitor": true (not the hero's home area; tools/spread_wild_heroes.py, the Humandex lists home first)}
 ## - "when" limits the hero to that time (night = the clock's dark hours, rain = rain or a storm).
 ## - Sleepy heroes nap at night only, even without "when".
 ## - shy: steps away if you walk straight at it (come from the side or behind).
