@@ -105,6 +105,12 @@ const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.
 ## linear gain from -7 dB, where 10 of 100 was still only 20 dB down ("too loud even at 10", owner, Dec 20 2026).
 const MUSIC_DB := -9.0
 const MUSIC_LEVELS := "res://data/audio/music_levels.json"
+
+## Songs and jingles play through Godot's own mixer in the browser too ("stream"), like on desktop. The web's
+## default ("sample") hands each whole song to the browser up front: fine for short sounds, but the long .ogg/.mp3
+## songs (most of Chapters 2 and 3, every battle once index.music.pck is in) stayed silent there (owner, Dec 21 2026:
+## "while battling theres no music"). Desktop builds only have stream playback, so nothing changes there.
+const MUSIC_PLAYBACK := AudioServer.PLAYBACK_TYPE_STREAM
 const MUSIC_RANGE_DB := 42.0
 ## Per-sound volume changes from tools/level_sfx.py (data/audio/sfx_levels.json). They replace SFX_DB
 ## for the sounds they list, so every effect sits at the same loudness for its kind.
@@ -177,6 +183,7 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_DB
+	_music.playback_type = MUSIC_PLAYBACK
 	add_child(_music)
 	var bg := ColorRect.new()
 	bg.color = UIKit.BG
@@ -388,7 +395,6 @@ func _show_save_error() -> void:
 	_save_error_timer.start(5.0)
 
 
-
 ## After a win: every Humanmon in the team gets the XP. Returns the messages to show.
 func award_xp(state: BattleState, party: Array) -> Array[String]:
 	var msgs: Array[String] = []
@@ -566,6 +572,8 @@ func _start_music(track: String) -> void:
 		_music.volume_db = -40.0
 		_music_tween = create_tween()
 		_music_tween.tween_property(_music, "volume_db", _music_db(), 1.5)
+	if OS.has_feature("web"):
+		print("music: %s (%s)" % [track, st.resource_path.get_file()])   # in the browser console, to check a playtest
 
 
 ## The level of a music file from data/audio/music_levels.json (tools/measure_music_levels.py): "gain_db" brings
@@ -819,6 +827,7 @@ func jingle(track: String) -> bool:
 		return true
 	var st := music_stream(track, false)
 	var p := AudioStreamPlayer.new()
+	p.playback_type = MUSIC_PLAYBACK
 	p.stream = st
 	var vol := int(settings.get("music_vol", 80))
 	p.volume_db = music_vol_db(vol) + 3.0 + (float(music_level(st).get("gain_db", 0.0)) if vol > 0 else 0.0)
@@ -2050,7 +2059,6 @@ func start_training(fighter_id: String) -> void:
 	b.set("options", {"training": true})
 	b.set("background", "training_ground")
 	_set_screen(b, true)
-
 
 
 func start_battle(party: Array, encounter_id: String) -> void:

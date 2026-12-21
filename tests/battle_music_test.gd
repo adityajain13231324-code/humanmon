@@ -1,7 +1,9 @@
 extends SceneTree
 ## Battle music: every normal battle (wild heroes in every grass area, every route trainer on every map) starts a song,
 ## the Rift Warden and Valgrim each have their own, and the browser build's stand-ins swap for the real songs when the
-## music file arrives (Main.battle_music(), Main.music(), Main.music_pack_arrived()).
+## music file arrives (Main.battle_music(), Main.music(), Main.music_pack_arrived()). Every battle (wild, trainers,
+## Wardens, Pagoda guardians, the Creator, Valgrim, Goku) also asks for a song the browser has before the music file
+## is in, and songs play as streams (not web samples) so the long .ogg songs are heard in the browser too.
 ## godot --headless --path . -s tests/battle_music_test.gd
 
 const MAIN := preload("res://scenes/boot/main.tscn")
@@ -33,6 +35,37 @@ func song_is_on(where: String) -> void:
 	var now := str(main.get("music_now"))
 	check(now != "" and main.call("music_stream", now, true) != null, "%s: a battle song plays (heard '%s')" % [where, now])
 	check(player().stream != null and player().playing, "%s: the music player is playing" % where)
+	browser_has_one(where)
+
+
+## The songs the browser has before index.music.pck arrives, by web/split_presets.py's own rules: the title songs,
+## the chiptune stand-ins it keeps, and any song that is only a .wav (it stays in the main file).
+var _web_main: Array = []
+func web_main_songs() -> Array:
+	if not _web_main.is_empty():
+		return _web_main
+	var py := FileAccess.get_file_as_string("res://web/split_presets.py")
+	for key in ["KEEP_IN_MAIN", "KEEP_STAND_IN"]:
+		var at := py.find(key + " = {")
+		check(at >= 0, "split_presets.py still has %s" % key)
+		var body := py.substr(at, py.find("}", at) - at)
+		var re := RegEx.create_from_string("\"([a-z0-9_]+)\"")
+		for m in re.search_all(body):
+			_web_main.append(m.get_string(1))
+	for f in DirAccess.get_files_at("res://assets/music/"):
+		if f.ends_with(".wav"):
+			var stem := f.get_basename()
+			if not ResourceLoader.exists("res://assets/music/%s.ogg" % stem) and not ResourceLoader.exists("res://assets/music/%s.mp3" % stem):
+				_web_main.append(stem)
+	return _web_main
+
+
+## The fight asks for at least one song the browser has from the start, so it is never silent while the songs load.
+func browser_has_one(where: String) -> void:
+	var wants: Array = main.get("_battle_music_wants")
+	var web := web_main_songs()
+	check(wants.any(func(t): return web.has(str(t)) and ResourceLoader.exists("res://assets/music/%s.wav" % t)),
+			"%s: the browser has a stand-in before the songs arrive (asks %s)" % [where, wants])
 
 
 func run() -> void:
@@ -65,12 +98,13 @@ func run() -> void:
 
 	# 2. Every route trainer and Warden on every map.
 	var trainers := 0
+	var guardians := 0
 	for name in DirAccess.get_files_at(MAPS):
 		if not name.ends_with(".json"):
 			continue
 		var m := TownMap.load_file(MAPS + name)
 		for n: Dictionary in m.npcs:
-			if str(n.get("event", "")) not in ["route_battle", "trust_battle"] or str(n.get("encounter", "")) == "":
+			if str(n.get("event", "")) not in ["route_battle", "trust_battle", "pagoda_battle"] or str(n.get("encounter", "")) == "":
 				continue
 			trainers += 1
 			story["map"] = m.id
@@ -78,13 +112,32 @@ func run() -> void:
 			if n.has("music"):
 				trial["music"] = str(n["music"])
 				trial["music_fallback"] = str(n.get("music_fallback", ""))
+			if str(n["event"]) == "pagoda_battle":   # as OverworldScreen.begin_route_trial sets it
+				guardians += 1
+				trial["guardian"] = true
+				trial["music"] = "pagoda_final_battle" if Pagoda.is_roof(m.id) else "pagoda_guardian_battle"
 			main.call("music", "", 0.0)
 			main.call("start_story_battle", str(n["encounter"]), 5, str(n.get("id", "")), trial)
 			await process_frame
 			song_is_on("%s on %s" % [n.get("id", "?"), m.id])
 			if n.has("music") and bool(main.call("has_music", str(n["music"]))):
 				check(str(main.get("music_now")) == str(n["music"]), "%s fights to its own song %s" % [n.get("id", "?"), n["music"]])
-	check(trainers > 10, "found the route trainers (%d)" % trainers)
+	check(trainers > 30 and guardians == 6, "found the route trainers, Wardens, the Creator and the 6 guardians (%d)" % trainers)
+
+	# 2b. The music and jingle players stream their songs in the browser too (web "sample" playback left the long
+	# .ogg songs silent there). Desktop only streams, so this is about the setting itself.
+	check(player().playback_type == AudioServer.PLAYBACK_TYPE_STREAM, "the music player plays songs as streams")
+	settings["music"] = true
+	main.call("jingle", "item_jingle")
+	var jingles := main.get_children().filter(func(c): return c is AudioStreamPlayer and c.is_in_group("music_jingle"))
+	check(not jingles.is_empty() and jingles.all(func(j): return (j as AudioStreamPlayer).playback_type == AudioServer.PLAYBACK_TYPE_STREAM), "jingles stream too")
+	check(int(ProjectSettings.get_setting("audio/driver/output_latency.web", 50)) >= 100, "the browser keeps a bigger audio buffer for streamed songs")
+
+	# 2c. Goku's spar.
+	main.call("music", "", 0.0)
+	main.call("battle_music", ["spar_goku_battle", "battle"], 0.0)
+	await process_frame
+	song_is_on("Goku's spar")
 
 	# 3. The Rift Warden and Valgrim each have their own song.
 	check(bool(main.call("has_music", "rift_warden_battle")) and bool(main.call("has_music", "valgrim_battle")), "both boss songs are in")
@@ -97,6 +150,7 @@ func run() -> void:
 	main.call("start_storm_lesson")
 	await process_frame
 	check(str(main.get("music_now")) == "valgrim_battle", "Valgrim's lesson plays his song (heard %s)" % main.get("music_now"))
+	browser_has_one("Valgrim's lesson")
 
 	# 4. Browser build: a stand-in .wav swaps for the real song once the music file is in.
 	main.call("music", "", 0.0)
