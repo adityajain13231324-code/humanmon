@@ -67,6 +67,9 @@ func voice_test() -> void:
 	for mid: String in ValgrimVoice.MOVE_LINES:
 		check(lines.has(ValgrimVoice.MOVE_LINES[mid]), "%s has a line" % mid)
 	check(ValgrimVoice.stream("valgrim_intro") == null or ValgrimVoice.stream("valgrim_intro") is AudioStream, "a missing recording is simply skipped")
+	for id: String in ValgrimVoice.lines():
+		var rec := ValgrimVoice.stream(id)
+		check(rec != null and rec.get_length() > 0.5 and rec.get_length() < 5.0, "%s has its ElevenLabs recording (%s s)" % [id, str(rec.get_length() if rec != null else -1)])
 	check(ValgrimVoice.dialog_line("valgrim_intro").begins_with("Valgrim: [stern] "), "his lines use his stern portrait")
 
 

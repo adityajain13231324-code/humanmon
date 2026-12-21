@@ -53,11 +53,12 @@ and picks good matchups; "autopilot" is the game's plain auto-battle.
 So he is the hardest fight in the game and can't be beaten by mashing, but good play wins. Tune him in
 `CreatorMirror` (`HAND_PCT`, `HAND_EVERY`, `VOID_LEVELS_ABOVE`).
 
-## The voice lines to record
+## His voice
 
-15 lines, cold and short. Record each one in your deep voice, one file per line, named exactly as below (`.wav`,
-`.mp3` or `.ogg` all work). Each is 1 to 3 seconds: slow, low, no shouting. Leave a tiny bit of silence at the start
-and end, and keep the same distance from the mic for all of them.
+15 lines, cold and short, spoken by a voice designed in ElevenLabs ("HUMANMON The Creator", picked by the owner on
+Dec 21 2026; one take per line on the owner's Starter plan, flow "HUMANMON villain voices"), cut into
+`assets/voice/creator/<id>.ogg` by `tools/import_villain_voices.py` (trim, a little more low end, gentle compression,
+the same loudness). The words always show on screen too.
 
 | File name | Line | When it plays |
 |---|---|---|
@@ -77,12 +78,12 @@ and end, and keep the same distance from the mic for all of them.
 | `creator_defeat` | Impossible. | you knock out the void form. |
 | `creator_after` | Then write your own ending. | After you beat him, and when you talk to him again. |
 
-The words are in `data/story/creator_voice.json`; change a line there and record it to match.
+The words are in `data/story/creator_voice.json`; change a line there and make a new take to match.
 
-### Putting the recordings in
+### Changing a recording
 
-- In the game: convert each file to `.ogg` (or keep `.wav`) and put it in `assets/voice/creator/` with its name from the
-  table, for example `assets/voice/creator/creator_intro_1.ogg`. Godot imports it the next time the project opens.
+- In the game: replace the file in `assets/voice/creator/` with the same name (`.ogg`, `.wav` or `.mp3`), for example
+  `assets/voice/creator/creator_intro_1.ogg`. Godot imports it the next time the project opens.
 - To try one quickly without re-importing: drop it into the game's user folder under `voice/creator/`
   (on Windows `%APPDATA%\Godot\app_userdata\HUMANMON\voice\creator\`).
 - A line with no recording still shows its words, so a half-recorded set works fine.

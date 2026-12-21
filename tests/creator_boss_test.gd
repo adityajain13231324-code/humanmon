@@ -234,7 +234,9 @@ func voice_test() -> void:
 		if CreatorVoice.battle_cue(other, e, {}) != "":
 			quiet = false
 	check(quiet, "no other fight uses his voice")
-	check(not CreatorVoice.has_recording("creator_after"), "no recordings are in yet")
+	for id: String in lines:
+		var rec := CreatorVoice.stream(id)
+		check(rec != null and rec.get_length() > 0.5 and rec.get_length() < 4.5, "%s has its ElevenLabs recording, 0.5 to 4.5 s (%s)" % [id, str(rec.get_length() if rec != null else -1)])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://voice/creator"))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -242,10 +244,10 @@ func voice_test() -> void:
 	var bytes := PackedByteArray()
 	bytes.resize(22050 * 2)
 	wav.data = bytes
-	var path := "user://voice/creator/creator_after.wav"
+	var path := "user://voice/creator/creator_test_drop.wav"
 	check(wav.save_to_wav(path) == OK, "a test recording is written")
-	check(CreatorVoice.has_recording("creator_after"), "a dropped-in recording is found")
-	var s2 := CreatorVoice.stream("creator_after")
+	check(CreatorVoice.has_recording("creator_test_drop"), "a dropped-in recording is found")
+	var s2 := CreatorVoice.stream("creator_test_drop")
 	check(s2 != null and absf(s2.get_length() - 1.0) < 0.1, "it plays for its real length (%s)" % str(s2.get_length() if s2 != null else -1))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	check(CreatorVoice.dialog_line("creator_unmask").begins_with("The Creator: [unmasked] "), "void form lines show his void face")

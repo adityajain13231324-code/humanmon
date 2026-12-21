@@ -51,11 +51,12 @@ Music: `valgrim_battle` (the first Flow "Rift Warden" song, Dec 18; the Rift War
 `tools/make_storm_bg.py assets/battle/backgrounds/ropeway_storm_background.png`. Clips of every move:
 `tools/storm_capture.gd` and `tools/storm_ride_capture.gd` (see their headers). Test: `tests/storm_lesson_test.gd`.
 
-Voice: Valgrim has 10 short lines in `data/story/valgrim_voice.json` (`scripts/story/valgrim_voice.gd`), for the
-owner to record. Drop `assets/voice/valgrim/<id>.ogg` (or .wav / .mp3) in and it plays by itself; until then the
-words show on screen. Three in the ambush, one each as Sky Splitter, Thunder Rain, Godfall and Storm's End start, one
-when your team falls, and two in the mercy scene. Quick test without re-importing: put the file in
-`user://voice/valgrim/`.
+Voice: Valgrim has 10 short lines in `data/story/valgrim_voice.json` (`scripts/story/valgrim_voice.gd`), spoken by a
+voice designed in ElevenLabs ("HUMANMON Valgrim v3", picked by the owner, Dec 21 2026) and cut into
+`assets/voice/valgrim/<id>.ogg` by `tools/import_villain_voices.py`. Three in the ambush, one each as Sky Splitter,
+Thunder Rain, Godfall and Storm's End start, one when your team falls, and two in the mercy scene. The words always
+show on screen too. To change a line, replace its file with the same name; for a quick test without re-importing, put
+it in `user://voice/valgrim/`.
 
 ## Remaking the pictures
 
