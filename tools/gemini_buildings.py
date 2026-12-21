@@ -29,8 +29,8 @@ ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'buildings
 LOOK = {
     'hw_red_house': dict(door=0.50, smoke=(0.20, 0.03), lamps=[(0.62, 0.80)]),
     'hw_blue_house': dict(door=0.50, lamps=[(0.61, 0.79)]),
-    'hw_brick_house': dict(door=0.48, lamps=[(0.63, 0.73)]),
-    'hw_porch_house': dict(door=0.49, lamps=[(0.62, 0.66)]),
+    'hw_brick_house': dict(door=0.49, smoke=(0.20, 0.03), lamps=[(0.63, 0.77)]),   # redrawn Dec 21 2026
+    'hw_porch_house': dict(door=0.50, lamps=[(0.61, 0.68)]),                        # redrawn Dec 21 2026
     'hw_lab': dict(door=0.50, double=True, sign=(0.50, 0.575)),
     'hw_center': dict(door=0.51, sign=(0.51, 0.665), lamps=[(0.31, 0.73), (0.69, 0.73)]),
     'hw_mart': dict(door=0.78, sign=(0.50, 0.32)),

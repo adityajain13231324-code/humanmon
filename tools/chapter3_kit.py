@@ -919,7 +919,9 @@ def building(name):
     if name == 'cs_library':
         # a library clock between the upper windows, stopped at 4:17 like every clock in town
         clock_face(img, img.width // 2, int(img.height * 0.56), 13, 4, 17)
-    return img
+    import gemini_houses_v2 as gh          # the owner's Gemini redraw, when there is one (same plot, same door)
+    g = gh.kit_picture(name, spec['w'], spec['h'], spec['door_col'], img.size, spec.get('sign'))
+    return g or img
 
 
 # ================================================================== interiors

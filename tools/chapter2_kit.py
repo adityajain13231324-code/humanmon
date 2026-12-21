@@ -1316,9 +1316,10 @@ HOUSES = {
 
 def make_props():
     out = {}
+    import gemini_houses_v2 as gh          # the owner's Gemini redraws, when there are some (same plot, same door)
     for name, spec in HOUSES.items():
         img, rise = building(name, **spec)
-        out[name] = img
+        out[name] = gh.kit_picture(name, spec['w'], spec['h'], spec['door_col'], img.size, spec.get('sign')) or img
     out['wind_bell'] = wind_bell()
     out['lamp_post'] = lamp_post()
     for k in range(5):
