@@ -950,7 +950,7 @@ func show_launch() -> void:
 	var story_buttons: Array = []
 	if (progress.get("story", {}) as Dictionary).is_empty():
 		var b_story := Button.new()
-		b_story.text = "Story Mode"
+		b_story.text = "Play Story"
 		b_story.pressed.connect(show_story_intro)
 		story_buttons.append(b_story)
 	else:

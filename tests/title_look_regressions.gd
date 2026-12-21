@@ -115,7 +115,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_check(_layout(title, 7, 220.0), "seven choices centered with nonoverlapping click targets")
-	_check(root.gui_get_focus_owner() == title.buttons[0] and title.buttons[0].text == "Story Mode", "new story receives first focus")
+	_check(root.gui_get_focus_owner() == title.buttons[0] and title.buttons[0].text == "Play Story", "new story receives first focus")
 	await _capture("classic-fresh")
 	await _key(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == title.buttons[1] and title.buttons[1].text == "Multiplayer", "Down reaches Multiplayer")

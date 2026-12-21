@@ -272,7 +272,9 @@ func _show_name_entry() -> void:
 	begin.add_theme_font_size_override("font_size", 12)
 	begin.pressed.connect(func(): _on_name(_name_edit.text))
 	_name_panel.add_child(begin)
-	_name_panel.add_child(OPENING.centered_label("ENTER / A: BEGIN     ESC / B: BACK", Rect2(12, 201, 286, 20), 12, OPENING.ICE, false))
+	var begin_key := "ENTER" if KeyBindings.current_device() == "keyboard" else KeyBindings.hint("ui_accept").to_upper()
+	var back_key := "ESC" if KeyBindings.current_device() == "keyboard" else KeyBindings.hint("ui_cancel").to_upper()
+	_name_panel.add_child(OPENING.centered_label("%s: BEGIN     %s: BACK" % [begin_key, back_key], Rect2(12, 201, 286, 20), 12, OPENING.ICE, false))
 	_name_edit.text_submitted.connect(_on_name)
 	_name_edit.grab_focus()
 	_name_edit.select_all()
@@ -285,15 +287,7 @@ func _on_name(raw: String) -> void:
 	dialog.player_name = player_name
 	_name_edit.release_focus()
 	_name_edit.editable = false
-	_name_panel.hide()
-	var pick: int = await dialog.choose(["YES", "NO"], 1, "So your name is %s?" % player_name, "", Vector2(-1, -1), true)
-	if pick != 0:
-		_name_panel.show()
-		_name_edit.editable = true
-		_name_edit.text = player_name
-		_name_edit.grab_focus()
-		_name_edit.select_all()
-		return
+	# One step: BEGIN STORY (or Enter) starts the story with the name in the box, no extra "Is that right?"
 	_name_panel.queue_free()
 	_name_edit = null
 	_in_cutscene = true
@@ -328,27 +322,9 @@ func _input(event: InputEvent) -> void:
 # ================================================================== the cutscene
 
 func _run() -> void:
-	# 1. title cards
-	for line in intro("cards"):
-		if await _card(line):
-			return
-	# 2. the town at night
-	var town := TextureRect.new()
-	town.texture = TOWN_TEX
-	_stage.add_child(town)
-	var tw := Twinkle.new()
-	tw.setup(Rect2(0, 0, 640, 215), 46, 5)
-	tw.window_glow = Rect2(190, 238, 22, 20)
-	tw.size = Vector2(640, 360)
-	_stage.add_child(tw)
-	if await _fade_to(0.0, 1.0):
-		return
-	if await _say(intro("night")):
-		return
-	if await _fade_to(1.0, 0.6):
-		return
-	_clear_stage()
-	# 3. the bedroom at night: the wish
+	# The opening starts in the bedroom on the wish (playtest review, Dec 21 2026: show the star, don't narrate the
+	# town first). The "cards" and "night" lines stay in hopewell_dialogue.json in case they come back.
+	# 1. the bedroom at night: the wish
 	var room := _bedroom(true)
 	var sky: WindowSky = room["sky"]
 	var boy: Sprite2D = room["boy"]

@@ -2540,6 +2540,12 @@ func _starter_picker(prompt: String) -> String:
 	pl.position = Vector2(18, 12)
 	pl.size = prompt_box.size - Vector2(36, 24)
 	prompt_box.add_child(pl)
+	# What each starter plays like (signature move, style, one matchup) shows in the box for the card in focus,
+	# so the first choice is about how you'll fight, not only the costume (playtest review, Dec 21 2026).
+	var card_info: Dictionary = {}
+	var info_v: Variant = text.section("events").get("choose_starter", {}).get("cards", {})
+	if info_v is Dictionary:
+		card_info = info_v
 	var index := 0
 	var result := ""
 	picker_open = true
@@ -2552,6 +2558,10 @@ func _starter_picker(prompt: String) -> String:
 			for i in cards.size():
 				(cards[i] as Panel).add_theme_stylebox_override("panel", highlighted_style if i == index else normal_style)
 			last_index = index
+			var about := str(card_info.get(Story.STARTERS[index], ""))
+			if about != "":
+				pl.text = "%s: %s" % [(content.characters[Story.STARTERS[index]] as CharacterDef).name, about]
+				pl.add_theme_font_size_override("font_size", 13)
 		await get_tree().process_frame
 		if Engine.get_process_frames() - start_frame < 3:
 			continue

@@ -169,7 +169,7 @@ func run() -> void:
 	# (combat_speed_regressions covers that), so it plays at 2x = the old normal speed its timings were written for.
 	(main.get("settings") as Dictionary)["battle_speed"] = "2x"
 	await shot("01_launch")
-	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Story Mode", "the start screen focuses Story Mode first")
+	check(main.get_viewport().gui_get_focus_owner() is Button and (main.get_viewport().gui_get_focus_owner() as Button).text == "Play Story", "the start screen focuses Play Story first")
 	await down_to("Test Arena")
 	await key(KEY_ENTER)
 	check(screen().name == "Arena", "Down + Enter on the start screen opens the arena")
@@ -561,7 +561,7 @@ func story_mode() -> void:
 	main.call("show_launch")
 	await frames(3)
 	var focus := main.get_viewport().gui_get_focus_owner()
-	check(focus is Button and (focus as Button).text == "Story Mode", "no story yet: the first button is Story Mode")
+	check(focus is Button and (focus as Button).text == "Play Story", "no story yet: the first button is Play Story")
 	await key(KEY_ENTER)
 	check(screen() is StoryIntro, "Story Mode opens the name screen")
 	await shot("story_01_name_entry")
@@ -569,12 +569,10 @@ func story_mode() -> void:
 	check(edit != null and edit.text == Story.DEFAULT_NAME and edit.has_focus(), "name box starts with Max and is ready to type")
 	edit.text = "Ava"
 	await key(KEY_ENTER)
-	await frames(30)
-	check(dialog_text().contains("Ava"), "the game asks to confirm the name (%s)" % dialog_text())
-	await shot("story_02_name_confirm")
-	await key(KEY_Z)
+	await frames(5)
+	check(bool(screen().get("_in_cutscene")), "Enter on the name starts the story at once, with no extra name check")
 	# Watch the whole cutscene, pressing Z through the lines, and grab a picture of each scene.
-	var wanted := {"comic books": "story_03_cutscene_town", "superheroes were real": "story_04_cutscene_wish", "shooting star": "story_05_cutscene_star",
+	var wanted := {"superheroes were real": "story_04_cutscene_wish", "shooting star": "story_05_cutscene_star",
 		"Six lights": "story_06_cutscene_split", "crazy dream": "story_07_cutscene_morning", "golden gauntlet": "story_08_cutscene_gauntlet", "Are you up": "story_09_cutscene_mom"}
 	var seen := {}
 	var n := 0

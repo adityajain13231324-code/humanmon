@@ -56,7 +56,7 @@ func field_qa() -> void:
 	var intro: Control = main.get("current")
 	button(JOY_BUTTON_A)
 	await frame()
-	check((intro.get("dialog") as DialogueBox).active, "A submits the default name without a keyboard")
+	check(bool(intro.get("_in_cutscene")), "A submits the default name without a keyboard")
 	var story := Story.new_story("Controls QA")
 	Story.set_flag(story, "intro_done")
 	Story.set_flag(story, "start_thought")

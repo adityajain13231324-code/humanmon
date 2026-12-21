@@ -67,12 +67,6 @@ func _run() -> void:
 	expect(intro != null, "launch -> story name form")
 	if intro == null:
 		return
-	intro.call("_on_name", "Ava")
-	await frames(3)
-	expect(intro.dialog.active, "name confirmation opened")
-	await key(KEY_ESCAPE)
-	expect(main.get("current") == intro and not intro.dialog.active and intro.get("_name_panel").visible,
-		"Esc cancels name confirmation back to the editable form")
 	await key(KEY_ESCAPE)
 	expect(main.get("current") != intro and not main.get("current") is StoryIntro, "Esc from the name form returns to title")
 
@@ -81,8 +75,7 @@ func _run() -> void:
 	intro = main.get("current") as StoryIntro
 	intro.call("_on_name", "Ava")
 	await frames(3)
-	await key(KEY_Z)
-	expect(bool(intro.get("_in_cutscene")), "confirming starts the opening sequence")
+	expect(bool(intro.get("_in_cutscene")) and not intro.dialog.active, "BEGIN STORY starts the opening at once, with no extra name check")
 	await key(KEY_ESCAPE)
 	await frames(5)
 	var ow := main.get("current") as OverworldScreen
