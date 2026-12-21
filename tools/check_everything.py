@@ -53,6 +53,7 @@ TESTS = [
     ("chapter2_test.gd", "Chapter 2: the ropeway repair, the ride, Skystep Haven and the Rift Warden", 8),
     ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
     ("battle_music_test.gd", "battle music in every grass area and for every trainer, the Rift Warden's own theme, browser stand-ins", 5),
+    ("cute_sfx_test.gd", "the cute sound effects: Sound style Cute or Classic, their levels, the Sound volume slider", 3),
     ("storm_lesson_test.gd", "Valgrim's lesson on the ropeway: the storm, his supers, the fight you lose, his mercy", 8),
     ("creator_boss_test.gd", "the hidden Creator boss: unlock, the Margin, the mirror match, the void form, UNDO, his voice lines, balance", 10),
     ("hero_specials_test.gd", "SPECIAL MOVES: every hero's 1 PP signature attacks, their rules and their cinematics", 8),

@@ -17,7 +17,7 @@ var content: ContentDB
 var settings := {"reduced_motion": false, "sound": true, "music": true, "music_vol": 80, "sfx_vol": 80,
 	"ambience_vol": 70, "text_speed": "normal", "clock": "game", "weather": true, "hud": true, "partner": false, "partner_v2": true, "fullscreen": false,
 	"battle_theme": "classic", "title_theme": "classic", "battle_speed": SaveGame.DEFAULT_BATTLE_SPEED, "run_style": "toggle", "low_effects": false,
-	"graphics": "quality"}
+	"graphics": "quality", "sfx_style": "cute"}
 ## Levels, XP, unlocked things (see Progression). Loaded from and saved to `save_path`.
 var progress: Dictionary = {}
 var save_path := SaveGame.DEFAULT_PATH
@@ -90,6 +90,12 @@ const SFX_PACK := {
 	"laser": "combat/hero_repulsor_blast", "beam_charge": "combat/hero_repulsor_charge",
 	"web_shot": "combat/hero_web_shot", "widows_bite": "combat/hero_widow_bite",
 }
+## Cute sound effects (ElevenLabs Sound Effects v3, made by tools/make_cute_sfx.py): with OPTIONS > SOUND > Sound style
+## on "cute" (the default) these names play assets/sfx/cute/<name>.wav; "classic" keeps the GBA pack above.
+## Their levels are the "cute/<name>" entries that tools/level_sfx.py writes.
+const SFX_CUTE_DIR := "res://assets/sfx/cute/%s.wav"
+var _sfx_classic := {}   # name -> the Classic file, so the style can switch back without a restart
+var _sfx_style_now := ""
 ## Quieter sounds that play very often.
 const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.0, "step_path_1": -10.0,
 	"step_path_2": -10.0, "step_wood_1": -10.0, "step_wood_2": -10.0, "step_sand_1": -10.0, "step_sand_2": -10.0,
@@ -364,14 +370,17 @@ func _setup_sfx() -> void:
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
 			path = SFX_PACK_DIR % SFX_PACK[n]
 		path = owner_audio("sfx", str(n), path)
-		if not ResourceLoader.exists(path):
+		_sfx_classic[n] = path
+		var chosen := sfx_path(str(n))
+		if not ResourceLoader.exists(chosen):
 			if n in SFX_NAMES:
 				push_warning("missing sound " + path)
 			continue
 		var p := AudioStreamPlayer.new()
-		p.stream = load(path)
+		p.stream = load(chosen)
 		add_child(p)
 		_sfx[n] = p
+	_sfx_style_now = sfx_style()
 	# Menu sounds for every screen: a blip when the arrow keys move the focus, a chirp when a button is pressed.
 	get_viewport().gui_focus_changed.connect(func(_c: Control):
 		for a in ["ui_up", "ui_down", "ui_left", "ui_right"]:
@@ -531,6 +540,7 @@ func apply_settings() -> void:
 		_cancel_music_duck()
 		_music.volume_db = _music_db()
 	var sound := bool(settings.get("sound", true))
+	_apply_sfx_style()
 	for n in _sfx:
 		var p: AudioStreamPlayer = _sfx[n]
 		p.volume_db = sfx_db(n) + _vol_db("sfx_vol")
@@ -802,7 +812,44 @@ func echo_on() -> bool:
 
 
 func sfx_db(sound_name: String) -> float:
+	if is_cute_sfx(sound_name):
+		return float(sfx_levels.get("cute/" + sound_name, 0.0))
 	return float(sfx_levels.get(sound_name, SFX_DB.get(sound_name, 0.0)))
+
+
+## "cute" or "classic" (OPTIONS > SOUND > Sound style).
+func sfx_style() -> String:
+	return "classic" if str(settings.get("sfx_style", "cute")) == "classic" else "cute"
+
+
+## True when this sound plays its cute version: the style is cute and a cute file exists for it.
+func is_cute_sfx(sound_name: String) -> bool:
+	return sfx_style() == "cute" and ResourceLoader.exists(SFX_CUTE_DIR % sound_name)
+
+
+## The file a sound plays under the current Sound style.
+func sfx_path(sound_name: String) -> String:
+	if is_cute_sfx(sound_name):
+		return SFX_CUTE_DIR % sound_name
+	return str(_sfx_classic.get(sound_name, ""))
+
+
+## Swaps the cute and Classic files after the Sound style changes.
+func _apply_sfx_style() -> void:
+	if _sfx_style_now == sfx_style():
+		return
+	_sfx_style_now = sfx_style()
+	for n in _sfx_classic:
+		if not ResourceLoader.exists(SFX_CUTE_DIR % n):
+			continue
+		var path := sfx_path(str(n))
+		if not ResourceLoader.exists(path):
+			continue
+		if not _sfx.has(n):
+			var p := AudioStreamPlayer.new()
+			add_child(p)
+			_sfx[n] = p
+		(_sfx[n] as AudioStreamPlayer).stream = load(path)
 
 
 func sfx(sound_name: String) -> void:

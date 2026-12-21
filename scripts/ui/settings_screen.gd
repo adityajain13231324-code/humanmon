@@ -15,7 +15,7 @@ const INFO := Rect2(87, 313, 466, 24)
 const FONT_SIZE := 14
 const HELP_SIZE := 12
 const TABS := ["SOUND", "TEXT", "DISPLAY", "BATTLE", "CONTROLS"]
-const TAB_ROWS := [[0, 1, 2, 3, 4], [5, 8], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
+const TAB_ROWS := [[0, 1, 2, 3, 19, 4], [5, 8], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -40,6 +40,7 @@ const ROWS := [
 	["graphics", "Graphics", "choice", [["quality", "Quality"], ["balanced", "Balanced"], ["performance", "Performance"]], "Balanced: fewer effects. Performance: fastest, pixel-size text."],
 	["keys", "Change keys", "open", [], "See every action's key and controller button, and pick your own."],
 	["keys_reset", "Reset keys", "reset", [], "Put every key and button back to how the game came."],
+	["sfx_style", "Sound style", "choice", [["cute", "Cute"], ["classic", "Classic"]], "Cute: soft new menu, item and level-up sounds. Classic: the retro set."],
 	["", "Back", "back", [], "Close the options."],
 ]
 

@@ -1063,3 +1063,14 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   but walking into the clock shop without it now has her call you over and hand it to you
   (`ClockspireScenes.tamsin_calls`). The shop door sparkles until you have the key (map sparkles take an optional
   "until:<flag>"), the locked tower door names Tamsin and where her shop is, and the Journal step says the same.
+
+## Cute sound effects (Dec 21 2026)
+- Owner: "we can use cute sound effects aswell" (ElevenLabs). 17 small-moment sounds were made with ElevenLabs on the
+  Starter plan and live in `assets/sfx/cute/` (`tools/make_cute_sfx.py` picks and cuts one take of four for each).
+- New option OPTIONS > SOUND > Sound style: Cute (default) or Classic (the owner's GBA pack, unchanged). It switches at
+  once, without a restart (`Main._apply_sfx_style`), and is saved (`sfx_style`). Sounds with no cute version, such as
+  hits and footsteps, are the same in both styles.
+- The takes were picked by measurement (clean start, tonal, right length), not by ear, so Classic stays one press away.
+- Each cute file gets its own "cute/<name>" level from `tools/level_sfx.py`, on the same loudness targets as the
+  Classic sound it replaces, and the Sound volume slider scales it the same way. Test: `tests/cute_sfx_test.gd`.
+

@@ -112,6 +112,18 @@ def main():
         gain = max(gain, MAX_CUT)
         levels[n] = round(gain, 1)
         report.append((round(loud + gain, 1), n, round(loud, 1), levels[n]))
+    # The cute set (assets/sfx/cute/, Sound style "Cute") gets its own "cute/<name>" entries, same targets.
+    cute_dir = os.path.join(ROOT, "assets", "sfx", "cute")
+    for f in sorted(os.listdir(cute_dir)) if os.path.isdir(cute_dir) else []:
+        if not f.endswith(".wav"):
+            continue
+        n = f[:-4]
+        loud, peak = measure(os.path.join(cute_dir, f))
+        if loud is None:
+            continue
+        gain = max(min(target_for(n) - loud, MAX_PEAK - peak), MAX_CUT)
+        levels["cute/" + n] = round(gain, 1)
+        report.append((round(loud + gain, 1), "cute/" + n, round(loud, 1), levels["cute/" + n]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     data = {"_about": "Volume change in dB per sound effect, made by tools/level_sfx.py. "
                       "main.gd adds the SFX volume setting on top. Re-run the tool after changing a sound.",

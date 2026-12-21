@@ -73,6 +73,7 @@ static func _clean_settings(data: Dictionary) -> Dictionary:
 		"title_theme": ["classic", "coastal"],
 		"run_style": ["toggle", "hold"],
 		"graphics": ["quality", "balanced", "performance"],
+		"sfx_style": ["cute", "classic"],
 	}
 	for key in choices:
 		if typeof(data.get(key)) == TYPE_STRING and choices[key].has(data[key]):
