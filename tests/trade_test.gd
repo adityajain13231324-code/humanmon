@@ -1,10 +1,11 @@
 extends SceneTree
 ## Trading heroes with a friend online (scripts/game/trade.gd, scripts/net/trade_screen.gd, the TRADE request).
-##   1. The swap itself: same team or PC spot, level, XP and moves come along, full HP, no duplicates, never empty.
+##   1. The swap itself: same team or PC spot, level, XP and moves come along, full HP, never empty. Getting a hero
+##      you already have still works: the two copies join into one (the stronger stays).
 ##   2. A whole trade between this game and a friend over the real room server: request, YES, both pick, both
 ##      confirm, the save changes and is saved.
 ##   3. Changing a pick takes CONFIRM back; cancel, the friend cancelling and the friend leaving trade nothing;
-##      a hero the friend already has can't be offered.
+##      a hero the friend already has can still be offered, and one you already have can still come to you.
 ## Needs Node.js. Run:  "$G" --headless --path . -s res://tests/trade_test.gd      (exit code 1 on failure)
 
 const PORT := 18095
@@ -67,7 +68,6 @@ func _part_swap() -> void:
 	check(not (s["humanmons"] as Dictionary).has("goku") and int(s["humanmons"]["iron_man"]["level"]) == 22 and int(s["humanmons"]["iron_man"]["xp"]) == 345, "Goku is gone; Iron Man arrives at level 22 with his XP")
 	check((s["humanmons"]["iron_man"] as Dictionary).get("moves") == rec["mv"], "...and his four moves")
 	check(not (s.get("hp", {}) as Dictionary).has("iron_man") and (s["caught"] as Array).has("iron_man"), "...at full HP, and counted as yours in the Dex")
-	check(Trade.apply(s, "thor", rec) != "" and (s["party"] as Array).has("thor"), "you can't get a hero you already have (nothing changes)")
 	check(Trade.apply(s, "batman", Trade.clean_record(content, {"id": "spider_man", "lv": 5})) != "", "you can't give a hero you don't have")
 	check(Trade.clean_record(content, {"id": "not_a_hero"}).is_empty() and Trade.clean_record(content, {"id": "goku", "lv": 999})["lv"] == Progression.MAX_LEVEL, "fake heroes are refused, levels capped")
 	# a PC hero swaps into its PC slot
@@ -83,7 +83,47 @@ func _part_swap() -> void:
 	Story.give_starter(one, "thor")
 	check(Trade.apply(one, "thor", Trade.clean_record(content, {"id": "goku", "lv": 5})) == "" and one["party"] == ["goku"], "trading your only hero leaves you the new one (never an empty team)")
 	var lst := Trade.offer_list(_story(), ["goku"])
-	check(lst.size() == 2 and not bool(lst.filter(func(o): return o["id"] == "goku")[0]["ok"]), "a hero your friend already has is greyed out")
+	var goku_row: Dictionary = lst.filter(func(o): return o["id"] == "goku")[0]
+	check(lst.size() == 2 and bool(goku_row["ok"]) and bool(goku_row["they_have"]), "a hero your friend already has can still be offered (owner: still be able to trade)")
+	_part_join()
+
+
+## Getting a hero you already have: the two join into one, nothing is lost or doubled.
+func _part_join() -> void:
+	# both in the team: the one you give leaves, your copy stays and the stronger record wins
+	var s := _story()   # thor (starter), goku Lv 14
+	Story.add_caught(s, "iron_man", 10, 5)
+	var strong := Trade.clean_record(content, {"id": "iron_man", "lv": 30, "xp": 12, "mv": Array(Progression.moveset_of({"humanmons": {"iron_man": {"level": 30}}}, content, "iron_man"))})
+	check(Trade.joins_copy(s, "goku", "iron_man") and not Trade.joins_copy(s, "iron_man", "iron_man"), "joins_copy: only when you keep another copy")
+	check(Trade.problem(s, "goku", strong) == "", "getting a hero you already have is allowed now")
+	check(Trade.apply(s, "goku", strong) == "", "Goku for a second Iron Man works")
+	check(s["party"] == ["thor", "iron_man"] and not (s["humanmons"] as Dictionary).has("goku"), "Goku left; the team keeps one Iron Man (%s)" % [s["party"]])
+	check(int(s["humanmons"]["iron_man"]["level"]) == 30 and (s["humanmons"]["iron_man"] as Dictionary).get("moves") == strong["mv"], "the stronger Iron Man (Lv 30) is the one you keep")
+	check(not (s.get("hp", {}) as Dictionary).has("iron_man") and (s["party"] as Array).count("iron_man") == 1 and not (s.get("box", []) as Array).has("iron_man"), "...healed, and only once in the save")
+	# a weaker copy doesn't lower yours
+	var t := _story()
+	Story.add_caught(t, "iron_man", 40, 5)
+	check(Trade.apply(t, "goku", Trade.clean_record(content, {"id": "iron_man", "lv": 3})) == "" and int(t["humanmons"]["iron_man"]["level"]) == 40, "a weaker copy joins yours without lowering its level")
+	# you give a team hero and your copy was in the PC: the copy moves up into that team slot
+	var p := _story()
+	for id in ["iron_man", "captain_america", "spider_man", "batman", "naruto"]:
+		Story.add_caught(p, id, 5, 10)
+	check((p["box"] as Array).has("naruto") and (p["party"] as Array).size() == 6, "setup: Naruto is in the PC")
+	check(Trade.apply(p, "goku", Trade.clean_record(content, {"id": "naruto", "lv": 20})) == "", "trading a team hero for a hero you keep in the PC works")
+	check((p["party"] as Array)[1] == "naruto" and (p["party"] as Array).size() == 6 and not (p["box"] as Array).has("naruto") and Story.box_address(Story.box_layout(p), "naruto").x < 0, "your Naruto moved up into Goku's team slot; the PC slot is empty")
+	# you give a PC hero for a hero in your team: the PC slot empties, the team doesn't change
+	var party_before: Array = (p["party"] as Array).duplicate()
+	var at := Story.box_address(Story.box_layout(p), "batman")
+	check(at.x < 0, "setup: Batman is in the team")
+	Story.add_caught(p, "kratos", 5, 10)
+	check(Trade.apply(p, "kratos", Trade.clean_record(content, {"id": "thor", "lv": 2})) == "" and p["party"] == party_before and not (p["box"] as Array).has("kratos") and not (p["humanmons"] as Dictionary).has("kratos"), "giving a PC hero for one you already have empties the PC slot")
+	# one hero only, and you get the same hero back: it's a straight swap of the two records
+	var one := Story.new_story("Solo")
+	Story.give_starter(one, "thor")
+	check(Trade.apply(one, "thor", Trade.clean_record(content, {"id": "thor", "lv": 33})) == "" and one["party"] == ["thor"] and int(one["humanmons"]["thor"]["level"]) == 33, "Thor for Thor swaps the two Thors")
+	# a save after a join still loads clean
+	var cleaned := Story.clean(p.duplicate(true), content)
+	check((cleaned["party"] as Array).size() == 6 and not (cleaned.get("box", []) as Array).has("naruto"), "the save after a join reads back clean")
 
 
 # ------------------------------------------------------------------ 2 and 3
@@ -163,12 +203,12 @@ func _part_online() -> void:
 	if ts == null:
 		return
 	var thor_btn := ts.find_child("Give_thor", true, false) as Button
-	check(thor_btn != null and thor_btn.disabled, "Thor is greyed out (your friend already has Thor)")
+	check(thor_btn != null and not thor_btn.disabled, "Thor can be offered even though your friend already has Thor")
 	check(ts._confirm.disabled, "CONFIRM waits until both picked")
 	ts.pick("goku")
 	check(await wait_for(func(): return heard.any(func(d): return str(d.get("k", "")) == "tr_pick" and str((d.get("rec", {}) as Dictionary).get("id", "")) == "goku"), 5.0), "your pick reaches the friend, with its level")
 	friend.say({"k": "tr_pick", "rec": iron}, net.my_id)
-	check(await wait_for(func(): return not ts.theirs.is_empty(), 5.0) and ts._their_label.text.contains("Iron Man"), "the friend's offer shows on your screen")
+	check(await wait_for(func(): return not ts.theirs.is_empty(), 5.0) and ts.their_text().contains("Iron Man"), "the friend's offer shows on your screen")
 	ts.confirm()
 	check(ts.my_ok and story["party"].has("goku"), "you confirm: nothing swaps until your friend confirms too")
 	# the friend changes their mind: your CONFIRM is taken back
@@ -192,6 +232,19 @@ func _part_online() -> void:
 	ts.call("_close")
 	await create_timer(0.3).timeout
 	check(not bool(main.get("current").get("busy")), "closing the trade screen lets you walk again")
+
+	# the friend offers a hero you already have: it still shows, and the trade joins the two copies
+	check(await _open_trade(friend, heard, 15, []), "a trade request for a hero you already have comes through")
+	ts = _trade()
+	ts.pick("spider_man")
+	friend.say({"k": "tr_pick", "rec": {"id": "thor", "lv": 40, "xp": 5}}, net.my_id)
+	check(await wait_for(func(): return str(ts.theirs.get("id", "")) == "thor", 5.0), "a hero you already have can be offered to you (it shows)")
+	ts.confirm()
+	friend.say({"k": "tr_ok", "give": "thor", "get": "spider_man"}, net.my_id)
+	check(await wait_for(func(): return ts.finished and ts.result == "traded", 5.0), "the trade for a hero you already have happens")
+	check(story["party"] == ["thor"] and int(story["humanmons"]["thor"]["level"]) == 40 and not (story["humanmons"] as Dictionary).has("spider_man"), "Spider-Man left and your Thor is now the Lv 40 one (%s)" % [story["party"]])
+	ts.call("_close")
+	await create_timer(0.3).timeout
 
 	# you cancel: nothing traded, the friend is told
 	var before := var_to_str([story["party"], story["humanmons"]])
