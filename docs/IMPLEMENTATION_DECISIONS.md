@@ -1099,3 +1099,15 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - Trade: any hero can be traded. Getting a hero you already have joins the two copies (the stronger record stays,
   healed, in your copy's spot; see scripts/game/trade.gd). Messages are unchanged, so old builds stay compatible:
   an old build still ignores an offer of a hero it owns, which only means nothing can be confirmed.
+
+## Story pass after the Dec 21 playtest (Dec 21 2026)
+- Jun leaves after each scene: a talk entry can carry `"leave": [x, y]` (he walks off and fades, `walk_off`) plus a
+  `set` flag that hides him for good (`kogane_jun_left`, `haven_jun_left`, `skysteps_jun_left`); a beaten rival with
+  `"leaves": {"to", "flag"}` walks off after the after-battle lines (`cs_jun_left`). Tamsin moves out to the plaza and
+  Bram to Clockspire once the Clock Warden falls, so neither stands in two places.
+- Clock Room: you step up below the Warden (`FACE_OFF` 7,8) so the scene plays above the talk box; the Warden shakes
+  and fades, and the Warden Echoes rise only after.
+- Clock Warden Lv 29 (was 24). chapter3_balance bands: rushed 5+, usual 35+, a team trained a few levels 65+.
+- The Rift opens (`RiftScenes`, `RiftPortal`): after the Rift Warden, a code-drawn portal over the scar, three short
+  lines that teach RIFT TRAVEL, then Jun's Skysteps lines and he goes. Plays once (the after_scene is taken as it starts).
+- Nurse heal text: "Health and PP are back to full." Chapter 2 and 3 talk tightened (no entry over six lines).

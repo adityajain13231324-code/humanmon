@@ -354,3 +354,8 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 - No Windows .exe: Godot's export templates aren't installed.
 - Chapter 3 third pass: 14 new heroes (see docs/CHAPTER3.md, "New heroes and staged attacks") and staged attacks for every move without an authored clip.
 - Dec 21 2026 (fix/wild): new heroes roam every grass area (more up north), more wild heroes out, full-team catches to the PC quietly, browser songs stream. Next web playtest: confirm battle music in the browser (console shows "music: ...").
+
+
+## Dec 21 2026: story fixes (branch fix/story)
+Jun walks off after his scenes and stays gone; Clock Room scene keeps you on screen; Clock Warden Lv 29; a Rift-opens
+cutscene after the Rift Warden; tighter Chapter 2 and 3 dialogue. Details in docs/IMPLEMENTATION_DECISIONS.md.
