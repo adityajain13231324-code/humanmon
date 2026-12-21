@@ -28,7 +28,7 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
    times, see Captain Wren after the Rift closes, look under the south lookout, sign the Lodge guest book.
 5. **The Skysteps** (`skysteps`): broken islands joined by plank bridges, wild heroes in the long grass (Boba
    Fett, Loki, Edward Elric, and Thor very rarely), two sky trainers (Courier Rook, Ines the Cloud Diver), a Star
-   Salve on the side island, and at the top the stone ring with the **Rift Warden** (Lv 26, raised from 19 on 2026-12-20, boss music, gathers
+   Salve on the side island, and at the top the stone ring with the **Rift Warden** (Lv 24: 19 until 2026-12-20, then 26, then 24 on 2026-12-21, boss music, gathers
    power every third turn for Fold Space: GUARD that turn). Beating it closes the Rift to a thin scar and wakes the
    **Space Stone**. Jun is waiting afterwards with the Chapter 3 hook (the Clockspire up the north rail).
 

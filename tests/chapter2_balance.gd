@@ -14,8 +14,8 @@ const SEEDS := 40
 const POTIONS := 3
 const POTION_BELOW := 0.5
 const STARTERS := ["iron_man", "captain_america", "thor"]
-## Levels as on the maps (data/maps/*.json). Try others without editing: WARDEN=26 ROOK=15 INES=16 "$G" ...
-var WARDEN := int(OS.get_environment("WARDEN")) if OS.get_environment("WARDEN") != "" else 26
+## Levels as on the maps (data/maps/*.json). Try others without editing: WARDEN=24 ROOK=15 INES=16 "$G" ...
+var WARDEN := int(OS.get_environment("WARDEN")) if OS.get_environment("WARDEN") != "" else 24
 var ROOK := int(OS.get_environment("ROOK")) if OS.get_environment("ROOK") != "" else 15
 var INES := int(OS.get_environment("INES")) if OS.get_environment("INES") != "" else 17
 
@@ -51,6 +51,9 @@ func _initialize() -> void:
 		_fight("warden_usual", "USUAL %s Lv17 + Kratos 21 + Spidey 14 + Naruto 14 vs Warden" % st,
 				{st: 17, "kratos": 21, "spider_man": 14, "naruto": 14}, "rift_warden", WARDEN)
 		_fight("", "%s Lv17 alone vs Rift Warden Lv%d" % [st, WARDEN], {st: 17}, "rift_warden", WARDEN)
+		# the team most players bring now: Minato joins at Lv 20 on the Pagoda roof before the Skysteps (info only)
+		_fight("", "WITH MINATO %s Lv17 + Kratos 21 + Minato 20 + Spidey 16 vs Warden" % st,
+				{st: 17, "kratos": 21, "minato": 20, "spider_man": 16}, "rift_warden", WARDEN)
 	for hero: String in ["boba_fett", "loki", "edward_elric", "thor"]:
 		_fight("", "iron_man Lv16 vs wild %s Lv18" % hero, {"iron_man": 16}, "wild", 18, {"wild": hero})
 	print("")

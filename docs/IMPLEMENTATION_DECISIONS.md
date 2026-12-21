@@ -900,6 +900,7 @@ Dojo, Bathhouse and Shrine hall open first. Art and sounds: the owner's Gemini p
   Pagoda floors 1-5 ("Face the guardian?").
 - Owner: Minato on the Pagoda roof "was too ez": Lv 15 -> Lv 20 (map JSON and `Pagoda.FLOORS`). He joins at Lv 20 as before.
 - Owner: "make the rift warden lvl 26": the Skysteps Rift Warden is Lv 26 (was 19). The Warden Echoes in Chapter 3 are unchanged.
+  Then (2026-12-21) "make rift warden 24 then": Lv 24.
 
 ## Walk grids round town buildings (Claude, 2026-12-20, main)
 - The owner's report: on Kogane's dirt road above houses 5 and 6, the step down onto the grass was blocked "far from
