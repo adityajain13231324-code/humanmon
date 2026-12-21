@@ -31,6 +31,11 @@ LOOK = {
     'hw_blue_house': dict(door=0.50, lamps=[(0.61, 0.79)]),
     'hw_brick_house': dict(door=0.49, smoke=(0.20, 0.03), lamps=[(0.63, 0.77)]),   # redrawn Dec 21 2026
     'hw_porch_house': dict(door=0.50, lamps=[(0.61, 0.68)]),                        # redrawn Dec 21 2026
+    # Clockspire kit houses (Gemini, Dec 21 2026): door = door centre, sign = where the name board goes
+    'gem_cs_house_a': dict(door=0.29),
+    'gem_cs_clockshop': dict(door=0.39, sign=(0.52, 0.79), sign_c=(120, 78, 44)),
+    'gem_cs_post': dict(door=0.50, sign=(0.64, 0.75), sign_c=(160, 40, 40)),
+    'gem_cs_mend': dict(door=0.50, sign=(0.50, 0.66), sign_c=(52, 110, 70)),
     'hw_lab': dict(door=0.50, double=True, sign=(0.50, 0.575)),
     'hw_center': dict(door=0.51, sign=(0.51, 0.665), lamps=[(0.31, 0.73), (0.69, 0.73)]),
     'hw_mart': dict(door=0.78, sign=(0.50, 0.32)),

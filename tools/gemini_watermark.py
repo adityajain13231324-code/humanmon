@@ -134,7 +134,9 @@ VANISH_UNSURE = -0.05   # between this and VANISH_OK: printed as 'check by eye'
 #               after adding the star, where the blend can no longer be reversed exactly).
 CONFIRMED = {'12_hopewell_mart': 'undo', '05_town_hall_lobby': 'rebuild', '10_professor_hales_lab': 'undo',
              # pack 2 mood sheet: the star sits on Kenji's vest at (904, 904), the same spot as on sheet B
-             'portraits_sheet_D_moods': 'undo'}
+             'portraits_sheet_D_moods': 'undo',
+             # Clockspire houses sheet 1: the star sits on the Mend house's window box at (904, 904)
+             'clockspire_1': 'undo'}
 POWER = 0.8      # the star's outline: |x|^0.8 + |y|^0.8 <= 1 (measured on the neon arena picture)
 
 
