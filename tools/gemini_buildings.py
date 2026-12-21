@@ -41,6 +41,10 @@ LOOK = {
     'gem_cs_station': dict(door=0.44, sign=(0.59, 0.59), sign_c=(120, 78, 44)),
     'gem_oq_foundry': dict(door=0.50, sign=(0.36, 0.77), sign_c=(90, 70, 50)),
     'gem_oq_workshop': dict(door=0.41, extra=86),
+    'gem_oq_house_1': dict(door=0.50),
+    'gem_oq_house_2': dict(door=0.50),
+    'gem_oq_house_3': dict(door=0.31),
+    'gem_oq_house_4': dict(door=0.68),
     # Skystep Haven kit houses (Gemini, Dec 22 2026)
     'gem_haven_workshop': dict(door=0.47, extra=72, sign=(0.95, 0.73), sign_c=(120, 78, 44)),
     'gem_haven_house_wren': dict(door=0.48),

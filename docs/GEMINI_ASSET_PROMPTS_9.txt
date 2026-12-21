@@ -82,3 +82,12 @@ FISHER'S HOUSE FIX (Dec 20 2026, attach the old kg9_house_fisher.png and kg9_hou
   right half, a rectangular grey stone foundation with two steps. One clean symmetrical hip-and-gable roof, no extra
   roof pieces behind; a straight rectangular plinth. Crisp pixels, no text, flat magenta (#FF00FF) background.
   Then: python tools/use_gemini_fisher_v2.py <picture> and python tools/make_kogane_art.py
+
+
+ROUGH HOUSES REDRAW (Dec 21 to 22 2026, "Humanmon Repository Analysis" chat)
+  Each sheet: the old kit pictures attached, then "Generate an image: redraw all four" with one line per building
+  (storeys, wall, roof colour, details, where the door is, blank sign board for shops), "Absolutely no text, letters
+  or numbers anywhere", "2 by 2 grid with wide gaps on flat solid magenta (#FF00FF), square image". For a straight
+  front view say: "the front wall faces the camera squarely, no side walls visible".
+  Then: python tools/gemini_houses_v2.py <sheet> gem_<kit name> ... ; add LOOK['gem_<kit name>'] (door, sign) in
+  tools/gemini_buildings.py ; python tools/chapter3_kit.py (or chapter2_kit.py) ; rerun the map makers.
