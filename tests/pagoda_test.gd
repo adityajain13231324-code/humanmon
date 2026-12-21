@@ -157,6 +157,18 @@ func _rules(content: ContentDB) -> void:
 	var lost := Pagoda.after_loss(s)
 	_check(lost.size() == 2 and str(s["map"]) == Pagoda.TOWN and s["pos"] == Pagoda.DOOR_POS, "a loss puts you outside the door")
 	_check((s.get("hp", {}) as Dictionary).is_empty() and Pagoda.lit_count(s) == 0 and not Story.has(s, Pagoda.HEALED_FLAG), "healed, and the climb starts again")
+	# floor 3 is a milestone: after its win, a loss picks the climb up on floor 4
+	s["map"] = "pagoda_floor_3"
+	Story.set_flag(s, Pagoda.floor_flag(0))
+	Story.set_flag(s, Pagoda.floor_flag(1))
+	Story.set_flag(s, Pagoda.floor_flag(2))
+	Pagoda.after_win(s, Pagoda.MILESTONE)
+	_check(Story.has(s, Pagoda.MILESTONE_FLAG), "beating the third guardian is a milestone")
+	Pagoda.after_loss(s)
+	_check(Pagoda.lit_count(s) == 3 and Pagoda.floor_won(s, 2) and not Pagoda.floor_won(s, 3), "after the milestone a loss keeps the first three lanterns")
+	_check(Pagoda.enter_ask(s).contains("fourth floor") and Pagoda.leave_ask(s).contains("fourth floor"), "the door and the stairs say the climb picks up on floor 4")
+	var reloaded := Story.clean(s.duplicate(true), content)
+	_check(Pagoda.lit_count(reloaded) == 3, "the milestone survives a save and load")
 	# the roof
 	for i in Pagoda.MAPS.size() - 1:
 		Story.set_flag(s, Pagoda.floor_flag(i))

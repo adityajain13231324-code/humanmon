@@ -2,8 +2,8 @@ class_name Pagoda
 extends RefCounted
 ## The Pagoda Trial in Kogane Crossing (docs/PAGODA_TRIAL_AND_KOGANE_ROOMS_PLAN.md).
 ##
-## Five guardian floors and a roof, climbed in one go. Guardians can't be caught. A loss, the stairs down
-## or quitting the game all start the climb again from the first floor. After floor 5 the keeper heals
+## Five guardian floors and a roof. Guardians can't be caught. A loss, the stairs down or quitting the game
+## start the climb again from the first floor, or from the fourth once floor 3's guardian is beaten (MILESTONE). After floor 5 the keeper heals
 ## your team once. Win on the roof and the final hero (Minato) joins you.
 ##
 ## The climb's progress lives in flags that start with "pagoda_climb_". They only ever exist while you are
@@ -30,8 +30,14 @@ const FLOORS := [
 	{"map": "pagoda_roof", "hall": "The Sky Platform", "stone": "time", "hero": "minato", "level": 20},
 ]
 const MAPS := ["pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof"]
-const ENTER_ASK := "Leaving the Pagoda or losing a battle restarts your climb at the first floor. Begin the climb?"
+const ENTER_ASK := "Leaving or losing restarts at the first floor until you beat the third guardian. Begin the climb?"
 const LEAVE_ASK := "Leave the Pagoda? Your climb will start again from the first floor."
+## Floor 3 is a milestone (playtest review, Dec 21 2026: the full climb was a big wall before Chapter 2): once its
+## guardian is beaten, a lost or left climb picks up on floor 4 with the first three lanterns still lit.
+const MILESTONE := 2
+const MILESTONE_FLAG := "pagoda_halfway"
+const ENTER_ASK_HALFWAY := "Your first three lanterns stay lit: you pick up on the fourth floor. Begin the climb?"
+const LEAVE_ASK_HALFWAY := "Leave the Pagoda? Your climb will pick up again on the fourth floor."
 const NO_SAVE := "You can't save during the climb."
 const NO_CATCH := "This guardian answers to the Pagoda, not to your Stone."
 
@@ -128,6 +134,18 @@ static func reset(story: Dictionary) -> void:
 	for k in flags.keys():
 		if str(k).begins_with(CLIMB):
 			flags.erase(k)
+	if Story.has(story, MILESTONE_FLAG) and not Story.has(story, CLEARED_FLAG):
+		for i in MILESTONE + 1:
+			Story.set_flag(story, floor_flag(i))
+
+
+## What the Pagoda door asks before the climb, and the stairs down during it.
+static func enter_ask(story: Dictionary) -> String:
+	return ENTER_ASK_HALFWAY if Story.has(story, MILESTONE_FLAG) else ENTER_ASK
+
+
+static func leave_ask(story: Dictionary) -> String:
+	return LEAVE_ASK_HALFWAY if Story.has(story, MILESTONE_FLAG) else LEAVE_ASK
 
 
 ## Puts the player outside, in front of the Pagoda door.
@@ -146,6 +164,8 @@ static func clean(story: Dictionary) -> void:
 
 ## Called after a guardian battle is won. Returns the lines to say (the keeper's tea after floor 5).
 static func after_win(story: Dictionary, i: int) -> Array:
+	if i == MILESTONE:
+		Story.set_flag(story, MILESTONE_FLAG)
 	if i == HEAL_AFTER and not Story.has(story, HEALED_FLAG):
 		Story.set_flag(story, HEALED_FLAG)
 		Story.clear_party_hp(story)   # HP and move uses

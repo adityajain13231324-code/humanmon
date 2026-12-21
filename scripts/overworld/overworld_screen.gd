@@ -1431,15 +1431,15 @@ func _pagoda_door_ok(w: Dictionary) -> bool:
 			await dialog.say(["The Pagoda doors are shut. A paper charm reads: \"The roof has been reached.\""])
 			busy = false
 			return false
-		ask = Pagoda.ENTER_ASK
+		ask = Pagoda.enter_ask(story)
 	elif Pagoda.is_inside(map.id) and not Pagoda.is_inside(to) and not bool(w.get("pagoda_done", false)):
-		ask = Pagoda.LEAVE_ASK
+		ask = Pagoda.leave_ask(story)
 	if ask == "":
 		return true
 	busy = true
 	_suspend_movement()
 	_queued_turn = ""
-	if ask == Pagoda.ENTER_ASK:   # a team that can't reach the roof hears why first (it may still climb)
+	if not Pagoda.is_inside(map.id):   # entering: a team that can't reach the roof hears why first (it may still climb)
 		var warn := Pagoda.team_warning_lines(Pagoda.team_warnings(story, main.get("content")))
 		if not warn.is_empty():
 			await dialog.say(warn)
