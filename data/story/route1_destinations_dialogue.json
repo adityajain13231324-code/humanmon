@@ -137,7 +137,7 @@
      ],
      "lines": [
       "I read Tamsin's letter again last night. And the night before. Don't tell her.",
-      "She says she's coming up on the first train in spring. I've told Fen to tidy the workshop. Fen has told me to tidy the workshop."
+      "She's coming up on the first train in spring. I told Fen to tidy the workshop. Fen told me to."
      ]
     },
     {
@@ -145,10 +145,10 @@
       "cs_letter_given"
      ],
      "lines": [
-      "A letter? From... Tamsin. Her writing. I'd know it anywhere, all those tiny tidy letters.",
-      "(Pell reads it slowly. Then he reads it again. He has to take off his glasses at the end.)",
-      "She wrote it at 4:16 that night. 'Pell, I'm fitting Hob's new gear tonight. If it works, the tower will keep perfect time for another hundred years. Come and hear it.'",
-      "...A whole year that letter waited. Thank you. Here, take this. It's not much, but it was my lucky charm on the ropeway."
+      "A letter? From... Tamsin. I'd know those tiny tidy letters anywhere.",
+      "(Pell reads it twice. He has to take his glasses off at the end.)",
+      "She wrote it at 4:16 that night. 'Fitting Hob's new gear tonight, Pell. Come and hear the tower keep perfect time.'",
+      "A whole year that letter waited. Thank you. Here, my lucky charm from the ropeway. You've earned it."
      ],
      "set": [
       "pell_letter_read"
@@ -163,10 +163,10 @@
       "rift_warden_defeated"
      ],
      "lines": [
-      "The Rift's shut and the islands have stopped drifting. My chains went slack for the first time in a week. Lovely sound, a slack chain.",
-      "Your Space Stone's awake now, isn't it? I can see it from here. Blue as a summer sky.",
-      "Now listen. There's an old clock tower up the north rail from Kogane, the Clockspire. My friend Tic-Tac Tamsin keeps it. She hasn't sent a single letter since the star split.",
-      "Tamsin always writes. Always. If you go north... look in on her for me."
+      "The islands have stopped drifting. My chains went slack for the first time in a week. Lovely sound, a slack chain.",
+      "And the Rift lets you through now? Ha! Just don't bring anything back with you.",
+      "Listen. There's a clock tower up the north rail from Kogane. Clockspire. My old friend Tamsin keeps it.",
+      "She writes every week. Not one letter since the star split. If you go north, look in on her for me."
      ]
     },
     {
@@ -174,10 +174,10 @@
       "skysteps_open"
      ],
      "lines": [
-      "The Rift Warden is in the stone ring on the top island. Every hour it pulls the Skysteps a little closer to that tear.",
-      "When it gathers power, brace. GUARD. I've watched it from the workshop window. It folds the air shut like a book.",
-      "And mind your Stones. Power heroes just get folded up there. A Mind hero sees the folds coming, and a full team gives you room to breathe.",
-      "Oona at the tent will patch you up between tries. Ade sells potions. Don't let him sell you a cloud in a jar. It's just a jar."
+      "The Rift Warden waits in the stone ring on the top island. It's dragging the Skysteps into that tear.",
+      "When it gathers power, GUARD. I've watched it fold the air shut like a book.",
+      "Power heroes get folded flat up there. Bring a Mind hero, and a full team.",
+      "Oona patches you up between tries. Ade sells potions. Not the cloud in a jar. It's just a jar."
      ]
     },
     {
@@ -185,13 +185,12 @@
       "skysteps_open"
      ],
      "lines": [
-      "So YOU'RE the one who fixed my ropeway! Gear, brake, cable. In the right order, too. Tetsu said you had good hands. He didn't say they were this small.",
-      "I'm Pell. I built the ropeway, the Haven bridges and most of the things that squeak up here.",
-      "Long story short. When the star split, ink rained up here for a whole night. The Inkfall. It broke the big island into pieces. Those are the Skysteps.",
-      "The night the Pagoda lit, the sky above the old stone ring tore open. A Rift. And something came through it. A Warden, like the one in the cave.",
-      "Every hour it pulls the islands toward that tear. My anchor chains are all that's keeping the Haven where it is. They're creaking.",
-      "That gauntlet of yours. The blue Stone is dim, isn't it? The Space Stone. I'd bet my workshop that Warden is sitting on what wakes it.",
-      "Go on. Tell Nell at the north bridge I said you can pass. And come back in one piece. Ideally the same piece."
+      "So YOU fixed my ropeway! Gear, brake, cable, in the right order too. I'm Pell. I built most things up here that squeak.",
+      "When the star split, ink rained up here all night. It broke the big island into pieces. Those are the Skysteps.",
+      "The night the Pagoda lit, the sky over the old stone ring tore open. A Rift. And a Warden came through it.",
+      "It's pulling the islands into that tear. My anchor chains are all that's holding the Haven, and they're creaking.",
+      "Your gauntlet's blue Stone is dim. The Space Stone. I'd bet my workshop that Warden is sitting on what wakes it.",
+      "Tell Nell at the north bridge I said you can pass. And come back in one piece. Ideally the same piece."
      ]
     }
    ]
@@ -420,8 +419,8 @@
     }
    ],
    "after_battle": [
-    "The Warden folds in on itself, like a letter being closed. The stones around it drop and roll to your feet.",
-    "Behind it, the Rift shrinks to a thin silver line. The wind stops. Every prayer flag on the island hangs still for one long breath."
+    "(The Rift Warden folds in on itself, smaller and smaller, like a letter creased too many times.)",
+    "(The stones around it drop and roll to your feet. Every prayer flag on the island hangs still.)"
    ]
   },
   "skysteps_jun": {
@@ -518,10 +517,9 @@
       "tower_windmill_fixed"
      ],
      "lines": [
-      "You melted it! I've been stuck in here since the night the wind came. I ate all my biscuits on the first day.",
-      "Hang on, the brake! Gramps says pull it twice, then once more for luck.",
-      "Pip hauls on the brake lever. CLUNK. CLUNK. ...CLUNK.",
-      "Up above, the sails shiver, shake off the last of the ink and start to turn. The whole tower creaks happily.",
+      "You melted it! I've been stuck in here since the wind came. I ate all my biscuits on day one.",
+      "The brake! Gramps says pull it twice, then once more for luck.",
+      "(Pip hauls on the brake lever. CLUNK. CLUNK. ...CLUNK. Up above, the sails shake off the ink and turn.)",
       "There. Brake's set. Now the cable can't run away when you lift it. Go tell Dagny!"
      ]
     },
@@ -1007,13 +1005,11 @@
      ],
      "lines": [
       "You're the one who climbed the Pagoda. Good. I need someone who isn't scared of ink.",
-      "The night the lanterns lit, the sky over the Skysteps tore open. A Rift. A wind came out of it, and ink rode that wind straight down my cable.",
-      "Old Pell built this ropeway forty years ago. He's been stuck up in Skystep Haven since that night. This morning a kite came down with a letter tied to it.",
-      "Here, read it. Mind the cat hair.",
-      "\"Tetsu. Three towers hold the cable: the GEARHOUSE, the WINDMILL and the ANCHOR CAGE. The ink has fouled all three.\"",
-      "\"Gear first, brake second, cable last. Do it in that order or the cable runs away with you. And feed my cat. - Pell.\"",
-      "I can't leave the station. If the wind takes the car with nobody on the brake, we lose it off the mountain.",
-      "So you go. The Cable Trail starts past the barrier, east along the cliff. I've untied the rope for you."
+      "The night the lanterns lit, the sky over the Skysteps tore open. Ink rode the wind straight down my cable.",
+      "Old Pell's been stuck up in Skystep Haven since. This morning a kite came down with a letter. Here, read it.",
+      "\"Tetsu. The ink has fouled all three towers: the GEARHOUSE, the WINDMILL and the ANCHOR CAGE.\"",
+      "\"Gear first, brake second, cable last, or the cable runs away with you. And feed my cat. - Pell.\"",
+      "I can't leave the station. So you go. The Cable Trail starts past the barrier, east along the cliff."
      ]
     },
     {
@@ -1530,11 +1526,9 @@
    "talk": [
     {
      "lines": [
-      "Welcome to the Pagoda Trial. Five floors, five guardians, and one more waiting on the roof.",
-      "Each guardian holds a Stone's colour. Beat them and the red rope on their stairs falls.",
-      "Every floor is a different Stone, all six by the roof. Bring a mixed team: one colour alone will not reach the top.",
-      "No saving on the way up, and no tea until the fifth floor is won.",
-      "If your team falls, you wake at my door and the climb starts over. The stairs down end your climb too."
+      "Welcome to the Pagoda Trial. Five floors, five guardians, and one more on the roof.",
+      "Every floor is a different Stone. Bring a mixed team: one colour alone won't reach the top.",
+      "No saving on the way up. If your team falls, or you take the stairs down, the climb starts over."
      ]
     }
    ]
@@ -1691,9 +1685,9 @@
     },
     {
      "lines": [
-      "I train out here after dojo. The heroes in this grove are the fastest I've ever seen. They move through the bamboo like it isn't there.",
-      "Some come straight at you for a fight. Others slip away if you walk right up to them. Try coming from the side.",
-      "At night there's one with a mask who naps in the tall grass. And once, just once, I saw someone with red eyes watching from the stream."
+      "I train out here after dojo. The heroes in this grove move through the bamboo like it isn't there.",
+      "Some charge straight at you. Others slip away if you walk right up. Try coming from the side.",
+      "At night a masked one naps in the tall grass. And once I saw red eyes watching from the stream."
      ]
     }
    ]

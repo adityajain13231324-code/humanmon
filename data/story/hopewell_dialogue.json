@@ -100,14 +100,14 @@
   "nurse_heal": {
    "prompt": "Shall I restore your Humanmon?",
    "start": [
-    "Okay, I'll take your partner for a few seconds."
+    "Okay, I'll take your team for a moment."
    ],
    "done": [
-    "[happy] Thank you for waiting! Your Humanmon is fighting fit.",
-    "We hope to see you again!"
+    "[happy] All done! Health and PP are back to full.",
+    "Come back any time."
    ],
    "declined": [
-    "We hope to see you again!"
+    "Come back any time."
    ]
   },
   "home_heal": [

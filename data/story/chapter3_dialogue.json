@@ -44,10 +44,10 @@
     },
     {
      "lines": [
-      "You came up from Kogane? On foot? Ha! Kenta said someone might.",
-      "I'm Bram, foreman of what's left of the North Rail. Three spans between us and Clockspire, and every one of them is broken.",
-      "One: something eats the planks at the creek. Two: the gorge bridge is gone. Three: a cart ran away near the top and jammed the cutting.",
-      "Help us, and you'll be the first through to Clockspire in a year."
+      "Came up from Kogane? On foot? Ha! Kenta said someone might.",
+      "I'm Bram, foreman of what's left of the North Rail. Three spans to Clockspire, and every one is broken.",
+      "The creek planks keep getting eaten. The gorge bridge is gone. And a runaway cart jammed the cutting up top.",
+      "Help us out, and you'll be the first through to Clockspire in a year."
      ],
      "set": [
       "rail_quest_started"
@@ -60,8 +60,7 @@
    "talk": [
     {
      "lines": [
-      "Sit, sit. Stew's hot. Your heroes look half-starved.",
-      "There. Everyone's fed and fixed up. Off you go, love."
+      "Sit, sit. Stew's hot. Your heroes look half-starved."
      ],
      "event": "nurse_heal"
     }
@@ -398,16 +397,15 @@
       "clock_warden_defeated"
      ],
      "lines": [
-      "Hold still. There. Everyone's patched up.",
-      "Funny thing: nobody in town got a single cold all year. I'll miss that."
+      "Funny thing: nobody in town caught a cold all year. I'll almost miss it.",
+      "Now, let's see your team."
      ],
      "event": "nurse_heal"
     },
     {
      "lines": [
-      "Bring them here, I'll fix them up. Healing still works, even if the clocks don't.",
-      "Going up the tower? Take someone with a Soul or Reality Stone. Time hits a Mind or Space hero very hard.",
-      "There. Good as new. Well, good as 4:17."
+      "Bring them here. Healing still works, even if the clocks don't.",
+      "Going up the tower? That thing is strong. Train up a bit first, and take a Soul or Reality hero."
      ],
      "event": "nurse_heal"
     }
@@ -437,10 +435,10 @@
     },
     {
      "lines": [
-      "Welcome to Clockspire! Home of the finest clocks in the land and... currently... the stillest.",
-      "Everything stopped at 4:17 the night the star split. Most people don't even notice. They just keep living the same minute.",
+      "Welcome to Clockspire! Finest clocks in the land, and right now, the stillest.",
+      "Everything stopped at 4:17 the night the star split. Most folk don't even notice. They just live the same minute.",
       "If anyone knows what happened, it's Tamsin at the clock shop. West side of the plaza.",
-      "And mind the Old Quarter through the west gate. The children there have been playing hide-and-seek for a year. Nobody has found anybody."
+      "And mind the Old Quarter. The kids there have played hide-and-seek for a year. Nobody's found anybody."
      ]
     }
    ]
@@ -529,17 +527,16 @@
      ],
      "lines": [
       "The Clock Room is at the top of the Stopped Tower. Climb past the gears.",
-      "If it winds up, brace yourself. And if its hands start to spin backwards, don't waste your best hit. It'll just undo it.",
-      "One more thing. Time can't get much grip on Soul or Reality heroes. There's a girl talking to the flowers in the Clock Garden who might help, if you ask nicely."
+      "If it winds up, brace. If its hands spin backwards, save your best hit. It'll only undo it.",
+      "Time can't get a grip on Soul or Reality heroes. Ask the girl talking to the flowers in the Clock Garden."
      ]
     },
     {
      "lines": [
-      "A customer! A real one! With a face that's not stuck halfway through a sentence!",
+      "A customer! A real one, with a face that isn't stuck mid-sentence!",
       "Pell sent you? Oh, the old goat. Of course he did.",
-      "I'm Tamsin. I keep the clocks. Or I did, until the night the star split. At 4:17 every clock in town stopped, and the town forgot how to move on.",
-      "I only noticed because I was inside, with all these clocks. A hundred of them all stopped at once. Loudest silence you ever heard.",
-      "Something lives in the tower clock now. It's holding the minute still. Here, take my key. The great door is the only way up."
+      "I'm Tamsin. I keep the clocks. At 4:17 the night the star split, every clock in town stopped. So did the town.",
+      "Something lives in the tower clock now, holding that minute still. Here, take my key. The great door is the only way up."
      ],
      "set": [
       "tower_key"
@@ -1097,8 +1094,8 @@
     {
      "lines": [
       "Evening, traveller. Well, afternoon. Well, a quarter past four. It's always a quarter past four.",
-      "I'm the lamplighter, but it never gets dark any more. I just polish the lamps and wait.",
-      "If you're after a puzzle, the kids play in the Hedge Maze across my bridge. And old Hob lives over the broken one. Nobody can reach him."
+      "I'm the lamplighter, but it never gets dark any more. So I polish the lamps and wait.",
+      "The kids play in the Hedge Maze over my bridge. Old Hob lives past the broken one. Nobody can reach him."
      ]
     }
    ]
@@ -1121,10 +1118,10 @@
       "clock_warden_defeated"
      ],
      "lines": [
-      "You did it! I heard the bells from here. Forty years I've lived under that clock and I never loved it more.",
-      "Did Tamsin tell you? She thinks it was her fault. She climbed up to fit my new gear at 4:16 that night. Then the ink came through the clock face and swallowed the minute.",
+      "You did it! I heard the bells from here. Forty years under that clock and I never loved it more.",
+      "Tamsin thinks it was her fault. She was fitting my new gear at 4:16 when the ink came through the clock face.",
       "It wasn't her. The ink wanted a minute to keep, and it took the closest one. Tell her that.",
-      "You came the hard way, didn't you? I'll put planks over the gap so you can walk back like a normal person."
+      "I'll put planks over the gap so you can walk back like a normal person."
      ],
      "set": [
       "oq_hob_told",
@@ -1143,10 +1140,10 @@
     {
      "lines": [
       "Well! A visitor! Nobody's crossed to my yard since the bridge fell in.",
-      "I'm Hob. I built the tower's clockwork, forty years ago. Every gear in it came off that bench.",
-      "The night the star split, I watched ink pour down the tower like rain going the wrong way. Then the clock stopped, and it never started again.",
-      "Something in the clock is keeping that minute. Holding it like a child holds a sweet. If you're going up there, be careful. It knows my clockwork better than I do now.",
-      "Oh, and you won't want to blink back every time. I'll throw some planks over the gap for you. There. Mind the third one."
+      "I'm Hob. I built the tower's clockwork forty years ago. Every gear came off that bench.",
+      "The night the star split, ink poured down the tower like rain going the wrong way. The clock hasn't moved since.",
+      "Something up there is holding that minute like a child holds a sweet. Careful. It knows my clockwork better than I do.",
+      "And you won't want to blink back every time. I'll throw some planks over the gap. There. Mind the third one."
      ],
      "set": [
       "oq_hob_met"
@@ -1315,9 +1312,9 @@
      ],
      "lines": [
       "Shh! Oh... sorry. Habit. Welcome to the Grand Library of Clockspire. I'm Odile, the Archivist.",
-      "The night the clocks stopped, the Chronicle of the Stopped Hour fell from my desk. Three of its pages blew up the stairs into the Stacks.",
-      "Since then the shelves up there have done the strangest thing. They move with the hour on the great clock.",
-      "I'm too old to go chasing shelves. Would you find my three pages? Turn the clock, follow the shelves, and mind the red book."
+      "The night the clocks stopped, three pages of the Chronicle blew up the stairs into the Stacks.",
+      "Since then the shelves up there move with the hour on the great clock.",
+      "I'm too old to chase shelves. Would you find my pages? Turn the clock, follow the shelves, and mind the red book."
      ]
     }
    ]

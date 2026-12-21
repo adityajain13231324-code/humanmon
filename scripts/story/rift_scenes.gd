@@ -65,7 +65,12 @@ static func after(main: Node, ow: Control) -> void:
 	# 1. The Warden folds up like paper and is gone; its Stone's light flies into your gauntlet.
 	main.call("sfx", "hit_weak")
 	ow.set("cam_shake", 0.0 if quick else 3.0)
-	await dialog.say(["(The Rift Warden folds in on itself, smaller and smaller, like a letter creased too many times.)"])
+	var folds: Array = []
+	if text != null:
+		folds = ((text.section("npcs").get(WARDEN, {}) as Dictionary).get("after_battle", []) as Array).duplicate()
+	if folds.is_empty():
+		folds = ["(The Rift Warden folds in on itself, smaller and smaller, like a letter creased too many times.)"]
+	await dialog.say(folds)
 	if w != null:
 		if not quick:
 			var fold := w.create_tween().set_parallel()
