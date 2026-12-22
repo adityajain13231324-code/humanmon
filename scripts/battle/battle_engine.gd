@@ -6,6 +6,7 @@ extends RefCounted
 ##   1. You pick FIGHT (a move), GUARD (Block / Dodge / Counter), SPECIAL (Transform), TEAM (switch) or ITEMS.
 ##      The enemy picks its move.
 ##   2. A switch, item or Transform happens first, then Guard, then attacks: the faster fighter (higher SPD) hits first.
+##      TRANSFORM is picked together with a move, so the new form attacks in the same turn.
 ##      If SPD is equal, your Humanmon goes first. A knocked-out fighter does not get to attack.
 ##   3. If the enemy is knocked out, the next enemy comes out. If yours is, you pick who goes next.
 ## Damage works like Pokemon (Gen 3+):
@@ -375,7 +376,8 @@ static func attack_luck(state: BattleState, actor: Fighter, salt: String) -> Dic
 # ------------------------------------------------------------------ choices
 
 ## The FIGHT menu: [{"move": MoveDef, "pp": int, "enabled": bool}]. Shows Wild Swing only when every move is used up.
-static func move_options(state: BattleState) -> Array:
+## as_transformed: show what the moves become in the form (FIGHT after SPECIAL > TRANSFORM, before it happens).
+static func move_options(state: BattleState, as_transformed := false) -> Array:
 	var f := state.fighter(0)
 	var out: Array = []
 	if not state.training and f.out_of_moves():
@@ -383,7 +385,7 @@ static func move_options(state: BattleState) -> Array:
 		return out
 	for mid in f.moves:
 		var o := {"move": state.content.get_move(mid), "pp": int(f.pp[mid]), "enabled": (state.training or int(f.pp[mid]) > 0)}
-		var up := state.content.form_move(f.def.id, mid, f.transformed)
+		var up := state.content.form_move(f.def.id, mid, f.transformed or as_transformed)
 		if up != mid:
 			o["as"] = state.content.get_move(up)   # shown in FIGHT while transformed; the button still sends mid
 		out.append(o)
@@ -485,7 +487,7 @@ static func special_options(state: BattleState) -> Array:
 	var f := state.fighter(0)
 	if f.def.special_group != "jutsu" or f.def.transform_name != "":
 		var reason := check_action(state, {"kind": "transform"})
-		var info := "Costs %d HP. Attack x1.5%s for the rest of the battle. Once per battle." % [transform_cost_now(state, f), form_perk_text(state.content, f.def.id)]
+		var info := "Costs %d HP. Attack x1.5%s for the rest of the battle, and you still attack this turn. Once per battle." % [transform_cost_now(state, f), form_perk_text(state.content, f.def.id)]
 		if f.def.transform_name != "":
 			info = ("Becomes %s. " % f.def.transform_name) + info
 		var name := "TRANSFORM"
@@ -779,6 +781,9 @@ static func check_action(state: BattleState, action: Dictionary) -> String:
 				return "%s has already transformed." % f.def.name
 			if f.hp <= transform_cost_now(state, f):
 				return "Not enough HP to transform (needs more than %d)." % transform_cost_now(state, f)
+			if action.has("move"):
+				# TRANSFORM rides along with an attack: the move is checked like a normal FIGHT pick
+				return check_action(state, {"kind": "move", "move": action["move"]})
 			return ""
 		"item":
 			var iid := str(action.get("item", ""))
@@ -988,7 +993,9 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			var perks := form_perk_text(state.content, tf.def.id).trim_prefix(", ")
 			if perks != "":
 				ev.append(_ev("tip", "Tip: %s also brings its own power: %s." % [tf.def.transform_name, perks], {}))
-			ev.append(_ev("tip", "Tip: From now on TRANSFORM costs %d%% of max HP and works once per battle. Save it for a long fight." % TRANSFORM_COST_PERCENT, {}))
+			ev.append(_ev("tip", "Tip: From now on TRANSFORM costs %d%% of max HP and works once per battle. You still attack the same turn." % TRANSFORM_COST_PERCENT, {}))
+		if action.has("move") and not state.training:
+			kind = "move"   # the form strikes right away with the move picked alongside TRANSFORM
 	# 2. Guard next.
 	if kind == "guard" and _can_act_through_sleep(state.fighter(0), ev):
 		var g := state.fighter(0)

@@ -91,7 +91,7 @@ var _cursor := Rect2()                 # the gold highlight glides to the focuse
 var _menu_born := -10.0                # when the current menu opened: its cards slide up into place
 var _move_head: Dictionary = {}        # move menus: the info header chips {stone, power, heal, bonus, uses}
 var _learn_card: Dictionary = {}       # Forget which move?: the focused move, shown big on the right {m, special, new}
-const MOVE_MODES := ["fight", "batmobile", "jutsu", "arts", "item_move"]
+const MOVE_MODES := ["fight", "transform_fight", "batmobile", "jutsu", "arts", "item_move"]
 const HEAD_H := 18.0                   # move menus: the chip row above the description
 var _team_prompt := ""
 var _popups: Array = []                # floating damage numbers: {text, pos, t, col}
@@ -2319,20 +2319,22 @@ func _show_ring(names: Array, cbs: Array) -> void:
 	(buttons[0] as Button).grab_focus()
 
 
-func _show_fight() -> void:
-	mode = "fight"
+func _show_fight(with_transform := false) -> void:
+	mode = "transform_fight" if with_transform else "fight"
 	_clear_menu()
 	_msg.text = ""
 	_move_layout()
 	var buttons: Array = []
-	var opts := BattleEngine.move_options(state)
+	# TRANSFORM rides along with an attack: the form's moves are shown and the pick is sent with the transform
+	var opts := BattleEngine.move_options(state, with_transform)
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var m: MoveDef = o["move"]
 		var shown: MoveDef = o.get("as", m)   # a transformed form's powered-up version
 		var pp := int(o["pp"])
 		var r := _item_slot(i, opts.size())   # more than four moves: three slimmer rows
-		var b := _button(shown.name, r.position, r.size, _do_action.bind({"kind": "move", "move": m.id}), bool(o["enabled"]), "card",
+		var act := {"kind": "transform", "move": m.id} if with_transform else {"kind": "move", "move": m.id}
+		var b := _button(shown.name, r.position, r.size, _do_action.bind(act), bool(o["enabled"]), "card",
 			Stones.color(shown.stone), "UNL." if state.training else ("%d/%d" % [pp, m.pp] if pp >= 0 else "--"))
 		b.tooltip_text = shown.full_name + "\n" + shown.description
 		_uses_meta(b, pp, m.pp)
@@ -2341,8 +2343,26 @@ func _show_fight() -> void:
 		buttons.append(b)
 	_grid(buttons, 2)
 	var back := _add_menu_back(buttons, 2)
-	if _focus_first(buttons) == null:
+	var first := _focus_first(buttons)
+	if first == null:
 		back.grab_focus()
+	if with_transform:
+		_msg.text = "Transform and strike! Pick %s's move." % _transform_form_name(state.fighter(0))
+
+
+static func _transform_form_name(f: Fighter) -> String:
+	return f.def.transform_name if f.def.transform_name != "" else f.def.name
+
+
+## SPECIAL > TRANSFORM: outside training the form strikes the same turn, so pick its move first.
+func _pick_transform() -> void:
+	if _busy:
+		return
+	var err := BattleEngine.check_action(state, {"kind": "transform"})
+	if err != "" or state.training or state.double:
+		await _do_action({"kind": "transform"})
+		return
+	_show_fight(true)
 
 
 ## Owner rule (ideas.txt): the effect of a move on the enemy is NOT shown before you pick it.
@@ -2445,7 +2465,9 @@ func _show_special(focus_id: String = "") -> void:
 		var o: Dictionary = opts[i]
 		var id := str(o["id"])
 		var cb := _do_action.bind({"kind": id})
-		if id == "batmobile":
+		if id == "transform":
+			cb = _pick_transform
+		elif id == "batmobile":
 			cb = _show_batmobile
 		elif id == "jutsu":
 			cb = _show_jutsu
@@ -3099,6 +3121,9 @@ func _cancel_menu() -> bool:
 		"teamup":
 			_sfx("menu_back")
 			_show_special("teamup")
+		"transform_fight":
+			_sfx("menu_back")
+			_show_special("transform")
 		"batmobile", "jutsu", "arts":
 			_sfx("menu_back")
 			_show_special(mode)

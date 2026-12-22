@@ -52,7 +52,7 @@ func pick(v: BattleState, rng: RandomNumberGenerator) -> Variant:
 			if f.alive():
 				alive.append(f.index)
 		return alive[rng.randi_range(0, alive.size() - 1)]
-	var tries: Array = [{"kind": "ultimate"}, {"kind": "transform"}, {"kind": "guard", "style": ["block", "dodge", "counter"][rng.randi_range(0, 2)]},
+	var tries: Array = [{"kind": "ultimate"}, {"kind": "transform", "move": (v.fighter(0).moves as Array)[0] if not v.fighter(0).moves.is_empty() else ""}, {"kind": "guard", "style": ["block", "dodge", "counter"][rng.randi_range(0, 2)]},
 			{"kind": "switch", "to": rng.randi_range(0, v.teams[0].size() - 1)}]
 	for t: Dictionary in tries:
 		if rng.randf() < 0.25 and BattleEngine.check_action(v, t) == "":
@@ -138,6 +138,15 @@ func _part_lockstep() -> void:
 	var before := int(s.fighter(1).pp[mid])
 	VersusBattle.take_turn(s, [{"kind": "guard", "style": "block"}, {"kind": "move", "move": mid}])
 	check(int(s.fighter(1).pp[mid]) == before - 1 or s.fighter(1).status == "stun", "the friend's side spends a move's use too")
+	# TRANSFORM goes with a move: the new form transforms and attacks in the same turn
+	var tv := VersusBattle.create(content, spec("A", ["goku"], 20), spec("B", ["thor"], 20), 9)
+	var gmid: String = tv.fighter(0).moves[0]
+	var gpp := int(tv.fighter(0).pp[gmid])
+	var tev := VersusBattle.take_turn(tv, [{"kind": "transform", "move": gmid}, {"kind": "guard", "style": "block"}])
+	var types: Array = tev.map(func(e): return str(e["type"]))
+	check(tv.fighter(0).transformed and types.has("transform"), "TRANSFORM with a move transforms first")
+	check(int(tv.fighter(0).pp[gmid]) == gpp - 1, "...and the move is used the same turn")
+	check(VersusBattle.clean_action(s, 0, {"kind": "transform", "move": "not_a_move"}).get("move", "") == "", "a TRANSFORM with a move the hero doesn't know stays a plain TRANSFORM")
 	check(VersusBattle.clean_action(s, 0, {"kind": "item", "item": "small_potion"})["kind"] == "move", "items aren't allowed: a bag pick becomes a move")
 	check(VersusBattle.clean_action(s, 0, "nonsense")["kind"] == "move", "a broken pick becomes a move")
 	check(VersusBattle.clean_spec(content, {"ids": ["goku", "goku", "not_a_hero"], "lv": {"goku": 999}})["lv"]["goku"] == Progression.MAX_LEVEL, "a team from the network is cleaned (no repeats, no fakes, levels capped)")

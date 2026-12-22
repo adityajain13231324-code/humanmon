@@ -284,10 +284,16 @@ func _lesson_on_screen() -> void:
 	fo = b.get_viewport().gui_get_focus_owner()
 	_check(fo is Button and str((fo as Button).get_meta("special_id", "")) == "transform", "SPECIAL opens on TRANSFORM")
 	_check(str((b.get("_side_info") as RichTextLabel).text).contains("Free this time"), "the menu says this one is free")
-	b.call("_do_action", {"kind": "transform"})
-	await _settle(b)
+	(fo as Button).pressed.emit()
+	await process_frame
+	_check(str(b.get("mode")) == "transform_fight", "TRANSFORM opens the move list for the form's strike")
 	var st: BattleState = b.get("state")
+	var strike: String = st.fighter(0).moves[0]
+	var pp_before := int(st.fighter(0).pp[strike])
+	b.call("_do_action", {"kind": "transform", "move": strike})
+	await _settle(b)
 	_check(st.fighter(0).transformed and st.tutorial_transformed, "the hero transformed in the lesson")
+	_check(int(st.fighter(0).pp[strike]) == pp_before - 1 or st.result != "", "the form struck in the same turn")
 	_check(not bool(b.call("_coaching_transform")), "the coaching stops once you transform")
 	(pair[0] as Node).queue_free()
 	await process_frame

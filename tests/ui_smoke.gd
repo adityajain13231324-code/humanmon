@@ -317,6 +317,8 @@ func run() -> void:
 	check((screen().get("_side_info") as RichTextLabel).text.contains("War Machine Armor"), "Transform info names the new form")
 	await shot("13_special_menu")
 	await key(KEY_Z)
+	check(mode() == "transform_fight", "TRANSFORM asks which move the new form strikes with (got %s)" % mode())
+	await key(KEY_Z)
 	check(msg().contains("transforms"), "Transform message (got '%s')" % msg())
 	await frames(40)
 	await shot("14_transformed")

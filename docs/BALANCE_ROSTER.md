@@ -54,6 +54,24 @@ was a Boba Fett change that did the same to the Lamplighter Twins.
 The Chapter 1 to 3 fight tests still pass. The Lamplighter Twins fight (iron_man team) went from 48% to 45% wins, the
 bottom of its 45-100% band, because the twins use Loki.
 
+## TRANSFORM no longer costs a turn (2026-12-22)
+
+From the outside review: TRANSFORM is now picked together with a move (SPECIAL > TRANSFORM, then the move), so the
+new form attacks in the same turn. The HP cost (20%), the x1.5 attack and once per battle are unchanged. Friend
+battles work the same way. Training keeps its free form switch.
+
+TRANSFORM on turn 1 vs never (level 30, 6 seeds, the study at the end of `tests/balance_roster.gd`):
+
+| | average | lowest | highest |
+| --- | --- | --- | --- |
+| Before (transforming takes the turn) | +0.7 | -5.1 (Spider-Man) | +11.8 (Edward) |
+| Now (transform + move) | +10.5 | -1.3 (Batman Arkham) | +35.5 (Edward) |
+
+`TRANSFORM_ALONE=1` runs the old way for comparison. Costs of 25 / 30 / 35% were tried: average +8.1 / +6.0 / +3.3,
+but the biggest gains barely move (Edward +32 / +31 / +26, Thor +29 / +27 / +19) while the weakest forms go
+negative, so the cost stayed at 20%.
+
 ## Open (owner's call)
 
-- TRANSFORM: costing no turn, or less HP, would make it worth using in short fights.
+- Edward (+35), Thor (+30) and Captain America (+24) gain the most from TRANSFORM now: their forms add stat stages
+  (Thor's +1 SPD lets him go first the same turn). Softening those form perks is the lever if they feel too strong.

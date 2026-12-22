@@ -27,6 +27,7 @@ var _heroes: Array[String] = []
 var _stats := {}          # hero -> {pw, pg, ww, wg, turns, ult, ult_dmg, moves{}}
 var _battles := 0
 var _transform_first := false
+var _transform_deltas: Array = []
 var ARTS := OS.get_environment("ARTS") != "0"   # use the SPECIAL MOVES (ARTS=0 plays without them)
 var _draws := 0
 
@@ -117,6 +118,11 @@ func _player_action(s: BattleState) -> Dictionary:
 	if s.phase == "replace":
 		return {"kind": "switch", "to": BattleEngine.auto_replacement(s)}
 	if _transform_first and s.turn == 1 and BattleEngine.check_action(s, {"kind": "transform"}) == "":
+		# TRANSFORM goes with the autopilot's attack (the form strikes the same turn); TRANSFORM_ALONE=1 = the old turn-long transform
+		var pick := BattleEngine.auto_action(s)
+		if OS.get_environment("TRANSFORM_ALONE") != "1" and str(pick.get("kind", "")) == "move" \
+				and BattleEngine.check_action(s, {"kind": "transform", "move": pick["move"]}) == "":
+			return {"kind": "transform", "move": pick["move"]}
 		return {"kind": "transform"}
 	if BattleEngine.check_action(s, {"kind": "ultimate"}) == "":
 		return {"kind": "ultimate"}
@@ -240,7 +246,7 @@ func _report(lv: int) -> void:
 			_fails.append("Lv%d %s score %.1f" % [lv, r["h"], r["score"]])
 
 
-## Is TRANSFORM worth a turn and 20% HP? Each hero that can transform fights everyone at level 30, once
+## Is TRANSFORM worth its HP cost? Each hero that can transform fights everyone at level 30, once
 ## transforming on the first turn and once not, with the same luck.
 func _transform_study() -> void:
 	print("")
@@ -262,3 +268,9 @@ func _transform_study() -> void:
 			res.append(100.0 * float(_stats[a]["pw"]) / maxi(1, int(_stats[a]["pg"])))
 		_transform_first = false
 		print("  %-22s never %5.1f   turn 1 %5.1f   (%+.1f)" % [a, res[0], res[1], float(res[1]) - float(res[0])])
+		_transform_deltas.append(float(res[1]) - float(res[0]))
+	if not _transform_deltas.is_empty():
+		var total := 0.0
+		for d in _transform_deltas:
+			total += d
+		print("  average %+.1f over %d heroes (min %+.1f, max %+.1f)" % [total / _transform_deltas.size(), _transform_deltas.size(), _transform_deltas.min(), _transform_deltas.max()])

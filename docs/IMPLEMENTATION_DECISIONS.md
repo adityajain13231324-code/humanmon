@@ -1111,3 +1111,11 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - The Rift opens (`RiftScenes`, `RiftPortal`): after the Rift Warden, a code-drawn portal over the scar, three short
   lines that teach RIFT TRAVEL, then Jun's Skysteps lines and he goes. Plays once (the after_scene is taken as it starts).
 - Nurse heal text: "Health and PP are back to full." Chapter 2 and 3 talk tightened (no entry over six lines).
+
+## TRANSFORM rides with a move (2026-12-22)
+- Review fix: a turn-long TRANSFORM never paid back in 2 to 3 turn fights. The action is now
+  `{"kind": "transform", "move": id}`: transform first (cost, x1.5, form stat stages), then the move in normal speed
+  order, the same turn. The move is checked like a FIGHT pick. A plain `{"kind": "transform"}` still works (tests,
+  Training's free form switch). Asleep: neither happens. Friend battles (`VersusBattle.clean_action`) keep the move
+  when the hero knows it and has uses left. UI: SPECIAL > TRANSFORM opens the FIGHT list (mode `transform_fight`,
+  form moves shown) and Back returns to SPECIAL. Numbers in `docs/BALANCE_ROSTER.md`.

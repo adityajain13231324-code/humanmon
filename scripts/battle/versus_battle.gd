@@ -158,6 +158,8 @@ static func take_turn(s: BattleState, acts: Array) -> Array:
 				if perks.has(stat_id) and int(perks[stat_id]) != 0:
 					BattleEngine._change_stage(tf, stat_id, int(perks[stat_id]), ev)
 			ev.append(BattleEngine._ev("transform_info", "It cost %d HP. %s's attack is way up for the rest of the battle!" % [cost, tf.def.name], {}))
+			if (plan[side] as Dictionary).has("move"):
+				plan[side] = {"kind": "move", "move": str(plan[side]["move"])}   # the new form attacks this same turn
 	# 3. Guard
 	for side in 2:
 		var kind := str(plan[side]["kind"])
@@ -350,6 +352,9 @@ static func clean_action(s: BattleState, side: int, raw: Variant) -> Dictionary:
 				return {"kind": "switch", "to": to}
 		"transform":
 			if f.def.transform_name != "" and f.def.sheet_transform != "" and not f.transformed and f.hp > BattleEngine.transform_cost(f):
+				var tmid := str(a.get("move", ""))
+				if f.moves.has(tmid) and int(f.pp.get(tmid, 0)) > 0:
+					return {"kind": "transform", "move": tmid}   # the new form attacks the same turn
 				return {"kind": "transform"}
 		"ultimate":
 			if f.def.ultimate != "" and f.ultimate_meter == BattleEngine.ULTIMATE_MAX:

@@ -18,7 +18,7 @@ func _init() -> void:
 		"t_turn_order", "t_switch_first", "t_guard", "t_uses_per_move", "t_knockouts_and_next_enemy",
 		"t_replacement_and_defeat", "t_boss_charge", "t_clone_is_separate", "t_determinism",
 		"t_every_fight_ends", "t_input_map", "t_sprite_sheets", "t_sound_files",
-		"t_transform", "t_items", "t_cure_items", "t_options_rejected",
+		"t_transform", "t_transform_strike", "t_items", "t_cure_items", "t_options_rejected",
 		"t_progression_math", "t_give_xp", "t_levels_in_battle", "t_guard_menu", "t_dodge", "t_counter",
 		"t_save_file", "t_town_map", "t_story_text", "t_story_data", "t_interiors", "t_hp_carry_over",
 		"t_catching", "t_wild_data", "t_story_shinobi", "t_awake_catch", "t_wild_moods",
@@ -934,6 +934,32 @@ func t_transform() -> void:
 	eq(opts.size(), 2, "SPECIAL menu has Transform and SPECIAL MOVES")
 	eq(str(opts[1]["id"]), "arts", "SPECIAL MOVES comes after Transform")
 	check(not bool(opts[0]["enabled"]) and str(opts[0]["reason"]).contains("already"), "menu shows why Transform is off")
+
+
+## TRANSFORM picked together with a move: the form strikes the same turn (review fix, Dec 2026).
+func t_transform_strike() -> void:
+	var db := content()
+	var s := battle_opt(db, ["iron_man", "spider_man"], "first_fight", ALL_ON)
+	var me := s.fighter(0)
+	eq(BattleEngine.check_action(s, {"kind": "transform", "move": "not_a_move"}), "Iron Man doesn't know that move.", "the move with TRANSFORM is checked")
+	var before := int(me.pp["laser"])
+	var preview: Array = BattleEngine.move_options(s, true)
+	check(preview.size() == BattleEngine.move_options(s).size(), "the FIGHT list after TRANSFORM shows the same moves")
+	eq(BattleEngine.check_action(s, {"kind": "transform", "move": "laser"}), "", "TRANSFORM + Laser is allowed")
+	var ev := BattleEngine.take_turn(s, {"kind": "transform", "move": "laser"})
+	eq(str(ev[0]["type"]), "transform", "the transform comes first")
+	check(me.transformed, "Iron Man is transformed")
+	var hits: Array = of_type(ev, "damage")
+	check(not hits.is_empty() and int(hits[0]["amount"]) == 138, "the transformed Laser lands the same turn for 138 (%s)" % str(hits))
+	eq(int(me.pp["laser"]), before - 1, "Laser spends one use")
+	eq(s.result, "victory", "and wins in one turn")
+	# asleep: the transform waits, and no attack comes out of the same pick
+	var s2 := battle_opt(db, ["iron_man"], "t_slow", ALL_ON)
+	s2.fighter(0).status = "sleep"
+	s2.fighter(0).sleep_turns = 2
+	var ev2 := BattleEngine.take_turn(s2, {"kind": "transform", "move": "laser"})
+	check(not s2.fighter(0).transformed, "a sleeping hero doesn't transform")
+	eq(of_type(ev2, "asleep").size(), 1, "and only one 'fast asleep' line")
 
 
 func t_items() -> void:
