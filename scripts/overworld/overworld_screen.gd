@@ -77,6 +77,8 @@ var _stick_latch: Dictionary = {}    # keep an axis latched until it returns tow
 var _suppressed_dirs: Dictionary = {}  # held through a modal/focus loss; requires a fresh press
 var _queued_turn := ""
 var _pause_requested := false
+var _map_requested := false      # M (or the map button) pressed mid-step: open the Town Map when the tile is reached
+var field_buttons: FieldButtons  # the gear (Esc menu) and map buttons under the corner clock
 var _tick_acc := 0.0   # real time not yet turned into game ticks (see Actor.take_ticks)
 var _blocked_direction := ""
 var _npc_timer: Dictionary = {}
@@ -917,6 +919,10 @@ func _build_hud() -> void:
 	hud.ow = self
 	hud.story = story
 	add_child(hud)
+	field_buttons = FieldButtons.new()
+	field_buttons.main = main
+	field_buttons.ow = self
+	add_child(field_buttons)
 	dialog = DialogueBox.new()
 	dialog.main = main
 	add_child(dialog)
@@ -1226,10 +1232,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("field_menu"):
 		get_viewport().set_input_as_handled()
-		if player.moving:
-			_pause_requested = true
-		else:
-			_open_menu()
+		open_field_menu()
+		return
+	if event.is_action_pressed("field_map") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		open_town_map()
 		return
 	if player.moving:
 		return
@@ -1317,6 +1324,10 @@ func _advance_player(ticks: int) -> void:
 				break
 			if _pause_requested:
 				_open_menu()
+				break
+			if _map_requested:
+				_map_requested = false
+				open_town_map()
 				break
 			var held := _held_dir()
 			var dir := _queued_turn if _queued_turn != "" else held
@@ -2994,6 +3005,45 @@ func walk_up_to_player(a: Actor) -> void:
 
 
 # ================================================================== the menu
+
+## The Esc menu, from the key or the gear button (FieldButtons). Mid-step it opens when the tile is reached.
+func open_field_menu() -> void:
+	if not _movement_allowed():
+		return
+	if player.moving:
+		_pause_requested = true
+	else:
+		_open_menu()
+
+
+## The TOWN MAP has been handed over (Hale gives it with the starter), so M and the map button can open it.
+func town_map_ready() -> bool:
+	return Story.has(story, "has_starter")
+
+
+## M (owner, Dec 21 2026: "pressing m should open map") or the map button: the TOWN MAP straight from the field.
+func open_town_map() -> void:
+	if not _movement_allowed():
+		return
+	if not town_map_ready():
+		_sfx("error")
+		return
+	if player.moving:
+		_map_requested = true
+		return
+	busy = true
+	_suspend_movement()
+	_map_requested = false
+	var screen: Control = (load("res://scripts/overworld/world_map_screen.gd") as GDScript).new()
+	screen.main = main
+	screen.story = story
+	add_child(screen)
+	move_child(screen, _flash.get_index())
+	await screen.closed
+	if is_instance_valid(screen):
+		screen.queue_free()
+	busy = false
+
 
 func _open_menu() -> void:
 	busy = true

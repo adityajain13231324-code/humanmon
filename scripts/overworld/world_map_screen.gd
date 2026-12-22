@@ -175,7 +175,7 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey and not event is InputEventJoypadButton:
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_M or event.keycode == KEY_M)):
+	if event.is_action_pressed("ui_cancel") or (event.is_action_pressed("field_map") and not event.is_echo()) or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_M or event.keycode == KEY_M)):
 		_exit()
 	elif rift_open and event.is_action_pressed("ui_accept") and not event.is_echo():
 		travel()

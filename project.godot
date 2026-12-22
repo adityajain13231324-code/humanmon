@@ -72,6 +72,10 @@ field_menu={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":6)]
 }
+field_map={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":77), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
+}
 field_run={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":2)]
