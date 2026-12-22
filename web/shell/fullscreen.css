@@ -33,3 +33,8 @@
 .hm-corner[data-place="fold"] .hm-corner-items {display:none; flex-direction:column; align-items:stretch;}
 .hm-corner[data-place="fold"].hm-corner-open .hm-corner-items {display:flex;}
 .hm-corner[data-place="fold"].hm-corner-open .hm-corner-more {opacity:1;}
+
+/* In a battle the enemy's level card sits in the top-right corner: the page buttons go faint (the game sets
+   data-hm-scene, scripts/ui/main.gd _tell_page_scene). Pointing at them brings them back. */
+html[data-hm-scene="battle"] .hm-corner {opacity:.28; transition:opacity .2s;}
+html[data-hm-scene="battle"] .hm-corner:hover, html[data-hm-scene="battle"] .hm-corner:focus-within, html[data-hm-scene="battle"] .hm-corner.hm-corner-open {opacity:1;}

@@ -1045,6 +1045,16 @@ func _set_screen(c: Control, native := false) -> void:
 	else:
 		ui_root.add_child(c)
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tell_page_scene(c)
+
+
+## The browser page's Credits / Full screen buttons sit over the top-right corner, where a battle shows the enemy's
+## level. The page makes them faint during battles (owner, Dec 21 2026: "make them transparent a bit when in battle").
+func _tell_page_scene(c: Control) -> void:
+	if not OS.has_feature("web"):
+		return
+	var scene := "battle" if c.get_script() != null and str((c.get_script() as Script).resource_path).ends_with("battle_screen.gd") else "field"
+	JavaScriptBridge.eval("document.documentElement.dataset.hmScene='%s'" % scene, true)
 
 
 func show_errors(errors: Array) -> void:
