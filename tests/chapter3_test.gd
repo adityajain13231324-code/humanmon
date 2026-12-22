@@ -118,7 +118,9 @@ func data_test() -> void:
 	var f := {"rift_warden_defeated": true}
 	check(text.pick_talk("kogane_worker", f).get("set", []).has("north_rail_open"), "Kenta opens the north road after the Rift Warden")
 	check(not text.pick_talk("kogane_worker", {"pagoda_cleared": true}).get("set", []).has("north_rail_open"), "but not before")
-	check(text.pick_talk("rail_bram", {}).get("set", []).has("rail_quest_started"), "Bram asks for help with the three spans")
+	check(text.pick_talk("rail_bram", {}).get("set", []).has("rail_quest_started"), "Bram asks for help with the creek span")
+	var thanks := text.pick_talk("rail_bram", {"rail_quest_started": true, "rail_span1_fixed": true, "rail_span2_fixed": true, "rail_span3_fixed": true})
+	check(thanks.get("set", []).has("rail_crew_thanked") and str(thanks.get("event", "")) == "give", "fixing the whole line earns the crew's thank-you (optional, after Clockspire)")
 	check(text.pick_talk("rail_sumi", {}).get("set", []).is_empty(), "Sumi wants you to see Bram first")
 	check(text.pick_talk("rail_sumi", {"rail_quest_started": true}).get("set", []).has("rail_span2_fixed"), "tying Sumi's guide line bridges the gorge")
 	check(text.pick_talk("rail_cart", {"rail_span1_fixed": true}).get("set", []).is_empty(), "the cart won't move before the gorge is bridged")
@@ -170,7 +172,7 @@ func rail_test() -> void:
 		return
 	check(w.npcs.has("rail_plank_blot") and w.map.is_blocked(Vector2i(18, 11)), "the Blot is on the creek span and the gorge is open air")
 	var bram := await talk_to(w, "rail_bram")
-	check(bram.contains("Three spans") and Story.has(story, "rail_quest_started"), "Bram explains the three spans")
+	check(bram.contains("creek span") and Story.has(story, "rail_quest_started"), "Bram asks you to clear the creek span")
 	Story.set_flag(story, "rail_span1_fixed")   # as if you beat the Plank-Eater Blot
 	w.call("_place_npcs_for_flags")
 	w.call("_refresh_overlays")
@@ -181,6 +183,13 @@ func rail_test() -> void:
 	w.call("_interact")
 	await drive(w, 0)
 	check(w.player.cell == Vector2i(17, 10) and Story.has(story, "used_step"), "STEP blinks you across the gorge")
+	# Review fix (Dec 2026): Clockspire comes before the crew's last two jobs. The cart waits in the siding, off the line.
+	check(w.npcs.has("rail_cart") and (w.npcs["rail_cart"] as Actor).cell == Vector2i(20, 2), "the runaway cart sits in the siding")
+	var people := {}
+	for id in w.npcs:
+		people[(w.npcs[id] as Actor).cell] = true
+	check(not w.map.find_path(w.player.cell, Vector2i(18, 1), people).is_empty(), "the way up to Clockspire is open before the bridge and the cart")
+	check(not Story.has(story, "rail_span2_fixed") and not Story.has(story, "rail_span3_fixed"), "...with the gorge still unbridged and the cart still stuck")
 	var sumi := await talk_to(w, "rail_sumi")
 	check(sumi.contains("guide line") and Story.has(story, "rail_span2_fixed"), "Sumi's guide line goes across")
 	check(not w.map.is_blocked(Vector2i(18, 11)) and overlay(w, "bridge_deck").visible, "the gorge is bridged and walkable")

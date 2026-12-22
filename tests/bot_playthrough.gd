@@ -56,9 +56,7 @@ const PLAN := {
 	"kenta": [["talk", "kogane_worker", ["kogane_crossing"]]],
 	"bram": [["talk", "rail_bram", ["north_rail"]]],
 	"span1": [["level", 21, ["north_rail"]], ["heal"], ["talk", "rail_plank_blot", ["north_rail"]]],
-	"span2": [["step", "north_rail", "hollow_gorge"], ["talk", "rail_sumi", ["north_rail"]]],
-	"span3": [["talk", "rail_cart", ["north_rail"]]],
-	"town": [["travel", "clockspire"]],
+	"town": [["step", "north_rail", "hollow_gorge"], ["travel", "clockspire"]],   # the bridge and the cart are a side quest now
 	"tamsin": [["talk", "cs_tamsin", ["clockspire_clockshop"]]],
 	"dio": [["level", 22, ["north_rail"]], ["heal"], ["talk", "cs_dio", ["clockspire"]]],
 	"warden@chapter3": [["level", 28, ["north_rail"]], ["heal"], ["travel", "stopped_tower_top"], ["talk", "tower_clock_warden", ["stopped_tower_top"]]],

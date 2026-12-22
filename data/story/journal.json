@@ -203,19 +203,19 @@
     {
      "id": "bram",
      "goal": "Find Foreman Bram at the rail camp on the North Rail.",
-     "log": "Bram asked for help with three broken spans.",
+     "log": "Bram asked you to chase off whatever is eating the creek planks.",
      "where": "north_rail",
      "show": [
       "north_rail_open"
      ],
      "done": [
-      "rail_quest_started|rail_span3_fixed|clock_warden_defeated"
+      "rail_quest_started|visited:clockspire|clock_warden_defeated"
      ]
     },
     {
      "id": "span1",
      "goal": "Something is eating the new planks at the creek. Chase it off.",
-     "log": "Beat the Plank-Eater Blot. The creek span is fixed.",
+     "log": "Beat the Plank-Eater Blots. The creek span is fixed and the way up is open.",
      "where": "north_rail",
      "show": [
       "rail_quest_started|rail_span1_fixed"
@@ -225,36 +225,12 @@
      ]
     },
     {
-     "id": "span2",
-     "goal": "The gorge bridge is gone. Use STEP (Space Stone) to cross and tie Sumi's guide line.",
-     "log": "Stepped across Hollow Gorge. Sumi's crew bridged it.",
-     "where": "north_rail",
-     "show": [
-      "rail_span1_fixed"
-     ],
-     "done": [
-      "rail_span2_fixed|clock_warden_defeated"
-     ]
-    },
-    {
-     "id": "span3",
-     "goal": "A runaway cart blocks the last span. Help Pike move it.",
-     "log": "Moved the runaway cart. The North Rail reaches Clockspire.",
-     "where": "north_rail",
-     "show": [
-      "rail_span2_fixed"
-     ],
-     "done": [
-      "rail_span3_fixed|clock_warden_defeated"
-     ]
-    },
-    {
      "id": "town",
-     "goal": "Walk up into Clockspire. Every clock there says 4:17.",
+     "goal": "Follow the rail up to Clockspire. STEP across Hollow Gorge on the way (face the edge). Every clock up there says 4:17.",
      "log": "Reached Clockspire, where the same minute keeps happening.",
      "where": "clockspire",
      "show": [
-      "rail_span3_fixed"
+      "rail_span1_fixed"
      ],
      "done": [
       "visited:clockspire|clock_warden_defeated"
@@ -462,6 +438,37 @@
     }
    ],
    "reward": "Hidden items behind each wall."
+  },
+  {
+   "id": "rail_crew",
+   "title": "The Rest of the Line",
+   "show": [
+    "rail_span1_fixed"
+   ],
+   "steps": [
+    {
+     "goal": "Hollow Gorge's bridge is gone. STEP across and tie Sumi's guide line so the crew can build a new one.",
+     "where": "north_rail",
+     "done": [
+      "rail_span2_fixed"
+     ]
+    },
+    {
+     "goal": "A runaway cart is jammed in the siding near the top. Help Pike move it.",
+     "where": "north_rail",
+     "done": [
+      "rail_span3_fixed"
+     ]
+    },
+    {
+     "goal": "Tell Foreman Bram at the camp that the whole line is fixed.",
+     "where": "north_rail",
+     "done": [
+      "rail_crew_thanked"
+     ]
+    }
+   ],
+   "reward": "A thank-you from the rail crew."
   },
   {
    "id": "clockspire_minute",

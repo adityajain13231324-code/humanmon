@@ -6,12 +6,29 @@
    "talk": [
     {
      "if": [
+      "rail_crew_thanked"
+     ],
+     "lines": [
+      "That's the whole line fixed. First train in a year, and it was you, walking.",
+      "If Tamsin's still in that shop, tell her Bram says the tea's on him."
+     ]
+    },
+    {
+     "if": [
       "rail_span3_fixed"
      ],
      "lines": [
-      "That's the line through to Clockspire. First train in a year, and it was you, walking.",
-      "Go on up. If Tamsin's still in that shop, tell her Bram says the tea's on him."
-     ]
+      "Creek, gorge AND the siding, all done. The crew's been arguing about who gets to drive the first handcar.",
+      "Here. The crew put this together for you. Don't argue."
+     ],
+     "set": [
+      "rail_crew_thanked"
+     ],
+     "event": "give",
+     "items": {
+      "big_potion": 1,
+      "ether": 2
+     }
     },
     {
      "if": [
@@ -19,7 +36,7 @@
      ],
      "lines": [
       "Gorge is bridged! Sumi's crew worked through the night.",
-      "Last thing: Pike says a runaway cart jammed itself in the cutting near the top. Give him a hand?"
+      "Pike's still got a runaway cart wedged in the siding up top. Lend him a hand next time you're passing?"
      ]
     },
     {
@@ -27,10 +44,10 @@
       "rail_span1_fixed"
      ],
      "lines": [
-      "Creek span's holding. Good work.",
-      "Next is Hollow Gorge. The bridge just... went. One night it was there, next morning, fog.",
-      "Sumi's on the far side with a guide line. Nobody can get it across to her.",
-      "Old Pell's letters said you can STEP over gaps now? Face the edge and try it. Sumi will do the rest."
+      "Creek span's holding. Good work. Clockspire's straight up the line now.",
+      "Mind Hollow Gorge on the way. The bridge just... went. One night it was there, next morning, fog.",
+      "Old Pell's letters said you can STEP over gaps now? Face the edge and try it.",
+      "Sumi's on the far side with a guide line nobody can get to her. Help her out if you can spare a minute."
      ]
     },
     {
@@ -39,15 +56,15 @@
      ],
      "lines": [
       "Something keeps eating the fresh planks on the creek span. Ink, by the smell of it.",
-      "Chase it off and the first span's done."
+      "Chase it off and you can walk on up to Clockspire."
      ]
     },
     {
      "lines": [
       "Came up from Kogane? On foot? Ha! Kenta said someone might.",
-      "I'm Bram, foreman of what's left of the North Rail. Three spans to Clockspire, and every one is broken.",
-      "The creek planks keep getting eaten. The gorge bridge is gone. And a runaway cart jammed the cutting up top.",
-      "Help us out, and you'll be the first through to Clockspire in a year."
+      "I'm Bram, foreman of what's left of the North Rail. Nobody's come down from Clockspire in a year. Not one letter.",
+      "And something keeps eating the planks on the creek span, so nobody's going up either.",
+      "Chase it off and go see what's wrong up there. Sumi and Pike could use a hand with the rest of the line too."
      ],
      "set": [
       "rail_quest_started"
@@ -195,7 +212,7 @@
       "team_has_time"
      ],
      "lines": [
-      "A heavy work cart is wedged sideways in the cutting.",
+      "A heavy work cart is wedged sideways in the siding.",
       "Your Time hero puts a hand on it. For one second the cart goes completely still, like a photo.",
       "Pike yanks the wedge out from under it. The cart rolls back down the siding and stops with a clunk.",
       "Pike: \"Ha! Never seen anyone stop a cart like THAT.\""
@@ -209,7 +226,7 @@
       "rail_span2_fixed"
      ],
      "lines": [
-      "A heavy work cart is wedged sideways in the cutting.",
+      "A heavy work cart is wedged sideways in the siding.",
       "Pike: \"On three! One, two... THREE!\"",
       "You both push until your arms shake. The cart lurches, slides, and rolls back down the siding with a clunk.",
       "Pike: \"Next time, bring a Time hero. Supposed to be able to hold a thing still while you work.\""
@@ -220,7 +237,7 @@
     },
     {
      "lines": [
-      "A heavy work cart is wedged sideways in the cutting. It won't budge on your own."
+      "A heavy work cart is wedged sideways in the siding. It won't budge on your own."
      ]
     }
    ]
@@ -233,7 +250,8 @@
       "rail_span3_fixed"
      ],
      "lines": [
-      "Line's clear. Clockspire's just up the hill. Listen... can you hear it? No ticking. A whole town of clocks and not one tick."
+      "Line's clear. Go tell Bram at the camp, he'll want to thank you.",
+      "Listen... can you hear it? No ticking. A whole town of clocks up there and not one tick."
      ]
     },
     {
@@ -241,12 +259,13 @@
       "rail_span2_fixed"
      ],
      "lines": [
-      "That cart's jammed solid. Give me a hand? Talk to it. Well, not TO it. You know what I mean."
+      "That cart's jammed solid in the siding. Give me a hand? Talk to it. Well, not TO it. You know what I mean."
      ]
     },
     {
      "lines": [
-      "You're not crew. How'd you get up here? Never mind. Can't do anything about that cart till the gorge is bridged anyway."
+      "You're not crew. How'd you get up here? Never mind. Clockspire's just up the hill, if that's where you're going.",
+      "That cart in the siding has to wait till the gorge is bridged and the crew can get up here."
      ]
     }
    ]

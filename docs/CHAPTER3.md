@@ -7,13 +7,17 @@ Built on the `expansion` branch (2026-12-18). The plan for the whole world is in
 1. **Kogane, after the Rift Warden.** Rail Worker Kenta has stepped off the north road. Talk to him and he pulls the
    posts away (`north_rail_open`); the road at the top of Kogane now runs north.
 2. **The North Rail** (`north_rail`, 36 x 40). Foreman Bram's camp (tents, Mags the cook heals your team, Wim the
-   nail carrier). Bram asks for help with three broken spans (`rail_quest_started`):
+   nail carrier). Bram asks you to clear the creek span (`rail_quest_started`). Since 2026-12-22 (outside review:
+   "let players see the problem first") only the creek span stands between you and Clockspire: STEP over the gorge
+   and walk up past the cart, which sits in the siding. Sumi's bridge and Pike's cart are the side quest "The Rest of
+   the Line"; Bram gives a Big Potion and two Ethers once all three are done (`rail_crew_thanked`). The Town Map
+   opens Clockspire once you have walked in (`cs_arrival_seen`). The three spans:
    - **The creek span:** two Plank-Eater Blots chew the new planks (Lv 20). Beat them and the crew mends the span
      (`rail_span1_fixed`).
    - **Hollow Gorge:** the bridge is gone. With the Space Stone awake, face the edge and use **STEP**: you blink up to
      3 tiles over open air onto the first safe tile. Sumi on the far side hands you the guide line and the crew
      bridges the gorge (`rail_span2_fixed`). Pulsing marks show where you can STEP.
-   - **The runaway cart:** jammed in the cutting near the top. Talk to it with Pike: a Time hero in your team holds it
+   - **The runaway cart:** jammed in the siding near the top (it used to block the cutting). Talk to it with Pike: a Time hero in your team holds it
      still, otherwise you both push (`rail_span3_fixed`). Never a dead end.
    - Trainers: Jogger Rosa (Lv 20) and Signalman Otto (Lv 19). Wild heroes in the long grass: Black Widow, The Flash,
      Hulk, Deadpool, and Darth Vader at night (rare). An Ether and a Guard Tonic lie on the ground.

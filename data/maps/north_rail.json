@@ -271,8 +271,8 @@
   {
    "id": "rail_cart",
    "sprite_path": "res://assets/overworld/people/rail_cart.png",
-   "x": 18,
-   "y": 4,
+   "x": 20,
+   "y": 2,
    "facing": "down",
    "move": "still",
    "hide_if": "rail_span3_fixed"
