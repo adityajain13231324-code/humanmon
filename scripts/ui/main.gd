@@ -104,6 +104,7 @@ const SFX_DB := {"text_blip": -12.0, "step_grass_1": -10.0, "step_grass_2": -10.
 ## silence at 0), so every step sounds like the same change and low settings are really quiet. It used to be a plain
 ## linear gain from -7 dB, where 10 of 100 was still only 20 dB down ("too loud even at 10", owner, Dec 20 2026).
 const MUSIC_DB := -9.0
+const MUSIC_LEVELS := "res://data/audio/music_levels.json"
 const MUSIC_RANGE_DB := 42.0
 ## Per-sound volume changes from tools/level_sfx.py (data/audio/sfx_levels.json). They replace SFX_DB
 ## for the sounds they list, so every effect sits at the same loudness for its kind.
@@ -118,6 +119,8 @@ var _amb_tweens: Dictionary = {} # slot -> current gain tween
 var _amb_targets: Dictionary = {} # slot -> target gain while playing
 var ambience_hushed := false     # Goku's "the wind just stopped": background loops stay silent until cleared
 var _music_tween: Tween
+var _fade_in_next := false   # the next song fades in (a stand-in handing over to the full song)
+var _music_levels: Dictionary = {}   # data/audio/music_levels.json, read once
 var _duck_tween: Tween
 var _sfx: Dictionary = {}
 var _last_step_player: AudioStreamPlayer
@@ -226,6 +229,7 @@ func item_toast(id: String, amount: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_music_loop_check()
 	# The map and battle screens paint the whole screen themselves: skip the plain background under them
 	# (one less full-screen layer to blend each frame; nothing on screen changes).
 	if _bg != null:
@@ -525,10 +529,15 @@ func music(track: String, fade := 0.0) -> void:
 	if track == music_now and (track == "" or _music.playing or not bool(settings.get("music", true))):
 		if not _stand_in_playing(track) or (_music_tween != null and _music_tween.is_valid()):
 			return   # (a swap that is already fading in is left to finish)
+	var swapping := track == music_now and _stand_in_playing(track)
 	music_now = track
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
 	_cancel_music_duck()
+	if swapping:
+		# the browser's stand-in tune hands over to the real song with a short crossfade, not a cut
+		fade = maxf(fade, 1.0)
+		_fade_in_next = true
 	if fade > 0.0 and _music.playing:
 		_music_tween = create_tween()
 		_music_tween.tween_property(_music, "volume_db", -40.0, fade)
@@ -539,6 +548,8 @@ func music(track: String, fade := 0.0) -> void:
 
 func _start_music(track: String) -> void:
 	_music.stop()
+	var fade_in := _fade_in_next
+	_fade_in_next = false
 	_music.volume_db = _music_db()
 	if track == "" or track != music_now or not bool(settings.get("music", true)):
 		return
@@ -547,7 +558,34 @@ func _start_music(track: String) -> void:
 		push_warning("missing music " + track)
 		return
 	_music.stream = st
+	_music.volume_db = _music_db()   # this song's own level (music_levels.json)
 	_music.play(minf(float(MUSIC_ONE_SHOT.get(track, 0.0)), maxf(0.0, st.get_length() - 1.0)))
+	if fade_in:
+		# the full song taking over from its stand-in comes in softly instead of with a jump
+		_music.volume_db = -40.0
+		_music_tween = create_tween()
+		_music_tween.tween_property(_music, "volume_db", _music_db(), 1.5)
+
+
+## The level of a music file from data/audio/music_levels.json (tools/measure_music_levels.py): "gain_db" brings
+## every song to about the same loudness, "loop_end" is where a song's silent tail starts. {} if it isn't listed.
+func music_level(stream: AudioStream) -> Dictionary:
+	if stream == null or stream.resource_path == "":
+		return {}
+	if _music_levels.is_empty():
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(MUSIC_LEVELS)) if FileAccess.file_exists(MUSIC_LEVELS) else null
+		_music_levels = (doc as Dictionary).get("files", {}) if doc is Dictionary else {"": {}}
+	var got: Variant = _music_levels.get(stream.resource_path.get_file(), {})
+	return got if got is Dictionary else {}
+
+
+## Songs that end in a silent tail go back to their loop start just before it, so the loop has no gap.
+func _music_loop_check() -> void:
+	if not _music.playing or _music.stream == null:
+		return
+	var end := float(music_level(_music.stream).get("loop_end", 0.0))
+	if end > 0.0 and _music.get_playback_position() >= end:
+		_music.seek(float(MUSIC_LOOP_START.get(music_now, 0.0)))
 
 
 ## True while the built-in .wav of `track` plays although the owner's .ogg/.mp3 of it is now in (the browser build
@@ -586,12 +624,15 @@ func music_pack_arrived() -> void:
 				want = str(t)
 				break
 	if want != music_now or not _music.playing or _music.stream is AudioStreamWAV:
+		var from_stand_in := _music.playing and _music.stream is AudioStreamWAV
 		music_now = ""   # so music() starts it again even when the name is the same
-		music(want, 0.4)
+		_fade_in_next = from_stand_in   # a crossfade from the stand-in, not a cut
+		music(want, 1.0 if from_stand_in else 0.4)
 
 
 func _music_db() -> float:
-	return music_vol_db(int(settings.get("music_vol", 80)))
+	var vol := int(settings.get("music_vol", 80))
+	return music_vol_db(vol) + (float(music_level(_music.stream).get("gain_db", 0.0)) if vol > 0 else 0.0)
 
 
 ## The music's loudness for a slider value (0-100): 100 = MUSIC_DB, each point MUSIC_RANGE_DB / 100 quieter, 0 = silent.
@@ -778,7 +819,8 @@ func jingle(track: String) -> bool:
 	var st := music_stream(track, false)
 	var p := AudioStreamPlayer.new()
 	p.stream = st
-	p.volume_db = _music_db() + 3.0
+	var vol := int(settings.get("music_vol", 80))
+	p.volume_db = music_vol_db(vol) + 3.0 + (float(music_level(st).get("gain_db", 0.0)) if vol > 0 else 0.0)
 	add_child(p)
 	p.add_to_group("music_jingle")
 	p.play()

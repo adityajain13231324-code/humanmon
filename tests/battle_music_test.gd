@@ -104,7 +104,20 @@ func run() -> void:
 	player().stream = load("res://assets/music/battle.wav")
 	player().play()
 	main.call("music", "battle", 0.0)
+	check(player().stream is AudioStreamWAV, "the stand-in fades out first instead of cutting")
+	await create_timer(1.3).timeout
 	check(player().stream is AudioStreamMP3, "music() swaps the chiptune stand-in for the owner's battle song")
+	check(player().volume_db < float(main.call("_music_db")) - 1.0, "the real song fades in after the stand-in")
+	await create_timer(1.7).timeout
+	check(is_equal_approx(player().volume_db, float(main.call("_music_db"))), "the fade-in ends at the song's own level")
+	# every song's level comes from data/audio/music_levels.json; songs with a silent tail loop before it
+	var lv: Dictionary = main.call("music_level", player().stream)
+	check(lv.has("gain_db") and float(lv.get("loop_end", 0.0)) > 170.0, "battle.mp3 has a level and a loop end before its silent tail (%s)" % str(lv))
+	check(is_equal_approx(float(main.call("_music_db")), float(main.call("music_vol_db", int(main.get("settings").get("music_vol", 80)))) + float(lv["gain_db"])), "the song's gain is added to the slider's level")
+	player().seek(float(lv["loop_end"]) + 0.05)
+	await process_frame
+	await process_frame
+	check(player().get_playback_position() < 5.0, "past the loop end the song jumps back to its start, skipping the silent tail")
 	main.call("music", "", 0.0)
 	main.set("battle_context", "story")
 	main.set("_battle_music_wants", ["clockspire_wild_battle", "battle"])
@@ -142,7 +155,8 @@ func run() -> void:
 		check(SettingsScreen.vol_steps(key) == 30 and SettingsScreen.step_volume(key, 80, -1) == 77, "%s moves in the same 30 steps" % key)
 	settings["music_vol"] = 10
 	main.call("apply_settings")
-	check(is_equal_approx(player().volume_db, db10), "the music player follows the slider (%.1f dB at 10)" % player().volume_db)
+	var gain := float((main.call("music_level", player().stream) as Dictionary).get("gain_db", 0.0))
+	check(is_equal_approx(player().volume_db, db10 + gain), "the music player follows the slider (%.1f dB at 10)" % player().volume_db)
 
 	main.queue_free()
 	await process_frame

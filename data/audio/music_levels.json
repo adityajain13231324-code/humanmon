@@ -1,0 +1,311 @@
+{
+ "_about": "Made by tools/measure_music_levels.py: per-file gain to -15 LUFS (peak under -1 dBTP) and the second a silent tail starts. Re-run it after adding or changing a song.",
+ "files": {
+  "battle.mp3": {
+   "gain_db": -0.9,
+   "loop_end": 176.42,
+   "lufs": -14.1,
+   "peak": -0.7
+  },
+  "battle.wav": {
+   "gain_db": 0.5,
+   "lufs": -15.8,
+   "peak": -1.5
+  },
+  "boss.wav": {
+   "gain_db": -1.1,
+   "lufs": -13.9,
+   "peak": -2.0
+  },
+  "cable_trail.ogg": {
+   "gain_db": -1.2,
+   "lufs": -13.9,
+   "peak": 0.2
+  },
+  "center.ogg": {
+   "gain_db": 2.4,
+   "lufs": -17.4,
+   "peak": -6.1
+  },
+  "center.wav": {
+   "gain_db": 2.3,
+   "lufs": -17.3,
+   "peak": -7.3
+  },
+  "clock_warden_battle.ogg": {
+   "gain_db": -0.7,
+   "lufs": -15.2,
+   "peak": -0.3
+  },
+  "clockspire.ogg": {
+   "gain_db": -0.4,
+   "lufs": -14.6,
+   "peak": -0.6
+  },
+  "clockspire_awake.ogg": {
+   "gain_db": -0.8,
+   "lufs": -14.4,
+   "peak": -0.2
+  },
+  "clockspire_battle.ogg": {
+   "gain_db": -0.6,
+   "lufs": -14.7,
+   "peak": -0.4
+  },
+  "clockspire_old_quarter.ogg": {
+   "gain_db": -0.8,
+   "lufs": -14.5,
+   "peak": -0.2
+  },
+  "clockspire_wild_battle.ogg": {
+   "gain_db": -0.8,
+   "lufs": -14.5,
+   "peak": -0.2
+  },
+  "comet_hollow.ogg": {
+   "gain_db": 6.0,
+   "lufs": -21.9,
+   "peak": -8.6
+  },
+  "cutscene_morning.mp3": {
+   "gain_db": -0.1,
+   "loop_end": 108.16,
+   "lufs": -16.4,
+   "peak": -0.9
+  },
+  "cutscene_morning.wav": {
+   "gain_db": 1.1,
+   "lufs": -20.0,
+   "peak": -2.1
+  },
+  "cutscene_night.mp3": {
+   "gain_db": -0.7,
+   "loop_end": 119.31,
+   "lufs": -14.3,
+   "peak": -0.7
+  },
+  "cutscene_night.wav": {
+   "gain_db": 1.1,
+   "lufs": -20.1,
+   "peak": -2.1
+  },
+  "grand_library.ogg": {
+   "gain_db": -0.7,
+   "lufs": -14.6,
+   "peak": -0.3
+  },
+  "heal_jingle.ogg": {
+   "gain_db": 5.2,
+   "lufs": -20.2,
+   "peak": -8.4
+  },
+  "heal_jingle.wav": {
+   "gain_db": 4.8,
+   "lufs": -22.5,
+   "peak": -5.8
+  },
+  "home.ogg": {
+   "gain_db": 5.2,
+   "lufs": -20.2,
+   "peak": -7.9
+  },
+  "home.wav": {
+   "gain_db": 5.3,
+   "lufs": -20.3,
+   "peak": -7.5
+  },
+  "indoors.mp3": {
+   "gain_db": -0.5,
+   "lufs": -15.3,
+   "peak": -0.5
+  },
+  "item_jingle.ogg": {
+   "gain_db": -2.1,
+   "lufs": -12.9,
+   "peak": -4.0
+  },
+  "item_jingle.wav": {
+   "gain_db": -0.8,
+   "lufs": -14.2,
+   "peak": -2.1
+  },
+  "kogane_approach.ogg": {
+   "gain_db": -1.1,
+   "lufs": -14.1,
+   "peak": 0.1
+  },
+  "kogane_crossing.ogg": {
+   "gain_db": 1.8,
+   "lufs": -16.8,
+   "peak": -6.5
+  },
+  "lab.ogg": {
+   "gain_db": 6.0,
+   "lufs": -21.4,
+   "peak": -7.5
+  },
+  "lab.wav": {
+   "gain_db": 5.9,
+   "lufs": -20.9,
+   "peak": -7.1
+  },
+  "level_jingle.ogg": {
+   "gain_db": 0.1,
+   "lufs": -15.1,
+   "peak": -5.0
+  },
+  "level_jingle.wav": {
+   "gain_db": -0.9,
+   "lufs": -14.1,
+   "peak": -2.1
+  },
+  "menu.mp3": {
+   "gain_db": -0.6,
+   "loop_end": 133.26,
+   "lufs": -17.5,
+   "peak": -0.4
+  },
+  "move_jingle.ogg": {
+   "gain_db": 0.2,
+   "lufs": -15.2,
+   "peak": -6.3
+  },
+  "move_jingle.wav": {
+   "gain_db": 1.1,
+   "lufs": -16.3,
+   "peak": -2.1
+  },
+  "north_rail.ogg": {
+   "gain_db": -0.6,
+   "lufs": -14.7,
+   "peak": -0.4
+  },
+  "pagoda_climb.ogg": {
+   "gain_db": 6.0,
+   "lufs": -21.5,
+   "peak": -9.0
+  },
+  "pagoda_final_battle.ogg": {
+   "gain_db": 0.7,
+   "lufs": -15.7,
+   "peak": -3.2
+  },
+  "pagoda_floor_jingle.ogg": {
+   "gain_db": 1.2,
+   "lufs": -19.1,
+   "peak": -2.2
+  },
+  "partner_jingle.ogg": {
+   "gain_db": -2.2,
+   "lufs": -12.8,
+   "peak": -1.1
+  },
+  "partner_jingle.wav": {
+   "gain_db": -4.0,
+   "lufs": -11.0,
+   "peak": -2.1
+  },
+  "rift_warden_battle.ogg": {
+   "gain_db": -0.5,
+   "lufs": -15.3,
+   "peak": -0.5
+  },
+  "ropeway_ride.ogg": {
+   "gain_db": -1.0,
+   "lufs": -14.0,
+   "peak": -0.5
+  },
+  "route1.wav": {
+   "gain_db": -1.5,
+   "lufs": -13.5,
+   "peak": -2.1
+  },
+  "route1_windbreak_trail.ogg": {
+   "gain_db": -0.1,
+   "lufs": -14.9,
+   "peak": -4.9
+  },
+  "sable_ink_cave.ogg": {
+   "gain_db": 3.3,
+   "lufs": -18.3,
+   "peak": -7.3
+  },
+  "save_jingle.ogg": {
+   "gain_db": 0.5,
+   "lufs": -15.5,
+   "peak": -3.6
+  },
+  "save_jingle.wav": {
+   "gain_db": 0.3,
+   "lufs": -15.3,
+   "peak": -2.1
+  },
+  "skystep_haven.ogg": {
+   "gain_db": -1.4,
+   "lufs": -13.6,
+   "peak": 0.3
+  },
+  "skysteps.ogg": {
+   "gain_db": -1.3,
+   "lufs": -14.0,
+   "peak": 0.3
+  },
+  "spar_goku_battle.ogg": {
+   "gain_db": 0.3,
+   "lufs": -15.3,
+   "peak": -5.4
+  },
+  "stone_awaken_jingle.ogg": {
+   "gain_db": -0.4,
+   "lufs": -14.6,
+   "peak": -2.8
+  },
+  "stopped_tower.ogg": {
+   "gain_db": -0.8,
+   "lufs": -14.7,
+   "peak": -0.2
+  },
+  "title.mp3": {
+   "gain_db": -0.9,
+   "loop_end": 177.93,
+   "lufs": -14.1,
+   "peak": -0.4
+  },
+  "title.wav": {
+   "gain_db": 0.6,
+   "lufs": -15.6,
+   "peak": -1.6
+  },
+  "town.mp3": {
+   "gain_db": -0.6,
+   "loop_end": 176.79,
+   "lufs": -14.8,
+   "peak": -0.4
+  },
+  "town.wav": {
+   "gain_db": 0.4,
+   "lufs": -15.8,
+   "peak": -1.4
+  },
+  "town_night.wav": {
+   "gain_db": 5.5,
+   "lufs": -20.5,
+   "peak": -9.5
+  },
+  "town_rain.wav": {
+   "gain_db": -1.8,
+   "lufs": -13.2,
+   "peak": -2.1
+  },
+  "valgrim_battle.ogg": {
+   "gain_db": -1.1,
+   "lufs": -13.9,
+   "peak": -0.2
+  },
+  "windline_ridge.ogg": {
+   "gain_db": 6.0,
+   "lufs": -22.7,
+   "peak": -8.4
+  }
+ }
+}
