@@ -67,7 +67,11 @@ func _run() -> void:
 		Story.give_starter(s, "iron_man")
 		w = await move_to_warp(w, Vector2i(29, 2), "up", "route1")
 	if w != null and w.map.id == "route1":
-		check(w.wilds.is_empty() and w.blots.is_empty(), "No random Humanmons or Blots added in the lower trail")
+		var off_grass := 0
+		for a: Actor in w.wilds.values():
+			if not w.map.is_tall_grass(a.cell):
+				off_grass += 1
+		check(off_grass == 0 and w.blots.is_empty(), "No random Blots in the lower trail, and wild heroes only in the grass (%d off it)" % off_grass)
 		var npc_cells := {}
 		for npc: Actor in w.npcs.values():
 			npc_cells[npc.cell] = true

@@ -129,9 +129,18 @@ func run() -> void:
 	var area: Dictionary = wild_data["areas"].get("windbreak_trail", {})
 	var allowed := ["black_widow", "flash", "edward_elric", "batman", "deadpool", "iron_man", "captain_america", "thor"]
 	var pool_ok: bool = not (area.get("pool", []) as Array).is_empty()
+	# Owner, Dec 21 2026: the newer heroes can turn up even on Route 1, as rare visitors. The usual cast stays the
+	# original allowlist; anything else must be a visitor and rare.
+	var visitor_weight := 0
+	var total_weight := 0
 	for entry: Dictionary in area.get("pool", []):
-		pool_ok = pool_ok and allowed.has(str(entry.get("id", "")))
-	check(area.get("map") == "route1" and pool_ok, "Route 1 wilds use the owner's original-cast allowlist")
+		total_weight += int(entry.get("weight", 1))
+		if bool(entry.get("visitor", false)):
+			visitor_weight += int(entry.get("weight", 1))
+		else:
+			pool_ok = pool_ok and allowed.has(str(entry.get("id", "")))
+	check(area.get("map") == "route1" and pool_ok, "Route 1's own wilds use the owner's original-cast allowlist")
+	check(visitor_weight > 0 and visitor_weight * 5 < total_weight, "newer heroes visit Route 1, but rarely (%d of %d)" % [visitor_weight, total_weight])
 	var cells: Array = world.get("_wild_cells")
 	check(cells.size() == grass - 1 and not cells.has(Vector2i(37, 29)), "wild Humanmons never stand on the Ether in the grass")
 	main.set("wild_spawns", true)
