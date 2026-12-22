@@ -106,7 +106,7 @@ static func after(main: Node, ow: Control) -> void:
 	await dialog.say([
 		"(The scar in the sky splits open again. This time it doesn't pull at you. It waits.)",
 		"(Through it you glimpse Kogane's lanterns, then the rooftops of Hopewell. Every place you've been.)",
-		"The Rift answers your Space Stone now! On the TOWN MAP, pick a place you've been and choose RIFT TRAVEL.",
+		"The Rift answers your Space Stone now! Press %s for the TOWN MAP, pick a place you've been and choose RIFT TRAVEL." % KeyBindings.hint("field_map"),
 	])
 	# ...and folds shut to a thin scar again.
 	var shut := portal.create_tween().set_parallel()

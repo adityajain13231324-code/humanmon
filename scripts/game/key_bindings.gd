@@ -100,7 +100,7 @@ static var device := ""
 
 ## The on-screen button names in the browser touch layout (web/shell/touch.js).
 const TOUCH_NAMES := {"ui_accept": "OK", "ui_cancel": "Back", "field_menu": "Menu", "field_run": "Run",
-	"ui_up": "Up", "ui_down": "Down", "ui_left": "Left", "ui_right": "Right"}
+	"ui_up": "Up", "ui_down": "Down", "ui_left": "Left", "ui_right": "Right", "field_map": "the map button"}
 
 
 static func current_device() -> String:
