@@ -93,14 +93,25 @@ func _rebuild() -> void:
 			lines.append("%s - %s" % [p["name"], _place(str((p["state"] as Dictionary).get("map", "")))])
 		if net.peers.is_empty():
 			lines.append("Waiting for a friend to join...")
-		_text("\n".join(lines), Rect2(x, 140, w, 80), 13)
+		_text("\n".join(lines), Rect2(x, 136, w, 62), 13)
 		var via := "fast connection" if net.transport == "ws" else "safe mode for strict wifi"
-		var tip := "On the map, click a friend or face them and press %s to wave, battle or trade." % KeyBindings.hint("ui_accept") if not lobby else "Next: ENTER YOUR WORLD. On the map, click a friend to wave or battle."
-		_text("Connected (%s). %s" % [via, tip], Rect2(x, 222, w, 32), 10, GauntletUI.GOOD)
+		var tip := "BATTLE a friend here, or on the map click them to wave or trade." if not net.peers.is_empty() else "Your friend joins with this code."
+		_text("Connected (%s). %s" % [via, tip], Rect2(x, 198, w, 26), 10, GauntletUI.GOOD)
+		# one BATTLE button per friend (up to 3): you both land on your maps and the request goes out at once,
+		# the friend's YES is the ready check, and after the fight you're offered a rematch
+		var ids: Array = net.peers.keys().slice(0, 3)
+		var battle_buttons: Array = []
+		for i in ids.size():
+			var id := str(ids[i])
+			var bw := (w - 20.0) / ids.size()
+			var friend := str((net.peers[id] as Dictionary).get("name", "friend")).substr(0, 10).to_upper()
+			battle_buttons.append(_button("BATTLE " + friend, Rect2(x + 10 + i * bw, 228, bw - 8, 30), _battle.bind(id)))
 		if lobby:
 			first = _two("ENTER YOUR WORLD", _enter, "LEAVE ROOM", _leave)
 		else:
 			first = _two("BACK TO THE MAP", _close, "LEAVE ROOM", _leave)
+		if not battle_buttons.is_empty():
+			first = battle_buttons[0]
 	elif net.busy():
 		_text(_status if _status != "" else "Connecting...", Rect2(x, 96, w, 40), 15)
 		_text("The free server naps when nobody plays. Waking it can take a minute or two. Keep this open.", Rect2(x, 140, w, 40), 12, GauntletUI.TEXT_DIM)
@@ -235,6 +246,17 @@ func _join() -> void:
 	_sfx("menu_select")
 	net.join(code, _my_name(), _my_state())
 	_rebuild()
+
+
+## A room's BATTLE button: the request goes out from the map (OnlineLayer takes main.online_next), so from the title
+## screen it enters your world first, and from the Esc menu it closes the menu.
+func _battle(id: String) -> void:
+	_sfx("menu_select")
+	main.set("online_next", {"kind": "battle", "peer": id})
+	if lobby:
+		_enter()
+	else:
+		_close()
 
 
 ## Title screen MULTIPLAYER: into your own story, with the room still open.

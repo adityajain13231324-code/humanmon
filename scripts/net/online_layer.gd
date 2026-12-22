@@ -38,6 +38,7 @@ var _trade: TradeScreen
 const CLOCK_EVERY := 15.0
 var _box: GoldDialog
 var _was_busy := false
+var _rematch_from := ""     # the friend our REMATCH? box is about, while it is up
 const ASK_WAIT := 30.0      # a challenge nobody answers runs out after this, on both screens
 const GO_WAIT := 10.0       # after YES, how long to wait for the friend's "go"
 
@@ -135,6 +136,7 @@ func _process(delta: float) -> void:
 	var p := _player()
 	if p == null:
 		return
+	_take_online_next()
 	# your steps: a step starts the moment your cell changes (Actor takes the new cell at the start of a walk)
 	if p.cell != _last_cell:
 		var d := p.cell - _last_cell
@@ -400,6 +402,25 @@ func open_choice(id: String) -> void:
 			["TRADE", func(): _close_box(); challenge(id, "trade")], ["CANCEL", _close_box]])
 
 
+## A battle asked for from the room box (its BATTLE button), or a rematch after a friend battle, waits in
+## main.online_next until the map is free (playtest review, Dec 21 2026: the room should lead to the duel).
+func _take_online_next() -> void:
+	var main: Node = ow.get("main")
+	var next: Variant = main.get("online_next") if main != null else null
+	if not (next is Dictionary) or (next as Dictionary).is_empty() or _box != null or _busy():
+		return
+	main.set("online_next", {})
+	var peer := str((next as Dictionary).get("peer", ""))
+	if not net.peers.has(peer) or not _incoming.is_empty() or not _boxed.is_empty() or not _ask.is_empty():
+		return   # a request is already on its way (a friend's comes first)
+	if str((next as Dictionary).get("kind", "")) == "rematch":
+		_show_box("REMATCH?", "Battle %s again? Same teams, a new fight." % _peer_name(peer),
+				[["REMATCH", func(): _rematch_from = ""; _close_box(); challenge(peer)], ["NOT NOW", func(): _rematch_from = ""; _close_box()]])
+		_rematch_from = peer
+	else:
+		challenge(peer)
+
+
 ## Sends a friend a challenge with your team. The battle starts when they say yes (and both games agree).
 func challenge(id: String, kind := "battle") -> void:
 	if not _ask.is_empty():
@@ -422,6 +443,9 @@ func challenge(id: String, kind := "battle") -> void:
 
 
 func _on_challenge(from: String, d: Dictionary) -> void:
+	if _rematch_from == from and _box != null:
+		_rematch_from = ""
+		_close_box()   # the friend asked first: their request takes the place of our REMATCH? box
 	if str(_ask.get("id", "")) == from:
 		# we both asked at the same moment: the lower id keeps its request, the other answers it
 		if net.my_id < from:
@@ -567,6 +591,7 @@ func _show_box(title_: String, text: String, buttons: Array) -> void:
 
 func _close_box() -> void:
 	if _box != null and is_instance_valid(_box):
+		_box.name = "OnlineChoiceClosed"   # frees at the end of the frame; a box opened right after keeps the name
 		_box.queue_free()
 		ow.set("busy", _was_busy)
 	_box = null

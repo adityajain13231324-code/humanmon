@@ -406,6 +406,7 @@ func _part_screen() -> void:
 	screen.call("_leave", false)
 	await create_timer(0.4).timeout
 	check(main.get("current") is OverworldScreen, "Back to your world returns to the map")
+	check(await wait_for(func(): return _box(main) != null and _press(main, "NOT NOW"), 5.0), "back on the map, a REMATCH? box offers another fight (NOT NOW closes it)")
 	await create_timer(0.4).timeout
 	heard.clear()
 	friend.say({"k": "vs_ask", "v": VersusBattle.VERSION, "cv": VersusBattle.content_version(content), "spec": friend_spec, "seed": 32}, net.my_id)
@@ -415,9 +416,10 @@ func _part_screen() -> void:
 	# now you ask, the friend says YES: your game confirms with "go" and the battle starts
 	await create_timer(0.3).timeout
 	heard.clear()
-	var lay2: Node = main.get("current").get_node_or_null("OnlineLayer")
-	lay2.call("challenge", friend.my_id)
-	check(await wait_for(func(): return _heard(heard, "vs_ask"), 5.0), "you can send a request again after a battle")
+	# (sent the way the room box's BATTLE button sends it: main.online_next, taken by the map's OnlineLayer)
+	main.set("online_next", {"kind": "battle", "peer": friend.my_id})
+	check(await wait_for(func(): return _heard(heard, "vs_ask"), 5.0), "you can send a request again after a battle (the room's BATTLE button)")
+	check((main.get("online_next") as Dictionary).is_empty(), "the BATTLE request is used once")
 	var ask_seed := int(heard.filter(func(d): return str(d.get("k", "")) == "vs_ask")[0].get("seed", 0)) if _heard(heard, "vs_ask") else 0
 	friend.say({"k": "vs_yes", "seed": ask_seed, "spec": friend_spec}, net.my_id)
 	check(await wait_for(func(): return _heard(heard, "vs_go"), 5.0) and await wait_for(func(): return str(main.get("battle_context")) == "versus", 3.0), "the friend's YES starts your battle and tells them to go")

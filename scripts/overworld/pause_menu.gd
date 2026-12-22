@@ -378,6 +378,8 @@ func _open_online() -> void:
 	await scr.closed
 	_online_open = false
 	_opened_frame = Engine.get_process_frames()
+	if not (main.get("online_next") as Dictionary).is_empty():
+		_close("")   # the room box's BATTLE button: back to the map, where the request goes out
 
 
 func _open_slots(mode: String) -> void:

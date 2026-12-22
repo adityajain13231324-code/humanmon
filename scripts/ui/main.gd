@@ -126,6 +126,7 @@ var _sfx: Dictionary = {}
 var _last_step_player: AudioStreamPlayer
 ## Music loops: assets/music/<name>.wav, made by tools/make_music.py. `music_now` = what's playing ("" = silence).
 var music_now := ""
+var online_next: Dictionary = {}   # a friend battle to ask for once the map is free: {kind "battle"/"rematch", peer}
 var _music: AudioStreamPlayer
 ## The battle songs this fight would like, best first (see battle_music()). The browser build can start a battle
 ## before the owner's songs have downloaded; music_pack_arrived() then picks again from this list.
@@ -1168,6 +1169,7 @@ func start_versus(link: VersusLink) -> void:
 
 func versus_done(link: VersusLink) -> void:
 	if link != null and is_instance_valid(link):
+		online_next = {"kind": "rematch", "peer": link.peer}   # back on the map, OnlineLayer offers a rematch
 		link.close()
 	show_overworld()
 
