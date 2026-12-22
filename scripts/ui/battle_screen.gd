@@ -651,6 +651,24 @@ func _set_bar(side: int, hp: int, maxhp: int) -> void:
 	(ui["num"] as Label).text = "%d / %d" % [hp, maxhp]
 
 
+## Browser build: the file with other heroes' sheets and the later battle backgrounds has arrived
+## (Main.world_pack_arrived). Fighters drawn as initials get their sheets, and the background is picked again.
+func web_pack_arrived() -> void:
+	if state == null:
+		return
+	var bgp := "res://assets/battle/backgrounds/%s_background.png" % background
+	if background != "" and ResourceLoader.exists(bgp) and not _neon:
+		_bg = load(bgp)
+	var sprites: Array = (_slot_sp[0] + _slot_sp[1]) if state.double else _sprite
+	for sp: Dictionary in sprites:
+		if not bool(sp.get("fallback", false)):
+			continue
+		var f := state.get_by_uid(str(sp.get("uid", "")).get_slice("|", 0))
+		if f != null:
+			_set_sprite_look(sp, f)
+	queue_redraw()
+
+
 ## Which picture a fighter should have right now (changes when it transforms).
 func _look_key(f: Fighter) -> String:
 	return "%s|%s" % [f.uid, "T" if f.transformed else "N"]

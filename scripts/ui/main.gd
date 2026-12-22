@@ -1419,6 +1419,11 @@ func _reset_story_session() -> void:
 
 
 func show_overworld() -> void:
+	# Browser build: a later chapter's map waits for its pictures (index.world.pck, scripts/web/web_music_loader.gd)
+	var waiting := _web_map_pending()
+	if not waiting.is_empty():
+		_show_web_loading()
+		await get_node("/root/WebMusicLoader").wait_for(waiting)
 	# the overworld picks its own music and background sounds (town, night, rain, rooms): see Atmosphere
 	battle_context = ""
 	_battle_music_wants = []
@@ -1427,6 +1432,42 @@ func show_overworld() -> void:
 	var o: Control = OVERWORLD_SCRIPT.new()
 	o.set("main", self)
 	_set_screen(o, true)
+
+
+## The pictures of the story's current map that the browser build is still downloading (none on desktop).
+func _web_map_pending() -> Array:
+	var loader := get_node_or_null("/root/WebMusicLoader")
+	var map_id := str((progress.get("story", {}) as Dictionary).get("map", ""))
+	var path := "res://data/maps/%s.json" % map_id
+	if loader == null or not loader.has_method("pending_of") or map_id == "" or not FileAccess.file_exists(path):
+		return []
+	var refs: Array = []
+	var re := RegEx.create_from_string("res://[^\"]+\\.png")
+	for m in re.search_all(FileAccess.get_file_as_string(path)):
+		refs.append(m.get_string())
+	return loader.call("pending_of", refs)
+
+
+## A plain "Loading..." screen while a map's pictures arrive.
+func _show_web_loading() -> void:
+	var c := ColorRect.new()
+	c.color = Color("101014")
+	var l := Label.new()
+	l.text = "Loading the next area..."
+	l.add_theme_font_size_override("font_size", 16)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.grow_vertical = Control.GROW_DIRECTION_BOTH
+	c.add_child(l)
+	_set_screen(c, true)
+
+
+## Browser build only: index.world.pck has arrived (other heroes' sheets, later maps, ULTIMATE bursts). A battle on
+## screen swaps its initials for the real sheets.
+func world_pack_arrived() -> void:
+	if current != null and current.has_method("web_pack_arrived"):
+		current.call("web_pack_arrived")
 
 
 ## A Blot battle from the town map. The story team fights at its own levels with the story bag.

@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = sys.argv[1]
-KEEP_IN_MAIN = {"title", "menu"}   # heard before the music file can arrive
+KEEP_IN_MAIN = {"title"}   # heard before the music file can arrive (the menu screens play "title" until "menu" is in)
 # Small chiptune stand-ins kept while their real song streams in: every normal battle falls back to "battle",
 # every map to "town" (Atmosphere.music_track()), and the jingles play over both. About 2.5 MB gzipped.
 KEEP_STAND_IN = {"battle", "town", "heal_jingle", "item_jingle", "level_jingle", "move_jingle",
@@ -82,7 +82,60 @@ for who in ("creator", "valgrim"):
             if name.rsplit(".", 1)[-1] in ("ogg", "mp3", "wav"):
                 extra.append(f"assets/voice/{who}/{name}")
 
-new_head = add_excludes(head, shadowed + streamed + extra)
+# The "world" file (outside review, Dec 22 2026: aim for a first download near 30 MB): art the first minutes of the
+# game don't show. scripts/web/web_music_loader.gd loads it FIRST, before the music, and Main waits for it before
+# it opens a map whose pictures are in it (data/web_deferred.json lists them). Until it arrives a battle shows a
+# hero's initials instead of its sheet (and redraws once it's in), wild heroes outside the first cast don't spawn,
+# and special moves and ULTIMATE bursts use the plain look.
+# - battle sheets of heroes outside the first cast (the first chapter's heroes, Goku and Kratos stay);
+# - the Shinobi Battle Studio clips, the ULTIMATE bursts and the first cast's special-move strips;
+# - pictures only the maps from Kogane on use (Kogane and its Pagoda, Windline, the Skysteps, the Haven, the North
+#   Rail, Clockspire, the Stopped Tower, Comet Hollow, the Margin). Hopewell and Route 1 stay in the first file.
+# Background sounds (assets/ambience) go in the music file: the game is quiet without them.
+import glob
+import json
+CORE_HEROES = set(CORE_STRIP_HEROES) | {"goku", "kratos"}
+LATE_MAPS = ("kogane", "pagoda", "windline", "skystep", "haven", "north_rail", "clockspire", "stopped_tower", "comet_hollow",
+             "the_margin")
+
+
+def map_refs(late):
+    out = set()
+    for f in glob.glob(os.path.join(ROOT, "data", "maps", "*.json")):
+        mid = os.path.basename(f)[:-5]
+        if mid.startswith(LATE_MAPS) == late:
+            out |= set(re.findall(r'res://([^"]+\.png)', open(f, encoding="utf-8").read()))
+    return out
+
+
+early_refs = map_refs(False)
+late_refs = map_refs(True)
+world = []
+for f in sorted(glob.glob(os.path.join(ROOT, "data", "characters", "*.json"))):
+    doc = json.load(open(f, encoding="utf-8"))
+    chars = doc.get("characters", []) if isinstance(doc, dict) else doc
+    for c in chars:
+        if not isinstance(c, dict) or c.get("kind", "humanmon") != "humanmon" or c.get("id") in CORE_HEROES:
+            continue
+        for key in ("sheet", "sheet_transform", "field_sheet"):
+            p = str(c.get(key, "")).replace("res://", "")
+            if p and p not in early_refs and os.path.isfile(os.path.join(ROOT, p)):
+                world.append(p)
+for pattern in ("assets/battle/shinobi/**/*.png", "assets/battle/ultimate/*.png"):
+    world += [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, pattern), recursive=True)]
+for name in sorted(os.listdir(strips_dir)):
+    if name.endswith(".png") and name.startswith(tuple(h + "_" for h in CORE_STRIP_HEROES)):
+        world.append(f"assets/battle/move_strips/{name}")
+world += [p for p in sorted(late_refs - early_refs) if os.path.isfile(os.path.join(ROOT, p))]
+world = sorted(set(world) - set(extra))
+ambience = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "assets", "ambience", "**", "*"), recursive=True)
+                  if p.rsplit(".", 1)[-1] in ("ogg", "mp3", "wav"))
+streamed += ambience
+with open(os.path.join(ROOT, "data", "web_deferred.json"), "w", encoding="utf-8") as out:
+    json.dump({"_about": "Made by web/split_presets.py for the web build only (deleted after it).",
+               "index.world.pck": ["res://" + p for p in world]}, out)
+
+new_head = add_excludes(head, shadowed + streamed + extra + world)
 cfg = cfg.replace(head, new_head)
 
 
@@ -104,7 +157,8 @@ def pack_preset(idx, name, files, out):
 
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx, "Web Music", streamed, "index.music.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 1, "Web Extra", extra, "index.extra.pck")
+cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 2, "Web World", world, "index.world.pck")
 
 open(path, "w", encoding="utf-8").write(cfg)
-print(f"split_presets.py: {len(streamed)} songs to index.music.pck, {len(extra)} files to index.extra.pck, "
-      f"{len(shadowed)} hidden files left out")
+print(f"split_presets.py: {len(streamed)} songs and sounds to index.music.pck, {len(extra)} files to index.extra.pck, "
+      f"{len(world)} files to index.world.pck, {len(shadowed)} hidden files left out")

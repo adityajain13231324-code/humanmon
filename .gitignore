@@ -15,3 +15,6 @@ tools/preview/
 
 # Report written by tools/check_everything.py
 check_report.txt
+
+# Written by web/split_presets.py during the web build
+data/web_deferred.json

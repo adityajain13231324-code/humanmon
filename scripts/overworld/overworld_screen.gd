@@ -2960,7 +2960,7 @@ func boss_splash(char_id: String, title: String, subtitle: String, accent := Gau
 		lines.add_child(ln)
 	# The fighter, big. Sheets face right; the opponent faces the player (left).
 	var fighter := FighterSprite.new()
-	fighter.set_sheet(load(def.sheet))
+	fighter.set_sheet(load(def.sheet) if ResourceLoader.exists(def.sheet) else null)   # the web build may still be fetching it
 	fighter.flip_h = true
 	fighter.still_idle = quick
 	fighter.size = Vector2(256, 256)

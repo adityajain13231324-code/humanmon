@@ -134,7 +134,7 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 			continue
 		if not path.begins_with("res://") or not path.ends_with(".png"):
 			errors.append("%s: '%s' must be a res://...png path (got '%s')" % [where, key, path])
-		elif not ResourceLoader.exists(path):
+		elif not ResourceLoader.exists(path) and not WebDeferred.listed(path):   # the web build fetches some later
 			errors.append("%s: '%s' file not found: %s" % [where, key, path])
 	if not KINDS.has(c.kind):
 		errors.append("%s has unknown kind '%s'" % [where, c.kind])

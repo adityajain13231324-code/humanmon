@@ -1119,3 +1119,18 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   Training's free form switch). Asleep: neither happens. Friend battles (`VersusBattle.clean_action`) keep the move
   when the hero knows it and has uses left. UI: SPECIAL > TRANSFORM opens the FIGHT list (mode `transform_fight`,
   form moves shown) and Back returns to SPECIAL. Numbers in `docs/BALANCE_ROSTER.md`.
+
+## Smaller first web download: index.world.pck (2026-12-22)
+- Outside review goal: a first download near 30 MB. `web/split_presets.py` now also makes `index.world.pck`:
+  battle sheets of heroes outside the first cast (the Chapter 1 heroes, Goku and Kratos stay), the Shinobi Studio
+  clips, the ULTIMATE bursts, the first cast's special-move strips, and the pictures only the maps from Kogane on use.
+  Background sounds (`assets/ambience`) and the "menu" song move into `index.music.pck` (the menus play "title"
+  until it arrives). Measured gzipped: `index.pck` 64.9 MB -> 25.2 MB; world 29.1 MB, music 52.7 MB, extra 14.5 MB.
+- `scripts/web/web_music_loader.gd` downloads world first, then music, then extra. The build writes
+  `data/web_deferred.json` (the world file's list; deleted after the build, never committed). `WebDeferred.listed`
+  lets `CharacterDef` accept a listed sheet that isn't in yet. `Main.show_overworld()` shows "Loading the next
+  area..." and waits (at most 2 minutes) when the map it opens uses a listed picture that hasn't arrived. A battle
+  draws a not-yet-arrived hero as initials and swaps in the sheet when the file lands (`world_pack_arrived` ->
+  `BattleScreen.web_pack_arrived`). Wild heroes whose sheet isn't in yet don't spawn. Desktop builds have no list,
+  so nothing changes there. Checked by running the exported files on desktop with a slowed-down world file.
+

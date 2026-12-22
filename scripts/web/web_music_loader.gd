@@ -1,5 +1,6 @@
 extends Node
-## Browser playtest only: the web build ships most music in a second file, index.music.pck, and art and voices the
+## Browser playtest only: the web build ships later chapters' art and other heroes' battle sheets in
+## index.world.pck (loaded first), most music and the background sounds in index.music.pck, and art and voices the
 ## game can start without (other heroes' special-move strips, the boss voice recordings) in a third, index.extra.pck,
 ## so the game starts without waiting for them. This downloads them one after the other in the background and adds
 ## them to the game. Until the music arrives, Main.music_stream() falls back to the chiptune .wav that
@@ -9,10 +10,21 @@ extends Node
 ## web/vercel_build.sh makes the split; the desktop build keeps everything in one file.
 
 ## name, a file only that pack holds on the web (to tell whether it's needed), and the Main method to call after.
+## index.world.pck comes first (Dec 22 2026): later chapters' art, other heroes' battle sheets, the ULTIMATE bursts.
+## Its probe is the first file in data/web_deferred.json (written by web/split_presets.py; only the web build has it).
 const PACKS := [
+	["index.world.pck", "", "world_pack_arrived"],
 	["index.music.pck", "res://assets/music/battle.mp3", "music_pack_arrived"],
 	["index.extra.pck", "res://assets/battle/move_strips/goku_classic_kamehameha.png", ""],
 ]
+const DEFERRED_PATH := "res://data/web_deferred.json"
+## How long Main.show_overworld() waits for a map's pictures before it opens the map anyway.
+const WAIT_MOST := 120.0
+
+signal pack_done(pack_name: String, loaded: bool)
+
+var _deferred := {}       # res:// path -> pack name, for files that arrive later on the web
+var _done := {}           # pack name -> true once it loaded or failed
 const PACK_NAME := "index.music.pck"   # (the first file, kept for older tests and tools)
 const PROBE := "res://assets/music/battle.mp3"
 ## Where a downloaded file is written before it is added to the game. In the browser this is memory only
@@ -25,11 +37,53 @@ var _now: Array = []
 
 
 func _ready() -> void:
+	_read_deferred()
 	for pack: Array in PACKS:
 		var url := _pack_url(str(pack[0]))
-		if url != "" and not ResourceLoader.exists(str(pack[1])):
+		var probe := str(pack[1]) if str(pack[1]) != "" else _first_deferred(str(pack[0]))
+		if url != "" and probe != "" and not ResourceLoader.exists(probe):
 			_queue.append([url] + pack)
+		else:
+			_done[str(pack[0])] = true
 	_next()
+
+
+func _read_deferred() -> void:
+	if not FileAccess.file_exists(DEFERRED_PATH):
+		return
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(DEFERRED_PATH))
+	if not doc is Dictionary:
+		return
+	for pack_name: String in doc:
+		if doc[pack_name] is Array:
+			for path in doc[pack_name]:
+				_deferred[str(path)] = pack_name
+
+
+func _first_deferred(pack_name: String) -> String:
+	for path: String in _deferred:
+		if _deferred[path] == pack_name:
+			return path
+	return ""
+
+
+## True while `path` is a file that a pack still downloading will bring (the web build only).
+func is_pending(path: String) -> bool:
+	var pack_name := str(_deferred.get(path, ""))
+	return pack_name != "" and not _done.has(pack_name) and not ResourceLoader.exists(path)
+
+
+## The ones of these files still on their way.
+func pending_of(paths: Array) -> Array:
+	return paths.filter(func(p): return is_pending(str(p)))
+
+
+## Waits until none of these files is still on its way (or WAIT_MOST seconds pass).
+func wait_for(paths: Array, most := WAIT_MOST) -> void:
+	var left := most
+	while not pending_of(paths).is_empty() and left > 0.0:
+		await get_tree().create_timer(0.25).timeout
+		left -= 0.25
 
 
 func _next() -> void:
@@ -45,13 +99,13 @@ func _next() -> void:
 	if _http.request(str(_now[0])) != OK:
 		push_warning("web packs: could not start the download of %s" % _now[1])
 		_http.queue_free()
-		_next()
+		_finish(str(_now[1]), false)
 
 
 ## A file's address: next to index.html in the browser, or from --web-music-url=<url> / --web-extra-url=<url>
 ## (for tests).
 func _pack_url(pack_name: String) -> String:
-	var flag := "--web-music-url=" if pack_name == "index.music.pck" else "--web-extra-url="
+	var flag: String = {"index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url="}.get(pack_name, "--web-extra-url=")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(flag):
 			return arg.trim_prefix(flag)
@@ -65,11 +119,11 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 	var pack_name := str(_now[1])
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		push_warning("web packs: %s download failed (%d, HTTP %d)" % [pack_name, result, code])
-		_next()
+		_finish(pack_name, false)
 		return
 	if body.size() < 16 or body.slice(0, 4).get_string_from_ascii() != "GDPC":
 		push_warning("web packs: %s isn't a game file (%d bytes)" % [pack_name, body.size()])
-		_next()
+		_finish(pack_name, false)
 		return
 	var loaded := false
 	for dir: String in SAVE_DIRS:
@@ -93,4 +147,10 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 		var main := get_tree().root.get_node_or_null("Main")
 		if then != "" and main != null and main.has_method(then):
 			main.call(then)
+	_finish(pack_name, loaded)
+
+
+func _finish(pack_name: String, loaded: bool) -> void:
+	_done[pack_name] = true
+	pack_done.emit(pack_name, loaded)
 	_next()
