@@ -63,22 +63,48 @@ def add_excludes(text, paths):
     return text[:m.start()] + 'exclude_filter="' + ", ".join(old + paths) + '"' + text[m.end():]
 
 
-new_head = add_excludes(head, shadowed + streamed)
+# The "extra" file (playtest review, Dec 21 2026: the first download was too big): things the game already does
+# without while they are missing, so it can arrive after the start. Special-move animation strips of every hero
+# outside the first chapter's cast (FighterSprite.play_move falls back to the normal attack pose) and the
+# Creator's and Valgrim's voice recordings (their words always show). scripts/web/web_music_loader.gd loads it
+# after the music file.
+CORE_STRIP_HEROES = ("iron_man", "batman", "black_widow", "captain_america", "deadpool", "edward_elric",
+                     "flash", "spider_man", "thor")
+extra = []
+strips_dir = os.path.join(ROOT, "assets", "battle", "move_strips")
+for name in sorted(os.listdir(strips_dir)):
+    if name.endswith(".png") and not name.startswith(tuple(h + "_" for h in CORE_STRIP_HEROES)):
+        extra.append(f"assets/battle/move_strips/{name}")
+for who in ("creator", "valgrim"):
+    folder = os.path.join(ROOT, "assets", "voice", who)
+    if os.path.isdir(folder):
+        for name in sorted(os.listdir(folder)):
+            if name.rsplit(".", 1)[-1] in ("ogg", "mp3", "wav"):
+                extra.append(f"assets/voice/{who}/{name}")
+
+new_head = add_excludes(head, shadowed + streamed + extra)
 cfg = cfg.replace(head, new_head)
 
-files = ", ".join(f'"res://{p}"' for p in streamed)
-music_head = head.replace(f"[preset.{web_idx}]", f"[preset.{new_idx}]", 1)
-music_head = re.sub(r'(?m)^name="Web"$', 'name="Web Music"', music_head)
-music_head = re.sub(r'(?m)^export_filter=".*"$', 'export_filter="resources"', music_head)
-music_head = re.sub(r'(?m)^include_filter=".*"$', 'include_filter=""', music_head)
-music_head = re.sub(r'(?m)^exclude_filter=".*"$', 'exclude_filter=""', music_head)
-music_head = re.sub(r'(?m)^export_path=".*"$', 'export_path="web/dist/index.music.pck"', music_head)
-if "export_files=" in music_head:
-    music_head = re.sub(r"(?m)^export_files=.*$", f"export_files=PackedStringArray({files})", music_head)
-else:
-    music_head = music_head.replace('export_filter="resources"', f'export_filter="resources"\nexport_files=PackedStringArray({files})', 1)
-music_opts = opts.replace(f"[preset.{web_idx}.options]", f"[preset.{new_idx}.options]", 1)
-cfg = cfg.rstrip("\n") + "\n\n" + music_head.rstrip("\n") + "\n\n" + music_opts.rstrip("\n") + "\n"
+
+def pack_preset(idx, name, files, out):
+    listed = ", ".join(f'"res://{p}"' for p in files)
+    h = head.replace(f"[preset.{web_idx}]", f"[preset.{idx}]", 1)
+    h = re.sub(r'(?m)^name="Web"$', f'name="{name}"', h)
+    h = re.sub(r'(?m)^export_filter=".*"$', 'export_filter="resources"', h)
+    h = re.sub(r'(?m)^include_filter=".*"$', 'include_filter=""', h)
+    h = re.sub(r'(?m)^exclude_filter=".*"$', 'exclude_filter=""', h)
+    h = re.sub(r'(?m)^export_path=".*"$', f'export_path="web/dist/{out}"', h)
+    if "export_files=" in h:
+        h = re.sub(r"(?m)^export_files=.*$", f"export_files=PackedStringArray({listed})", h)
+    else:
+        h = h.replace('export_filter="resources"', f'export_filter="resources"\nexport_files=PackedStringArray({listed})', 1)
+    o = opts.replace(f"[preset.{web_idx}.options]", f"[preset.{idx}.options]", 1)
+    return h.rstrip("\n") + "\n\n" + o.rstrip("\n") + "\n"
+
+
+cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx, "Web Music", streamed, "index.music.pck")
+cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 1, "Web Extra", extra, "index.extra.pck")
 
 open(path, "w", encoding="utf-8").write(cfg)
-print(f"split_presets.py: {len(streamed)} songs to index.music.pck, {len(shadowed)} hidden files left out")
+print(f"split_presets.py: {len(streamed)} songs to index.music.pck, {len(extra)} files to index.extra.pck, "
+      f"{len(shadowed)} hidden files left out")

@@ -45,14 +45,16 @@ PY
 
 rm -rf "$DIST" && mkdir -p "$DIST"
 cd "$ROOT"
-# Split most songs into index.music.pck (loaded in the background by scripts/web/web_music_loader.gd).
+# Split most songs into index.music.pck, and extra art and voices into index.extra.pck (both loaded in the
+# background by scripts/web/web_music_loader.gd).
 # The preset change is for this build only: the original export_presets.cfg comes back on exit.
 cp export_presets.cfg "$TOOLS/export_presets.cfg.orig"
 trap 'cp "$TOOLS/export_presets.cfg.orig" "$ROOT/export_presets.cfg"' EXIT
 python3 "$ROOT/web/split_presets.py" "$ROOT"
 "$TOOLS/godot" --headless --path "$ROOT" --export-release "Web" "$DIST/index.html"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Music" "$DIST/index.music.pck"
-test -s "$DIST/index.pck" && test -s "$DIST/index.wasm" && test -s "$DIST/index.music.pck"
+"$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Extra" "$DIST/index.extra.pck"
+test -s "$DIST/index.pck" && test -s "$DIST/index.wasm" && test -s "$DIST/index.music.pck" && test -s "$DIST/index.extra.pck"
 
 python3 "$ROOT/web/patch_index.py" "$DIST/index.html" "${HUMANMON_SITE_URL:-https://humanmon.vercel.app}"
 cp "$ROOT"/web/shell/* "$DIST/"
