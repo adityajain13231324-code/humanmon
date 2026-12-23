@@ -1,7 +1,8 @@
 extends Node
-## Browser playtest only: the web build ships later chapters' art and other heroes' battle sheets in
-## index.world.pck (loaded first), most music and the background sounds in index.music.pck, and art and voices the
-## game can start without (other heroes' special-move strips, the boss voice recordings) in a third, index.extra.pck,
+## Browser playtest only: the web build ships the early game's songs and the weather sounds in index.music.pck
+## (loaded first), later chapters' art and other heroes' battle sheets in index.world.pck, later chapters' songs and
+## place sounds in index.music2.pck, and art and voices the
+## game can start without (other heroes' special-move strips, the boss voice recordings) in a last one, index.extra.pck,
 ## so the game starts without waiting for them. This downloads them one after the other in the background and adds
 ## them to the game. Until the music arrives, Main.music_stream() falls back to the chiptune .wav that
 ## web/split_presets.py keeps in the main file (battle, town and the jingles), or to silence; until the extra file
@@ -10,13 +11,21 @@ extends Node
 ## web/vercel_build.sh makes the split; the desktop build keeps everything in one file.
 
 ## name, a file only that pack holds on the web (to tell whether it's needed), and the Main method to call after.
-## index.world.pck comes first (Dec 22 2026): later chapters' art, other heroes' battle sheets, the ULTIMATE bursts.
-## Its probe is the first file in data/web_deferred.json (written by web/split_presets.py; only the web build has it).
+## index.world.pck (Dec 22 2026): later chapters' art, other heroes' battle sheets, the ULTIMATE bursts. Its probe is
+## the first file in data/web_deferred.json (written by web/split_presets.py; only the web build has it).
+## Since Dec 23 2026 the songs come in two files: index.music.pck (what the start of the game plays: the menu, the
+## opening, Hopewell, Route 1, the shared battle song, Goku's spar, jingles, weather) comes FIRST, because when it
+## waited behind the world file the first fights played the chiptune stand-ins and swapped songs mid-fight. The later
+## chapters' songs (index.music2.pck, probe from data/web_deferred.json) come after the world file.
 const PACKS := [
-	["index.world.pck", "", "world_pack_arrived"],
 	["index.music.pck", "res://assets/music/battle.mp3", "music_pack_arrived"],
+	["index.world.pck", "", "world_pack_arrived"],
+	["index.music2.pck", "", "music_pack_arrived"],
 	["index.extra.pck", "res://assets/battle/move_strips/goku_classic_kamehameha.png", ""],
 ]
+## How much of a download is read each frame. Godot's default (64 KB) capped a download at about 4 MB a second at 60
+## frames a second (less in a busy battle), so the 50 MB of songs took 15-30 s even on a fast line.
+const CHUNK := 4 << 20
 const DEFERRED_PATH := "res://data/web_deferred.json"
 ## How long Main.show_overworld() waits for a map's pictures before it opens the map anyway.
 const WAIT_MOST := 120.0
@@ -94,6 +103,7 @@ func _next() -> void:
 	# The whole file comes back in memory and is written out here. HTTPRequest.download_file left nothing on disk
 	# in the browser build, so the music file "could not open" and every Flow song stayed silent (Dec 20 2026).
 	_http.use_threads = false
+	_http.download_chunk_size = CHUNK
 	add_child(_http)
 	_http.request_completed.connect(_on_done)
 	if _http.request(str(_now[0])) != OK:
@@ -102,10 +112,11 @@ func _next() -> void:
 		_finish(str(_now[1]), false)
 
 
-## A file's address: next to index.html in the browser, or from --web-music-url=<url> / --web-extra-url=<url>
-## (for tests).
+## A file's address: next to index.html in the browser, or from --web-music-url=<url> / --web-music2-url=<url> /
+## --web-world-url=<url> / --web-extra-url=<url> (for tests).
 func _pack_url(pack_name: String) -> String:
-	var flag: String = {"index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url="}.get(pack_name, "--web-extra-url=")
+	var flag: String = {"index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url=",
+			"index.music2.pck": "--web-music2-url="}.get(pack_name, "--web-extra-url=")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(flag):
 			return arg.trim_prefix(flag)

@@ -1134,3 +1134,12 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   `BattleScreen.web_pack_arrived`). Wild heroes whose sheet isn't in yet don't spawn. Desktop builds have no list,
   so nothing changes there. Checked by running the exported files on desktop with a slowed-down world file.
 
+
+## Browser audio fix: early songs first, bigger music buffer (2026-12-23)
+- Owner, Dec 23: "with goku i was fighting there was music or smth" on the web playtest, then "check all of the places and musics of all places battles and fix everything".
+- Cause 1, gaps in the music: the web build has no threads, so Godot mixes the songs (stream playback, since Dec 21) between frames into a buffer that the browser plays from. `audio/driver/output_latency.web` was 100 ms (a 4096-frame buffer, about 85 ms); a frame slower than that (Goku's power-up, a battle starting, a big picture loading, a downloaded file being added) left a gap or a crackle in the song while the sound effects (browser samples) played on. It is 300 ms now (16384 frames, about 0.35 s). Only the songs and jingles go through that buffer; sound effects start as fast as before.
+- Cause 2, the wrong song: since Dec 22 every song waited behind index.world.pck (29 MB), and HTTPRequest read 64 KB a frame (about 4 MB a second at 60 frames a second), so the first fights (Goku's spar on Route 1) played the chiptune stand-in and then swapped songs in the middle. `web/split_presets.py` now puts what the start of the game plays (the menu, the opening, Hopewell and its rooms, Route 1, the Sable Ink cave, the shared battle song, Goku's spar, the jingles, the weather sounds) in index.music.pck, downloaded FIRST, and later chapters' songs and place sounds in index.music2.pck, after the world file. A song no early map names goes in the second file. Downloads read 4 MB a frame. Measured on a 4 MB/s line: the early songs are in at about 7 s (was 25 s), and Goku's spar plays its own song from the start.
+- A Chapter 3 save now waits for the world file behind about 24 MB of early songs.
+- Friend battles start their song with `battle_music()` too, so a song file arriving mid-fight can't pick from the previous fight's list.
+- Checked by measuring, not by ear: every song has a level in music_levels.json, loop seams have no jumps (the long songs fade out and start again; the chiptunes have gaps under 0.1 s), and every map and battle picks a song that exists. The Margin has no song of its own yet (it plays the Grand Library's).
+- Test: tests/web_audio_split_test.py.

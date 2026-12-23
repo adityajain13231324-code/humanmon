@@ -32,6 +32,7 @@ TESTS = [
     ("run_tests.gd", "battle rules, data, maps, doors, saves", 10),
     ("white_edges_test.py", "no white edges or trapped white on any cut-out or town picture", 6),
     ("walk_grid_test.py", "no invisible walls on the grass round Hopewell and Kogane buildings", 3),
+    ("web_audio_split_test.py", "browser build: the early game's songs download first, big music buffer", 2),
     ("walk_grid_live.gd", "walking past the town buildings on the real screen (Kogane, Hopewell, Old Quarter)", 4),
     ("rival_reveal_test.gd", "Rival Jun and the REVEAL power", 8),
     ("cutscenes_test.gd", "Goku, Jun, Mara, the Ink Warden and partner cutscenes", 10),

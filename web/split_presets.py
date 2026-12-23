@@ -2,8 +2,9 @@
 
 Rewrites export_presets.cfg (web/vercel_build.sh restores the original afterwards):
 - the "Web" preset leaves out the big .ogg/.mp3 songs, except the ones the title screen needs;
-- a new "Web Music" preset packs those songs into index.music.pck, which
-  scripts/web/web_music_loader.gd downloads in the background;
+- a new "Web Music" preset packs the songs the start of the game plays into index.music.pck, which
+  scripts/web/web_music_loader.gd downloads first, in the background; "Web Music 2" packs the later
+  chapters' songs and place sounds into index.music2.pck, downloaded after index.world.pck;
 - songs that a higher-priority file of the same name hides (Main.music_stream() plays .ogg, then .mp3,
   then .wav) are left out of both, since the game never plays them. The exceptions are the chiptune
   .wav stand-ins in KEEP_STAND_IN: they stay in the main file, so battles, the map and the jingles
@@ -131,11 +132,66 @@ world = sorted(set(world) - set(extra))
 ambience = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "assets", "ambience", "**", "*"), recursive=True)
                   if p.rsplit(".", 1)[-1] in ("ogg", "mp3", "wav"))
 streamed += ambience
+
+# The songs come in two files (audio fix, Dec 23 2026: "with goku i was fighting there was music or smth"). Since the
+# world file went first (Dec 22), every song waited behind 29 MB of art, so the first maps and fights (Goku's spar,
+# Route 1, Hopewell) played the chiptune stand-ins and then swapped songs in the middle of a fight.
+# index.music.pck now holds only what the start of the game plays (the menu, the opening, Hopewell and Route 1, the
+# shared battle song, Goku's spar, the jingles and the weather sounds) and is downloaded FIRST; everything else (later
+# chapters' songs and place sounds) goes in index.music2.pck after the world file. A song that no early map or
+# EARLY_SONGS names goes in the second file.
+EARLY_SONGS = {"menu", "battle", "boss", "town", "town_night", "town_rain", "indoors", "home", "lab", "center",
+               "cutscene_night", "cutscene_morning", "spar_goku_battle"}
+EARLY_SOUNDS = {"birds_day", "crickets_night", "wind", "rain_light", "rain_heavy", "thunder_1", "thunder_2",
+                "sea_waves", "cave_drips"}
+
+
+def music_names(node, out):
+    """Every song a map names: its own, its fallback, its after-flag song and each trainer's battle song."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("music", "music_fallback") and isinstance(v, str):
+                out.add(v)
+            elif k == "ambience" and isinstance(v, str):
+                out.add("ambience:" + v)
+            else:
+                music_names(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            music_names(v, out)
+
+
+LATE_SONG_MAPS = LATE_MAPS + ("library_",)   # the Grand Library rooms are Clockspire's (Hopewell's is "library")
+early_names = set(EARLY_SONGS)
+for f in glob.glob(os.path.join(ROOT, "data", "maps", "*.json")):
+    if not os.path.basename(f)[:-5].startswith(LATE_SONG_MAPS):
+        music_names(json.load(open(f, encoding="utf-8")), early_names)
+places = json.load(open(os.path.join(ROOT, "data", "audio", "place_ambience.json"), encoding="utf-8")).get("maps", {})
+for mid, entry in places.items():
+    if not mid.startswith(LATE_SONG_MAPS):
+        for key in ("day", "night"):
+            if entry.get(key):
+                early_names.add("ambience:places/" + entry[key])
+early_names |= {"ambience:" + n for n in EARLY_SOUNDS}
+
+
+def is_early(path):
+    stem = os.path.splitext(path)[0]
+    if stem.startswith("assets/music/"):
+        name = stem[len("assets/music/"):]
+        return name in early_names or name.endswith("_jingle")
+    name = stem[len("assets/ambience/"):]
+    return ("ambience:" + name.replace("gemini/", "")) in early_names
+
+
+music_late = [p for p in streamed if not is_early(p)]
+streamed = [p for p in streamed if is_early(p)]
 with open(os.path.join(ROOT, "data", "web_deferred.json"), "w", encoding="utf-8") as out:
     json.dump({"_about": "Made by web/split_presets.py for the web build only (deleted after it).",
-               "index.world.pck": ["res://" + p for p in world]}, out)
+               "index.world.pck": ["res://" + p for p in world],
+               "index.music2.pck": ["res://" + p for p in music_late]}, out)
 
-new_head = add_excludes(head, shadowed + streamed + extra + world)
+new_head = add_excludes(head, shadowed + streamed + music_late + extra + world)
 cfg = cfg.replace(head, new_head)
 
 
@@ -158,7 +214,9 @@ def pack_preset(idx, name, files, out):
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx, "Web Music", streamed, "index.music.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 1, "Web Extra", extra, "index.extra.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 2, "Web World", world, "index.world.pck")
+cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 3, "Web Music 2", music_late, "index.music2.pck")
 
 open(path, "w", encoding="utf-8").write(cfg)
-print(f"split_presets.py: {len(streamed)} songs and sounds to index.music.pck, {len(extra)} files to index.extra.pck, "
+print(f"split_presets.py: {len(streamed)} songs and sounds to index.music.pck, {len(music_late)} to index.music2.pck, "
+      f"{len(extra)} files to index.extra.pck, "
       f"{len(world)} files to index.world.pck, {len(shadowed)} hidden files left out")

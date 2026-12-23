@@ -110,6 +110,11 @@ const MUSIC_LEVELS := "res://data/audio/music_levels.json"
 ## default ("sample") hands each whole song to the browser up front: fine for short sounds, but the long .ogg/.mp3
 ## songs (most of Chapters 2 and 3, every battle once index.music.pck is in) stayed silent there (owner, Dec 21 2026:
 ## "while battling theres no music"). Desktop builds only have stream playback, so nothing changes there.
+## In the browser (no threads) Godot mixes those streams between frames into a buffer that the browser plays from, so
+## a frame that takes longer than the buffer (a battle starting, a big picture loading, a downloaded file being added)
+## left gaps and crackles in the music while the sound effects (browser samples) played on (owner, Dec 23 2026: "with
+## goku i was fighting there was music or smth"). project.godot's audio/driver/output_latency.web is 300 ms (was
+## 100): the buffer is about 0.35 s, so the music rides over those frames. Sound effects don't go through it.
 const MUSIC_PLAYBACK := AudioServer.PLAYBACK_TYPE_STREAM
 const MUSIC_RANGE_DB := 42.0
 ## Per-sound volume changes from tools/level_sfx.py (data/audio/sfx_levels.json). They replace SFX_DB
@@ -1174,7 +1179,7 @@ func show_multiplayer(back_focus: Control = null) -> OnlineScreen:
 ## A friend battle (scripts/net/versus_link.gd): your team against your friend's, over the online room.
 ## Nothing in the save changes (no XP, HP or items), and afterwards you are back where you stood.
 func start_versus(link: VersusLink) -> void:
-	music("battle")
+	battle_music(["battle"])   # (also forgets the last fight's song list, so a late song file can't pick from it)
 	ambience_stop()
 	battle_context = "versus"
 	var b: Control = BATTLE_SCENE.instantiate()
