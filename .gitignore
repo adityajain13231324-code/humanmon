@@ -18,3 +18,7 @@ check_report.txt
 
 # Written by web/split_presets.py during the web build
 data/web_deferred.json
+
+# Python bytecode from running the tools
+__pycache__/
+*.pyc
