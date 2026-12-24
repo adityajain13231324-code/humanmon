@@ -235,11 +235,11 @@ func ready_field() -> OverworldScreen:
 
 
 ## What differs between two stories. `live`: the game is running, so the clock and play time move, arriving on a
-## map may mark it visited and set its "arrival seen" flag; only losses count. `raw`: `a` is a hand-built story,
+## map may mark it visited, set its "arrival seen" flag and uncover its fog of war; only losses count. `raw`: `a` is a hand-built story,
 ## so empty lists, zero items and the Box defaults the loader fills in don't count.
 func diff(a: Dictionary, b: Dictionary, live := false, raw := false) -> Array[String]:
 	var out: Array[String] = []
-	var skip := ["play_seconds", "clock", "day"] if live else []
+	var skip := ["play_seconds", "clock", "day", "fog", "last_outdoor"] if live else []
 	if raw:
 		skip.append_array(["box_slots", "box_names"])
 	for k in a:
