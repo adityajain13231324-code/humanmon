@@ -249,5 +249,14 @@
 				"kind": "ink"
 			}
 		]
+	},
+	"mirror_grove_maze": {
+		"darkness": 0.92,
+		"player_light": {
+			"radius": 130,
+			"strength": 1.0,
+			"color": "ffcf8a"
+		},
+		"lights": []
 	}
 }

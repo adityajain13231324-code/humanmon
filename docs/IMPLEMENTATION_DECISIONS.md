@@ -1204,3 +1204,9 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   lagoon is drawn at night in its own colours; it isn't tied to the clock, so you never have to wait for dark.
   "All three lights found" is one flag set by `LanternScenes.after_flags` whenever a talk sets flags, because a talk
   can only test single flags (`event_if`). Jun's fourth battle uses the usual `route_battle` + `leaves`, like Clockspire.
+- **The Fog Maze's oil:** the plan says the lamp "runs out" but not what that costs. Smallest rule that keeps it a
+  puzzle and never a trap: running dry only sends you back to the last lantern you used (or the way in), with a full
+  lamp; nothing is lost. The lamp counts steps, not seconds, so standing still to think is free. Lanterns are placed
+  along the way through so a full lamp always reaches the next one with room to spare (checked in
+  `tests/chapter4_test.gd`). The oil lives in `scripts/overworld/grove_oil.gd` and the map's `oil` field; the
+  darkness is the cave's own `CaveLight` (`map_glows.json`), with your light shrinking as the oil burns.

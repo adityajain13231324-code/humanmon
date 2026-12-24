@@ -33,6 +33,7 @@ var _step_marks: Array = []           # the blue sparks on gap edges
 var _reveal_walls: Dictionary = {}     # Vector2i -> {"id": wall id, "sprite": Sprite2D} (FieldPowers.REVEAL)
 var _still: StillThings               # moving things the STILL power stops (null on maps without any)
 var _fog: MireFog                     # rolling fog (null on maps without any)
+var _oil: GroveOil                    # the Fog Maze's lamp oil (null on other maps)
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -265,6 +266,11 @@ func _build_world() -> void:
 		foreground.position = foreground.region_rect.position
 		_world.add_child(foreground)
 	CaveLight.mount(self, _world, map.id)   # dark maps (the cave): darkness, your light, glowing crystals
+	_oil = null
+	if not map.oil.is_empty():
+		_oil = GroveOil.new()
+		_world.add_child(_oil)
+		_oil.build(self, map.oil, story)
 	main.call("set_echo", not CaveLight.settings_for(map.id).is_empty())   # sounds echo in the cave
 	# player
 	var pos: Array = story.get("pos", Story.HOME)
@@ -1402,6 +1408,14 @@ func _advance_player(ticks: int) -> void:
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
 		Fog.reveal(story, map.id, map.width, map.height, player.cell)
+		if _oil != null and map.warp_at(player.cell).is_empty():
+			if _oil.step():
+				_oil_ran_out.call_deferred()
+				break
+			var low := _oil.warning()
+			if low != "":
+				_say_deferred.call_deferred([low])
+				break
 		var mat := map.warp_at(player.cell)
 		if str(mat.get("kind", "")) == "step":
 			_warp(mat)
@@ -1693,6 +1707,13 @@ func _interact() -> void:
 		await _step_power(front)
 	elif who == null and _still != null and _still.at(front) != "" and not _still.is_frozen(_still.at(front)):
 		await _still_power(_still.at(front))
+	elif who == null and _oil != null and _oil.is_lamp(front):
+		busy = true
+		_suspend_movement()
+		_sfx("lantern_light")
+		await dialog.say(_oil.use(front))
+		_save()
+		busy = false
 	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == str(map.warp_at(front).get("dir", "up")):
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
@@ -2220,6 +2241,43 @@ func _step_power(cell: Vector2i) -> void:
 	else:
 		player.modulate = Color.WHITE
 	Story.set_flag(story, "used_step")
+	busy = false
+
+
+## The Fog Maze (GroveOil): your lamp ran dry. You feel your way back to the last lantern you lit.
+func _oil_ran_out() -> void:
+	if _oil == null or busy:
+		return
+	busy = true
+	_suspend_movement()
+	await dialog.say(["Your lamp gutters... and goes out. In the pitch dark, you feel your way back along the trees..."])
+	if not _reduced_motion():
+		var dark := create_tween()
+		dark.tween_property(_flash, "color", Color(0, 0, 0, 1.0), 0.5)
+		await dark.finished
+	player.place(_oil.last)
+	player.face("down")
+	if partner != null:
+		partner.call("_restart")
+	_oil.refill()
+	story["pos"] = [player.cell.x, player.cell.y]
+	_update_camera()
+	if not _reduced_motion():
+		var back := create_tween()
+		back.tween_property(_flash, "color", Color(0, 0, 0, 0.0), 0.5)
+		await back.finished
+	else:
+		_flash.color = Color(0, 0, 0, 0)
+	await dialog.say(["...back at the last lantern. You fill your lamp from it."])
+	busy = false
+
+
+func _say_deferred(lines: Array) -> void:
+	if busy:
+		return
+	busy = true
+	_suspend_movement()
+	await dialog.say(lines)
 	busy = false
 
 

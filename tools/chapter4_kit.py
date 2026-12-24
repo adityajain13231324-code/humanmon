@@ -784,6 +784,59 @@ def lily_whirl_frames():
     return sheet
 
 
+# ================================================================== the Mirror Grove
+
+GLASS4 = ramp('3a4a5a', '6a8296', 'a6bccc', 'd6e6ee', 'f6fcff')
+SILVERBARK = ramp('3a3a44', '5a5a66', '84848e', 'acacb4', 'd4d4da')
+
+
+def mirror_tree(seed=0):
+    """A Mirror Grove tree: a pale silver trunk and a crown of flat glassy leaves that catch the light (40 x 64)."""
+    img = new(40, 64)
+    d = ImageDraw.Draw(img)
+    r = rng('mtree', seed)
+    rect(d, 16, 30, 8, 34, INK)
+    rect(d, 17, 30, 6, 34, SILVERBARK[2])
+    vline(d, 18, 30, 34, SILVERBARK[4])
+    vline(d, 22, 30, 34, SILVERBARK[1])
+    for k in range(14):
+        cx, cy = r.randint(4, 34), r.randint(4, 34)
+        w, h = r.randint(6, 12), r.randint(4, 8)
+        d.polygon([(cx, cy - h // 2), (cx + w // 2, cy), (cx, cy + h // 2), (cx - w // 2, cy)], fill=INK)
+        d.polygon([(cx, cy - h // 2 + 1), (cx + w // 2 - 1, cy), (cx, cy + h // 2 - 1), (cx - w // 2 + 1, cy)],
+                  fill=GLASS4[2] if r.random() < 0.6 else GLASS4[1])
+        d.point((cx - 1, cy - 1), fill=GLASS4[4])
+    return img
+
+
+def grove_lamp(lit):
+    """A lantern hanging from a crooked silver post in the Fog Maze: light it to fill your lamp (28 x 60)."""
+    img = new(28, 60)
+    d = ImageDraw.Draw(img)
+    rect(d, 6, 8, 5, 52, INK)
+    rect(d, 7, 8, 3, 52, SILVERBARK[2])
+    rect(d, 6, 6, 18, 4, INK)
+    rect(d, 7, 7, 16, 2, SILVERBARK[3])
+    vline(d, 20, 9, 5, SOOTIRON[2])
+    if lit:
+        glow(img, 20, 22, 13, GOLD[3], 130)
+    img.alpha_composite(lantern(lit, 10, 13), (15, 13))
+    return img
+
+
+def stair_down():
+    """Steps cut down into the dark under the grove's roots (2 cells wide, 64 x 40)."""
+    img = new(64, 40)
+    d = ImageDraw.Draw(img)
+    rect(d, 0, 0, 64, 40, INK)
+    for k in range(5):
+        y = 2 + k * 7
+        c = mix(SILVERBARK[3], hexc('101018'), k / 5)
+        rect(d, 3 + k * 2, y, 58 - k * 4, 6, c)
+        hline(d, 3 + k * 2, y, 58 - k * 4, shade(c, 1.2))
+    return img
+
+
 def fog_texture():
     """A soft, tiling fog texture (128 x 128): blurred noise, white with a green-grey tint, mostly see-through."""
     import random
@@ -853,7 +906,9 @@ def make_props():
         **{'tree_light_' + s: tree_light(s) for s in STONE_ORDER},
         'lantern_shelf_a': lantern_shelf(3, 0), 'lantern_shelf_b': lantern_shelf(2, 1),
         'frog_tank': frog_tank(), 'net_wall': net_wall(), 'lagoon_chart': lagoon_chart(),
-        'lily_whirl': lily_whirl_frames(), 'flick_preview': flick_sheet(), 'lost_light_preview': lost_light_sheet(),
+        'lily_whirl': lily_whirl_frames(),
+        'mirror_tree_a': mirror_tree(0), 'mirror_tree_b': mirror_tree(1), 'mirror_tree_c': mirror_tree(2),
+        'grove_lamp_unlit': grove_lamp(False), 'grove_lamp_lit': grove_lamp(True), 'stair_down': stair_down(), 'flick_preview': flick_sheet(), 'lost_light_preview': lost_light_sheet(),
     }
 
 

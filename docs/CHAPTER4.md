@@ -49,12 +49,18 @@ for later, works from here on.
    Spider-Man, Flash, Batman; `rival_jun_3_won`), then his own light shows his family leaving the house on the hill,
    he tells you the Warden is in the Mirror Grove and walks off (`lw_jun_memory`: the fog wall in town lifts).
    Back in town, Oona lights three lanterns with them and gives two Big Potions and a Clear Charm
-   (`lw_lights_returned`). The Mirror Grove is the edge of the story so far.
+   (`lw_lights_returned`).
+5. **The Mirror Grove: Fog Maze** (`mirror_grove_maze`, 36 x 30, dark). South from Lanternwick's boardwalk. Silver
+   trees make a real maze (`tools/make_mirror_grove.py`, drawn from a fixed seed: 88 steps through, dead ends with
+   blue wisps in them). Your lamp holds 60 steps of oil and shrinks as it burns; a warning at 12. Five old lanterns
+   stand along the way through: face one to light it (`mg_lamp_N_lit`, stays lit) and fill your lamp. If the lamp runs
+   dry you feel your way back to the last lantern you used, nothing else lost. Fog Hermit Ivo (Lv 31: Aerith, Raiden,
+   Vergil) sits in the middle. The north exit is the edge of the story so far (the Mirror Hall is next).
 
 ## Still to build (order from the plan)
 
 The Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
-Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the Mirror Grove (Fog Maze, Mirror Hall, Warden's Pool); the Lantern
+Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the rest of the Mirror Grove (Mirror Hall, Warden's Pool); the Lantern
 Warden (double battle with a Reflection of your lead, Lantern Draw) and GLOW; the relighting and the Chapter 5 hook;
 side quests, STILL and GLOW spots in old places, the Lantern Festival; music and sounds; `tests/chapter4_balance.gd`.
 

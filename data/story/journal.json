@@ -456,19 +456,38 @@
      ]
     },
     {
-     "id": "next",
-     "goal": "The fog on the south boardwalk has thinned. The Mirror Grove is past it. (The Mirror Grove is coming in the next part of Chapter 4.)",
-     "log": "",
+     "id": "grove",
+     "goal": "The fog on the south boardwalk has thinned. Go south into the Mirror Grove.",
+     "log": "Past the boardwalk the trees turned silver, and the fog came back thicker.",
      "where": "lanternwick",
      "marker": {
       "map": "lanternwick",
       "cell": [
        22,
-       33
+       36
       ]
      },
      "show": [
       "lw_lights_returned"
+     ],
+     "done": [
+      "visited:mirror_grove_maze"
+     ]
+    },
+    {
+     "id": "maze",
+     "goal": "Find a way north through the Fog Maze. Light each lantern you pass, your lamp oil runs out fast. (The Mirror Hall is coming in the next part of Chapter 4.)",
+     "log": "",
+     "where": "mirror_grove_maze",
+     "marker": {
+      "map": "mirror_grove_maze",
+      "cell": [
+       16,
+       2
+      ]
+     },
+     "show": [
+      "visited:mirror_grove_maze"
      ],
      "end": true
     }

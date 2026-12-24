@@ -35,9 +35,9 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"library_atrium", "library_stacks", "library_hidden", "library_observatory",
 		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof",
 		"the_margin", "mire_path", "lanternwick", "lanternwick_hall", "lanternwick_inn", "lanternwick_sedge",
-		"lanternwick_clinic", "lanternwick_mart", "lanternwick_juniper", "lanternwick_ferry", "lantern_lagoon"]
+		"lanternwick_clinic", "lanternwick_mart", "lanternwick_juniper", "lanternwick_ferry", "lantern_lagoon", "mirror_grove_maze"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge",
-		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower", "clockspire_old_quarter", "mire_path", "lanternwick", "lantern_lagoon"]
+		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower", "clockspire_old_quarter", "mire_path", "lanternwick", "lantern_lagoon", "mirror_grove_maze"]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]

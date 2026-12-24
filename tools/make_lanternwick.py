@@ -127,8 +127,7 @@ def blocked_cells():
 
 
 def walk_cells():
-    return (boards() - blocked_cells()) - {(x, y) for x in SOUTH for y in range(H - 2, H)} \
-        - {(x, y) for x in (24, 25) for y in (1,)}
+    return (boards() - blocked_cells()) - {(x, y) for x in (24, 25) for y in (1,)}
 
 
 def build():
@@ -256,8 +255,9 @@ def write_map():
     for (x, y) in boards():
         terrain[y][x] = '+'
     old = json.load(open(MAP, encoding='utf-8')) if os.path.exists(MAP) else {}
-    warps = [{'x': 0, 'y': y, 'kind': 'step', 'to': 'mire_path', 'spawn': 'from_lanternwick', 'quiet': True} for y in GATE_ROWS]
-    spawns = {'entrance': [1, 12, 'right'], 'from_mire': [1, 12, 'right'], 'from_lagoon': [42, 24, 'left']}
+    warps = [{'x': 0, 'y': y, 'kind': 'step', 'to': 'mire_path', 'spawn': 'from_lanternwick', 'quiet': True} for y in GATE_ROWS] + \
+            [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'mirror_grove_maze', 'spawn': 'entrance', 'quiet': True} for x in SOUTH]
+    spawns = {'entrance': [1, 12, 'right'], 'from_mire': [1, 12, 'right'], 'from_lagoon': [42, 24, 'left'], 'from_grove': [SOUTH[0], H - 2, 'up']}
     buildings = []
     for b in BUILDINGS:
         bid, _p, x, y, w, h, room, name = b

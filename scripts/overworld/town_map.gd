@@ -28,6 +28,7 @@ var reveal_walls: Array = []   # ink-fake walls for the REVEAL field power (see 
 var step_gaps: Array = []      # gaps the STEP field power blinks across: {id, cells: [[x, y]...], bridged_if}
 var still_things: Array = []   # moving things the STILL field power stops (see StillThings)
 var fog: Dictionary = {}       # rolling fog over part of the map (see MireFog)
+var oil: Dictionary = {}       # the Fog Maze's lamp oil and lanterns (see GroveOil)
 var overlays: Array = []       # pictures shown or hidden by story flags: {texture, x, y, show_if, hide_if, pulse, spin}
 var music := ""
 var music_fallback := ""   # played when the map's own song file isn't in assets/music yet
@@ -86,6 +87,7 @@ func _from(d: Dictionary) -> void:
 	step_gaps = d.get("step_gaps", [])
 	still_things = d.get("still_things", [])
 	fog = d.get("fog", {})
+	oil = d.get("oil", {})
 	music = str(d.get("music", ""))
 	music_fallback = str(d.get("music_fallback", ""))
 	music_after = d.get("music_after", {})

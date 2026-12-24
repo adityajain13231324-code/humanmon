@@ -300,7 +300,9 @@ func journal_test() -> void:
 	Story.set_flag(s, "lw_jun_memory")
 	check(Journal.next_step(s).get("id") == "lights_home", "then take the lights home")
 	Story.set_flag(s, "lw_lights_returned")
-	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 so far (the Mirror Grove)")
+	check(Journal.next_step(s).get("id") == "grove", "then south into the Mirror Grove")
+	Story.note_visit(s, "mirror_grove_maze")
+	check(Journal.next_step(s).get("id") == "maze" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 so far (the Fog Maze)")
 
 
 func cave_test() -> void:
@@ -408,6 +410,82 @@ func lagoon_live_test() -> void:
 	check(said.contains("Find your lights") and main.get("current") == lg, "Jun won't battle before you have your lights")
 
 
+## Steps between two cells (walls only), or -1.
+func steps_between(m: TownMap, a: Vector2i, b: Vector2i) -> int:
+	var dist := {a: 0}
+	var queue: Array[Vector2i] = [a]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		if c == b:
+			return int(dist[c])
+		for d: Vector2i in TownMap.DIRS.values():
+			var n: Vector2i = c + d
+			if dist.has(n) or not m.in_bounds(n) or m.is_blocked(n):
+				continue
+			dist[n] = int(dist[c]) + 1
+			queue.append(n)
+	return -1
+
+
+func maze_data_test() -> void:
+	var m := TownMap.load_file(PATH % "mirror_grove_maze")
+	check(m.errors.is_empty(), "the Fog Maze loads")
+	if not m.errors.is_empty():
+		return
+	check(StoryText.load_file("res://data/story/chapter4_dialogue.json").check_map(m).is_empty(), "everyone in the Fog Maze has words")
+	var lw := TownMap.load_file(PATH % "lanternwick")
+	var down := lw.warp_at(Vector2i(22, lw.height - 1))
+	check(str(down.get("to", "")) == "mirror_grove_maze" and lw.spawns.has("from_grove"), "Lanternwick's south boardwalk leads into the Mirror Grove and back")
+	var start := Vector2i(16, 28)
+	var through := steps_between(m, start, Vector2i(16, 2))
+	check(through > 40, "the maze is a real maze: %d steps from the way in to the way out" % through)
+	var oil: Dictionary = m.oil
+	var max_oil := int(oil.get("max", 0))
+	var stands: Array[Vector2i] = [start]
+	for l: Dictionary in oil.get("lamps", []):
+		var c := Vector2i(int(l["x"]), int(l["y"]))
+		var st := Vector2i(int(l["stand"][0]), int(l["stand"][1]))
+		check(m.is_blocked(c) and not m.is_blocked(st) and c - st in TownMap.DIRS.values(), str(l["id"]) + " stands beside the path, facing you")
+		check(steps_between(m, start, st) >= 0, str(l["id"]) + " can be reached")
+		stands.append(st)
+	stands.append(Vector2i(16, 2))
+	var worst := 0
+	for i in range(stands.size() - 1):
+		worst = maxi(worst, steps_between(m, stands[i], stands[i + 1]))
+	check(stands.size() >= 6 and worst > 0 and worst <= max_oil - 15, "lanterns come often enough that a full lamp always reaches the next one (worst gap %d steps, lamp %d)" % [worst, max_oil])
+	check((JSON.parse_string(FileAccess.get_file_as_string("res://data/encounters/encounters.json")) as Dictionary).get("encounters", []).any(
+			func(x: Dictionary) -> bool: return x.get("id") == "mg_ivo"), "Fog Hermit Ivo has a team")
+
+
+func maze_live_test() -> void:
+	Story.set_flag(story, "lw_lights_returned")
+	Story.set_flag(story, "lw_jun_memory")
+	var w := await setup("lanternwick", "from_grove")
+	check(w != null, "Lanternwick's south boardwalk opens")
+	if w == null:
+		return
+	var mz := await setup("mirror_grove_maze", "entrance")
+	check(mz != null, "the Fog Maze opens")
+	if mz == null:
+		return
+	var oil: GroveOil = mz.get("_oil")
+	check(oil != null and oil.oil == oil.max_oil, "you come in with a full lamp")
+	var said := await face_and_use(mz, Vector2i(18, 26), "down")
+	check(said.contains("light the old lantern") and Story.has(story, "mg_lamp_0_lit"), "you light the first lantern")
+	check(oil.last == Vector2i(18, 26), "it becomes where you come back to")
+	said = await face_and_use(mz, Vector2i(18, 26), "down")
+	check(said.contains("top up"), "a lit lantern tops your lamp up")
+	# run the lamp dry
+	mz.player.place(Vector2i(16, 26))
+	oil.oil = 2
+	var r1 := oil.step()
+	var r2 := oil.step()
+	check(not r1 and r2, "the lamp runs out after its last drop")
+	mz.call("_oil_ran_out")
+	said = await drive(mz, 0)
+	check(said.contains("goes out") and mz.player.cell == Vector2i(18, 26) and oil.oil == oil.max_oil, "in the dark you feel your way back to the last lantern, and refill")
+
+
 func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	Engine.time_scale = 6.0
@@ -435,9 +513,11 @@ func run() -> void:
 	town_data_test()
 	lagoon_data_test()
 	journal_test()
+	maze_data_test()
 	await cave_test()
 	await mire_test()
 	await lagoon_live_test()
+	await maze_live_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

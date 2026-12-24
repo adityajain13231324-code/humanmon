@@ -487,6 +487,28 @@
     "The fog south of town is thinnest where the trees are mirrors. Whatever's eating these lights is in there.",
     "Don't follow me. Not yet."
    ]
+  },
+  "mg_ivo": {
+   "name": "Fog Hermit Ivo",
+   "talk": [
+    {
+     "if": [
+      "mg_ivo_won"
+     ],
+     "lines": [
+      "Left at the split, then up. The trees told me. Trees never lie. Mirrors do."
+     ]
+    },
+    {
+     "lines": [
+      "Ah, a visitor! The trees said you were coming. They say a lot of things.",
+      "Light every lantern you pass. Oil runs out fast in here. Now. Battle?"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Good. You can see in the dark better than most. Keep your lamp full, and keep going north."
+   ]
   }
  },
  "signs": {

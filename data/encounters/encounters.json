@@ -533,6 +533,18 @@
    ],
    "description": "Jun's fourth battle, on the Lantern Lagoon at night, with a memory in his hand.",
    "story_only": true
+  },
+  {
+   "id": "mg_ivo",
+   "trainer": "Ivo",
+   "name": "Fog Hermit Ivo",
+   "enemies": [
+    "aerith_gainsborough",
+    "raiden",
+    "vergil"
+   ],
+   "description": "Ivo has lived in the Fog Maze so long he talks to the trees. They mostly agree with him.",
+   "story_only": true
   }
  ]
 }

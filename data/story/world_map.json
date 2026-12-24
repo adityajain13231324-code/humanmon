@@ -268,7 +268,8 @@
     48
    ],
    "links": [
-    "lantern_lagoon"
+    "lantern_lagoon",
+    "mirror_grove_maze"
    ],
    "locked": "lw_arrival_seen",
    "blurb": "A town on stilts over a lagoon. Every lantern is somebody, and half of them are grey.",
@@ -304,6 +305,30 @@
     "The lily whirlpool",
     "Jun's islet"
    ]
+  },
+  {
+   "id": "mirror_grove_maze",
+   "name": "Mirror Grove",
+   "kind": "route",
+   "world": [
+    404,
+    600
+   ],
+   "rect": [
+    380,
+    578,
+    48,
+    44
+   ],
+   "links": [
+    "lanternwick"
+   ],
+   "locked": "lw_jun_memory",
+   "blurb": "Silver trees that show you back to yourself. Thick fog, and lanterns nobody has lit in years.",
+   "spots": [
+    "The Fog Maze"
+   ],
+   "rift_spawn": "entrance"
   }
  ]
 }
