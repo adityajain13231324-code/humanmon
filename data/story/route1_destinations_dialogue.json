@@ -2228,6 +2228,10 @@
   "kogane_pagoda_board": [
    "THE KOGANE PAGODA: five floors, one Trial.",
    "Climb from the Hall of Stone to the Sky Platform. The doors open for those who have faced a Warden."
+  ],
+  "sable_ink_sketch": [
+   "Fresh ink on the wall, still wet: a lantern, drawn inside six circles.",
+   "Someone drew this today. A cold draft blows up out of the gap beside it."
   ]
  },
  "doors": {
