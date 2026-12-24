@@ -149,7 +149,7 @@
    "event": "route_battle",
    "event_if": "lw_lights_found",
    "encounter": "lagoon_jun",
-   "level": 30,
+   "level": 27,
    "flag": "rival_jun_3_won",
    "background": "town_night",
    "hide_if": "lw_jun_memory",

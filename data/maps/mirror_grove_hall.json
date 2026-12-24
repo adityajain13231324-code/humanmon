@@ -251,7 +251,7 @@
    "move": "still",
    "event": "route_battle",
    "encounter": "mh_glass_duo",
-   "level": 32,
+   "level": 28,
    "flag": "mh_glass_duo_won",
    "background": "deep_forest"
   }

@@ -31,6 +31,7 @@ var dodging := false          # this turn: dodges the enemy's attack
 var countering := false       # this turn: hits back with half the damage it takes
 var charging := false       # boss: gathered power last turn, big move comes this turn
 var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the rest of the battle
+var glass := false          # a Lantern Warden's Reflection: a glass copy of one of your heroes (drawn pale blue)
 var fought := false         # player side: was sent into this battle (full XP; the bench gets half)
 
 
@@ -121,6 +122,7 @@ func copy_from(o: Fighter) -> void:
 	atk = o.atk
 	def_stat = o.def_stat
 	spd = o.spd
+	glass = o.glass
 	moves = o.moves.duplicate()
 	special_moves = o.special_moves.duplicate()
 	arts = o.arts.duplicate()

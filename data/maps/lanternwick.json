@@ -666,5 +666,9 @@
    "hide_if": "lw_jun_memory",
    "front": true
   }
- ]
+ ],
+ "music_after": {
+  "music": "lanternwick_relit",
+  "flag": "lw_relit"
+ }
 }

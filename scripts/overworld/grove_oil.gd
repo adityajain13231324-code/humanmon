@@ -105,6 +105,8 @@ func _apply_light() -> void:
 
 ## One step taken. Returns true when the oil has just run out (the caller sends you back).
 func step() -> bool:
+	if Story.has(story, LanternScenes.FLAG_GLOW):
+		return false   # GLOW: the Soul Stone's own light, your lamp never runs down
 	oil = maxi(0, oil - 1)
 	_apply_light()
 	return oil == 0

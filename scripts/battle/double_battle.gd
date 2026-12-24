@@ -234,7 +234,9 @@ static func take_turn(s: BattleState, actions: Array) -> Array:
 		var mid := str(plan["move"])
 		var ult := str(plan["kind"]) == "ultimate"
 		var other := _other_foe(s, actor, target)
-		if is_spread(mid) and other != null:
+		if mid == LanternReflection.DRAW and bool(plan.get("charged", false)):
+			LanternReflection.draw(s, actor, target, ev)   # the Lantern Warden pulls at your hero's light
+		elif is_spread(mid) and other != null:
 			_spread_move(s, actor, mid, target, other, bool(plan.get("charged", false)), ev, ult)
 		else:
 			BattleEngine._use_move(s, actor, mid, target, bool(plan.get("charged", false)), ev, ult)
@@ -391,6 +393,8 @@ static func _after_attacks(s: BattleState, ev: Array) -> void:
 			if next == null:
 				s.slots[side][slot] = -1
 				continue
+			if side == 1 and next.glass:
+				next = LanternReflection.redraw(s, next, ev)   # the Warden copies whoever leads your team now
 			s.slots[side][slot] = next.index
 			var line := ""
 			if side == 1:

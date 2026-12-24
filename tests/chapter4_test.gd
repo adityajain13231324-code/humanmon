@@ -304,7 +304,13 @@ func journal_test() -> void:
 	Story.note_visit(s, "mirror_grove_maze")
 	check(Journal.next_step(s).get("id") == "maze", "then find a way through the Fog Maze ")
 	Story.set_flag(s, "mh_entered")
-	check(Journal.next_step(s).get("id") == "hall" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 so far (the Mirror Hall)")
+	check(Journal.next_step(s).get("id") == "hall", "then through the Mirror Hall")
+	Story.set_flag(s, "mh_plate_3")
+	check(Journal.next_step(s).get("id") == "pool", "then the Lantern Warden")
+	Story.set_flag(s, "lantern_warden_defeated")
+	check(Journal.next_step(s).get("id") == "relight", "then home to Lanternwick")
+	Story.set_flag(s, "lw_relit")
+	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 (Ironmouth, Chapter 5)")
 
 
 func cave_test() -> void:
@@ -537,6 +543,57 @@ func hall_live_test() -> void:
 	check(tw.actor.cell == Vector2i(16, 5), "MATCH brings it back across from you")
 
 
+func pool_data_test() -> void:
+	var m := TownMap.load_file(PATH % "mirror_grove_pool")
+	check(m.errors.is_empty(), "the Warden's Pool loads")
+	if not m.errors.is_empty():
+		return
+	check(StoryText.load_file("res://data/story/chapter4_dialogue.json").check_map(m).is_empty(), "the Warden and the altar have words")
+	var w: Dictionary = {}
+	for n: Dictionary in m.npcs:
+		if str(n.get("id", "")) == LanternScenes.WARDEN:
+			w = n
+	check(str(w.get("encounter", "")) == "lantern_warden" and int(w.get("level", 0)) == 34 and str(w.get("flag", "")) == "lantern_warden_defeated"
+			and str(w.get("after_scene", "")) == LanternScenes.WARDEN_SCENE, "the Lantern Warden waits by the altar (Lv 34)")
+	var start := Vector2i(10, 16)
+	check(reachable(m, start, {}).has(Vector2i(12, 5)), "you can walk round the pool to the Warden")
+	var hall := TownMap.load_file(PATH % "mirror_grove_hall")
+	check(str(hall.warp_at(Vector2i(6, 0)).get("to", "")) == "mirror_grove_pool" and hall.spawns.has("from_pool"), "the Mirror Hall's last gate leads to the pool")
+	check(Story.WARDEN_STONES.get("lantern_warden_defeated", "") == "soul", "beating the Lantern Warden wakes the Soul Stone")
+	var db := ContentDB.load_default()
+	check(db.is_valid() and db.encounters.has("lantern_warden") and db.get_encounter("lantern_warden").double, "the Lantern Warden is a double battle")
+
+
+func pool_live_test() -> void:
+	# the Warden's fall plays when you come back from the battle
+	Story.set_flag(story, "mh_plate_3")
+	Story.set_flag(story, "lantern_warden_defeated")
+	Story.awaken_for_flag(story, "lantern_warden_defeated")
+	(main.get("story_session") as Dictionary)["after_scene"] = {"kind": LanternScenes.WARDEN_SCENE, "lines": ["The Soul Stone flares."], "stone": "soul"}
+	var p := await setup("mirror_grove_pool", "entrance")
+	check(p != null and not LanternScenes.waiting(main), "the Warden's fall plays at the pool")
+	if p == null:
+		return
+	check(not p.npcs.has(LanternScenes.WARDEN), "and the Warden is gone")
+	# with GLOW your lamp never runs down
+	Story.set_flag(story, LanternScenes.FLAG_GLOW)
+	var mz := await setup("mirror_grove_maze", "entrance")
+	if mz != null:
+		var oil: GroveOil = mz.get("_oil")
+		var before := oil.oil
+		oil.step()
+		check(oil.oil == before, "GLOW: in the Fog Maze your lamp never runs down")
+	# home: every lantern lights at once
+	var lw := await setup("lanternwick", "from_grove")
+	check(lw != null and Story.has(story, "lw_relit"), "back in Lanternwick, the town relights")
+	if lw != null:
+		var lit := 0
+		for pair: Array in lw.get("_overlays"):
+			if str((pair[1] as Dictionary).get("show_if", "")) == "lw_relit" and (pair[0] as Sprite2D).visible:
+				lit += 1
+		check(lit >= 6, "the street lamps are lit (%d)" % lit)
+
+
 func maze_live_test() -> void:
 	Story.set_flag(story, "lw_lights_returned")
 	Story.set_flag(story, "lw_jun_memory")
@@ -595,11 +652,13 @@ func run() -> void:
 	journal_test()
 	maze_data_test()
 	hall_data_test()
+	pool_data_test()
 	await cave_test()
 	await mire_test()
 	await lagoon_live_test()
 	await maze_live_test()
 	await hall_live_test()
+	await pool_live_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

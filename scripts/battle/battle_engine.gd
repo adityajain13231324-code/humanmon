@@ -213,7 +213,12 @@ static func create_battle(content: ContentDB, party_ids: Array, encounter_id: St
 		if enc.mirror:
 			CreatorMirror.setup(s, enc, options)   # copies of your team, then the Creator himself
 		else:
+			var drawn := 0
 			for i in enc.enemy_ids.size():
+				if enc.enemy_ids[i] == LanternReflection.ID:   # the Lantern Warden's glass copy of one of your heroes
+					s.teams[1].append(LanternReflection.copy(s, drawn, i, content))
+					drawn += 1
+					continue
 				s.teams[1].append(Fighter.create(content.get_character(enc.enemy_ids[i]), content, 1, i, elevel, not enc.story_only))
 		s.trust = s.trust or enc.trust
 		s.trust_yields = enc.yields
@@ -840,7 +845,10 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	if e.def.kind == "boss":
 		if e.charging:
 			return {"kind": "move", "move": e.def.charge_move, "charged": true}
-		if state.turn % e.def.charge_every == 0:
+		var every := e.def.charge_every
+		if e.def.charge_every_hurt >= 2 and not e.phases_used.is_empty():
+			every = e.def.charge_every_hurt   # the Lantern Warden's cracked glass: it draws more often
+		if state.turn % every == 0:
 			return {"kind": "charge"}
 	var target := state.fighter(0)
 	var special := _enemy_special(state, e, target)

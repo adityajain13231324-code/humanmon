@@ -559,6 +559,30 @@
    ],
    "description": "Two sisters who came to the Mirror Hall to practise and never quite left. Every hero they bring has a rival.",
    "story_only": true
+  },
+  {
+   "id": "lantern_warden",
+   "name": "BOSS: Lantern Warden",
+   "double": true,
+   "enemies": [
+    "lantern_warden",
+    "lantern_reflection",
+    "lantern_reflection"
+   ],
+   "phases": [
+    {
+     "enemy": "lantern_warden",
+     "at_hp": 50,
+     "text": "Cracks race across the Warden's mirror face! It moves faster, and its lantern burns hungrier!",
+     "effect": {
+      "stat": "spd",
+      "stages": 1,
+      "target": "self"
+     }
+    }
+   ],
+   "description": "The Mirror Grove's Warden, guardian of the Soul Stone, with a glass Reflection of your lead. Knock out the Reflection first, and GUARD when the Warden winds up its lantern.",
+   "story_only": true
   }
  ]
 }

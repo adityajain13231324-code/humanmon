@@ -25,6 +25,8 @@ var description := ""
 ## Boss only: every `charge_every` turns it spends a turn gathering power, then uses `charge_move`.
 var charge_move := ""
 var charge_every := 0
+## Boss only (the Lantern Warden): once a phase has hit, it charges every `charge_every_hurt` turns instead.
+var charge_every_hurt := 0
 ## Boss only (the Clock Warden): every `rewind_every` turns, whatever damage it took that turn is wound back.
 ## The turn before, the battle warns you, so you can GUARD, heal or power up instead of wasting a big hit.
 var rewind_every := 0
@@ -116,6 +118,7 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.description = str(d.get("description", ""))
 	c.charge_move = str(d.get("charge_move", ""))
 	c.charge_every = int(d.get("charge_every", 0))
+	c.charge_every_hurt = int(d.get("charge_every_hurt", 0))
 	c.rewind_every = int(d.get("rewind_every", 0))
 	c.rewind_text = str(d.get("rewind_text", ""))
 	c.rewind_warn = str(d.get("rewind_warn", ""))

@@ -232,8 +232,13 @@ func _cross_check() -> void:
 				errors.append("team-up pair '%s' uses unknown Humanmon '%s'" % [pair, id])
 	for eid in encounters:
 		var e: EncounterDef = encounters[eid]
-		if not e.phases.is_empty() and not e.enemy_ids.all(func(id: String): return characters.has(id) and (characters[id] as CharacterDef).kind == "boss"):
-			errors.append("encounter '%s' phases require boss fighters" % eid)
+		var is_boss := func(id: String) -> bool: return characters.has(id) and (characters[id] as CharacterDef).kind == "boss"
+		for phase: Dictionary in e.phases:
+			# a phase names its boss ("enemy"), or every enemy in the fight must be a boss
+			var who := str(phase.get("enemy", ""))
+			if (who != "" and not is_boss.call(who)) or (who == "" and not e.enemy_ids.all(is_boss)):
+				errors.append("encounter '%s' phases require boss fighters" % eid)
+				break
 		for phase: Dictionary in e.phases:
 			if str(phase.get("enemy", "")) != "" and not e.enemy_ids.has(str(phase["enemy"])):
 				errors.append("encounter '%s' has a phase for '%s', who isn't in it" % [eid, phase["enemy"]])

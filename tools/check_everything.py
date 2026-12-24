@@ -54,7 +54,7 @@ TESTS = [
     ("story_stages_test.gd", "people move and say new things as the story goes on", 3),
     ("chapter2_test.gd", "Chapter 2: the ropeway repair, the ride, Skystep Haven and the Rift Warden", 8),
     ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
-    ("chapter4_test.gd", "Chapter 4: the cave gap, the Mire Path, STILL at the Lantern Gate, the Fog Bank, Lanternwick and its rooms", 8),
+    ("chapter4_test.gd", "Chapter 4: the Mire Path, Lanternwick, the Lantern Lagoon and the Mirror Grove (Fog Maze, Mirror Hall, Warden's Pool), GLOW and the relighting", 8),
     ("battle_music_test.gd", "battle music in every grass area and for every trainer, the Rift Warden's own theme, browser stand-ins", 5),
     ("cute_sfx_test.gd", "the cute sound effects: Sound style Cute or Classic, their levels, the Sound volume slider", 3),
     ("storm_lesson_test.gd", "Valgrim's lesson on the ropeway: the storm, his supers, the fight you lose, his mercy", 8),
@@ -113,6 +113,7 @@ TESTS = [
     ("balance_check.gd", "how hard each Chapter 1 fight is", 15),
     ("chapter2_balance.gd", "how hard each Chapter 2 fight is", 10),
     ("chapter3_balance.gd", "how hard each Chapter 3 fight is, and the Clock Warden's rewind", 10),
+    ("chapter4_balance.gd", "how hard each Chapter 4 fight is, and the Lantern Warden's rules", 10),
     ("balance_roster.gd", "every hero against every other hero: nobody far too strong or too weak", 10),
 ]
 SCENES = [

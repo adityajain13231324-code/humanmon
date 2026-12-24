@@ -688,6 +688,7 @@ func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 			tex.still_idle = _reduced()
 			tex.set_sheet(sheet)
 			tex.flip_h = f.side == 1   # sheets face right; the enemy faces left
+			tex.self_modulate = LanternReflection.TINT if f.glass else Color.WHITE
 			_fit_fighter_slot(sp)
 			tex.visible = true
 			ini.visible = false

@@ -109,6 +109,7 @@ const SPLASH := {
 	"skysteps_rift_warden": ["rift_warden", "Rift Warden", "Lv %d  ·  Keeper of the Space Stone", Color("5aa0e0")],
 	"tower_clock_warden": ["clock_warden", "Clock Warden", "Lv %d  ·  Keeper of the Time Stone", Color("3fae5a")],
 	"cs_dio": ["dio_brando", "Dio Brando", "Lv %d  ·  The World Stands Still", Color("e8c040")],
+	"pool_lantern_warden": ["lantern_warden", "Lantern Warden", "Lv %d  ·  Keeper of the Soul Stone", Color("e8862a")],
 	"margin_creator": ["the_creator", "The Creator", "Your team, in ink  ·  The One Who Drew Everything", Color("d8463c")],
 }
 var _step_alt := 0
@@ -813,7 +814,8 @@ func _place_npcs_for_flags() -> void:
 		# A beaten Warden stays for its after-battle scene (it breaks up on screen), and the Warden Echoes wait until
 		# the Clock Warden's scene is over instead of standing in its place while it cracks.
 		var after_kind := str((story_session.get("after_scene", {}) as Dictionary).get("kind", ""))
-		if (after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.WARDEN) or (after_kind == RiftScenes.SCENE and id == RiftScenes.WARDEN):
+		if (after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.WARDEN) or (after_kind == RiftScenes.SCENE and id == RiftScenes.WARDEN) \
+				or (after_kind == LanternScenes.WARDEN_SCENE and id == LanternScenes.WARDEN):
 			visible_here = true
 		elif after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.ECHOES:
 			visible_here = false
@@ -1031,6 +1033,8 @@ func _on_enter() -> void:
 		await ClockspireScenes.after(main, self)
 	if RiftScenes.waiting(main):
 		await RiftScenes.after(main, self)
+	if LanternScenes.waiting(main):
+		await LanternScenes.warden_after(main, self)
 	if CreatorScenes.waiting(main):
 		await CreatorScenes.after(main, self)
 	if RivalScenes.departing(main):

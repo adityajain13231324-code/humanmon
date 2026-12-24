@@ -223,7 +223,7 @@ def default_npcs(floor):
                   and sum((c[0] + dx, c[1] + dy) in floor for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 3)
     at = cand[len(cand) // 2] if cand else (17, 15)
     return [{'id': 'mg_ivo', 'sprite': 'kogane_monk', 'x': at[0], 'y': at[1], 'facing': 'down', 'move': 'still',
-             'event': 'route_battle', 'encounter': 'mg_ivo', 'level': 31, 'flag': 'mg_ivo_won', 'background': 'deep_forest'}]
+             'event': 'route_battle', 'encounter': 'mg_ivo', 'level': 28, 'flag': 'mg_ivo_won', 'background': 'deep_forest'}]
 
 
 def write_glows():

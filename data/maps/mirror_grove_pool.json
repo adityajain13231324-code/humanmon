@@ -1,0 +1,121 @@
+{
+ "id": "mirror_grove_pool",
+ "name": "Mirror Grove: Warden's Pool",
+ "width": 22,
+ "height": 18,
+ "tile": 32,
+ "indoor": false,
+ "music": "mirror_grove",
+ "music_fallback": "sable_ink_cave",
+ "ambience": "cave",
+ "ground": "res://assets/overworld/chapter4/mirror_grove_pool_ground.png",
+ "above": "res://assets/overworld/chapter4/mirror_grove_pool_above.png",
+ "blocked": [
+  "######################",
+  "######################",
+  "######..........######",
+  "#####.....##.....#####",
+  "###................###",
+  "###................###",
+  "##......######......##",
+  "##.....########.....##",
+  "#.....##########.....#",
+  "#.....##########.....#",
+  "##....##########....##",
+  "##.....########.....##",
+  "##......######......##",
+  "###................###",
+  "####..............####",
+  "######..........######",
+  "########......########",
+  "##########..##########"
+ ],
+ "terrain": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................"
+ ],
+ "warps": [
+  {
+   "x": 10,
+   "y": 17,
+   "kind": "step",
+   "to": "mirror_grove_hall",
+   "spawn": "from_pool",
+   "quiet": true
+  },
+  {
+   "x": 11,
+   "y": 17,
+   "kind": "step",
+   "to": "mirror_grove_hall",
+   "spawn": "from_pool",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   10,
+   16,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "mp_altar",
+   "cells": [
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ]
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_pool_sketch.png",
+   "x": 320,
+   "y": 102,
+   "show_if": "lantern_warden_defeated"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "pool_lantern_warden",
+   "sprite_path": "res://assets/battle/sheets/lantern_warden.png",
+   "actor_kind": "hero",
+   "x": 12,
+   "y": 4,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "lantern_warden",
+   "level": 34,
+   "flag": "lantern_warden_defeated",
+   "hide_if": "lantern_warden_defeated",
+   "background": "warden_pool",
+   "music": "lantern_warden_battle",
+   "music_fallback": "boss",
+   "after_scene": "lantern_warden"
+  }
+ ]
+}

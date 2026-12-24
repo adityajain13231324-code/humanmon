@@ -206,7 +206,7 @@ def default_npcs():
         {'id': 'lagoon_marisol', 'sprite': 'kogane_fisher', 'x': 19, 'y': 25, 'facing': 'left', 'move': 'still'},
         {'id': 'lagoon_flick', 'sprite': 'flick', 'x': 18, 'y': 19, 'facing': 'down', 'move': 'still', 'hide_if': 'flick_met'},
         {'id': 'lagoon_jun', 'sprite': 'rival_jun', 'x': 17, 'y': 3, 'facing': 'down', 'move': 'still',
-         'event': 'route_battle', 'event_if': 'lw_lights_found', 'encounter': 'lagoon_jun', 'level': 30,
+         'event': 'route_battle', 'event_if': 'lw_lights_found', 'encounter': 'lagoon_jun', 'level': 27,
          'flag': 'rival_jun_3_won', 'background': 'town_night', 'hide_if': 'lw_jun_memory',
          'leaves': {'to': [17, 7], 'flag': 'lw_jun_memory'}},
     ]

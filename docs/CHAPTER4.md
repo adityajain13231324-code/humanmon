@@ -23,7 +23,7 @@ for later, works from here on.
      lanterns on posts mark the real way (west, south, back east). Blue wisps drift over a second boardwalk east to a
      dead-end islet: two ink Blots wait there (Lv 26, double) and an Ether.
    - **The Sunken Log:** a STEP gap east to the chapel bank (the Sunken Chapel's path is under water for now: sign).
-   - **Birdwatcher Ottilie** (Lv 27: Killua, Green Lantern, Wonder Woman) on the west lookout. Past a STEP gap from the
+   - **Birdwatcher Ottilie** (Lv 25: Killua, Green Lantern, Wonder Woman) on the west lookout. Past a STEP gap from the
      lookout, a Revive Shard on an islet.
    - **The ferry dock:** Marisol's punt, tied up (sign).
    - **Lanternwick's west gate:** the boardwalk runs through it into town.
@@ -45,7 +45,7 @@ for later, works from here on.
    `ferry`, `rode_ferry`) and back. Three lost lights bob on the water (`lw_lost_light_1..3`): one you walk to, one past
    a sunk boardwalk (STEP), one past a raft of lily pads spinning on a whirlpool (STILL). With all three,
    `lw_lights_found` is set (`LanternScenes.after_flags`). **Flick**, the fading lantern-spirit, sits on the boardwalk
-   (`flick_met`). **Jun** waits on the far north islet; once you have the lights he battles you (Lv 30: Edward Elric,
+   (`flick_met`). **Jun** waits on the far north islet; once you have the lights he battles you (Lv 27: Edward Elric,
    Spider-Man, Flash, Batman; `rival_jun_3_won`), then his own light shows his family leaving the house on the hill,
    he tells you the Warden is in the Mirror Grove and walks off (`lw_jun_memory`: the fog wall in town lifts).
    Back in town, Oona lights three lanterns with them and gives two Big Potions and a Clear Charm
@@ -54,7 +54,7 @@ for later, works from here on.
    trees make a real maze (`tools/make_mirror_grove.py`, drawn from a fixed seed: 88 steps through, dead ends with
    blue wisps in them). Your lamp holds 60 steps of oil and shrinks as it burns; a warning at 12. Five old lanterns
    stand along the way through: face one to light it (`mg_lamp_N_lit`, stays lit) and fill your lamp. If the lamp runs
-   dry you feel your way back to the last lantern you used, nothing else lost. Fog Hermit Ivo (Lv 31: Aerith, Raiden,
+   dry you feel your way back to the last lantern you used, nothing else lost. Fog Hermit Ivo (Lv 28: Aerith, Raiden,
    Vergil) sits in the middle. Stairs at the north end go down to:
 6. **The Mirror Hall** (`mirror_grove_hall`, 30 x 22, `tools/make_mirror_hall.py`). A wall of glass down the middle.
    Your **Reflection** walks the far side as a mirror would: up is up, left is right (`x' = 29 - x`). A wall on its
@@ -66,14 +66,39 @@ for later, works from here on.
    - Room 3: pillars in pairs, so walking never helps. Face the glass and use **STILL**: your Reflection holds for 6
      seconds while you walk to your plate.
    Facing the glass also offers **MATCH** (your Reflection steps back across from you), and stepping into a gateway
-   matches it too, so you can't get stuck. The north gate is the edge of the story so far (the Warden's Pool is next).
+   matches it too, so you can't get stuck. The north gate opens on:
+7. **The Warden's Pool** (`mirror_grove_pool`, 22 x 18, `tools/make_mirror_pool.py`). A round black pool under the
+   silver trees, an old lantern altar at the north edge, and the **Lantern Warden** beside it (Lv 34, a double battle,
+   `lantern_warden`; background `warden_pool`, music `lantern_warden_battle`, sheet drawn by
+   `tools/make_lantern_warden.py` until the owner's art is in):
+   - Its **Reflection** fights beside it: a glass copy of your lead hero (same hero and moves, two levels lower, 70%
+     HP, 85% attack, drawn pale blue). When it falls, a second Reflection steps in, drawn from whoever leads your team
+     at that moment. After that, no more (`scripts/battle/lantern_reflection.gd`).
+   - **Lantern Draw**, every 4th turn, warned the turn before: it pulls the light out of one of your heroes. Their
+     ULTIMATE charge is gone and the Warden heals 10%, unless that hero GUARDs.
+   - **Cracked glass** at half HP: its Speed goes up, and Lantern Draw comes every 3rd turn (`charge_every_hurt`).
+   - Beating it (`lantern_warden_defeated`) wakes the **Soul Stone** and teaches **GLOW**: in the Fog Maze your lamp
+     never runs down again. The after-battle scene (`LanternScenes.warden_after`): its mirror face cracks, the stolen
+     lights fly home, the Stone's light comes to you, and the hooded writer's last sketch shows on the altar (an iron
+     gate).
+8. **Lanternwick relit** (`lw_relit`). Walk back into town and every lantern lights at once; Granny Oona remembers
+   her mother's song, and Marisol points north up the river to the sparks at **Ironmouth**: the Chapter 5 hook and
+   the end of Chapter 4's story. Lanternwick's music becomes `lanternwick_relit` (once the owner's track is in).
 
 ## Still to build (order from the plan)
 
 The Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
-Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the Warden's Pool; the Lantern
-Warden (double battle with a Reflection of your lead, Lantern Draw) and GLOW; the relighting and the Chapter 5 hook;
-side quests, STILL and GLOW spots in old places, the Lantern Festival; music and sounds; `tests/chapter4_balance.gd`.
+Ichigo, Link, Raven, Zatanna, Rengoku, Aizen), with Flick and Constantine joining after the Warden and Aizen
+waiting in the Mirror Hall; GLOW's spirit lanterns (Rift to a dungeon floor) and GLOW spots back home;
+side quests, STILL and GLOW spots in old places, the Lantern Festival; music and sounds.
+
+## Balance
+
+`tests/chapter4_balance.gd` (in the full check). The plan's usual team at the Warden (starter Lv 30, a tank Lv 30,
+three heroes Lv 27 to 28; Kratos stands in for Swamp Thing until his art is in) wins 70% (Iron Man) to 100%
+(Captain America, Thor); a team two levels higher wins 90% or more. Trainers were set against the team you'd have at
+each point: Ottilie Lv 25 (optional), Jun Lv 27, Ivo Lv 28, the Glass Duo Lv 28 (double). The Warden itself is
+Soul with 235 base HP: Soul hits Iron Man's Mind side hard, which is why his team finds it hardest.
 
 ## How the pieces work
 

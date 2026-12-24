@@ -530,6 +530,19 @@
    "after_battle": [
     "You fight like someone's watching your back. Maybe someone is."
    ]
+  },
+  "pool_lantern_warden": {
+   "name": "Lantern Warden",
+   "talk": [
+    {
+     "lines": [
+      "(The Warden lifts its lantern. In its mirror face, you see your own lead hero, looking back.)"
+     ]
+    }
+   ],
+   "after_battle": [
+    "(The Warden's mirror face cracks from edge to edge. In every shard, a different lantern from Lanternwick.)"
+   ]
   }
  },
  "signs": {
@@ -609,6 +622,11 @@
   "mh_sign_3": {
    "lines": [
     "\"No pillar will help you here. Ask time to hold still, and walk alone.\""
+   ]
+  },
+  "mp_altar": {
+   "lines": [
+    "An old stone altar at the edge of the pool. The iron lantern on it has been cold a long, long time."
    ]
   }
  },

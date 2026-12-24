@@ -238,7 +238,7 @@
    "move": "still",
    "event": "route_battle",
    "encounter": "mire_ottilie",
-   "level": 27,
+   "level": 25,
    "flag": "mire_ottilie_won",
    "background": "deep_forest"
   },

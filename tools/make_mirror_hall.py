@@ -217,7 +217,7 @@ def write(floor):
         'overlays': overlays,
         'npcs': old.get('npcs') or [
             {'id': 'mh_glass_duo', 'sprite': 'kogane_kiku', 'x': 11, 'y': 9, 'facing': 'left', 'move': 'still',
-             'event': 'route_battle', 'encounter': 'mh_glass_duo', 'level': 32, 'flag': 'mh_glass_duo_won',
+             'event': 'route_battle', 'encounter': 'mh_glass_duo', 'level': 28, 'flag': 'mh_glass_duo_won',
              'background': 'deep_forest'}],
         'mirror': {'sum_x': SUM, 'glass': list(GLASS_X), 'plates': PLATES, 'sync': sync,
                    'start': [mx(ENTRY_X[0]), H - 2]},

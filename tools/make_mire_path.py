@@ -428,7 +428,7 @@ def default_npcs():
          'x': 36, 'y': 28, 'facing': 'up', 'move': 'still', 'event': 'route_battle', 'encounter': 'mire_wisp_blot',
          'level': 26, 'flag': 'mire_wisp_blot_won', 'hide_if': 'mire_wisp_blot_won', 'background': 'deep_forest'},
         {'id': 'mire_ottilie', 'sprite': 'kogane_traveller', 'x': 22, 'y': 34, 'facing': 'right', 'move': 'still',
-         'event': 'route_battle', 'encounter': 'mire_ottilie', 'level': 27, 'flag': 'mire_ottilie_won',
+         'event': 'route_battle', 'encounter': 'mire_ottilie', 'level': 25, 'flag': 'mire_ottilie_won',
          'background': 'deep_forest'},
         {'id': 'mire_frog_kid', 'sprite': 'kid', 'x': 20, 'y': 18, 'facing': 'down', 'move': 'wander', 'radius': 2},
     ]

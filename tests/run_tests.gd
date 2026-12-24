@@ -1466,7 +1466,11 @@ func t_interiors() -> void:
 			check(not m.is_blocked(c) and (c - entry).length() <= 1.5 or not m.find_path(entry, c).is_empty(), "%s doormat can be reached" % id)
 			var out := dest.spawn(str(w["spawn"]))
 			check(dest.spawns.has(str(w["spawn"])) and not dest.is_blocked(Vector2i(int(out[0]), int(out[1]))), "%s doormat puts you outside its door" % id)
-		check(mats >= 1, "%s has a way out" % id)
+		# the Lantern Lagoon has no doormat: Marisol's ferry (talk event "ferry") is the way out
+		var ferry := m.npcs.any(func(n: Dictionary) -> bool:
+			return (((text.section("npcs").get(str(n["id"]), {}) as Dictionary).get("talk", []) as Array).any(
+					func(t: Dictionary) -> bool: return str(t.get("event", "")) == "ferry")))
+		check(mats >= 1 or ferry, "%s has a way out" % id)
 		var people := {}
 		for n in m.npcs:
 			if not n.has("hide_if"):   # someone who leaves later (a Blot you beat, a cart you move) isn't a wall for good

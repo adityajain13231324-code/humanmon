@@ -826,6 +826,30 @@
    "power": 110,
    "pp": 30,
    "description": "The void form's huge attack: two words, written across the sky in red. He winds up the turn before."
+  },
+  {
+   "id": "wick_lash",
+   "name": "Wick Lash",
+   "stone": "soul",
+   "power": 55,
+   "pp": 30,
+   "description": "The Warden's lamp-pole cracks down like a whip, trailing orange sparks."
+  },
+  {
+   "id": "glass_shard",
+   "name": "Glass Shard",
+   "stone": "mind",
+   "power": 45,
+   "pp": 30,
+   "description": "A splinter of its mirror face flies out and shows you something you'd rather not see."
+  },
+  {
+   "id": "lantern_draw",
+   "name": "Lantern Draw",
+   "stone": "soul",
+   "power": 1,
+   "pp": 30,
+   "description": "The Lantern Warden opens its lantern and pulls the light out of a hero: their ULTIMATE charge is gone and the Warden heals, unless they GUARD. It winds up the turn before."
   }
  ]
 }

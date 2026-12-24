@@ -495,9 +495,9 @@
     },
     {
      "id": "hall",
-     "goal": "Get through the Mirror Hall. Your Reflection walks the other side of the glass: stand on the plates together. (The Warden's Pool is coming in the next part of Chapter 4.)",
-     "log": "",
-     "where": "mirror_grove_hall",
+     "goal": "Get through the Mirror Hall. Your Reflection walks the other side of the glass: stand on the plates together.",
+     "log": "Three pairs of plates, and one Reflection that didn't always do as it was told.",
+     "where": "mirror_grove_maze",
      "marker": {
       "map": "mirror_grove_hall",
       "cell": [
@@ -507,6 +507,63 @@
      },
      "show": [
       "mh_entered"
+     ],
+     "done": [
+      "mh_plate_3"
+     ]
+    },
+    {
+     "id": "pool",
+     "goal": "Face the Lantern Warden at its pool. GUARD when it winds up its lantern, and knock out the Reflection first.",
+     "log": "The Warden fell, and the Soul Stone woke. You learned GLOW.",
+     "where": "mirror_grove_maze",
+     "marker": {
+      "map": "mirror_grove_pool",
+      "cell": [
+       12,
+       5
+      ]
+     },
+     "show": [
+      "mh_plate_3"
+     ],
+     "done": [
+      "lantern_warden_defeated"
+     ]
+    },
+    {
+     "id": "relight",
+     "goal": "Go back to Lanternwick. The stolen lights flew home ahead of you.",
+     "log": "Every lantern in Lanternwick lit at once, and the town remembered.",
+     "where": "lanternwick",
+     "marker": {
+      "map": "lanternwick",
+      "cell": [
+       23,
+       12
+      ]
+     },
+     "show": [
+      "lantern_warden_defeated"
+     ],
+     "done": [
+      "lw_relit"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "Marisol says her boat can take you up the river, north to the sparks at Ironmouth. (Chapter 5 is coming.)",
+     "log": "",
+     "where": "lanternwick",
+     "marker": {
+      "map": "lanternwick",
+      "cell": [
+       43,
+       24
+      ]
+     },
+     "show": [
+      "lw_relit"
      ],
      "end": true
     }

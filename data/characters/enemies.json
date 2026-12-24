@@ -183,6 +183,41 @@
    "rewind_text": "%s presses UNDO! His wounds un-happen.",
    "rewind_warn": "%s reaches for UNDO! Next turn's damage will be undone. GUARD or heal!",
    "description": "Secret boss, second form: the Creator without his hood. Every 4th turn he writes The End (GUARD), and every 5th turn he presses UNDO on the damage you just did."
+  },
+  {
+   "id": "lantern_warden",
+   "sheet": "res://assets/battle/sheets/lantern_warden.png",
+   "name": "Lantern Warden",
+   "kind": "boss",
+   "stone": "soul",
+   "hp": 235,
+   "atk": 13,
+   "def": 13,
+   "spd": 11,
+   "moves": [
+    "bump",
+    "wick_lash",
+    "glass_shard"
+   ],
+   "description": "Boss of the Mirror Grove: ink that copied a mirror, with a lantern full of stolen light. It fights beside a glass Reflection of your lead hero. Every 4th turn it pulls the light out of one of your heroes (GUARD that turn); once its glass cracks, every 3rd turn.",
+   "charge_move": "lantern_draw",
+   "charge_every": 4,
+   "charge_every_hurt": 3
+  },
+  {
+   "id": "lantern_reflection",
+   "sheet": "res://assets/battle/sheets/lantern_warden.png",
+   "name": "Reflection",
+   "kind": "enemy",
+   "stone": "soul",
+   "hp": 60,
+   "atk": 8,
+   "def": 8,
+   "spd": 8,
+   "moves": [
+    "bump"
+   ],
+   "description": "Stands in for a glass copy of one of your heroes. The battle draws the real copy when it starts (scripts/battle/lantern_reflection.gd)."
   }
  ]
 }

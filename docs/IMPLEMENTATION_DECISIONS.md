@@ -1219,3 +1219,20 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - **Rooms of a Journal region:** a map that isn't a World Map place counts as the place its first warp leads to (the
   Mirror Hall counts as the Fog Maze), so "visited:" can't tell them apart. Steps inside the Mirror Grove use flags
   (`mh_entered`, set by `LanternScenes.on_enter`) instead.
+- **The Lantern Warden's Reflections:** the plan says the Reflection uses the Creator's copying code. It copies the
+  same way (hero, moves, specials) but stays out of `CreatorMirror` itself, which also turns on the Creator's own AI,
+  his Final Draft and his switching; the Reflection uses the normal enemy AI. "Two levels lower" is the plan's;
+  70% HP and 85% attack were picked from `tests/chapter4_balance.gd` (a full-strength copy beside a Lv 34 boss made
+  the fight a coin toss for the usual team). An encounter lists the copies as the stand-in enemy
+  `lantern_reflection` (a real character entry, so the content checks pass), and the battle swaps in the copy.
+- **Lantern Draw** does no damage: it is the Warden's charged move, so the existing charge-and-warn turn order and
+  GUARD tip apply unchanged; the move itself only drains the target's ULTIMATE meter and heals the Warden 10%, and a
+  GUARD blocks all of it. It is handled in `DoubleBattle.take_turn` (the fight is always a double).
+- **Boss phases in a mixed fight:** content checks used to require every enemy in an encounter with phases to be a
+  boss. A phase that names its boss ("enemy") now only needs that one to be a boss; a phase with no "enemy" still
+  needs all of them to be.
+- **GLOW**, in this first part: the plan names GLOW but says only that it lights spirit lanterns later. The smallest
+  useful rule now: once the Soul Stone wakes, your own light never runs down in the Fog Maze (`glow_learned`). Spirit
+  lanterns and GLOW spots elsewhere come with the side content.
+- **Flick and Constantine join after the Warden** in the plan; both wait on the owner's hero art (G30, G32), so the
+  relighting scene doesn't recruit anyone yet.

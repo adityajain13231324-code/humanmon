@@ -1924,6 +1924,9 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 					said.append_array(FieldPowers.REVEAL_LEARNED)
 				elif woke == FieldPowers.STEP_STONE:
 					said.append_array(FieldPowers.STEP_LEARNED)
+				elif woke == LanternScenes.GLOW_STONE:
+					said.append_array(LanternScenes.GLOW_LEARNED)
+					Story.set_flag(story, LanternScenes.FLAG_GLOW)
 				elif woke == "time":
 					said.append_array(FieldPowers.TIME_WOKE)
 					said.append_array(StillThings.LEARNED)
@@ -2131,7 +2134,7 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street",
 		"kogane_bamboo_grove": "bamboo_grove", "windline_cable_trail": "windline_ridge", "skystep_haven": "windline_ridge",
 		"skysteps": "skysteps", "north_rail": "north_rail", "clockspire": "clockspire", "stopped_tower": "stopped_tower",
-		"stopped_tower_top": "stopped_tower", "mire_path": "deep_forest", "lanternwick": "town_night", "lantern_lagoon": "town_night", "mirror_grove_maze": "deep_forest", "mirror_grove_hall": "deep_forest"}
+		"stopped_tower_top": "stopped_tower", "mire_path": "deep_forest", "lanternwick": "town_night", "lantern_lagoon": "town_night", "mirror_grove_maze": "deep_forest", "mirror_grove_hall": "deep_forest", "mirror_grove_pool": "deep_forest"}
 
 
 ## Maps whose wild heroes fight to their own song (the owner's Flow "Wild Gears" in Chapter 3). Others use "battle".
