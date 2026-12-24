@@ -60,6 +60,15 @@ static func on_enter(main: Node, ow: Control) -> bool:
 			if not Story.has(story, "lw_arrival_seen"):
 				await town_arrival(main, ow)
 				return true
+		"mirror_grove_hall":
+			if not Story.has(story, "mh_entered"):
+				Story.set_flag(story, "mh_entered")
+				var dialog: DialogueBox = ow.get("dialog")
+				ow.set("busy", true)
+				await dialog.say(["At the bottom of the stairs, the trees give way to glass. A whole wall of it, floor to ceiling.",
+					"On the other side, someone takes a step when you do. Your Reflection. Except it's a little late."])
+				ow.set("busy", false)
+				return true
 	return false
 
 

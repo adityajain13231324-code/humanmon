@@ -1210,3 +1210,12 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   along the way through so a full lamp always reaches the next one with room to spare (checked in
   `tests/chapter4_test.gd`). The oil lives in `scripts/overworld/grove_oil.gd` and the map's `oil` field; the
   darkness is the cave's own `CaveLight` (`map_glows.json`), with your light shrinking as the oil burns.
+- **The Mirror Hall's Reflection:** the plan says "your reflection moves mirrored" and "STILL freezes it". Rules picked:
+  it mirrors left and right only (up stays up), it moves only when you actually take a step, a wall on its side
+  stops it but not you, and it never crosses the glass. STILL is used by facing the glass (there is no other thing to
+  face), with the same 6 seconds as other STILL things. MATCH and the gateways put it back across from you so no
+  room can become unwinnable. `tests/chapter4_test.gd` searches every room: rooms 1 and 2 can be solved by walking,
+  room 3 only with STILL. Its plates use one flag each (`mh_plate_N`), which the gates' overlays hide on.
+- **Rooms of a Journal region:** a map that isn't a World Map place counts as the place its first warp leads to (the
+  Mirror Hall counts as the Fog Maze), so "visited:" can't tell them apart. Steps inside the Mirror Grove use flags
+  (`mh_entered`, set by `LanternScenes.on_enter`) instead.

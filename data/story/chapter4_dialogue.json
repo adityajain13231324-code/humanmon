@@ -509,6 +509,27 @@
    "after_battle": [
     "Good. You can see in the dark better than most. Keep your lamp full, and keep going north."
    ]
+  },
+  "mh_glass_duo": {
+   "name": "Glass Duo Sil and Vera",
+   "talk": [
+    {
+     "if": [
+      "mh_glass_duo_won"
+     ],
+     "lines": [
+      "Vera says the glass shows who you'd be if you turned left instead of right. Sil says that's nonsense."
+     ]
+    },
+    {
+     "lines": [
+      "Two of us, two of you. Well. One of you and a reflection. Let's see who's real!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "You fight like someone's watching your back. Maybe someone is."
+   ]
   }
  },
  "signs": {
@@ -579,7 +600,17 @@
   "lagoon_dock_sign": [
    "LAGOON DOCK",
    "Gold is home. Blue is not."
-  ]
+  ],
+  "mh_sign_1": {
+   "lines": [
+    "\"Where you stand, it stands. Where it stands, the glass opens.\""
+   ]
+  },
+  "mh_sign_3": {
+   "lines": [
+    "\"No pillar will help you here. Ask time to hold still, and walk alone.\""
+   ]
+  }
  },
  "doors": {
   "lw_house_a": [

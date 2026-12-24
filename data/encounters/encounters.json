@@ -545,6 +545,20 @@
    ],
    "description": "Ivo has lived in the Fog Maze so long he talks to the trees. They mostly agree with him.",
    "story_only": true
+  },
+  {
+   "id": "mh_glass_duo",
+   "trainer": "Sil and Vera",
+   "name": "Glass Duo Sil and Vera",
+   "double": true,
+   "enemies": [
+    "sub_zero",
+    "scorpion",
+    "dante",
+    "vergil"
+   ],
+   "description": "Two sisters who came to the Mirror Hall to practise and never quite left. Every hero they bring has a rival.",
+   "story_only": true
   }
  ]
 }

@@ -1,0 +1,334 @@
+{
+ "id": "mirror_grove_hall",
+ "name": "Mirror Grove: Mirror Hall",
+ "width": 30,
+ "height": 22,
+ "tile": 32,
+ "indoor": true,
+ "music": "mirror_grove",
+ "music_fallback": "sable_ink_cave",
+ "ground": "res://assets/overworld/chapter4/mirror_grove_hall_ground.png",
+ "above": "res://assets/overworld/chapter4/mirror_grove_hall_above.png",
+ "blocked": [
+  "######..######################",
+  "#.............##.............#",
+  "#..........#..##..#..........#",
+  "#.............##.............#",
+  "#..#..........##..........#..#",
+  "#.............##.............#",
+  "#...........#.##.............#",
+  "######..##############..######",
+  "#.............##.............#",
+  "#.............##.............#",
+  "#.............##.........#...#",
+  "#.............##.............#",
+  "#.............##.............#",
+  "#.............##.............#",
+  "######..##############..######",
+  "#.............##.............#",
+  "#.............##.............#",
+  "#.............##.............#",
+  "#.............##.............#",
+  "#.............##.............#",
+  "#.#...........##.............#",
+  "######..######################"
+ ],
+ "terrain": [
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  ".............................."
+ ],
+ "warps": [
+  {
+   "x": 6,
+   "y": 21,
+   "kind": "step",
+   "to": "mirror_grove_maze",
+   "spawn": "from_hall",
+   "quiet": true
+  },
+  {
+   "x": 7,
+   "y": 21,
+   "kind": "step",
+   "to": "mirror_grove_maze",
+   "spawn": "from_hall",
+   "quiet": true
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "kind": "step",
+   "to": "mirror_grove_pool",
+   "spawn": "entrance",
+   "quiet": true
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "kind": "step",
+   "to": "mirror_grove_pool",
+   "spawn": "entrance",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   6,
+   20,
+   "up"
+  ],
+  "from_pool": [
+   6,
+   1,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "mh_sign_1",
+   "cells": [
+    [
+     2,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "mh_sign_3",
+   "cells": [
+    [
+     12,
+     6
+    ]
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_gate.png",
+   "x": 192,
+   "y": 438,
+   "blocks": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     14
+    ]
+   ],
+   "hide_if": "mh_plate_1"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_gate.png",
+   "x": 704,
+   "y": 438,
+   "blocks": [
+    [
+     22,
+     14
+    ],
+    [
+     23,
+     14
+    ]
+   ],
+   "hide_if": "mh_plate_1"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_gate.png",
+   "x": 192,
+   "y": 214,
+   "blocks": [
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     7
+    ]
+   ],
+   "hide_if": "mh_plate_2"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_gate.png",
+   "x": 704,
+   "y": 214,
+   "blocks": [
+    [
+     22,
+     7
+    ],
+    [
+     23,
+     7
+    ]
+   ],
+   "hide_if": "mh_plate_2"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_gate.png",
+   "x": 192,
+   "y": -10,
+   "blocks": [
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "hide_if": "mh_plate_3"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_plate_lit.png",
+   "x": 120,
+   "y": 536,
+   "show_if": "mh_plate_1"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_plate_lit.png",
+   "x": 792,
+   "y": 536,
+   "show_if": "mh_plate_1"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_plate_lit.png",
+   "x": 88,
+   "y": 312,
+   "show_if": "mh_plate_2"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_plate_lit.png",
+   "x": 760,
+   "y": 312,
+   "show_if": "mh_plate_2"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_plate_lit.png",
+   "x": 248,
+   "y": 56,
+   "show_if": "mh_plate_3"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/mirror_plate_lit.png",
+   "x": 504,
+   "y": 152,
+   "show_if": "mh_plate_3"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "mh_glass_duo",
+   "sprite": "kogane_kiku",
+   "x": 11,
+   "y": 9,
+   "facing": "left",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "mh_glass_duo",
+   "level": 32,
+   "flag": "mh_glass_duo_won",
+   "background": "deep_forest"
+  }
+ ],
+ "mirror": {
+  "sum_x": 29,
+  "glass": [
+   14,
+   15
+  ],
+  "plates": [
+   {
+    "id": "mh_plate_1",
+    "you": [
+     4,
+     17
+    ],
+    "twin": [
+     25,
+     17
+    ],
+    "flag": "mh_plate_1"
+   },
+   {
+    "id": "mh_plate_2",
+    "you": [
+     3,
+     10
+    ],
+    "twin": [
+     24,
+     10
+    ],
+    "flag": "mh_plate_2"
+   },
+   {
+    "id": "mh_plate_3",
+    "you": [
+     8,
+     2
+    ],
+    "twin": [
+     16,
+     5
+    ],
+    "flag": "mh_plate_3"
+   }
+  ],
+  "sync": [
+   [
+    6,
+    14
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    7
+   ],
+   [
+    6,
+    20
+   ],
+   [
+    7,
+    20
+   ]
+  ],
+  "start": [
+   23,
+   20
+  ]
+ }
+}

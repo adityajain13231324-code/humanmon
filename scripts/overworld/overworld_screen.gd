@@ -34,6 +34,7 @@ var _reveal_walls: Dictionary = {}     # Vector2i -> {"id": wall id, "sprite": S
 var _still: StillThings               # moving things the STILL power stops (null on maps without any)
 var _fog: MireFog                     # rolling fog (null on maps without any)
 var _oil: GroveOil                    # the Fog Maze's lamp oil (null on other maps)
+var _twin: MirrorTwin                 # the Mirror Hall's Reflection (null on other maps)
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -282,6 +283,11 @@ func _build_world() -> void:
 	_ghost = PlayerGhost.mount(_world, map, load(map.above_path) as Texture2D if map.above_path != "" else null, player)
 	if _fog != null:
 		_fog.player = player
+	_twin = null
+	if not map.mirror.is_empty():
+		_twin = MirrorTwin.new()
+		add_child(_twin)
+		_twin.build(self, map.mirror, story, map, player)
 	# townspeople (some only live here before or after a story milestone)
 	_place_npcs_for_flags()
 	# Blots (beaten ones stay away until you leave Story Mode)
@@ -1367,6 +1373,8 @@ func _try_step(dir: String) -> void:
 		return
 	_blocked_direction = ""
 	player.begin_step(dir, RUN_TICKS if _running() else WALK_TICKS)
+	if _twin != null:
+		_twin.follow(dir, RUN_TICKS if _running() else WALK_TICKS)
 
 
 ## Walks the player by whole game ticks (one per frame on a 60 Hz screen). When a tile is reached and a direction
@@ -1408,6 +1416,11 @@ func _advance_player(ticks: int) -> void:
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
 		Fog.reveal(story, map.id, map.width, map.height, player.cell)
+		if _twin != null:
+			var solved := _twin.arrived(player.cell)
+			if not solved.is_empty():
+				_plate_solved.call_deferred()
+				break
 		if _oil != null and map.warp_at(player.cell).is_empty():
 			if _oil.step():
 				_oil_ran_out.call_deferred()
@@ -1707,6 +1720,8 @@ func _interact() -> void:
 		await _step_power(front)
 	elif who == null and _still != null and _still.at(front) != "" and not _still.is_frozen(_still.at(front)):
 		await _still_power(_still.at(front))
+	elif who == null and _twin != null and _twin.is_glass(front):
+		await _mirror_glass()
 	elif who == null and _oil != null and _oil.is_lamp(front):
 		busy = true
 		_suspend_movement()
@@ -2241,6 +2256,42 @@ func _step_power(cell: Vector2i) -> void:
 	else:
 		player.modulate = Color.WHITE
 	Story.set_flag(story, "used_step")
+	busy = false
+
+
+## The Mirror Hall (MirrorTwin): you and your Reflection stand on a pair of plates. Glass slides open.
+func _plate_solved() -> void:
+	busy = true
+	_suspend_movement()
+	_sfx("ch4_plate")
+	_sfx("door")
+	screen_flash(0.18, 0.2)
+	_refresh_overlays(true)
+	_save()
+	await dialog.say(["Click. Both plates sink at once... and somewhere north, a pane of glass slides away."])
+	busy = false
+
+
+## Facing the wall of glass: hold your Reflection still (STILL), or bring it back across from you (MATCH).
+func _mirror_glass() -> void:
+	busy = true
+	_suspend_movement()
+	var opts: Array = ["STILL", "MATCH", "LEAVE"] if StillThings.can_still(story) else ["MATCH", "LEAVE"]
+	var pick := await dialog.choose(opts, opts.size() - 1, "Your Reflection looks back at you through the glass.")
+	match opts[pick] if pick >= 0 and pick < opts.size() else "LEAVE":
+		"STILL":
+			if not Story.has(story, StillThings.FLAG_LEARNED):
+				Story.set_flag(story, StillThings.FLAG_LEARNED)
+			_sfx("charge")
+			_twin.freeze()
+			screen_flash(0.22, 0.25)
+			_sfx("ch4_still")
+			Story.set_flag(story, "used_still")
+		"MATCH":
+			if _twin.match_you(player.cell):
+				_sfx("menu_move")
+			else:
+				await dialog.say(["Your Reflection can't stand across from you here."])
 	busy = false
 
 

@@ -55,12 +55,23 @@ for later, works from here on.
    blue wisps in them). Your lamp holds 60 steps of oil and shrinks as it burns; a warning at 12. Five old lanterns
    stand along the way through: face one to light it (`mg_lamp_N_lit`, stays lit) and fill your lamp. If the lamp runs
    dry you feel your way back to the last lantern you used, nothing else lost. Fog Hermit Ivo (Lv 31: Aerith, Raiden,
-   Vergil) sits in the middle. The north exit is the edge of the story so far (the Mirror Hall is next).
+   Vergil) sits in the middle. Stairs at the north end go down to:
+6. **The Mirror Hall** (`mirror_grove_hall`, 30 x 22, `tools/make_mirror_hall.py`). A wall of glass down the middle.
+   Your **Reflection** walks the far side as a mirror would: up is up, left is right (`x' = 29 - x`). A wall on its
+   side holds it back while you walk on. Three rooms, one above the other, each with a plate on your side and one on
+   its side; stand on both at once (`mh_plate_N`) and the glass gates north slide open, yours and its.
+   - Room 1: the plates face each other. Just stand on yours.
+   - Room 2: its plate is one step off; a pillar on its side holds it back so you can get out of step. The Glass
+     Duo Sil and Vera (Lv 32, double: Sub-Zero, Scorpion, Dante, Vergil) wait here.
+   - Room 3: pillars in pairs, so walking never helps. Face the glass and use **STILL**: your Reflection holds for 6
+     seconds while you walk to your plate.
+   Facing the glass also offers **MATCH** (your Reflection steps back across from you), and stepping into a gateway
+   matches it too, so you can't get stuck. The north gate is the edge of the story so far (the Warden's Pool is next).
 
 ## Still to build (order from the plan)
 
 The Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
-Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the rest of the Mirror Grove (Mirror Hall, Warden's Pool); the Lantern
+Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the Warden's Pool; the Lantern
 Warden (double battle with a Reflection of your lead, Lantern Draw) and GLOW; the relighting and the Chapter 5 hook;
 side quests, STILL and GLOW spots in old places, the Lantern Festival; music and sounds; `tests/chapter4_balance.gd`.
 

@@ -326,7 +326,8 @@
    "locked": "lw_jun_memory",
    "blurb": "Silver trees that show you back to yourself. Thick fog, and lanterns nobody has lit in years.",
    "spots": [
-    "The Fog Maze"
+    "The Fog Maze",
+    "The Mirror Hall"
    ],
    "rift_spawn": "entrance"
   }

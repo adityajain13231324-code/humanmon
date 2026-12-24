@@ -302,7 +302,9 @@ func journal_test() -> void:
 	Story.set_flag(s, "lw_lights_returned")
 	check(Journal.next_step(s).get("id") == "grove", "then south into the Mirror Grove")
 	Story.note_visit(s, "mirror_grove_maze")
-	check(Journal.next_step(s).get("id") == "maze" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 so far (the Fog Maze)")
+	check(Journal.next_step(s).get("id") == "maze", "then find a way through the Fog Maze ")
+	Story.set_flag(s, "mh_entered")
+	check(Journal.next_step(s).get("id") == "hall" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 so far (the Mirror Hall)")
 
 
 func cave_test() -> void:
@@ -457,6 +459,84 @@ func maze_data_test() -> void:
 			func(x: Dictionary) -> bool: return x.get("id") == "mg_ivo"), "Fog Hermit Ivo has a team")
 
 
+## Can you and your Reflection stand on `plate` together, starting in the gateway at the bottom of rows top..bottom?
+## Walls on the Reflection's side hold it back; with `still`, you may also walk alone (STILL holds it).
+func plate_reachable(m: TownMap, plate: Dictionary, top: int, bottom: int, still: bool) -> bool:
+	var sum := int(m.mirror.get("sum_x", 29))
+	var you0 := Vector2i(6, bottom)
+	var start := [you0, Vector2i(sum - you0.x, you0.y)]
+	var goal := [Vector2i(int(plate["you"][0]), int(plate["you"][1])), Vector2i(int(plate["twin"][0]), int(plate["twin"][1]))]
+	var seen := {start: true}
+	var queue: Array = [start]
+	var free := func(c: Vector2i, west: bool) -> bool:
+		return c.y >= top and c.y <= bottom and not m.is_blocked(c) and ((c.x < 14) if west else (c.x > 15))
+	while not queue.is_empty():
+		var st: Array = queue.pop_front()
+		if st == goal:
+			return true
+		for d: String in TownMap.DIRS:
+			var p: Vector2i = st[0] + TownMap.DIRS[d]
+			if not free.call(p, true):
+				continue
+			var t: Vector2i = st[1] + TownMap.DIRS[MirrorTwin.mirror_dir(d)]
+			var nexts := [[p, t if free.call(t, false) else st[1]]]
+			if still:
+				nexts.append([p, st[1]])
+			for n: Array in nexts:
+				if not seen.has(n):
+					seen[n] = true
+					queue.append(n)
+	return false
+
+
+func hall_data_test() -> void:
+	var m := TownMap.load_file(PATH % "mirror_grove_hall")
+	check(m.errors.is_empty(), "the Mirror Hall loads")
+	if not m.errors.is_empty():
+		return
+	check(StoryText.load_file("res://data/story/chapter4_dialogue.json").check_map(m).is_empty(), "everyone and every sign in the Mirror Hall has words")
+	var plates: Array = m.mirror.get("plates", [])
+	check(plates.size() == 3, "three rooms, three pairs of plates")
+	if plates.size() != 3:
+		return
+	var bands := [[15, 20], [8, 13], [1, 6]]
+	check(plate_reachable(m, plates[0], 15, 20, false), "room 1: just stand on your plate, your Reflection stands on its")
+	check(plate_reachable(m, plates[1], 8, 13, false), "room 2: a pillar on its side holds your Reflection back, so you can get out of step")
+	check(not plate_reachable(m, plates[2], 1, 6, false), "room 3: no wall helps, you can't do it by walking")
+	check(plate_reachable(m, plates[2], 1, 6, true), "room 3: with STILL you can")
+	for b in bands:
+		check(not m.is_blocked(Vector2i(6, b[0] - 1)) and not m.is_blocked(Vector2i(23, b[0] - 1)) or b[0] == 1, "rows %d to %d: a gateway north on both sides" % b)
+	var maze := TownMap.load_file(PATH % "mirror_grove_maze")
+	check(str(maze.warp_at(Vector2i(16, 1)).get("to", "")) == "mirror_grove_hall" and m.spawns.has("entrance"), "the Fog Maze's stairs lead down to the Mirror Hall")
+
+
+func hall_live_test() -> void:
+	var h := await setup("mirror_grove_hall", "entrance")
+	check(h != null, "the Mirror Hall opens")
+	if h == null:
+		return
+	var tw: MirrorTwin = h.get("_twin")
+	check(tw != null and tw.actor.cell == Vector2i(23, 20), "your Reflection stands across the glass from you")
+	check(h.map.is_blocked(Vector2i(6, 14)) and h.map.is_blocked(Vector2i(23, 14)), "the glass gates north are shut")
+	tw.follow("left", 16)
+	for _i in 60:
+		await process_frame
+	check(tw.actor.cell == Vector2i(24, 20), "you step left, it steps right")
+	tw.match_you(Vector2i(4, 18))
+	h.player.place(Vector2i(4, 17))
+	tw.actor.place(Vector2i(25, 17))
+	var p := tw.arrived(h.player.cell)
+	check(str(p.get("flag", "")) == "mh_plate_1" and Story.has(story, "mh_plate_1"), "both on your plates: the first gate opens")
+	h.call("_refresh_overlays")
+	check(not h.map.is_blocked(Vector2i(6, 14)) and not h.map.is_blocked(Vector2i(23, 14)), "both gates slide away")
+	await face_and_use(h, Vector2i(13, 5), "right", 0)
+	check(tw.frozen > 0.0, "facing the glass, STILL holds your Reflection")
+	tw.frozen = 0.0
+	tw.actor.place(Vector2i(20, 5))
+	await face_and_use(h, Vector2i(13, 5), "right", 1)
+	check(tw.actor.cell == Vector2i(16, 5), "MATCH brings it back across from you")
+
+
 func maze_live_test() -> void:
 	Story.set_flag(story, "lw_lights_returned")
 	Story.set_flag(story, "lw_jun_memory")
@@ -514,10 +594,12 @@ func run() -> void:
 	lagoon_data_test()
 	journal_test()
 	maze_data_test()
+	hall_data_test()
 	await cave_test()
 	await mire_test()
 	await lagoon_live_test()
 	await maze_live_test()
+	await hall_live_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

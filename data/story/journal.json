@@ -476,8 +476,8 @@
     },
     {
      "id": "maze",
-     "goal": "Find a way north through the Fog Maze. Light each lantern you pass, your lamp oil runs out fast. (The Mirror Hall is coming in the next part of Chapter 4.)",
-     "log": "",
+     "goal": "Find a way north through the Fog Maze. Light each lantern you pass, your lamp oil runs out fast.",
+     "log": "Five old lanterns, lit one by one. The stairs at the north end went down into glass.",
      "where": "mirror_grove_maze",
      "marker": {
       "map": "mirror_grove_maze",
@@ -488,6 +488,25 @@
      },
      "show": [
       "visited:mirror_grove_maze"
+     ],
+     "done": [
+      "mh_entered"
+     ]
+    },
+    {
+     "id": "hall",
+     "goal": "Get through the Mirror Hall. Your Reflection walks the other side of the glass: stand on the plates together. (The Warden's Pool is coming in the next part of Chapter 4.)",
+     "log": "",
+     "where": "mirror_grove_hall",
+     "marker": {
+      "map": "mirror_grove_hall",
+      "cell": [
+       6,
+       1
+      ]
+     },
+     "show": [
+      "mh_entered"
      ],
      "end": true
     }
