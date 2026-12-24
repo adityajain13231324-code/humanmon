@@ -56,7 +56,9 @@ PILLARS = [(mx(4), 10), (3, 4), (mx(3), 4), (11, 2), (mx(11), 2)]
 SIGNS = [
     {'id': 'mh_sign_1', 'cells': [[2, 20]]},
     {'id': 'mh_sign_3', 'cells': [[12, 6]]},
+    {'id': 'mh_ink_sketch', 'cells': [[10, 7]]},   # on the wall: the hooded writer's second sketch
 ]
+INK_SKETCH = (10, 7)
 GATES = [   # (row, flag): your gate and the Reflection's both open with the plate below them
     (14, 'mh_plate_1'), (7, 'mh_plate_2'), (0, 'mh_plate_3'),
 ]
@@ -142,8 +144,18 @@ def paint(floor):
             ellipse(d, cx, cy, 13, 11, hexc('22242e'))
             ellipse(d, cx, cy, 11, 9, hexc('a6bccc'))
             ellipse(d, cx, cy, 8, 6, hexc('3a4a5a'))
+    # the hooded writer's second sketch, in ink on the wall: two little figures facing across a line
+    sx, sy = INK_SKETCH[0] * T, INK_SKETCH[1] * T
+    ink = (30, 24, 60, 230)
+    vline(d, sx + 16, sy + 12, 18, ink)
+    for fx in (sx + 8, sx + 24):
+        ellipse(d, fx, sy + 16, 3, 3, ink)
+        vline(d, fx, sy + 19, 7, ink)
+        hline(d, fx - 3, sy + 22, 7, ink)
     # signs: small silver plaques on posts
     for s in SIGNS:
+        if s['id'] == 'mh_ink_sketch':
+            continue
         for (x, y) in s['cells']:
             rect(d, x * T + 14, y * T + 14, 4, 16, hexc('5a5a66'))
             rect(d, x * T + 5, y * T + 4, 22, 13, hexc('acacb4'))
