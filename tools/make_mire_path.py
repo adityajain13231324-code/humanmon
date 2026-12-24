@@ -51,7 +51,7 @@ CAMPFIRE = (21, 7)
 HUT = (27, 4, 3, 2)                # x, y, w, h of the hut's blocked cells
 BASKET = (22, 6)
 GRASS = [[10, 17, 7, 4], [31, 16, 7, 4], [17, 19, 5, 3]]
-SIGNS = {'mire_camp_sign': (22, 9), 'mire_fog_sign': (23, 21), 'mire_chapel_sign': (43, 32),
+SIGNS = {'mire_camp_sign': (22, 9), 'mire_fog_sign': (23, 21), 'mire_chapel_sign': (31, 31),
          'mire_ferry_sign': (27, 36), 'mire_gate_sign': (22, 37)}
 PICKUPS = [('mire_ether', (38, 29), 'ether', 'An Ether, stuck in the reeds at the end of the blue boardwalk.'),
            ('mire_revive_shard', (15, 34), 'revive_shard', 'A Revive Shard, wrapped in a fisherman\'s oilcloth.'),

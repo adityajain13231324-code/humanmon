@@ -172,7 +172,8 @@ func run() -> void:
 		if step.is_empty():
 			fail("the Journal has no current step")
 			break
-		if bool(step.get("end", false)):
+		# Chapter 3's last step ("next") now leads on into Chapter 4, so it is the bot's end even though it isn't an end step
+		if bool(step.get("end", false)) or (ch == "chapter3" and str(step.get("id", "")) == "next"):
 			step_id = str(step.get("id", ""))
 			say("REACHED THE END STEP '%s' of %s: %s" % [step_id, ch, str(step.get("goal", ""))])
 			break

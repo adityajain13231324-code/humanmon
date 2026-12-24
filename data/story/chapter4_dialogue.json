@@ -614,27 +614,19 @@
    "LAGOON DOCK",
    "Gold is home. Blue is not."
   ],
-  "mh_sign_1": {
-   "lines": [
-    "\"Where you stand, it stands. Where it stands, the glass opens.\""
-   ]
-  },
-  "mh_sign_3": {
-   "lines": [
-    "\"No pillar will help you here. Ask time to hold still, and walk alone.\""
-   ]
-  },
-  "mp_altar": {
-   "lines": [
-    "An old stone altar at the edge of the pool. The iron lantern on it has been cold a long, long time."
-   ]
-  },
-  "mh_ink_sketch": {
-   "lines": [
-    "Fresh ink on the silver wall, in the same quick hand as the sketch in Sable Ink Cave.",
-    "Two little figures, facing each other across a line. One of them has no face."
-   ]
-  }
+  "mh_sign_1": [
+   "\"Where you stand, it stands. Where it stands, the glass opens.\""
+  ],
+  "mh_sign_3": [
+   "\"No pillar will help you here. Ask time to hold still, and walk alone.\""
+  ],
+  "mp_altar": [
+   "An old stone altar at the edge of the pool. The iron lantern on it has been cold a long, long time."
+  ],
+  "mh_ink_sketch": [
+   "Fresh ink on the silver wall, in the same quick hand as the sketch in Sable Ink Cave.",
+   "Two little figures, facing each other across a line. One of them has no face."
+  ]
  },
  "doors": {
   "lw_house_a": [
