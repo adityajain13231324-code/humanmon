@@ -2,6 +2,8 @@
 
 ## Current status (2026-12-13)
 
+**2026-12-24 (main):** Chapter 4 build started from the owner's plan (Claude Doc "HUMANMON Chapter 4 plan"). First piece: the world map v2. The TOWN MAP now has a Region view (the whole world, zoom and pan, clouds over unknown lands, your face moving live inside your place) and an Area view (Tab: the map you're on, fog of war over the parts you haven't walked, named ways out). A minimap sits in the top-right corner while walking (N or OPTIONS > GAME). See IMPLEMENTATION_DECISIONS "World map v2". Test: `tests/world_map_test.gd`.
+
 **Branches (2026-12-20):** `main` now matches `expansion`, and from now on all HUMANMON work happens on `main`. The old main is kept as the branch `main-backup-2026-12-20`. `expansion` is left in place but is no longer the working branch. Older notes below that say "branch `expansion`" describe where that work was first built.
 
 **Web address (2026-12-20):** the browser game's main address is now on Render (free static site `humanmon` in `render.yaml`, built from `main` by `web/vercel_build.sh`). The Vercel playtest (humanmon.vercel.app) still works and is deployed by hand.

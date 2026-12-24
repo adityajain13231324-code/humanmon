@@ -15,7 +15,7 @@ const INFO := Rect2(87, 313, 466, 24)
 const FONT_SIZE := 14
 const HELP_SIZE := 12
 const TABS := ["SOUND", "GAME", "DISPLAY", "BATTLE", "CONTROLS"]
-const TAB_ROWS := [[0, 1, 2, 3, 19, 4], [5, 8, 20, 21], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
+const TAB_ROWS := [[0, 1, 2, 3, 19, 4], [5, 8, 22, 20, 21], [6, 7, 9, 12, 13, 16], [10, 11], [14, 15, 17, 18]]
 const INK := Color("f5ebd5")
 const GOLD := Color("d5a744")
 
@@ -43,6 +43,7 @@ const ROWS := [
 	["sfx_style", "Sound style", "choice", [["cute", "Cute"], ["classic", "Classic"]], "Cute: soft new menu, item and level-up sounds. Classic: the retro set."],
 	["save_export", "Back up save", "export", [], "Save a copy of your game as a file, to keep safe or move to another browser or PC."],
 	["save_import", "Restore save", "import", [], "Load a backup file. Your current game is kept as the previous save first."],
+	["minimap", "Minimap", "bool", [], "A small map of the area in the corner while walking. N also turns it on or off."],
 	["", "Back", "back", [], "Close the options."],
 ]
 

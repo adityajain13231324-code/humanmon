@@ -1143,3 +1143,29 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - Friend battles start their song with `battle_music()` too, so a song file arriving mid-fight can't pick from the previous fight's list.
 - Checked by measuring, not by ear: every song has a level in music_levels.json, loop seams have no jumps (the long songs fade out and start again; the chiptunes have gaps under 0.1 s), and every map and battle picks a song that exists. The Margin has no song of its own yet (it plays the Grand Library's).
 - Test: tests/web_audio_split_test.py.
+
+## World map v2: Region and Area views, live marker, fog of war, minimap (2026-12-24)
+- Owner, Dec 24: "Fulll map with character tracking proper man too", as part of the Chapter 4 plan (owner's Claude Doc
+  "HUMANMON Chapter 4 plan"). Built first because it helps Chapters 1 to 3 straight away.
+- **Region view** (`world_map_screen.gd`): the old painted board (368 x 268) now sits on a 1280 x 800 world canvas at
+  `PAINTED_AT` (x 480 to 1280), so later chapters have room to the west, north and south. Zoom steps 0.335 (most of the
+  world), 0.46 (the painted board at its own size, the default) and 0.92. At the default the map looks exactly as before:
+  the camera opens on the board and only moves to keep the picked place in view, and no cloud reaches onto the board.
+  Land off the board is code-drawn and under cloud until a place there is visited. Places can give `"world": [x, y]`
+  (spot on the canvas) instead of `"pos"`, an optional `"rect"` (the area your marker moves in) and `"hidden": flag`
+  (not shown at all until then: no spoilers). Old places keep `"pos"`, converted on the fly.
+- **Live marker:** your face (Custom Hero face or the usual portrait) in a gold ring with a facing arrow, placed in the
+  place's area at the same relative spot as your tile on that map. Inside a room it uses the tile you went in from
+  (`story["last_outdoor"]`, set by `_warp`). The screen reads the player's real cell from the overworld when opened.
+- **Area view** (Tab, Q or E): the current map from its own ground and above pictures, fitted (1x) or twice as close
+  (follows you, arrows pan). Fog over unexplored chunks, one gold arrow and name per way out, white dots for doors, pale
+  blue STEP gaps, the Journal step's `marker` (`{"map", "cell"}`, optional) and friends online.
+- **Fog of war** (`scripts/game/fog.gd`): 4 x 4 tile chunks, uncovered within 5 tiles of where you walk. Saved as
+  base64 bits per map in `story["fog"]` (or `"*"` for fully uncovered). Old saves: `Fog.migrate` marks every map already
+  visited as fully uncovered, once. Rooms are uncovered on entry. `Story.clean` keeps fog and `last_outdoor`.
+- **Minimap** (`scripts/overworld/minimap_hud.gd`): 96 x 72 in the top-right corner under the map and menu buttons,
+  4 px per tile, centred on you, fog, exits, doors, friends. Only outdoors, after you have a partner, and never in talk,
+  menus or cutscenes. Setting `minimap` (OPTIONS > GAME > Minimap, default on); N toggles it.
+- Shared drawing in `scripts/overworld/world_marks.gd`. Friends come from the OnlineClient if one exists (never made
+  just for the map).
+- Test: `tests/world_map_test.gd` (also saves screenshots with `HUMANMON_MAP_SHOTS`).

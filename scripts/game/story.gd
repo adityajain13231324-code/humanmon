@@ -567,6 +567,19 @@ static func clean(data: Variant, content: ContentDB) -> Dictionary:
 			set_flag(out, "has_starter", false)
 		else:
 			set_flag(out, "stones")
+	# Fog of war for the map screens (scripts/game/fog.gd): map id -> base64 bits, or "*" when fully uncovered.
+	if typeof(d.get("fog")) == TYPE_DICTIONARY:
+		var fog := {}
+		for id in d["fog"]:
+			var v: Variant = d["fog"][id]
+			if typeof(id) == TYPE_STRING and str(id).length() <= 40 and typeof(v) == TYPE_STRING and str(v).length() <= 4096 \
+					and (str(v) == Fog.ALL or Marshalls.base64_to_raw(str(v)).size() > 0) and fog.size() < 300:
+				fog[str(id)] = str(v)
+		out["fog"] = fog
+	# The last outdoor tile before going into a room: where the world map puts your marker while you're inside.
+	if typeof(d.get("last_outdoor")) == TYPE_ARRAY and (d["last_outdoor"] as Array).size() == 3 and typeof(d["last_outdoor"][0]) == TYPE_STRING:
+		var lo: Array = d["last_outdoor"]
+		out["last_outdoor"] = [str(lo[0]).left(40), bounded_int(lo[1], 0, 0, 999), bounded_int(lo[2], 0, 0, 999)]
 	# The Custom Hero's look (title menu -> Custom Hero). Only the player's pictures use it.
 	if typeof(d.get("avatar")) == TYPE_DICTIONARY:
 		out["avatar"] = AvatarLook.clean(d["avatar"])

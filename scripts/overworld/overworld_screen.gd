@@ -109,6 +109,7 @@ const SPLASH := {
 }
 var _step_alt := 0
 var hud: OverworldHud
+var minimap: Minimap
 var menu: PauseMenu         # open while the Esc menu is on screen
 
 
@@ -158,7 +159,12 @@ func _ready() -> void:
 		main.call("music", "town")
 		return
 	Story.note_visit(story, map.id)
+	Fog.migrate(story)
+	if map.indoor:
+		Fog.reveal_all(story, map.id)   # a room is seen at a glance
 	_build_world()
+	if player != null:
+		Fog.reveal(story, map.id, map.width, map.height, player.cell)
 	Input.joy_connection_changed.connect(_joy_connection_changed)
 	_build_hud()
 	atmo = Atmosphere.new()
@@ -937,6 +943,11 @@ func _build_hud() -> void:
 	hud.ow = self
 	hud.story = story
 	add_child(hud)
+	minimap = Minimap.new()
+	minimap.main = main
+	minimap.ow = self
+	minimap.story = story
+	add_child(minimap)
 	field_buttons = FieldButtons.new()
 	field_buttons.main = main
 	field_buttons.ow = self
@@ -1259,6 +1270,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		open_town_map()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_N or event.keycode == KEY_N):
+		get_viewport().set_input_as_handled()
+		Minimap.toggle(main)
+		return
 	if player.moving:
 		return
 	if event.is_action_pressed("ui_accept") and not event.is_echo():
@@ -1371,6 +1386,7 @@ func _advance_player(ticks: int) -> void:
 		_field_step(was_hop, going)
 		story["pos"] = [player.cell.x, player.cell.y]
 		story["facing"] = player.facing
+		Fog.reveal(story, map.id, map.width, map.height, player.cell)
 		var mat := map.warp_at(player.cell)
 		if str(mat.get("kind", "")) == "step":
 			_warp(mat)
@@ -1443,6 +1459,8 @@ func _warp(w: Dictionary) -> void:
 	else:
 		tw.tween_property(_flash, "color:a", 1.0, 0.18).set_ease(Tween.EASE_IN)
 	await tw.finished
+	if not Journal.place(map.id).is_empty():
+		story["last_outdoor"] = [map.id, player.cell.x, player.cell.y]   # where the world map shows you while inside
 	story["map"] = target.id
 	Story.note_visit(story, target.id)
 	story["pos"] = [int(sp[0]), int(sp[1])]
