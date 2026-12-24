@@ -1865,21 +1865,21 @@
    ],
    "pool": [
     {
-     "id": "rock_lee",
+     "id": "tanjiro",
      "weight": 45
     },
     {
-     "id": "kakashi",
+     "id": "gon",
      "weight": 30,
      "mood": "shy"
     },
     {
-     "id": "itachi",
-     "weight": 20,
-     "mood": "proud"
+     "id": "killua",
+     "weight": 22,
+     "mood": "shy"
     },
     {
-     "id": "minato",
+     "id": "jotaro",
      "weight": 3,
      "mood": "proud"
     }
@@ -2736,23 +2736,6 @@
    ],
    "flee": [
     "Akuma flickered away in a red haze."
-   ]
-  },
-  "minato": {
-   "appear": [
-    "Minato: Oh! A visitor down here? Let's see how fast you are.",
-    "Minato: The wheel's quiet for once. Good time for a spar."
-   ],
-   "escape": [
-    "Minato: Too slow! Try again.",
-    "Minato: Over here. No, here."
-   ],
-   "caught": [
-    "Minato: Ha! You caught the Yellow Flash. Alright, I'm in.",
-    "Minato: Fast hands. I'll go with you."
-   ],
-   "flee": [
-    "A yellow flash, and Minato was gone."
    ]
   }
  }

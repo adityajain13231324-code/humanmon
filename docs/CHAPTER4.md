@@ -90,8 +90,8 @@ for later, works from here on.
 - **STILL spots in old places.** The Gear Hall's pendulum (Stopped Tower) swings once time runs again
   (`clock_warden_defeated`); STILL holds it, and you can step onto the hatch it was covering: a Revive Shard, and a
   drop back down to the Clockspire plaza. Kogane's water wheel: STILL stops it, you walk across its paddles to a cave
-  mouth, and the **Wheel Cave** has a Star Salve and a rare wild spot (Kakashi, Itachi, Rock Lee, now and then
-  Minato, Lv 24 to 27). On the Windline Cable Trail, STILL holds the windmill's vanes and frees a ledge with a Power
+  mouth, and the **Wheel Cave** has a Star Salve and a rare wild spot (Tanjiro, Gon, Killua, now and then
+  Jotaro, Lv 24 to 27). On the Windline Cable Trail, STILL holds the windmill's vanes and frees a ledge with a Power
   Tonic. All three are made by `tools/add_chapter4_still_spots.py` and `tools/make_stopped_tower.py`.
 - **GLOW spots.** Spirit lanterns stand by the way into the Fog Maze and the Mirror Hall. Shine GLOW on one and it
   lights orange, and the Rift can take you straight there from then on (the world map place's `rift_needs` flag;
