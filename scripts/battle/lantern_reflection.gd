@@ -61,6 +61,11 @@ static func _from(src: Fighter, index: int, content: ContentDB) -> Fighter:
 	f.moves = src.moves.duplicate()
 	f.special_moves = src.special_moves.duplicate()
 	f.arts = src.arts.duplicate()
+	while f.moves.size() + f.arts.size() > Progression.MOVE_SLOTS:   # a hero that knows everything (free mode)
+		if not f.arts.is_empty():
+			f.arts.pop_back()
+		else:
+			f.moves.pop_back()
 	f.pp.clear()
 	for mid in f.moves + f.special_moves + f.arts:
 		f.pp[mid] = content.get_move(mid).pp
