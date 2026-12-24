@@ -59,6 +59,8 @@ SIGNS = [
     {'id': 'mh_ink_sketch', 'cells': [[10, 7]]},   # on the wall: the hooded writer's second sketch
 ]
 INK_SKETCH = (10, 7)
+SPIRIT_AT = (9, 20)            # by the way in: its spirit lantern (GLOW)
+KIT = 'res://assets/overworld/kit/chapter4/props/'
 GATES = [   # (row, flag): your gate and the Reflection's both open with the plate below them
     (14, 'mh_plate_1'), (7, 'mh_plate_2'), (0, 'mh_plate_3'),
 ]
@@ -76,6 +78,7 @@ def floor_cells():
     for s in SIGNS:
         for c in s['cells']:
             f.discard(tuple(c))
+    f.discard(SPIRIT_AT)
     for (row, _) in GATES:                     # gateways (blocked by the glass gate overlays until they open)
         for x in GATE_X:
             f.add((x, row))
@@ -195,6 +198,17 @@ def plate_glow():
     return g.filter(ImageFilter.GaussianBlur(1))
 
 
+def spirit(id_, cell, flag, where):
+    """A spirit lantern (GLOW): light it and the Rift can bring you to this floor."""
+    return {'id': id_, 'cells': [list(cell)], 'flag': flag, 'x': cell[0] * 32, 'y': (cell[1] + 1) * 32 - 48,
+            'texture': KIT + 'spirit_lantern_cold.png', 'lit_texture': KIT + 'spirit_lantern_lit.png',
+            'cold': ['A glass lantern on a stone post, cold and empty. The glass is warm to the touch, as if waiting.'],
+            'ask': 'Light the spirit lantern with GLOW?',
+            'lit': ['The Soul Stone\'s light pours into the glass. The lantern burns orange, and stays lit.',
+                    '(The Rift can find ' + where + ' now: open the Town Map anywhere and travel straight here.)'],
+            'done': ['The spirit lantern burns steady and orange. The Rift knows the way here now.']}
+
+
 def write(floor):
     path = os.path.join(ROOT, 'data', 'maps', 'mirror_grove_hall.json')
     old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
@@ -226,6 +240,7 @@ def write(floor):
                   for x in GATE_X],
         'spawns': {'entrance': [ENTRY_X[0], H - 2, 'up'], 'from_pool': [GATE_X[0], 1, 'down']},
         'signs': SIGNS,
+        'glow_spots': [spirit('mh_spirit_lantern', SPIRIT_AT, 'mh_spirit_lit', 'the Mirror Hall')],
         'overlays': overlays,
         'npcs': old.get('npcs') or [
             {'id': 'mh_glass_duo', 'sprite': 'kogane_kiku', 'x': 11, 'y': 9, 'facing': 'left', 'move': 'still',

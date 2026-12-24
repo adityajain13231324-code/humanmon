@@ -583,6 +583,20 @@
    ],
    "description": "The Mirror Grove's Warden, guardian of the Soul Stone, with a glass Reflection of your lead. Knock out the Reflection first, and GUARD when the Warden winds up its lantern.",
    "story_only": true
+  },
+  {
+   "id": "lw_dancers",
+   "trainer": "Lumi and Lea",
+   "name": "Festival Dancers Lumi and Lea",
+   "double": true,
+   "enemies": [
+    "chun_li",
+    "harley_quinn",
+    "asta",
+    "luffy"
+   ],
+   "description": "Two dancers who only come out on Lantern Festival nights, and dance the same way they fight.",
+   "story_only": true
   }
  ]
 }

@@ -18,6 +18,9 @@ func check(ok: bool, reason: String) -> void:
 		printerr("FAIL: ", reason)
 
 
+const KOGANE_WHEEL_WAY := [Vector2i(46, 8), Vector2i(46, 9), Vector2i(45, 8)]
+
+
 func _cell(p: Array) -> Vector2i:
 	return Vector2i(int(p[0]), int(p[1]))
 
@@ -67,7 +70,8 @@ func _run() -> void:
 	for y in kogane.height:
 		for x in kogane.width:
 			var p := Vector2i(x, y)
-			if kogane.is_water(p) and not kogane.is_blocked(p):
+			# the water wheel's paddles (STILL lets you cross them, Chapter 4) and the cave mouth behind it
+			if kogane.is_water(p) and not kogane.is_blocked(p) and not KOGANE_WHEEL_WAY.has(p):
 				river_safe = false
 	check(river_safe, "Kogane water stays blocked apart from bridge deck")
 	# The big town has three bridges over the river: north road, main street, and the south lane.
@@ -83,7 +87,10 @@ func _run() -> void:
 			"Horizontal travel stays open on the deck at %s" % str(deck))
 	# River by the wheel, house and inn walls (the Gemini inn starts at column 30; 29 is open grass), the well, paddy fences, lamp posts, a shrine lantern, a market stall
 	# and a cherry tree are solid.
-	for c: Vector2i in [Vector2i(45, 8), Vector2i(47, 8), Vector2i(46, 9), Vector2i(5, 10), Vector2i(16, 9), Vector2i(30, 31),
+	var wheel: Dictionary = kogane.still_things[0] if not kogane.still_things.is_empty() else {}
+	check(str(wheel.get("id", "")) == "kogane_wheel" and str(kogane.warp_at(Vector2i(45, 8)).get("to", "")) == "kogane_wheel_cave",
+		"the turning wheel guards its paddles (STILL), and the cave mouth behind it is a way in")
+	for c: Vector2i in [Vector2i(47, 8), Vector2i(5, 10), Vector2i(16, 9), Vector2i(30, 31),
 			Vector2i(17, 37), Vector2i(4, 37), Vector2i(11, 45), Vector2i(9, 31), Vector2i(44, 12), Vector2i(57, 22),
 			Vector2i(31, 38), Vector2i(54, 20)]:
 		check(kogane.is_blocked(c), "Kogane scenery at %s can't be walked through" % str(c))

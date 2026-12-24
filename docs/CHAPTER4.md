@@ -85,12 +85,28 @@ for later, works from here on.
    her mother's song, and Marisol points north up the river to the sparks at **Ironmouth**: the Chapter 5 hook and
    the end of Chapter 4's story. Lanternwick's music becomes `lanternwick_relit` (once the owner's track is in).
 
+## Side content
+
+- **STILL spots in old places.** The Gear Hall's pendulum (Stopped Tower) swings once time runs again
+  (`clock_warden_defeated`); STILL holds it, and you can step onto the hatch it was covering: a Revive Shard, and a
+  drop back down to the Clockspire plaza. Kogane's water wheel: STILL stops it, you walk across its paddles to a cave
+  mouth, and the **Wheel Cave** has a Star Salve and a rare wild spot (Kakashi, Itachi, Rock Lee, now and then
+  Minato, Lv 24 to 27). On the Windline Cable Trail, STILL holds the windmill's vanes and frees a ledge with a Power
+  Tonic. All three are made by `tools/add_chapter4_still_spots.py` and `tools/make_stopped_tower.py`.
+- **GLOW spots.** Spirit lanterns stand by the way into the Fog Maze and the Mirror Hall. Shine GLOW on one and it
+  lights orange, and the Rift can take you straight there from then on (the world map place's `rift_needs` flag;
+  the Mirror Hall is its own Rift stop). In the Kogane shrine, GLOW lights the six carved circles on the offering
+  box in the Stones' colours and a drawer slides out with a **Soul Charm** (clears burn, stun or sleep).
+- **The Lantern Festival.** Once Lanternwick is relit, every 7th day after dark (`LanternScenes.festival_check`, flag
+  `lw_festival_night`): bunting over the square and lanterns floating on the water in Lanternwick and down Kogane's
+  river, the festival song (`lantern_festival`, plays once the owner's track is in), and the **Festival Dancers Lumi
+  and Lea** in the square, a Lv 28 double battle. Granny Oona tells you about it.
+
 ## Still to build (order from the plan)
 
 The Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
 Ichigo, Link, Raven, Zatanna, Rengoku, Aizen), with Flick and Constantine joining after the Warden and Aizen
-waiting in the Mirror Hall; GLOW's spirit lanterns (Rift to a dungeon floor) and GLOW spots back home;
-side quests, STILL and GLOW spots in old places, the Lantern Festival; music and sounds.
+waiting in the Mirror Hall; the festival's boat race and Rengoku (wait on his art); music and sounds.
 
 ## Balance
 

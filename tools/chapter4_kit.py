@@ -824,6 +824,26 @@ def grove_lamp(lit):
     return img
 
 
+def spirit_lantern(lit):
+    """A glass spirit lantern on a short stone post (one tile, 32 x 48): grey and empty until GLOW lights it."""
+    img = new(32, 48)
+    d = ImageDraw.Draw(img)
+    rect(d, 11, 30, 10, 16, hexc('5a5c66'))
+    rect(d, 9, 44, 14, 4, hexc('3a3c44'))
+    rect(d, 12, 30, 3, 14, hexc('7a7c86'))
+    if lit:
+        glow(img, 16, 18, 15, mix(hexc('f08a2a'), hexc('ffffff'), 0.4), 150)
+    rect(d, 9, 6, 14, 3, SOOTIRON[1])
+    rect(d, 10, 9, 12, 18, GLASS4[1] if not lit else hexc('ffd49a'))
+    rect(d, 12, 11, 8, 14, GLASS4[2] if not lit else hexc('fff2d8'))
+    if lit:
+        ellipse(d, 13, 13, 6, 9, hexc('f08a2a'))
+    vline(d, 16, 9, 18, SOOTIRON[1])
+    rect(d, 9, 27, 14, 3, SOOTIRON[1])
+    d.polygon([(10, 6), (16, 1), (22, 6)], fill=SOOTIRON[2])
+    return img
+
+
 def stair_down():
     """Steps cut down into the dark under the grove's roots (2 cells wide, 64 x 40)."""
     img = new(64, 40)
@@ -908,7 +928,8 @@ def make_props():
         'frog_tank': frog_tank(), 'net_wall': net_wall(), 'lagoon_chart': lagoon_chart(),
         'lily_whirl': lily_whirl_frames(),
         'mirror_tree_a': mirror_tree(0), 'mirror_tree_b': mirror_tree(1), 'mirror_tree_c': mirror_tree(2),
-        'grove_lamp_unlit': grove_lamp(False), 'grove_lamp_lit': grove_lamp(True), 'stair_down': stair_down(), 'flick_preview': flick_sheet(), 'lost_light_preview': lost_light_sheet(),
+        'grove_lamp_unlit': grove_lamp(False), 'grove_lamp_lit': grove_lamp(True), 'stair_down': stair_down(),
+        'spirit_lantern_cold': spirit_lantern(False), 'spirit_lantern_lit': spirit_lantern(True), 'flick_preview': flick_sheet(), 'lost_light_preview': lost_light_sheet(),
     }
 
 

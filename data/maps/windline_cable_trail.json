@@ -17,7 +17,7 @@
   "########################################",
   "########################################",
   "########################################",
-  "#######################.################",
+  "#######################....#############",
   "#######################.################",
   "##############.................#########",
   "##############.................#########",
@@ -230,6 +230,36 @@
    "lines": [
     "A Big Potion was tucked in a toolbox at the end of the trail."
    ]
+  },
+  {
+   "id": "cable_ledge_tonic",
+   "x": 26,
+   "y": 6,
+   "item": "power_tonic",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Power Tonic, left on the wall top by whoever last oiled the vanes."
+   ]
+  }
+ ],
+ "still_things": [
+  {
+   "id": "cable_windmill",
+   "cells": [
+    [
+     24,
+     6
+    ],
+    [
+     25,
+     6
+    ]
+   ],
+   "pauses": [
+    "res://assets/overworld/kit/chapter2/props/windmill_sails_clean.png"
+   ],
+   "freeze": 6,
+   "look": "The mended vanes throw a gale along the wall top. Nobody could keep their footing up there."
   }
  ]
 }

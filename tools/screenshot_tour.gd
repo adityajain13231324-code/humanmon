@@ -28,7 +28,7 @@ func ready_at(id: String) -> OverworldScreen:
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
-		printerr("usage: -- OUT_DIR name=map:x:y:facing[:flags] ...")
+		printerr("usage: -- OUT_DIR name=map:x:y:facing[:flags,day=N,clock=MIN] ...")
 		quit(1)
 		return
 	var out := args[0]
@@ -46,7 +46,7 @@ func run() -> void:
 	main.set("wild_spawns", false)
 	for shot in args.slice(1):
 		var name := str(shot).get_slice("=", 0)
-		var parts := str(shot).get_slice("=", 1).split(":")
+		var parts := str(shot).substr(str(shot).find("=") + 1).split(":")
 		if parts[0] == "@battle":
 			var bs := Story.new_story("Tour")
 			Story.give_starter(bs, "iron_man")
@@ -63,7 +63,9 @@ func run() -> void:
 		Story.give_starter(story, "iron_man")
 		if parts.size() > 4:
 			for f in parts[4].split(","):
-				if f != "":
+				if f.contains("="):   # day=7 or clock=1380 sets the story clock
+					story[f.get_slice("=", 0)] = int(f.get_slice("=", 1))
+				elif f != "":
 					Story.set_flag(story, f)
 		story["map"] = parts[0]
 		story["pos"] = [int(parts[1]), int(parts[2])]

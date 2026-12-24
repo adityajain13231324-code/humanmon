@@ -39,6 +39,19 @@ const WARDEN := "pool_lantern_warden"
 const WARDEN_SCENE := "lantern_warden"
 const SOUL := Color("e8862a")
 ## GLOW, the Soul Stone's field power: your own light. In the Fog Maze your lamp never runs down.
+## The Lantern Festival: every 7th day, at night, once Lanternwick is relit. Lanternwick and Kogane light up
+## (overlays with show_if FESTIVAL_FLAG), the Festival Dancers come out, and the festival song plays.
+const FESTIVAL_FLAG := "lw_festival_night"
+const FESTIVAL_EVERY := 7
+
+
+## Sets or clears FESTIVAL_FLAG from the clock, when a map loads.
+static func festival_check(story: Dictionary, settings: Dictionary) -> void:
+	var on := Story.has(story, "lw_relit") and WorldTime.day(story) % FESTIVAL_EVERY == 0 \
+		and WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5
+	Story.set_flag(story, FESTIVAL_FLAG, on)
+
+
 const GLOW_STONE := "soul"
 const FLAG_GLOW := "glow_learned"
 const GLOW_LEARNED := [

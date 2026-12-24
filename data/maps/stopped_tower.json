@@ -16,8 +16,8 @@
   "####################",
   "####################",
   "#..................#",
-  "###......##........#",
-  "##.......##........#",
+  "###................#",
+  "##.................#",
   "###................#",
   "#..................#",
   "#########..#########",
@@ -77,6 +77,13 @@
    "kind": "step",
    "to": "stopped_tower_top",
    "spawn": "entrance"
+  },
+  {
+   "x": 10,
+   "y": 6,
+   "kind": "step",
+   "to": "clockspire",
+   "spawn": "from_tower"
   }
  ],
  "spawns": {
@@ -189,6 +196,75 @@
    "lines": [
     "A Revive Shard, tucked in a niche behind the ink. A note in neat writing: \"For emergencies. T.\""
    ]
+  },
+  {
+   "id": "tower_pendulum_shard",
+   "x": 9,
+   "y": 6,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_revive_shard_32x32.png",
+   "lines": [
+    "A Revive Shard, wedged under the pendulum's path where nobody could reach it."
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/route1_destinations/stopped_tower_pendulum.png",
+   "x": 0,
+   "y": 0,
+   "blocks": [
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     7
+    ]
+   ],
+   "hide_if": "clock_warden_defeated",
+   "front": true
+  }
+ ],
+ "still_things": [
+  {
+   "id": "tower_pendulum",
+   "cells": [
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     7
+    ]
+   ],
+   "texture": "res://assets/overworld/route1_destinations/stopped_tower_pendulum_swing.png",
+   "frames": 8,
+   "fps": 5,
+   "x": 192,
+   "y": 0,
+   "freeze": 6,
+   "show_if": "clock_warden_defeated",
+   "z": 6,
+   "look": "The great pendulum swings again, low across the floor. Something glints under its path."
   }
  ]
 }

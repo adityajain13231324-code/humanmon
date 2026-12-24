@@ -1,0 +1,75 @@
+{
+ "id": "kogane_wheel_cave",
+ "name": "The Wheel Cave",
+ "width": 14,
+ "height": 10,
+ "tile": 32,
+ "indoor": true,
+ "music": "sable_ink_cave",
+ "music_fallback": "sable_ink_cave",
+ "ground": "res://assets/overworld/chapter4/kogane_wheel_cave_ground.png",
+ "above": "",
+ "blocked": [
+  "##############",
+  "##############",
+  "###........###",
+  "##.......#####",
+  "#...........##",
+  "#...........##",
+  "#............#",
+  "##..........##",
+  "###........###",
+  "######..######"
+ ],
+ "terrain": [
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  "..............",
+  ".............."
+ ],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_wheel_cave",
+   "quiet": true
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "kind": "step",
+   "to": "kogane_crossing",
+   "spawn": "from_wheel_cave",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   6,
+   8,
+   "up"
+  ]
+ },
+ "signs": [],
+ "npcs": [],
+ "pickups": [
+  {
+   "id": "wheel_cave_salve",
+   "x": 3,
+   "y": 4,
+   "item": "star_salve",
+   "texture": "res://assets/overworld/route1/pickup_revive_shard_32x32.png",
+   "lines": [
+    "A Star Salve in a little clay pot, tucked where the wheel's spray never reaches."
+   ]
+  }
+ ]
+}

@@ -35,6 +35,7 @@ var _still: StillThings               # moving things the STILL power stops (nul
 var _fog: MireFog                     # rolling fog (null on maps without any)
 var _oil: GroveOil                    # the Fog Maze's lamp oil (null on other maps)
 var _twin: MirrorTwin                 # the Mirror Hall's Reflection (null on other maps)
+var _glow: GlowSpots                  # things only GLOW wakes (null on maps without any)
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -165,6 +166,7 @@ func _ready() -> void:
 		return
 	Story.note_visit(story, map.id)
 	Fog.migrate(story)
+	LanternScenes.festival_check(story, main.get("settings"))   # the Lantern Festival (Chapter 4), every 7th night
 	if map.indoor:
 		Fog.reveal_all(story, map.id)   # a room is seen at a glance
 	_build_world()
@@ -244,6 +246,11 @@ func _build_world() -> void:
 	_build_reveal_walls()
 	_refresh_step_gaps()
 	_build_still_things()
+	_glow = null
+	if not map.glow_spots.is_empty():
+		_glow = GlowSpots.new()
+		_actors.add_child(_glow)
+		_glow.build(map, story)
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
 		var above_tex := load(map.above_path) as Texture2D
 		_door_textures.append(above_tex)
@@ -1716,7 +1723,7 @@ func _interact() -> void:
 			busy = true
 			await dialog.say(said)
 			busy = false
-	elif who == null and _route_pickup_index.has(front):
+	elif who == null and _route_pickup_index.has(front) and (_still == null or _still.at(front) == "" or _still.is_frozen(_still.at(front))):   # an item under a STILL thing waits for STILL
 		await _take_route_pickup(front)
 	elif who == null and _reveal_walls.has(front):
 		await _try_reveal(front)
@@ -1724,6 +1731,8 @@ func _interact() -> void:
 		await _step_power(front)
 	elif who == null and _still != null and _still.at(front) != "" and not _still.is_frozen(_still.at(front)):
 		await _still_power(_still.at(front))
+	elif who == null and _glow != null and _glow.at(front) != "":
+		await _glow_power(_glow.at(front))
 	elif who == null and _twin != null and _twin.is_glass(front):
 		await _mirror_glass()
 	elif who == null and _oil != null and _oil.is_lamp(front):
@@ -2299,6 +2308,34 @@ func _mirror_glass() -> void:
 	busy = false
 
 
+## A GLOW spot: cold before the Soul Stone wakes; with GLOW, a YES lights it for good.
+func _glow_power(id: String) -> void:
+	busy = true
+	_suspend_movement()
+	var d := _glow.data(id)
+	if _glow.is_lit(id):
+		await dialog.say(d.get("done", ["It glows softly."]))
+	elif not Story.has(story, LanternScenes.FLAG_GLOW):
+		await dialog.say(d.get("cold", ["Something here is waiting for a light."]))
+	else:
+		await dialog.say(d.get("cold", []))
+		var choice := await dialog.choose(["YES", "NO"], 1, str(d.get("ask", "Use GLOW?")))
+		if choice == 0:
+			_sfx("charge")
+			screen_flash(0.25, 0.3)
+			_sfx("ch4_glow")
+			var lines := _glow.light(id)
+			var db: ContentDB = main.get("content")
+			var gifts: Dictionary = d.get("give", {})
+			for k in gifts:
+				var item := db.get_item(str(k)) if db != null else null
+				if item != null:
+					lines.append("You found %s x%d!" % [item.name, int(gifts[k])])
+			_save()
+			await dialog.say(lines)
+	busy = false
+
+
 ## The Fog Maze (GroveOil): your lamp ran dry. You feel your way back to the last lantern you lit.
 func _oil_ran_out() -> void:
 	if _oil == null or busy:
@@ -2345,6 +2382,16 @@ func _build_still_things() -> void:
 	_still.quick = _reduced_motion()
 	_still.occupied = func(c: Vector2i) -> bool:
 		return (player != null and player.cell == c) or (partner != null and partner.is_at(c)) or _occupant(c) != null
+	_still.find_pausable = func(n: String) -> Array:
+		var out: Array = []
+		for pair: Array in _overlays:   # an overlay, by its texture (windmill sails)
+			var sp := pair[0] as Sprite2D
+			if sp != null and sp.texture != null and sp.texture.resource_path == n:
+				out.append(sp)
+		var node := _world.find_child(n, true, false)   # a node by name (a route_life detail: the water wheel)
+		if node != null:
+			out.append(node)
+		return out
 	_still.build(map, story)
 	_actors.add_child(_still)
 

@@ -321,12 +321,38 @@
     44
    ],
    "links": [
-    "lanternwick"
+    "lanternwick",
+    "mirror_grove_hall"
    ],
    "locked": "lw_jun_memory",
    "blurb": "Silver trees that show you back to yourself. Thick fog, and lanterns nobody has lit in years.",
    "spots": [
-    "The Fog Maze",
+    "The Fog Maze"
+   ],
+   "rift_spawn": "entrance",
+   "rift_needs": "mg_spirit_lit"
+  },
+  {
+   "id": "mirror_grove_hall",
+   "name": "Mirror Hall",
+   "kind": "site",
+   "world": [
+    404,
+    622
+   ],
+   "rect": [
+    390,
+    612,
+    28,
+    20
+   ],
+   "links": [
+    "mirror_grove_maze"
+   ],
+   "hidden": "mh_spirit_lit",
+   "rift_needs": "mh_spirit_lit",
+   "blurb": "A hall split by a wall of glass. Your Reflection waits on the far side.",
+   "spots": [
     "The Mirror Hall",
     "The Warden's Pool"
    ],

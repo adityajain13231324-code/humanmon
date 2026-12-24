@@ -121,6 +121,34 @@
   ]
  },
  "signs": [],
+ "glow_spots": [
+  {
+   "id": "mg_spirit_lantern",
+   "cells": [
+    [
+     15,
+     27
+    ]
+   ],
+   "flag": "mg_spirit_lit",
+   "x": 480,
+   "y": 848,
+   "texture": "res://assets/overworld/kit/chapter4/props/spirit_lantern_cold.png",
+   "lit_texture": "res://assets/overworld/kit/chapter4/props/spirit_lantern_lit.png",
+   "cold": [
+    "A glass lantern on a stone post, cold and empty. The glass is warm to the touch, as if waiting."
+   ],
+   "ask": "Light the spirit lantern with GLOW?",
+   "lit": [
+    "The Soul Stone's light pours into the glass. The lantern burns orange, and stays lit.",
+    "(The Rift can find the Fog Maze now: open the Town Map anywhere and travel straight here.)"
+   ],
+   "done": [
+    "The spirit lantern burns steady and orange. The Rift knows the way here now."
+   ],
+   "front": true
+  }
+ ],
  "npcs": [
   {
    "id": "mg_ivo",

@@ -1836,6 +1836,54 @@
      "visitor": true
     }
    ]
+  },
+  "kogane_wheel_cave": {
+   "map": "kogane_wheel_cave",
+   "name": "The Wheel Cave",
+   "max_out": 1,
+   "first_delay": 2.0,
+   "respawn": [
+    10,
+    16
+   ],
+   "stay": [
+    90,
+    150
+   ],
+   "level": [
+    24,
+    27
+   ],
+   "min_distance": 2,
+   "patches": [
+    [
+     3,
+     5,
+     4,
+     3
+    ]
+   ],
+   "pool": [
+    {
+     "id": "rock_lee",
+     "weight": 45
+    },
+    {
+     "id": "kakashi",
+     "weight": 30,
+     "mood": "shy"
+    },
+    {
+     "id": "itachi",
+     "weight": 20,
+     "mood": "proud"
+    },
+    {
+     "id": "minato",
+     "weight": 5,
+     "mood": "proud"
+    }
+   ]
   }
  },
  "lines": {
@@ -2688,6 +2736,23 @@
    ],
    "flee": [
     "Akuma flickered away in a red haze."
+   ]
+  },
+  "minato": {
+   "appear": [
+    "Minato: Oh! A visitor down here? Let's see how fast you are.",
+    "Minato: The wheel's quiet for once. Good time for a spar."
+   ],
+   "escape": [
+    "Minato: Too slow! Try again.",
+    "Minato: Over here. No, here."
+   ],
+   "caught": [
+    "Minato: Ha! You caught the Yellow Flash. Alright, I'm in.",
+    "Minato: Fast hands. I'll go with you."
+   ],
+   "flee": [
+    "A yellow flash, and Minato was gone."
    ]
   }
  }

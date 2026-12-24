@@ -227,6 +227,10 @@ def paint_gates(img, above):
         rect(d, x + 1, 0, 4, 3 * T, kit.OLDWOOD[1])
 
 
+FESTIVAL_BUNTING = [(16, 10), (26, 10), (17, 16), (25, 16)]
+FESTIVAL_FLOATS = [(6, 31), (12, 34), (30, 30), (37, 34), (43, 29), (3, 17), (44, 17), (15, 28)]
+
+
 def overlays():
     out = []
     # the Lantern Tree's six lanterns: each lights once its Stone is awake
@@ -240,6 +244,13 @@ def overlays():
     # every street lamp lights when the town is relit
     for (x, y) in LAMPS:
         out.append({'texture': KIT + 'lamp_post_lit.png', 'x': x * T + 3, 'y': (y + 1) * T - 2 - 64, 'show_if': 'lw_relit'})
+    # the Lantern Festival (every 7th night once the town is relit, LanternScenes.festival_check): bunting over the
+    # square and lanterns floating on the water
+    for (x, y) in FESTIVAL_BUNTING:
+        out.append({'texture': KIT + 'bunting_6.png', 'x': x * T, 'y': y * T - 6, 'show_if': 'lw_festival_night', 'front': True})
+    for k, (x, y) in enumerate(FESTIVAL_FLOATS):
+        out.append({'texture': KIT + 'tree_light_%s.png' % kit.STONE_ORDER[k % 6], 'x': x * T - 6, 'y': y * T - 16,
+                    'show_if': 'lw_festival_night', 'pulse': True})
     # the fog wall on the south boardwalk, until Jun's memory clears the way
     out.append({'texture': KIT + 'fog_wall.png', 'x': SOUTH[0] * T + T - 96, 'y': FOG_ROWS[0] * T - 16,
                 'blocks': [[x, FOG_ROWS[1]] for x in SOUTH], 'hide_if': 'lw_jun_memory', 'front': True})
@@ -282,7 +293,7 @@ def write_map():
         'npcs': old.get('npcs') or default_npcs(),
         'overlays': overlays(),
     }
-    for k in ('music', 'music_fallback', 'ambience', 'music_after'):
+    for k in ('music', 'music_fallback', 'ambience', 'music_after', 'music_festival'):
         if k in old:
             data[k] = old[k]
     with open(MAP, 'w', encoding='utf-8') as f:

@@ -496,6 +496,20 @@
    "y": 29,
    "facing": "down",
    "move": "still"
+  },
+  {
+   "id": "lw_dancers",
+   "sprite": "kogane_girl",
+   "x": 20,
+   "y": 14,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "lw_dancers",
+   "level": 28,
+   "flag": "lw_dancers_won",
+   "show_if": "lw_festival_night",
+   "background": "town_night"
   }
  ],
  "overlays": [
@@ -650,6 +664,90 @@
    "show_if": "lw_relit"
   },
   {
+   "texture": "res://assets/overworld/kit/chapter4/props/bunting_6.png",
+   "x": 512,
+   "y": 314,
+   "show_if": "lw_festival_night",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/bunting_6.png",
+   "x": 832,
+   "y": 314,
+   "show_if": "lw_festival_night",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/bunting_6.png",
+   "x": 544,
+   "y": 506,
+   "show_if": "lw_festival_night",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/bunting_6.png",
+   "x": 800,
+   "y": 506,
+   "show_if": "lw_festival_night",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_reality.png",
+   "x": 186,
+   "y": 976,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_space.png",
+   "x": 378,
+   "y": 1072,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_time.png",
+   "x": 954,
+   "y": 944,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_mind.png",
+   "x": 1178,
+   "y": 1072,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_power.png",
+   "x": 1370,
+   "y": 912,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_soul.png",
+   "x": 90,
+   "y": 528,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_reality.png",
+   "x": 1402,
+   "y": 528,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_space.png",
+   "x": 474,
+   "y": 880,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
    "texture": "res://assets/overworld/kit/chapter4/props/fog_wall.png",
    "x": 640,
    "y": 976,
@@ -670,5 +768,6 @@
  "music_after": {
   "music": "lanternwick_relit",
   "flag": "lw_relit"
- }
+ },
+ "music_festival": "lantern_festival"
 }

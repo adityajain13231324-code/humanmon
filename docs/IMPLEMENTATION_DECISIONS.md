@@ -1236,3 +1236,27 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   lanterns and GLOW spots elsewhere come with the side content.
 - **Flick and Constantine join after the Warden** in the plan; both wait on the owner's hero art (G30, G32), so the
   relighting scene doesn't recruit anyone yet.
+
+### Chapter 4 side content
+
+- **STILL on things that only turn:** the Kogane water wheel and the windmill's vanes were already moving pieces of
+  their maps (a turning rim, a spinning overlay). A STILL thing can now name them in `"pauses"` (an overlay by its
+  texture path, or a node by name) and stops them while it holds. Freezing also takes the green STILL tint, so the
+  stopped piece shows it.
+- **The windmill ledge** stays blocked until STILL holds the vanes. The vanes turn day and night, so there is no
+  "show_if": the ledge is a STILL spot from the moment you have STILL.
+- **Pickups under a STILL thing:** a pickup in a STILL thing's cells can only be taken while it is held (the
+  Gear Hall's pendulum stands on its shard). Otherwise you could reach through the swinging pendulum.
+- **GLOW spots:** the plan says "GLOW lights spirit lanterns" and "GLOW spots in old places" without saying how. The
+  smallest rule: a GLOW spot is a solid thing you face and press on; without GLOW it says what it is, with GLOW it
+  asks, then lights (a flag), maybe gives items, and may open cells. It stays lit.
+- **Spirit lanterns and the Rift:** "a spirit lantern lets the Rift reach a dungeon floor". A world map place may
+  carry `rift_needs` (a flag); Rift travel refuses it until the flag is set, with a line saying why. The Fog Maze
+  already was a place; the Mirror Hall became its own hidden place (spots Mirror Hall and Warden's Pool), shown once
+  its lantern is lit.
+- **The Soul Charm** works like the Clear Charm (any status). The plan only says "a charm"; making it a copy keeps
+  the battle rules the same.
+- **The Lantern Festival** runs every 7th in-game day while it is night (night amount over half), once Lanternwick is
+  relit. The flag is set or cleared each time a map loads, so overlays, the dancers and the music follow it without
+  new code in each place. On the PC clock or the always-noon clock it follows those clocks the same way.
+

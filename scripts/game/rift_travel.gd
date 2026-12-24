@@ -42,6 +42,8 @@ static func blocked_reason(story: Dictionary, map_id: String, place_id: String) 
 		return "Nowhere to go."
 	if p.has("locked") and not Story.has(story, str(p["locked"])):
 		return "Somewhere you can't reach yet."
+	if p.has("rift_needs") and not Story.has(story, str(p["rift_needs"])):
+		return "Light its spirit lantern with GLOW, and the Rift can find it."   # a Mirror Grove floor (Chapter 4)
 	if not Journal.visited(story).has(place_id):
 		return "Not visited yet. The Rift only opens onto places you've been."
 	var leave := leave_block(map_id)

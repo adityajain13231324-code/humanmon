@@ -4,7 +4,10 @@ extends Node2D
 ##
 ## A map lists its moving things in "still_things":
 ##   [{"id": "mire_log", "cells": [[x, y], ...], "texture": "res://...png", "frames": 4, "fps": 6,
-##     "x": px, "y": py, "freeze": 6, "look": "A log rolls in the fast water.", "hide_if": "flag"}]
+##     "x": px, "y": py, "freeze": 6, "look": "A log rolls in the fast water.", "hide_if": "flag", "show_if": "flag",
+##     "pauses": ["res://...sails.png", "wheel_46_8"]}]
+## "pauses" names other moving pictures that stop with it: a map overlay (by its texture) or a node in the world (by
+## its name, such as a route_life detail). The overworld finds them through `find_pausable`.
 ## The cells are walkable in the map file. While the thing moves (a log spinning in a channel, a swinging lantern,
 ## a turning wheel) the overworld blocks them. Facing one with the Time Stone awake, you can use STILL: it stops dead
 ## for "freeze" seconds and its cells can be walked. It only starts again once nobody stands on it, so it can
@@ -23,6 +26,7 @@ const LEARNED := [
 
 var map: TownMap
 var occupied: Callable   # func(cell: Vector2i) -> bool: someone (you, your partner, a person) stands there
+var find_pausable: Callable   # func(name: String) -> Array: the nodes a thing's "pauses" entry names
 var quick := false        # reduced motion: frames change more slowly
 var things: Dictionary = {}   # id -> {cells: Array[Vector2i], sprite: Sprite2D, frames, fps, t, left, frozen}
 var _index: Dictionary = {}   # Vector2i -> id
@@ -37,7 +41,8 @@ func build(m: TownMap, story: Dictionary) -> void:
 	for d: Dictionary in m.still_things:
 		var id := str(d.get("id", ""))
 		var hide := str(d.get("hide_if", ""))
-		if id == "" or (hide != "" and Story.has(story, hide)):
+		var show := str(d.get("show_if", ""))
+		if id == "" or (hide != "" and Story.has(story, hide)) or (show != "" and not Story.has(story, show)):
 			continue
 		var cells: Array[Vector2i] = []
 		for c: Array in d.get("cells", []):
@@ -55,10 +60,11 @@ func build(m: TownMap, story: Dictionary) -> void:
 		sprite.texture = tex
 		sprite.hframes = frames
 		sprite.position = Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
+		sprite.z_index = int(d.get("z", 0))   # a thing hanging over people (the Gear Hall's pendulum) draws on top
 		add_child(sprite)
 		things[id] = {"cells": cells, "sprite": sprite, "frames": frames, "fps": maxf(0.5, float(d.get("fps", 6))),
 			"t": 0.0, "left": 0.0, "frozen": false, "freeze": maxf(1.0, float(d.get("freeze", FREEZE))),
-			"look": str(d.get("look", "Something here never stops moving."))}
+			"look": str(d.get("look", "Something here never stops moving.")), "pauses": d.get("pauses", [])}
 		for c in cells:
 			map.set_blocked(c, true)
 
@@ -86,7 +92,19 @@ func freeze(id: String) -> bool:
 	sp.modulate = Color(0.75, 1.15, 0.85)
 	for c: Vector2i in th["cells"]:
 		map.set_blocked(c, false)
+	_pause(th, true)
 	return true
+
+
+func _pause(th: Dictionary, stop: bool) -> void:
+	if not find_pausable.is_valid():
+		return
+	for n in th.get("pauses", []):
+		for node in find_pausable.call(str(n)):
+			if node is Node and is_instance_valid(node):
+				(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if stop else Node.PROCESS_MODE_INHERIT
+				if node is CanvasItem:
+					(node as CanvasItem).modulate = Color(0.75, 1.15, 0.85) if stop else Color.WHITE
 
 
 ## Seconds left before a frozen thing would start again (0 when moving).
@@ -100,6 +118,7 @@ func _thaw(th: Dictionary) -> void:
 	(th["sprite"] as Sprite2D).modulate = Color.WHITE
 	for c: Vector2i in th["cells"]:
 		map.set_blocked(c, true)
+	_pause(th, false)
 
 
 func tick(delta: float) -> void:

@@ -145,15 +145,10 @@ def draw_hall():
     ax, ay = ALCOVE
     rect(d, ax * T - T // 2, ay * T - 12, T + T // 2, T + 12, hexc('1a1620'))
     floor(img, {ALCOVE, (1, 7)})
-    # the pendulum: a long brass rod from the ceiling, its bob in the middle of the hall, frozen mid-swing
-    top, bob = (10 * T - 30, 0), (10 * T + 14, 7 * T - 4)
-    for lay, w_, c_ in ((above, 9, INK), (above, 5, kit.BRASS[2]), (above, 1, kit.BRASS[4])):
-        ImageDraw.Draw(lay).line([top, bob], fill=c_, width=w_)
-    a = ImageDraw.Draw(above)
-    for (r_, c_) in ((26, INK), (25, kit.BRASS[1]), (22, kit.BRASS[2]), (14, kit.BRASS[3])):
-        a.ellipse([bob[0] - r_, bob[1] - r_ + 8, bob[0] + r_, bob[1] + r_ + 8], fill=c_)
-    a.ellipse([bob[0] - 12, bob[1] - 6, bob[0] - 2, bob[1] + 2], fill=kit.BRASS[4])
-    a.arc([bob[0] - 22, bob[1] - 14, bob[0] + 22, bob[1] + 30], 300, 60, fill=kit.FROST[3], width=3)
+    # the pendulum: a long brass rod from the ceiling, its bob in the middle of the hall, frozen mid-swing. It is its
+    # own overlay (stopped_tower_pendulum.png), gone once time runs again: then it swings (pendulum_frames, a STILL
+    # thing), and STILL holds it so you can reach the hatch and the shard under it.
+    bob = (10 * T + 14, 7 * T - 4)
     sh = new(img.width, img.height)
     ImageDraw.Draw(sh).ellipse([bob[0] - 30, 8 * T - 10, bob[0] + 30, 8 * T + 6], fill=(0, 0, 0, 90))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
@@ -171,10 +166,52 @@ def draw_hall():
     return img, above
 
 
+def pendulum(layer, top, bob, frost=True):
+    """The brass pendulum on `layer`: a rod from `top` to its bob at `bob` (map pixels)."""
+    for w_, c_ in ((9, INK), (5, kit.BRASS[2]), (1, kit.BRASS[4])):
+        ImageDraw.Draw(layer).line([top, bob], fill=c_, width=w_)
+    a = ImageDraw.Draw(layer)
+    for (r_, c_) in ((26, INK), (25, kit.BRASS[1]), (22, kit.BRASS[2]), (14, kit.BRASS[3])):
+        a.ellipse([bob[0] - r_, bob[1] - r_ + 8, bob[0] + r_, bob[1] + r_ + 8], fill=c_)
+    a.ellipse([bob[0] - 12, bob[1] - 6, bob[0] - 2, bob[1] + 2], fill=kit.BRASS[4])
+    if frost:
+        a.arc([bob[0] - 22, bob[1] - 14, bob[0] + 22, bob[1] + 30], 300, 60, fill=kit.FROST[3], width=3)
+
+
+PEND_BOX = (6 * T, 0, 8 * T, 8 * T + 8)      # the area the swinging pendulum's frames cover (x, y, w, h)
+PEND_FRAMES = 8
+
+
+def pendulum_frozen():
+    lay = new(HW * T, HH * T)
+    pendulum(lay, (10 * T - 30, 0), (10 * T + 14, 7 * T - 4))
+    return lay
+
+
+def pendulum_frames():
+    """The pendulum swinging once time runs again: PEND_FRAMES frames side by side, each PEND_BOX big."""
+    x0, y0, w, h = PEND_BOX
+    sheet = new(w * PEND_FRAMES, h)
+    pivot = (10 * T, -20)
+    ln = 7 * T + 16
+    for k in range(PEND_FRAMES):
+        ang = math.sin(k / PEND_FRAMES * math.tau) * 0.42
+        bob = (pivot[0] + math.sin(ang) * ln, pivot[1] + math.cos(ang) * ln)
+        lay = new(HW * T, HH * T)
+        pendulum(lay, (pivot[0], 0), (int(bob[0]), int(bob[1])), frost=False)
+        sheet.alpha_composite(lay.crop((x0, y0, x0 + w, y0 + h)), (k * w, 0))
+    return sheet
+
+
+PEND_CELLS = [(9, 6), (10, 6), (9, 7), (10, 7)]
+HATCH = (10, 6)              # a hatch in the floor under the bob: a shortcut down to the plaza
+PEND_SHARD = (9, 6)
+
+
 def write_hall():
     path = os.path.join(ROOT, 'data', 'maps', 'stopped_tower.json')
     old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
-    walk = hall_walk()
+    walk = hall_walk() | set(PEND_CELLS)   # the pendulum's cells: blocked by the STILL thing while it swings
     blocked = [['#'] * HW for _ in range(HH)]
     for (x, y) in walk:
         blocked[y][x] = '.'
@@ -187,7 +224,8 @@ def write_hall():
         'blocked': [''.join(r) for r in blocked],
         'terrain': [''.join(r) for r in terrain],
         'warps': [{'x': x, 'y': 17, 'kind': 'step', 'to': 'clockspire', 'spawn': 'from_tower'} for (x, _y) in HALL_EXIT] +
-                 [{'x': x, 'y': y, 'kind': 'step', 'to': 'stopped_tower_top', 'spawn': 'entrance'} for (x, y) in STAIRS],
+                 [{'x': x, 'y': y, 'kind': 'step', 'to': 'stopped_tower_top', 'spawn': 'entrance'} for (x, y) in STAIRS] +
+                 [{'x': HATCH[0], 'y': HATCH[1], 'kind': 'step', 'to': 'clockspire', 'spawn': 'from_tower'}],
         'spawns': {'entrance': [9, 16, 'up'], 'from_top': [15, 6, 'down']},
         'signs': [{'id': 'tower_hall_plaque', 'cells': [[5, 5]]}, {'id': 'tower_hall_gears', 'cells': [[12, 5], [13, 5]]}],
         'npcs': old.get('npcs') or [
@@ -202,7 +240,18 @@ def write_hall():
         'reveal_walls': [{'id': 'tower_alcove_ink', 'x': REVEAL[0], 'y': REVEAL[1]}],
         'pickups': [{'id': 'tower_alcove_shard', 'x': ALCOVE[0], 'y': ALCOVE[1], 'item': 'revive_shard',
                      'texture': 'res://assets/overworld/route1/pickup_revive_shard_32x32.png',
-                     'lines': ['A Revive Shard, tucked in a niche behind the ink. A note in neat writing: "For emergencies. T."']}],
+                     'lines': ['A Revive Shard, tucked in a niche behind the ink. A note in neat writing: "For emergencies. T."']},
+                    {'id': 'tower_pendulum_shard', 'x': PEND_SHARD[0], 'y': PEND_SHARD[1], 'item': 'revive_shard',
+                     'texture': 'res://assets/overworld/route1/pickup_revive_shard_32x32.png',
+                     'lines': ['A Revive Shard, wedged under the pendulum\'s path where nobody could reach it.']}],
+        'overlays': [{'texture': 'res://assets/overworld/route1_destinations/stopped_tower_pendulum.png', 'x': 0, 'y': 0,
+                      'blocks': [list(c) for c in PEND_CELLS],   # stuck in time, it still fills its cells
+                      'hide_if': 'clock_warden_defeated', 'front': True}],
+        'still_things': [{'id': 'tower_pendulum', 'cells': [list(c) for c in PEND_CELLS],
+                          'texture': 'res://assets/overworld/route1_destinations/stopped_tower_pendulum_swing.png',
+                          'frames': PEND_FRAMES, 'fps': 5, 'x': PEND_BOX[0], 'y': PEND_BOX[1], 'freeze': 6,
+                          'show_if': 'clock_warden_defeated', 'z': 6,
+                          'look': 'The great pendulum swings again, low across the floor. Something glints under its path.'}],
     }
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=1)
@@ -289,6 +338,8 @@ def write_room():
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(PREVIEW, exist_ok=True)
+    pendulum_frozen().save(os.path.join(OUT, 'stopped_tower_pendulum.png'), optimize=True)
+    pendulum_frames().save(os.path.join(OUT, 'stopped_tower_pendulum_swing.png'), optimize=True)
     for (rid, draw, write) in (('stopped_tower', draw_hall, write_hall), ('stopped_tower_top', draw_room, write_room)):
         img, above = draw()
         img.save(os.path.join(OUT, rid + '_ground.png'), optimize=True)

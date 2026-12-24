@@ -143,5 +143,39 @@
  "buildings": [],
  "blots": [],
  "flowers": [],
- "sparkles": []
+ "sparkles": [],
+ "glow_spots": [
+  {
+   "id": "kogane_shrine_circles",
+   "cells": [
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "flag": "kogane_shrine_glow",
+   "x": 192,
+   "y": 160,
+   "texture": "",
+   "lit_texture": "res://assets/overworld/chapter4/kogane_shrine_circles_lit.png",
+   "cold": [
+    "The offering box. Six little circles are carved into its front, one for each Stone. They are worn almost smooth."
+   ],
+   "ask": "Shine GLOW on the carved circles?",
+   "lit": [
+    "The six circles light up one by one, in the six colours of the Stones...",
+    "Click. A hidden drawer slides out of the offering box. Inside, wrapped in red paper: a charm."
+   ],
+   "done": [
+    "The six carved circles glow faintly, each in its own colour."
+   ],
+   "give": {
+    "soul_charm": 1
+   }
+  }
+ ]
 }

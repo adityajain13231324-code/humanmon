@@ -258,6 +258,8 @@ func update_sound(player_cell: Vector2i, instant := false) -> void:
 
 
 func music_track() -> String:
+	if map.music_festival != "" and Story.has(story, LanternScenes.FESTIVAL_FLAG) and bool(main.call("has_music", map.music_festival)):
+		return map.music_festival
 	var after := str(map.music_after.get("music", ""))
 	if after != "" and Story.has(story, str(map.music_after.get("flag", ""))) and bool(main.call("has_music", after)):
 		return after

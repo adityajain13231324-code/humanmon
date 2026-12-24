@@ -40,8 +40,8 @@
   "###..#####.######............######....######...####.................###",
   "###..#####.######......#####.######....######..####....#######..##...###",
   "###..#####.######......#####.######.....###########....#######..##...###",
-  "###..#####.######......#####.######....############...#########......###",
-  "###..#####.########....#####.######.##.############...#########...##.###",
+  "###..#####.######......#####.######....######..####...#########......###",
+  "###..#####.########....#####.######.##.#######.####...#########...##.###",
   "###..#####.########....#####.######.##.######..####....#######....##.###",
   "###...........................................####.....#######..##...###",
   "###..............#....................#.....#.####....#########.##...###",
@@ -278,6 +278,14 @@
    "spawn": "entrance",
    "require_flag": "sable_ink_warden_defeated",
    "blocked_line": "The Pagoda doors are barred. A paper charm reads: \"Only those who have faced a Warden may climb.\""
+  },
+  {
+   "x": 45,
+   "y": 8,
+   "kind": "step",
+   "to": "kogane_wheel_cave",
+   "spawn": "entrance",
+   "quiet": true
   }
  ],
  "spawns": {
@@ -349,6 +357,11 @@
   "from_north_rail": [
    21,
    3,
+   "down"
+  ],
+  "from_wheel_cave": [
+   46,
+   10,
    "down"
   ]
  },
@@ -912,6 +925,81 @@
    "x": 638,
    "y": 0,
    "show_if": "north_rail_open"
+  },
+  {
+   "texture": "res://assets/overworld/chapter4/kogane_wheel_cave_mouth.png",
+   "x": 1440,
+   "y": 256
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_reality.png",
+   "x": 1530,
+   "y": 80,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_space.png",
+   "x": 1562,
+   "y": 176,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_time.png",
+   "x": 1498,
+   "y": 272,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_mind.png",
+   "x": 1530,
+   "y": 336,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_power.png",
+   "x": 1594,
+   "y": 48,
+   "show_if": "lw_festival_night",
+   "pulse": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/bunting_6.png",
+   "x": 960,
+   "y": 378,
+   "show_if": "lw_festival_night",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/bunting_6.png",
+   "x": 1664,
+   "y": 378,
+   "show_if": "lw_festival_night",
+   "front": true
   }
- ]
+ ],
+ "still_things": [
+  {
+   "id": "kogane_wheel",
+   "cells": [
+    [
+     46,
+     9
+    ],
+    [
+     46,
+     8
+    ]
+   ],
+   "pauses": [
+    "wheel_46_8"
+   ],
+   "freeze": 6,
+   "look": "The mill's water wheel turns and turns, slapping the river. Behind it, in the stone footing, is that a cave?"
+  }
+ ],
+ "music_festival": "lantern_festival"
 }

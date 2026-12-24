@@ -107,6 +107,14 @@
    "talk": [
     {
      "if": [
+      "lw_relit"
+     ],
+     "lines": [
+      "Every seventh night we hold the Lantern Festival again. Lanterns on the water, dancing in the square. Come and see!"
+     ]
+    },
+    {
+     "if": [
       "lw_lights_returned"
      ],
      "lines": [
@@ -542,6 +550,27 @@
    ],
    "after_battle": [
     "(The Warden's mirror face cracks from edge to edge. In every shard, a different lantern from Lanternwick.)"
+   ]
+  },
+  "lw_dancers": {
+   "name": "Festival Dancers Lumi and Lea",
+   "talk": [
+    {
+     "if": [
+      "lw_dancers_won"
+     ],
+     "lines": [
+      "Lea says you have two left feet. Lumi says that's why you never trip. Come back next festival!"
+     ]
+    },
+    {
+     "lines": [
+      "It's the Lantern Festival! Everybody dances. You too. Battle counts as dancing!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Ha! You kept the beat. The lanterns liked that."
    ]
   }
  },

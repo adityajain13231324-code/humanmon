@@ -203,7 +203,7 @@ func town_data_test() -> void:
 	# the Lantern Tree: one light per Stone, shown once that Stone is awake
 	var lights := 0
 	for o: Dictionary in lw.overlays:
-		if str(o.get("texture", "")).contains("tree_light_"):
+		if str(o.get("texture", "")).contains("tree_light_") and str(o.get("show_if", "")) != LanternScenes.FESTIVAL_FLAG:
 			lights += 1
 			check(str(o.get("show_if", "")).begins_with("stone_awake_") and ResourceLoader.exists(str(o["texture"])), "tree light %s shows with its Stone" % o["texture"])
 	check(lights == 6, "the Lantern Tree has six lanterns")
@@ -594,6 +594,68 @@ func pool_live_test() -> void:
 		check(lit >= 6, "the street lamps are lit (%d)" % lit)
 
 
+func side_data_test() -> void:
+	# STILL spots back in old places
+	var tower := TownMap.load_file(PATH % "stopped_tower")
+	var pend: Dictionary = tower.still_things[0] if not tower.still_things.is_empty() else {}
+	check(str(pend.get("id", "")) == "tower_pendulum" and str(pend.get("show_if", "")) == "clock_warden_defeated"
+			and str(tower.warp_at(Vector2i(10, 6)).get("to", "")) == "clockspire", "the Gear Hall's pendulum swings once time runs, over a hatch down to the plaza")
+	var kogane := TownMap.load_file(PATH % "kogane_crossing")
+	var wheel: Dictionary = kogane.still_things[0] if not kogane.still_things.is_empty() else {}
+	check(str(wheel.get("id", "")) == "kogane_wheel" and (wheel.get("pauses", []) as Array).has("wheel_46_8")
+			and str(kogane.warp_at(Vector2i(45, 8)).get("to", "")) == "kogane_wheel_cave", "Kogane's water wheel hides a cave behind it")
+	var cave := TownMap.load_file(PATH % "kogane_wheel_cave")
+	check(cave.errors.is_empty() and not cave.pickups.is_empty() and reachable(cave, Vector2i(6, 8), {}).has(Vector2i(4, 4)), "the Wheel Cave: a Star Salve you can reach")
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
+	check((wild["areas"] as Dictionary).has("kogane_wheel_cave"), "the Wheel Cave has its rare wild spot")
+	var cable := TownMap.load_file(PATH % "windline_cable_trail")
+	check(not cable.still_things.is_empty() and str(cable.still_things[0].get("id", "")) == "cable_windmill", "the windmill's vanes guard a ledge")
+	# GLOW spots
+	var maze := TownMap.load_file(PATH % "mirror_grove_maze")
+	var hall := TownMap.load_file(PATH % "mirror_grove_hall")
+	var shrine := TownMap.load_file(PATH % "kogane_shrine_hall")
+	check(maze.glow_spots.size() == 1 and hall.glow_spots.size() == 1 and shrine.glow_spots.size() == 1, "spirit lanterns in the Fog Maze and the Mirror Hall, carved circles in the Kogane shrine")
+	check(str(Journal.place("mirror_grove_hall").get("rift_needs", "")) == "mh_spirit_lit", "the Rift finds the Mirror Hall once its spirit lantern is lit")
+	# the Lantern Festival
+	var s := Story.new_story("Fest")
+	var settings := {"clock": "game"}
+	Story.set_flag(s, "lw_relit")
+	LanternScenes.festival_check(s, settings)
+	var any_fest := false
+	for d in range(0, 8):
+		s["day"] = d
+		for minute in [60.0, 720.0, 1380.0]:
+			s["clock"] = minute
+			LanternScenes.festival_check(s, settings)
+			if Story.has(s, LanternScenes.FESTIVAL_FLAG):
+				any_fest = true
+				check(d % 7 == 0 and WorldTime.night_amount(minute) > 0.5, "the festival is only on 7th nights (day %d, minute %d)" % [d, minute])
+	check(any_fest, "there is a festival night")
+	Story.set_flag(s, "lw_relit", false)
+	LanternScenes.festival_check(s, settings)
+	check(not Story.has(s, LanternScenes.FESTIVAL_FLAG), "no festival before the town is relit")
+
+
+func side_live_test() -> void:
+	# a GLOW spot: the Mirror Hall's spirit lantern
+	Story.set_flag(story, LanternScenes.FLAG_GLOW)
+	var h := await setup("mirror_grove_hall", "entrance")
+	if h == null:
+		return
+	var g: GlowSpots = h.get("_glow")
+	check(g != null and g.at(Vector2i(9, 20)) == "mh_spirit_lantern" and h.map.is_blocked(Vector2i(9, 20)), "the spirit lantern stands by the way in")
+	await face_and_use(h, Vector2i(8, 20), "right", 0)
+	check(Story.has(story, "mh_spirit_lit"), "GLOW lights it")
+	# STILL: Kogane's water wheel
+	var k := await setup("kogane_crossing", "from_wheel_cave")
+	if k == null:
+		return
+	var st: StillThings = k.get("_still")
+	check(st != null and k.map.is_blocked(Vector2i(46, 9)), "the turning wheel blocks its paddles")
+	await face_and_use(k, Vector2i(46, 10), "up", 0)
+	check(st.is_frozen("kogane_wheel") and not k.map.is_blocked(Vector2i(46, 9)) and not k.map.is_blocked(Vector2i(46, 8)), "STILL holds the wheel: you can step across it")
+
+
 func maze_live_test() -> void:
 	Story.set_flag(story, "lw_lights_returned")
 	Story.set_flag(story, "lw_jun_memory")
@@ -653,12 +715,14 @@ func run() -> void:
 	maze_data_test()
 	hall_data_test()
 	pool_data_test()
+	side_data_test()
 	await cave_test()
 	await mire_test()
 	await lagoon_live_test()
 	await maze_live_test()
 	await hall_live_test()
 	await pool_live_test()
+	await side_live_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

@@ -35,6 +35,7 @@ MW, MH = 36, 30
 CI, CJ = 11, 9                       # maze cells across and down (each a 2 x 2 corridor, walls 1 tile)
 ENTRY_I, EXIT_I = 5, 5               # the maze cell column of the way in (bottom) and the steps down (top)
 OIL = 60
+SPIRIT_CELL = (1 + 3 * ENTRY_I - 1, MH - 3)   # beside the way in: the maze's spirit lantern (GLOW)
 
 
 def cell_tiles(i, j):
@@ -170,7 +171,7 @@ def paint(floor, lamps, wisps):
                 else:
                     rect(d, x * T + T - 3, y * T, 3, T, kit.MOSS[1])
     # walls: mirror trees, standing in rows; their crowns go over people walking behind
-    lamp_cells = {(l['x'], l['y']) for l in lamps}
+    lamp_cells = {(l['x'], l['y']) for l in lamps} | {SPIRIT_CELL}
     for y in range(MH):
         for x in range(MW):
             if (x, y) in floor or (x, y) in lamp_cells:
@@ -208,6 +209,7 @@ def write(floor, lamps, wisps):
                   for x in (sx, sx + 1)],
         'spawns': {'entrance': [ex, MH - 2, 'up'], 'from_hall': [sx, 2, 'down']},
         'signs': [],
+        'glow_spots': [dict(spirit('mg_spirit_lantern', SPIRIT_CELL, 'mg_spirit_lit', 'the Fog Maze'), front=True)],   # in front of the treetops
         'npcs': old.get('npcs') or default_npcs(floor),
         'oil': {'max': OIL, 'lamps': lamps, 'start': [ex, MH - 2], 'wisps': [list(c) for c in wisps],
                 'lit_texture': KIT + 'grove_lamp_lit.png', 'wisp_texture': KIT + 'wisp.png'},
@@ -215,6 +217,17 @@ def write(floor, lamps, wisps):
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=1)
         f.write('\n')
+
+
+def spirit(id_, cell, flag, where):
+    """A spirit lantern (GLOW): light it and the Rift can bring you to this floor."""
+    return {'id': id_, 'cells': [list(cell)], 'flag': flag, 'x': cell[0] * 32, 'y': (cell[1] + 1) * 32 - 48,
+            'texture': KIT + 'spirit_lantern_cold.png', 'lit_texture': KIT + 'spirit_lantern_lit.png',
+            'cold': ['A glass lantern on a stone post, cold and empty. The glass is warm to the touch, as if waiting.'],
+            'ask': 'Light the spirit lantern with GLOW?',
+            'lit': ['The Soul Stone\'s light pours into the glass. The lantern burns orange, and stays lit.',
+                    '(The Rift can find ' + where + ' now: open the Town Map anywhere and travel straight here.)'],
+            'done': ['The spirit lantern burns steady and orange. The Rift knows the way here now.']}
 
 
 def default_npcs(floor):

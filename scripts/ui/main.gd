@@ -2131,7 +2131,7 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 
 ## Story battles happen in the meadow: the sunrise meadow by day, the moonlit one at night.
 ## Areas with their own battle backdrop (Gemini pack 2 / the cave's own); others use the meadow.
-const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street",
+const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_wheel_cave": "sable_ink_cave", "kogane_crossing": "kogane_street",
 		"kogane_bamboo_grove": "bamboo_grove", "windline_cable_trail": "windline_ridge", "skystep_haven": "windline_ridge",
 		"skysteps": "skysteps", "north_rail": "north_rail", "clockspire": "clockspire", "stopped_tower": "stopped_tower",
 		"stopped_tower_top": "stopped_tower", "mire_path": "deep_forest", "lanternwick": "town_night", "lantern_lagoon": "town_night", "mirror_grove_maze": "deep_forest", "mirror_grove_hall": "deep_forest", "mirror_grove_pool": "deep_forest"}
