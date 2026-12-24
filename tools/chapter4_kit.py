@@ -392,6 +392,316 @@ def heal_basket():
     return img
 
 
+# ================================================================== Lanternwick
+
+TEALWALL = ramp('1e3a3c', '2e5a5a', '467e7a', '6aa29a', '9cc8bc')
+CLAYWALL = ramp('4a2c22', '6e4232', '94604a', 'b8846a', 'dcb094')
+SKYWALL = ramp('22304a', '344a6a', '4e6a8e', '7290b0', 'a2bcd4')
+SAGEWALL = ramp('2e3a28', '465638', '667a52', '8aa072', 'b4c49c')
+PLUMWALL = ramp('2c1e30', '463048', '644668', '866690', 'b094b8')
+WALLS = {'teal': TEALWALL, 'clay': CLAYWALL, 'sky': SKYWALL, 'sage': SAGEWALL, 'plum': PLUMWALL, 'wood': OLDWOOD}
+
+
+def thatch_roof(d, x0, x1, top, bottom, seed, pal=REED):
+    """A thick reed roof seen from the front: a trapezoid of combed reed bundles with a dark eave."""
+    inset = (x1 - x0) * 0.18
+    d.polygon([(x0 - 2, bottom + 2), (x0 + inset - 2, top - 2), (x1 - inset + 2, top - 2), (x1 + 2, bottom + 2)], fill=INK)
+    d.polygon([(x0, bottom), (x0 + inset, top), (x1 - inset, top), (x1, bottom)], fill=pal[2])
+    r = rng('thatch', seed)
+    for y in range(int(top) + 2, int(bottom), 4):
+        t = (y - top) / max(1, bottom - top)
+        lx, rx = x0 + inset * (1 - t), x1 - inset * (1 - t)
+        for x in range(int(lx) + 1, int(rx) - 1, 3):
+            c = pal[3] if r.random() < 0.45 else (pal[1] if r.random() < 0.4 else pal[2])
+            fx = (x - x0) / max(1, x1 - x0)
+            c = mix(c, pal[0], max(0.0, fx - 0.6) * 0.6)
+            vline(d, x, y, 4, c)
+    hline(d, int(x0), int(bottom) - 1, int(x1 - x0), pal[0])
+    hline(d, int(x0) + 1, int(bottom) - 3, int(x1 - x0) - 2, pal[1])
+    rect(d, int(x0 + inset), int(top) - 4, int(x1 - x0 - 2 * inset), 5, OLDWOOD[1])
+    hline(d, int(x0 + inset), int(top) - 4, int(x1 - x0 - 2 * inset), OLDWOOD[3])
+
+
+def stilt_house(wcells, hcells, wall='teal', roof='thatch', sign=None, lit=False, seed=0, door_at=None, wide_door=False):
+    """A Lanternwick house: board walls in a painted colour, a reed or plank roof, round and square windows, a door
+    with a lantern on a hook (grey until the town is relit), and the tops of its stilts under the deck.
+    Its footprint is wcells x hcells cells; the picture is that wide (+8) and taller for the roof."""
+    from chapter2_kit import window, round_window, door, hanging_sign, shingle_roof
+    pal = WALLS[wall]
+    W = wcells * T + 8
+    roof_h = 30 + hcells * 6
+    Hh = hcells * T + roof_h
+    img = new(W, Hh)
+    d = ImageDraw.Draw(img)
+    x0, x1 = 4, W - 4
+    wall_top = roof_h - 8
+    bottom = Hh - 8
+    # stilts and the deck edge (under the walls)
+    for sx in range(x0 + 6, x1 - 4, 22):
+        rect(d, sx, bottom - 6, 6, 14, INK)
+        rect(d, sx + 1, bottom - 6, 4, 13, OLDWOOD[1])
+    rect(d, x0 - 2, bottom - 8, x1 - x0 + 4, 6, INK)
+    rect(d, x0 - 1, bottom - 7, x1 - x0 + 2, 4, OLDWOOD[2])
+    hline(d, x0 - 1, bottom - 7, x1 - x0 + 2, OLDWOOD[3])
+    # walls: painted boards
+    bevel(d, x0, wall_top, x1 - x0, bottom - 8 - wall_top, pal)
+    for y in range(wall_top + 4, bottom - 8, 5):
+        hline(d, x0 + 1, y, x1 - x0 - 2, pal[1])
+        r = rng('board', seed, y)
+        for _ in range(2):
+            px = x0 + 2 + r.randint(0, x1 - x0 - 6)
+            hline(d, px, y - 2, 3, pal[3])
+    # windows either side of the door
+    dw = 30 if wide_door else 22
+    # the door sits centred on the footprint's middle cell (wcells // 2), so the map's door cell lines up with it
+    dx = door_at if door_at is not None else 4 + (wcells // 2) * T + T // 2 - dw // 2
+    ws = [x for x in range(x0 + 8, x1 - 28, 34) if not (dx - 24 < x < dx + dw + 4)]
+    for k, wx in enumerate(ws):
+        if k % 3 == 1 and hcells >= 2:
+            round_window(d, wx + 10, wall_top + 18, 8)
+        else:
+            window(d, wx, wall_top + 10, 20, 18, frame=OLDWOOD, lit=lit, shutters=pal if k % 2 == 0 else None)
+    door(d, dx, bottom - 8, w=dw, h=34, pal=OLDWOOD, glass=True, lantern=False)
+    # the house's own lantern on a hook beside the door: lit or grey
+    img.alpha_composite(lantern(lit, 10, 13), (dx + dw + 4, bottom - 46))
+    if lit:
+        glow(img, dx + dw + 10, bottom - 38, 12, GOLD[3], 90)
+    d = ImageDraw.Draw(img)
+    # roof
+    if roof == 'thatch':
+        thatch_roof(d, x0 - 6, x1 + 6, 6, wall_top + 6, seed)
+    else:
+        shingle_roof(d, x0 - 6, x1 + 6, 8, wall_top + 6, OLDWOOD, seed, inset=10, moss=0.15)
+    if sign:
+        from pixelart import text_width
+        sw = max(28, text_width(sign) + 10)
+        hanging_sign(img, dx + dw // 2 - sw // 2, wall_top - 14, text=sign, pal=OLDWOOD)
+    return img
+
+
+def house_boat(wcells, wall='clay', sign=None, lit=False, seed=0):
+    """A house-boat moored at the boardwalk (the clinic and the mart): a hull with a cabin on it."""
+    from chapter2_kit import window, door, hanging_sign
+    pal = WALLS[wall]
+    W = wcells * T + 16
+    Hh = 112
+    img = new(W, Hh)
+    d = ImageDraw.Draw(img)
+    # hull
+    d.polygon([(2, 70), (14, Hh - 4), (W - 14, Hh - 4), (W - 2, 70)], fill=INK)
+    d.polygon([(5, 71), (16, Hh - 7), (W - 16, Hh - 7), (W - 5, 71)], fill=OLDWOOD[2])
+    for y in (78, 88, 98):
+        hline(d, 10, y, W - 20, OLDWOOD[1])
+    hline(d, 6, 72, W - 12, OLDWOOD[4])
+    # cabin
+    bevel(d, 14, 30, W - 28, 42, pal)
+    for y in range(34, 70, 5):
+        hline(d, 15, y, W - 30, pal[1])
+    dx = 8 + (wcells // 2) * T + T // 2 - 11     # centred on the footprint's middle cell
+    for wx in range(22, W - 36, 34):
+        if abs(wx - dx) > 26:
+            window(d, wx, 40, 18, 16, frame=OLDWOOD, lit=lit)
+    door(d, dx, 72, w=22, h=32, pal=OLDWOOD, lantern=False)
+    # flat roof with a rail and a little chimney
+    rect(d, 10, 24, W - 20, 8, INK)
+    rect(d, 11, 25, W - 22, 6, OLDWOOD[3])
+    hline(d, 11, 25, W - 22, OLDWOOD[4])
+    rect(d, W - 40, 8, 10, 17, INK)
+    rect(d, W - 39, 9, 8, 15, CLAYWALL[2])
+    img.alpha_composite(lantern(lit, 10, 13), (dx + 26, 30))
+    if sign:
+        hanging_sign(img, 16, 2, text=sign, pal=OLDWOOD)
+    return img
+
+
+def lantern_tree():
+    """The Lantern Tree in the festival square: an old willow-like marsh tree with six big lanterns hanging from it,
+    drawn dark here (each lantern's light is a separate overlay that shows once that Stone is awake) (160 x 176)."""
+    img = new(160, 176)
+    d = ImageDraw.Draw(img)
+    bark = ramp('2a2420', '44382e', '62503e', '826c52', 'a68e70')
+    # trunk and roots
+    d.polygon([(66, 176), (72, 96), (88, 96), (96, 176)], fill=INK)
+    d.polygon([(68, 175), (74, 98), (86, 98), (93, 175)], fill=bark[2])
+    vline(d, 75, 100, 74, bark[3])
+    for (ex, ey) in ((50, 175), (110, 175), (58, 170), (104, 170)):
+        d.line([(80, 160), (ex, ey)], fill=bark[1], width=6)
+    # canopy: drooping willow masses
+    r = rng('ltree')
+    for k in range(26):
+        cx, cy = r.randint(16, 144), r.randint(10, 92)
+        rad = r.randint(16, 26)
+        ellipse(d, cx - rad, cy - rad // 2, rad * 2, rad + 6, MOSS[1])
+    for k in range(40):
+        cx, cy = r.randint(16, 144), r.randint(8, 88)
+        rad = r.randint(8, 16)
+        ellipse(d, cx - rad, cy - rad // 2, rad * 2, rad, MOSS[2] if r.random() < 0.6 else MOSS[3])
+    for x in range(14, 148, 4):                                  # hanging strands
+        top = 40 + r.randint(0, 40)
+        vline(d, x, top, r.randint(18, 40), MOSS[2] if x % 8 else MOSS[1])
+    # six hooks with cold lanterns: the lights are overlays
+    for (lx, ly) in LANTERN_TREE_SPOTS:
+        vline(d, lx + 7, ly - 12, 12, SOOTIRON[2])
+        img.alpha_composite(lantern(False, 14, 18), (lx, ly))
+    return outline(img, INK)
+
+
+# where the six lanterns hang on the Lantern Tree (top-left of each lantern, in the tree's own pixels), and their colours
+LANTERN_TREE_SPOTS = [(18, 70), (44, 92), (70, 62), (98, 92), (124, 72), (58, 118)]
+STONE_COLOURS = {'reality': 'e0343e', 'space': '3a7cf0', 'time': '3ac46a', 'mind': 'f0c43a', 'power': 'a050e0', 'soul': 'f08a2a'}
+STONE_ORDER = ['reality', 'space', 'time', 'mind', 'power', 'soul']
+
+
+def tree_light(stone):
+    """One lit lantern for the Lantern Tree in a Stone's colour, with its glow (an overlay, 44 x 48)."""
+    c = hexc(STONE_COLOURS[stone])
+    pal = [shade(c, 0.45), shade(c, 0.7), c, mix(c, hexc('ffffff'), 0.4), mix(c, hexc('ffffff'), 0.8)]
+    img = new(44, 48)
+    glow(img, 22, 26, 20, pal[3], 150)
+    img.alpha_composite(lantern(True, 14, 18, pal), (14, 14))
+    return img
+
+
+def lamp_post(lit):
+    """A street lantern on a tall post (the town's lights: grey until the Warden is beaten) (26 x 64)."""
+    img = new(26, 64)
+    d = ImageDraw.Draw(img)
+    rect(d, 10, 16, 6, 48, INK)
+    rect(d, 11, 16, 4, 48, OLDWOOD[2])
+    vline(d, 11, 16, 48, OLDWOOD[3])
+    rect(d, 6, 60, 14, 4, OLDWOOD[1])
+    rect(d, 6, 12, 14, 4, SOOTIRON[2])
+    img.alpha_composite(lantern(lit, 14, 16), (5, 0))
+    if lit:
+        glow(img, 13, 8, 12, GOLD[3], 100)
+    return img
+
+
+def bunting(wcells):
+    """Festival bunting: a string of little paper lanterns on a line (wcells wide, 24 high)."""
+    W = wcells * T
+    img = new(W, 24)
+    d = ImageDraw.Draw(img)
+    pts = [(x, 4 + int(6 * math.sin(math.pi * x / W))) for x in range(0, W, 2)]
+    d.line(pts, fill=SOOTIRON[3], width=1)
+    cols = ['e0343e', '3a7cf0', '3ac46a', 'f0c43a', 'a050e0', 'f08a2a']
+    for k, x in enumerate(range(8, W - 6, 16)):
+        y = 4 + int(6 * math.sin(math.pi * x / W))
+        c = hexc(cols[k % 6])
+        rect(d, x - 3, y + 2, 7, 9, INK)
+        rect(d, x - 2, y + 3, 5, 7, mix(c, hexc('8a8a8a'), 0.55))
+    return img
+
+
+def fog_wall(w=192, h=128):
+    """The wall of thick fog over the south boardwalk to the Mirror Grove (until Jun's memory)."""
+    import random
+    from PIL import ImageChops
+    img = new(w, h)
+    r = random.Random(7)
+    lay = Image.new('L', (w, h), 0)
+    ld = ImageDraw.Draw(lay)
+    for _ in range(70):
+        x, y = r.randrange(w), r.randrange(h)
+        rad = r.randint(16, 34)
+        ld.ellipse([x - rad, y - rad, x + rad, y + rad], fill=r.randint(140, 230))
+    lay = lay.filter(ImageFilter.GaussianBlur(9))
+    col = Image.new('RGBA', (w, h), (214, 224, 220, 255))
+    edge = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(edge).ellipse([8, 8, w - 8, h - 8], fill=255)
+    edge = edge.filter(ImageFilter.GaussianBlur(14))
+    col.putalpha(ImageChops.multiply(lay.point(lambda v: min(245, int(v * 1.4))), edge))
+    img.alpha_composite(col)
+    return img
+
+
+def rope_bridge(wcells):
+    """A rope bridge of slats over the canal, seen from above (wcells x 1 cell, plus rope posts)."""
+    W = wcells * T
+    img = new(W, 40)
+    d = ImageDraw.Draw(img)
+    for x in range(2, W - 2, 6):
+        rect(d, x, 8, 5, 24, INK)
+        rect(d, x, 9, 4, 22, OLDWOOD[2] if (x // 6) % 2 else OLDWOOD[3])
+    for y in (6, 32):
+        d.line([(0, y), (W, y + 2)], fill=REED[1], width=2)
+    for x in (0, W - 6):
+        rect(d, x, 0, 6, 40, INK)
+        rect(d, x + 1, 1, 4, 38, OLDWOOD[1])
+    return img
+
+
+def lantern_shelf(lit_count=3, seed=0):
+    """Oona's lantern shelves in the Lantern Hall: three tiers of small lanterns, some lit, most grey (96 x 80).
+    Each lantern stands for someone in town; the grey ones belong to people who forgot something."""
+    img = new(96, 80)
+    d = ImageDraw.Draw(img)
+    bevel(d, 0, 0, 96, 80, OLDWOOD)
+    for y in (24, 50, 76):
+        rect(d, 2, y, 92, 4, OLDWOOD[1])
+        hline(d, 2, y, 92, OLDWOOD[3])
+    r = rng('lshelf', seed)
+    spots = [(x, y) for y in (6, 32, 58) for x in range(6, 88, 14)]
+    lit = set(r.sample(range(len(spots)), lit_count))
+    for i, (x, y) in enumerate(spots):
+        img.alpha_composite(lantern(i in lit, 9, 13), (x, y + 4))
+    return img
+
+
+def frog_tank():
+    """Juniper's frog tank: a glass box of reeds and water with three little frogs (48 x 40)."""
+    img = new(48, 40)
+    d = ImageDraw.Draw(img)
+    rect(d, 0, 30, 48, 10, OLDWOOD[1])
+    hline(d, 0, 30, 48, OLDWOOD[3])
+    rect(d, 2, 4, 44, 27, INK)
+    rect(d, 3, 5, 42, 25, hexc('a8c8c0'))
+    rect(d, 3, 20, 42, 10, BOG[3])
+    for x in (8, 20, 34):
+        d.line([(x, 28), (x + 2, 8)], fill=MOSS[2], width=2)
+    for (x, y) in ((12, 18), (26, 21), (37, 17)):
+        ellipse(d, x, y, 7, 5, hexc('5aa84a'))
+        d.point((x + 1, y + 1), fill=INK)
+        d.point((x + 5, y + 1), fill=INK)
+    hline(d, 4, 6, 18, hexc('e4f4f0'))
+    return img
+
+
+def net_wall():
+    """A fishing net hung on the wall with floats and a pair of oars (wall piece, 96 x 56)."""
+    img = new(96, 56)
+    d = ImageDraw.Draw(img)
+    for x in range(4, 92, 8):
+        d.line([(x, 4), (x + 4, 52)], fill=REED[3], width=1)
+    for y in range(6, 54, 8):
+        d.line([(4, y), (92, y + 2)], fill=REED[3], width=1)
+    for (x, y) in ((14, 8), (40, 6), (66, 9), (86, 7)):
+        ellipse(d, x, y, 7, 7, hexc('d84a3a'))
+        d.point((x + 2, y + 1), fill=hexc('f8b0a0'))
+    for x in (22, 70):
+        d.line([(x, 54), (x + 8, 4)], fill=OLDWOOD[1], width=4)
+        d.line([(x, 54), (x + 8, 4)], fill=OLDWOOD[3], width=2)
+    return img
+
+
+def lagoon_chart():
+    """Marisol's chart of the lagoon pinned to the wall: the town, the lights out on the water, a dotted route (64 x 48)."""
+    img = new(64, 48)
+    d = ImageDraw.Draw(img)
+    rect(d, 0, 0, 64, 48, INK)
+    rect(d, 1, 1, 62, 46, hexc('e8dcbc'))
+    ellipse(d, 8, 10, 46, 30, hexc('9ab8b0'))
+    rect(d, 4, 4, 14, 10, hexc('8a7052'))
+    for (x, y) in ((24, 18), (38, 26), (46, 14)):
+        d.point((x, y), fill=GOLD[2])
+        d.point((x + 1, y), fill=GOLD[2])
+    for k in range(0, 40, 4):
+        d.point((12 + k, 12 + k // 3), fill=INK)
+    for (x, y) in ((3, 3), (59, 3), (3, 43), (59, 43)):
+        rect(d, x, y, 2, 2, hexc('c83c30'))
+    return img
+
+
 def fog_texture():
     """A soft, tiling fog texture (128 x 128): blurred noise, white with a green-grey tint, mostly see-through."""
     import random
@@ -443,6 +753,24 @@ def make_props():
         'ferry_boat': ferry_boat(),
         'west_gate_shut': west_gate(False),
         'heal_basket': heal_basket(),
+        'west_gate_open': west_gate(True),
+        'lw_lantern_hall': stilt_house(8, 3, 'plum', 'thatch', 'LANTERN HALL', seed=1),
+        'lw_inn': stilt_house(7, 3, 'clay', 'shingle', 'INN', seed=2),
+        'lw_ferry_house': stilt_house(5, 2, 'sky', 'thatch', 'FERRY', seed=3),
+        'lw_home_juniper': stilt_house(4, 2, 'sage', 'thatch', seed=4),
+        'lw_home_sedge': stilt_house(4, 2, 'wood', 'shingle', seed=5),
+        'lw_home_a': stilt_house(4, 2, 'teal', 'thatch', seed=6),
+        'lw_home_b': stilt_house(4, 2, 'clay', 'thatch', seed=7),
+        'lw_clinic_boat': house_boat(5, 'teal', 'CLINIC', seed=8),
+        'lw_mart_boat': house_boat(5, 'clay', 'MART', seed=9),
+        'lantern_tree': lantern_tree(),
+        'lamp_post_grey': lamp_post(False), 'lamp_post_lit': lamp_post(True),
+        'bunting_6': bunting(6),
+        'fog_wall': fog_wall(),
+        'rope_bridge_4': rope_bridge(4),
+        **{'tree_light_' + s: tree_light(s) for s in STONE_ORDER},
+        'lantern_shelf_a': lantern_shelf(3, 0), 'lantern_shelf_b': lantern_shelf(2, 1),
+        'frog_tank': frog_tank(), 'net_wall': net_wall(), 'lagoon_chart': lagoon_chart(),
     }
 
 

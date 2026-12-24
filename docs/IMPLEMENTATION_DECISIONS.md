@@ -1188,8 +1188,15 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   shader with a clear circle round you (`clear` cells). It rolls in and out every `period` seconds (in about 55% of the
   time). Gold post glows and blue wisps draw on top. It is only looks: no cell changes, and the minimap and the Area
   view still show the boardwalks (the fog is a scare, not a maze you can lose a save in).
-- **Mire Path** (`tools/make_mire_path.py`, 50 x 40): drawn from code with the new `tools/chapter4_kit.py`. The south
-  gate to Lanternwick is shut (blocked, a sign) until Lanternwick is built. The chapel side path ends at a sign for the
-  same reason. Trainers use existing heroes; battle backdrop is `deep_forest` until the owner's Gemini marsh backdrop
+- **Mire Path** (`tools/make_mire_path.py`, 50 x 40): drawn from code with the new `tools/chapter4_kit.py`. The chapel
+  side path ends at a sign until the Sunken Chapel is built. Trainers use existing heroes; battle backdrop is `deep_forest` until the owner's Gemini marsh backdrop
   is in. Music `mire_path` falls back to `windline_ridge` until the owner's Flow track is in.
 - Test: `tests/chapter4_test.gd`.
+- **Lanternwick** (`tools/make_lanternwick.py`, rooms in `tools/make_lanternwick_rooms.py`): the plan's layout. The
+  houses, boats and the Lantern Tree are drawn in code (Chapter 4 kit) so the town is playable now; the plan's Gemini
+  buildings can replace the pictures later without moving a cell. Doors sit on the middle cell of each footprint
+  (`w // 2`), and the kit draws each door there. The Lantern Tree's lights are one overlay per Stone with
+  `show_if: stone_awake_<stone>`, so they light the moment a Stone wakes and need no new code. Lanternwick's arrival
+  scene lives in `scripts/story/lantern_scenes.gd`, called after Chapter 3's from `_on_enter`.
+- The night ferry is not built yet, so Marisol says so in one bracketed line once Oona's quest is given, and the
+  Journal's end step says the same. Both go when the Lantern Lagoon is built.

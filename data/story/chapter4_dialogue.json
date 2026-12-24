@@ -101,6 +101,250 @@
      ]
     }
    ]
+  },
+  "lw_oona": {
+   "name": "Granny Oona",
+   "talk": [
+    {
+     "if": [
+      "lw_lights_quest"
+     ],
+     "lines": [
+      "Three lights went out over the water. Marisol's ferry goes out after dark.",
+      "Bring them home, dear. Before more of us forget."
+     ]
+    },
+    {
+     "if": [
+      "lw_arrival_seen"
+     ],
+     "lines": [
+      "Every lantern in Lanternwick is somebody. When one goes grey, its person loses something. A song. A name. A friend.",
+      "Three of the lights drifted out over the lagoon last night. I can feel them out there, still warm.",
+      "You came through the fog on your own, so you can find things. Will you bring them back?",
+      "Marisol rows the ferry. She only goes out to the lights after dark."
+     ],
+     "set": [
+      "lw_lights_quest"
+     ]
+    },
+    {
+     "lines": [
+      "Mind the grey lanterns, dear. Don't touch them. They're... tired."
+     ]
+    }
+   ]
+  },
+  "lw_corwin": {
+   "name": "Mayor Corwin",
+   "talk": [
+    {
+     "if": [
+      "lw_lights_quest"
+     ],
+     "lines": [
+      "Oona's got you hunting lights? Good. I'd help, but I can't remember where I put my boat.",
+      "Or if I have a boat."
+     ]
+    },
+    {
+     "lines": [
+      "Welcome to Lanternwick! Population... hm. I had the number this morning.",
+      "The Lantern Tree there lights one lantern for every Stone that wakes. Three so far. Nobody knows who hung them."
+     ]
+    }
+   ]
+  },
+  "lw_marisol": {
+   "name": "Marisol",
+   "talk": [
+    {
+     "if": [
+      "lw_lights_quest"
+     ],
+     "lines": [
+      "Oona's lights? They drift where the water's darkest. I'll row you out once the sun's down.",
+      "(The night ferry isn't ready yet. Come back in a later update!)"
+     ]
+    },
+    {
+     "lines": [
+      "Ferry's for town folk by day. At night I row out to where the lights drift.",
+      "You came through the fog alone? Huh. Moss must like you."
+     ]
+    }
+   ]
+  },
+  "lw_sedge": {
+   "name": "Old Sedge",
+   "talk": [
+    {
+     "lines": [
+      "Sixty years I've fished this lagoon. Last week I forgot how to tie my own knot.",
+      "My lantern's the grey one by my door. Funny thing, that."
+     ]
+    }
+   ]
+  },
+  "lw_juniper": {
+   "name": "Juniper",
+   "talk": [
+    {
+     "lines": [
+      "I'm collecting frogs! I've got three at home. My cousin out on the Mire Path is counting the wild ones.",
+      "Frogs never forget anything. That's why I like them."
+     ]
+    }
+   ]
+  },
+  "lw_walker_baker": {
+   "name": "Baker Tilde",
+   "talk": [
+    {
+     "lines": [
+      "I've baked reed bread every morning for thirty years. Today I stood in my kitchen and couldn't remember the recipe.",
+      "My hands remembered. Mostly. It tastes a bit odd."
+     ]
+    }
+   ]
+  },
+  "lw_walker_singer": {
+   "name": "Wren",
+   "talk": [
+    {
+     "lines": [
+      "There's a song everyone in town sings at the festival. I can hum the start...",
+      "Hm hm hmm... and then nothing. Nobody can remember the rest."
+     ]
+    }
+   ]
+  },
+  "lw_walker_painter": {
+   "name": "Painter Odo",
+   "talk": [
+    {
+     "lines": [
+      "I'm painting the town from memory, so I never forget it.",
+      "...I've painted the same lantern four times. I keep thinking it's lit."
+     ]
+    }
+   ]
+  },
+  "lw_walker_twins": {
+   "name": "Tib and Tab",
+   "talk": [
+    {
+     "lines": [
+      "We're twins! I think. One of us forgot which one is older.",
+      "It's definitely me. Probably."
+     ]
+    }
+   ]
+  },
+  "lw_walker_guard": {
+   "name": "Watchman Brack",
+   "talk": [
+    {
+     "if": [
+      "lw_jun_memory"
+     ],
+     "lines": [
+      "Fog's thinned on the south boardwalk. You can see the mirror trees from here. Don't stare at them too long."
+     ]
+    },
+    {
+     "lines": [
+      "South's the Mirror Grove. Nobody goes there. The fog's like a wall.",
+      "Folk say the trees out there show you things you've forgotten."
+     ]
+    }
+   ]
+  },
+  "lw_hall_keeper": {
+   "name": "Lamplighter Ivy",
+   "talk": [
+    {
+     "lines": [
+      "One lantern on these shelves for every soul in town. When one goes grey, I write down what its person lost.",
+      "The list's getting long. Oona says not to read it out loud."
+     ]
+    }
+   ]
+  },
+  "lw_rue": {
+   "name": "Innkeeper Rue",
+   "talk": [
+    {
+     "lines": [
+      "A bed and a bowl of eel stew? Rest here as long as you like."
+     ],
+     "event": "inn_rest"
+    }
+   ]
+  },
+  "lw_trenchcoat": {
+   "name": "Stranger in a Trenchcoat",
+   "talk": [
+    {
+     "lines": [
+      "(He's leaning in the corner with an unlit cigarette. He doesn't look up.)",
+      "Wrong town to be poking around in, mate."
+     ]
+    }
+   ]
+  },
+  "lw_sedge_cat": {
+   "name": "Sedge's Cat",
+   "talk": [
+    {
+     "lines": [
+      "The cat looks at you like it knows exactly what everyone in town forgot."
+     ]
+    }
+   ]
+  },
+  "lw_fenna": {
+   "name": "Nurse Fenna",
+   "talk": [
+    {
+     "lines": [
+      "Welcome aboard the clinic! Let me patch your team up."
+     ],
+     "event": "nurse_heal"
+    }
+   ]
+  },
+  "lw_hesper": {
+   "name": "Clerk Hesper",
+   "talk": [
+    {
+     "lines": [
+      "Mart Boat! Everything a marsh walker needs."
+     ]
+    }
+   ]
+  },
+  "lw_juniper_mum": {
+   "name": "Juniper's Mum",
+   "talk": [
+    {
+     "lines": [
+      "Juniper's out catching frogs again. She named one after her granddad.",
+      "I wish I could remember his name. It's on the tip of my tongue."
+     ]
+    }
+   ]
+  },
+  "lw_ferry_boy": {
+   "name": "Ferry Boy Nim",
+   "talk": [
+    {
+     "lines": [
+      "Marisol drew that chart herself. The gold dots are where the lights drift.",
+      "She says never row toward a blue one."
+     ]
+    }
+   ]
   }
  },
  "signs": {
@@ -126,13 +370,85 @@
   ],
   "mire_gate_sign": [
    "LANTERNWICK",
-   "West gate.",
-   "(The gate is barred from the inside. Through the slats, half the lanterns in town are grey.)"
+   "West gate. Mind the gaps. Mind the lanterns."
   ],
   "sable_ink_sketch": [
    "Fresh ink on the wall, still wet: a lantern, drawn inside six circles.",
    "Someone drew this today. A cold draft blows up out of the gap beside it."
+  ],
+  "lw_town_sign": [
+   "LANTERNWICK",
+   "Mind the gaps. Mind the lanterns.",
+   "(Under it, someone has written the town's name again, in case they forget.)"
+  ],
+  "lw_tree_plaque": [
+   "THE LANTERN TREE",
+   "One light for each of the six Stones.",
+   "Nobody remembers who hung them."
+  ],
+  "lw_pier_sign": [
+   "FERRY PIER",
+   "Night crossings to the lagoon lights. Ask Marisol."
+  ],
+  "lw_south_sign": [
+   "SOUTH BOARDWALK",
+   "To the Mirror Grove.",
+   "(The fog ahead is so thick it looks solid.)"
+  ],
+  "lw_river_sign": [
+   "RIVER LANDING",
+   "North up the river: CLOSED.",
+   "(Far upstream, something glints between the trees. Metal?)"
+  ],
+  "lw_hall_shelves": [
+   "Rows of little lanterns, each with a name tag. Most are grey.",
+   "One tag says SEDGE. Another says TILDE. Another just says ...?"
+  ],
+  "lw_inn_fire": [
+   "A peat fire. It smells like the marsh, but warm."
+  ],
+  "lw_sedge_net": [
+   "An old fishing net, mended so many times it's mostly knots."
+  ],
+  "lw_frog_tank": [
+   "Three frogs. Their names are written on the glass: HOP, BOG and GRANDPA."
+  ],
+  "lw_ferry_chart": [
+   "Marisol's chart of the lagoon. Gold dots mark the lights. A note in the corner: NEVER BLUE."
   ]
  },
- "doors": {}
+ "doors": {
+  "lw_house_a": [
+   "The door is shut. Through the window, someone is reading the same page over and over."
+  ],
+  "lw_house_b": [
+   "The door is shut. A note on it says: \"Back soon. (Where did I go?)\""
+  ],
+  "lw_lantern_hall": [
+   "LANTERN HALL",
+   "Where the town keeps its lights."
+  ],
+  "lw_inn": [
+   "THE WICK INN",
+   "Beds, stew, and a fire that never quite goes out."
+  ],
+  "lw_sedge": [
+   "Old Sedge's house. Nets hang drying by the door."
+  ],
+  "lw_clinic": [
+   "CLINIC BOAT",
+   "Nurse Fenna. Knock loud, the water's noisy."
+  ],
+  "lw_mart": [
+   "MART BOAT",
+   "Potions, charms and bait."
+  ],
+  "lw_juniper": [
+   "A frog is painted on the door. Then another. Then six more."
+  ],
+  "lw_ferry": [
+   "FERRY HOUSE",
+   "Marisol. Day crossings to town, night crossings to the lights."
+  ]
+ }
 }

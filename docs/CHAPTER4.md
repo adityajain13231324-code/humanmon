@@ -26,11 +26,26 @@ for later, works from here on.
    - **Birdwatcher Ottilie** (Lv 27: Killua, Green Lantern, Wonder Woman) on the west lookout. Past a STEP gap from the
      lookout, a Revive Shard on an islet.
    - **The ferry dock:** Marisol's punt, tied up (sign).
-   - **Lanternwick's west gate:** shut for now (sign). This is the edge of the story so far.
+   - **Lanternwick's west gate:** the boardwalk runs through it into town.
+3. **Lanternwick** (`lanternwick`, 46 x 38). First visit (`lw_arrival_seen`): the camera runs over the stilt town at
+   dusk, the Lantern Tree and the grey lanterns, and Granny Oona explains: every lantern is somebody, and when one goes
+   grey its person forgets something. Talk to her by the Lantern Hall and she asks you to bring back three lights that
+   drifted onto the lagoon (`lw_lights_quest`). Marisol on the pier rows out to them after dark: that's the edge of the
+   story so far.
+   - **The Lantern Tree** in the Festival Square: six big lanterns, one per Stone, each lit (an overlay) once its Stone
+     is awake (`stone_awake_<stone>`). Reality, Space and Time are lit when you arrive.
+   - Street lamps are grey until the town is relit (`lw_relit`, an overlay per lamp).
+   - The south boardwalk to the Mirror Grove is under a wall of fog (overlay with `blocks`) until `lw_jun_memory`.
+   - **People:** Granny Oona, Mayor Corwin, Marisol, Old Sedge, Juniper, Baker Tilde, Wren, Painter Odo, the twins Tib
+     and Tab, Watchman Brack; each has lost a little something.
+   - **Rooms** (`tools/make_lanternwick_rooms.py`): the Lantern Hall (Lamplighter Ivy, the shelves of lanterns), the Wick
+     Inn (Innkeeper Rue, rest; a quiet stranger in a trenchcoat), Sedge's home (and his cat), the Clinic Boat (Nurse
+     Fenna heals), the Mart Boat (Clerk Hesper, shop `lanternwick`), Juniper's home (the frog tank) and the Ferry House
+     (Marisol's chart of the lagoon). Two houses stay shut.
 
 ## Still to build (order from the plan)
 
-Lanternwick and its 7 rooms and 8 people; the Lantern Lagoon (night ferry, lost lights, Flick, Jun's memory and rival
+The Lantern Lagoon (night ferry, lost lights, Flick, Jun's memory and rival
 battle 4); the Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
 Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the Mirror Grove (Fog Maze, Mirror Hall, Warden's Pool); the Lantern
 Warden (double battle with a Reflection of your lead, Lantern Draw) and GLOW; the relighting and the Chapter 5 hook;
@@ -38,14 +53,19 @@ side quests, STILL and GLOW spots in old places, the Lantern Festival; music and
 
 ## How the pieces work
 
+- Scenes: `scripts/story/lantern_scenes.gd` (the Mire Path's first look, Lanternwick at dusk).
 - STILL: `scripts/overworld/still_things.gd`, map field `still_things`. Fog: `scripts/overworld/mire_fog.gd`, map field
-  `fog`. Art: `tools/chapter4_kit.py`, `tools/make_mire_path.py`, `tools/add_chapter4_cave.py`. Words:
+  `fog`. Art: `tools/chapter4_kit.py`, `tools/make_mire_path.py`, `tools/add_chapter4_cave.py`, `tools/make_lanternwick.py`,
+  `tools/make_lanternwick_rooms.py`. Words:
   `data/story/chapter4_dialogue.json`. Rules and reasons: IMPLEMENTATION_DECISIONS "Chapter 4 start".
 - Stand-ins until the owner's assets are in: battle backdrop `deep_forest` for the Mire Path; music `mire_path`
-  falls back to `windline_ridge`; Moss, Tam, Ottilie and the kid use existing walk sprites.
+  falls back to `windline_ridge`; Lanternwick's backdrop is `town_night` and its music `lanternwick` falls back to
+  `town`. The houses, boats and the Lantern Tree are drawn in code by the Chapter 4 kit until the owner's Gemini
+  buildings are in. Everyone uses an existing walk sprite.
 
 ## Test
 
 `tests/chapter4_test.gd`: the maps load and join up (with STEP and STILL), the gate blocks without STILL, STILL frees
 it and waits for you to step off, the fog's cycle and reach, the cave gap and its sketch, the walk down the Drowned
-Stair, Moss, the Journal from Chapter 3 into Chapter 4, the world map place.
+Stair, Moss, the Journal from Chapter 3 into Chapter 4, the world map places; Lanternwick joins up, every door opens
+its room and leads back, the Lantern Tree's six lights, the fog wall, the arrival scene, Oona's quest and the clinic.

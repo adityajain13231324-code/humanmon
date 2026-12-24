@@ -2,7 +2,7 @@
 
 ## Current status (2026-12-13)
 
-**2026-12-24 (main):** Chapter 4, first stretch: the gap behind the Ink Warden's pool (rubble until Jun's hook, a STEP gap, the hooded writer's sketch), the Drowned Stair and the Mire Path (Reed Camp and Moss, the swinging Lantern Gate you stop with STILL, the Fog Bank with gold posts and blue wisps, two trainers, wild heroes, two STEP gaps). Lanternwick's gate is shut for now. See `docs/CHAPTER4.md` and IMPLEMENTATION_DECISIONS "Chapter 4 start". Test: `tests/chapter4_test.gd`.
+**2026-12-24 (main):** Chapter 4, first stretch: the gap behind the Ink Warden's pool (rubble until Jun's hook, a STEP gap, the hooded writer's sketch), the Drowned Stair and the Mire Path (Reed Camp and Moss, the swinging Lantern Gate you stop with STILL, the Fog Bank with gold posts and blue wisps, two trainers, wild heroes, two STEP gaps). Then Lanternwick (the stilt town, the Lantern Tree, Granny Oona's lost-lights quest, 7 rooms with a clinic, mart and inn); the story stops at Marisol's night ferry for now. See `docs/CHAPTER4.md` and IMPLEMENTATION_DECISIONS "Chapter 4 start". Test: `tests/chapter4_test.gd`.
 
 **2026-12-24 (main):** Chapter 4 build started from the owner's plan (Claude Doc "HUMANMON Chapter 4 plan"). First piece: the world map v2. The TOWN MAP now has a Region view (the whole world, zoom and pan, clouds over unknown lands, your face moving live inside your place) and an Area view (Tab: the map you're on, fog of war over the parts you haven't walked, named ways out). A minimap sits in the top-right corner while walking (N or OPTIONS > GAME). See IMPLEMENTATION_DECISIONS "World map v2". Test: `tests/world_map_test.gd`.
 

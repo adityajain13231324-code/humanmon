@@ -1,0 +1,107 @@
+{
+ "id": "lanternwick_inn",
+ "name": "The Wick Inn",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter4/rooms/lanternwick_inn_ground.png",
+ "above": "res://assets/overworld/chapter4/rooms/lanternwick_inn_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "###.........####",
+  "#.....###......#",
+  "#..............#",
+  "#.##...........#",
+  "#..........##..#",
+  "##...........###",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_inn"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_inn"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "lw_inn_fire",
+   "cells": [
+    [
+     12,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     14,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "lw_rue",
+   "sprite": "barista",
+   "x": 7,
+   "y": 4,
+   "facing": "down",
+   "move": "still",
+   "event": "inn_rest"
+  },
+  {
+   "id": "lw_trenchcoat",
+   "sprite": "kogane_traveller",
+   "x": 13,
+   "y": 7,
+   "facing": "left",
+   "move": "still"
+  }
+ ],
+ "counters": [
+  [
+   7,
+   5
+  ]
+ ]
+}

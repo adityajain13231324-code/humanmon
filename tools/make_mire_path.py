@@ -9,7 +9,7 @@ You come down the Drowned Stair from the gap at the back of Sable Ink Cave. Goin
   5. the Sunken Log  - a STEP gap east to the side path toward the Sunken Chapel
   6. Birdwatcher Ottilie (Lv 27), and a Revive Shard on an islet past a STEP gap to the west
   7. the ferry dock  - Marisol's punt, tied up
-  8. Lanternwick's west gate, at the south end
+  8. Lanternwick's west gate, at the south end (the boardwalk through it leads into town)
 
     python tools/chapter4_kit.py         # first, if a kit piece changed
     python tools/make_mire_path.py
@@ -146,9 +146,6 @@ def walk_cells():
     w.discard(BASKET)
     for c in SIGNS.values():
         w.discard(c)
-    for x in WALK:                              # the gate is shut: nobody walks into Lanternwick yet
-        w.discard((x, WEST_GATE_ROW))
-        w.discard((x, WEST_GATE_ROW + 1))
     return w
 
 
@@ -337,7 +334,7 @@ def paint_ferry(img, above):
 
 
 def paint_gate(img, above):
-    stand(img, above, kit.prop('west_gate_shut'), (WALK[0] + 1) * T, (WEST_GATE_ROW + 1) * T + 4,
+    stand(img, above, kit.prop('west_gate_open'), (WALK[0] + 1) * T, (WEST_GATE_ROW + 1) * T + 4,
           WEST_GATE_ROW * T + 20, shadow=False)
 
 
@@ -396,8 +393,10 @@ def write_map():
         'blocked': [''.join(r) for r in blocked],
         'terrain': [''.join(r) for r in terrain],
         'warps': [{'x': x, 'y': 0, 'kind': 'step', 'to': 'sable_ink_cave', 'spawn': 'from_mire', 'quiet': True}
+                  for x in WALK] +
+                 [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'lanternwick', 'spawn': 'from_mire', 'quiet': True}
                   for x in WALK],
-        'spawns': {'entrance': [24, 1, 'down'], 'from_cave': [24, 1, 'down'], 'from_lanternwick': [24, 36, 'up']},
+        'spawns': {'entrance': [24, 1, 'down'], 'from_cave': [24, 1, 'down'], 'from_lanternwick': [24, 38, 'up']},
         'signs': [{'id': k, 'cells': [list(v)]} for k, v in SIGNS.items()],
         'npcs': old.get('npcs') or default_npcs(),
         'step_gaps': [{'id': 'mire_sunken_log', 'cells': [list(c) for c in LOG_GAP]},

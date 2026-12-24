@@ -165,6 +165,60 @@ func data_test() -> void:
 	check((Journal.place("sable_ink_cave").get("links", []) as Array).has("mire_path"), "a road joins the cave to the Mire Path")
 
 
+const LW_ROOMS := ["lanternwick_hall", "lanternwick_inn", "lanternwick_sedge", "lanternwick_clinic", "lanternwick_mart",
+	"lanternwick_juniper", "lanternwick_ferry"]
+
+
+func town_data_test() -> void:
+	var text := StoryText.load_file()
+	var lw := TownMap.load_file(PATH % "lanternwick")
+	check(Story.MAPS.has("lanternwick") and lw.errors.is_empty() and text.check_map(lw).is_empty(), "Lanternwick loads and everyone in it has lines (%s)" % str(lw.errors + text.check_map(lw)))
+	var start := Vector2i(int(lw.spawn("from_mire")[0]), int(lw.spawn("from_mire")[1]))
+	var reach := reachable(lw, start, {})
+	var lonely := 0
+	for y in lw.height:
+		for x in lw.width:
+			if not lw.is_blocked(Vector2i(x, y)) and not reach.has(Vector2i(x, y)):
+				lonely += 1
+	check(lonely == 0, "every walkable cell of Lanternwick joins up (%d cut off)" % lonely)
+	for n: Dictionary in lw.npcs:
+		check(not lw.is_blocked(Vector2i(int(n["x"]), int(n["y"]))), "%s stands on a walkable cell" % n["id"])
+	for s: Dictionary in lw.signs:
+		check(text.section("signs").has(str(s["id"])), "sign %s has words" % s["id"])
+	# every door opens a room, and every room leads back out to the cell below its door
+	var doors := 0
+	for wp: Dictionary in lw.warps:
+		if str(wp.get("kind", "")) != "door":
+			continue
+		doors += 1
+		var room_id := str(wp["to"])
+		check(LW_ROOMS.has(room_id) and Story.MAPS.has(room_id), "door to %s is a Story map" % room_id)
+		var room := TownMap.load_file(PATH % room_id)
+		check(room.errors.is_empty() and text.check_map(room).is_empty() and room.indoor, "%s loads and everyone in it has lines (%s)" % [room_id, str(room.errors + text.check_map(room))])
+		var back: Dictionary = room.warp_at(Vector2i(7, 11))
+		check(str(back.get("to", "")) == "lanternwick" and lw.spawns.has(str(back.get("spawn", ""))), "%s leads back out into town" % room_id)
+		var out: Array = lw.spawn(str(back.get("spawn", "entrance")))
+		check(Vector2i(int(out[0]), int(out[1])) == Vector2i(int(wp["x"]), int(wp["y"]) + 1), "%s puts you back in front of its door" % room_id)
+	check(doors == LW_ROOMS.size(), "Lanternwick has %d doors into rooms (%d)" % [LW_ROOMS.size(), doors])
+	# the Lantern Tree: one light per Stone, shown once that Stone is awake
+	var lights := 0
+	for o: Dictionary in lw.overlays:
+		if str(o.get("texture", "")).contains("tree_light_"):
+			lights += 1
+			check(str(o.get("show_if", "")).begins_with("stone_awake_") and ResourceLoader.exists(str(o["texture"])), "tree light %s shows with its Stone" % o["texture"])
+	check(lights == 6, "the Lantern Tree has six lanterns")
+	# the shop and the healers
+	var shops: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/shops.json"))
+	check((shops.get("shops", shops) as Dictionary).has("lanternwick"), "the Mart Boat has stock")
+	check(str(text.pick_talk("lw_fenna", {}).get("event", "")) == "nurse_heal", "Nurse Fenna heals")
+	check(str(text.pick_talk("lw_rue", {}).get("event", "")) == "inn_rest", "you can rest at the Wick Inn")
+	check(text.pick_talk("lw_oona", {"lw_arrival_seen": true}).get("set", []).has("lw_lights_quest"), "Granny Oona asks for the lost lights")
+	# the Mire Path's south end leads into town and back
+	var mire := TownMap.load_file(PATH % "mire_path")
+	check(str(mire.warp_at(Vector2i(24, mire.height - 1)).get("to", "")) == "lanternwick" and str(lw.warp_at(Vector2i(0, 12)).get("to", "")) == "mire_path", "the Mire Path and Lanternwick's west gate join")
+	check(Journal.region_of("lanternwick_inn") == "lanternwick" and not Journal.place("lanternwick").is_empty(), "Lanternwick and its rooms are on the world map")
+
+
 func journal_test() -> void:
 	var s := Story.new_story("J4")
 	# everything before Chapter 3's last step is done
@@ -192,7 +246,11 @@ func journal_test() -> void:
 	Story.set_flag(s, "mire_moss_met")
 	check(Journal.next_step(s).get("id") == "lantern_gate", "after Moss, the Lantern Gate")
 	Story.set_flag(s, "used_still")
-	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "past the gate, the edge of Chapter 4 so far")
+	check(Journal.next_step(s).get("id") == "fog_bank", "past the gate, follow gold to Lanternwick")
+	Story.note_visit(s, "lanternwick")
+	check(Journal.next_step(s).get("id") == "oona", "in Lanternwick, Granny Oona")
+	Story.set_flag(s, "lw_lights_quest")
+	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "after Oona, the edge of Chapter 4 so far (the night ferry)")
 
 
 func cave_test() -> void:
@@ -253,8 +311,25 @@ func mire_test() -> void:
 	fog.tick(0.0)
 	check(fog.amount > 0.9 and fog.hides(Vector2i(37, 24), Vector2i(24, 24), 32) and not fog.hides(Vector2i(26, 24), Vector2i(24, 24), 32), "thick fog hides the far boardwalk, not the near one")
 	check(not fog.hides(Vector2i(24, 5), Vector2i(24, 24), 32), "fog stays in the Fog Bank")
-	# the west gate is shut for now
-	check(w.map.is_blocked(Vector2i(24, 38)) and w.map.is_blocked(Vector2i(25, 38)), "Lanternwick's west gate is shut")
+	# through the west gate into Lanternwick: the town at dusk, and Oona
+	w.player.place(Vector2i(24, 38))
+	w.set("_blocked_direction", "")
+	w.call("_try_step", "down")
+	if w.player.frame_walk:
+		w.call("_advance_player", 24)
+	await drive(w, 0)
+	var town := await ready_at("lanternwick")
+	check(town != null and Story.has(story, "lw_arrival_seen"), "walking through the west gate brings you to Lanternwick at dusk")
+	if town == null:
+		return
+	check(town.player.cell == Vector2i(1, 12), "you arrive at the west gate")
+	check(town.map.is_blocked(Vector2i(22, 32)), "the fog wall closes the south boardwalk")
+	var said2 := await face_and_use(town, Vector2i(9, 7), "down")
+	check(said2.contains("lagoon") and Story.has(story, "lw_lights_quest"), "Oona asks you to bring back the lost lights")
+	# into the clinic boat and back out
+	await face_and_use(town, Vector2i(6, 12), "up")
+	var clinic := await ready_at("lanternwick_clinic")
+	check(clinic != null, "the clinic boat's door opens")
 
 
 func run() -> void:
@@ -281,6 +356,7 @@ func run() -> void:
 	(main.get("progress") as Dictionary)["story"] = story
 	main.set("wild_spawns", false)
 	data_test()
+	town_data_test()
 	journal_test()
 	await cave_test()
 	await mire_test()

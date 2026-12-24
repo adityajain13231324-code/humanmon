@@ -1,0 +1,88 @@
+{
+ "id": "lanternwick_juniper",
+ "name": "Juniper's Home",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter4/rooms/lanternwick_juniper_ground.png",
+ "above": "res://assets/overworld/chapter4/rooms/lanternwick_juniper_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "#.......##...###",
+  "#............###",
+  "#..............#",
+  "#.##...........#",
+  "#..............#",
+  "##.............#",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_juniper"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_juniper"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "lw_frog_tank",
+   "cells": [
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "lw_juniper_mum",
+   "sprite": "lady",
+   "x": 4,
+   "y": 5,
+   "facing": "down",
+   "move": "still"
+  }
+ ]
+}

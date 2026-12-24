@@ -1,0 +1,88 @@
+{
+ "id": "lanternwick_ferry",
+ "name": "Ferry House",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter4/rooms/lanternwick_ferry_ground.png",
+ "above": "res://assets/overworld/chapter4/rooms/lanternwick_ferry_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "###...........##",
+  "#..............#",
+  "#..............#",
+  "#..##......##..#",
+  "#..............#",
+  "#.....#......#.#",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_ferry"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_ferry"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "lw_ferry_chart",
+   "cells": [
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "lw_ferry_boy",
+   "sprite": "kogane_kid2",
+   "x": 9,
+   "y": 6,
+   "facing": "down",
+   "move": "still"
+  }
+ ]
+}

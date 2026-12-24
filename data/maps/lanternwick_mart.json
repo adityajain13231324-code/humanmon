@@ -1,0 +1,82 @@
+{
+ "id": "lanternwick_mart",
+ "name": "Mart Boat",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter4/rooms/lanternwick_mart_ground.png",
+ "above": "res://assets/overworld/chapter4/rooms/lanternwick_mart_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "#..............#",
+  "#.##..###....#.#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "##...........###",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_mart"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_mart"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [],
+ "npcs": [
+  {
+   "id": "lw_hesper",
+   "sprite": "kogane_mart_clerk",
+   "x": 7,
+   "y": 4,
+   "facing": "down",
+   "move": "still",
+   "event": "shop",
+   "shop": "lanternwick"
+  }
+ ],
+ "counters": [
+  [
+   7,
+   5
+  ]
+ ]
+}

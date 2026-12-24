@@ -1,0 +1,644 @@
+{
+ "id": "lanternwick",
+ "name": "Lanternwick",
+ "width": 46,
+ "height": 38,
+ "tile": 32,
+ "indoor": false,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ambience": "river",
+ "ground": "res://assets/overworld/chapter4/lanternwick_ground.png",
+ "above": "res://assets/overworld/chapter4/lanternwick_above.png",
+ "blocked": [
+  "##############################################",
+  "##############################################",
+  "#########################.####################",
+  "##..........#####.........####################",
+  "##.########.#####.#######.#######......#######",
+  "##.########.#####.#######.#######.####.#######",
+  "##.########.#####.#######.#######.####.#######",
+  "##..........................................##",
+  "##........................................#.##",
+  "################......##......################",
+  "###############.##....##....##.###############",
+  "###############.........#......###############",
+  ".............................................#",
+  ".............................................#",
+  "###############................###############",
+  "################..##......##.#################",
+  "###############................###############",
+  "######################..######################",
+  "######################..######################",
+  "###............##.......###......#############",
+  "###.####..####.##.#####.###.####.#############",
+  "###.####..####.##.#####.###.####.#############",
+  "##..........................................##",
+  "####........................................##",
+  "##################................#..........#",
+  "##################...........................#",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "######################..######################",
+  "##############################################",
+  "##############################################"
+ ],
+ "terrain": [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~",
+  "~~++++++++++~~~~~+++++++++~~~~~~~~~~~~~~~~~~~~",
+  "~~++++++++++~~~~~+++++++++~~~~~~~++++++~~~~~~~",
+  "~~++++++++++~~~~~+++++++++~~~~~~~++++++~~~~~~~",
+  "~~++++++++++~~~~~+++++++++~~~~~~~++++++~~~~~~~",
+  "~~++++++++++++++++++++++++++++++++++++++++++~~",
+  "~~++++++++++++++++++++++++++++++++++++++++++~~",
+  "~~~~~~~~~~~~~~~++++++++++++++++~~~~~~~~~~~~~~~",
+  "~~~~+++++~~~~~~++++++++++++++++~~~~~+++++~~~~~",
+  "~~~~+++++~~~~~~++++++++++++++++~~~~~+++++~~~~~",
+  "+++++++++++++++++++++++++++++++++++++++++++++~",
+  "+++++++++++++++++++++++++++++++++++++++++++++~",
+  "~~~~~~~~~~~~~~~++++++++++++++++~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~++++++++++++++++~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~++++++++++++++++~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~++++++++++++~~+++++++~~~++++++~~~~~~~~~~~~~",
+  "~~~++++++++++++~~+++++++~~~++++++~~~~~~~~~~~~~",
+  "~~~++++++++++++~~+++++++~~~++++++~~~~~~~~~~~~~",
+  "~~++++++++++++++++++++++++++++++++++++++++++~~",
+  "~~++++++++++++++++++++++++++++++++++++++++++~~",
+  "~~~~~~~~~~~~~~~~~~+++++++++++++++++++++++++++~",
+  "~~~~~~~~~~~~~~~~~~+++++++++++++++++++++++++++~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~++~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "buildings": [
+  {
+   "id": "lw_lantern_hall",
+   "name": "Lantern Hall",
+   "x": 3,
+   "y": 4,
+   "w": 8,
+   "h": 3,
+   "doors": [
+    [
+     7,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "lw_inn",
+   "name": "The Wick Inn",
+   "x": 18,
+   "y": 4,
+   "w": 7,
+   "h": 3,
+   "doors": [
+    [
+     21,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "lw_sedge",
+   "name": "Sedge's Home",
+   "x": 34,
+   "y": 5,
+   "w": 4,
+   "h": 2,
+   "doors": [
+    [
+     36,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "lw_clinic",
+   "name": "Clinic Boat",
+   "x": 4,
+   "y": 10,
+   "w": 5,
+   "h": 2,
+   "doors": [
+    [
+     6,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "lw_mart",
+   "name": "Mart Boat",
+   "x": 36,
+   "y": 10,
+   "w": 5,
+   "h": 2,
+   "doors": [
+    [
+     38,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "lw_juniper",
+   "name": "Juniper's Home",
+   "x": 4,
+   "y": 20,
+   "w": 4,
+   "h": 2,
+   "doors": [
+    [
+     6,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "lw_house_a",
+   "name": "A Stilt House",
+   "x": 10,
+   "y": 20,
+   "w": 4,
+   "h": 2,
+   "doors": [
+    [
+     12,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "lw_ferry",
+   "name": "Ferry House",
+   "x": 18,
+   "y": 20,
+   "w": 5,
+   "h": 2,
+   "doors": [
+    [
+     20,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "lw_house_b",
+   "name": "A Stilt House",
+   "x": 28,
+   "y": 20,
+   "w": 4,
+   "h": 2,
+   "doors": [
+    [
+     30,
+     21
+    ]
+   ]
+  }
+ ],
+ "warps": [
+  {
+   "x": 0,
+   "y": 12,
+   "kind": "step",
+   "to": "mire_path",
+   "spawn": "from_lanternwick",
+   "quiet": true
+  },
+  {
+   "x": 0,
+   "y": 13,
+   "kind": "step",
+   "to": "mire_path",
+   "spawn": "from_lanternwick",
+   "quiet": true
+  },
+  {
+   "x": 7,
+   "y": 6,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_hall",
+   "spawn": "entrance"
+  },
+  {
+   "x": 21,
+   "y": 6,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_inn",
+   "spawn": "entrance"
+  },
+  {
+   "x": 36,
+   "y": 6,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_sedge",
+   "spawn": "entrance"
+  },
+  {
+   "x": 6,
+   "y": 11,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_clinic",
+   "spawn": "entrance"
+  },
+  {
+   "x": 38,
+   "y": 11,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_mart",
+   "spawn": "entrance"
+  },
+  {
+   "x": 6,
+   "y": 21,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_juniper",
+   "spawn": "entrance"
+  },
+  {
+   "x": 20,
+   "y": 21,
+   "kind": "door",
+   "dir": "up",
+   "to": "lanternwick_ferry",
+   "spawn": "entrance"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   1,
+   12,
+   "right"
+  ],
+  "from_mire": [
+   1,
+   12,
+   "right"
+  ],
+  "from_hall": [
+   7,
+   7,
+   "down"
+  ],
+  "from_inn": [
+   21,
+   7,
+   "down"
+  ],
+  "from_sedge": [
+   36,
+   7,
+   "down"
+  ],
+  "from_clinic": [
+   6,
+   12,
+   "down"
+  ],
+  "from_mart": [
+   38,
+   12,
+   "down"
+  ],
+  "from_juniper": [
+   6,
+   22,
+   "down"
+  ],
+  "from_ferry": [
+   20,
+   22,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "lw_town_sign",
+   "cells": [
+    [
+     2,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "lw_tree_plaque",
+   "cells": [
+    [
+     24,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "lw_pier_sign",
+   "cells": [
+    [
+     34,
+     24
+    ]
+   ]
+  },
+  {
+   "id": "lw_south_sign",
+   "cells": [
+    [
+     21,
+     29
+    ]
+   ]
+  },
+  {
+   "id": "lw_river_sign",
+   "cells": [
+    [
+     24,
+     2
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "lw_oona",
+   "sprite": "kogane_elder",
+   "x": 9,
+   "y": 8,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "lw_corwin",
+   "sprite": "mayor",
+   "x": 26,
+   "y": 14,
+   "facing": "left",
+   "move": "look"
+  },
+  {
+   "id": "lw_marisol",
+   "sprite": "kogane_fisher",
+   "x": 43,
+   "y": 24,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "lw_sedge",
+   "sprite": "fisher",
+   "x": 40,
+   "y": 8,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "lw_juniper",
+   "sprite": "kogane_kid2",
+   "x": 9,
+   "y": 23,
+   "facing": "right",
+   "move": "wander",
+   "radius": 2
+  },
+  {
+   "id": "lw_walker_baker",
+   "sprite": "shopper",
+   "x": 17,
+   "y": 12,
+   "facing": "right",
+   "move": "wander",
+   "radius": 3
+  },
+  {
+   "id": "lw_walker_singer",
+   "sprite": "girl",
+   "x": 27,
+   "y": 11,
+   "facing": "down",
+   "move": "wander",
+   "radius": 2
+  },
+  {
+   "id": "lw_walker_painter",
+   "sprite": "kogane_painter",
+   "x": 33,
+   "y": 22,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "lw_walker_twins",
+   "sprite": "kogane_student",
+   "x": 14,
+   "y": 7,
+   "facing": "down",
+   "move": "wander",
+   "radius": 2
+  },
+  {
+   "id": "lw_walker_guard",
+   "sprite": "kogane_gate",
+   "x": 23,
+   "y": 29,
+   "facing": "down",
+   "move": "still"
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_reality.png",
+   "x": 660,
+   "y": 236,
+   "show_if": "stone_awake_reality",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_space.png",
+   "x": 686,
+   "y": 258,
+   "show_if": "stone_awake_space",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_time.png",
+   "x": 712,
+   "y": 228,
+   "show_if": "stone_awake_time",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_mind.png",
+   "x": 740,
+   "y": 258,
+   "show_if": "stone_awake_mind",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_power.png",
+   "x": 766,
+   "y": 238,
+   "show_if": "stone_awake_power",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/tree_light_soul.png",
+   "x": 700,
+   "y": 284,
+   "show_if": "stone_awake_soul",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 35,
+   "y": 318,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 419,
+   "y": 318,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 483,
+   "y": 414,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 995,
+   "y": 414,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 963,
+   "y": 318,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 1411,
+   "y": 318,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 451,
+   "y": 254,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 995,
+   "y": 254,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 35,
+   "y": 158,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 1411,
+   "y": 158,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 675,
+   "y": 478,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 771,
+   "y": 478,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 67,
+   "y": 734,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 515,
+   "y": 734,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 1059,
+   "y": 734,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 1411,
+   "y": 798,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 675,
+   "y": 830,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/lamp_post_lit.png",
+   "x": 771,
+   "y": 830,
+   "show_if": "lw_relit"
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter4/props/fog_wall.png",
+   "x": 640,
+   "y": 976,
+   "blocks": [
+    [
+     22,
+     32
+    ],
+    [
+     23,
+     32
+    ]
+   ],
+   "hide_if": "lw_jun_memory",
+   "front": true
+  }
+ ]
+}

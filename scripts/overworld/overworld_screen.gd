@@ -1032,6 +1032,9 @@ func _on_enter() -> void:
 	if await ClockspireScenes.on_enter(main, self):   # Chapter 3's arrivals, Dio, the town waking, plaza moments
 		busy = false
 		return
+	if await LanternScenes.on_enter(main, self):   # Chapter 4's arrivals: the Mire Path, Lanternwick at dusk
+		busy = false
+		return
 	if await CreatorScenes.on_enter(main, self):   # the first look round the Margin
 		busy = false
 		return

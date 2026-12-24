@@ -240,7 +240,9 @@
     60,
     48
    ],
-   "links": [],
+   "links": [
+    "lanternwick"
+   ],
    "locked": "cs_jun_left",
    "blurb": "Boardwalks over black water, south of Sable Ink Cave. Follow gold. Never blue.",
    "spots": [
@@ -250,6 +252,33 @@
     "Lanternwick's west gate"
    ],
    "rift_spawn": "from_cave"
+  },
+  {
+   "id": "lanternwick",
+   "name": "Lanternwick",
+   "kind": "town",
+   "world": [
+    404,
+    516
+   ],
+   "rect": [
+    372,
+    492,
+    64,
+    48
+   ],
+   "links": [],
+   "locked": "lw_arrival_seen",
+   "blurb": "A town on stilts over a lagoon. Every lantern is somebody, and half of them are grey.",
+   "spots": [
+    "The Lantern Tree",
+    "The Lantern Hall",
+    "The Wick Inn",
+    "Clinic Boat",
+    "Mart Boat",
+    "Ferry Pier"
+   ],
+   "rift_spawn": "from_mire"
   }
  ]
 }

@@ -349,19 +349,57 @@
      ]
     },
     {
-     "id": "next",
-     "goal": "Follow the gold lanterns through the fog to Lanternwick's west gate. (More of Chapter 4 is on the way.)",
-     "log": "",
+     "id": "fog_bank",
+     "goal": "Follow the gold lanterns through the fog to Lanternwick's west gate.",
+     "log": "You followed gold through the Fog Bank and reached Lanternwick.",
      "where": "mire_path",
      "marker": {
       "map": "mire_path",
       "cell": [
        24,
-       37
+       38
       ]
      },
      "show": [
       "used_still"
+     ],
+     "done": [
+      "visited:lanternwick"
+     ]
+    },
+    {
+     "id": "oona",
+     "goal": "Half of Lanternwick's lanterns are grey. Talk to Granny Oona outside the Lantern Hall.",
+     "log": "Granny Oona asked you to bring back three lights that drifted onto the lagoon.",
+     "where": "lanternwick",
+     "marker": {
+      "map": "lanternwick",
+      "cell": [
+       9,
+       8
+      ]
+     },
+     "show": [
+      "visited:lanternwick"
+     ],
+     "done": [
+      "lw_lights_quest"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "Marisol rows out to the lost lights after dark, from the pier. (The night ferry is coming in the next part of Chapter 4.)",
+     "log": "",
+     "where": "lanternwick",
+     "marker": {
+      "map": "lanternwick",
+      "cell": [
+       43,
+       24
+      ]
+     },
+     "show": [
+      "lw_lights_quest"
      ],
      "end": true
     }

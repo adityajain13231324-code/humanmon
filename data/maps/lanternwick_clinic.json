@@ -1,0 +1,80 @@
+{
+ "id": "lanternwick_clinic",
+ "name": "Clinic Boat",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter4/rooms/lanternwick_clinic_ground.png",
+ "above": "res://assets/overworld/chapter4/rooms/lanternwick_clinic_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "###..........###",
+  "###...###....###",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "##............##",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_clinic"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_clinic"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [],
+ "npcs": [
+  {
+   "id": "lw_fenna",
+   "sprite": "nurse",
+   "x": 7,
+   "y": 4,
+   "facing": "down",
+   "move": "still"
+  }
+ ],
+ "counters": [
+  [
+   7,
+   5
+  ]
+ ]
+}

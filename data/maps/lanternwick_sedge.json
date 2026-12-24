@@ -1,0 +1,93 @@
+{
+ "id": "lanternwick_sedge",
+ "name": "Sedge's Home",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "lanternwick",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter4/rooms/lanternwick_sedge_ground.png",
+ "above": "res://assets/overworld/chapter4/rooms/lanternwick_sedge_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "####........##.#",
+  "#...........##.#",
+  "#..............#",
+  "#......##......#",
+  "#..............#",
+  "##...........#.#",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_sedge"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "lanternwick",
+   "spawn": "from_sedge"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "lw_sedge_net",
+   "cells": [
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "lw_sedge_cat",
+   "sprite": "haven_cat",
+   "x": 9,
+   "y": 8,
+   "facing": "down",
+   "move": "wander",
+   "radius": 1
+  }
+ ]
+}
