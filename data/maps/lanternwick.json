@@ -303,6 +303,11 @@
    12,
    "right"
   ],
+  "from_lagoon": [
+   42,
+   24,
+   "left"
+  ],
   "from_hall": [
    7,
    7,

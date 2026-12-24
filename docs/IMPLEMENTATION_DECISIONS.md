@@ -1198,5 +1198,9 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   (`w // 2`), and the kit draws each door there. The Lantern Tree's lights are one overlay per Stone with
   `show_if: stone_awake_<stone>`, so they light the moment a Stone wakes and need no new code. Lanternwick's arrival
   scene lives in `scripts/story/lantern_scenes.gd`, called after Chapter 3's from `_on_enter`.
-- The night ferry is not built yet, so Marisol says so in one bracketed line once Oona's quest is given, and the
-  Journal's end step says the same. Both go when the Lantern Lagoon is built.
+- **The Lantern Lagoon:** the "ferry game" in the plan is the trip itself plus the lagoon's three lights, each behind a
+  different power (none, STEP, STILL), so the lagoon is a small test of everything you've learned. Marisol's ferry is a
+  new talk event `ferry` ("ask", "to", "spawn", "ride" lines): a fade to night blue, the ride lines, a quiet warp. The
+  lagoon is drawn at night in its own colours; it isn't tied to the clock, so you never have to wait for dark.
+  "All three lights found" is one flag set by `LanternScenes.after_flags` whenever a talk sets flags, because a talk
+  can only test single flags (`event_if`). Jun's fourth battle uses the usual `route_battle` + `leaves`, like Clockspire.

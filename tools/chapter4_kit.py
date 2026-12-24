@@ -702,6 +702,88 @@ def lagoon_chart():
     return img
 
 
+# ================================================================== the Lantern Lagoon
+
+def lost_light_sheet():
+    """A lost light from Lanternwick: a small warm lantern-flame bobbing over the water, as a 3 x 4 'person' sheet
+    (32 x 48 frames) so the map can show it as someone you walk up to."""
+    sheet = new(3 * T, 4 * 48)
+    for row in range(4):
+        for col in range(3):
+            f = new(T, 48)
+            bob = [0, -2, -1][col]
+            glow(f, 16, 26 + bob, 15, GOLD[3], 150)
+            d = ImageDraw.Draw(f)
+            d.polygon([(16, 14 + bob), (22, 26 + bob), (16, 34 + bob), (10, 26 + bob)], fill=GOLD[3])
+            d.polygon([(16, 19 + bob), (19, 26 + bob), (16, 31 + bob), (13, 26 + bob)], fill=GOLD[4])
+            d.point((16, 26 + bob), fill=(255, 255, 255, 255))
+            ellipse(d, 9, 41, 14, 4, GOLD[2][:3] + (90,))                       # its reflection on the water
+            sheet.alpha_composite(f, (col * T, row * 48))
+    return sheet
+
+
+def flick_sheet():
+    """Flick, the fading lantern-spirit hero: a little lantern body with a flame for a head and two stubby legs,
+    as a 3 x 4 walking sheet (down, left, right, up). He's a bit see-through: he's fading."""
+    sheet = new(3 * T, 4 * 48)
+    for row in range(4):
+        for col in range(3):
+            f = new(T, 48)
+            d = ImageDraw.Draw(f)
+            hop = [0, -2, 0][col]
+            legs = [(-2, 2), (0, 0), (2, -2)][col]
+            glow(f, 16, 22 + hop, 12, GOLD[3], 110)
+            d = ImageDraw.Draw(f)
+            # legs
+            rect(d, 12 + legs[0], 38 + hop, 3, 6, SOOTIRON[1])
+            rect(d, 18 + legs[1], 38 + hop, 3, 6, SOOTIRON[1])
+            # lantern body
+            rect(d, 9, 25 + hop, 14, 14, INK)
+            rect(d, 10, 26 + hop, 12, 12, GOLD[3])
+            rect(d, 12, 28 + hop, 8, 8, GOLD[4])
+            rect(d, 9, 24 + hop, 14, 2, SOOTIRON[2])
+            rect(d, 9, 38 + hop, 14, 2, SOOTIRON[2])
+            # flame head with eyes (none on the back)
+            d.polygon([(16, 8 + hop), (23, 19 + hop), (16, 25 + hop), (9, 19 + hop)], fill=hexc('f08a2a'))
+            d.polygon([(16, 12 + hop), (20, 19 + hop), (16, 23 + hop), (12, 19 + hop)], fill=GOLD[3])
+            if row != 3:
+                ex = {0: (13, 18), 1: (11, 17), 2: (16, 17)}[row]
+                if row == 0:
+                    d.point((ex[0], ex[1] + hop), fill=INK)
+                    d.point((ex[0] + 5, ex[1] + hop), fill=INK)
+                else:
+                    d.point((ex[0] + 2, ex[1] + hop), fill=INK)
+            # fading: knock the whole sprite back a little
+            a = f.getchannel('A').point(lambda v: int(v * 0.85))
+            f.putalpha(a)
+            sheet.alpha_composite(f, (col * T, row * 48))
+    return sheet
+
+
+def lily_whirl_frames():
+    """The STILL crossing in the lagoon: a raft of lily pads spun round and round by a little whirlpool, two cells
+    across. 8 frames, 96 x 64 each (the two cells it covers sit in the middle: x 16 to 80, y 16 to 48)."""
+    fw, fh = 96, 64
+    sheet = new(fw * 8, fh)
+    r = rng('whirl')
+    pads = [(r.uniform(0, 6.28), r.uniform(6, 22), r.randint(9, 13)) for _ in range(9)]
+    for i in range(8):
+        f = new(fw, fh)
+        d = ImageDraw.Draw(f)
+        for k in range(4):                                       # the spinning water
+            rad = 30 - k * 6
+            d.arc([48 - rad - 10, 32 - rad * 0.55, 48 + rad + 10, 32 + rad * 0.55], i * 45 + k * 60, i * 45 + k * 60 + 200,
+                  fill=WISP[2][:3] + (150,) if k % 2 else BOG[4][:3] + (200,), width=2)
+        for (a0, rr, w) in pads:
+            a = a0 + i * 0.785
+            x, y = 48 + math.cos(a) * rr * 1.5, 32 + math.sin(a) * rr * 0.6
+            ellipse(d, int(x - w / 2), int(y - w / 3) + 1, w, int(w * 0.66), MOSS[0])
+            ellipse(d, int(x - w / 2), int(y - w / 3), w, int(w * 0.66), MOSS[3])
+            hline(d, int(x - w / 4), int(y - w / 6), max(2, w // 3), MOSS[4])
+        sheet.alpha_composite(f, (i * fw, 0))
+    return sheet
+
+
 def fog_texture():
     """A soft, tiling fog texture (128 x 128): blurred noise, white with a green-grey tint, mostly see-through."""
     import random
@@ -771,6 +853,7 @@ def make_props():
         **{'tree_light_' + s: tree_light(s) for s in STONE_ORDER},
         'lantern_shelf_a': lantern_shelf(3, 0), 'lantern_shelf_b': lantern_shelf(2, 1),
         'frog_tank': frog_tank(), 'net_wall': net_wall(), 'lagoon_chart': lagoon_chart(),
+        'lily_whirl': lily_whirl_frames(), 'flick_preview': flick_sheet(), 'lost_light_preview': lost_light_sheet(),
     }
 
 
@@ -780,6 +863,9 @@ def main():
         save(img, name)
     os.makedirs(FIELD, exist_ok=True)
     fog_texture().save(os.path.join(FIELD, 'mire_fog.png'))
+    people = os.path.join(ROOT, 'assets', 'overworld', 'people')
+    lost_light_sheet().save(os.path.join(people, 'lost_light.png'))
+    flick_sheet().save(os.path.join(people, 'flick.png'))
     contact_sheet(props)
     print('chapter 4 kit: %d props' % len(props))
 

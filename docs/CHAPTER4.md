@@ -30,8 +30,7 @@ for later, works from here on.
 3. **Lanternwick** (`lanternwick`, 46 x 38). First visit (`lw_arrival_seen`): the camera runs over the stilt town at
    dusk, the Lantern Tree and the grey lanterns, and Granny Oona explains: every lantern is somebody, and when one goes
    grey its person forgets something. Talk to her by the Lantern Hall and she asks you to bring back three lights that
-   drifted onto the lagoon (`lw_lights_quest`). Marisol on the pier rows out to them after dark: that's the edge of the
-   story so far.
+   drifted onto the lagoon (`lw_lights_quest`).
    - **The Lantern Tree** in the Festival Square: six big lanterns, one per Stone, each lit (an overlay) once its Stone
      is awake (`stone_awake_<stone>`). Reality, Space and Time are lit when you arrive.
    - Street lamps are grey until the town is relit (`lw_relit`, an overlay per lamp).
@@ -42,11 +41,19 @@ for later, works from here on.
      Inn (Innkeeper Rue, rest; a quiet stranger in a trenchcoat), Sedge's home (and his cat), the Clinic Boat (Nurse
      Fenna heals), the Mart Boat (Clerk Hesper, shop `lanternwick`), Juniper's home (the frog tank) and the Ferry House
      (Marisol's chart of the lagoon). Two houses stay shut.
+4. **The Lantern Lagoon** (`lantern_lagoon`, 36 x 28, at night). Marisol rows you out from the pier (talk event
+   `ferry`, `rode_ferry`) and back. Three lost lights bob on the water (`lw_lost_light_1..3`): one you walk to, one past
+   a sunk boardwalk (STEP), one past a raft of lily pads spinning on a whirlpool (STILL). With all three,
+   `lw_lights_found` is set (`LanternScenes.after_flags`). **Flick**, the fading lantern-spirit, sits on the boardwalk
+   (`flick_met`). **Jun** waits on the far north islet; once you have the lights he battles you (Lv 30: Edward Elric,
+   Spider-Man, Flash, Batman; `rival_jun_3_won`), then his own light shows his family leaving the house on the hill,
+   he tells you the Warden is in the Mirror Grove and walks off (`lw_jun_memory`: the fog wall in town lifts).
+   Back in town, Oona lights three lanterns with them and gives two Big Potions and a Clear Charm
+   (`lw_lights_returned`). The Mirror Grove is the edge of the story so far.
 
 ## Still to build (order from the plan)
 
-The Lantern Lagoon (night ferry, lost lights, Flick, Jun's memory and rival
-battle 4); the Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
+The Sunken Chapel and Swamp Thing's trust test; the nine new heroes (Flick, Swamp Thing, Constantine,
 Ichigo, Link, Raven, Zatanna, Rengoku, Aizen); the Mirror Grove (Fog Maze, Mirror Hall, Warden's Pool); the Lantern
 Warden (double battle with a Reflection of your lead, Lantern Draw) and GLOW; the relighting and the Chapter 5 hook;
 side quests, STILL and GLOW spots in old places, the Lantern Festival; music and sounds; `tests/chapter4_balance.gd`.
@@ -56,7 +63,8 @@ side quests, STILL and GLOW spots in old places, the Lantern Festival; music and
 - Scenes: `scripts/story/lantern_scenes.gd` (the Mire Path's first look, Lanternwick at dusk).
 - STILL: `scripts/overworld/still_things.gd`, map field `still_things`. Fog: `scripts/overworld/mire_fog.gd`, map field
   `fog`. Art: `tools/chapter4_kit.py`, `tools/make_mire_path.py`, `tools/add_chapter4_cave.py`, `tools/make_lanternwick.py`,
-  `tools/make_lanternwick_rooms.py`. Words:
+  `tools/make_lanternwick_rooms.py`, `tools/make_lantern_lagoon.py`. Flick's and the lost lights' walk sheets
+  (`assets/overworld/people/flick.png`, `lost_light.png`) are drawn by the kit too. Words:
   `data/story/chapter4_dialogue.json`. Rules and reasons: IMPLEMENTATION_DECISIONS "Chapter 4 start".
 - Stand-ins until the owner's assets are in: battle backdrop `deep_forest` for the Mire Path; music `mire_path`
   falls back to `windline_ridge`; Lanternwick's backdrop is `town_night` and its music `lanternwick` falls back to
@@ -68,4 +76,6 @@ side quests, STILL and GLOW spots in old places, the Lantern Festival; music and
 `tests/chapter4_test.gd`: the maps load and join up (with STEP and STILL), the gate blocks without STILL, STILL frees
 it and waits for you to step off, the fog's cycle and reach, the cave gap and its sketch, the walk down the Drowned
 Stair, Moss, the Journal from Chapter 3 into Chapter 4, the world map places; Lanternwick joins up, every door opens
-its room and leads back, the Lantern Tree's six lights, the fog wall, the arrival scene, Oona's quest and the clinic.
+its room and leads back, the Lantern Tree's six lights, the fog wall, the arrival scene, Oona's quest and the clinic;
+the lagoon joins up and each light needs its own trick (walk, STEP, STILL), the ferry both ways, Flick, a light picked
+up, STILL on the lily raft, Jun waiting for your lights, and the Journal through to the Mirror Grove.

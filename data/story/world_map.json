@@ -267,7 +267,9 @@
     64,
     48
    ],
-   "links": [],
+   "links": [
+    "lantern_lagoon"
+   ],
    "locked": "lw_arrival_seen",
    "blurb": "A town on stilts over a lagoon. Every lantern is somebody, and half of them are grey.",
    "spots": [
@@ -279,6 +281,29 @@
     "Ferry Pier"
    ],
    "rift_spawn": "from_mire"
+  },
+  {
+   "id": "lantern_lagoon",
+   "name": "Lantern Lagoon",
+   "kind": "site",
+   "world": [
+    452,
+    548
+   ],
+   "rect": [
+    430,
+    530,
+    44,
+    36
+   ],
+   "links": [],
+   "locked": "rode_ferry",
+   "blurb": "Black water east of Lanternwick, where lost lights drift at night. Only Marisol's ferry goes there.",
+   "spots": [
+    "The lagoon dock",
+    "The lily whirlpool",
+    "Jun's islet"
+   ]
   }
  ]
 }

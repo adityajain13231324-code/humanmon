@@ -257,7 +257,7 @@ def write_map():
         terrain[y][x] = '+'
     old = json.load(open(MAP, encoding='utf-8')) if os.path.exists(MAP) else {}
     warps = [{'x': 0, 'y': y, 'kind': 'step', 'to': 'mire_path', 'spawn': 'from_lanternwick', 'quiet': True} for y in GATE_ROWS]
-    spawns = {'entrance': [1, 12, 'right'], 'from_mire': [1, 12, 'right']}
+    spawns = {'entrance': [1, 12, 'right'], 'from_mire': [1, 12, 'right'], 'from_lagoon': [42, 24, 'left']}
     buildings = []
     for b in BUILDINGS:
         bid, _p, x, y, w, h, room, name = b

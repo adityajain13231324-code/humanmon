@@ -387,9 +387,9 @@
      ]
     },
     {
-     "id": "next",
-     "goal": "Marisol rows out to the lost lights after dark, from the pier. (The night ferry is coming in the next part of Chapter 4.)",
-     "log": "",
+     "id": "ferry",
+     "goal": "Ask Marisol on the pier to row you out to the lost lights.",
+     "log": "Marisol rowed you out onto the Lantern Lagoon.",
      "where": "lanternwick",
      "marker": {
       "map": "lanternwick",
@@ -400,6 +400,75 @@
      },
      "show": [
       "lw_lights_quest"
+     ],
+     "done": [
+      "visited:lantern_lagoon"
+     ]
+    },
+    {
+     "id": "lights",
+     "goal": "Find the three lost lights bobbing on the lagoon.",
+     "log": "You found all three lost lights.",
+     "where": "lantern_lagoon",
+     "show": [
+      "visited:lantern_lagoon"
+     ],
+     "done": [
+      "lw_lights_found"
+     ]
+    },
+    {
+     "id": "jun_memory",
+     "goal": "Jun is standing on the far north islet, holding a light of his own.",
+     "log": "Jun's light was his own memory: his family leaving the house on the hill. He says the Warden is in the Mirror Grove.",
+     "where": "lantern_lagoon",
+     "marker": {
+      "map": "lantern_lagoon",
+      "cell": [
+       17,
+       4
+      ]
+     },
+     "show": [
+      "lw_lights_found"
+     ],
+     "done": [
+      "lw_jun_memory"
+     ]
+    },
+    {
+     "id": "lights_home",
+     "goal": "Take the lights home to Granny Oona.",
+     "log": "Three lanterns flared gold, and their people remembered.",
+     "where": "lanternwick",
+     "marker": {
+      "map": "lanternwick",
+      "cell": [
+       9,
+       8
+      ]
+     },
+     "show": [
+      "lw_jun_memory"
+     ],
+     "done": [
+      "lw_lights_returned"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "The fog on the south boardwalk has thinned. The Mirror Grove is past it. (The Mirror Grove is coming in the next part of Chapter 4.)",
+     "log": "",
+     "where": "lanternwick",
+     "marker": {
+      "map": "lanternwick",
+      "cell": [
+       22,
+       33
+      ]
+     },
+     "show": [
+      "lw_lights_returned"
      ],
      "end": true
     }

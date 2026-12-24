@@ -219,6 +219,46 @@ func town_data_test() -> void:
 	check(Journal.region_of("lanternwick_inn") == "lanternwick" and not Journal.place("lanternwick").is_empty(), "Lanternwick and its rooms are on the world map")
 
 
+func lagoon_data_test() -> void:
+	var text := StoryText.load_file()
+	var lg := TownMap.load_file(PATH % "lantern_lagoon")
+	check(Story.MAPS.has("lantern_lagoon") and lg.errors.is_empty() and text.check_map(lg).is_empty(), "the Lantern Lagoon loads and everyone on it has lines (%s)" % str(lg.errors + text.check_map(lg)))
+	var start := Vector2i(int(lg.spawn("from_ferry")[0]), int(lg.spawn("from_ferry")[1]))
+	var reach := reachable(lg, start, {})
+	var lonely := 0
+	for y in lg.height:
+		for x in lg.width:
+			if not lg.is_blocked(Vector2i(x, y)) and not reach.has(Vector2i(x, y)):
+				lonely += 1
+	check(lonely == 0, "every walkable cell of the lagoon joins up (%d cut off)" % lonely)
+	for n: Dictionary in lg.npcs:
+		check(not lg.is_blocked(Vector2i(int(n["x"]), int(n["y"]))), "%s stands on a walkable cell" % n["id"])
+	# each light needs its own trick: walk, STEP, STILL
+	var still_cells := {}
+	for c: Array in lg.still_things[0]["cells"]:
+		still_cells[Vector2i(int(c[0]), int(c[1]))] = true
+	var gap_cells := {}
+	for c: Array in lg.step_gaps[0]["cells"]:
+		gap_cells[Vector2i(int(c[0]), int(c[1]))] = true
+	for c in still_cells:
+		lg.set_blocked(c, true)
+	for c in gap_cells:
+		lg.set_blocked(c, true)
+	var walk_only := reachable(lg, start, {})
+	check(walk_only.has(Vector2i(5, 19)), "the west light can be walked to")
+	check(not walk_only.has(Vector2i(30, 17)) and reachable(lg, start, gap_cells).has(Vector2i(30, 17)), "the east light needs STEP")
+	check(not walk_only.has(Vector2i(4, 5)) and reachable(lg, start, still_cells).has(Vector2i(4, 5)), "the north-west light needs STILL")
+	check(str(text.pick_talk("lw_marisol", {"lw_lights_quest": true}).get("event", "")) == "ferry", "Marisol rows you out once Oona asks")
+	check(str(text.pick_talk("lagoon_marisol", {}).get("to", "")) == "lanternwick", "and rows you back")
+	var lw := TownMap.load_file(PATH % "lanternwick")
+	check(lw.spawns.has("from_lagoon"), "Lanternwick has a spot on the pier for the ferry")
+	check(text.pick_talk("lw_oona", {"lw_lights_found": true}).get("set", []).has("lw_lights_returned"), "Oona takes the lights home")
+	var enc: Dictionary = {}
+	for e: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://data/encounters/encounters.json")) as Dictionary)["encounters"]:
+		enc[str(e["id"])] = e
+	check(enc.has("lagoon_jun") and (enc["lagoon_jun"]["enemies"] as Array).size() == 4, "Jun's fourth battle has four heroes")
+
+
 func journal_test() -> void:
 	var s := Story.new_story("J4")
 	# everything before Chapter 3's last step is done
@@ -250,7 +290,17 @@ func journal_test() -> void:
 	Story.note_visit(s, "lanternwick")
 	check(Journal.next_step(s).get("id") == "oona", "in Lanternwick, Granny Oona")
 	Story.set_flag(s, "lw_lights_quest")
-	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "after Oona, the edge of Chapter 4 so far (the night ferry)")
+	check(Journal.next_step(s).get("id") == "ferry", "after Oona, Marisol's ferry")
+	Story.note_visit(s, "lantern_lagoon")
+	check(Journal.next_step(s).get("id") == "lights", "on the lagoon, find the three lights")
+	for f in LanternScenes.LIGHTS:
+		Story.set_flag(s, f)
+	LanternScenes.after_flags(s)
+	check(Story.has(s, "lw_lights_found") and Journal.next_step(s).get("id") == "jun_memory", "all three lights found: Jun's memory")
+	Story.set_flag(s, "lw_jun_memory")
+	check(Journal.next_step(s).get("id") == "lights_home", "then take the lights home")
+	Story.set_flag(s, "lw_lights_returned")
+	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 so far (the Mirror Grove)")
 
 
 func cave_test() -> void:
@@ -332,6 +382,32 @@ func mire_test() -> void:
 	check(clinic != null, "the clinic boat's door opens")
 
 
+func lagoon_live_test() -> void:
+	var w := await setup("lanternwick", "from_lagoon")
+	check(w != null, "Lanternwick's pier opens")
+	if w == null:
+		return
+	Story.set_flag(story, "lw_lights_quest")
+	await face_and_use(w, Vector2i(42, 24), "right", 0)
+	var lg := await ready_at("lantern_lagoon")
+	check(lg != null and Story.has(story, "rode_ferry"), "Marisol rows you out to the Lantern Lagoon")
+	if lg == null:
+		return
+	check(lg.player.cell == Vector2i(17, 25), "you step off at the lagoon dock")
+	var said := await face_and_use(lg, Vector2i(18, 20), "up")
+	check(said.contains("still here") and Story.has(story, "flick_met"), "Flick: I'm still here. I think.")
+	await face_and_use(lg, Vector2i(6, 19), "left")
+	check(Story.has(story, "lw_lost_light_1") and not lg.npcs.has("lw_lost_light_1"), "you pick up the first lost light")
+	# STILL the lily whirlpool and walk over it
+	var still: StillThings = lg.get("_still")
+	check(still != null and lg.map.is_blocked(Vector2i(9, 8)), "the lily raft spins, so you can't step on it")
+	await face_and_use(lg, Vector2i(10, 8), "left")
+	check(still.is_frozen("lagoon_whirl") and not lg.map.is_blocked(Vector2i(9, 8)), "STILL holds the lily raft")
+	# Jun waits until you have all three lights
+	said = await face_and_use(lg, Vector2i(17, 4), "up")
+	check(said.contains("Find your lights") and main.get("current") == lg, "Jun won't battle before you have your lights")
+
+
 func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	Engine.time_scale = 6.0
@@ -357,9 +433,11 @@ func run() -> void:
 	main.set("wild_spawns", false)
 	data_test()
 	town_data_test()
+	lagoon_data_test()
 	journal_test()
 	await cave_test()
 	await mire_test()
+	await lagoon_live_test()
 	main.queue_free()
 	await process_frame
 	for p in [file, file + ".bak"]:

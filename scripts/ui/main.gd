@@ -2131,7 +2131,7 @@ const ARENA_BACKGROUNDS := {"first_fight": "hopewell", "blot_pair": "meadow", "b
 const STORY_BACKGROUNDS := {"windline_ridge": "windline_ridge", "sable_ink_cave": "sable_ink_cave", "kogane_crossing": "kogane_street",
 		"kogane_bamboo_grove": "bamboo_grove", "windline_cable_trail": "windline_ridge", "skystep_haven": "windline_ridge",
 		"skysteps": "skysteps", "north_rail": "north_rail", "clockspire": "clockspire", "stopped_tower": "stopped_tower",
-		"stopped_tower_top": "stopped_tower", "mire_path": "deep_forest", "lanternwick": "town_night"}
+		"stopped_tower_top": "stopped_tower", "mire_path": "deep_forest", "lanternwick": "town_night", "lantern_lagoon": "town_night"}
 
 
 ## Maps whose wild heroes fight to their own song (the owner's Flow "Wild Gears" in Chapter 3). Others use "battle".

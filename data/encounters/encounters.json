@@ -520,6 +520,19 @@
    ],
    "description": "Two ink Blots that lure travellers off the boardwalk with a blue light.",
    "story_only": true
+  },
+  {
+   "id": "lagoon_jun",
+   "trainer": "Jun",
+   "name": "Rival Jun",
+   "enemies": [
+    "edward_elric",
+    "spider_man",
+    "flash",
+    "batman"
+   ],
+   "description": "Jun's fourth battle, on the Lantern Lagoon at night, with a memory in his hand.",
+   "story_only": true
   }
  ]
 }

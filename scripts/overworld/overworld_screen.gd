@@ -1843,6 +1843,7 @@ func _talk(a: Actor) -> void:
 	for f in entry.get("set", []):
 		Story.set_flag(story, str(f))
 	if not (entry.get("set", []) as Array).is_empty():
+		LanternScenes.after_flags(story)   # Chapter 4: all three lost lights found
 		_place_npcs_for_flags()   # a talk that moves the story shows it at once (Kenta's posts, Sumi's bridge, the cart)
 		if (entry.get("set", []) as Array).has("rail_span3_fixed"):
 			_sfx("ch3_cart_roll")
@@ -1855,6 +1856,9 @@ func _talk(a: Actor) -> void:
 			await _inn_rest(a, entry)
 		"ropeway_ride":
 			if await _ropeway_ride(a, entry):
+				return
+		"ferry":
+			if await _ferry_ride(a, entry):
 				return
 		"heal":
 			# Mom's rest, or a place's own (the Kogane bathhouse soak says its own "heal_lines").
@@ -1912,6 +1916,28 @@ func _ropeway_ride(a: Actor, entry: Dictionary) -> bool:
 	_flash.color.a = 1.0
 	ride.queue_free()
 	Story.set_flag(story, "rode_ropeway")
+	await _warp({"to": str(entry.get("to", "")), "spawn": str(entry.get("spawn", "entrance")), "quiet": true})
+	return true
+
+
+## Marisol's ferry (Chapter 4): asks, rows you across in the dark and lands you on the other side. The talk entry
+## gives "to", "spawn", the question "ask" and the lines said on the way ("ride"). True when you went.
+func _ferry_ride(a: Actor, entry: Dictionary) -> bool:
+	var choice := await dialog.choose(["YES", "NOT YET"], 0, str(entry.get("ask", "Row across?")), text.npc_name(a.actor_id))
+	if choice != 0:
+		return false
+	_suspend_movement()
+	_sfx("splash")
+	if not _reduced_motion():
+		var dark := create_tween()
+		dark.tween_property(_flash, "color", Color(0.04, 0.06, 0.12, 1.0), 0.6)
+		await dark.finished
+	else:
+		_flash.color = Color(0.04, 0.06, 0.12, 1.0)
+	var ride: Array = entry.get("ride", [])
+	if not ride.is_empty():
+		await dialog.say(StoryText.fill_all(ride, _vars()))
+	Story.set_flag(story, "rode_ferry")
 	await _warp({"to": str(entry.get("to", "")), "spawn": str(entry.get("spawn", "entrance")), "quiet": true})
 	return true
 

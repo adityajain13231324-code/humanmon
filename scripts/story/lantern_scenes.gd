@@ -32,6 +32,19 @@ static func _end(main: Node, ow: Control) -> void:
 	ow.call("_save")
 
 
+const LIGHTS := ["lw_lost_light_1", "lw_lost_light_2", "lw_lost_light_3"]
+
+
+## After a talk sets flags: once all three lost lights are found, "lw_lights_found" (Jun's memory and the way home).
+static func after_flags(story: Dictionary) -> void:
+	if not Story.has(story, "lw_lights_found") and LIGHTS.all(func(f: String) -> bool: return Story.has(story, f)):
+		Story.set_flag(story, "lw_lights_found")
+
+
+static func lights_found(story: Dictionary) -> int:
+	return LIGHTS.filter(func(f: String) -> bool: return Story.has(story, f)).size()
+
+
 ## Called from OverworldScreen._on_enter. Returns true when a scene played.
 static func on_enter(main: Node, ow: Control) -> bool:
 	var map: TownMap = ow.get("map")

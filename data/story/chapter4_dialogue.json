@@ -107,6 +107,34 @@
    "talk": [
     {
      "if": [
+      "lw_lights_returned"
+     ],
+     "lines": [
+      "Sedge tied his knot this morning. First try. Tilde's bread smells right again.",
+      "The rest won't come back while that thing in the Mirror Grove is feeding. Be careful in there, dear."
+     ]
+    },
+    {
+     "if": [
+      "lw_lights_found"
+     ],
+     "lines": [
+      "Oh. Oh, you found them. All three.",
+      "(Oona holds each light up to a grey lantern. One by one, three lanterns flare gold.)",
+      "Listen. Out on the pier, Sedge is laughing. He remembers his knot.",
+      "Take these. And thank you, traveller. You've given three people back a piece of themselves."
+     ],
+     "set": [
+      "lw_lights_returned"
+     ],
+     "event": "give",
+     "items": {
+      "big_potion": 2,
+      "clear_charm": 1
+     }
+    },
+    {
+     "if": [
       "lw_lights_quest"
      ],
      "lines": [
@@ -163,8 +191,15 @@
       "lw_lights_quest"
      ],
      "lines": [
-      "Oona's lights? They drift where the water's darkest. I'll row you out once the sun's down.",
-      "(The night ferry isn't ready yet. Come back in a later update!)"
+      "Oona's lights? They drift where the water's darkest. Hop in, I'll row you out."
+     ],
+     "event": "ferry",
+     "ask": "Row out to the lagoon?",
+     "to": "lantern_lagoon",
+     "spawn": "from_ferry",
+     "ride": [
+      "(Marisol pushes off. The town's lanterns shrink behind you, and the stars come out on the water.)",
+      "Marisol: Mind the blue ones. Gold is home."
      ]
     },
     {
@@ -345,6 +380,113 @@
      ]
     }
    ]
+  },
+  "lagoon_marisol": {
+   "name": "Marisol",
+   "talk": [
+    {
+     "lines": [
+      "Ready to go back?"
+     ],
+     "event": "ferry",
+     "ask": "Row back to Lanternwick?",
+     "to": "lanternwick",
+     "spawn": "from_lagoon",
+     "ride": [
+      "(The oars dip and creak. Lanternwick's lights grow bigger in the dark.)"
+     ]
+    }
+   ]
+  },
+  "lw_lost_light_1": {
+   "name": "Lost Light",
+   "talk": [
+    {
+     "lines": [
+      "A warm light bobs on the water, humming softly. It smells like fresh bread.",
+      "(You cup it in your hands. It settles there, warm.)"
+     ],
+     "set": [
+      "lw_lost_light_1"
+     ]
+    }
+   ]
+  },
+  "lw_lost_light_2": {
+   "name": "Lost Light",
+   "talk": [
+    {
+     "lines": [
+      "A warm light bobs over the sunk boardwalk. For a moment you hear someone singing a festival song.",
+      "(You cup it in your hands. The song goes quiet, waiting.)"
+     ],
+     "set": [
+      "lw_lost_light_2"
+     ]
+    }
+   ]
+  },
+  "lw_lost_light_3": {
+   "name": "Lost Light",
+   "talk": [
+    {
+     "lines": [
+      "A warm light, tangled in the reeds. In it you see two hands tying a fisherman's knot.",
+      "(You cup it in your hands. That's three.)"
+     ],
+     "set": [
+      "lw_lost_light_3"
+     ]
+    }
+   ]
+  },
+  "lagoon_flick": {
+   "name": "Flick",
+   "talk": [
+    {
+     "lines": [
+      "(A tiny lantern-spirit hops along the boardwalk. You can see the planks through him.)",
+      "I'm still here. I think.",
+      "(He flickers, hops onto the ferry's prow, and sits there like he's always been the figurehead.)"
+     ],
+     "set": [
+      "flick_met"
+     ]
+    }
+   ]
+  },
+  "lagoon_jun": {
+   "name": "Jun",
+   "talk": [
+    {
+     "if": [
+      "rival_jun_3_won"
+     ],
+     "lines": [
+      "Go on. I'll be fine."
+     ]
+    },
+    {
+     "if": [
+      "lw_lights_found"
+     ],
+     "lines": [
+      "[worried] You found yours. My crystal pulled one out too. It won't let go of it.",
+      "Battle me. I need to not think about it for a minute."
+     ]
+    },
+    {
+     "lines": [
+      "My crystal keeps tugging at the water. Find your lights. I'll be here."
+     ]
+    }
+   ],
+   "after_battle": [
+    "(The light in Jun's hand shows a house on a hill. People carry boxes out of it. A boy watches from the gate.)",
+    "[worried] That's our house. That's my family, leaving. I didn't remember any of it until tonight.",
+    "The fog south of town is thinnest where the trees are mirrors. Whatever's eating these lights is in there.",
+    "Don't follow me. Not yet."
+   ]
   }
  },
  "signs": {
@@ -415,6 +557,10 @@
   ],
   "lw_ferry_chart": [
    "Marisol's chart of the lagoon. Gold dots mark the lights. A note in the corner: NEVER BLUE."
+  ],
+  "lagoon_dock_sign": [
+   "LAGOON DOCK",
+   "Gold is home. Blue is not."
   ]
  },
  "doors": {
