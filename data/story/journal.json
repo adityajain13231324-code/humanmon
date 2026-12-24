@@ -287,10 +287,81 @@
     {
      "id": "next",
      "goal": "Jun found a gap at the back of Sable Ink Cave. It smells of marsh water...",
-     "log": "",
+     "log": "You found the gap behind the Ink Warden's pool, STEPped over it and went down the Drowned Stair.",
      "where": "sable_ink_cave",
      "show": [
       "cs_jun_left"
+     ],
+     "done": [
+      "visited:mire_path"
+     ],
+     "marker": {
+      "map": "sable_ink_cave",
+      "cell": [
+       7,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "chapter4",
+   "title": "Chapter 4: The Lantern Marsh",
+   "summary": "Down the Drowned Stair into the Lantern Marsh. A town of lanterns is going dark, and everyone who loses a light forgets something.",
+   "steps": [
+    {
+     "id": "reed_camp",
+     "goal": "Follow the Mire Path south. Someone has a fire going on the little island.",
+     "log": "Moss the reed-cutter patched up your team. Her one rule: follow gold, never blue.",
+     "where": "mire_path",
+     "marker": {
+      "map": "mire_path",
+      "cell": [
+       25,
+       8
+      ]
+     },
+     "show": [
+      "visited:mire_path"
+     ],
+     "done": [
+      "mire_moss_met"
+     ]
+    },
+    {
+     "id": "lantern_gate",
+     "goal": "An iron lantern swings across the boardwalk. Face it and hold time still.",
+     "log": "You used STILL to stop the swinging Lantern Gate.",
+     "where": "mire_path",
+     "marker": {
+      "map": "mire_path",
+      "cell": [
+       24,
+       12
+      ]
+     },
+     "show": [
+      "mire_moss_met"
+     ],
+     "done": [
+      "used_still"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "Follow the gold lanterns through the fog to Lanternwick's west gate. (More of Chapter 4 is on the way.)",
+     "log": "",
+     "where": "mire_path",
+     "marker": {
+      "map": "mire_path",
+      "cell": [
+       24,
+       37
+      ]
+     },
+     "show": [
+      "used_still"
      ],
      "end": true
     }

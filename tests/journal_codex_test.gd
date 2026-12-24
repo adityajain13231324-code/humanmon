@@ -131,6 +131,9 @@ func rules(db: ContentDB) -> void:
 		for to in p.get("links", []):
 			check(not Journal.place(str(to)).is_empty(), "map road %s -> %s goes somewhere" % [p["id"], to])
 		check(p.has("locked") or Story.MAPS.has(str(p["id"])), "map place %s is a real map" % p["id"])
+		if p.has("world"):   # off the painted board (Chapter 4 on): a spot on the world canvas instead
+			check(Rect2(Vector2.ZERO, WORLD_MAP.WORLD).grow(-24).has_point(WORLD_MAP.world_pos(p)), "map place %s sits on the world canvas" % p["id"])
+			continue
 		var land: Rect2 = WORLD_MAP.BOARD.grow(-8)
 		var at := Vector2(float(p["pos"][0]), float(p["pos"][1]))
 		check(land.grow(-12).has_point(at) and at.y + 36.0 <= land.end.y + 8.0, "map pin %s sits on the board with room for its name" % p["id"])

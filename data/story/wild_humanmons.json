@@ -1751,6 +1751,91 @@
     }
    ],
    "start_out": 1
+  },
+  "mire_path": {
+   "map": "mire_path",
+   "name": "Mire Path",
+   "max_out": 4,
+   "first_delay": 1.5,
+   "respawn": [
+    6,
+    11
+   ],
+   "stay": [
+    90,
+    150
+   ],
+   "level": [
+    24,
+    27
+   ],
+   "min_distance": 4,
+   "patches": [
+    [
+     10,
+     17,
+     7,
+     4
+    ],
+    [
+     31,
+     16,
+     7,
+     4
+    ],
+    [
+     17,
+     19,
+     5,
+     3
+    ]
+   ],
+   "start_out": 2,
+   "pool": [
+    {
+     "id": "tanjiro",
+     "weight": 30,
+     "mood": "shy"
+    },
+    {
+     "id": "raiden",
+     "weight": 22
+    },
+    {
+     "id": "deku",
+     "weight": 18
+    },
+    {
+     "id": "aerith_gainsborough",
+     "weight": 14,
+     "mood": "shy"
+    },
+    {
+     "id": "green_lantern",
+     "weight": 10,
+     "when": "night"
+    },
+    {
+     "id": "sub_zero",
+     "weight": 10
+    },
+    {
+     "id": "scorpion",
+     "weight": 8,
+     "when": "night",
+     "mood": "proud"
+    },
+    {
+     "id": "vergil",
+     "weight": 3,
+     "mood": "proud"
+    },
+    {
+     "id": "wonder_woman",
+     "weight": 7,
+     "visitor": true
+    }
+   ]
   }
  },
  "lines": {

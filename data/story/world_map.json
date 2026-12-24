@@ -120,7 +120,9 @@
     74,
     170
    ],
-   "links": [],
+   "links": [
+    "mire_path"
+   ],
    "blurb": "A cave where the star's ink pooled deepest.",
    "spots": [
     "The Ink Warden's pool"
@@ -223,6 +225,31 @@
     "Clock Garden"
    ],
    "rift_spawn": "from_rail"
+  },
+  {
+   "id": "mire_path",
+   "name": "Mire Path",
+   "kind": "route",
+   "world": [
+    400,
+    436
+   ],
+   "rect": [
+    370,
+    412,
+    60,
+    48
+   ],
+   "links": [],
+   "locked": "cs_jun_left",
+   "blurb": "Boardwalks over black water, south of Sable Ink Cave. Follow gold. Never blue.",
+   "spots": [
+    "Reed Camp",
+    "The Lantern Gate",
+    "The Fog Bank",
+    "Lanternwick's west gate"
+   ],
+   "rift_spawn": "from_cave"
   }
  ]
 }

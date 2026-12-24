@@ -1169,3 +1169,27 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
 - Shared drawing in `scripts/overworld/world_marks.gd`. Friends come from the OnlineClient if one exists (never made
   just for the map).
 - Test: `tests/world_map_test.gd` (also saves screenshots with `HUMANMON_MAP_SHOTS`).
+
+## Chapter 4 start: the cave gap, STILL, the Mire Path and its fog (2026-12-24)
+- Owner, Dec 24: "Start building" on the Chapter 4 plan (owner's Claude Doc "HUMANMON Chapter 4 plan"). Full design in
+  `docs/CHAPTER4.md`.
+- **Cave gap** (`tools/add_chapter4_cave.py`): the pocket north of the Ink Warden's ring gets a passage (cells 7 to 8,
+  rows 2 to 4). Rubble (overlay with `blocks`, `hide_if: cs_jun_left`) closes it until Jun's Chapter 3 hook, so a
+  Chapter 3 player can't walk into Chapter 4 early. Row 4 is a STEP gap (no `bridged_if`: it stays a gap). Row 2 warps
+  to the Mire Path. Chapter 3's last Journal step ("next") is no longer an end step: it is done when you reach the
+  Mire Path, and Chapter 4 starts. Its id stays "next" so the bot playthrough still ends Chapter 3 there.
+- **STILL** (`scripts/overworld/still_things.gd`): a map lists `still_things` (cells walkable in the file, blocked by the
+  game while the thing moves). Facing one with the Time Stone awake asks "Use STILL?", and the thing stops for its
+  `freeze` seconds (the plan's 4 for the Lantern Gate). Rule added here: it only starts again once nobody (you, your
+  partner, anyone) stands on its cells, so it can never trap or push you. Nothing is saved: it moves again next visit.
+  The lines that teach it are said when the Clock Warden wakes the Time Stone (new saves) or the first time you face a
+  moving thing (saves that beat the Warden before this, flag `still_learned`).
+- **Fog** (`scripts/overworld/mire_fog.gd`): a map's `fog` rect is covered by a tiling fog texture through a small
+  shader with a clear circle round you (`clear` cells). It rolls in and out every `period` seconds (in about 55% of the
+  time). Gold post glows and blue wisps draw on top. It is only looks: no cell changes, and the minimap and the Area
+  view still show the boardwalks (the fog is a scare, not a maze you can lose a save in).
+- **Mire Path** (`tools/make_mire_path.py`, 50 x 40): drawn from code with the new `tools/chapter4_kit.py`. The south
+  gate to Lanternwick is shut (blocked, a sign) until Lanternwick is built. The chapel side path ends at a sign for the
+  same reason. Trainers use existing heroes; battle backdrop is `deep_forest` until the owner's Gemini marsh backdrop
+  is in. Music `mire_path` falls back to `windline_ridge` until the owner's Flow track is in.
+- Test: `tests/chapter4_test.gd`.

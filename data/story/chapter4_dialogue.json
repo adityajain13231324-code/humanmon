@@ -1,0 +1,138 @@
+{
+ "_about": "Chapter 4: the Lantern Marsh (Mire Path, Lanternwick, the Mirror Grove). Same rules as chapter3_dialogue.json: the first talk entry whose 'if' flags all hold is said; the last entry has no 'if'.",
+ "npcs": {
+  "mire_moss": {
+   "name": "Moss",
+   "talk": [
+    {
+     "if": [
+      "lw_arrival_seen"
+     ],
+     "lines": [
+      "Back from town? Sit. Your heroes smell like lantern smoke."
+     ],
+     "event": "nurse_heal"
+    },
+    {
+     "if": [
+      "mire_moss_met"
+     ],
+     "lines": [
+      "Sit by the fire. Reed tea fixes most things."
+     ],
+     "event": "nurse_heal"
+    },
+    {
+     "lines": [
+      "Hah! Somebody actually came down the Drowned Stair on purpose.",
+      "I'm Moss. I cut reeds, and I patch up whoever the marsh spits back out.",
+      "Lanternwick's south, past the fog. One rule out there: follow gold. Never blue.",
+      "The blue lights are pretty. They're also liars. Now sit. Your heroes look done in."
+     ],
+     "set": [
+      "mire_moss_met"
+     ],
+     "event": "nurse_heal"
+    }
+   ]
+  },
+  "mire_tam": {
+   "name": "Reed-cutter Tam",
+   "talk": [
+    {
+     "if": [
+      "mire_tam_won"
+     ],
+     "lines": [
+      "The gate lantern's been swinging since the star fell. Nobody's ever stopped it. Well. Till you."
+     ]
+    },
+    {
+     "lines": [
+      "You got past the gate? Huh. Then you can get past me too. Maybe."
+     ]
+    }
+   ],
+   "after_battle": [
+    "Fine, fine. Watch the fog to the south. It comes and goes like breathing."
+   ]
+  },
+  "mire_wisp_blot": {
+   "name": "Ink Blots",
+   "talk": [
+    {
+     "lines": [
+      "The blue light you followed flickers once... and drips. It was ink all along.",
+      "Two Blots heave up out of the black water around it!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "The Blots burst. The blue light goes out with them, like it was never there."
+   ]
+  },
+  "mire_ottilie": {
+   "name": "Birdwatcher Ottilie",
+   "talk": [
+    {
+     "if": [
+      "mire_ottilie_won"
+     ],
+     "lines": [
+      "A heron took off right as you won. Very dramatic. I wrote it down."
+     ]
+    },
+    {
+     "lines": [
+      "Shh! You'll scare the herons. ...Too late. Fine, battle me instead."
+     ]
+    }
+   ],
+   "after_battle": [
+    "Lovely. That islet out west? Something shiny's in the reeds. Too far to wade."
+   ]
+  },
+  "mire_frog_kid": {
+   "name": "Muddy Kid",
+   "talk": [
+    {
+     "lines": [
+      "I'm counting frogs for Juniper in Lanternwick. I'm on forty. Or four. I lost count."
+     ]
+    }
+   ]
+  }
+ },
+ "signs": {
+  "mire_camp_sign": [
+   "REED CAMP",
+   "Rest by the fire. Ask Moss.",
+   "Out in the fog: FOLLOW GOLD. NEVER BLUE."
+  ],
+  "mire_fog_sign": [
+   "FOG BANK AHEAD",
+   "The fog rolls in and out. Gold lanterns mark the boardwalk.",
+   "(Someone has scratched underneath: 'the blue ones are not lanterns')"
+  ],
+  "mire_chapel_sign": [
+   "SUNKEN CHAPEL",
+   "The path past here is under water.",
+   "(Flowers float on the water. Somewhere ahead, a bell rings once, under the surface.)"
+  ],
+  "mire_ferry_sign": [
+   "LANTERNWICK FERRY",
+   "Marisol rows to town by day and out on the lagoon by night.",
+   "(The punt is tied up. Nobody's here.)"
+  ],
+  "mire_gate_sign": [
+   "LANTERNWICK",
+   "West gate.",
+   "(The gate is barred from the inside. Through the slats, half the lanterns in town are grey.)"
+  ],
+  "sable_ink_sketch": [
+   "Fresh ink on the wall, still wet: a lantern, drawn inside six circles.",
+   "Someone drew this today. A cold draft blows up out of the gap beside it."
+  ]
+ },
+ "doors": {}
+}

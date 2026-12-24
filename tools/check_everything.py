@@ -54,6 +54,7 @@ TESTS = [
     ("story_stages_test.gd", "people move and say new things as the story goes on", 3),
     ("chapter2_test.gd", "Chapter 2: the ropeway repair, the ride, Skystep Haven and the Rift Warden", 8),
     ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
+    ("chapter4_test.gd", "Chapter 4: the cave gap, the Mire Path, STILL at the Lantern Gate, the Fog Bank", 8),
     ("battle_music_test.gd", "battle music in every grass area and for every trainer, the Rift Warden's own theme, browser stand-ins", 5),
     ("cute_sfx_test.gd", "the cute sound effects: Sound style Cute or Classic, their levels, the Sound volume slider", 3),
     ("storm_lesson_test.gd", "Valgrim's lesson on the ropeway: the storm, his supers, the fight you lose, his mercy", 8),

@@ -31,6 +31,8 @@ var _depth: BuildingDepth
 var _step_gaps: Dictionary = {}       # Vector2i -> gap id: open air the STEP power blinks across (FieldPowers)
 var _step_marks: Array = []           # the blue sparks on gap edges
 var _reveal_walls: Dictionary = {}     # Vector2i -> {"id": wall id, "sprite": Sprite2D} (FieldPowers.REVEAL)
+var _still: StillThings               # moving things the STILL power stops (null on maps without any)
+var _fog: MireFog                     # rolling fog (null on maps without any)
 var _comet_motes: Array[Sprite2D] = []
 const PEOPLE := "res://assets/overworld/people/%s.png"
 const BLOT_TEX := preload("res://assets/overworld/blot.png")
@@ -238,6 +240,7 @@ func _build_world() -> void:
 	_furniture.clear()
 	_build_reveal_walls()
 	_refresh_step_gaps()
+	_build_still_things()
 	if map.above_path != "":   # the Gemini rooms are one picture with nothing drawn over people
 		var above_tex := load(map.above_path) as Texture2D
 		_door_textures.append(above_tex)
@@ -246,6 +249,13 @@ func _build_world() -> void:
 		else:
 			_world.add_child(SparseSprite.make(above_tex))   # only the parts with roofs and treetops (same picture, less work)
 	_build_overlays(true)   # overlays marked "front" go over the map's above layer (windmill sails)
+	_fog = null
+	if not map.fog.is_empty():
+		_fog = MireFog.new()
+		_fog.quick = _reduced_motion()
+		_fog.z_index = 8
+		_world.add_child(_fog)
+		_fog.build(map.fog, T, player)
 	for r: Array in map.foreground_regions:
 		var foreground := Sprite2D.new()
 		foreground.texture = ground.texture
@@ -264,6 +274,8 @@ func _build_world() -> void:
 		c = Vector2i(int(sp[0]), int(sp[1]))
 	player = _make_actor("player", "person", AvatarPainter.player_walk(), c, str(story.get("facing", "down")))
 	_ghost = PlayerGhost.mount(_world, map, load(map.above_path) as Texture2D if map.above_path != "" else null, player)
+	if _fog != null:
+		_fog.player = player
 	# townspeople (some only live here before or after a story milestone)
 	_place_npcs_for_flags()
 	# Blots (beaten ones stay away until you leave Story Mode)
@@ -1676,6 +1688,8 @@ func _interact() -> void:
 		await _try_reveal(front)
 	elif who == null and _step_gaps.has(front):
 		await _step_power(front)
+	elif who == null and _still != null and _still.at(front) != "" and not _still.is_frozen(_still.at(front)):
+		await _still_power(_still.at(front))
 	elif who == null and str(map.warp_at(front).get("kind", "")) == "door" and player.facing == str(map.warp_at(front).get("dir", "up")):
 		_warp(map.warp_at(front))
 	elif who != null and who.kind == "blot":
@@ -2177,6 +2191,42 @@ func _step_power(cell: Vector2i) -> void:
 	else:
 		player.modulate = Color.WHITE
 	Story.set_flag(story, "used_step")
+	busy = false
+
+
+## STILL things (the Time Stone, Chapter 4): logs rolling in fast water and the like. See StillThings.
+func _build_still_things() -> void:
+	_still = null
+	if map.still_things.is_empty():
+		return
+	_still = StillThings.new()
+	_still.quick = _reduced_motion()
+	_still.occupied = func(c: Vector2i) -> bool:
+		return (player != null and player.cell == c) or (partner != null and partner.is_at(c)) or _occupant(c) != null
+	_still.build(map, story)
+	_actors.add_child(_still)
+
+
+## Facing a moving thing: what it is until the Time Stone is awake, then a YES/NO to stop it.
+func _still_power(id: String) -> void:
+	busy = true
+	_suspend_movement()
+	if not StillThings.can_still(story):
+		await dialog.say([_still.look(id), "It never stops moving. If only time would hold still for a moment..."])
+		busy = false
+		return
+	if not Story.has(story, StillThings.FLAG_LEARNED):
+		Story.set_flag(story, StillThings.FLAG_LEARNED)
+		await dialog.say(StillThings.LEARNED)
+	var choice := await dialog.choose(["YES", "NO"], 0, "Use STILL?")
+	if choice != 0:
+		busy = false
+		return
+	_sfx("charge")
+	_still.freeze(id)
+	screen_flash(0.22, 0.25)
+	_sfx("ch4_still")   # the owner's STILL sound, if it's in (assets/sfx/chapter4/)
+	Story.set_flag(story, "used_still")
 	busy = false
 
 

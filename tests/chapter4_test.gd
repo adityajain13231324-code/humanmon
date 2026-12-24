@@ -1,0 +1,293 @@
+extends SceneTree
+## Chapter 4, first stretch, on the real screens: the gap behind the Ink Warden's pool in Sable Ink Cave (rubble
+## until Jun's hook, a STEP gap, the hooded writer's sketch), the Mire Path (Reed Camp, Moss, the swinging Lantern
+## Gate and STILL, the Fog Bank with gold posts and blue wisps, trainers, wild heroes, STEP gaps, the shut west gate)
+## and the Journal moving from Chapter 3 into Chapter 4.
+## godot --headless --fixed-fps 120 --path . -s tests/chapter4_test.gd
+
+const MAIN := preload("res://scenes/boot/main.tscn")
+const PATH := "res://data/maps/%s.json"
+
+var main: Control
+var story: Dictionary
+var checks := 0
+var failures := 0
+var file := "user://chapter4_test_%d.json" % Time.get_ticks_usec()
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func check(ok: bool, title: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		printerr("FAIL: ", title)
+
+
+func ready_at(id: String) -> OverworldScreen:
+	await process_frame
+	await process_frame
+	for _i in range(2400):
+		var w := main.get("current") as OverworldScreen
+		if w != null and w.map.id == id:
+			if w.dialog.active and not bool(w.dialog.get("_choosing")):
+				w.dialog.emit_signal("_next")
+			if not w.busy:
+				return w
+		await process_frame
+	check(false, "Ready at " + id)
+	return null
+
+
+func setup(id: String, spawn := "entrance") -> OverworldScreen:
+	var m := TownMap.load_file(PATH % id)
+	var p := m.spawn(spawn)
+	story["map"] = id
+	story["pos"] = [int(p[0]), int(p[1])]
+	story["facing"] = str(p[2])
+	main.call("show_overworld")
+	return await ready_at(id)
+
+
+func drive(w: OverworldScreen, choice: int) -> String:
+	var heard: Array[String] = []
+	for _i in range(6000):
+		if not is_instance_valid(w) or main.get("current") != w or not w.busy:
+			break
+		if bool(w.dialog.get("_choosing")):
+			w.dialog.emit_signal("_picked", choice)
+		elif w.dialog.active:
+			var label: Label = w.dialog.get("_label")
+			if label != null and not heard.has(label.text):
+				heard.append(label.text)
+			w.dialog.emit_signal("_next")
+		await process_frame
+	return "\n".join(heard)
+
+
+func face_and_use(w: OverworldScreen, at: Vector2i, dir: String, choice := 0) -> String:
+	w.player.place(at)
+	w.player.face(dir)
+	w.call("_interact")
+	return await drive(w, choice)
+
+
+## Every cell you can reach from `from`, treating STEP gaps and STILL things as crossable (you have both powers).
+func reachable(m: TownMap, from: Vector2i, extra: Dictionary) -> Dictionary:
+	var seen := {from: true}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for d: Vector2i in TownMap.DIRS.values():
+			var n: Vector2i = c + d
+			if seen.has(n) or not m.in_bounds(n):
+				continue
+			if m.is_blocked(n) and not extra.has(n):
+				continue
+			seen[n] = true
+			queue.append(n)
+	return seen
+
+
+func data_test() -> void:
+	var text := StoryText.load_file()
+	check(text.errors.is_empty(), "the dialogue files load (%s)" % str(text.errors))
+	for id in ["mire_path", "sable_ink_cave"]:
+		check(Story.MAPS.has(id) and Story.LARGE_ROUTE_MAPS.has(id), "%s is a Story map" % id)
+		var m := TownMap.load_file(PATH % id)
+		check(m.errors.is_empty() and text.check_map(m).is_empty(), "%s loads and everyone on it has lines (%s)" % [id, str(m.errors + text.check_map(m))])
+	var mire := TownMap.load_file(PATH % "mire_path")
+	# every walkable cell can be reached from the Drowned Stair once you can STEP and STILL
+	var start := Vector2i(24, 1)
+	var reach := reachable(mire, start, {})
+	var lonely := 0
+	for y in mire.height:
+		for x in mire.width:
+			if not mire.is_blocked(Vector2i(x, y)) and not reach.has(Vector2i(x, y)):
+				lonely += 1
+	check(lonely == 0, "every walkable cell of the Mire Path joins up (%d cut off)" % lonely)
+	for n: Dictionary in mire.npcs:
+		var c := Vector2i(int(n["x"]), int(n["y"]))
+		check(not mire.is_blocked(c), "%s stands on a walkable cell" % n["id"])
+	for p: Dictionary in mire.pickups:
+		check(reach.has(Vector2i(int(p["x"]), int(p["y"]))), "pickup %s can be reached" % p["id"])
+	for s: Dictionary in mire.signs:
+		for c: Array in s["cells"]:
+			check(mire.is_blocked(Vector2i(int(c[0]), int(c[1]))), "sign %s stands on a blocked cell" % s["id"])
+			check(text.section("signs").has(str(s["id"])), "sign %s has words" % s["id"])
+	# the Lantern Gate: one thing, two cells across both lanes of the boardwalk
+	check(mire.still_things.size() == 1 and (mire.still_things[0]["cells"] as Array).size() == 2, "the Mire Path has one STILL thing: the Lantern Gate")
+	check(ResourceLoader.exists(str(mire.still_things[0]["texture"])), "the Lantern Gate's picture is in")
+	# without STILL the gate cuts the map in two: the south half can't be reached from the stair
+	var gate_cells := {}
+	for c: Array in mire.still_things[0]["cells"]:
+		gate_cells[Vector2i(int(c[0]), int(c[1]))] = true
+		mire.set_blocked(Vector2i(int(c[0]), int(c[1])), true)
+	check(not reachable(mire, start, {}).has(Vector2i(24, 22)), "without STILL the gate blocks the boardwalk south")
+	check(reachable(mire, start, gate_cells).has(Vector2i(24, 22)), "with STILL you can walk south past it")
+	# STEP gaps: both have somewhere to land on each side
+	check(mire.step_gaps.size() == 2, "the Mire Path has two STEP gaps (the Sunken Log and the shard islet)")
+	# the fog: a rect inside the map, posts on water (not walkable), wisps over the fake way
+	var fog: Dictionary = mire.fog
+	var r: Array = fog.get("rect", [])
+	check(r.size() == 4 and int(r[0]) >= 0 and int(r[1]) >= 0 and int(r[0]) + int(r[2]) <= mire.width and int(r[1]) + int(r[3]) <= mire.height, "the fog sits inside the map")
+	for c: Array in fog.get("posts", []):
+		check(mire.is_blocked(Vector2i(int(c[0]), int(c[1]))), "gold post %s stands beside the walk, not on it" % str(c))
+	check((fog.get("posts", []) as Array).size() >= 6 and (fog.get("wisps", []) as Array).size() >= 3, "gold posts and blue wisps are placed")
+	check(is_equal_approx(MireFog.thickness(0.0, 40.0), 0.0) and is_equal_approx(MireFog.thickness(10.0, 40.0), 1.0)
+		and is_equal_approx(MireFog.thickness(30.0, 40.0), 0.0) and MireFog.thickness(2.0, 40.0) > 0.0, "the fog rolls in, stays, rolls out and stays out")
+	# wild heroes: the Mire Path's grass
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/wild_humanmons.json"))
+	var area: Dictionary = wild["areas"].get("mire_path", {})
+	check(str(area.get("map", "")) == "mire_path", "the Mire Path has wild heroes")
+	var grass := 0
+	for patch: Array in area.get("patches", []):
+		for x in range(int(patch[0]), int(patch[0]) + int(patch[2])):
+			for y in range(int(patch[1]), int(patch[1]) + int(patch[3])):
+				if mire.is_tall_grass(Vector2i(x, y)):
+					grass += 1
+	check(grass >= 40, "its grass patches are tall grass on the map (%d cells)" % grass)
+	# trainers and the Blot ambush have encounters, with heroes that exist
+	var enc: Dictionary = {}
+	for e: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://data/encounters/encounters.json")) as Dictionary)["encounters"]:
+		enc[str(e["id"])] = e
+	for id in ["mire_tam", "mire_ottilie", "mire_wisp_blot"]:
+		check(enc.has(id), "encounter %s exists" % id)
+	# the cave: the gap behind the pool
+	var cave := TownMap.load_file(PATH % "sable_ink_cave")
+	check(cave.step_gaps.size() == 1 and not cave.warp_at(Vector2i(7, 2)).is_empty() and str(cave.warp_at(Vector2i(7, 2))["to"]) == "mire_path", "Sable Ink Cave has the gap and the way down")
+	check(cave.spawns.has("from_mire") and mire.spawns.has("from_cave"), "the cave and the Mire Path have spawns for each other")
+	# the world map knows the Mire Path, joined to the cave
+	var place := Journal.place("mire_path")
+	check(not place.is_empty() and Journal.region_of("mire_path") == "mire_path", "the Mire Path is a place on the world map")
+	check((Journal.place("sable_ink_cave").get("links", []) as Array).has("mire_path"), "a road joins the cave to the Mire Path")
+
+
+func journal_test() -> void:
+	var s := Story.new_story("J4")
+	# everything before Chapter 3's last step is done
+	for ch: Dictionary in Journal.data()["chapters"]:
+		if str(ch["id"]) == "chapter4":
+			continue
+		for step: Dictionary in ch["steps"]:
+			if str(ch["id"]) == "chapter3" and str(step["id"]) == "next":
+				continue
+			for cond in step.get("done", []):
+				var c := str(cond).split("|")[0]
+				if c.begins_with("visited:"):
+					Story.note_visit(s, c.trim_prefix("visited:"))
+				elif c.begins_with("awake:"):
+					for st in ["reality", "space", "time"]:
+						Story.awaken_stone(s, st)
+				elif not c.begins_with("!"):
+					Story.set_flag(s, c)
+	var next := Journal.next_step(s)
+	check(Journal.chapter(s).get("id") == "chapter3" and next.get("id") == "next" and str(next.get("where")) == "sable_ink_cave", "after Jun's hook the Journal points at the cave gap")
+	var mk: Variant = next.get("marker")
+	check(typeof(mk) == TYPE_DICTIONARY and str(mk["map"]) == "sable_ink_cave", "the gold star marks the gap in the cave")
+	Story.note_visit(s, "mire_path")
+	check(Journal.chapter(s).get("id") == "chapter4" and Journal.next_step(s).get("id") == "reed_camp", "reaching the Mire Path starts Chapter 4 at Reed Camp")
+	Story.set_flag(s, "mire_moss_met")
+	check(Journal.next_step(s).get("id") == "lantern_gate", "after Moss, the Lantern Gate")
+	Story.set_flag(s, "used_still")
+	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "past the gate, the edge of Chapter 4 so far")
+
+
+func cave_test() -> void:
+	var w := await setup("sable_ink_cave", "entrance")
+	check(w != null, "Sable Ink Cave opens")
+	if w == null:
+		return
+	check(w.map.is_blocked(Vector2i(7, 5)), "rubble closes the cave's north pocket before Jun's hook")
+	Story.set_flag(story, "cs_jun_left")
+	w.call("_refresh_overlays")
+	check(not w.map.is_blocked(Vector2i(7, 5)), "after Jun's hook the rubble is gone")
+	var said := await face_and_use(w, Vector2i(7, 5), "left")
+	check(said.contains("six circles"), "the hooded writer's sketch is on the wall (%s)" % said)
+	await face_and_use(w, Vector2i(7, 5), "up")
+	check(w.player.cell == Vector2i(7, 3), "STEP takes you over the gap")
+	w.player.place(Vector2i(7, 3))
+	w.set("_blocked_direction", "")
+	w.call("_try_step", "up")
+	if w.player.frame_walk:
+		w.call("_advance_player", 24)
+	await drive(w, 0)
+	var m := await ready_at("mire_path")
+	check(m != null and m.player.cell == Vector2i(24, 1), "walking up the passage takes you down the Drowned Stair to the Mire Path")
+
+
+func mire_test() -> void:
+	var w := await setup("mire_path", "from_cave")
+	check(w != null, "the Mire Path opens")
+	if w == null:
+		return
+	check(w.get("_fog") != null and w.get("_still") != null, "the fog and the Lantern Gate are on the map")
+	# Moss heals and gives the rule
+	var said := await face_and_use(w, Vector2i(25, 8), "up")
+	check(said.contains("follow gold") and Story.has(story, "mire_moss_met"), "Moss heals you and says: follow gold, never blue")
+	# the gate: moving, it blocks both lanes
+	var still: StillThings = w.get("_still")
+	var gate := Vector2i(24, 13)
+	check(w.map.is_blocked(gate) and w.map.is_blocked(Vector2i(25, 13)), "the swinging lantern blocks both lanes")
+	Story.set_flag(story, "stone_awake_time", false)
+	said = await face_and_use(w, Vector2i(24, 12), "down")
+	check(said.contains("never stops moving") and w.map.is_blocked(gate), "without the Time Stone it just keeps swinging")
+	Story.awaken_stone(story, "time")
+	said = await face_and_use(w, Vector2i(24, 12), "down")
+	check(said.contains("STILL") and still.is_frozen("mire_lantern_gate") and not w.map.is_blocked(gate), "STILL holds the lantern and the boardwalk is free")
+	check(Story.has(story, "used_still") and Story.has(story, StillThings.FLAG_LEARNED), "using STILL is remembered")
+	# standing on it when time runs out: it waits for you
+	w.player.place(gate)
+	still.tick(10.0)
+	check(still.is_frozen("mire_lantern_gate") and not w.map.is_blocked(gate), "it never starts again while you stand under it")
+	w.player.place(Vector2i(24, 15))
+	if w.partner != null:
+		w.partner.call("_restart")
+	still.tick(0.1)
+	check(not still.is_frozen("mire_lantern_gate") and w.map.is_blocked(gate), "once you're off it, it swings again")
+	# fog over the Fog Bank
+	var fog: MireFog = w.get("_fog")
+	fog.t = 9.0
+	fog.tick(0.0)
+	check(fog.amount > 0.9 and fog.hides(Vector2i(37, 24), Vector2i(24, 24), 32) and not fog.hides(Vector2i(26, 24), Vector2i(24, 24), 32), "thick fog hides the far boardwalk, not the near one")
+	check(not fog.hides(Vector2i(24, 5), Vector2i(24, 24), 32), "fog stays in the Fog Bank")
+	# the west gate is shut for now
+	check(w.map.is_blocked(Vector2i(24, 38)) and w.map.is_blocked(Vector2i(25, 38)), "Lanternwick's west gate is shut")
+
+
+func run() -> void:
+	AudioServer.set_bus_mute(0, true)
+	Engine.time_scale = 6.0
+	main = MAIN.instantiate()
+	main.set("save_path", file)
+	root.add_child(main)
+	await process_frame
+	var settings: Dictionary = main.get("settings")
+	settings["text_speed"] = "instant"
+	settings["music"] = false
+	settings["sound"] = false
+	settings["ambience"] = false
+	settings["reduced_motion"] = true
+	story = Story.new_story("Ch4 QA")
+	for f in ["intro_done", "start_thought", "mom_welcomed_starter", "got_gift", "route1_spar_complete", "sable_ink_warden_defeated",
+			"pagoda_cleared", "kratos_joined", "ropeway_fixed", "skystep_haven_open", "skysteps_open", "rift_warden_defeated",
+			"north_rail_open", "clock_warden_defeated"]:
+		Story.set_flag(story, f)
+	Story.awaken_for_flag(story, "sable_ink_warden_defeated")
+	Story.awaken_for_flag(story, "rift_warden_defeated")
+	Story.give_starter(story, "iron_man")
+	(main.get("progress") as Dictionary)["story"] = story
+	main.set("wild_spawns", false)
+	data_test()
+	journal_test()
+	await cave_test()
+	await mire_test()
+	main.queue_free()
+	await process_frame
+	for p in [file, file + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	print("CHAPTER 4: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures else 0)

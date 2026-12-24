@@ -486,6 +486,40 @@
    ],
    "description": "The hidden boss in the Margin, after every boss in the story so far. A mirror match: he draws an ink copy of your whole team as it is and plays them better than any trainer, his pen lands a Final Draft every 5th turn (GUARD), and then he steps in himself with The End and UNDO.",
    "story_only": true
+  },
+  {
+   "id": "mire_tam",
+   "trainer": "Tam",
+   "name": "Reed-cutter Tam",
+   "enemies": [
+    "deku",
+    "sub_zero"
+   ],
+   "description": "Tam cuts reeds on the Mire Path and is very proud of the sickle.",
+   "story_only": true
+  },
+  {
+   "id": "mire_ottilie",
+   "trainer": "Ottilie",
+   "name": "Birdwatcher Ottilie",
+   "enemies": [
+    "killua",
+    "green_lantern",
+    "wonder_woman"
+   ],
+   "description": "Ottilie watches herons from the lookout and hates being interrupted.",
+   "story_only": true
+  },
+  {
+   "id": "mire_wisp_blot",
+   "name": "Blue Wisp Blots",
+   "double": true,
+   "enemies": [
+    "scrawl_blot",
+    "smudge_blot"
+   ],
+   "description": "Two ink Blots that lure travellers off the boardwalk with a blue light.",
+   "story_only": true
   }
  ]
 }
