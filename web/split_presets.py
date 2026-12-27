@@ -16,7 +16,10 @@ import re
 import sys
 
 ROOT = sys.argv[1]
-KEEP_IN_MAIN = {"title"}   # heard before the music file can arrive (the menu screens play "title" until "menu" is in)
+# The title song (the menu screens play "title" until "menu" is in). Since Dec 27 2026 it comes in its own small file,
+# index.title.pck, the FIRST one the loader fetches after the game starts, instead of in the main file: the browser only
+# lets sound play after the first click or key press anyway, and its 3 MB made the first loading screen longer.
+KEEP_IN_MAIN = {"title"}
 # Small chiptune stand-ins kept while their real song streams in: every normal battle falls back to "battle",
 # every map to "town" (Atmosphere.music_track()), and the jingles play over both. About 2.5 MB gzipped.
 KEEP_STAND_IN = {"battle", "town", "heal_jingle", "item_jingle", "level_jingle", "move_jingle",
@@ -32,7 +35,7 @@ for name in os.listdir(music_dir):
     if ext in ORDER:
         by_stem.setdefault(stem, []).append(ext)
 
-shadowed, streamed = [], []
+shadowed, streamed, title_songs = [], [], []
 for stem, exts in sorted(by_stem.items()):
     ranked = sorted(exts, key=ORDER.index)
     winner = ranked[0]
@@ -41,6 +44,8 @@ for stem, exts in sorted(by_stem.items()):
     shadowed += [f"assets/music/{stem}.{e}" for e in ranked[1:] if e not in keep]
     if is_streamed:
         streamed.append(f"assets/music/{stem}.{winner}")
+    elif stem in KEEP_IN_MAIN and winner in ("ogg", "mp3"):
+        title_songs.append(f"assets/music/{stem}.{winner}")
 
 path = os.path.join(ROOT, "export_presets.cfg")
 cfg = open(path, encoding="utf-8").read()
@@ -96,7 +101,10 @@ for who in ("creator", "valgrim"):
 import glob
 import json
 CORE_HEROES = set(CORE_STRIP_HEROES) | {"goku", "kratos"}
+# (Dec 27 2026: also Chapter 4's Lanternwick, the Mire Path and the Mirror Grove, and the names the Chapter 5 and 6 maps
+# are planned under, so their pictures and songs stay out of the first download too.)
 LATE_MAPS = ("kogane", "pagoda", "windline", "skystep", "haven", "north_rail", "clockspire", "stopped_tower", "comet_hollow",
+             "lantern", "mire_path", "mirror_grove", "scrap_canyon", "ironmouth", "dead_foundry", "foundry", "echo_",
              "the_margin")
 
 
@@ -128,6 +136,18 @@ for name in sorted(os.listdir(strips_dir)):
     if name.endswith(".png") and name.startswith(tuple(h + "_" for h in CORE_STRIP_HEROES)):
         world.append(f"assets/battle/move_strips/{name}")
 world += [p for p in sorted(late_refs - early_refs) if os.path.isfile(os.path.join(ROOT, p))]
+# Battle backgrounds of the later areas (Dec 27 2026, about 4 MB): a fight shows the Hopewell backdrop until the file
+# is in, then BattleScreen.web_pack_arrived() picks its own again. These stay in the first file: the ones the arena,
+# Hopewell, Route 1, the training ground, the Sable Ink cave and the Neon Ring look use, and any an early map names.
+EARLY_BACKGROUNDS = {"hopewell", "meadow", "meadow_night", "route1_day", "route1_dusk", "route1_spar", "route1_shaded",
+                     "route1_stream_bridge", "training_ground", "lab", "town_night", "ink_void", "neon_arena", "beach",
+                     "sable_ink_cave"}
+for f in glob.glob(os.path.join(ROOT, "data", "maps", "*.json")):
+    if not os.path.basename(f)[:-5].startswith(LATE_MAPS + ("library_",)):   # (the Grand Library rooms are Clockspire's)
+        EARLY_BACKGROUNDS |= set(re.findall(r'"background"\s*:\s*"([a-z0-9_]+)"', open(f, encoding="utf-8").read()))
+for name in sorted(os.listdir(os.path.join(ROOT, "assets", "battle", "backgrounds"))):
+    if name.endswith("_background.png") and name[:-len("_background.png")] not in EARLY_BACKGROUNDS:
+        world.append(f"assets/battle/backgrounds/{name}")
 world = sorted(set(world) - set(extra))
 ambience = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "assets", "ambience", "**", "*"), recursive=True)
                   if p.rsplit(".", 1)[-1] in ("ogg", "mp3", "wav"))
@@ -189,9 +209,10 @@ streamed = [p for p in streamed if is_early(p)]
 with open(os.path.join(ROOT, "data", "web_deferred.json"), "w", encoding="utf-8") as out:
     json.dump({"_about": "Made by web/split_presets.py for the web build only (deleted after it).",
                "index.world.pck": ["res://" + p for p in world],
-               "index.music2.pck": ["res://" + p for p in music_late]}, out)
+               "index.music2.pck": ["res://" + p for p in music_late],
+               "index.title.pck": ["res://" + p for p in title_songs]}, out)
 
-new_head = add_excludes(head, shadowed + streamed + music_late + extra + world)
+new_head = add_excludes(head, shadowed + streamed + music_late + extra + world + title_songs)
 cfg = cfg.replace(head, new_head)
 
 
@@ -215,6 +236,7 @@ cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx, "Web Music", streamed, "i
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 1, "Web Extra", extra, "index.extra.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 2, "Web World", world, "index.world.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 3, "Web Music 2", music_late, "index.music2.pck")
+cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 4, "Web Title", title_songs, "index.title.pck")
 
 open(path, "w", encoding="utf-8").write(cfg)
 print(f"split_presets.py: {len(streamed)} songs and sounds to index.music.pck, {len(music_late)} to index.music2.pck, "

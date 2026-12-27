@@ -46,7 +46,8 @@ PY
 rm -rf "$DIST" && mkdir -p "$DIST"
 cd "$ROOT"
 # Split the early game's songs and the weather sounds into index.music.pck, later chapters' art into index.world.pck,
-# later chapters' songs and place sounds into index.music2.pck, and extra art and voices into index.extra.pck (all
+# later chapters' songs and place sounds into index.music2.pck, extra art and voices into index.extra.pck and the title
+# song into index.title.pck (all
 # loaded in the background, in that order, by scripts/web/web_music_loader.gd).
 # The preset change is for this build only: the original export_presets.cfg comes back on exit.
 cp export_presets.cfg "$TOOLS/export_presets.cfg.orig"
@@ -57,18 +58,31 @@ python3 "$ROOT/web/split_presets.py" "$ROOT"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Extra" "$DIST/index.extra.pck"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web World" "$DIST/index.world.pck"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Music 2" "$DIST/index.music2.pck"
+"$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Title" "$DIST/index.title.pck"
 test -s "$DIST/index.pck" && test -s "$DIST/index.wasm" && test -s "$DIST/index.music.pck" && test -s "$DIST/index.extra.pck" \
-  && test -s "$DIST/index.world.pck" && test -s "$DIST/index.music2.pck"
+  && test -s "$DIST/index.world.pck" && test -s "$DIST/index.music2.pck" && test -s "$DIST/index.title.pck"
 
 python3 "$ROOT/web/patch_index.py" "$DIST/index.html" "${HUMANMON_SITE_URL:-https://humanmon.vercel.app}"
 cp "$ROOT"/web/shell/* "$DIST/"
-# On Vercel the engine and game files go out gzipped (vercel.json sends Content-Encoding: gzip for them):
-# the engine shrinks from about 40 MB to 10 MB. Render compresses on its own, so it skips this step.
-[ "${HUMANMON_PREGZIP:-1}" = "1" ] && python3 - "$DIST/index.wasm" "$DIST/index.pck" <<'PY'
+# On Vercel the engine and game files go out compressed (vercel.json sends Content-Encoding for them). The engine is
+# Brotli-packed at the strongest setting (about 40 MB -> 6.9 MB; gzip gave 10 MB, Dec 27 2026), with Node's built-in
+# Brotli (Vercel's build machine always has Node; this stops the build if it can't, so the header never lies). The
+# game file stays gzip: its pictures are already packed, so Brotli gains almost nothing there.
+# Render compresses on its own, so it skips this step.
+if [ "${HUMANMON_PREGZIP:-1}" = "1" ]; then
+  python3 - "$DIST/index.pck" <<'PY'
 import gzip, os, shutil, sys
 for path in sys.argv[1:]:
     with open(path, "rb") as src, gzip.GzipFile(path + ".gz", "wb", 9, mtime=0) as dst:
         shutil.copyfileobj(src, dst, 1 << 20)
     os.replace(path + ".gz", path)
 PY
+  node -e '
+const z = require("zlib"), fs = require("fs"), f = process.argv[1], d = fs.readFileSync(f);
+const P = z.constants;
+const b = z.brotliCompressSync(d, {params: {[P.BROTLI_PARAM_QUALITY]: 11, [P.BROTLI_PARAM_LGWIN]: 24, [P.BROTLI_PARAM_SIZE_HINT]: d.length}});
+if (z.brotliDecompressSync(b).compare(d) !== 0) throw new Error("brotli round trip failed");
+fs.writeFileSync(f, b);
+console.log("index.wasm brotli:", d.length, "->", b.length);' "$DIST/index.wasm"
+fi
 ls -la "$DIST"

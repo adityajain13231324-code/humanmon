@@ -17,7 +17,11 @@ extends Node
 ## opening, Hopewell, Route 1, the shared battle song, Goku's spar, jingles, weather) comes FIRST, because when it
 ## waited behind the world file the first fights played the chiptune stand-ins and swapped songs mid-fight. The later
 ## chapters' songs (index.music2.pck, probe from data/web_deferred.json) come after the world file.
+## Since Dec 27 2026 the title song is out of the main file (a shorter first loading screen) and comes first of all, in
+## the small index.title.pck: the title screen is quiet for a moment until it is in (the browser only plays sound after
+## the first click or key press anyway), then Main.music_pack_arrived() starts it.
 const PACKS := [
+	["index.title.pck", "", "music_pack_arrived"],
 	["index.music.pck", "res://assets/music/battle.mp3", "music_pack_arrived"],
 	["index.world.pck", "", "world_pack_arrived"],
 	["index.music2.pck", "", "music_pack_arrived"],
@@ -112,10 +116,10 @@ func _next() -> void:
 		_finish(str(_now[1]), false)
 
 
-## A file's address: next to index.html in the browser, or from --web-music-url=<url> / --web-music2-url=<url> /
-## --web-world-url=<url> / --web-extra-url=<url> (for tests).
+## A file's address: next to index.html in the browser, or from --web-title-url=<url> / --web-music-url=<url> /
+## --web-music2-url=<url> / --web-world-url=<url> / --web-extra-url=<url> (for tests).
 func _pack_url(pack_name: String) -> String:
-	var flag: String = {"index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url=",
+	var flag: String = {"index.title.pck": "--web-title-url=", "index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url=",
 			"index.music2.pck": "--web-music2-url="}.get(pack_name, "--web-extra-url=")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(flag):
