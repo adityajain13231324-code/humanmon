@@ -54,6 +54,13 @@ Arriving team (starter 42, Hulk 41, three at 38 to 40) beats Archivist Penn (Lv 
   his attacks.
 - Sherlock Holmes and Doctor Fate wait on their art (Gemini prompts G60 to G63 in the plan doc).
 
+## Polish (Dec 27 2026)
+
+Ms. Reed's reading is a picture book now (`scripts/story/storybook.gd`), the Echo Warden folds out of blank pages the
+first time you step into the Silent Stacks, its fall ends with the six Stones lighting in a ring in the order you won
+them (`scripts/story/six_stones_scene.gd`), ECHO shows a golden memory of the First Hand, and the Archive has its own
+song, place sound, warm light and drifting pages. See "Chapters 5 and 6 polish" in docs/IMPLEMENTATION_DECISIONS.md.
+
 ## Tests
 
 - `tests/chapter6_test.gd`: maps, people, signs, warps, every page behind its power, the door, the library stairs,

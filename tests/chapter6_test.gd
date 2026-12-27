@@ -171,6 +171,34 @@ func data_test() -> void:
 	check(grass >= 30, "the Archive has wild heroes in its loose pages (%d cells)" % grass)
 
 
+## The polish pass (Dec 27 2026): chapter cards, the Warden name splash, Ms. Reed's storybook, songs and place sounds.
+func feel_test() -> void:
+	for n in range(1, 7):
+		check(ResourceLoader.exists(ChapterCard.CARD % n), "Chapter %d has a painted title card" % n)
+	var s := story_before("chapter5")
+	check(ChapterCard.due(s) == 5, "Chapter 5's card is due the moment Chapter 4 is over")
+	Story.set_flag(s, "chapter_card_5")
+	check(ChapterCard.due(s) == 0, "and it plays once")
+	var mid := story_before("chapter6")
+	Story.set_flag(mid, "reed_book_returned")
+	check(ChapterCard.due(mid) == 0, "a save already in the middle of a chapter never sees its card")
+	for id in ["fc_iron_warden", "es_echo_warden"]:
+		check(OverworldScreen.SPLASH.has(id), "%s gets the boss name splash like the other Wardens" % id)
+	var text := StoryText.load_file()
+	var reed: Array = (text.section("npcs").get("librarian", {}) as Dictionary).get("talk", [])
+	var read_entry: Dictionary = reed.filter(func(t: Dictionary) -> bool: return Array(t.get("set", [])).has("reed_book_read"))[0]
+	var arts := (read_entry.get("pages", []) as Array).map(func(p: Dictionary) -> String: return str(p.get("art", "")))
+	check(str(read_entry.get("event", "")) == "storybook" and arts == ["star", "blank", "ring", "wake"], "Ms. Reed reads the legend as a picture book (%s)" % str(arts))
+	var amb: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio/place_ambience.json"))["maps"]
+	for id in ["scrap_canyon", "ironmouth", "dead_foundry", "foundry_crucible", "echo_archive", "echo_stacks"]:
+		var m := TownMap.load_file(PATH % id)
+		check(bool(main.call("has_music", m.music)), "%s plays its own song (%s)" % [id, m.music])
+		check(amb.has(id) and ResourceLoader.exists("res://assets/ambience/places/%s.ogg" % str(amb[id]["day"])), "%s has its own place sound" % id)
+		check(m.floor_sound != "", "%s's footsteps aren't grass" % id)
+	for song in ["iron_warden_battle", "echo_warden_battle", "ironmouth_cooled"]:
+		check(bool(main.call("has_music", song)), "the %s song is in" % song)
+
+
 func battle_test() -> void:
 	var db: ContentDB = main.get("content")
 	var made := BattleEngine.create_battle(db, ["thor"], "echo_warden", {"levels": {"thor": 46}, "enemy_level": 48, "seed": 3})
@@ -324,6 +352,7 @@ func run() -> void:
 	(main.get("progress") as Dictionary)["story"] = story
 	main.set("wild_spawns", false)
 	data_test()
+	feel_test()
 	battle_test()
 	journal_test()
 	await library_test()

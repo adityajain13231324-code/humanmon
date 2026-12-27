@@ -40,7 +40,7 @@ def main():
     r = c.reachable((10, 16))
     assert (12, 6) in r and (11, 5) in r
     c.finish({
-        'music': 'echo_archive', 'music_fallback': 'grand_library', 'ambience': 'library',
+        'music': 'echo_archive', 'music_fallback': 'grand_library', 'ambience': 'library', 'covered': True, 'tint': '#e6ecff', 'motes': 'pages', 'floor_sound': 'path',
         'warps': [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'echo_archive', 'spawn': 'from_stacks', 'quiet': True} for x in ENTRY],
         'spawns': {'entrance': [10, 16, 'up']},
         'signs': [{'id': 'es_lectern', 'cells': [[11, 4]]}],

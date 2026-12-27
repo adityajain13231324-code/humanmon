@@ -29,6 +29,7 @@ GATE_COLS = range(22, 26)
 YARD_RING = (31, 3, 15, 9)         # the scrapyard ring behind the crate wall (x, y, w, h)
 LAMPS = [(3, 23), (13, 23), (21, 23), (27, 23), (35, 23), (44, 23), (19, 34), (28, 34), (12, 13), (34, 13), (19, 6), (28, 6)]
 SPARKS = [(10, 14), (35, 13), (16, 4), (43, 20)]
+STACKS = [(8, 'a'), (16, 'b'), (33, 'a'), (41, 'b')]   # smokestacks behind the outer wall (column, look)
 
 
 def door_cell(b):
@@ -77,6 +78,21 @@ def build():
         c.prop('crate_stack_' + k, px * T + 22, (py + 1) * T, py * T + 6, cells=[(px, py), (px + 1, py)])
     for (px, py, k) in ((10, 25, 'a'), (36, 34, 'b'), (18, 9, 'c'), (29, 9, 'a'), (44, 14, 'b')):
         c.prop('oil_barrel_' + k, px * T + 16, (py + 1) * T - 2, cells=[(px, py)])
+    # life round the yard (polish pass, Dec 27 2026): smokestacks behind the outer wall, pipe runs, carts on the
+    # spur, oil puddles, more scrap. Every one stays off the roads, doors and the people's walks (check() and
+    # run_tests prove the town is still walkable).
+    for (x, k) in STACKS:
+        c.prop('smokestack_' + k, x * T + 16, 4 * T - 4, 2 * T, shadow=False)
+    for (px, py, k) in ((12, 4, 'a'), (14, 4, 'b')):
+        c.prop('steam_pipe_' + k, px * T + 32, (py + 1) * T, py * T + 8, cells=[(px, py), (px + 1, py)])
+    c.prop('minecart_a', 12 * T + 16, 34 * T - 2, 33 * T, cells=[(12, 33)])
+    c.prop('minecart_b', 41 * T + 16, 23 * T - 2, 22 * T, cells=[(41, 22)])
+    for (px, py, k) in ((17, 6, 'b'), (41, 19, 'a'), (29, 28, 'c'), (6, 21, 'b'), (44, 30, 'a')):
+        c.prop('scrap_pile_' + k, px * T + 16, (py + 1) * T, py * T + 6, cells=[(px, py)])
+    for (px, py, k) in ((19, 28, 'c'), (31, 6, 'b'), (2, 10, 'a')):
+        c.prop('oil_barrel_' + k, px * T + 16, (py + 1) * T - 2, cells=[(px, py)])
+    for (px, py, k) in ((9, 24, 'a'), (30, 24, 'b'), (17, 19, 'a'), (37, 31, 'b'), (24, 30, 'a'), (14, 8, 'b')):
+        c.prop('oil_puddle_' + k, px * T + 16, py * T + 24, shadow=False)
     for (x, y) in LAMPS:
         c.prop('work_lamp_lit', x * T + 16, (y + 1) * T - 4, y * T + 4, cells=[(x, y)], shadow=False)
     # the foundry gate frame stands in the ground picture open; the shut gate is an overlay until Dagny opens it
@@ -102,12 +118,13 @@ def write(c):
     for (x, y) in SPARKS:
         overlays.append({'texture': RES + 'spark_a.png', 'x': x * T + 4, 'y': y * T - 10, 'show_if': 'stone_awake_soul', 'pulse': True})
     data = {
-        'music': 'ironmouth', 'music_fallback': 'town', 'ambience': 'town',
+        'music': 'ironmouth', 'floor_sound': 'path', 'music_fallback': 'town', 'ambience': 'town',
         'music_after': {'flag': 'foundry_cooled', 'music': 'ironmouth_cooled'},
         'buildings': buildings, 'warps': warps, 'spawns': spawns,
         'signs': [{'id': 'im_town_sign', 'cells': [[21, 35]]}, {'id': 'im_statue_plaque', 'cells': [[23, 17], [24, 17]]},
                   {'id': 'im_gate_sign', 'cells': [[21, 4]]}, {'id': 'im_crane_sign', 'cells': [[29, 13]]}],
         'overlays': overlays,
+        'smoke': [[x * T + 16, 4 * T - 4 - 110] for (x, _k) in STACKS],
         'pickups': [{'id': 'im_yard_salve', 'x': 44, 'y': 4, 'item': 'star_salve',
                      'texture': 'res://assets/overworld/route1/pickup_small_potion_32x32.png',
                      'lines': ['A Star Salve in a tin, hidden under a car door.']}],

@@ -5,6 +5,9 @@
  "height": 18,
  "tile": 32,
  "indoor": false,
+ "covered": true,
+ "tint": "#e6ecff",
+ "motes": "pages",
  "ground": "res://assets/overworld/chapter6/echo_stacks_ground.png",
  "above": "res://assets/overworld/chapter6/echo_stacks_above.png",
  "blocked": [
@@ -49,6 +52,7 @@
  ],
  "music": "echo_archive",
  "music_fallback": "grand_library",
+ "floor_sound": "path",
  "ambience": "library",
  "warps": [
   {

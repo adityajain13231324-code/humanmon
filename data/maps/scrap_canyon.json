@@ -93,6 +93,7 @@
  ],
  "music": "scrap_canyon",
  "music_fallback": "windline_ridge",
+ "floor_sound": "sand",
  "ambience": "wind",
  "slides": [
   {

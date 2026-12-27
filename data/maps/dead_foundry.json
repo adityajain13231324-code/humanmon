@@ -5,6 +5,9 @@
  "height": 32,
  "tile": 32,
  "indoor": false,
+ "covered": true,
+ "tint": "#c9b3ad",
+ "motes": "embers",
  "ground": "res://assets/overworld/chapter5/dead_foundry_ground.png",
  "above": "res://assets/overworld/chapter5/dead_foundry_above.png",
  "blocked": [
@@ -77,6 +80,7 @@
  ],
  "music": "dead_foundry",
  "music_fallback": "sable_ink_cave",
+ "floor_sound": "path",
  "ambience": "cave",
  "slides": [
   {

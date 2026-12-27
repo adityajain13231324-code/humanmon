@@ -56,7 +56,7 @@ func _draw() -> void:
 	draw_style_box(glass, r)
 	var dark := WorldTime.night_amount(minute) > 0.5
 	var map: TownMap = ow.get("map")
-	var inside := map != null and map.indoor
+	var inside := map != null and (map.indoor or map.covered)
 	if inside:
 		# no sky indoors: a small lantern instead of the weather
 		var lc := r.position + Vector2(14, 14)

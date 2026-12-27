@@ -23,7 +23,15 @@
   "library_atrium": {"day": "library_hush", "db": -3},
   "library_stacks": {"day": "library_hush", "db": -3},
   "library_hidden": {"day": "library_hush", "db": -5},
-  "library_observatory": {"day": "library_hush", "db": -5}
+  "library_observatory": {"day": "library_hush", "db": -5},
+  "scrap_canyon": {"day": "scrap_canyon_wind", "db": -3, "night_db": -5},
+  "ironmouth": {"day": "ironmouth_works", "db": -3, "night": "",
+   "after": {"flag": "foundry_cooled", "day": "ironmouth_works", "db": -6, "night": ""}},
+  "dead_foundry": {"day": "dead_foundry", "db": -2},
+  "foundry_crucible": {"day": "dead_foundry", "db": 0,
+   "after": {"flag": "iron_warden_defeated", "day": "dead_foundry", "db": -8}},
+  "echo_archive": {"day": "echo_archive_hush", "db": -2},
+  "echo_stacks": {"day": "echo_archive_hush", "db": -6}
  },
  "ropeway_ride": {"loop": "ropeway_wind", "db": -1}
 }

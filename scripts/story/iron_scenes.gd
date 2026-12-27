@@ -51,6 +51,10 @@ static func on_enter(main: Node, ow: Control) -> bool:
 			if not Story.has(story, "sc_arrival_seen"):
 				await canyon_arrival(main, ow)
 				return true
+		"foundry_crucible":
+			if not Story.has(story, "iron_warden_defeated") and not Story.has(story, "fc_warden_seen"):
+				await crucible_wake(main, ow)
+				return true
 		"ironmouth":
 			if not Story.has(story, "im_arrival_seen"):
 				await town_arrival(main, ow)
@@ -95,6 +99,38 @@ static func town_arrival(main: Node, ow: Control) -> void:
 
 
 # ------------------------------------------------------------------ the Iron Warden falls, the town cools
+
+## The first step into the Crucible: the ink in the pour stands up into the Iron Warden. The camera drifts to it,
+## the ground shakes, its eyes light purple, and the boss boom lands. One narration line.
+static func crucible_wake(main: Node, ow: Control) -> void:
+	var story := _story(main)
+	Story.set_flag(story, "fc_warden_seen")
+	var dialog: DialogueBox = ow.get("dialog")
+	var player: Actor = ow.get("player")
+	var warden: Actor = (ow.get("npcs") as Dictionary).get(WARDEN)
+	var quick := _quick(main)
+	await _begin(main, ow)
+	if warden != null:
+		await ow.call("pan_camera", warden.position + Vector2(0, -24), 1.6)
+		if not quick:
+			warden.scale = Vector2(1.0, 0.2)
+			warden.modulate = Color(0.3, 0.2, 0.4, 1.0)
+			ow.set("cam_shake", 2.0)
+			main.call("sfx", "ch5_plate")
+			var rise := warden.create_tween()
+			rise.tween_property(warden, "scale", Vector2(1.0, 1.08), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			rise.parallel().tween_property(warden, "modulate", Color(1.5, 1.0, 1.8, 1.0), 0.9)
+			rise.tween_property(warden, "scale", Vector2.ONE, 0.25)
+			rise.parallel().tween_property(warden, "modulate", Color.WHITE, 0.4)
+			await rise.finished
+			main.call("sfx", "story_boss")
+			ow.set("cam_shake", 5.0)
+			await ow.call("screen_flash", 0.35, 0.4)
+	await dialog.say(["(The ink in the crucible stands up. It wears the shape of a knight, built from everything Ironmouth ever threw away.)"])
+	await ow.call("pan_camera", player.position + Vector2(0, -16), 0.8)
+	player.show_emote("!", 0.7)
+	await _end(main, ow)
+
 
 static func waiting(main: Node) -> bool:
 	return str(((main.get("story_session") as Dictionary).get("after_scene", {}) as Dictionary).get("kind", "")) == WARDEN_SCENE

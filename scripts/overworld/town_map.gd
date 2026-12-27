@@ -43,9 +43,18 @@ var music := ""
 var music_fallback := ""   # played when the map's own song file isn't in assets/music yet
 ## {"flag": ..., "music": ...}: once that story flag is set, this song plays here instead (Clockspire after it wakes).
 var music_after := {}
+## The footstep on plain "." ground when the map is not grass (sand, path, wood); "" = grass.
+var floor_sound := ""
 var ambience := ""
 var grass_front := ""          # optional per-map "grass in front of your legs" picture (default: assets/overworld/grass_front.png)
 var indoor := false
+## A big place under a roof (the Dead Foundry, the Echo Archive): no sky, weather or day and night, like a room,
+## but the camera, the minimap and the fog of war work as they do outside.
+var covered := false
+## Under a roof (indoor or covered): the light's colour, e.g. "#c8b0a8" for a dim, hot foundry. "" = plain lamplight.
+var tint := ""
+## Drifting specks over the floor of a covered place: "embers" (rising sparks) or "pages" (falling paper). "" = none.
+var motes := ""
 var baked_depth := false        # true: the buildings' shading and shadows are already in the ground picture (Gemini towns)
 var lights_path := ""          # night light map (added on top at night), made by tools/make_town.py
 var smoke: Array = []         # [x, y] pixel spots of chimney tops
@@ -104,11 +113,15 @@ func _from(d: Dictionary) -> void:
 	music_festival = str(d.get("music_festival", ""))
 	music = str(d.get("music", ""))
 	music_fallback = str(d.get("music_fallback", ""))
+	floor_sound = str(d.get("floor_sound", ""))
 	music_after = d.get("music_after", {})
 	ambience = str(d.get("ambience", ""))
 	baked_depth = bool(d.get("baked_depth", false))
 	grass_front = str(d.get("grass_front", ""))
 	indoor = bool(d.get("indoor", false))
+	covered = bool(d.get("covered", false))
+	tint = str(d.get("tint", ""))
+	motes = str(d.get("motes", ""))
 	lights_path = str(d.get("lights", ""))
 	smoke = d.get("smoke", [])
 	var rows: Array = d.get("blocked", [])

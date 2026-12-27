@@ -7,6 +7,7 @@
  "indoor": true,
  "music": "ironmouth",
  "music_fallback": "town",
+ "floor_sound": "wood",
  "ground": "res://assets/overworld/chapter5/rooms/ironmouth_garage_ground.png",
  "above": "res://assets/overworld/chapter5/rooms/ironmouth_garage_above.png",
  "blocked": [

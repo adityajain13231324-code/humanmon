@@ -5,6 +5,9 @@
  "height": 18,
  "tile": 32,
  "indoor": false,
+ "covered": true,
+ "tint": "#d8b0a0",
+ "motes": "embers",
  "ground": "res://assets/overworld/chapter5/foundry_crucible_ground.png",
  "above": "res://assets/overworld/chapter5/foundry_crucible_above.png",
  "blocked": [
@@ -49,6 +52,7 @@
  ],
  "music": "dead_foundry",
  "music_fallback": "sable_ink_cave",
+ "floor_sound": "path",
  "ambience": "cave",
  "warps": [
   {

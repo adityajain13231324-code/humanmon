@@ -148,6 +148,10 @@ for f in glob.glob(os.path.join(ROOT, "data", "maps", "*.json")):
 for name in sorted(os.listdir(os.path.join(ROOT, "assets", "battle", "backgrounds"))):
     if name.endswith("_background.png") and name[:-len("_background.png")] not in EARLY_BACKGROUNDS:
         world.append(f"assets/battle/backgrounds/{name}")
+# The painted cards of Chapters 2 on (Dec 27 2026, about 2 MB): ChapterCard waits for its picture, so a card whose
+# file isn't in yet just plays on a later map entry.
+world += [f"assets/ui/chapter_card_{n}.png" for n in range(2, 10)
+          if os.path.isfile(os.path.join(ROOT, "assets", "ui", f"chapter_card_{n}.png"))]
 world = sorted(set(world) - set(extra))
 ambience = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "assets", "ambience", "**", "*"), recursive=True)
                   if p.rsplit(".", 1)[-1] in ("ogg", "mp3", "wav"))

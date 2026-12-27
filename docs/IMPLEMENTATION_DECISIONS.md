@@ -1297,3 +1297,36 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   two turns in a row, ultimates excepted.
 - **The Joker is left out for now:** he is an Arena preview with no moves (`preview_only`), and Arena tests rely on
   that. A Story Joker needs his own attacks first.
+
+## Chapters 5 and 6 polish: cards, cutscenes, songs and feel (2026-12-27)
+
+From the owner's "connect everything, lore, use cutscenes, game feel in mind" and "polish the new chapters too".
+
+- **Chapter cards (`scripts/story/chapter_card.gd`).** Chapters 2 to 6 now get a painted title card like Chapter 1's.
+  It plays once (`chapter_card_<n>`) on the first map entry after the chapter has begun and before its first step is
+  done, after any arrival or after-battle scene on that entry, so the order reads "the Warden falls, then the next
+  chapter's card". A save already in the middle of a chapter never sees it. The card shows the Journal's chapter name
+  and the six Stone sockets with the awake ones lit, so every chapter shows how far the journey has come. Any key skips
+  it; reduced motion shows it for an instant. On the web the pictures come with the world file; until a card's picture
+  is in, the card waits for a later map entry.
+- **Warden wake-ups.** The first step into the Crucible (`fc_warden_seen`) and the Silent Stacks (`es_warden_seen`)
+  plays a short entrance: the camera drifts to the Warden, it rises out of the ink (or folds out of blank pages), the
+  boss boom lands, one narration line. The Iron and Echo Wardens also join `OverworldScreen.SPLASH`, so their name
+  splash before the battle matches the other Wardens'; that splash now has an ElevenLabs boom under the name.
+- **The six Stones ring (`scripts/story/six_stones_scene.gd`).** After the Echo Warden, six sockets open round you and
+  light in the order you won them, each with the place's name (Sable Ink Cave to the Echo Archive), then spin and pour
+  into the gauntlet. It ties all six chapters together without a line of dialogue.
+- **Ms. Reed's storybook (`scripts/story/storybook.gd`).** Her reading of LEGEND OF THE SIX STONES is now an open book
+  with four ink pictures (the star, the Blank, the sleeping Stones and their guards, the eye opening) drawn in code.
+  A talk entry asks for it with `"event": "storybook"`, `"pages"` and `"after_lines"`.
+- **ECHO memories.** Using ECHO shows a golden see-through figure (your own sprite, tinted, with a soft light under it)
+  kneeling to the old thing while its lines play, and a gold ring ripples out. It is the First Hand, remembered.
+- **Covered places (`"covered": true`, `"tint"`, `"motes"`).** The Dead Foundry, the Crucible, the Echo Archive and the
+  Silent Stacks are too big to be rooms (the camera, minimap and fog of war need to work), but showing them under a
+  sunny sky with weather was wrong. `covered` turns off the sky, weather, day and night and the HUD's weather (it shows
+  the lantern, like a room). `tint` is the place's light; `motes` adds rising embers or drifting pages.
+- **Footsteps.** Maps whose plain ground isn't grass say so with `"floor_sound"` (sand, path, wood): Scrap Canyon
+  crunches, Ironmouth and the Foundry clank on gravel and iron, the Archive knocks on boards.
+- **Sound.** Six ElevenLabs songs (the canyon, Ironmouth, the Foundry, the Archive and both Warden fights) made into
+  seamless loops, a softer Ironmouth for after the furnace cools, and place sounds for the new maps. Without Chrome the
+  owner's Gemini and Flow Music couldn't be reached, so ElevenLabs on the owner's plan stood in.

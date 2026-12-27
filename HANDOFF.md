@@ -372,3 +372,13 @@ docs/IMPLEMENTATION_DECISIONS.md.
 Ms. Reed's book comes home, the library stairs open onto the Echo Archive (five wings, one power each), Jun's crystal
 speaks, the Echo Warden, the Mind Stone and ECHO. All six Stones are awake; the finale is next. Details in
 docs/CHAPTER6.md.
+
+## Dec 27 2026: Chapters 5 and 6 polish
+
+Chapter cards for Chapters 2 to 6 (ElevenLabs pictures in the style of Chapter 1's), Warden wake-up scenes in the
+Crucible and the Silent Stacks, the Iron and Echo Wardens' name splashes, the six Stones ring after the Echo Warden,
+Ms. Reed's storybook, golden ECHO memories, covered places (no sky in the Foundry or the Archive; embers and drifting
+pages), real footsteps, six songs and four place sounds (ElevenLabs), and a busier Ironmouth. Tests: the feel checks in
+`tests/chapter6_test.gd`; pictures for a person to look at: `xvfb-run -a godot --path . --rendering-driver opengl3 -s
+tests/feel_preview.gd`. Still the owner's: the Gemini battle art for the two Wardens, Optimus, Sherlock, Doctor Fate and
+the Chapter 5 and 6 people (plan doc G50 to G68), and the Chapter 4 heroes G30 to G38.

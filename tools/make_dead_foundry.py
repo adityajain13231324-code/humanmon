@@ -73,7 +73,7 @@ def build():
 def write(c, sl):
     press_y = 9
     data = {
-        'music': 'dead_foundry', 'music_fallback': 'sable_ink_cave', 'ambience': 'cave',
+        'music': 'dead_foundry', 'music_fallback': 'sable_ink_cave', 'ambience': 'cave', 'covered': True, 'tint': '#c9b3ad', 'motes': 'embers', 'floor_sound': 'path',
         'slides': [{'dir': d, 'cells': [list(k) for k, v in sl.items() if v == d], 'off_if': 'iron_warden_defeated'} for d in ('down', 'up', 'left', 'right')],
         'warps': [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'ironmouth', 'spawn': 'from_foundry', 'quiet': True} for x in DOOR] +
                  [{'x': x, 'y': 1, 'kind': 'step', 'to': 'foundry_crucible', 'spawn': 'entrance', 'quiet': True} for x in DOOR],

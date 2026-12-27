@@ -66,3 +66,11 @@ gentle on purpose. Jun at the gate (Lv 33) 60 to 98% with the starter at 36 and 
 All maps, tiles, props, the Iron Warden's sheet and the battle backgrounds are drawn in code (`tools/chapter5_kit.py`,
 `tools/make_*.py`, `tools/make_wardens_ch5_6.py`). The plan doc lists Gemini prompts (G50 onwards) for nicer
 replacements and music. Sounds (`assets/sfx/chapter5/`, `chapter6/`) are ElevenLabs takes on the owner's account.
+
+## Polish (Dec 27 2026)
+
+A painted chapter card opens the chapter, the Iron Warden rises out of the crucible the first time you step in, its
+name splash matches the other Wardens', and every map has its own ElevenLabs song and place sound (Ironmouth gets a
+softer song after the furnace cools). The Foundry and Crucible are covered places now (no sky or weather, a hot dim
+light and rising embers), Ironmouth has smokestacks with smoke, pipe runs, ore carts and oil puddles, and footsteps
+match the ground. See "Chapters 5 and 6 polish" in docs/IMPLEMENTATION_DECISIONS.md.

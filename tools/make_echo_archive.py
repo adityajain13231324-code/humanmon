@@ -126,7 +126,7 @@ PAGE_LINES = {
 
 def write(c):
     return c.finish({
-        'music': 'echo_archive', 'music_fallback': 'grand_library', 'ambience': 'library',
+        'music': 'echo_archive', 'music_fallback': 'grand_library', 'ambience': 'library', 'covered': True, 'tint': '#fff6e6', 'motes': 'pages', 'floor_sound': 'wood',
         'warps': [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'library', 'spawn': 'from_archive', 'quiet': True} for x in DOOR] +
                  [{'x': x, 'y': WARP_ROW, 'kind': 'step', 'to': 'echo_stacks', 'spawn': 'entrance', 'quiet': True} for x in DOOR],
         'spawns': {'entrance': [21, 33, 'up'], 'from_stacks': [21, 16, 'down']},

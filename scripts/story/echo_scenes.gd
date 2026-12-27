@@ -57,6 +57,9 @@ static func on_enter(main: Node, ow: Control) -> bool:
 	if map.id == "echo_archive" and not Story.has(story, "ea_arrival_seen"):
 		await archive_arrival(main, ow)
 		return true
+	if map.id == "echo_stacks" and not Story.has(story, "echo_warden_defeated") and not Story.has(story, "es_warden_seen"):
+		await stacks_wake(main, ow)
+		return true
 	return false
 
 
@@ -75,6 +78,35 @@ static func archive_arrival(main: Node, ow: Control) -> void:
 		"(The book in your bag rustles. Five of its pages are missing, too.)"])
 	await ow.call("pan_camera", player.position + Vector2(0, -16), 0.9)
 	player.show_emote("!", 0.8)
+	await _end(main, ow)
+
+
+## The first step into the Silent Stacks: blank pages lift off the shelves and fold into the Echo Warden. It has no
+## face; then it draws one, and the face is yours (it flashes your hero's look). One narration line.
+static func stacks_wake(main: Node, ow: Control) -> void:
+	var story := _story(main)
+	Story.set_flag(story, "es_warden_seen")
+	var dialog: DialogueBox = ow.get("dialog")
+	var player: Actor = ow.get("player")
+	var warden: Actor = (ow.get("npcs") as Dictionary).get(WARDEN)
+	var quick := _quick(main)
+	await _begin(main, ow)
+	if warden != null:
+		if not quick:
+			warden.modulate = Color(1, 1, 1, 0)
+		await ow.call("pan_camera", warden.position + Vector2(0, -24), 1.6)
+		if not quick:
+			main.call("sfx", "ch6_page")
+			var form := warden.create_tween()
+			form.tween_property(warden, "modulate", Color(2.0, 2.0, 2.0, 0.6), 0.9)
+			form.tween_property(warden, "modulate", Color.WHITE, 0.5)
+			await form.finished
+			main.call("sfx", "story_boss")
+			ow.set("cam_shake", 3.5)
+			await ow.call("screen_flash", 0.5, 0.45)
+	await dialog.say(["(The blank pages lift off the shelves and fold into a tall, pale shape. It has no face. Then it draws one: yours.)"])
+	await ow.call("pan_camera", player.position + Vector2(0, -16), 0.8)
+	player.show_emote("!", 0.7)
 	await _end(main, ow)
 
 
@@ -140,8 +172,9 @@ static func warden_after(main: Node, ow: Control) -> void:
 	main.call("sfx", "ch6_page")
 	await dialog.say(["(The Warden comes apart into blank pages. As they fall, words run back onto them, line by line.)"])
 	await WardenScenes.stone_light(main, ow, at + Vector2(0, -16), player, quick, MIND)
-	main.call("sfx", "charge")
-	await ow.call("screen_flash", 0.8, 0.6)
+	await SixStonesScene.play(main, ow, player, quick)   # all six light in the order you woke them, then pour in
+	if quick:
+		main.call("sfx", "charge")
 	await dialog.say(info.get("lines", []))
 	ow.call("_refresh_overlays", true)
 	await dialog.say(["(On the lectern, fresh ink: a blank page with a single line drawn across it.)"])

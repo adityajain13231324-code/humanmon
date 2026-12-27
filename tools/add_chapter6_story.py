@@ -66,11 +66,14 @@ PLACE6 = {'id': 'echo_archive', 'name': 'Echo Archive', 'kind': 'dungeon', 'worl
 # Hopewell's new lines, in front of the old ones
 HOPEWELL = {
     'librarian': [
-        {'if': ['echo_warden_defeated', '!reed_book_read'], 'set': ['reed_book_read'], 'lines': [
-            "[happy] You're back! And the book... every page is full again. Sit down. I want to read it to you.",
-            "'Six Stones fell with the star. The First Hand carried them, and fought the Blank, the thing that makes stories never have been told.'",
-            "'The First Hand couldn't beat it. So the Stones were put to sleep, with ink to guard them, and a ring of stones to wait for the next hand.'",
-            "The last page says: 'When all six wake, the Blank will wake too.' ...Oh. Oh, dear."]},
+        {'if': ['echo_warden_defeated', '!reed_book_read'], 'set': ['reed_book_read'], 'event': 'storybook', 'lines': [
+            "[happy] You're back! And the book... every page is full again. Sit down. I want to read it to you."],
+         'pages': [
+            {'art': 'star', 'text': "Six Stones fell with the star. The First Hand caught them, and carried them."},
+            {'art': 'blank', 'text': "Then came the Blank: the thing that makes a story never have been told. Towns, songs and names went white."},
+            {'art': 'ring', 'text': "The First Hand could not beat it. So the Stones were put to sleep, with ink to guard them, and a ring of stones to wait for the next hand."},
+            {'art': 'wake', 'text': "When all six wake, the Blank will wake too."}],
+         'after_lines': ["...That's the last page. Oh. Oh, dear."]},
         {'if': ['reed_book_read'], 'lines': [
             "I've read it three times. The First Hand never wrote their own name. I think they wanted the story to be about the next one.",
             "Whatever the Blank is, you won't face it alone. Hopewell will remember you. I'll make sure of it."]},

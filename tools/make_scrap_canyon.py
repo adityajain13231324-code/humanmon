@@ -66,7 +66,7 @@ def build():
     for (px, py, k) in ((31, 6, 'a'), (14, 33, 'b'), (32, 33, 'c')):
         c.prop('oil_barrel_' + k, px * T + 16, (py + 1) * T - 2, cells=[(px, py)])
     data = {
-        'music': 'scrap_canyon', 'music_fallback': 'windline_ridge', 'ambience': 'wind',
+        'music': 'scrap_canyon', 'floor_sound': 'sand', 'music_fallback': 'windline_ridge', 'ambience': 'wind',
         'slides': [{'dir': d, 'cells': [list(k) for k, v in sl.items() if v == d]} for d in ('left', 'up', 'down')],
         'warps': [{'x': x, 'y': 0, 'kind': 'step', 'to': 'ironmouth', 'spawn': 'from_canyon', 'quiet': True} for x in range(22, 26)],
         'spawns': {'entrance': [23, 35, 'up'], 'from_ferry': [23, 35, 'up'], 'from_ironmouth': [23, 1, 'down']},

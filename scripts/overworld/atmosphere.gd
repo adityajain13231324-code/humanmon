@@ -13,6 +13,7 @@ var main: Node
 var map: TownMap
 var story: Dictionary
 var outdoors := true
+var _motes: Node2D   # embers or drifting pages under a roof (map "motes")
 
 var minute := 480.0
 var night := 0.0               # 0 day ... 1 night (smoothed)
@@ -42,7 +43,7 @@ func setup(p_main: Node, p_map: TownMap, p_story: Dictionary, world: Node2D, scr
 	main = p_main
 	map = p_map
 	story = p_story
-	outdoors = not map.indoor
+	outdoors = not map.indoor and not map.covered
 	_rng.seed = 99
 	var size := Vector2(map.width * map.tile, map.height * map.tile)
 	_smoke = SmokeLayer.new()
@@ -63,6 +64,11 @@ func setup(p_main: Node, p_map: TownMap, p_story: Dictionary, world: Node2D, scr
 	if outdoors:
 		_flies.place(map, _rng)
 	world.add_child(_flies)
+	if map.motes != "":
+		_motes = MotesLayer.new()
+		_motes.kind = map.motes
+		_motes.place(map, _rng)
+		world.add_child(_motes)
 	_screen = RainLayer.new()
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -115,7 +121,9 @@ func _rain_target() -> float:
 func _target_tint() -> Color:
 	var n := WorldTime.night_amount(minute)
 	if not outdoors:
-		# rooms have their lamps on: only a little cooler and dimmer at night
+		# rooms have their lamps on: only a little cooler and dimmer at night (a covered place keeps its own light)
+		if map.tint != "":
+			return Color(map.tint)
 		return Color.WHITE.lerp(Color(0.86, 0.84, 0.94), n)
 	return WorldTime.sky_tint(minute) * WorldTime.weather_tint(weather)
 
@@ -176,6 +184,8 @@ func _apply() -> void:
 	_smoke.wind = 6.0 + rain * 26.0
 	_smoke.rate = 1.0 if night > 0.3 or minute < 600.0 else 0.55
 	_smoke.tint = Color.WHITE.lerp(Color(0.55, 0.58, 0.72), night)
+	if _motes != null:
+		_motes.set("on", not reduced)
 	_flies.amount = 0.0 if not outdoors or reduced else clampf((night - 0.5) * 2.0, 0.0, 1.0) * (1.0 - clampf(rain * 2.0, 0.0, 1.0))
 	_screen.amount = rain
 	_screen.wind = 0.25 + rain * 0.35
@@ -447,6 +457,58 @@ class FireflyLayer extends Node2D:
 			var glow := (0.5 + 0.5 * sin(t * 3.0)) * amount
 			b.circle(p, 5.0, Color(0.55, 0.85, 0.25, 0.18 * glow))
 			b.circle(p, 1.6, Color(0.95, 1.0, 0.55, 0.9 * glow))
+		b.flush(self)
+
+
+## Specks drifting over the floor of a covered place (map "motes"): "embers" rise from the floor and flicker out,
+## orange; "pages" are scraps of paper that drift down, turning. Off with reduced motion.
+class MotesLayer extends Node2D:
+	var kind := "embers"
+	var on := true
+	var _specks: Array = []
+	var _t := 0.0
+	var _h := 0.0
+
+	func place(m: TownMap, r: RandomNumberGenerator) -> void:
+		_h = m.height * m.tile
+		var open: Array = []
+		for y in m.height:
+			for x in m.width:
+				if not m.is_blocked(Vector2i(x, y)):
+					open.append(Vector2i(x, y))
+		if open.is_empty():
+			return
+		for i in mini(70, open.size()):
+			var c: Vector2i = open[r.randi() % open.size()]
+			_specks.append({"x": float(c.x * m.tile) + r.randf_range(0, 32), "y": float(c.y * m.tile) + r.randf_range(0, 32),
+				"ph": r.randf(), "sp": r.randf_range(0.6, 1.3), "sw": r.randf_range(4.0, 12.0)})
+		if kind == "embers":
+			var add := CanvasItemMaterial.new()
+			add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			material = add
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if on:
+			queue_redraw()
+
+	func _draw() -> void:
+		if not on:
+			return
+		var b := ShapeBatch.new()
+		for s: Dictionary in _specks:
+			var life: float = fmod(_t * 0.12 * float(s["sp"]) + float(s["ph"]), 1.0)   # 0..1 over its rise or fall
+			if kind == "embers":
+				var p := Vector2(float(s["x"]) + sin(_t * 1.7 + float(s["ph"]) * 9.0) * float(s["sw"]) * 0.4, float(s["y"]) - life * 70.0)
+				var a := sin(life * PI) * (0.6 + 0.4 * sin(_t * 9.0 + float(s["ph"]) * 20.0))
+				b.circle(p, 3.0, Color(1.0, 0.45, 0.1, 0.2 * a))
+				b.circle(p, 1.0, Color(1.0, 0.8, 0.4, 0.9 * a))
+			else:
+				var p := Vector2(float(s["x"]) + sin(_t * 0.9 + float(s["ph"]) * 7.0) * float(s["sw"]), float(s["y"]) - 40.0 + life * 90.0)
+				var a := sin(life * PI) * 0.85
+				var w := 2.0 + 1.5 * absf(sin(_t * 2.0 + float(s["ph"]) * 5.0))   # turning: wide, then edge-on
+				b.polygon(PackedVector2Array([p + Vector2(-w * 0.5, -1.5), p + Vector2(w * 0.5, -1.5), p + Vector2(w * 0.5, 1.5),
+					p + Vector2(-w * 0.5, 1.5)]), Color(0.98, 0.96, 0.9, a))
 		b.flush(self)
 
 

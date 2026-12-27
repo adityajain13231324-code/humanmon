@@ -115,6 +115,8 @@ const SPLASH := {
 	"tower_clock_warden": ["clock_warden", "Clock Warden", "Lv %d  ·  Keeper of the Time Stone", Color("3fae5a")],
 	"cs_dio": ["dio_brando", "Dio Brando", "Lv %d  ·  The World Stands Still", Color("e8c040")],
 	"pool_lantern_warden": ["lantern_warden", "Lantern Warden", "Lv %d  ·  Keeper of the Soul Stone", Color("e8862a")],
+	"fc_iron_warden": ["iron_warden", "Iron Warden", "Lv %d  ·  Keeper of the Power Stone", Color("8e4fc9")],
+	"es_echo_warden": ["echo_warden", "Echo Warden", "Lv %d  ·  Keeper of the Mind Stone", Color("e6c229")],
 	"margin_creator": ["the_creator", "The Creator", "Your team, in ink  ·  The One Who Drew Everything", Color("d8463c")],
 }
 var _step_alt := 0
@@ -1087,6 +1089,10 @@ func _on_enter() -> void:
 		await main.call("finish_route1_spar_arrival", self)
 	if await StormLesson.arrival(main, self):   # after Valgrim's lesson: the rest of the ropeway ride
 		return
+	# A new chapter's painted title card, once; after every arrival scene and the walk down from the Pagoda roof,
+	# before anyone walks up to you.
+	if await ChapterCard.maybe(main, self):
+		busy = true
 	if goku_should_approach():
 		main.call("route1_goku_cutscene", self)
 		return
@@ -1721,9 +1727,9 @@ func chatty(a: Actor) -> bool:
 
 func chatter_mood() -> String:
 	var settings: Dictionary = main.get("settings")
-	if not map.indoor and WorldTime.weather(story, settings) in ["rain", "storm"]:
+	if not map.indoor and not map.covered and WorldTime.weather(story, settings) in ["rain", "storm"]:
 		return "sweat"
-	if not map.indoor and WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5:
+	if not map.indoor and not map.covered and WorldTime.night_amount(WorldTime.now(story, settings)) > 0.5:
 		return "dots"
 	return ["music", "music", "idea", "heart", "dots"][_chatter_rng.randi() % 5]
 
@@ -1915,6 +1921,8 @@ func _talk(a: Actor) -> void:
 	var entry := text.pick_talk(a.actor_id, _talk_flags())
 	if str(entry.get("event", "")) == "anchor_lift":
 		await AnchorLift.play(main, self, entry)   # Kratos lifts the ropeway cable (its own lines, in film bars)
+	elif str(entry.get("event", "")) == "storybook":
+		await Storybook.play(main, self, entry)   # Ms. Reed reads the finished legend: an open book with ink pictures
 	else:
 		await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()), text.npc_name(a.actor_id))
 	if entry.has("leave"):
@@ -2681,11 +2689,23 @@ func _try_echo(id: String) -> void:
 		busy = false
 		return
 	_sfx("ch6_echo")
+	var ghost: Actor = null
 	if not _reduced_motion():
 		var tint := create_tween()
 		tint.tween_property(_flash, "color", Color(FieldPowers.ECHO_GOLD, 0.35), 0.4)
 		tint.tween_property(_flash, "color", Color(FieldPowers.ECHO_GOLD, 0.0), 0.6)
+		var spot := player.cell
+		for c: Vector2i in _echo_cells:
+			if str(_echo_cells[c]) == id:
+				spot = c
+				break
+		ghost = await _echo_ghost(spot)
 	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()))
+	if ghost != null and is_instance_valid(ghost):
+		var gone := create_tween()
+		gone.tween_property(ghost, "modulate:a", 0.0, 0.6)
+		gone.tween_property(ghost, "position:y", ghost.position.y - 10.0, 0.6)
+		gone.tween_callback(ghost.queue_free)
 	if first:
 		Story.set_flag(story, FieldPowers.echo_flag(id))
 		for f in entry.get("set", []):
@@ -2702,6 +2722,64 @@ func _try_echo(id: String) -> void:
 		_place_npcs_for_flags()
 		_save()
 	busy = false
+
+
+## ECHO's memory: a golden see-through figure (the First Hand, drawn with your own sprite, because the old thing
+## remembers someone with a gauntlet like yours) fades in beside the old thing and kneels to it while its lines play,
+## with a ring of gold rippling out from it. Returns the figure (the caller fades it away after the lines).
+func _echo_ghost(spot: Vector2i) -> Actor:
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var at := Vector2i(-999, -999)
+	for d: Vector2i in dirs:
+		var c: Vector2i = spot + d
+		if c != player.cell and not map.is_blocked(c) and _occupant(c) == null:
+			at = c
+			break
+	var ring := Line2D.new()
+	ring.width = 2.0
+	ring.default_color = Color(FieldPowers.ECHO_GOLD, 0.9)
+	for i in 33:
+		ring.add_point(Vector2.from_angle(TAU * i / 32.0) * Vector2(1.0, 0.5) * 6.0)
+	ring.position = Actor.feet(spot) + Vector2(0, -4)
+	_world.add_child(ring)
+	var rt := create_tween().set_parallel()
+	rt.tween_property(ring, "scale", Vector2(7, 7), 1.1).set_ease(Tween.EASE_OUT)
+	rt.tween_property(ring, "modulate:a", 0.0, 1.1)
+	rt.chain().tween_callback(ring.queue_free)
+	if at.x == -999:
+		await get_tree().create_timer(0.4).timeout
+		return null
+	var ghost := Actor.new()
+	_world.add_child(ghost)
+	var dv: Vector2i = spot - at
+	var f := "down"
+	if dv.x > 0: f = "right"
+	elif dv.x < 0: f = "left"
+	elif dv.y < 0: f = "up"
+	ghost.setup(player.sprite.texture, "person", at, f, map)
+	var halo := Sprite2D.new()   # a soft gold light under the figure, added on top of the ground
+	var grad := GradientTexture2D.new()
+	grad.fill = GradientTexture2D.FILL_RADIAL
+	grad.fill_from = Vector2(0.5, 0.5)
+	grad.fill_to = Vector2(0.5, 0.0)
+	grad.gradient = Gradient.new()
+	grad.gradient.set_color(0, Color(1.0, 0.85, 0.4, 0.75))
+	grad.gradient.set_color(1, Color(1.0, 0.85, 0.4, 0.0))
+	grad.width = 64
+	grad.height = 64
+	halo.texture = grad
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	halo.material = add
+	halo.position = Vector2(0, -20)
+	halo.scale = Vector2(0.9, 1.3)
+	halo.show_behind_parent = true
+	ghost.add_child(halo)
+	ghost.modulate = Color(1.7, 1.4, 0.65, 0.0)   # over-bright gold: a figure made of light
+	var gt := create_tween()
+	gt.tween_property(ghost, "modulate:a", 0.75, 0.7)
+	await gt.finished
+	return ghost
 
 
 func _build_route_pickups() -> void:
@@ -3427,6 +3505,7 @@ func boss_splash(char_id: String, title: String, subtitle: String, accent := Gau
 		tw.tween_property(sub_l, "position:x", 44.0, 0.36).set_delay(0.4)
 		await tw.finished
 		_sfx("crit_flash")
+		_sfx("story_boss")   # the boom under the name (ElevenLabs, assets/sfx/story/boss.wav)
 		cam_shake = 6.0
 		screen_flash(0.5, 0.25)
 		# Hold while the speed lines stream and the model slowly pushes in.
@@ -3562,7 +3641,7 @@ func _field_step(was_hop: bool, going: Vector2i) -> void:
 	if field_fx == null or _reduced_motion() or map.indoor:
 		return
 	var at := player.position
-	var wet := not map.indoor and WorldTime.weather(story, main.get("settings")) in ["rain", "storm"] \
+	var wet := not map.indoor and not map.covered and WorldTime.weather(story, main.get("settings")) in ["rain", "storm"] \
 		and not str(map.id).contains("cave")
 	if map.is_tall_grass(player.cell):
 		field_fx.puff("leaves", at, going)
@@ -3578,6 +3657,8 @@ func _field_step(was_hop: bool, going: Vector2i) -> void:
 func _footstep() -> void:
 	var t := map.terrain_at(player.cell)
 	var kind := "grass"
+	if t == "." and map.floor_sound != "":
+		kind = map.floor_sound   # a steel yard clanks, a library floor knocks, sand crunches
 	match t:
 		"=", "#":
 			kind = "path"

@@ -664,6 +664,72 @@ def ink_sketch_book():
     return g
 
 
+def smokestack(seed=0):
+    """A tall brick chimney with iron bands (the town's smoke rises from its top: map "smoke" spots)."""
+    img = new(30, 112)
+    d = ImageDraw.Draw(img)
+    r = rng('stack', seed)
+    for y in range(6, 108, 6):   # brick courses, a little narrower at the top
+        inset = max(0, 3 - y // 36)
+        for x in range(2 + inset, 28 - inset, 8):
+            off = 4 if (y // 6) % 2 else 0
+            c = [CANYON[1], CANYON[2], CANYON[1], RUST[1]][r.randint(0, 3)]
+            rect(d, x + off - 4, y, 7, 5, c)
+    rect(d, 0, 104, 30, 8, SOOT[2])
+    for y in (18, 54, 90):
+        rect(d, 1, y, 28, 3, IRON[1])
+        hline(d, 1, y, 28, IRON[3])
+    rect(d, 2, 0, 26, 6, SOOT[1])
+    rect(d, 6, 1, 18, 3, SOOT[0])
+    hline(d, 2, 0, 26, SOOT[3])
+    return outline(img, INK)
+
+
+def steam_pipe(seed=0):
+    """A run of fat iron pipe on two stands, with a red valve wheel."""
+    img = new(64, 30)
+    d = ImageDraw.Draw(img)
+    for x in (8, 50):
+        rect(d, x, 14, 6, 16, IRON[1])
+        vline(d, x, 14, 16, IRON[3])
+    rect(d, 0, 6, 64, 10, RUST[1] if seed % 2 else IRON[2])
+    hline(d, 0, 7, 64, IRON[4])
+    hline(d, 0, 14, 64, IRON[0])
+    for x in (20, 42):
+        rect(d, x, 4, 4, 14, IRON[3])
+    ellipse(d, 28, 0, 10, 10, hexc('a02a20'))
+    ellipse(d, 31, 3, 4, 4, IRON[1])
+    return outline(img, INK)
+
+
+def minecart(seed=0):
+    """An ore cart heaped with scrap, standing on the rail spur."""
+    img = new(34, 30)
+    d = ImageDraw.Draw(img)
+    d.polygon([(2, 8), (32, 8), (28, 24), (6, 24)], fill=IRON[2])
+    hline(d, 2, 8, 30, IRON[4])
+    rect(d, 4, 12, 26, 2, IRON[1])
+    r = rng('cart', seed)
+    for k in range(6):
+        x, y = r.randint(5, 25), r.randint(1, 7)
+        rect(d, x, y, r.randint(3, 6), 4, [RUST[2], CORR[3], TEAL_TIN[2], IRON[3]][k % 4])
+    for x in (9, 25):
+        ellipse(d, x - 4, 22, 8, 8, SOOT[1])
+        ellipse(d, x - 2, 24, 4, 4, IRON[3])
+    return outline(img, INK)
+
+
+def oil_puddle(seed=0):
+    """A dark rainbow-sheened puddle (a ground decal; nothing blocks)."""
+    img = new(40, 18)
+    d = ImageDraw.Draw(img)
+    r = rng('oil', seed)
+    d.ellipse([2, 3, 38, 16], fill=(22, 18, 26, 200))
+    d.ellipse([8 + r.randint(0, 6), 5, 26 + r.randint(0, 6), 11], fill=(70, 50, 110, 120))
+    d.ellipse([14, 7, 22, 10], fill=(60, 120, 120, 110))
+    return img
+
+
 def make_props():
     return {
         'shed_center': shed(5, 2, TEAL_TIN, sign='CENTER', seed=1, lit=True),
@@ -688,6 +754,10 @@ def make_props():
         'crucible': crucible(), 'chain_hook': chain_hook(), 'furnace': furnace(), 'anvil': anvil(),
         'hero_statue': hero_statue(),
         'ink_sketch_book': ink_sketch_book(),
+        'smokestack_a': smokestack(0), 'smokestack_b': smokestack(1),
+        'steam_pipe_a': steam_pipe(0), 'steam_pipe_b': steam_pipe(1),
+        'minecart_a': minecart(0), 'minecart_b': minecart(1),
+        'oil_puddle_a': oil_puddle(0), 'oil_puddle_b': oil_puddle(1),
     }
 
 

@@ -40,7 +40,7 @@ def main():
     r = c.reachable((10, 16))
     assert (12, 5) in r
     c.finish({
-        'music': 'dead_foundry', 'music_fallback': 'sable_ink_cave', 'ambience': 'cave',
+        'music': 'dead_foundry', 'music_fallback': 'sable_ink_cave', 'ambience': 'cave', 'covered': True, 'tint': '#d8b0a0', 'motes': 'embers', 'floor_sound': 'path',
         'warps': [{'x': x, 'y': H - 1, 'kind': 'step', 'to': 'dead_foundry', 'spawn': 'from_crucible', 'quiet': True} for x in ENTRY],
         'spawns': {'entrance': [10, 16, 'up']},
         'signs': [{'id': 'fc_crucible', 'cells': [[9, 3], [10, 3]]}],

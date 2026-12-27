@@ -116,6 +116,7 @@ def write_map(rid, room):
     data['ground'] = 'res://assets/overworld/chapter5/rooms/%s_ground.png' % rid
     data['above'] = 'res://assets/overworld/chapter5/rooms/%s_above.png' % rid
     data['music'] = 'ironmouth'
+    data['floor_sound'] = 'wood'
     data['music_fallback'] = 'town'
     data['npcs'] = room['npcs']
     with open(path, 'w', encoding='utf-8') as f:
