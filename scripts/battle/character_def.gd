@@ -30,6 +30,12 @@ var charge_every_hurt := 0
 ## Boss only (the Clock Warden): every `rewind_every` turns, whatever damage it took that turn is wound back.
 ## The turn before, the battle warns you, so you can GUARD, heal or power up instead of wasting a big hit.
 var rewind_every := 0
+## The Iron Warden (Chapter 5): armour plates. While any are left, every hit on it does half; a Power hero's move,
+## a Power move or any super-effective hit cracks one off (BattleEngine._use_move).
+var plates := 0
+## The Echo Warden (Chapter 6): it throws back the move your hero used last turn, and a move you use twice in a
+## row only does half to it (BattleEngine.enemy_action, _use_move).
+var echo := false
 ## Optional boss words (the hidden Creator): what the battle says when it rewinds ("rewind_text"), the warning the turn
 ## before ("rewind_warn") and when it comes out ("arrival"). %s is the boss's name. Empty = the Clock Warden's words.
 var rewind_text := ""
@@ -120,6 +126,8 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.charge_every = int(d.get("charge_every", 0))
 	c.charge_every_hurt = int(d.get("charge_every_hurt", 0))
 	c.rewind_every = int(d.get("rewind_every", 0))
+	c.plates = int(d.get("plates", 0))
+	c.echo = bool(d.get("echo", false))
 	c.rewind_text = str(d.get("rewind_text", ""))
 	c.rewind_warn = str(d.get("rewind_warn", ""))
 	c.arrival = str(d.get("arrival", ""))
@@ -163,6 +171,10 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 			errors.append("%s is a boss: it needs 'charge_move' and 'charge_every' of 2 or more" % where)
 	elif c.charge_move != "":
 		errors.append("%s: only bosses can have a charge_move" % where)
+	if (c.plates != 0 or c.echo) and c.kind != "boss":
+		errors.append("%s: only bosses can have armour plates or echo" % where)
+	if c.plates < 0 or c.plates > 6:
+		errors.append("%s: 'plates' must be 0-6" % where)
 	if c.rewind_every != 0 and (c.kind != "boss" or c.rewind_every < 2):
 		errors.append("%s: only bosses can rewind, and 'rewind_every' must be 2 or more" % where)
 	return c

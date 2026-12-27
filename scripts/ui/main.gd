@@ -58,6 +58,9 @@ const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_do
 ## Chapter 3 sounds the owner makes (prompts in the Chapter 3 Gemini prompts doc): assets/sfx/chapter3/<name>.wav,
 ## played as "ch3_<name>". Optional like Chapter 2's: until a file is in, nothing plays.
 const SFX_CHAPTER3 := ["ch3_step_blink", "ch3_cart_roll", "ch3_clock_restart"]
+## Chapter 5 and 6 sounds (assets/sfx/chapter5/<name>.wav, played as "ch5_<name>"; assets/sfx/chapter6/ as "ch6_").
+## Optional like Chapter 3's: until a file is in, nothing plays.
+const SFX_CHAPTER5 := ["ch5_magnet", "ch5_smash", "ch5_crane", "ch5_plate", "ch6_echo", "ch6_page"]
 ## Game-feel sounds made by tools/make_sfx_feel.py.
 const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll", "time_rewind"]   # time_rewind: REWIND (ElevenLabs, tools/import_rewind_sfx.py)
 ## Valgrim's storm (assets/sfx/storm/, made by tools/make_storm_sfx.py).
@@ -459,7 +462,7 @@ func _setup_sfx() -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("levels") is Dictionary:
 			sfx_levels = (parsed as Dictionary)["levels"]
 	var names: Array = SFX_NAMES + SFX_OPTIONAL + ["route_pickup", "route_trainer_notice", "sable_charge_warning",
-		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_FEEL + SFX_STORM + SFX_SPECIAL
+		"shinobi_cast", "shinobi_wind", "shinobi_wind_hit", "shinobi_impact"] + SFX_CHAPTER2 + SFX_CHAPTER3 + SFX_CHAPTER5 + SFX_FEEL + SFX_STORM + SFX_SPECIAL
 	for k in SFX_PACK:
 		if not k in names:
 			names.append(k)
@@ -475,6 +478,10 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/special/%s.wav" % n
 		if str(n).begins_with("ch3_"):
 			path = "res://assets/sfx/chapter3/%s.wav" % str(n).trim_prefix("ch3_")
+		if str(n).begins_with("ch5_"):
+			path = "res://assets/sfx/chapter5/%s.wav" % str(n).trim_prefix("ch5_")
+		if str(n).begins_with("ch6_"):
+			path = "res://assets/sfx/chapter6/%s.wav" % str(n).trim_prefix("ch6_")
 		if n == "sable_charge_warning":
 			path = "res://assets/sfx/route1/sable_charge_warning.wav"
 		if SFX_PACK.has(n) and ResourceLoader.exists(SFX_PACK_DIR % SFX_PACK[n]):
@@ -1927,6 +1934,12 @@ func _finish_route_trial(story: Dictionary, state: BattleState, fled: bool) -> v
 				elif woke == LanternScenes.GLOW_STONE:
 					said.append_array(LanternScenes.GLOW_LEARNED)
 					Story.set_flag(story, LanternScenes.FLAG_GLOW)
+				elif woke == FieldPowers.SMASH_STONE:
+					said.append_array(FieldPowers.SMASH_LEARNED)
+				elif woke == FieldPowers.ECHO_STONE:
+					said.append_array(FieldPowers.ECHO_LEARNED)
+					if Story.awake_stones(story).size() == 6:
+						said.append("All six Stones are awake. The gauntlet's gold turns slowly, softly white.")
 				elif woke == "time":
 					said.append_array(FieldPowers.TIME_WOKE)
 					said.append_array(StillThings.LEARNED)

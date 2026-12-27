@@ -214,10 +214,6 @@
      4
     ],
     [
-     12,
-     3
-    ],
-    [
      13,
      3
     ]
@@ -311,6 +307,11 @@
    7,
    10,
    "up"
+  ],
+  "from_archive": [
+   12,
+   4,
+   "down"
   ]
  },
  "flowers": [],
@@ -329,6 +330,16 @@
    "kind": "step",
    "to": "hopewell_town",
    "spawn": "from_library"
+  },
+  {
+   "x": 12,
+   "y": 3,
+   "kind": "door",
+   "dir": "up",
+   "to": "echo_archive",
+   "spawn": "entrance",
+   "require_flag": "reed_book_returned",
+   "blocked_line": "A rope hangs across the stairs. Only Ms. Reed can lift it."
   }
  ],
  "counters": []

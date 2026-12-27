@@ -1,0 +1,469 @@
+{
+ "id": "echo_archive",
+ "name": "Echo Archive",
+ "width": 44,
+ "height": 36,
+ "tile": 32,
+ "indoor": false,
+ "ground": "res://assets/overworld/chapter6/echo_archive_ground.png",
+ "above": "res://assets/overworld/chapter6/echo_archive_above.png",
+ "blocked": [
+  "############################################",
+  "############################################",
+  "##...##.......#....#....#....#............##",
+  "##............#....#....#....#............##",
+  "##.......##...#....#....#....#............##",
+  "##............#....##.###....#............##",
+  "##.##.........#..............######..#######",
+  "######..#######..............######..#######",
+  "###############..............#............##",
+  "######..#######...........................##",
+  "##............#...........................##",
+  "##........##.....#...........#..##.....##.##",
+  "##.##........................#............##",
+  "##..........#.################...#......#.##",
+  "##............#######..#######............##",
+  "#######..############..#######..############",
+  "#######..############..#######..############",
+  "#######..############..#######..############",
+  "#######..############..#######..############",
+  "######........#..............#...###########",
+  "##...#........#.#..........#.#..##........##",
+  "##............#...#..........#...#........##",
+  "##...#........#..............#...#........##",
+  "######........#..............#...#........##",
+  "##..........#.#..............#.#.###########",
+  "##........................................##",
+  "##........................................##",
+  "##............#..##......##..#............##",
+  "##............#..............#............##",
+  "##............#..............#............##",
+  "##..##........#..............#.##.....##..##",
+  "##............#..##......##..#............##",
+  "##............#.#..........#.#........##..##",
+  "##............#..............#............##",
+  "#####################..#####################",
+  "#####################..#####################"
+ ],
+ "terrain": [
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "................,,,......,,,................",
+  "................,,,......,,,................",
+  "................,,,......,,,................",
+  "................,,,......,,,................",
+  "................,,,......,,,................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "......,,,,,,,...............................",
+  "......,,,,,,,...............................",
+  "......,,,,,,,...............................",
+  "......,,,,,,,...............................",
+  "......,,,,,,,...............................",
+  "......,,,,,,,...............................",
+  "............................................",
+  "............................................",
+  "............................................"
+ ],
+ "music": "echo_archive",
+ "music_fallback": "grand_library",
+ "ambience": "library",
+ "warps": [
+  {
+   "x": 21,
+   "y": 35,
+   "kind": "step",
+   "to": "library",
+   "spawn": "from_archive",
+   "quiet": true
+  },
+  {
+   "x": 22,
+   "y": 35,
+   "kind": "step",
+   "to": "library",
+   "spawn": "from_archive",
+   "quiet": true
+  },
+  {
+   "x": 21,
+   "y": 14,
+   "kind": "step",
+   "to": "echo_stacks",
+   "spawn": "entrance",
+   "quiet": true
+  },
+  {
+   "x": 22,
+   "y": 14,
+   "kind": "step",
+   "to": "echo_stacks",
+   "spawn": "entrance",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   21,
+   33,
+   "up"
+  ],
+  "from_stacks": [
+   21,
+   16,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "ea_plaque",
+   "cells": [
+    [
+     18,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "ea_sign_west",
+   "cells": [
+    [
+     12,
+     24
+    ]
+   ]
+  },
+  {
+   "id": "ea_sign_floating",
+   "cells": [
+    [
+     12,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "ea_sign_fallen",
+   "cells": [
+    [
+     17,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "ea_sign_storm",
+   "cells": [
+    [
+     33,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "ea_sign_east",
+   "cells": [
+    [
+     31,
+     24
+    ]
+   ]
+  },
+  {
+   "id": "ea_globe",
+   "cells": [
+    [
+     27,
+     32
+    ]
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter6/props/stacks_door_shut.png",
+   "x": 672,
+   "y": 512,
+   "blocks": [
+    [
+     21,
+     18
+    ],
+    [
+     22,
+     18
+    ]
+   ],
+   "hide_if": "ea_door_open",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter6/props/stacks_door_open.png",
+   "x": 672,
+   "y": 512,
+   "show_if": "ea_door_open"
+  }
+ ],
+ "reveal_walls": [
+  {
+   "id": "ea_fake_shelf",
+   "x": 5,
+   "y": 21
+  }
+ ],
+ "step_gaps": [
+  {
+   "id": "ea_void",
+   "cells": [
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     8
+    ]
+   ]
+  }
+ ],
+ "smash_rocks": [
+  {
+   "id": "ea_fallen_shelf",
+   "x": 21,
+   "y": 5,
+   "kind": "books"
+  }
+ ],
+ "still_things": [
+  {
+   "id": "ea_page_storm",
+   "cells": [
+    [
+     35,
+     6
+    ],
+    [
+     36,
+     6
+    ],
+    [
+     35,
+     7
+    ],
+    [
+     36,
+     7
+    ]
+   ],
+   "texture": "res://assets/overworld/kit/chapter6/props/page_storm.png",
+   "frames": 4,
+   "fps": 6,
+   "x": 1120,
+   "y": 192,
+   "freeze": 5,
+   "look": "A whirlwind of loose pages fills the passage. Every time one settles, another lifts."
+  }
+ ],
+ "glow_spots": [
+  {
+   "id": "ea_reading_lamp",
+   "cells": [
+    [
+     32,
+     20
+    ]
+   ],
+   "flag": "ea_lamp_lit",
+   "x": 1040,
+   "y": 616,
+   "texture": "res://assets/overworld/kit/chapter6/props/reading_lamp_cold.png",
+   "lit_texture": "res://assets/overworld/kit/chapter6/props/reading_lamp_lit.png",
+   "opens": [
+    [
+     33,
+     22
+    ],
+    [
+     33,
+     23
+    ]
+   ],
+   "cold": [
+    "A reading lamp with no bulb. Beyond it, a reading room so dark the shelves look like a wall."
+   ],
+   "ask": "Light the reading lamp with GLOW?",
+   "lit": [
+    "The Soul Stone's light fills the lamp. Gold light runs across the floor of the dark reading room,",
+    "and the dark steps back like a curtain."
+   ],
+   "done": [
+    "The reading lamp glows gold. The dark reading room stays lit."
+   ]
+  }
+ ],
+ "pickups": [
+  {
+   "id": "ea_page_reveal",
+   "x": 3,
+   "y": 21,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of LEGEND OF THE SIX STONES!",
+    "'...the First Hand was not a king or a soldier. Only someone who would not let the story end...'"
+   ]
+  },
+  {
+   "id": "ea_page_step",
+   "x": 4,
+   "y": 3,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of LEGEND OF THE SIX STONES!",
+    "'...six Stones fell with the star, and the First Hand carried them on one hand, across the whole land...'"
+   ]
+  },
+  {
+   "id": "ea_page_smash",
+   "x": 21,
+   "y": 3,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of LEGEND OF THE SIX STONES!",
+    "'...the Blank came in the night. It does not burn or break. It makes the story never have been told...'"
+   ]
+  },
+  {
+   "id": "ea_page_still",
+   "x": 39,
+   "y": 3,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of LEGEND OF THE SIX STONES!",
+    "'...so the First Hand set the Stones to sleep in six places, with a guard of ink at each, and built a ring of stones to wait...'"
+   ]
+  },
+  {
+   "id": "ea_page_glow",
+   "x": 40,
+   "y": 21,
+   "key": true,
+   "texture": "res://assets/overworld/kit/chapter3/props/lib_page.png",
+   "lines": [
+    "You found a lost page of LEGEND OF THE SIX STONES!",
+    "'...when the next hand comes, the Stones will wake one by one. Whoever carries them should keep a story worth remembering.'"
+   ]
+  },
+  {
+   "id": "ea_ether",
+   "x": 40,
+   "y": 33,
+   "item": "ether",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "An Ether, tucked into a book about patience."
+   ]
+  },
+  {
+   "id": "ea_revive",
+   "x": 12,
+   "y": 3,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Revive Shard on a floating shelf, used as a bookmark."
+   ]
+  },
+  {
+   "id": "ea_big_potion",
+   "x": 27,
+   "y": 10,
+   "item": "big_potion",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Big Potion under a pile of fallen atlases."
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "ea_penn",
+   "sprite": "librarian",
+   "x": 26,
+   "y": 23,
+   "facing": "left",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "ea_penn",
+   "level": 41,
+   "flag": "ea_penn_won",
+   "background": "echo_archive",
+   "sight": 4
+  },
+  {
+   "id": "ea_twin_readers",
+   "sprite": "student",
+   "x": 7,
+   "y": 12,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "ea_twin_readers",
+   "level": 38,
+   "flag": "ea_twin_readers_won",
+   "background": "echo_archive",
+   "sight": 3
+  },
+  {
+   "id": "ea_reader",
+   "sprite": "grandpa",
+   "x": 37,
+   "y": 27,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "ea_jun",
+   "sprite": "rival_jun",
+   "x": 21,
+   "y": 20,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "ea_jun",
+   "level": 39,
+   "flag": "rival_jun_6_won",
+   "background": "echo_archive",
+   "show_if": "ea_door_open",
+   "hide_if": "ea_jun_left",
+   "leaves": {
+    "to": [
+     21,
+     34
+    ],
+    "flag": "ea_jun_left"
+   }
+  }
+ ]
+}

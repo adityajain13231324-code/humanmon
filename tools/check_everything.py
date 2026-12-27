@@ -56,6 +56,8 @@ TESTS = [
     ("chapter2_test.gd", "Chapter 2: the ropeway repair, the ride, Skystep Haven and the Rift Warden", 8),
     ("chapter3_test.gd", "Chapter 3: the North Rail, STEP, Clockspire at 4:17, Dio and the Clock Warden", 8),
     ("chapter4_test.gd", "Chapter 4: the Mire Path, Lanternwick, the Lantern Lagoon and the Mirror Grove (Fog Maze, Mirror Hall, Warden's Pool), GLOW and the relighting", 8),
+    ("chapter5_test.gd", "Chapter 5: Scrap Canyon's magnet field, Ironmouth, the crane, Hulk, Dagny's key, the Dead Foundry's belts and press, the Iron Warden's plates, SMASH", 8),
+    ("chapter6_test.gd", "Chapter 6: Ms. Reed's book, the library stairs, the Echo Archive's five wings and pages, the white door, Jun, the Echo Warden, ECHO", 8),
     ("battle_music_test.gd", "battle music in every grass area and for every trainer, the Rift Warden's own theme, browser stand-ins", 5),
     ("cute_sfx_test.gd", "the cute sound effects: Sound style Cute or Classic, their levels, the Sound volume slider", 3),
     ("storm_lesson_test.gd", "Valgrim's lesson on the ropeway: the storm, his supers, the fight you lose, his mercy", 8),
@@ -115,6 +117,8 @@ TESTS = [
     ("chapter2_balance.gd", "how hard each Chapter 2 fight is", 10),
     ("chapter3_balance.gd", "how hard each Chapter 3 fight is, and the Clock Warden's rewind", 10),
     ("chapter4_balance.gd", "how hard each Chapter 4 fight is, and the Lantern Warden's rules", 10),
+    ("chapter5_balance.gd", "how hard each Chapter 5 fight is, and the Iron Warden's plates", 10),
+    ("chapter6_balance.gd", "how hard each Chapter 6 fight is, and the Echo Warden's echo", 10),
     ("balance_roster.gd", "every hero against every other hero: nobody far too strong or too weak", 10),
 ]
 SCENES = [

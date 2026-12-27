@@ -1,0 +1,121 @@
+{
+ "id": "foundry_crucible",
+ "name": "Foundry Crucible",
+ "width": 22,
+ "height": 18,
+ "tile": 32,
+ "indoor": false,
+ "ground": "res://assets/overworld/chapter5/foundry_crucible_ground.png",
+ "above": "res://assets/overworld/chapter5/foundry_crucible_above.png",
+ "blocked": [
+  "######################",
+  "######################",
+  "######################",
+  "######...####...######",
+  "#####............#####",
+  "####..............####",
+  "###................###",
+  "###................###",
+  "##..................##",
+  "##..................##",
+  "###................###",
+  "###................###",
+  "####..............####",
+  "#####............#####",
+  "######..........######",
+  "########......########",
+  "##########..##########",
+  "##########..##########"
+ ],
+ "terrain": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................"
+ ],
+ "music": "dead_foundry",
+ "music_fallback": "sable_ink_cave",
+ "ambience": "cave",
+ "warps": [
+  {
+   "x": 10,
+   "y": 17,
+   "kind": "step",
+   "to": "dead_foundry",
+   "spawn": "from_crucible",
+   "quiet": true
+  },
+  {
+   "x": 11,
+   "y": 17,
+   "kind": "step",
+   "to": "dead_foundry",
+   "spawn": "from_crucible",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   10,
+   16,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "fc_crucible",
+   "cells": [
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ]
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter5/props/ink_sketch_book.png",
+   "x": 320,
+   "y": 98,
+   "show_if": "iron_warden_defeated"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "fc_iron_warden",
+   "sprite_path": "res://assets/battle/sheets/iron_warden.png",
+   "actor_kind": "hero",
+   "x": 12,
+   "y": 5,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "iron_warden",
+   "level": 44,
+   "flag": "iron_warden_defeated",
+   "hide_if": "iron_warden_defeated",
+   "background": "foundry_crucible",
+   "music": "iron_warden_battle",
+   "music_fallback": "boss",
+   "after_scene": "iron_warden"
+  }
+ ]
+}

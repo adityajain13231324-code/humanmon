@@ -64,6 +64,11 @@ var slots: Array = [[0, -1], [0, -1]]
 ## so the menus must not say "once per battle" there. Arena and Training battles start every move full.
 var pp_carries := false
 var rewind_used := false
+## The Echo Warden (Chapter 6): the FIGHT move your hero used last turn ("" = none), and whether this turn's move
+## repeats it.
+var echo_last := ""
+var echo_repeat := false
+var plate_tip_given := false   # the Iron Warden's armour tip is said once a battle
 var rewind_point: BattleState = null
 ## A friend battle (online PvP, scripts/battle/versus_battle.gd): both sides are real players. versus_need says which
 ## side must pick its next hero after a knock-out, and versus_names holds the two players' names, both in the
@@ -151,6 +156,9 @@ func _copy_fields(o: BattleState) -> void:
 	mirror = o.mirror
 	mirror_switches = o.mirror_switches
 	slots = [(o.slots[0] as Array).duplicate(), (o.slots[1] as Array).duplicate()]
+	echo_last = o.echo_last
+	echo_repeat = o.echo_repeat
+	plate_tip_given = o.plate_tip_given
 
 
 ## Plain-data copy, used by tests to compare states.

@@ -12,6 +12,7 @@ const T := 32
 ## 12 frames a tile walking (5 tiles a second), 7 running. Ledge hops keep one fixed, slightly quicker arc.
 const WALK_TICKS := 12
 const RUN_TICKS := 7
+const SLIDE_TICKS := 6     # a magnet rail or conveyor belt carries you a little faster than running
 const HOP_TICKS := 26    # a ledge hop covers two tiles in the same time walking or running
 const NPC_TICKS := 16    # townspeople walk at the same pace
 const FAST_FLEE_TICKS := 8
@@ -31,6 +32,8 @@ var _depth: BuildingDepth
 var _step_gaps: Dictionary = {}       # Vector2i -> gap id: open air the STEP power blinks across (FieldPowers)
 var _step_marks: Array = []           # the blue sparks on gap edges
 var _reveal_walls: Dictionary = {}     # Vector2i -> {"id": wall id, "sprite": Sprite2D} (FieldPowers.REVEAL)
+var _smash_rocks: Dictionary = {}      # Vector2i -> {"id", "kind", "sprite"}: cracked rocks SMASH breaks (FieldPowers)
+var _echo_cells: Dictionary = {}       # Vector2i -> echo id: old things ECHO lets you hear (FieldPowers)
 var _still: StillThings               # moving things the STILL power stops (null on maps without any)
 var _fog: MireFog                     # rolling fog (null on maps without any)
 var _oil: GroveOil                    # the Fog Maze's lamp oil (null on other maps)
@@ -64,6 +67,7 @@ var _wild_cells: Array[Vector2i] = []
 var _wild_lines: Dictionary = {}
 var dialog: DialogueBox
 var busy := false            # a scripted moment is running (talking, menu, battle start)
+var _sliding := false        # a magnet rail or belt is carrying you (its clank plays once per ride)
 var picker_open := false     # the three starter cards are on screen
 
 var _world: Node2D
@@ -244,6 +248,8 @@ func _build_world() -> void:
 		_sorted_props.append(sp)
 	_furniture.clear()
 	_build_reveal_walls()
+	_build_smash_rocks()
+	_echo_cells = FieldPowers.echo_cells(map)
 	_refresh_step_gaps()
 	_build_still_things()
 	_glow = null
@@ -822,7 +828,9 @@ func _place_npcs_for_flags() -> void:
 		# the Clock Warden's scene is over instead of standing in its place while it cracks.
 		var after_kind := str((story_session.get("after_scene", {}) as Dictionary).get("kind", ""))
 		if (after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.WARDEN) or (after_kind == RiftScenes.SCENE and id == RiftScenes.WARDEN) \
-				or (after_kind == LanternScenes.WARDEN_SCENE and id == LanternScenes.WARDEN):
+				or (after_kind == LanternScenes.WARDEN_SCENE and id == LanternScenes.WARDEN) \
+				or (after_kind == IronScenes.WARDEN_SCENE and id == IronScenes.WARDEN) \
+				or (after_kind == EchoScenes.WARDEN_SCENE and id == EchoScenes.WARDEN):
 			visible_here = true
 		elif after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.ECHOES:
 			visible_here = false
@@ -1042,6 +1050,10 @@ func _on_enter() -> void:
 		await RiftScenes.after(main, self)
 	if LanternScenes.waiting(main):
 		await LanternScenes.warden_after(main, self)
+	if IronScenes.waiting(main):
+		await IronScenes.warden_after(main, self)
+	if EchoScenes.waiting(main):
+		await EchoScenes.warden_after(main, self)
 	if CreatorScenes.waiting(main):
 		await CreatorScenes.after(main, self)
 	if RivalScenes.departing(main):
@@ -1056,6 +1068,12 @@ func _on_enter() -> void:
 		busy = false
 		return
 	if await LanternScenes.on_enter(main, self):   # Chapter 4's arrivals: the Mire Path, Lanternwick at dusk
+		busy = false
+		return
+	if await IronScenes.on_enter(main, self):   # Chapter 5's arrivals: Scrap Canyon, Ironmouth, the furnace going quiet
+		busy = false
+		return
+	if await EchoScenes.on_enter(main, self):   # Chapter 6: the first look at the Echo Archive
 		busy = false
 		return
 	if await CreatorScenes.on_enter(main, self):   # the first look round the Margin
@@ -1405,15 +1423,10 @@ func _advance_player(ticks: int) -> void:
 				_map_requested = false
 				open_town_map()
 				break
-			var held := _held_dir()
-			var dir := _queued_turn if _queued_turn != "" else held
-			_queued_turn = ""
-			if dir == "":
-				break
-			_try_step(dir)
-			if not player.frame_walk and held != "" and held != dir and _movement_allowed():
-				# A released corner tap at a wall should not strand the direction still held.
-				_try_step(held)
+			if _try_slide():
+				pass   # a magnet rail or a conveyor belt carries you on; the keys wait until it lets go
+			else:
+				_advance_held()
 			if not player.frame_walk:
 				break
 		if remaining <= 0:
@@ -1423,49 +1436,91 @@ func _advance_player(ticks: int) -> void:
 		remaining = player.advance_ticks(remaining)
 		if remaining < 0:
 			return
-		_field_step(was_hop, going)
-		story["pos"] = [player.cell.x, player.cell.y]
-		story["facing"] = player.facing
-		Fog.reveal(story, map.id, map.width, map.height, player.cell)
-		if _twin != null:
-			var solved := _twin.arrived(player.cell)
-			if not solved.is_empty():
-				_plate_solved.call_deferred()
-				break
-		if _oil != null and map.warp_at(player.cell).is_empty():
-			if _oil.step():
-				_oil_ran_out.call_deferred()
-				break
-			var low := _oil.warning()
-			if low != "":
-				_say_deferred.call_deferred([low])
-				break
-		var mat := map.warp_at(player.cell)
-		if str(mat.get("kind", "")) == "step":
-			_warp(mat)
-			break
-		_footstep()
-		if _route_pickup_index.has(player.cell):
-			_take_route_pickup(player.cell)
-			break
-		if WardenScenes.should_meet(main, self):
-			WardenScenes.meet(main, self)
-			break
-		var spotter := _trainer_sees_player()
-		if spotter != null:
-			_trainer_walk_up(spotter)
-			break
-		if goku_should_approach():
-			main.call("route1_goku_cutscene", self)
-			break
-		if RivalScenes.should_approach(main, self):
-			RivalScenes.approach(main, self)
-			break
-		if _is_first_comet_rim(player.cell):
-			_first_comet_rim()
+		if _after_tile(was_hop, going):
 			break
 	if not player.moving:
 		player.face(player.facing)
+
+
+## One step from the keys held (or a queued turn). Part of _advance_player.
+func _advance_held() -> void:
+	var held := _held_dir()
+	var dir := _queued_turn if _queued_turn != "" else held
+	_queued_turn = ""
+	if dir == "":
+		return
+	_try_step(dir)
+	if not player.frame_walk and held != "" and held != dir and _movement_allowed():
+		# A released corner tap at a wall should not strand the direction still held.
+		_try_step(held)
+
+
+## A magnet rail or a conveyor belt under you (map "slides", Chapter 5): it pulls you one more tile its way, unless
+## that tile is blocked, taken, or a door. True when a step started. The keys do nothing while it carries you.
+func _try_slide() -> bool:
+	if not map.slides.has(player.cell):
+		return false
+	var off := str(map.slides_off_if.get(player.cell, ""))
+	if off != "" and Story.has(story, off):
+		return false
+	var dir := str(map.slides[player.cell])
+	var to: Vector2i = player.cell + TownMap.DIRS[dir]
+	if map.is_blocked(to) or _occupant(to) != null or map.rail_blocks_step(player.cell, to) or str(map.warp_at(to).get("kind", "")) == "door":
+		return false
+	if not _sliding:
+		_sliding = true
+		_sfx("ch5_magnet")
+	_queued_turn = ""
+	player.begin_step(dir, SLIDE_TICKS)
+	return true
+
+
+## Everything that happens when you reach a tile. True stops walking for now (a warp, a pickup, someone saw you).
+func _after_tile(was_hop: bool, going: Vector2i) -> bool:
+	if not map.slides.has(player.cell):
+		_sliding = false
+	_field_step(was_hop, going)
+	story["pos"] = [player.cell.x, player.cell.y]
+	story["facing"] = player.facing
+	Fog.reveal(story, map.id, map.width, map.height, player.cell)
+	if _twin != null:
+		var solved := _twin.arrived(player.cell)
+		if not solved.is_empty():
+			_plate_solved.call_deferred()
+			return true
+	if _oil != null and map.warp_at(player.cell).is_empty():
+		if _oil.step():
+			_oil_ran_out.call_deferred()
+			return true
+		var low := _oil.warning()
+		if low != "":
+			_say_deferred.call_deferred([low])
+			return true
+	var mat := map.warp_at(player.cell)
+	if str(mat.get("kind", "")) == "step":
+		_warp(mat)
+		return true
+	_footstep()
+	if _route_pickup_index.has(player.cell):
+		_take_route_pickup(player.cell)
+		return true
+	if WardenScenes.should_meet(main, self):
+		WardenScenes.meet(main, self)
+		return true
+	var spotter := _trainer_sees_player()
+	if spotter != null:
+		_trainer_walk_up(spotter)
+		return true
+	if goku_should_approach():
+		main.call("route1_goku_cutscene", self)
+		return true
+	if RivalScenes.should_approach(main, self):
+		RivalScenes.approach(main, self)
+		return true
+	if _is_first_comet_rim(player.cell):
+		_first_comet_rim()
+		return true
+	return false
 
 
 ## Goes through a door (or out over a doormat): fade to black, then load the other map.
@@ -1727,6 +1782,10 @@ func _interact() -> void:
 		await _take_route_pickup(front)
 	elif who == null and _reveal_walls.has(front):
 		await _try_reveal(front)
+	elif who == null and _smash_rocks.has(front):
+		await _try_smash(front)
+	elif who == null and _echo_cells.has(front) and _echo_speaks(str(_echo_cells[front])):
+		await _try_echo(str(_echo_cells[front]))
 	elif who == null and _step_gaps.has(front):
 		await _step_power(front)
 	elif who == null and _still != null and _still.at(front) != "" and not _still.is_frozen(_still.at(front)):
@@ -1976,7 +2035,7 @@ func _ferry_ride(a: Actor, entry: Dictionary) -> bool:
 	if choice != 0:
 		return false
 	_suspend_movement()
-	_sfx("splash")
+	_sfx(str(entry.get("sound", "splash")))   # Big Lou's crane (Chapter 5) clanks instead
 	if not _reduced_motion():
 		var dark := create_tween()
 		dark.tween_property(_flash, "color", Color(0.04, 0.06, 0.12, 1.0), 0.6)
@@ -2535,6 +2594,116 @@ func _try_reveal(cell: Vector2i) -> void:
 	busy = false
 
 
+## Cracked rocks and junk walls (SMASH): block their cell and stand the rock on it until it is smashed.
+func _build_smash_rocks() -> void:
+	var rocks := FieldPowers.standing_rocks(map, story)
+	for c: Vector2i in rocks:
+		var info: Dictionary = rocks[c]
+		map.set_blocked(c, true)
+		var spr := Sprite2D.new()
+		var path := str(FieldPowers.SMASH_TEXTURES.get(str(info["kind"]), FieldPowers.SMASH_TEXTURES["rock"]))
+		if ResourceLoader.exists(path):
+			spr.texture = load(path) as Texture2D
+		spr.offset = Vector2(0, -18)
+		spr.position = Actor.feet(c)
+		_actors.add_child(spr)
+		_smash_rocks[c] = {"id": str(info["id"]), "kind": str(info["kind"]), "sprite": spr}
+
+
+## Facing a cracked rock: a hint until the Power Stone is awake, then a YES/NO to break it.
+func _try_smash(cell: Vector2i) -> void:
+	busy = true
+	_suspend_movement()
+	var rock: Dictionary = _smash_rocks[cell]
+	var junk := str(rock["kind"]) == "junk"
+	if not FieldPowers.can_smash(story):
+		await dialog.say(["A wall of welded junk. Something heavy could knock it down..."] if junk
+			else ["A big boulder, split by a deep crack.", "A really strong hit might break it."])
+		busy = false
+		return
+	await dialog.say(["The Power Stone on your gauntlet throbs purple. The %s looks weak right along that crack." % ("junk" if junk else "rock")])
+	var choice := await dialog.choose(["YES", "NO"], 1, "Use SMASH?")
+	if choice != 0:
+		busy = false
+		return
+	Story.set_flag(story, FieldPowers.smash_flag(str(rock["id"])))
+	if _save() != "":
+		Story.set_flag(story, FieldPowers.smash_flag(str(rock["id"])), false)
+		await dialog.say(["Could not save. The rock is still here."])
+		busy = false
+		return
+	_sfx("ch5_smash")
+	cam_shake = 6.0 if not _reduced_motion() else 0.0
+	screen_flash(0.3, 0.25)
+	var sprite: Sprite2D = rock["sprite"]
+	FieldPowers.smash_chips(_world, Actor.feet(cell), _reduced_motion(), str(rock["kind"]))
+	if is_instance_valid(sprite):
+		if _reduced_motion():
+			sprite.queue_free()
+		else:
+			var tw := sprite.create_tween().set_parallel()
+			tw.tween_property(sprite, "modulate:a", 0.0, 0.35)
+			tw.tween_property(sprite, "scale", Vector2(1.25, 0.4), 0.35).set_trans(Tween.TRANS_QUAD)
+			await tw.finished
+			sprite.queue_free()
+	map.set_blocked(cell, false)
+	_smash_rocks.erase(cell)
+	_place_npcs_for_flags()
+	_refresh_overlays(true)
+	await dialog.say(["SMASH! The %s broke apart!" % ("junk wall" if junk else "rock")])
+	busy = false
+
+
+## An old thing that remembers has something to say: its ECHO, or (before ECHO) its "look" lines. When it has
+## nothing, the cell's sign speaks instead.
+func _echo_speaks(id: String) -> bool:
+	var entry: Dictionary = text.section("echoes").get(id, {})
+	if entry.is_empty():
+		return false
+	return FieldPowers.can_echo(story) or not (entry.get("look", []) as Array).is_empty()
+
+
+## Facing an old thing that remembers (ECHO). Before ECHO, its "look" lines.
+func _try_echo(id: String) -> void:
+	var entry: Dictionary = text.section("echoes").get(id, {})
+	if not FieldPowers.can_echo(story):
+		var look: Array = entry.get("look", [])
+		busy = true
+		_suspend_movement()
+		await dialog.say(StoryText.fill_all(look, _vars()))
+		busy = false
+		return
+	busy = true
+	_suspend_movement()
+	var first := not Story.has(story, FieldPowers.echo_flag(id))
+	var choice := await dialog.choose(["YES", "NO"], 1, "Use ECHO?")
+	if choice != 0:
+		busy = false
+		return
+	_sfx("ch6_echo")
+	if not _reduced_motion():
+		var tint := create_tween()
+		tint.tween_property(_flash, "color", Color(FieldPowers.ECHO_GOLD, 0.35), 0.4)
+		tint.tween_property(_flash, "color", Color(FieldPowers.ECHO_GOLD, 0.0), 0.6)
+	await dialog.say(StoryText.fill_all(entry.get("lines", []), _vars()))
+	if first:
+		Story.set_flag(story, FieldPowers.echo_flag(id))
+		for f in entry.get("set", []):
+			Story.set_flag(story, str(f))
+		var gift: Dictionary = entry.get("items", {})
+		if not gift.is_empty():
+			var bag: Dictionary = story.get_or_add("bag", {})
+			for k in gift:
+				var before := int(bag.get(str(k), 0))
+				bag[str(k)] = mini(before + int(gift[k]), 99)
+				main.call("item_toast", str(k), int(bag[str(k)]) - before)
+			if not bool(main.call("jingle", "item_jingle")):
+				_sfx("item_get")
+		_place_npcs_for_flags()
+		_save()
+	busy = false
+
+
 func _build_route_pickups() -> void:
 	for item: Dictionary in map.pickups:
 		var id := str(item.get("id", ""))
@@ -2620,6 +2789,8 @@ func _take_key_pickup(cell: Vector2i, item: Dictionary) -> void:
 	var lines: Array = item.get("lines", [])
 	if not lines.is_empty():
 		await dialog.say(StoryText.fill_all(lines, _vars()))
+	if await EchoScenes.after_pickup(main, self):   # Chapter 6: the fifth lost page opens the Silent Stacks door
+		_place_npcs_for_flags()
 	busy = false
 
 

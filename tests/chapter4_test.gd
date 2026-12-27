@@ -264,7 +264,7 @@ func journal_test() -> void:
 	# everything before Chapter 3's last step is done
 	for ch: Dictionary in Journal.data()["chapters"]:
 		if str(ch["id"]) == "chapter4":
-			continue
+			break   # Chapter 4 and everything after it are still to come
 		for step: Dictionary in ch["steps"]:
 			if str(ch["id"]) == "chapter3" and str(step["id"]) == "next":
 				continue
@@ -310,7 +310,7 @@ func journal_test() -> void:
 	Story.set_flag(s, "lantern_warden_defeated")
 	check(Journal.next_step(s).get("id") == "relight", "then home to Lanternwick")
 	Story.set_flag(s, "lw_relit")
-	check(Journal.next_step(s).get("id") == "next" and bool(Journal.next_step(s).get("end", false)), "then the edge of Chapter 4 (Ironmouth, Chapter 5)")
+	check(Journal.next_step(s).get("id") == "upriver", "then on into Chapter 5: Marisol rows you up the river (%s)" % str(Journal.next_step(s).get("id")))
 
 
 func cave_test() -> void:

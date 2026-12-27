@@ -27,6 +27,12 @@ var pickups: Array = []     # optional one-time world items; flags live in Story
 var reveal_walls: Array = []   # ink-fake walls for the REVEAL field power (see FieldPowers)
 var step_gaps: Array = []      # gaps the STEP field power blinks across: {id, cells: [[x, y]...], bridged_if}
 var still_things: Array = []   # moving things the STILL field power stops (see StillThings)
+var smash_rocks: Array = []    # cracked boulders and junk walls the SMASH field power breaks (see FieldPowers)
+var echo_spots: Array = []     # old things ECHO lets you hear (see FieldPowers)
+## Magnet rails and conveyor belts (Chapter 5): {Vector2i cell: direction}. Stepping onto one carries you along
+## until the next cell is blocked or not a slide. "slides": [{"dir": "left", "cells": [[x, y], ...], "off_if": flag}].
+var slides: Dictionary = {}
+var slides_off_if: Dictionary = {}   # Vector2i -> flag that stops that slide ("" = always on)
 var fog: Dictionary = {}       # rolling fog over part of the map (see MireFog)
 var oil: Dictionary = {}       # the Fog Maze's lamp oil and lanterns (see GroveOil)
 var mirror: Dictionary = {}    # the Mirror Hall's Reflection and plates (see MirrorTwin)
@@ -89,6 +95,8 @@ func _from(d: Dictionary) -> void:
 	overlays = d.get("overlays", [])
 	step_gaps = d.get("step_gaps", [])
 	still_things = d.get("still_things", [])
+	smash_rocks = d.get("smash_rocks", [])
+	echo_spots = d.get("echo_spots", [])
 	fog = d.get("fog", {})
 	oil = d.get("oil", {})
 	mirror = d.get("mirror", {})
@@ -138,6 +146,18 @@ func _from(d: Dictionary) -> void:
 		var row := int(rail["row"])
 		for x in range(int(rail["from"]), int(rail["to"]) + 1):
 			_horizontal_rails[Vector2i(x, row)] = true
+	for sl: Dictionary in d.get("slides", []):
+		var sdir := str(sl.get("dir", ""))
+		if not DIRS.has(sdir):
+			errors.append("Map %s: slide with unknown direction '%s'." % [id, sdir])
+			continue
+		for c in sl.get("cells", []):
+			var v := Vector2i(int(c[0]), int(c[1]))
+			if not in_bounds(v) or blocked[v.y * width + v.x] == 1:
+				errors.append("Map %s: slide cell %s must be a walkable cell." % [id, str(v)])
+				continue
+			slides[v] = sdir
+			slides_off_if[v] = str(sl.get("off_if", ""))
 	# "ledges": [{"dir": "down", "row": 11, "from": 16, "to": 18}, ...] or {"dir": ..., "cells": [[x, y], ...]}
 	for l in d.get("ledges", []):
 		var dir := str(l.get("dir", ""))

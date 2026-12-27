@@ -1,4 +1,5 @@
 {
+ "echo_spots": [{"id": "echo_kogane_altar", "cells": [[5, 4], [6, 4], [7, 4], [8, 4]]}],
  "id": "kogane_shrine_hall",
  "name": "Kogane Shrine",
  "width": 14,

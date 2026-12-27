@@ -1,0 +1,117 @@
+{
+ "id": "echo_stacks",
+ "name": "Silent Stacks",
+ "width": 22,
+ "height": 18,
+ "tile": 32,
+ "indoor": false,
+ "ground": "res://assets/overworld/chapter6/echo_stacks_ground.png",
+ "above": "res://assets/overworld/chapter6/echo_stacks_above.png",
+ "blocked": [
+  "######################",
+  "######################",
+  "#######........#######",
+  "#####............#####",
+  "####.......#......####",
+  "###................###",
+  "#####............#####",
+  "##..................##",
+  "##..................##",
+  "##..................##",
+  "###................###",
+  "###.##..........##.###",
+  "####..............####",
+  "#####............#####",
+  "######..........######",
+  "##########..##########",
+  "##########..##########",
+  "##########..##########"
+ ],
+ "terrain": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................"
+ ],
+ "music": "echo_archive",
+ "music_fallback": "grand_library",
+ "ambience": "library",
+ "warps": [
+  {
+   "x": 10,
+   "y": 17,
+   "kind": "step",
+   "to": "echo_archive",
+   "spawn": "from_stacks",
+   "quiet": true
+  },
+  {
+   "x": 11,
+   "y": 17,
+   "kind": "step",
+   "to": "echo_archive",
+   "spawn": "from_stacks",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   10,
+   16,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "es_lectern",
+   "cells": [
+    [
+     11,
+     4
+    ]
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter6/props/ink_sketch_page.png",
+   "x": 344,
+   "y": 102,
+   "show_if": "echo_warden_defeated"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "es_echo_warden",
+   "sprite_path": "res://assets/battle/sheets/echo_warden.png",
+   "actor_kind": "hero",
+   "x": 11,
+   "y": 6,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "echo_warden",
+   "level": 48,
+   "flag": "echo_warden_defeated",
+   "hide_if": "echo_warden_defeated",
+   "background": "echo_stacks",
+   "music": "echo_warden_battle",
+   "music_fallback": "boss",
+   "after_scene": "echo_warden"
+  }
+ ]
+}

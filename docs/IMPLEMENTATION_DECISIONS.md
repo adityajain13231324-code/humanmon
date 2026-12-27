@@ -1260,3 +1260,40 @@ catch someone when we dont have space, make them go to pc" and "when we go to it
   relit. The flag is set or cleared each time a map loads, so overlays, the dancers and the music follow it without
   new code in each place. On the PC clock or the always-noon clock it follows those clocks the same way.
 
+
+## Chapter 5: Ironmouth, the Dead Foundry and SMASH (2026-12-27)
+- Owner, Dec 27: "work on the next chapters, 5 and 6, make them in ur own way using best possible methods and
+  resources". Plan in the Claude Doc "HUMANMON Chapters 5 and 6 plan"; what was built is in docs/CHAPTER5.md.
+- **Slides (magnet plates and belts):** a map's `"slides"` list gives cells and a direction. Standing on one pulls you
+  one tile that way each step (6 ticks), keys ignored, until the next cell is blocked, taken, a door, or not a slide.
+  `"off_if"` turns a group off for good (the foundry belts after the Warden). The smallest rule that makes both the
+  canyon field and the belts work.
+- **Armour plates:** a boss may have `"plates"` (0 to 6). While it has any, every hit does half. The plan says "crack
+  the armour with Power"; read as: a Power move, a Power hero, a super-effective hit or an ultimate breaks one plate.
+  Storm damage is not halved (it isn't a hit).
+- **SMASH:** a map's `"smash_rocks"` (id, x, y, kind rock/junk) block their cell until smashed with the Power Stone
+  awake. Without it a cracked rock only says it's cracked. It stays broken (`smashed_<id>`).
+- **ECHO (built now, used in Chapter 6):** `"echo_spots"` are cells you face with the Mind Stone awake to hear what
+  happened there; the first time sets `heard_<id>` and may set flags or give items. A boss may have `"echo": true`:
+  it repeats your last move back, and a move you use twice in a row against it does half.
+- **Ferry with a sound:** the ferry talk event takes an optional `"sound"`, so Big Lou's crane can use the same event
+  as Marisol's punt.
+- **Jun at Lv 33** although the canyon trainers are 35: at 34 Captain America's team won only 35% (his Soul lead
+  against Jun's Mind heroes), outside the band every other rival fight keeps.
+
+## Chapter 6: the Echo Archive and ECHO (2026-12-27)
+- Same ask as Chapter 5; what was built is in docs/CHAPTER6.md.
+- **Pages open the door:** the five lost pages are key pickups (`pickup_ea_page_*`). The plan says "the door the five
+  pages open"; the smallest rule is a check after each key pickup on that map (`EchoScenes.after_pickup`), not a new
+  kind of door.
+- **The library stairs** are a door warp with `require_flag`, which already existed for Route 1's gates, so no new
+  code was needed. The old stairs sign keeps working on its other cells.
+- **Hopewell's Chapter 6 lines** go in front of the old ones in `hopewell_dialogue.json` (marked `"ch6": true`),
+  because the add-on dialogue files never replace an existing person.
+- **ECHO spots in old maps** are one line added at the top of those maps' JSON by `tools/add_chapter6_story.py`, like
+  the Chapter 4 STILL spots, so the hand-laid-out files are otherwise unchanged. Before ECHO a spot with no "look"
+  lines lets the sign on the same cells read as before.
+- **Echo rules:** the Warden copies only a normal attacking move (not ARTS or heals); "learned it" halves a move used on
+  two turns in a row, ultimates excepted.
+- **The Joker is left out for now:** he is an Arena preview with no moves (`preview_only`), and Arena tests rely on
+  that. A Story Joker needs his own attacks first.

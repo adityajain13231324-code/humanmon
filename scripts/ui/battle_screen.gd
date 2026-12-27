@@ -812,6 +812,8 @@ func _play(events: Array) -> void:
 			"ultimate_meter":
 				_shown_ultimate[str(e["uid"])] = int(e["value"])
 			"phase":
+				if e.has("sfx"):
+					_sfx(str(e["sfx"]))   # an armour plate cracking, a boss throwing your move back
 				if not _reduced():
 					var fighter_sprite: FighterSprite = _sprite[int(e["side"])]["tex"]
 					var base := fighter_sprite.modulate

@@ -230,6 +230,26 @@
    "talk": [
     {
      "if": [
+      "echo_warden_defeated"
+     ],
+     "lines": [
+      "[happy] Six Stones awake! The gauntlet is glowing white. I've never seen anything like it.",
+      "But my instruments picked up something at the crash site. Something white, and it's spreading. When you're ready, we'll go and look. Together."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
+      "reed_book_found"
+     ],
+     "lines": [
+      "I've been reading old town records all night. Every page I read, the next one is harder to remember.",
+      "Ms. Reed's book might explain it. Take it to her, quickly."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
       "pagoda_cleared"
      ],
      "lines": [
@@ -464,6 +484,25 @@
    "talk": [
     {
      "if": [
+      "reed_book_found",
+      "!echo_warden_defeated"
+     ],
+     "lines": [
+      "My favourite hero is... the one with the... um. I KNOW it. I knew it this morning."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
+      "echo_warden_defeated"
+     ],
+     "lines": [
+      "I remembered! I remembered ALL of them! Want me to say them? It'll take an hour."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
       "pagoda_cleared"
      ],
      "lines": [
@@ -641,6 +680,58 @@
   "librarian": {
    "name": "Ms. Reed",
    "talk": [
+    {
+     "if": [
+      "echo_warden_defeated",
+      "!reed_book_read"
+     ],
+     "set": [
+      "reed_book_read"
+     ],
+     "lines": [
+      "[happy] You're back! And the book... every page is full again. Sit down. I want to read it to you.",
+      "'Six Stones fell with the star. The First Hand carried them, and fought the Blank, the thing that makes stories never have been told.'",
+      "'The First Hand couldn't beat it. So the Stones were put to sleep, with ink to guard them, and a ring of stones to wait for the next hand.'",
+      "The last page says: 'When all six wake, the Blank will wake too.' ...Oh. Oh, dear."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
+      "reed_book_read"
+     ],
+     "lines": [
+      "I've read it three times. The First Hand never wrote their own name. I think they wanted the story to be about the next one.",
+      "Whatever the Blank is, you won't face it alone. Hopewell will remember you. I'll make sure of it."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
+      "reed_book_returned"
+     ],
+     "lines": [
+      "The rope's down. Go carefully up there. The pages of my book are somewhere in that Archive.",
+      "Five of them. I can feel it, the way you feel a missing tooth."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
+      "reed_book_found"
+     ],
+     "set": [
+      "reed_book_returned"
+     ],
+     "lines": [
+      "[happy] That's... that's it! LEGEND OF THE SIX STONES! Where on earth did you find it?",
+      "Ironmouth? Inside a furnace? Well. It's been on quite a trip.",
+      "But look: half the pages are blank. Not torn out. Blank. As if the story is being forgotten.",
+      "There's one place they might be. Come with me.",
+      "(Ms. Reed unhooks the rope across the stairs.) The archive upstairs. It's been closed for years. Now I know why."
+     ],
+     "ch6": true
+    },
     {
      "if": [
       "sable_ink_warden_defeated"
@@ -915,6 +1006,26 @@
    "talk": [
     {
      "if": [
+      "reed_book_found",
+      "!echo_warden_defeated"
+     ],
+     "lines": [
+      "Whole issues are gone now. Not blank. GONE. The covers are still here, and inside... nothing, not even the staples.",
+      "I keep a list of what's missing. Yesterday I forgot what was on the list."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
+      "echo_warden_defeated"
+     ],
+     "lines": [
+      "[happy] They're back! Every issue! The words just... came back. I'm never throwing out a comic again."
+     ],
+     "ch6": true
+    },
+    {
+     "if": [
       "sable_ink_warden_defeated"
      ],
      "lines": [
@@ -1107,7 +1218,7 @@
   ],
   "library_stairs": [
    "The stairs go up to the archive.",
-   "A sign on the rope: 'Upstairs closed for repairs.'"
+   "A rope hangs across them. Only Ms. Reed can lift it."
   ],
   "library_globe": [
    "A big globe. Someone has drawn six little stars over Hopewell with a pencil."

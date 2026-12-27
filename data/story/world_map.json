@@ -11,7 +11,8 @@
    ],
    "links": [
     "route1",
-    "comet_hollow"
+    "comet_hollow",
+    "echo_archive"
    ],
    "blurb": "Your home town. The star split right over it.",
    "spots": [
@@ -269,7 +270,8 @@
    ],
    "links": [
     "lantern_lagoon",
-    "mirror_grove_maze"
+    "mirror_grove_maze",
+    "scrap_canyon"
    ],
    "locked": "lw_arrival_seen",
    "blurb": "A town on stilts over a lagoon. Every lantern is somebody, and half of them are grey.",
@@ -355,6 +357,113 @@
    "spots": [
     "The Mirror Hall",
     "The Warden's Pool"
+   ],
+   "rift_spawn": "entrance"
+  },
+  {
+   "id": "scrap_canyon",
+   "name": "Scrap Canyon",
+   "kind": "route",
+   "world": [
+    300,
+    432
+   ],
+   "rect": [
+    276,
+    408,
+    52,
+    52
+   ],
+   "links": [
+    "ironmouth"
+   ],
+   "locked": "lw_relit",
+   "blurb": "A canyon full of crashed starship pieces and sleeping robots. Magnet plates pull at your boots.",
+   "spots": [
+    "River landing",
+    "Magnet field",
+    "Robot graveyard"
+   ],
+   "rift_spawn": "from_ferry"
+  },
+  {
+   "id": "ironmouth",
+   "name": "Ironmouth",
+   "kind": "town",
+   "world": [
+    262,
+    344
+   ],
+   "rect": [
+    230,
+    316,
+    64,
+    56
+   ],
+   "links": [
+    "dead_foundry"
+   ],
+   "locked": "im_arrival_seen",
+   "blurb": "Rail yards and scrap towers, cranes over everything, sparks at night. Everyone builds something.",
+   "spots": [
+    "Ironmouth Center",
+    "Ironmouth Mart",
+    "Sprocket's Garage",
+    "Yard Office",
+    "Big Lou's crane",
+    "The scrapyard"
+   ],
+   "rift_spawn": "from_canyon"
+  },
+  {
+   "id": "dead_foundry",
+   "name": "Dead Foundry",
+   "kind": "dungeon",
+   "world": [
+    262,
+    284
+   ],
+   "rect": [
+    240,
+    264,
+    44,
+    40
+   ],
+   "links": [],
+   "locked": "im_gate_open",
+   "blurb": "A foundry that lit itself the night the star fell. Ink pours out of it like molten iron.",
+   "spots": [
+    "The belt hall",
+    "The stamping press",
+    "The crucible"
+   ],
+   "rift_spawn": "entrance"
+  },
+  {
+   "id": "echo_archive",
+   "name": "Echo Archive",
+   "kind": "dungeon",
+   "world": [
+    235,
+    222
+   ],
+   "rect": [
+    215,
+    204,
+    40,
+    36
+   ],
+   "links": [],
+   "locked": "reed_book_returned",
+   "blurb": "Up the Hopewell Library's stairs: every story ever told, shelved, and going on for miles.",
+   "spots": [
+    "The Atrium",
+    "West Wing",
+    "Floating Stacks",
+    "Fallen Stacks",
+    "Page Storm",
+    "East Wing",
+    "Silent Stacks"
    ],
    "rift_spawn": "entrance"
   }

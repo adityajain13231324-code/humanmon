@@ -218,6 +218,47 @@
     "bump"
    ],
    "description": "Stands in for a glass copy of one of your heroes. The battle draws the real copy when it starts (scripts/battle/lantern_reflection.gd)."
+  },
+  {
+   "id": "iron_warden",
+   "sheet": "res://assets/battle/sheets/iron_warden.png",
+   "name": "Iron Warden",
+   "kind": "boss",
+   "stone": "power",
+   "hp": 280,
+   "atk": 14,
+   "def": 15,
+   "spd": 9,
+   "moves": [
+    "bump",
+    "iron_fist",
+    "slag_spit"
+   ],
+   "charge_move": "crucible_pour",
+   "charge_every": 4,
+   "charge_every_hurt": 3,
+   "plates": 3,
+   "description": "Boss of the Dead Foundry: ink that copied armour. Three plates halve every hit until a Power hero or a super-effective hit cracks them off. Every 4th turn it pours the crucible (GUARD that turn); once it's red-hot, every 3rd turn."
+  },
+  {
+   "id": "echo_warden",
+   "sheet": "res://assets/battle/sheets/echo_warden.png",
+   "name": "Echo Warden",
+   "kind": "boss",
+   "stone": "mind",
+   "hp": 270,
+   "atk": 14,
+   "def": 13,
+   "spd": 12,
+   "moves": [
+    "bump",
+    "page_cut",
+    "blank_stare"
+   ],
+   "charge_move": "silence",
+   "charge_every": 5,
+   "echo": true,
+   "description": "Boss of the Silent Stacks: ink that copied you. It throws back the move your hero used last turn, and a move used twice in a row only does half to it. Every 5th turn it brings the Silence (GUARD that turn)."
   }
  ]
 }

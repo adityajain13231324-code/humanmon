@@ -1884,6 +1884,198 @@
      "mood": "proud"
     }
    ]
+  },
+  "scrap_canyon": {
+   "map": "scrap_canyon",
+   "name": "Scrap Canyon",
+   "max_out": 4,
+   "first_delay": 1.5,
+   "respawn": [
+    6,
+    11
+   ],
+   "stay": [
+    90,
+    150
+   ],
+   "level": [
+    33,
+    36
+   ],
+   "min_distance": 4,
+   "patches": [
+    [
+     5,
+     8,
+     10,
+     7
+    ],
+    [
+     30,
+     27,
+     10,
+     5
+    ]
+   ],
+   "start_out": 2,
+   "pool": [
+    {
+     "id": "master_chief",
+     "weight": 26
+    },
+    {
+     "id": "bane",
+     "weight": 22,
+     "mood": "proud"
+    },
+    {
+     "id": "cloud_strife",
+     "weight": 18
+    },
+    {
+     "id": "kazuya",
+     "weight": 14
+    },
+    {
+     "id": "heihachi",
+     "weight": 12,
+     "mood": "proud"
+    },
+    {
+     "id": "shao_kahn",
+     "weight": 9,
+     "when": "night",
+     "mood": "proud"
+    },
+    {
+     "id": "black_adam",
+     "weight": 3
+    }
+   ]
+  },
+  "dead_foundry": {
+   "map": "dead_foundry",
+   "name": "Dead Foundry",
+   "max_out": 3,
+   "first_delay": 1.5,
+   "respawn": [
+    7,
+    12
+   ],
+   "stay": [
+    90,
+    150
+   ],
+   "level": [
+    35,
+    38
+   ],
+   "min_distance": 3,
+   "patches": [
+    [
+     5,
+     25,
+     8,
+     5
+    ],
+    [
+     27,
+     25,
+     8,
+     5
+    ]
+   ],
+   "start_out": 1,
+   "pool": [
+    {
+     "id": "scorpion",
+     "weight": 30,
+     "mood": "proud"
+    },
+    {
+     "id": "wesker",
+     "weight": 24
+    },
+    {
+     "id": "kazuya",
+     "weight": 18
+    },
+    {
+     "id": "akuma",
+     "weight": 3,
+     "when": "night",
+     "mood": "proud"
+    }
+   ]
+  },
+  "echo_archive": {
+   "map": "echo_archive",
+   "name": "Echo Archive",
+   "max_out": 3,
+   "first_delay": 1.5,
+   "respawn": [
+    7,
+    12
+   ],
+   "stay": [
+    90,
+    150
+   ],
+   "level": [
+    40,
+    43
+   ],
+   "min_distance": 3,
+   "patches": [
+    [
+     6,
+     27,
+     7,
+     6
+    ],
+    [
+     16,
+     7,
+     3,
+     5
+    ],
+    [
+     25,
+     7,
+     3,
+     5
+    ]
+   ],
+   "start_out": 1,
+   "pool": [
+    {
+     "id": "lex_luthor",
+     "weight": 26
+    },
+    {
+     "id": "lara_croft",
+     "weight": 22
+    },
+    {
+     "id": "geralt",
+     "weight": 18
+    },
+    {
+     "id": "sung_jinwoo",
+     "weight": 14
+    },
+    {
+     "id": "harley_quinn",
+     "weight": 12,
+     "mood": "proud"
+    },
+    {
+     "id": "sukuna",
+     "weight": 3,
+     "when": "night",
+     "mood": "proud"
+    }
+   ]
   }
  },
  "lines": {

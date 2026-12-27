@@ -850,6 +850,64 @@
    "power": 1,
    "pp": 30,
    "description": "The Lantern Warden opens its lantern and pulls the light out of a hero: their ULTIMATE charge is gone and the Warden heals, unless they GUARD. It winds up the turn before."
+  },
+  {
+   "id": "iron_fist",
+   "name": "Iron Fist",
+   "stone": "power",
+   "power": 60,
+   "pp": 30,
+   "description": "The Iron Warden's riveted gauntlet comes down like a falling girder."
+  },
+  {
+   "id": "slag_spit",
+   "name": "Slag Spit",
+   "stone": "reality",
+   "power": 45,
+   "pp": 30,
+   "effect": {
+    "status": "burn",
+    "chance": 20
+   },
+   "description": "A spatter of molten ink from the gaps in its armour. It can burn."
+  },
+  {
+   "id": "crucible_pour",
+   "name": "Molten Pour",
+   "stone": "power",
+   "power": 105,
+   "pp": 30,
+   "description": "The Iron Warden tips the crucible and a wave of molten ink rolls across the platform. It winds up the turn before: GUARD."
+  },
+  {
+   "id": "page_cut",
+   "name": "Page Cut",
+   "stone": "mind",
+   "power": 55,
+   "pp": 30,
+   "description": "A blank page, edge-on, fast as a knife."
+  },
+  {
+   "id": "blank_stare",
+   "name": "Blank Stare",
+   "stone": "mind",
+   "power": 40,
+   "pp": 30,
+   "effect": {
+    "stat": "atk",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "description": "Its face is smooth and empty. Looking at it makes you forget what you were about to do."
+  },
+  {
+   "id": "silence",
+   "name": "Silence",
+   "stone": "mind",
+   "power": 105,
+   "pp": 30,
+   "description": "The Echo Warden closes its hand and every sound in the room goes out at once. It winds up the turn before: GUARD."
   }
  ]
 }

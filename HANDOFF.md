@@ -363,3 +363,12 @@ The old 2v2 version is kept in `old_2v2_prototype/`. Godot ignores that folder.
 ## Dec 21 2026: story fixes (branch fix/story)
 Jun walks off after his scenes and stays gone; Clock Room scene keeps you on screen; Clock Warden Lv 29; a Rift-opens
 cutscene after the Rift Warden; tighter Chapter 2 and 3 dialogue. Details in docs/IMPLEMENTATION_DECISIONS.md.
+
+## Dec 27 2026: Chapter 5 (Iron and Sparks)
+Scrap Canyon, Ironmouth, the Dead Foundry and the Iron Warden; Hulk joins; SMASH. Details in docs/CHAPTER5.md and
+docs/IMPLEMENTATION_DECISIONS.md.
+
+## Dec 27 2026: Chapter 6 (The Echo Archive)
+Ms. Reed's book comes home, the library stairs open onto the Echo Archive (five wings, one power each), Jun's crystal
+speaks, the Echo Warden, the Mind Stone and ECHO. All six Stones are awake; the finale is next. Details in
+docs/CHAPTER6.md.

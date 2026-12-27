@@ -1,0 +1,513 @@
+{
+ "_about": "Chapter 5 words: Scrap Canyon, Ironmouth, the Dead Foundry and the Iron Warden (docs/CHAPTER5.md). People speak little: heroes about one line.",
+ "npcs": {
+  "sc_marisol": {
+   "name": "Marisol",
+   "talk": [
+    {
+     "lines": [
+      "I'll wait here. Junk towns make me nervous. Want to go back to Lanternwick?"
+     ],
+     "event": "ferry",
+     "ask": "Row back to Lanternwick?",
+     "to": "lanternwick",
+     "spawn": "from_lagoon",
+     "ride": [
+      "(Marisol rows you back down the river. The sparks behind you shrink into the dark.)"
+     ]
+    }
+   ]
+  },
+  "sc_nia": {
+   "name": "Welder Nia",
+   "talk": [
+    {
+     "if": [
+      "sc_nia_won"
+     ],
+     "lines": [
+      "Half this canyon fell out of the sky. The other half fell out of somebody's comic."
+     ]
+    },
+    {
+     "lines": [
+      "You came up the river? Nobody comes up the river. Show me what you've got!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Good welds, those heroes of yours. Mind the magnet field up ahead."
+   ]
+  },
+  "sc_duke": {
+   "name": "Scrapper Duke",
+   "talk": [
+    {
+     "if": [
+      "sc_duke_won"
+     ],
+     "lines": [
+      "I'd sell you a starship engine, but I can't remember what they're called. Funny. I knew this morning."
+     ]
+    },
+    {
+     "lines": [
+      "Everything in this canyon is for sale. Except my pride. That's for battling!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Fine! Ironmouth's straight north. Tell Dagny Duke sent you. She'll hate that."
+   ]
+  },
+  "sc_rivet_twins": {
+   "name": "Rivet Twins Bo and Bea",
+   "talk": [
+    {
+     "if": [
+      "sc_rivet_twins_won"
+     ],
+     "lines": [
+      "Bo: Ratatat! Bea: Ratatat! Both: That's the rivet song."
+     ]
+    },
+    {
+     "lines": [
+      "Bo: Two of us! Bea: Two of you? Both: Let's go!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Bea: We lost in rhythm, at least."
+   ]
+  },
+  "sc_kid": {
+   "name": "Scrap Kid",
+   "talk": [
+    {
+     "if": [
+      "optimus_seen"
+     ],
+     "lines": [
+      "The big red robot's still asleep. Sprocket says he just needs the right part."
+     ]
+    },
+    {
+     "lines": [
+      "That giant robot fell in the canyon the night the star came down. It's not dead. It's thinking."
+     ],
+     "set": [
+      "optimus_seen"
+     ]
+    }
+   ]
+  },
+  "im_lou": {
+   "name": "Big Lou",
+   "talk": [
+    {
+     "if": [
+      "hulk_trusted"
+     ],
+     "lines": [
+      "The big green fella's gone quiet. Want to see the yard anyway?"
+     ],
+     "event": "ferry",
+     "ask": "Ride the crane bucket over the wall?",
+     "to": "ironmouth",
+     "spawn": "scrapyard",
+     "sound": "ch5_crane",
+     "ride": [
+      "(Lou swings the bucket up and over the crate wall. The whole town tilts below you.)"
+     ]
+    },
+    {
+     "lines": [
+      "Something big's smashing up the scrapyard. Only way in is my crane. In you get."
+     ],
+     "event": "ferry",
+     "ask": "Ride the crane bucket over the wall?",
+     "to": "ironmouth",
+     "spawn": "scrapyard",
+     "sound": "ch5_crane",
+     "ride": [
+      "(Lou swings the bucket up and over the crate wall. Below, something green throws a car door at nothing.)"
+     ]
+    }
+   ]
+  },
+  "im_lou_yard": {
+   "name": "Big Lou",
+   "talk": [
+    {
+     "lines": [
+      "Ready to go back over?"
+     ],
+     "event": "ferry",
+     "ask": "Ride the crane back?",
+     "to": "ironmouth",
+     "spawn": "yard_side",
+     "sound": "ch5_crane",
+     "ride": [
+      "(The bucket swings you back over the wall.)"
+     ]
+    }
+   ]
+  },
+  "im_hulk": {
+   "name": "Hulk",
+   "talk": [
+    {
+     "lines": [
+      "HULK SMASH. WORLD TOO SMALL. EVERYTHING BREAKS."
+     ]
+    }
+   ],
+   "after_battle": [
+    "...Hulk not break you. Hulk stay."
+   ]
+  },
+  "im_jun": {
+   "name": "Jun",
+   "talk": [
+    {
+     "if": [
+      "rival_jun_5_won"
+     ],
+     "lines": [
+      "Go. I'm right behind you."
+     ]
+    },
+    {
+     "lines": [
+      "[worried] My crystal hums near that furnace. Like it's hungry. Battle me before I go in."
+     ]
+    }
+   ],
+   "after_battle": [
+    "(Jun's heroes look washed out, like an old photo left in the sun.)",
+    "[worried] It said a word just now. In my head. I didn't catch it.",
+    "I'm going in first. Don't argue."
+   ]
+  },
+  "im_sprocket": {
+   "name": "Sprocket",
+   "talk": [
+    {
+     "if": [
+      "iron_warden_defeated"
+     ],
+     "lines": [
+      "The furnace went quiet! I'm building that big robot in the canyon a new spark plug. Biggest spark plug ever."
+     ]
+    },
+    {
+     "if": [
+      "optimus_seen"
+     ],
+     "lines": [
+      "You saw the big red robot? I've got a part that might wake him. Just need a really big wrench."
+     ]
+    },
+    {
+     "lines": [
+      "I'm Sprocket! I fix things. Ask me about engines. Or don't, I'll tell you anyway."
+     ]
+    }
+   ]
+  },
+  "im_rook": {
+   "name": "Rook",
+   "talk": [
+    {
+     "if": [
+      "hulk_trusted"
+     ],
+     "lines": [
+      "I'm building the big green one next. Gonna need every car door in town."
+     ]
+    },
+    {
+     "lines": [
+      "This statue's a hero. I can't remember which one. I made it last week."
+     ]
+    }
+   ]
+  },
+  "im_worker_a": {
+   "name": "Yard Worker",
+   "talk": [
+    {
+     "if": [
+      "foundry_cooled"
+     ],
+     "lines": [
+      "It came back! The big green... Hulk! I remember now!"
+     ]
+    },
+    {
+     "lines": [
+      "My favourite hero's the big green... the big green... huh. It's gone. The name's just gone."
+     ]
+    }
+   ]
+  },
+  "im_worker_b": {
+   "name": "Rail Hand",
+   "talk": [
+    {
+     "if": [
+      "foundry_cooled"
+     ],
+     "lines": [
+      "First quiet night since the star fell. I could get used to it."
+     ]
+    },
+    {
+     "lines": [
+      "The foundry lit itself the night the star fell. Nobody's been in since. Ink comes out like hot iron."
+     ]
+    }
+   ]
+  },
+  "im_kid": {
+   "name": "Yard Kid",
+   "talk": [
+    {
+     "if": [
+      "foundry_cooled"
+     ],
+     "lines": [
+      "You're the one who made the furnace stop! Can I see your gauntlet? Please?"
+     ]
+    },
+    {
+     "lines": [
+      "My big brother forgot my name yesterday. Just for a minute. Then he cried."
+     ]
+    }
+   ]
+  },
+  "im_welder": {
+   "name": "Old Welder",
+   "talk": [
+    {
+     "if": [
+      "foundry_cooled"
+     ],
+     "lines": [
+      "Fifty years I worked that furnace. Glad to see it sleep."
+     ]
+    },
+    {
+     "lines": [
+      "Dagny's not wrong about heroes. But she's not right, either."
+     ]
+    }
+   ]
+  },
+  "im_guard": {
+   "name": "Gate Guard",
+   "talk": [
+    {
+     "lines": [
+      "Welcome to Ironmouth. Hard hats recommended. Heroes... tolerated."
+     ]
+    }
+   ]
+  },
+  "im_brigid": {
+   "name": "Nurse Brigid",
+   "talk": [
+    {
+     "lines": [
+      "Burns, bruises, bent armour. I've seen it all. Let's fix your team."
+     ],
+     "event": "nurse_heal"
+    }
+   ]
+  },
+  "im_otto": {
+   "name": "Clerk Otto",
+   "talk": [
+    {
+     "lines": [
+      "Tonics, potions, burn balm. Everything a hero breaks, we sell."
+     ]
+    }
+   ]
+  },
+  "im_sprocket_mum": {
+   "name": "Sprocket's Mum",
+   "talk": [
+    {
+     "lines": [
+      "If you see Sprocket, tell her dinner's ready. She won't come. Tell her anyway."
+     ]
+    }
+   ]
+  },
+  "im_dagny": {
+   "name": "Foreman Dagny",
+   "talk": [
+    {
+     "if": [
+      "foundry_cooled"
+     ],
+     "lines": [
+      "The yards are quiet for the first time since the star. I was wrong about your lot. Don't tell anyone I said it."
+     ]
+    },
+    {
+     "if": [
+      "im_gate_open"
+     ],
+     "lines": [
+      "The gate's open. The ink's inside. Don't make me regret this."
+     ]
+    },
+    {
+     "if": [
+      "hulk_trusted"
+     ],
+     "lines": [
+      "You stopped that green giant without breaking him. Or my yard. Mostly.",
+      "Fine. Here's the foundry key. Whatever's in there, it's been eating our memories. Go."
+     ],
+     "set": [
+      "im_gate_open"
+     ]
+    },
+    {
+     "lines": [
+      "Another hero. Heroes break things. Something big is smashing my scrapyard right now.",
+      "Calm it down without wrecking the place, and we'll talk about the foundry."
+     ],
+     "set": [
+      "im_dagny_met"
+     ]
+    }
+   ]
+  },
+  "df_smelter_blots": {
+   "name": "Smelter Blots",
+   "talk": [
+    {
+     "lines": [
+      "(Two blots of ink, still steaming, wobble off the furnace and straight at you!)"
+     ]
+    }
+   ],
+   "after_battle": [
+    "(The blots cool into black glass and crumble.)"
+   ]
+  },
+  "df_valdis": {
+   "name": "Scrap Knight Valdis",
+   "talk": [
+    {
+     "if": [
+      "df_valdis_won"
+     ],
+     "lines": [
+      "The thing at the crucible wears armour like mine. Except it fits."
+     ]
+    },
+    {
+     "lines": [
+      "Halt! Only a knight may pass. I'm a knight. I made the armour myself. Battle!"
+     ]
+    }
+   ],
+   "after_battle": [
+    "Pass, then. Mind the press. And the hot bits. It's all hot bits."
+   ]
+  },
+  "fc_iron_warden": {
+   "name": "Iron Warden",
+   "talk": [
+    {
+     "lines": [
+      "(Plates of scrap shift and lock over black ink. Two purple eyes open in the bucket helm.)"
+     ]
+    }
+   ],
+   "after_battle": [
+    "(The Iron Warden staggers. Plate after plate drops off it and rings on the iron floor.)"
+   ]
+  }
+ },
+ "signs": {
+  "sc_landing_sign": [
+   "SCRAP CANYON",
+   "North: Ironmouth. Mind the magnets."
+  ],
+  "sc_magnet_sign": [
+   "DANGER: MAGNET FIELD",
+   "The plates pull west. Only follow arrows that point north.",
+   "(Someone has added: and the ones that point south, to come back.)"
+  ],
+  "sc_robot_sign": [
+   "A giant red-and-blue robot sits switched off in the sand, as if it sat down to think and forgot to get up."
+  ],
+  "im_town_sign": [
+   "IRONMOUTH",
+   "Everyone builds something."
+  ],
+  "im_statue_plaque": [
+   "A statue of scrap: a hero with one fist raised. The name plate is blank."
+  ],
+  "im_gate_sign": [
+   "THE FOUNDRY",
+   "Closed since the star fell. Keep out. -D."
+  ],
+  "im_crane_sign": [
+   "BIG LOU'S CRANE",
+   "Rides: free. Complaints: not free."
+  ],
+  "im_garage_robot": [
+   "A half-built robot. A note says: needs a heart. (Crossed out.) Needs a battery."
+  ],
+  "im_shift_board": [
+   "SHIFT BOARD",
+   "Every name on it has been written twice. Just in case."
+  ],
+  "df_belt_sign": [
+   "The belts all run back to the door.",
+   "(Scratched under it: except where the arrows point north.)"
+  ],
+  "df_press_sign": [
+   "STAMPING PRESS. DO NOT WALK UNDER.",
+   "(It's never stopped since the star fell.)"
+  ],
+  "df_furnace": [
+   "The furnace mouth glows purple. It isn't burning coal. It's burning ink."
+  ],
+  "fc_crucible": [
+   "A crucible the size of a house, tipped over the pit. It never stops pouring."
+  ]
+ },
+ "doors": {
+  "im_home_a": [
+   "The door's shut. Someone inside is reading their own name out loud, over and over."
+  ],
+  "im_home_b": [
+   "The door's shut. A sign: GONE TO THE YARD. (I THINK.)"
+  ],
+  "im_warehouse": [
+   "WAREHOUSE 9. Locked. Through a crack: crates, all labelled with the same name."
+  ],
+  "im_center": [
+   "IRONMOUTH CENTER. Heroes patched while you wait."
+  ],
+  "im_mart": [
+   "OTTO'S YARD MART."
+  ],
+  "im_garage": [
+   "SPROCKET'S GARAGE. Knock loud, she's probably under something."
+  ],
+  "im_office": [
+   "YARD OFFICE. Foreman D. Knock first. Then wait."
+  ]
+ }
+}

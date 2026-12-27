@@ -130,3 +130,102 @@ const TIME_WOKE := [
 	"Somewhere above you, a gear the size of a cart wheel clunks forward one tooth. Then another. Then all of them.",
 	"The Time Stone glows green against your wrist. For a heartbeat the dust in the air hangs perfectly still around you.",
 ]
+
+
+# ------------------------------------------------------------------ SMASH (the Power Stone, Chapter 5)
+## A map lists its cracked boulders and junk walls in "smash_rocks": [{"id": "...", "x": 0, "y": 0, "kind": "rock"}]
+## ("rock" or "junk"). The cell is walkable in the map file; the overworld blocks it and draws the rock on it until
+## it is smashed. Smashing sets "smashed_<id>" for good. SMASH works once the Iron Warden wakes the Power Stone.
+
+const SMASH_STONE := "power"
+const SMASH_PREFIX := "smashed_"
+const SMASH_TEXTURES := {"rock": "res://assets/overworld/field/smash_rock.png", "junk": "res://assets/overworld/field/smash_junk.png",
+	"books": "res://assets/overworld/field/smash_books.png"}
+const SMASH_PURPLE := Color("a050e0")
+const SMASH_LEARNED := [
+	"The Power Stone throbs purple against your wrist. Your arm feels like it could move a mountain.",
+	"Your gauntlet learned SMASH! Face a cracked rock or a junk wall and press {talk} to break it.",
+]
+
+
+static func can_smash(story: Dictionary) -> bool:
+	return Story.awake_stones(story).has(SMASH_STONE)
+
+
+static func smash_flag(id: String) -> String:
+	return SMASH_PREFIX + id
+
+
+## The rocks still standing on a map: {Vector2i cell: {"id", "kind"}}.
+static func standing_rocks(map: TownMap, story: Dictionary) -> Dictionary:
+	var out := {}
+	for r: Dictionary in map.smash_rocks:
+		var id := str(r.get("id", ""))
+		var c := Vector2i(int(r.get("x", -1)), int(r.get("y", -1)))
+		if id != "" and map.in_bounds(c) and not Story.has(story, smash_flag(id)):
+			out[c] = {"id": id, "kind": str(r.get("kind", "rock"))}
+	return out
+
+
+## Rock chips flying out of a smashed boulder (purely visual; nothing when reduced motion is on).
+static func smash_chips(parent: Node2D, at: Vector2, quick: bool, kind := "rock") -> void:
+	if quick:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(at.x * 13 + at.y * 29)
+	var cols := [Color("6e6a64"), Color("9a948a"), SMASH_PURPLE] if kind == "rock" else [Color("6a5a4a"), Color("b0763a"), Color("7a7a88")]
+	for i in 16:
+		var chip := ColorRect.new()
+		var sz := rng.randi_range(3, 6)
+		chip.size = Vector2(sz, sz)
+		chip.color = cols[i % cols.size()]
+		chip.position = at + Vector2(rng.randf_range(-8, 6), rng.randf_range(-26, -6))
+		chip.z_index = 5
+		parent.add_child(chip)
+		var tw := chip.create_tween().set_parallel()
+		var fly := Vector2(rng.randf_range(-34, 34), rng.randf_range(-30, 10))
+		tw.tween_property(chip, "position", chip.position + fly, rng.randf_range(0.35, 0.6)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(chip, "modulate:a", 0.0, 0.4).set_delay(rng.randf_range(0.2, 0.4))
+		tw.chain().tween_callback(chip.queue_free)
+
+
+# ------------------------------------------------------------------ ECHO (the Mind Stone, Chapter 6)
+## A map lists the old things that remember in "echo_spots": [{"id": "...", "cells": [[x, y], ...]}]. Their words are
+## in the dialogue files' "echoes" section: {"<id>": {"look": [...], "lines": [...], "items": {...}, "set": [...]}}.
+## Before ECHO, facing one says its "look" (or nothing, so a sign there still reads). With ECHO it plays "lines" and,
+## the first time, gives "items" and sets "heard_<id>" plus anything in "set".
+
+const ECHO_STONE := "mind"
+const ECHO_PREFIX := "heard_"
+const ECHO_GOLD := Color("f0c43a")
+const ECHO_LEARNED := [
+	"The Mind Stone glows gold against your wrist. Somewhere far off, very faintly, you hear the pages of a book turning.",
+	"Your gauntlet learned ECHO! Face something old and press {talk} to hear what it remembers.",
+]
+
+
+static func can_echo(story: Dictionary) -> bool:
+	return Story.awake_stones(story).has(ECHO_STONE)
+
+
+static func echo_flag(id: String) -> String:
+	return ECHO_PREFIX + id
+
+
+## {Vector2i cell: echo id} for a map.
+static func echo_cells(map: TownMap) -> Dictionary:
+	var out := {}
+	for e: Dictionary in map.echo_spots:
+		for c: Array in e.get("cells", []):
+			var cell := Vector2i(int(c[0]), int(c[1]))
+			if map.in_bounds(cell):
+				out[cell] = str(e.get("id", ""))
+	return out
+
+
+static func echoes_heard(story: Dictionary) -> int:
+	var n := 0
+	for f in (story.get("flags", {}) as Dictionary):
+		if str(f).begins_with(ECHO_PREFIX) and Story.has(story, str(f)):
+			n += 1
+	return n

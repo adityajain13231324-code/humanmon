@@ -1,0 +1,85 @@
+{
+ "_about": "Chapter 6: the Echo Archive above the Hopewell Library, the Silent Stacks and ECHO (docs/CHAPTER6.md). Merged into the story text by StoryText.",
+ "npcs": {
+  "ea_penn": {
+   "name": "Archivist Penn",
+   "talk": [
+    {"if": ["ea_penn_won"], "lines": ["Sixty years of filing and I never read a word. Maybe I'll start with that book of yours."]},
+    {"lines": ["Shh! Books are sleeping. You're not on my list. Everyone not on my list gets filed. Battle!"]}
+   ],
+   "after_battle": ["Filed under: very strong. Go on, then. The wings are that way, and that way, and up."]
+  },
+  "ea_twin_readers": {
+   "name": "Twin Readers",
+   "talk": [
+    {"if": ["ea_twin_readers_won"], "lines": ["Ida: We'll share the book. Ode: No we won't. Ida: ...Fine. We will."]},
+    {"lines": ["Ida: That's our page! Ode: No, it's MY page. Ida and Ode: Battle us for it!"]}
+   ],
+   "after_battle": ["Ode: You won the page fair and square. Ida: We can read it over your shoulder, though."]
+  },
+  "ea_reader": {
+   "name": "Old Reader",
+   "talk": [
+    {"if": ["echo_warden_defeated"], "lines": ["Listen. The shelves are whispering again. Every story's back where it belongs."]},
+    {"if": ["ea_door_open"], "lines": ["The white door's open. Behind it, every book is blank. Something in there reads them empty."]},
+    {"lines": ["Five wings, five pages. The Archive hides each one behind a different trick.",
+               "Shelves that aren't there, gaps you can't walk, pages that won't sit still, a room too dark to read in, a bookcase that fell. You'll need every power you've got."]}
+   ]
+  },
+  "ea_jun": {
+   "name": "Jun",
+   "talk": [
+    {"if": ["rival_jun_6_won"], "lines": ["Go on. I'll stay out here. Somebody should."]},
+    {"lines": ["[worried] Every book behind that door is blank. My crystal wants to go in. That's why I'm not going. Battle me first."]}
+   ],
+   "after_battle": ["(Jun's crystal glows white. For the first time, it speaks out loud.)",
+                    "\"Let it go blank.\"",
+                    "[angry] No. Not this time.",
+                    "(Jun shoves the crystal back in his pocket. His hand is shaking.) Go. Finish it."]
+  },
+  "es_echo_warden": {
+   "name": "Echo Warden",
+   "talk": [{"lines": ["(A pale figure made of torn pages turns round. Its face is smooth and blank. Then it moves exactly like you.)"]}],
+   "after_battle": ["(The Echo Warden reaches out with your own hand, the way you always do. Then it stops, and it can't remember what comes next.)"]
+  }
+ },
+ "signs": {
+  "ea_plaque": ["THE ECHO ARCHIVE", "Every story ever told, shelved. Please return pages to their books."],
+  "ea_sign_west": ["WEST WING: Stories that hide.", "Not every shelf here is really a shelf."],
+  "ea_sign_floating": ["THE FLOATING STACKS: Stories that leap.", "Mind the gap. Readers who can blink across it may proceed."],
+  "ea_sign_fallen": ["THE FALLEN STACKS: Stories that fell over.", "The reading alcove is closed until someone strong moves the bookcase."],
+  "ea_sign_storm": ["THE PAGE STORM: Stories that never stop.", "Some pages are too excited to sit still. Ask them nicely, or stop time."],
+  "ea_sign_east": ["EAST WING: Stories told in the dark.", "The reading room lamp has gone out. Bring your own light."],
+  "ea_globe": ["A huge globe. Someone has drawn a white smudge over the place where the star fell, and it's spreading."],
+  "es_lectern": ["A lectern with a blank book on it. The pages are as white as snow."]
+ },
+ "echoes": {
+  "echo_route1_pedestals": {
+   "lines": ["(You hear a voice, very old and very kind.)",
+             "\"Six seats for six Stones. When they wake, they'll light up in turn, and the next hand will know the way.\"",
+             "(The First Hand built this ring, a long time ago, for you.)"],
+   "items": {"ether": 1}
+  },
+  "echo_route1_fork_stones": {
+   "lines": ["(Laughter, and the scrape of a chisel.)",
+             "\"Faces pointing uphill, so nobody forgets which way the story goes.\""],
+   "items": {"big_potion": 1}
+  },
+  "echo_kogane_altar": {
+   "lines": ["(Bells, and the same old voice.)",
+             "\"Six circles, one in each colour. Teach the children to draw them. Somebody will need to remember.\""],
+   "items": {"revive_shard": 1}
+  },
+  "echo_pagoda_stones": {
+   "lines": ["(Someone grunts, and a stone thumps down.)",
+             "\"Ha! Heavier than a Warden. If the next hand can lift this, they're ready.\"",
+             "(The handprint in the stone is exactly the size of yours.)"],
+   "items": {"power_tonic": 1}
+  },
+  "echo_comet_grit": {
+   "lines": ["(A roar of fire, then silence, then footsteps on hot glass.)",
+             "\"Six of them... and a seventh streak, going the other way. I hope I never meet whatever that was.\""],
+   "items": {"ether": 1}
+  }
+ }
+}

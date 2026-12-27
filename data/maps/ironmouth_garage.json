@@ -1,0 +1,92 @@
+{
+ "id": "ironmouth_garage",
+ "name": "Sprocket's Garage",
+ "width": 16,
+ "height": 12,
+ "tile": 32,
+ "indoor": true,
+ "music": "ironmouth",
+ "music_fallback": "town",
+ "ground": "res://assets/overworld/chapter5/rooms/ironmouth_garage_ground.png",
+ "above": "res://assets/overworld/chapter5/rooms/ironmouth_garage_above.png",
+ "blocked": [
+  "################",
+  "################",
+  "################",
+  "################",
+  "#.......##.....#",
+  "#.##.......###.#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "###...........##",
+  "#######..#######",
+  "#######..#######"
+ ],
+ "terrain": [
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiii"
+ ],
+ "warps": [
+  {
+   "x": 7,
+   "y": 11,
+   "kind": "step",
+   "to": "ironmouth",
+   "spawn": "from_garage"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "kind": "step",
+   "to": "ironmouth",
+   "spawn": "from_garage"
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   7,
+   10,
+   "up"
+  ]
+ },
+ "signs": [
+  {
+   "id": "im_garage_robot",
+   "cells": [
+    [
+     11,
+     5
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     13,
+     5
+    ]
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "im_sprocket_mum",
+   "sprite": "lady",
+   "x": 6,
+   "y": 6,
+   "facing": "down",
+   "move": "still"
+  }
+ ]
+}

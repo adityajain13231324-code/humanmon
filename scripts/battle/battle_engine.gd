@@ -850,6 +850,10 @@ static func enemy_action(state: BattleState) -> Dictionary:
 			every = e.def.charge_every_hurt   # the Lantern Warden's cracked glass: it draws more often
 		if state.turn % every == 0:
 			return {"kind": "charge"}
+		if e.def.echo:
+			var copy := echo_move(state)
+			if copy != "":
+				return {"kind": "move", "move": copy, "echo": true}
 	var target := state.fighter(0)
 	var special := _enemy_special(state, e, target)
 	if special != "":
@@ -891,6 +895,15 @@ static func enemy_action(state: BattleState) -> Dictionary:
 	if tactical and target.status.is_empty() and status_score * 100 >= best_score * 85 and chance_roll(state, e, "ai_status", 30):
 		best = status_move
 	return {"kind": "move", "move": best if best != "" else MoveDef.WILD_SWING}
+
+
+## The Echo Warden's copy of your last FIGHT move ("" when there is nothing it can throw back: no move yet, a heal,
+## a SPECIAL MOVE or an ULTIMATE).
+static func echo_move(state: BattleState) -> String:
+	var mid := state.echo_last
+	if mid == "" or not state.content.moves.has(mid) or is_art(mid):
+		return ""
+	return mid if state.content.get_move(mid).heal == 0 else ""
 
 
 static func _priority_finisher(state: BattleState, actor: Fighter, target: Fighter) -> String:
@@ -1037,6 +1050,10 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 			actor.countering = true
 			actor.last_guard_turn = state.turn
 
+	# The Echo Warden remembers the FIGHT move you pick: next turn it throws it back, and picking it twice in a row
+	# means it saw it coming (half damage).
+	var echo_used := str(action.get("move", "")) if kind == "move" else ""
+	state.echo_repeat = echo_used != "" and echo_used == state.echo_last
 	# 3. Attacks, faster first.
 	var order: Array = []
 	if kind in ["move", "special_move", "art", "ultimate", "teamup"]:
@@ -1067,10 +1084,14 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 		var target := state.fighter(1 - actor.side)
 		if not target.alive():
 			continue
+		if bool(plan.get("echo", false)):
+			ev.append(_ev("phase", "The %s throws your %s back at you!" % [actor.def.name, state.content.get_move(str(plan["move"])).full_name],
+				{"side": actor.side, "uid": actor.uid}))
 		if plan["kind"] == "teamup":
 			_use_teamup(state, actor, state.teams[0][int(plan["to"])], target, ev)
 		else:
 			_use_move(state, actor, str(plan["move"]), target, bool(plan.get("charged", false)), ev, plan["kind"] == "ultimate")
+	state.echo_last = echo_used
 	if state.mirror:
 		CreatorMirror.hand(state, ev)   # the Creator's own pen: Final Draft every 5th turn while his copies fight
 	# 4. Knock-outs, next fighters, end of battle.
@@ -1379,6 +1400,12 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	if state.trust and actor.side == 1:
 		# A trust test: a far stronger hero holds back (at most TRUST_HIT % of your HP per hit).
 		dmg = mini(dmg, maxi(1, target.max_hp * TRUST_HIT / 100))
+	var plated := target.plates > 0 and not storm
+	if plated:
+		dmg = maxi(1, dmg / 2)   # the Iron Warden's armour plates: everything does half until they're off
+	var echoed := target.def.echo and actor.side == 0 and state.echo_repeat and not ultimate and not storm
+	if echoed:
+		dmg = maxi(1, dmg / 2)   # the Echo Warden saw that move last turn
 	var crit_txt := "A critical hit! " if bool(r["crit"]) else ""
 	if str(r["effect"]) == Stones.SUPER:
 		ev.append(_ev("effect", crit_txt + "It's super effective!", {"effect": Stones.SUPER, "crit": bool(r["crit"])}))
@@ -1400,6 +1427,18 @@ static func _use_move(state: BattleState, actor: Fighter, mid: String, target: F
 	elif storm and target.side == 0 and target.hp == 1 and mid != STORM_FINALE:
 		txt = "%s took %d damage... and is still standing!" % [target.def.name, hp_lost]
 	ev.append(_ev("damage", txt, {"side": target.side, "uid": target.uid, "amount": dmg, "hp_lost": hp_lost, "hp_after": target.hp, "effect": r["effect"], "crit": r["crit"]}))
+	if echoed:
+		ev.append(_ev("phase", "The %s saw that coming! It only took half." % target.def.name, {"side": target.side, "uid": target.uid, "sfx": "ch6_echo"}))
+	elif plated and actor.side != target.side and hp_lost > 0:
+		if m.stone == "power" or actor.def.stone == "power" or str(r["effect"]) == Stones.SUPER or ultimate:
+			target.plates -= 1
+			if target.plates > 0:
+				ev.append(_ev("phase", "CRACK! An armour plate breaks off the %s! (%d left)" % [target.def.name, target.plates], {"side": target.side, "uid": target.uid, "sfx": "ch5_plate"}))
+			else:
+				ev.append(_ev("phase", "The last plate falls off the %s! Its armour is gone!" % target.def.name, {"side": target.side, "uid": target.uid, "sfx": "ch5_plate"}))
+		elif not state.plate_tip_given:
+			state.plate_tip_given = true
+			ev.append(_ev("tip", "Tip: The armour halves every hit. A Power hero, or a super-effective hit, can crack a plate off.", {}))
 	if state.special_lesson and actor.side == 1 and is_art(mid) and not state.special_lesson_done:
 		state.special_lesson_done = true
 		ev.append(_ev("special_lesson", "Jun: That's a SPECIAL MOVE. One use, and it only comes back when you heal.", {}))

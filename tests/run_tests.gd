@@ -1481,6 +1481,12 @@ func t_interiors() -> void:
 			var others := people.duplicate()
 			others.erase(c)
 			var ok := _reachable(m, entry, c, others)
+			# a ferry or a crane (talk event "ferry") can land you somewhere you can't walk to, like Ironmouth's scrapyard
+			for who: Dictionary in text.section("npcs").values():
+				for t: Dictionary in who.get("talk", []):
+					if not ok and str(t.get("event", "")) == "ferry" and str(t.get("to", "")) == id and m.spawns.has(str(t.get("spawn", ""))):
+						var fs := m.spawn(str(t["spawn"]))
+						ok = _reachable(m, Vector2i(int(fs[0]), int(fs[1])), c, others)
 			# behind a counter: stand on the far side of the counter (1 or 2 tiles deep) and talk across it
 			for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]:
 				if ok or not m.is_counter(c + d):

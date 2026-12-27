@@ -153,6 +153,39 @@
      "price": 150
     }
    ]
+  },
+  "ironmouth": {
+   "name": "OTTO'S YARD MART",
+   "stock": [
+    {
+     "id": "small_potion",
+     "price": 100
+    },
+    {
+     "id": "big_potion",
+     "price": 350
+    },
+    {
+     "id": "ether",
+     "price": 300
+    },
+    {
+     "id": "revive_shard",
+     "price": 600
+    },
+    {
+     "id": "burn_balm",
+     "price": 150
+    },
+    {
+     "id": "power_tonic",
+     "price": 250
+    },
+    {
+     "id": "guard_tonic",
+     "price": 250
+    }
+   ]
   }
  }
 }

@@ -31,6 +31,7 @@ var dodging := false          # this turn: dodges the enemy's attack
 var countering := false       # this turn: hits back with half the damage it takes
 var charging := false       # boss: gathered power last turn, big move comes this turn
 var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the rest of the battle
+var plates := 0           # armour plates left (the Iron Warden, CharacterDef.plates)
 var glass := false          # a Lantern Warden's Reflection: a glass copy of one of your heroes (drawn pale blue)
 var fought := false         # player side: was sent into this battle (full XP; the bench gets half)
 
@@ -50,6 +51,7 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	f.def_stat = Progression.stat_at(d.def, f.level)
 	f.spd = Progression.stat_at(d.spd, f.level)
 	f.hp = f.max_hp
+	f.plates = d.plates
 	for i in d.special_moves.size():
 		if free_ or all_moves or f.level >= d.special_move_level(i):
 			f.special_moves.append(d.special_moves[i])
@@ -123,6 +125,7 @@ func copy_from(o: Fighter) -> void:
 	def_stat = o.def_stat
 	spd = o.spd
 	glass = o.glass
+	plates = o.plates
 	moves = o.moves.duplicate()
 	special_moves = o.special_moves.duplicate()
 	arts = o.arts.duplicate()

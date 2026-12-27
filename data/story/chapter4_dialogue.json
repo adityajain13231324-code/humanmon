@@ -196,6 +196,22 @@
    "talk": [
     {
      "if": [
+      "lw_relit"
+     ],
+     "lines": [
+      "Ironmouth, then? Sit down, keep your hands in the boat."
+     ],
+     "event": "ferry",
+     "ask": "Row up the river to Ironmouth?",
+     "to": "scrap_canyon",
+     "spawn": "from_ferry",
+     "ride": [
+      "(Marisol rows north for a long time. The river narrows, the banks turn to rust, and sparks wink in the sky ahead.)",
+      "Marisol: That's as far as I go. Junk towns make me nervous."
+     ]
+    },
+    {
+     "if": [
       "lw_lights_quest"
      ],
      "lines": [

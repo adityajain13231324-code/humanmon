@@ -549,11 +549,18 @@
      "done": [
       "lw_relit"
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "chapter5",
+   "title": "Chapter 5: Iron and Sparks",
+   "summary": "Up the river to Ironmouth, a town of builders whose foundry lit itself the night the star fell. People there are forgetting heroes' names halfway through a sentence.",
+   "steps": [
     {
-     "id": "next",
-     "goal": "Marisol says her boat can take you up the river, north to the sparks at Ironmouth. (Chapter 5 is coming.)",
-     "log": "",
+     "id": "upriver",
+     "goal": "Ask Marisol at the Lanternwick pier to row you up the river.",
+     "log": "Marisol rowed you north to Scrap Canyon.",
      "where": "lanternwick",
      "marker": {
       "map": "lanternwick",
@@ -564,6 +571,279 @@
      },
      "show": [
       "lw_relit"
+     ],
+     "done": [
+      "visited:scrap_canyon"
+     ]
+    },
+    {
+     "id": "canyon",
+     "goal": "Climb Scrap Canyon to Ironmouth. Only the magnet plates that point north carry you across the field.",
+     "log": "Crossed the magnet field and reached Ironmouth.",
+     "where": "scrap_canyon",
+     "marker": {
+      "map": "scrap_canyon",
+      "cell": [
+       29,
+       22
+      ]
+     },
+     "show": [
+      "visited:scrap_canyon"
+     ],
+     "done": [
+      "visited:ironmouth"
+     ]
+    },
+    {
+     "id": "dagny",
+     "goal": "Find Foreman Dagny in the Yard Office.",
+     "log": "Dagny won't open the foundry for a hero. Not yet.",
+     "where": "ironmouth",
+     "marker": {
+      "map": "ironmouth",
+      "cell": [
+       39,
+       17
+      ]
+     },
+     "show": [
+      "visited:ironmouth"
+     ],
+     "done": [
+      "im_dagny_met|im_gate_open"
+     ]
+    },
+    {
+     "id": "hulk",
+     "goal": "Ride Big Lou's crane over the crate wall and calm whatever is smashing the scrapyard.",
+     "log": "Hulk calmed down, and joined you.",
+     "where": "ironmouth",
+     "marker": {
+      "map": "ironmouth",
+      "cell": [
+       26,
+       14
+      ]
+     },
+     "show": [
+      "im_dagny_met"
+     ],
+     "done": [
+      "hulk_trusted"
+     ]
+    },
+    {
+     "id": "key",
+     "goal": "Go back to Dagny in the Yard Office.",
+     "log": "Dagny gave you the foundry key.",
+     "where": "ironmouth",
+     "marker": {
+      "map": "ironmouth",
+      "cell": [
+       39,
+       17
+      ]
+     },
+     "show": [
+      "hulk_trusted"
+     ],
+     "done": [
+      "im_gate_open"
+     ]
+    },
+    {
+     "id": "foundry",
+     "goal": "Go into the Dead Foundry. Ride the north belts, hold the press with STILL, and STEP over the molten ink.",
+     "log": "Fought your way up through the Dead Foundry.",
+     "where": "dead_foundry",
+     "marker": {
+      "map": "dead_foundry",
+      "cell": [
+       18,
+       10
+      ]
+     },
+     "show": [
+      "im_gate_open"
+     ],
+     "done": [
+      "visited:foundry_crucible|iron_warden_defeated"
+     ]
+    },
+    {
+     "id": "warden",
+     "goal": "Face the Iron Warden at the crucible. Crack its plates with a Power hero, and GUARD the pour.",
+     "log": "Beat the Iron Warden. The Power Stone woke up.",
+     "where": "dead_foundry",
+     "marker": {
+      "map": "foundry_crucible",
+      "cell": [
+       12,
+       7
+      ]
+     },
+     "show": [
+      "visited:foundry_crucible"
+     ],
+     "done": [
+      "iron_warden_defeated"
+     ]
+    },
+    {
+     "id": "cooled",
+     "goal": "Go back to Ironmouth.",
+     "log": "The furnace went quiet, and Ironmouth remembered.",
+     "where": "ironmouth",
+     "marker": {
+      "map": "ironmouth",
+      "cell": [
+       23,
+       20
+      ]
+     },
+     "show": [
+      "iron_warden_defeated"
+     ],
+     "done": [
+      "foundry_cooled"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chapter6",
+   "title": "Chapter 6: The Echo Archive",
+   "summary": "Home to Hopewell with Ms. Reed's lost book. The town is forgetting whole stories, and the library's roped-off stairs lead somewhere much bigger than the library.",
+   "steps": [
+    {
+     "id": "home",
+     "goal": "Take Ms. Reed's book home to the Hopewell Library.",
+     "log": "Ms. Reed got her book back, half of it blank.",
+     "where": "hopewell_town",
+     "marker": {
+      "map": "library",
+      "cell": [
+       6,
+       5
+      ]
+     },
+     "show": [
+      "foundry_cooled"
+     ],
+     "done": [
+      "reed_book_returned"
+     ]
+    },
+    {
+     "id": "stairs",
+     "goal": "Climb the library stairs into the Echo Archive.",
+     "log": "Climbed into the Echo Archive.",
+     "where": "hopewell_town",
+     "marker": {
+      "map": "library",
+      "cell": [
+       12,
+       4
+      ]
+     },
+     "show": [
+      "reed_book_returned"
+     ],
+     "done": [
+      "visited:echo_archive"
+     ]
+    },
+    {
+     "id": "pages",
+     "goal": "Find the five lost pages in the Archive's wings. Each wing needs a different power.",
+     "log": "Found all five pages. The white door opened.",
+     "where": "echo_archive",
+     "marker": {
+      "map": "echo_archive",
+      "cell": [
+       21,
+       25
+      ]
+     },
+     "show": [
+      "visited:echo_archive"
+     ],
+     "done": [
+      "ea_door_open"
+     ]
+    },
+    {
+     "id": "jun",
+     "goal": "Jun is waiting by the white door.",
+     "log": "Beat Jun in the Archive. His crystal spoke, and he told it no.",
+     "where": "echo_archive",
+     "marker": {
+      "map": "echo_archive",
+      "cell": [
+       21,
+       20
+      ]
+     },
+     "show": [
+      "ea_door_open"
+     ],
+     "done": [
+      "rival_jun_6_won|echo_warden_defeated"
+     ]
+    },
+    {
+     "id": "warden",
+     "goal": "Face the Echo Warden in the Silent Stacks. Mix your moves up, and GUARD the Silence.",
+     "log": "Beat the Echo Warden. The Mind Stone woke up. All six are awake.",
+     "where": "echo_archive",
+     "marker": {
+      "map": "echo_stacks",
+      "cell": [
+       11,
+       7
+      ]
+     },
+     "show": [
+      "ea_door_open"
+     ],
+     "done": [
+      "echo_warden_defeated"
+     ]
+    },
+    {
+     "id": "read",
+     "goal": "Take the finished book to Ms. Reed.",
+     "log": "Ms. Reed read you the story of the First Hand.",
+     "where": "hopewell_town",
+     "marker": {
+      "map": "library",
+      "cell": [
+       6,
+       5
+      ]
+     },
+     "show": [
+      "echo_warden_defeated"
+     ],
+     "done": [
+      "reed_book_read"
+     ]
+    },
+    {
+     "id": "next",
+     "goal": "All six Stones are awake. Far away, where the star fell, something white is spreading. (The finale is coming.)",
+     "log": "",
+     "where": "hopewell_town",
+     "marker": {
+      "map": "hopewell_town",
+      "cell": [
+       40,
+       20
+      ]
+     },
+     "show": [
+      "reed_book_read"
      ],
      "end": true
     }
