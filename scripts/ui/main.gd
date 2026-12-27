@@ -231,6 +231,10 @@ func _ready() -> void:
 		apply_window_mode()
 	add_child(_toast_overlay)
 	OnlineClient.shared().prewake()   # the free online server takes a minute to wake: start it now, in the background
+	# Browser build: a saved story on a later map gets that map's pictures (index.world.pck) fetched before the songs
+	var loader := get_node_or_null("/root/WebMusicLoader")
+	if loader != null and loader.has_method("prefer"):
+		loader.call("prefer", _web_map_pending())
 	show_launch()
 
 

@@ -157,6 +157,8 @@ def main():
     loader = open(os.path.join(ROOT, "scripts", "web", "web_music_loader.gd"), encoding="utf-8").read()
     check("func pack_pending" in loader and "func wait_pack" in loader, "the loader can tell when a file is in")
     check("TRIES" in loader, "a failed download is tried again")
+    check("func prefer" in loader and 'loader.call("prefer", _web_map_pending())' in main_gd,
+          "a saved story on a later map gets its pictures before the songs")
 
     # 5. The build: title and start files exported, engine Brotli-packed on Vercel, the header matches.
     build = open(os.path.join(ROOT, "web", "vercel_build.sh"), encoding="utf-8").read()

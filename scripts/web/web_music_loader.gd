@@ -98,6 +98,30 @@ func pending_of(paths: Array) -> Array:
 	return paths.filter(func(p): return is_pending(str(p)))
 
 
+## Fetches the packs that hold any of these files sooner: right after the title song and the start file, ahead of the
+## other waiting packs (a pack already downloading carries on). Main calls it at the start with the saved story's map
+## pictures, so someone continuing in a later chapter gets index.world.pck before the early chapters' songs.
+func prefer(paths: Array) -> void:
+	var want := {}
+	for p in paths:
+		var pack_name := str(_deferred.get(str(p), ""))
+		if pack_name != "":
+			want[pack_name] = true
+	if want.is_empty():
+		return
+	var first: Array = []
+	var preferred: Array = []
+	var rest: Array = []
+	for q: Array in _queue:
+		if str(q[1]) in ["index.title.pck", "index.early.pck"]:
+			first.append(q)
+		elif want.has(str(q[1])):
+			preferred.append(q)
+		else:
+			rest.append(q)
+	_queue = first + preferred + rest
+
+
 ## True while the pack named `pack_name` is still on its way (the web build only; false once it loaded or failed).
 func pack_pending(pack_name: String) -> bool:
 	return not _done.has(pack_name)
