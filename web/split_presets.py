@@ -47,8 +47,8 @@ for stem, exts in sorted(by_stem.items()):
     elif stem in KEEP_IN_MAIN and winner in ("ogg", "mp3"):
         title_songs.append(f"assets/music/{stem}.{winner}")
 
-path = os.path.join(ROOT, "export_presets.cfg")
-cfg = open(path, encoding="utf-8").read()
+CFG_PATH = os.path.join(ROOT, "export_presets.cfg")
+cfg = open(CFG_PATH, encoding="utf-8").read()
 
 sections = re.split(r"(?m)^(?=\[preset\.\d+(?:\.options)?\]\s*$)", cfg)
 web_idx = None
@@ -206,13 +206,53 @@ def is_early(path):
 
 music_late = [p for p in streamed if not is_early(p)]
 streamed = [p for p in streamed if is_early(p)]
+
+# Files a script preloads load with that script, and Main loads nearly every script at the start: they can never wait
+# in a later file (the game would not start). Nothing above should list one; this keeps it so if a map ever names one.
+preloaded = set()
+for f in glob.glob(os.path.join(ROOT, "scripts", "**", "*.gd"), recursive=True):
+    preloaded |= set(re.findall(r'preload\("res://([^"]+)"\)', open(f, encoding="utf-8").read()))
+world = [p for p in world if p not in preloaded]
+extra = [p for p in extra if p not in preloaded]
+
+# The "start" file (owner, Dec 27 2026: "load the first part when they join so its faster"). The first download keeps
+# what the title screen, the options, the Custom Hero maker and the opening scene use (the code, data, menus, fonts,
+# sounds, the player's look and the opening pictures). The art of the maps and battles (assets/battle, assets/overworld,
+# assets/route1) and the chiptune stand-in songs come right after the title song in index.early.pck, which
+# scripts/web/web_music_loader.gd fetches second. Main waits for it (a short "Loading..." note) before anything that
+# shows a map or a fight: Continue Story, the end of the opening, Test Arena and Multiplayer.
+# Pictures the screens before that gate name by path stay in the first download too, e.g. the player's map sheet that the
+# opening scene shows (AvatarPainter.player_walk). tests/web_first_load_test.py reads this list.
+START_SCRIPTS = ["scripts/ui/title_menu.gd", "scripts/ui/settings_screen.gd", "scripts/ui/keys_screen.gd",
+                 "scripts/ui/character_creator.gd", "scripts/story/story_intro.gd", "scripts/ui/opening_palette.gd",
+                 "scripts/ui/save_slots_screen.gd", "scripts/ui/gauntlet_ui.gd", "scripts/ui/gold_dialog.gd",
+                 "scripts/ui/dialogue_box.gd", "scripts/game/avatar_painter.gd", "scripts/game/avatar_look.gd",
+                 "scripts/ui/hero_icon.gd", "scripts/ui/ui_kit.gd", "scripts/net/online_screen.gd"]
+start_refs = set()
+for script in START_SCRIPTS:
+    if os.path.isfile(os.path.join(ROOT, script)):
+        start_refs |= set(re.findall(r'"res://([^"%]+)"', open(os.path.join(ROOT, script), encoding="utf-8").read()))
+taken = set(shadowed + streamed + music_late + extra + world + title_songs) | preloaded | start_refs
+early = []
+for folder in ("assets/battle", "assets/overworld", "assets/route1"):
+    for found in glob.glob(os.path.join(ROOT, folder, "**", "*"), recursive=True):
+        rel = os.path.relpath(found, ROOT).replace(os.sep, "/")
+        if os.path.isfile(found + ".import") and rel not in taken:
+            early.append(rel)
+for name in sorted(os.listdir(music_dir)):
+    rel = "assets/music/" + name
+    if name.endswith(".wav") and os.path.isfile(os.path.join(music_dir, name + ".import")) and rel not in taken:
+        early.append(rel)
+early = sorted(early)
+
 with open(os.path.join(ROOT, "data", "web_deferred.json"), "w", encoding="utf-8") as out:
     json.dump({"_about": "Made by web/split_presets.py for the web build only (deleted after it).",
+               "index.early.pck": ["res://" + p for p in early],
                "index.world.pck": ["res://" + p for p in world],
                "index.music2.pck": ["res://" + p for p in music_late],
                "index.title.pck": ["res://" + p for p in title_songs]}, out)
 
-new_head = add_excludes(head, shadowed + streamed + music_late + extra + world + title_songs)
+new_head = add_excludes(head, shadowed + streamed + music_late + extra + world + title_songs + early)
 cfg = cfg.replace(head, new_head)
 
 
@@ -237,8 +277,9 @@ cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 1, "Web Extra", extra, "
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 2, "Web World", world, "index.world.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 3, "Web Music 2", music_late, "index.music2.pck")
 cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 4, "Web Title", title_songs, "index.title.pck")
+cfg = cfg.rstrip("\n") + "\n\n" + pack_preset(new_idx + 5, "Web Early", early, "index.early.pck")
 
-open(path, "w", encoding="utf-8").write(cfg)
+open(CFG_PATH, "w", encoding="utf-8").write(cfg)
 print(f"split_presets.py: {len(streamed)} songs and sounds to index.music.pck, {len(music_late)} to index.music2.pck, "
       f"{len(extra)} files to index.extra.pck, "
-      f"{len(world)} files to index.world.pck, {len(shadowed)} hidden files left out")
+      f"{len(world)} files to index.world.pck, {len(early)} to index.early.pck, {len(shadowed)} hidden files left out")

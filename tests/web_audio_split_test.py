@@ -116,7 +116,7 @@ def main():
     loader = open(os.path.join(ROOT, "scripts", "web", "web_music_loader.gd"), encoding="utf-8").read()
     packs = loader[loader.find("const PACKS"):]
     order = re.findall(r'\["(index\.[a-z0-9]+\.pck)"', packs[:packs.find("\n]")])
-    check(order == ["index.title.pck", "index.music.pck", "index.world.pck", "index.music2.pck", "index.extra.pck"],
+    check(order == ["index.title.pck", "index.early.pck", "index.music.pck", "index.world.pck", "index.music2.pck", "index.extra.pck"],
           "download order %s" % order)
     check(re.search(r"download_chunk_size\s*=\s*CHUNK", loader) is not None, "downloads read big pieces a frame")
     build = open(os.path.join(ROOT, "web", "vercel_build.sh"), encoding="utf-8").read()

@@ -1143,7 +1143,7 @@ func show_launch() -> void:
 		story_buttons.insert(1, b_load)
 	var b_multi := Button.new()
 	b_multi.text = "Multiplayer"
-	b_multi.pressed.connect(func(): show_multiplayer(b_multi))
+	b_multi.pressed.connect(func(): when_web_ready(func(): show_multiplayer(b_multi)))
 	story_buttons.append(b_multi)
 	var b_custom := Button.new()
 	b_custom.text = "Custom Hero"
@@ -1151,7 +1151,7 @@ func show_launch() -> void:
 	story_buttons.append(b_custom)
 	var b_arena := Button.new()
 	b_arena.text = "Test Arena"
-	b_arena.pressed.connect(show_arena)
+	b_arena.pressed.connect(func(): when_web_ready(show_arena))
 	var b_help := Button.new()
 	b_help.text = "Controls & Help"
 	b_help.pressed.connect(func(): _last_focus = b_help; show_help())
@@ -1431,7 +1431,11 @@ func _reset_story_session() -> void:
 
 
 func show_overworld() -> void:
-	# Browser build: a later chapter's map waits for its pictures (index.world.pck, scripts/web/web_music_loader.gd)
+	# Browser build: the maps' art comes in index.early.pck just after the title shows, and a later chapter's map waits
+	# for its pictures (index.world.pck): see scripts/web/web_music_loader.gd
+	if web_start_pending():
+		_show_web_loading("Loading the game...")
+		await get_node("/root/WebMusicLoader").wait_pack(WEB_START_PACK)
 	var waiting := _web_map_pending()
 	if not waiting.is_empty():
 		_show_web_loading()
@@ -1461,11 +1465,11 @@ func _web_map_pending() -> Array:
 
 
 ## A plain "Loading..." screen while a map's pictures arrive.
-func _show_web_loading() -> void:
+func _show_web_loading(text := "Loading the next area...") -> void:
 	var c := ColorRect.new()
 	c.color = Color("101014")
 	var l := Label.new()
-	l.text = "Loading the next area..."
+	l.text = text
 	l.add_theme_font_size_override("font_size", 16)
 	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1473,6 +1477,55 @@ func _show_web_loading() -> void:
 	l.grow_vertical = Control.GROW_DIRECTION_BOTH
 	c.add_child(l)
 	_set_screen(c, true)
+
+
+## Browser build only (Dec 27 2026): the first download holds what the title screen, the options, the Custom Hero maker
+## and the opening use; the art of every map and fight follows in this file a few seconds later (web/split_presets.py).
+const WEB_START_PACK := "index.early.pck"
+
+
+## True while the browser build is still downloading the map and battle art (never on desktop).
+func web_start_pending() -> bool:
+	var loader := get_node_or_null("/root/WebMusicLoader")
+	return loader != null and loader.has_method("pack_pending") and bool(loader.call("pack_pending", WEB_START_PACK))
+
+
+var _web_gate: Control = null
+
+## Runs `then` once the map and battle art is in. Until then a small "Loading the game..." note covers the screen and
+## holds every key and click, so the title's Test Arena and Multiplayer never open a fight without its pictures.
+func when_web_ready(then: Callable) -> void:
+	if not web_start_pending():
+		then.call()
+		return
+	if _web_gate != null and is_instance_valid(_web_gate):
+		return   # already waiting for it (a second press)
+	_web_gate = _WebGate.new()
+	_web_gate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_web_gate)
+	await get_node("/root/WebMusicLoader").wait_pack(WEB_START_PACK)
+	if is_instance_valid(_web_gate):
+		_web_gate.queue_free()
+	_web_gate = null
+	then.call()
+
+
+## The note while the art downloads: it covers the screen and swallows input.
+class _WebGate extends ColorRect:
+	func _init() -> void:
+		color = Color(0.06, 0.06, 0.08, 0.82)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		var l := Label.new()
+		l.text = "Loading the game..."
+		l.add_theme_font_size_override("font_size", 16)
+		l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		l.grow_vertical = Control.GROW_DIRECTION_BOTH
+		add_child(l)
+
+	func _input(_event: InputEvent) -> void:
+		get_viewport().set_input_as_handled()
 
 
 ## Browser build only: index.world.pck has arrived (other heroes' sheets, later maps, ULTIMATE bursts). A battle on
