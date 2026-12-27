@@ -83,7 +83,8 @@ static func key_name(code: int) -> String:
 		KEY_LEFT: return "Left arrow"
 		KEY_RIGHT: return "Right arrow"
 	var shown := code
-	if DisplayServer.get_name() != "headless":
+	# (the browser's display server can't map keyboard layouts and logs an error each time it is asked)
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 		var mapped := DisplayServer.keyboard_get_keycode_from_physical(code)
 		if mapped != KEY_NONE:
 			shown = mapped
