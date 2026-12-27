@@ -20,8 +20,12 @@ extends Node
 ## Since Dec 27 2026 the title song is out of the main file (a shorter first loading screen) and comes first of all, in
 ## the small index.title.pck: the title screen is quiet for a moment until it is in (the browser only plays sound after
 ## the first click or key press anyway), then Main.music_pack_arrived() starts it.
+## Since Dec 27 2026 the art of the maps and battles waits in index.early.pck, fetched right after the title song, so the
+## first download (the loading screen before the title) holds only what the title, options and opening use. Main waits
+## for it before it shows a map or a fight (Main.when_web_ready(), Main.show_overworld()).
 const PACKS := [
 	["index.title.pck", "", "music_pack_arrived"],
+	["index.early.pck", "", "world_pack_arrived"],
 	["index.music.pck", "res://assets/music/battle.mp3", "music_pack_arrived"],
 	["index.world.pck", "", "world_pack_arrived"],
 	["index.music2.pck", "", "music_pack_arrived"],
@@ -45,6 +49,9 @@ const PROBE := "res://assets/music/battle.mp3"
 const SAVE_DIRS := ["/tmp/", "user://"]
 
 var _http: HTTPRequest
+## How many times a download is tried before the game goes on without that file.
+const TRIES := 3
+var _tries := {}
 var _queue: Array = []
 var _now: Array = []
 
@@ -91,6 +98,19 @@ func pending_of(paths: Array) -> Array:
 	return paths.filter(func(p): return is_pending(str(p)))
 
 
+## True while the pack named `pack_name` is still on its way (the web build only; false once it loaded or failed).
+func pack_pending(pack_name: String) -> bool:
+	return not _done.has(pack_name)
+
+
+## Waits until the pack named `pack_name` has loaded or failed (or `most` seconds pass).
+func wait_pack(pack_name: String, most := WAIT_MOST) -> void:
+	var left := most
+	while pack_pending(pack_name) and left > 0.0:
+		await get_tree().create_timer(0.25).timeout
+		left -= 0.25
+
+
 ## Waits until none of these files is still on its way (or WAIT_MOST seconds pass).
 func wait_for(paths: Array, most := WAIT_MOST) -> void:
 	var left := most
@@ -116,10 +136,10 @@ func _next() -> void:
 		_finish(str(_now[1]), false)
 
 
-## A file's address: next to index.html in the browser, or from --web-title-url=<url> / --web-music-url=<url> /
-## --web-music2-url=<url> / --web-world-url=<url> / --web-extra-url=<url> (for tests).
+## A file's address: next to index.html in the browser, or from --web-title-url=<url> / --web-early-url=<url> /
+## --web-music-url=<url> / --web-music2-url=<url> / --web-world-url=<url> / --web-extra-url=<url> (for tests).
 func _pack_url(pack_name: String) -> String:
-	var flag: String = {"index.title.pck": "--web-title-url=", "index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url=",
+	var flag: String = {"index.title.pck": "--web-title-url=", "index.early.pck": "--web-early-url=", "index.music.pck": "--web-music-url=", "index.world.pck": "--web-world-url=",
 			"index.music2.pck": "--web-music2-url="}.get(pack_name, "--web-extra-url=")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(flag):
@@ -134,6 +154,13 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 	var pack_name := str(_now[1])
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		push_warning("web packs: %s download failed (%d, HTTP %d)" % [pack_name, result, code])
+		# a dropped connection gets two more tries, a few seconds apart, before the game goes on without the file
+		var tries := int(_tries.get(pack_name, 0)) + 1
+		_tries[pack_name] = tries
+		if tries < TRIES:
+			_queue.push_front(_now)
+			get_tree().create_timer(2.0 * tries).timeout.connect(_next)
+			return
 		_finish(pack_name, false)
 		return
 	if body.size() < 16 or body.slice(0, 4).get_string_from_ascii() != "GDPC":

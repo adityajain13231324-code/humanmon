@@ -47,7 +47,7 @@ rm -rf "$DIST" && mkdir -p "$DIST"
 cd "$ROOT"
 # Split the early game's songs and the weather sounds into index.music.pck, later chapters' art into index.world.pck,
 # later chapters' songs and place sounds into index.music2.pck, extra art and voices into index.extra.pck and the title
-# song into index.title.pck (all
+# song into index.title.pck, and the art of the maps and fights into index.early.pck (all
 # loaded in the background, in that order, by scripts/web/web_music_loader.gd).
 # The preset change is for this build only: the original export_presets.cfg comes back on exit.
 cp export_presets.cfg "$TOOLS/export_presets.cfg.orig"
@@ -59,8 +59,10 @@ python3 "$ROOT/web/split_presets.py" "$ROOT"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web World" "$DIST/index.world.pck"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Music 2" "$DIST/index.music2.pck"
 "$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Title" "$DIST/index.title.pck"
+"$TOOLS/godot" --headless --path "$ROOT" --export-pack "Web Early" "$DIST/index.early.pck"
 test -s "$DIST/index.pck" && test -s "$DIST/index.wasm" && test -s "$DIST/index.music.pck" && test -s "$DIST/index.extra.pck" \
-  && test -s "$DIST/index.world.pck" && test -s "$DIST/index.music2.pck" && test -s "$DIST/index.title.pck"
+  && test -s "$DIST/index.world.pck" && test -s "$DIST/index.music2.pck" && test -s "$DIST/index.title.pck" \
+  && test -s "$DIST/index.early.pck"
 
 python3 "$ROOT/web/patch_index.py" "$DIST/index.html" "${HUMANMON_SITE_URL:-https://humanmon.vercel.app}"
 cp "$ROOT"/web/shell/* "$DIST/"

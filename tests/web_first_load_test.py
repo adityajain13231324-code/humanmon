@@ -6,6 +6,9 @@ Owner, Dec 27 2026: "cut the first loading screen time for godot in the vercel".
 the main game file before the title shows; everything else comes in the background after the game starts. This runs
 the real split (export_presets.cfg and data/web_deferred.json are put back afterwards) and checks that:
 - the title song is in its own small file, index.title.pck, fetched first, and not in the main file;
+- the art of the maps and fights waits in index.early.pck (fetched second), the game waits for it before it shows a
+  map or a fight, and nothing the title, options, Custom Hero maker or opening use, and nothing a script preloads,
+  is left out of the main file;
 - battle backgrounds of the later areas wait in index.world.pck, and the ones the first areas use stay;
 - the later chapters' maps (Chapter 4 on) are treated as late;
 - the Vercel build Brotli-packs the engine and vercel.json says so.
@@ -72,13 +75,16 @@ def main():
     size = sum(os.path.getsize(os.path.join(ROOT, p)) for p in title)
     check(0 < size < 6 << 20, "index.title.pck is small (%.1f MB)" % (size / 1e6))
 
-    # 2. Battle backgrounds: the later areas' wait in the world file, the first areas' stay.
+    # 2. Battle backgrounds: the later areas' wait in the world file, the first areas' come in the start file.
     world = preset_files(cfg, "Web World") or set()
+    early = preset_files(cfg, "Web Early")
+    check(early is not None, "the split makes a Web Early preset")
+    early = early or set()
     for name in ["hopewell", "meadow", "meadow_night", "route1_day", "route1_dusk", "route1_spar", "training_ground",
                  "lab", "town_night", "ink_void", "neon_arena", "sable_ink_cave"]:
         path = "assets/battle/backgrounds/%s_background.png" % name
         if os.path.exists(os.path.join(ROOT, path)):
-            check(path not in world and path not in excluded, "the early battle background %s stays in the main file" % name)
+            check(path not in world and path in early, "the early battle background %s comes in index.early.pck" % name)
     for name in ["kogane_street", "bamboo_grove", "windline_ridge", "pagoda_hall", "pagoda_roof", "clockspire",
                  "stopped_tower", "north_rail", "the_margin", "ropeway_storm", "deep_forest", "warden_pool"]:
         path = "assets/battle/backgrounds/%s_background.png" % name
@@ -103,15 +109,66 @@ def main():
                       "%s's song %s waits in index.music2.pck" % (map_id, song))
                 break
 
-    # 4. The build: title file exported, engine Brotli-packed on Vercel, the header matches.
+    # 4. The start file: map and fight art, listed for the loader, out of the main file, in no other file.
+    check(set(doc.get("index.early.pck", [])) == {"res://" + p for p in early}, "data/web_deferred.json lists index.early.pck")
+    deferred = set()
+    for name, files in doc.items():
+        if isinstance(files, list):
+            deferred |= {str(f).replace("res://", "") for f in files}
+    for p in early:
+        check(p in excluded, "the main file leaves out %s" % p)
+        check(p.startswith(("assets/battle/", "assets/overworld/", "assets/route1/", "assets/music/")), "%s belongs in the start file" % p)
+    others = [set(doc.get(k, [])) for k in ("index.world.pck", "index.music2.pck", "index.title.pck")]
+    for other in others:
+        check(not ({"res://" + p for p in early} & other), "no file is in index.early.pck and another file")
+    for folder in ("assets/battle/sheets", "assets/battle/backgrounds", "assets/overworld/route1", "assets/overworld/interiors"):
+        if os.path.isdir(os.path.join(ROOT, folder)):
+            check(any(p.startswith(folder + "/") for p in early), "index.early.pck has art from %s" % folder)
+    # Nothing a script preloads waits in a later file: it loads with the script, at the very start.
+    preloaded = set()
+    for dirpath, _, files in os.walk(os.path.join(ROOT, "scripts")):
+        for f in files:
+            if f.endswith(".gd"):
+                preloaded |= set(re.findall(r'preload\("res://([^"]+)"\)', open(os.path.join(dirpath, f), encoding="utf-8").read()))
+    check(len(preloaded) > 5, "found the scripts' preloads (%d)" % len(preloaded))
+    for p in sorted(preloaded):
+        check(p not in deferred and p not in excluded, "the preloaded %s stays in the main file" % p)
+    # The screens before the gate (title, options, keys, help, Custom Hero, opening, save slots) name no later file.
+    split = open(os.path.join(ROOT, "web", "split_presets.py"), encoding="utf-8").read()
+    m = re.search(r"START_SCRIPTS = \[(.*?)\]", split, re.S)
+    start = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    for must in ["scripts/ui/title_menu.gd", "scripts/ui/settings_screen.gd", "scripts/ui/character_creator.gd",
+                 "scripts/story/story_intro.gd", "scripts/ui/save_slots_screen.gd", "scripts/game/avatar_painter.gd"]:
+        check(must in start, "web/split_presets.py keeps what %s names in the main file" % must)
+    for script in start:
+        f = os.path.join(ROOT, script)
+        if not os.path.exists(f):
+            continue
+        for ref in set(re.findall(r'"res://([^"%]+)"', open(f, encoding="utf-8").read())):
+            check(ref not in deferred and ref not in excluded, "%s uses %s, which waits in a later file" % (script, ref))
+    # The gates: the map waits for the start file, and Test Arena and Multiplayer on the title wait for it too.
+    main_gd = open(os.path.join(ROOT, "scripts", "ui", "main.gd"), encoding="utf-8").read()
+    check('WEB_START_PACK := "index.early.pck"' in main_gd, "Main names the start file")
+    over = main_gd[main_gd.find("func show_overworld()"):]
+    over = over[:over.find("\nfunc ", 10)]
+    check("wait_pack(WEB_START_PACK)" in over, "show_overworld() waits for the start file")
+    check("when_web_ready(show_arena)" in main_gd, "Test Arena waits for the start file")
+    check("when_web_ready(func(): show_multiplayer(" in main_gd, "Multiplayer waits for the start file")
+    loader = open(os.path.join(ROOT, "scripts", "web", "web_music_loader.gd"), encoding="utf-8").read()
+    check("func pack_pending" in loader and "func wait_pack" in loader, "the loader can tell when a file is in")
+    check("TRIES" in loader, "a failed download is tried again")
+
+    # 5. The build: title and start files exported, engine Brotli-packed on Vercel, the header matches.
     build = open(os.path.join(ROOT, "web", "vercel_build.sh"), encoding="utf-8").read()
     check('"Web Title" "$DIST/index.title.pck"' in build, "web/vercel_build.sh exports index.title.pck")
+    check('"Web Early" "$DIST/index.early.pck"' in build, "web/vercel_build.sh exports index.early.pck")
     check("brotliCompressSync" in build and '"$DIST/index.wasm"' in build, "web/vercel_build.sh Brotli-packs the engine")
     vercel = json.load(open(os.path.join(ROOT, "vercel.json"), encoding="utf-8"))
     enc = {h["source"]: {x["key"]: x["value"] for x in h["headers"]} for h in vercel["headers"]}
     check(enc.get("/index\\.wasm", {}).get("Content-Encoding") == "br", "vercel.json serves index.wasm as Brotli")
     check(enc.get("/index\\.pck", {}).get("Content-Encoding") == "gzip", "vercel.json serves index.pck as gzip")
     check("/index\\.title\\.pck" in enc, "vercel.json has headers for index.title.pck")
+    check("/index\\.early\\.pck" in enc, "vercel.json has headers for index.early.pck")
 
     print("web first load: %d checks, %d failures" % (checks, failures))
     sys.exit(1 if failures else 0)
