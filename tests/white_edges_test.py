@@ -42,6 +42,7 @@ MEANT_WHITE = {
     'hw_blue_house': 'white wooden siding',
     'hw_red_house': 'cream plaster wall',
     'hw_lab': 'white lab walls',
+    'hw_brick_house': 'the attic window\'s painted white frame',
     'kg9_mill': 'the water wheel\'s foam',
 }
 EIGHT = np.ones((3, 3), bool)
