@@ -121,6 +121,31 @@
    "talk": [
     {
      "if": [
+      "unwritten_defeated",
+      "!ch7_home"
+     ],
+     "set": [
+      "ch7_home"
+     ],
+     "event": "heal",
+     "lines": [
+      "[happy] There you are. The whole town's talking. Something about a white sky that turned blue again.",
+      "I heard it on the radio before you walked in, of course. Come here. You're home."
+     ],
+     "ch7": true
+    },
+    {
+     "if": [
+      "ch7_home"
+     ],
+     "event": "heal",
+     "lines": [
+      "[happy] Rest up. The story will still be there in the morning. You made sure of that."
+     ],
+     "ch7": true
+    },
+    {
+     "if": [
       "pagoda_cleared",
       "mom_welcomed_starter"
      ],
@@ -228,6 +253,27 @@
   "hale": {
    "name": "Prof. Hale",
    "talk": [
+    {
+     "if": [
+      "reed_book_read",
+      "!ch7_tear_open"
+     ],
+     "lines": [
+      "You heard Ms. Reed's story too? Then you know. When all six wake, the Blank wakes.",
+      "My instruments lit up at the crash site. Comet Hollow, west of town. Meet me there. Quickly."
+     ],
+     "ch7": true
+    },
+    {
+     "if": [
+      "unwritten_defeated"
+     ],
+     "lines": [
+      "[happy] You're home! I've written it all down. Every word. Nobody is forgetting this one.",
+      "The Blank is shut, and Hollowmere is back on the map. My map, anyway. I drew it in myself."
+     ],
+     "ch7": true
+    },
     {
      "if": [
       "echo_warden_defeated"
@@ -682,6 +728,19 @@
    "talk": [
     {
      "if": [
+      "unwritten_defeated"
+     ],
+     "set": [
+      "ch7_home"
+     ],
+     "lines": [
+      "[happy] I started a new book this morning. The first page was blank, and then it wasn't. It's about you.",
+      "Don't worry. I left the last page empty. It isn't finished yet."
+     ],
+     "ch7": true
+    },
+    {
+     "if": [
       "echo_warden_defeated",
       "!reed_book_read"
      ],
@@ -693,10 +752,22 @@
       "[happy] You're back! And the book... every page is full again. Sit down. I want to read it to you."
      ],
      "pages": [
-      {"art": "star", "text": "Six Stones fell with the star. The First Hand caught them, and carried them."},
-      {"art": "blank", "text": "Then came the Blank: the thing that makes a story never have been told. Towns, songs and names went white."},
-      {"art": "ring", "text": "The First Hand could not beat it. So the Stones were put to sleep, with ink to guard them, and a ring of stones to wait for the next hand."},
-      {"art": "wake", "text": "When all six wake, the Blank will wake too."}
+      {
+       "art": "star",
+       "text": "Six Stones fell with the star. The First Hand caught them, and carried them."
+      },
+      {
+       "art": "blank",
+       "text": "Then came the Blank: the thing that makes a story never have been told. Towns, songs and names went white."
+      },
+      {
+       "art": "ring",
+       "text": "The First Hand could not beat it. So the Stones were put to sleep, with ink to guard them, and a ring of stones to wait for the next hand."
+      },
+      {
+       "art": "wake",
+       "text": "When all six wake, the Blank will wake too."
+      }
      ],
      "after_lines": [
       "...That's the last page. Oh. Oh, dear."

@@ -31,7 +31,9 @@
     82,
     262
    ],
-   "links": [],
+   "links": [
+    "fading_road"
+   ],
    "blurb": "A meteor scar west of town. Something brass waits there.",
    "spots": [
     "Old brass device"
@@ -464,6 +466,59 @@
     "Page Storm",
     "East Wing",
     "Silent Stacks"
+   ],
+   "rift_spawn": "entrance"
+  },
+  {
+   "id": "fading_road",
+   "name": "Fading Road",
+   "kind": "route",
+   "world": [
+    420,
+    556
+   ],
+   "rect": [
+    382,
+    532,
+    76,
+    46
+   ],
+   "links": [
+    "hollowmere"
+   ],
+   "locked": "ch7_tear_open",
+   "blurb": "Through the Tear in Comet Hollow: a road that loses its colour the further west you go.",
+   "spots": [
+    "Field camp",
+    "Erased ravine",
+    "The Whiteout",
+    "Fog grove",
+    "Old milestone"
+   ],
+   "rift_spawn": "entrance"
+  },
+  {
+   "id": "hollowmere",
+   "name": "Hollowmere",
+   "kind": "town",
+   "world": [
+    300,
+    540
+   ],
+   "rect": [
+    262,
+    510,
+    64,
+    52
+   ],
+   "links": [],
+   "locked": "ch7_tear_open",
+   "blurb": "The First Hand's town, erased by the Blank long ago. Only a sketch is left.",
+   "spots": [
+    "The Lock",
+    "The First Hand's house",
+    "The Tear",
+    "The Blank"
    ],
    "rift_spawn": "entrance"
   }

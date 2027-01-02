@@ -1,0 +1,473 @@
+{
+ "id": "hollowmere",
+ "name": "Hollowmere",
+ "width": 40,
+ "height": 32,
+ "tile": 32,
+ "indoor": false,
+ "ground": "res://assets/overworld/chapter7/hollowmere_ground.png",
+ "above": "res://assets/overworld/chapter7/hollowmere_above.png",
+ "blocked": [
+  "########################################",
+  "########################################",
+  "##...............######...............##",
+  "##...............##..##...............##",
+  "##..#####...................####......##",
+  "##..#####...................####......##",
+  "##..#####...................####......##",
+  "##..#####......#........#...####......##",
+  "##....................................##",
+  "##..........##...........##...........##",
+  "##....................................##",
+  "##...##...............................##",
+  "##.................................##.##",
+  "##....................................##",
+  "##.........................##.........##",
+  "##.......#.......#####................##",
+  "##...............#####..........#....###",
+  "##......................................",
+  "##......................................",
+  "##......#.............................##",
+  "##............................#####...##",
+  "##.######.....................#####...##",
+  "##.######.....................#####...##",
+  "##.######.....................#####...##",
+  "##.######..####........#####..#####...##",
+  "##.........####........#####..........##",
+  "##.........####........#####..........##",
+  "##.........####........#####........####",
+  "##....................................##",
+  "##....................................##",
+  "########################################",
+  "########################################"
+ ],
+ "terrain": [
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................"
+ ],
+ "music": "hollowmere",
+ "music_fallback": "hopewell",
+ "music_after": {
+  "flag": "hollowmere_restored",
+  "music": "hollowmere_restored"
+ },
+ "ambience": "wind",
+ "floor_sound": "path",
+ "tint": "#f4f4fa",
+ "motes": "pages",
+ "warps": [
+  {
+   "x": 39,
+   "y": 17,
+   "kind": "step",
+   "to": "fading_road",
+   "spawn": "from_hollowmere",
+   "quiet": true
+  },
+  {
+   "x": 39,
+   "y": 18,
+   "kind": "step",
+   "to": "fading_road",
+   "spawn": "from_hollowmere",
+   "quiet": true
+  },
+  {
+   "x": 19,
+   "y": 3,
+   "kind": "step",
+   "to": "the_blank",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "jun_crystal_broken",
+   "blocked_line": "The Tear hums. The white inside it is so bright it pushes you back. Not yet."
+  },
+  {
+   "x": 20,
+   "y": 3,
+   "kind": "step",
+   "to": "the_blank",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "jun_crystal_broken",
+   "blocked_line": "The Tear hums. The white inside it is so bright it pushes you back. Not yet."
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   37,
+   18,
+   "left"
+  ],
+  "from_blank": [
+   19,
+   5,
+   "down"
+  ]
+ },
+ "signs": [
+  {
+   "id": "hm_sign_0",
+   "cells": [
+    [
+     6,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "hm_sign_1",
+   "cells": [
+    [
+     29,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "hm_sign_2",
+   "cells": [
+    [
+     6,
+     24
+    ]
+   ]
+  },
+  {
+   "id": "hm_sign_4",
+   "cells": [
+    [
+     12,
+     27
+    ]
+   ]
+  },
+  {
+   "id": "hm_sign_5",
+   "cells": [
+    [
+     25,
+     27
+    ]
+   ]
+  },
+  {
+   "id": "hm_first_hand_door",
+   "cells": [
+    [
+     32,
+     24
+    ]
+   ]
+  },
+  {
+   "id": "hm_lock",
+   "cells": [
+    [
+     17,
+     15
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     18,
+     15
+    ],
+    [
+     18,
+     16
+    ],
+    [
+     19,
+     15
+    ],
+    [
+     19,
+     16
+    ],
+    [
+     20,
+     15
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     21,
+     15
+    ],
+    [
+     21,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "hm_well",
+   "cells": [
+    [
+     9,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "hm_gate",
+   "cells": [
+    [
+     37,
+     16
+    ]
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/chapter7/hollowmere_color_ground.png",
+   "x": 0,
+   "y": 0,
+   "show_if": "hollowmere_restored"
+  },
+  {
+   "texture": "res://assets/overworld/chapter7/hollowmere_color_above.png",
+   "x": 0,
+   "y": 0,
+   "show_if": "hollowmere_restored",
+   "front": true
+  }
+ ],
+ "echo_spots": [
+  {
+   "id": "echo_hm_lock",
+   "cells": [
+    [
+     17,
+     15
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     18,
+     15
+    ],
+    [
+     18,
+     16
+    ],
+    [
+     19,
+     15
+    ],
+    [
+     19,
+     16
+    ],
+    [
+     20,
+     15
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     21,
+     15
+    ],
+    [
+     21,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "echo_hm_first_hand",
+   "cells": [
+    [
+     32,
+     24
+    ]
+   ]
+  },
+  {
+   "id": "echo_hm_well",
+   "cells": [
+    [
+     9,
+     15
+    ]
+   ]
+  }
+ ],
+ "pickups": [
+  {
+   "id": "hm_ether",
+   "x": 6,
+   "y": 28,
+   "item": "ether",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "An Ether, drawn in pencil. It tastes real enough."
+   ]
+  },
+  {
+   "id": "hm_revive",
+   "x": 34,
+   "y": 6,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Revive Shard on a sketched windowsill."
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "hm_hale",
+   "sprite": "hale",
+   "x": 23,
+   "y": 19,
+   "facing": "left",
+   "move": "still"
+  },
+  {
+   "id": "hm_jun",
+   "sprite": "rival_jun",
+   "x": 19,
+   "y": 5,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "hm_jun",
+   "level": 47,
+   "flag": "rival_jun_7_won",
+   "background": "hollowmere",
+   "after_scene": "jun_choice"
+  },
+  {
+   "id": "hm_echo_baker",
+   "sprite_path": "res://assets/overworld/kit/chapter7/people/echo_lady.png",
+   "x": 9,
+   "y": 19,
+   "facing": "up",
+   "move": "still",
+   "hide_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_baker_real",
+   "sprite": "lady",
+   "x": 9,
+   "y": 19,
+   "facing": "up",
+   "move": "still",
+   "show_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_kid",
+   "sprite_path": "res://assets/overworld/kit/chapter7/people/echo_kid.png",
+   "x": 15,
+   "y": 13,
+   "facing": "right",
+   "move": "still",
+   "hide_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_kid_real",
+   "sprite": "kid",
+   "x": 15,
+   "y": 13,
+   "facing": "right",
+   "move": "still",
+   "show_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_elder",
+   "sprite_path": "res://assets/overworld/kit/chapter7/people/echo_grandpa.png",
+   "x": 33,
+   "y": 18,
+   "facing": "left",
+   "move": "still",
+   "hide_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_elder_real",
+   "sprite": "grandpa",
+   "x": 33,
+   "y": 18,
+   "facing": "left",
+   "move": "still",
+   "show_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_guard",
+   "sprite_path": "res://assets/overworld/kit/chapter7/people/echo_ranger.png",
+   "x": 35,
+   "y": 17,
+   "facing": "left",
+   "move": "still",
+   "hide_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_guard_real",
+   "sprite": "ranger",
+   "x": 35,
+   "y": 17,
+   "facing": "left",
+   "move": "still",
+   "show_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_girl",
+   "sprite_path": "res://assets/overworld/kit/chapter7/people/echo_girl.png",
+   "x": 26,
+   "y": 21,
+   "facing": "down",
+   "move": "still",
+   "hide_if": "hollowmere_restored"
+  },
+  {
+   "id": "hm_echo_girl_real",
+   "sprite": "girl",
+   "x": 26,
+   "y": 21,
+   "facing": "down",
+   "move": "still",
+   "show_if": "hollowmere_restored"
+  }
+ ]
+}

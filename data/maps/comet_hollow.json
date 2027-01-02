@@ -1,5 +1,15 @@
 {
- "echo_spots": [{"id": "echo_comet_grit", "cells": [[20, 14]]}],
+ "echo_spots": [
+  {
+   "id": "echo_comet_grit",
+   "cells": [
+    [
+     20,
+     14
+    ]
+   ]
+  }
+ ],
  "id": "comet_hollow",
  "name": "Comet Hollow",
  "width": 30,
@@ -61,6 +71,11 @@
    27,
    16,
    "left"
+  ],
+  "from_tear": [
+   14,
+   3,
+   "down"
   ]
  },
  "warps": [
@@ -71,6 +86,26 @@
    "to": "hopewell_town",
    "spawn": "from_comet_hollow",
    "quiet": true
+  },
+  {
+   "x": 14,
+   "y": 1,
+   "kind": "step",
+   "to": "fading_road",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "ch7_tear_open",
+   "blocked_line": "Just rock and sky. For now."
+  },
+  {
+   "x": 15,
+   "y": 1,
+   "kind": "step",
+   "to": "fading_road",
+   "spawn": "entrance",
+   "quiet": true,
+   "require_flag": "ch7_tear_open",
+   "blocked_line": "Just rock and sky. For now."
   }
  ],
  "signs": [
@@ -91,6 +126,25 @@
      14
     ]
    ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "ch_hale",
+   "sprite": "hale",
+   "x": 16,
+   "y": 12,
+   "facing": "up",
+   "move": "still",
+   "show_if": "reed_book_read"
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/kit/chapter7/props/tear_small.png",
+   "x": 448,
+   "y": -24,
+   "show_if": "ch7_tear_open"
   }
  ]
 }

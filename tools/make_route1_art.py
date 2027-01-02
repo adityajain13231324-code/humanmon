@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import make_town as mt
-from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
+from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng, shade_rect
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'data', 'maps', 'route1.json')
@@ -634,7 +634,7 @@ def paint_bridge(img):
     d = ImageDraw.Draw(img)
     x0, x1 = BRIDGE['x0'] * T, (BRIDGE['x1'] + 1) * T
     y0, y1 = BRIDGE['y0'] * T + 4, (BRIDGE['y1'] + 1) * T - 4
-    rect(d, x0, y1, x1 - x0, 5, (30, 60, 90, 120))               # shadow on the water
+    shade_rect(d, x0, y1, x1 - x0, 5, (30, 60, 90, 120))               # shadow on the water
     rect(d, x0, y0, x1 - x0, y1 - y0, P['plank'])
     for k in range(x0, x1, 8):
         vline(d, k, y0, y1 - y0, P['plank_d'])

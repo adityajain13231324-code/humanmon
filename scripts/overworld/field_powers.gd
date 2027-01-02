@@ -140,7 +140,7 @@ const TIME_WOKE := [
 const SMASH_STONE := "power"
 const SMASH_PREFIX := "smashed_"
 const SMASH_TEXTURES := {"rock": "res://assets/overworld/field/smash_rock.png", "junk": "res://assets/overworld/field/smash_junk.png",
-	"books": "res://assets/overworld/field/smash_books.png"}
+	"books": "res://assets/overworld/field/smash_books.png", "blank": "res://assets/overworld/kit/chapter7/props/white_crystal.png"}
 const SMASH_PURPLE := Color("a050e0")
 const SMASH_LEARNED := [
 	"The Power Stone throbs purple against your wrist. Your arm feels like it could move a mountain.",

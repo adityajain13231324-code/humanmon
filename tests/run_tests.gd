@@ -1436,6 +1436,10 @@ func t_interiors() -> void:
 		eq(m.errors.size(), 0, "%s loads %s" % [id, str(m.errors)])
 		if not m.errors.is_empty():
 			continue
+		# a GLOW lantern clears its fog for good, so count the cells it opens as walkable (the player has GLOW by then)
+		for g: Dictionary in m.glow_spots:
+			for c: Array in g.get("opens", []):
+				m.set_blocked(Vector2i(int(c[0]), int(c[1])), false)
 		if id == Story.COMET_HOLLOW:
 			check(not m.indoor and m.width == 30 and m.height == 22, "Comet Hollow is a 30-by-22 outdoor map")
 			check(ResourceLoader.exists(m.lights_path), "Comet Hollow has a night light overlay")

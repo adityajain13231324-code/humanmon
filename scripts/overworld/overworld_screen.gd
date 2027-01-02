@@ -117,6 +117,8 @@ const SPLASH := {
 	"pool_lantern_warden": ["lantern_warden", "Lantern Warden", "Lv %d  ·  Keeper of the Soul Stone", Color("e8862a")],
 	"fc_iron_warden": ["iron_warden", "Iron Warden", "Lv %d  ·  Keeper of the Power Stone", Color("8e4fc9")],
 	"es_echo_warden": ["echo_warden", "Echo Warden", "Lv %d  ·  Keeper of the Mind Stone", Color("e6c229")],
+	"fr_gojo": ["gojo_satoru", "Satoru Gojo", "Lv %d  ·  The Strongest, Waiting in the Fog", Color("3a6ae8")],
+	"bl_unwritten": ["unwritten", "The Unwritten", "Lv %d  ·  The Thing Behind the Ink", Color("e8ecff")],
 	"margin_creator": ["the_creator", "The Creator", "Your team, in ink  ·  The One Who Drew Everything", Color("d8463c")],
 }
 var _step_alt := 0
@@ -832,7 +834,8 @@ func _place_npcs_for_flags() -> void:
 		if (after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.WARDEN) or (after_kind == RiftScenes.SCENE and id == RiftScenes.WARDEN) \
 				or (after_kind == LanternScenes.WARDEN_SCENE and id == LanternScenes.WARDEN) \
 				or (after_kind == IronScenes.WARDEN_SCENE and id == IronScenes.WARDEN) \
-				or (after_kind == EchoScenes.WARDEN_SCENE and id == EchoScenes.WARDEN):
+				or (after_kind == EchoScenes.WARDEN_SCENE and id == EchoScenes.WARDEN) \
+				or (after_kind == BlankScenes.UNWRITTEN_SCENE and id == BlankScenes.UNWRITTEN):
 			visible_here = true
 		elif after_kind == ClockspireScenes.WARDEN_SCENE and id == ClockspireScenes.ECHOES:
 			visible_here = false
@@ -1056,6 +1059,10 @@ func _on_enter() -> void:
 		await IronScenes.warden_after(main, self)
 	if EchoScenes.waiting(main):
 		await EchoScenes.warden_after(main, self)
+	if BlankScenes.waiting(main):
+		await BlankScenes.after(main, self)   # Chapter 7: Jun's choice, the Unwritten's fall
+		if main.get("current") != self:
+			return   # the finale has moved you to Hollowmere
 	if CreatorScenes.waiting(main):
 		await CreatorScenes.after(main, self)
 	if RivalScenes.departing(main):
@@ -1076,6 +1083,9 @@ func _on_enter() -> void:
 		busy = false
 		return
 	if await EchoScenes.on_enter(main, self):   # Chapter 6: the first look at the Echo Archive
+		busy = false
+		return
+	if await BlankScenes.on_enter(main, self):   # Chapter 7: the Tear, the Fading Road, Hollowmere, the Blank
 		busy = false
 		return
 	if await CreatorScenes.on_enter(main, self):   # the first look round the Margin

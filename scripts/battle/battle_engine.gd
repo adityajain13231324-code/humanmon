@@ -354,7 +354,7 @@ static func damage_against(content: ContentDB, attacker: Fighter, move_id: Strin
 	var atk := Fighter.staged(attacker.atk, attacker.stage_of("atk"))
 	var defense := Fighter.staged(target.def_stat, target.stage_of("def"))
 	var power := m.power * 3 / 2 if ultimate else m.power
-	return compute(power, maxi(1, atk / 2) if attacker.status == "burn" else atk, defense, m.stone, attacker.def.stone, target.def.stone, target.guarding,
+	return compute(power, maxi(1, atk / 2) if attacker.status == "burn" else atk, defense, m.stone, attacker.stone(), target.stone(), target.guarding,
 		attacker.transformed, attacker.level, roll, crit)
 
 
@@ -461,9 +461,9 @@ static func scan(state: BattleState, side := 0) -> Array:
 	var weak_to: Array[String] = []
 	var strong_against: Array[String] = []
 	for stone in Stones.WHEEL:
-		if Stones.effect(stone, foe.def.stone) == Stones.SUPER:
+		if Stones.effect(stone, foe.stone()) == Stones.SUPER:
 			weak_to.append(Stones.display_name(stone))
-		if Stones.effect(foe.def.stone, stone) == Stones.SUPER:
+		if Stones.effect(foe.stone(), stone) == Stones.SUPER:
 			strong_against.append(Stones.display_name(stone))
 	return [_ev("scan", "", {"side": foe.side, "index": foe.index, "uid": foe.uid,
 		"weak_to": weak_to, "strong_against": strong_against})]
@@ -928,9 +928,9 @@ static func _trainer_support(state: BattleState, actor: Fighter, target: Fighter
 		for mid in actor.moves:
 			if state.content.get_move(mid).heal > 0 and int(actor.pp.get(mid, 0)) > 0:
 				return {"kind": "move", "move": mid}
-	if not state.trainer_switched and Stones.effect(target.def.stone, actor.def.stone) == Stones.SUPER:
+	if not state.trainer_switched and Stones.effect(target.stone(), actor.stone()) == Stones.SUPER:
 		for teammate: Fighter in state.teams[1]:
-			if teammate != actor and teammate.alive() and teammate.hp * 2 >= teammate.max_hp and Stones.effect(target.def.stone, teammate.def.stone) != Stones.SUPER:
+			if teammate != actor and teammate.alive() and teammate.hp * 2 >= teammate.max_hp and Stones.effect(target.stone(), teammate.stone()) != Stones.SUPER:
 				return {"kind": "switch", "to": teammate.index}
 	return {}
 
@@ -1108,6 +1108,7 @@ static func take_turn(state: BattleState, action: Dictionary) -> Array:
 					ev.append(_ev("ko", "%s was knocked out!" % f.def.name, {"side":side, "uid":f.uid}))
 		_check_phases(state, opposing, hp_before, ev)
 		_rewind(state, opposing, hp_before, ev)
+		_fade(state, ev)
 		_after_attacks(state, ev)
 		for team: Array in state.teams:
 			for f: Fighter in team:
@@ -1529,8 +1530,16 @@ static func _check_phases(state: BattleState, foe: Fighter, hp_before: int, ev: 
 		if foe.phases_used.has(threshold) or hp_before * 100 <= threshold * foe.max_hp or foe.hp * 100 > threshold * foe.max_hp:
 			continue
 		foe.phases_used.append(threshold)
-		ev.append(_ev("phase", str(phase["text"]), {"side": foe.side, "uid": foe.uid, "at_hp": threshold}))
-		_change_stage(foe, str(phase["stat"]), int(phase["stages"]), ev)
+		var shift := str(phase.get("shift", ""))
+		if shift != "":
+			foe.stone_shift = shift   # the Unwritten rewrites itself in another Stone
+		var info := {"side": foe.side, "uid": foe.uid, "at_hp": threshold}
+		if shift != "":
+			info["shift"] = shift
+			info["sfx"] = "ch7_rewrite"
+		ev.append(_ev("phase", str(phase["text"]), info))
+		if str(phase["stat"]) != "":
+			_change_stage(foe, str(phase["stat"]), int(phase["stages"]), ev)
 
 
 ## A rewinding boss (the Clock Warden, `rewind_every`): on every Nth turn its HP winds back to what it had when the
@@ -1554,6 +1563,20 @@ static func _rewind(state: BattleState, foe: Fighter, hp_before: int, ev: Array)
 	elif (state.turn + 1) % foe.def.rewind_every == 0:
 		var warn := foe.def.rewind_warn if foe.def.rewind_warn != "" else "The %s's hands start to spin backwards! Damage you do next turn will be wound back. Tip: GUARD, heal or power up instead."
 		ev.append(_ev("tip", warn % foe.def.name, {"rewind_warn": true}))
+
+
+## The Blank (the Unwritten, `fade_every`): every Nth turn the colour drains out of your hero and its Attack falls one
+## stage. The turn before, the battle warns you. Switching out clears it (stages are cleared on a switch).
+static func _fade(state: BattleState, ev: Array) -> void:
+	var foe := state.fighter(1)
+	var me := state.fighter(0)
+	if foe.def.fade_every < 2 or not foe.alive() or not me.alive() or state.result != "":
+		return
+	if state.turn % foe.def.fade_every == 0:
+		ev.append(_ev("phase", "The Blank drains the colour out of %s!" % me.def.name, {"side": 0, "uid": me.uid, "fade": true, "sfx": "ch7_fade"}))
+		_change_stage(me, "atk", -1, ev)
+	elif (state.turn + 1) % foe.def.fade_every == 0 and state.turn <= 3:
+		ev.append(_ev("tip", "The white is creeping in. Every few turns it drains your hero's colour (Attack). Tip: switching out washes it off.", {}))
 
 
 static func _change_stage(f: Fighter, stat_id: String, steps: int, ev: Array) -> void:

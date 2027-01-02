@@ -105,7 +105,7 @@ CORE_HEROES = set(CORE_STRIP_HEROES) | {"goku", "kratos"}
 # are planned under, so their pictures and songs stay out of the first download too.)
 LATE_MAPS = ("kogane", "pagoda", "windline", "skystep", "haven", "north_rail", "clockspire", "stopped_tower", "comet_hollow",
              "lantern", "mire_path", "mirror_grove", "scrap_canyon", "ironmouth", "dead_foundry", "foundry", "echo_",
-             "the_margin")
+             "the_margin", "fading_road", "hollowmere", "the_blank")
 
 
 def map_refs(late):

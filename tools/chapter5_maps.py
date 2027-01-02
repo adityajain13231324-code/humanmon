@@ -15,7 +15,7 @@ from collections import deque
 from PIL import Image, ImageDraw, ImageFilter
 
 import chapter5_kit as kit
-from pixelart import hexc, new, rect, rng
+from pixelart import hexc, new, rect, rng, shade_rect
 
 ROOT = kit.ROOT
 T = 32
@@ -88,7 +88,7 @@ class Canvas:
         d = ImageDraw.Draw(self.ground)
         for (x, y) in self.walk:
             if (x, y - 1) not in self.walk and y > 0:
-                rect(d, x * T, y * T, T, 4, (0, 0, 0, 70))
+                shade_rect(d, x * T, y * T, T, 4, (0, 0, 0, 70))
 
     # ---------------------------------------------------------------- props
     def prop(self, pic, cx, bottom, above_from=None, cells=(), shadow=True, front=False):

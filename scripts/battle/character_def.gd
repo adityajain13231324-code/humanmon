@@ -36,6 +36,12 @@ var plates := 0
 ## The Echo Warden (Chapter 6): it throws back the move your hero used last turn, and a move you use twice in a
 ## row only does half to it (BattleEngine.enemy_action, _use_move).
 var echo := false
+## The Unwritten (Chapter 7): the Stones it writes itself in, in order. It starts in the first; each of its encounter's
+## phases that names a "shift" rewrites it into that Stone (BattleEngine._check_phases). Empty = it keeps `stone`.
+var shifts: Array[String] = []
+## The Unwritten (Chapter 7): every `fade_every` turns the Blank drains colour from your hero out (its Attack falls one
+## stage). Switching out clears it, like every stage.
+var fade_every := 0
 ## Optional boss words (the hidden Creator): what the battle says when it rewinds ("rewind_text"), the warning the turn
 ## before ("rewind_warn") and when it comes out ("arrival"). %s is the boss's name. Empty = the Clock Warden's words.
 var rewind_text := ""
@@ -128,6 +134,16 @@ static func from_dict(d: Dictionary, errors: Array[String], source: String) -> C
 	c.rewind_every = int(d.get("rewind_every", 0))
 	c.plates = int(d.get("plates", 0))
 	c.echo = bool(d.get("echo", false))
+	c.fade_every = int(d.get("fade_every", 0))
+	for s in d.get("shifts", []):
+		c.shifts.append(str(s))
+	if (not c.shifts.is_empty() or c.fade_every != 0) and c.kind != "boss":
+		errors.append("%s: only bosses can shift Stones or fade" % where)
+	for s in c.shifts:
+		if not Stones.is_stone(s):
+			errors.append("%s: unknown Stone '%s' in shifts" % [where, s])
+	if c.fade_every != 0 and c.fade_every < 2:
+		errors.append("%s: 'fade_every' must be 2 or more" % where)
 	c.rewind_text = str(d.get("rewind_text", ""))
 	c.rewind_warn = str(d.get("rewind_warn", ""))
 	c.arrival = str(d.get("arrival", ""))

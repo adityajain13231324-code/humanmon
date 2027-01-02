@@ -1,0 +1,146 @@
+{
+ "_about": "Chapter 7: the Tear in Comet Hollow, the Fading Road, Hollowmere, Jun's choice and the Blank (docs/CHAPTER7.md). Merged into the story text by StoryText.",
+ "npcs": {
+  "ch_hale": {
+   "name": "Prof. Hale",
+   "talk": [
+    {"if": ["unwritten_defeated"], "lines": ["[happy] The hollow is just a hollow again. I almost miss the humming. Almost."]},
+    {"if": ["ch7_tear_open"], "lines": ["The Tear goes west, the way the streak went. My instruments say everything on the other side is losing its colour.", "I'll catch up. Remy is already out there with supplies."]},
+    {"lines": ["You came! Look at the device. The little notch outside the ring is glowing."]}
+   ]
+  },
+  "fr_remy": {
+   "name": "Remy",
+   "talk": [
+    {"if": ["unwritten_defeated"], "event": "heal", "heal_lines": ["(Remy patches your team up, grinning the whole time.)"], "lines": ["The grass is going green again! Vell and I laid planks over the ravine. Let me patch you up."]},
+    {"event": "heal", "heal_lines": ["(Remy checks every hero over and hands out snacks. Your team is full of colour again.)"], "lines": ["You made it! Prof. Hale sent me ahead with the field kit. Let me fix your team up."]}
+   ]
+  },
+  "fr_vell": {
+   "name": "Cartographer Vell",
+   "talk": [
+    {"if": ["fr_vell_won"], "lines": ["My map of this road keeps going blank, so I draw it again every morning. It's the only way to keep it."]},
+    {"lines": ["Stop right there! Every step you take, I have to draw. Battle me while I still remember the road!"]}
+   ],
+   "after_battle": ["Fine, fine. West is that way. I think. Let me check the map. ...Blank again."]
+  },
+  "fr_sketch_twins": {
+   "name": "Sketch Twins",
+   "talk": [
+    {"if": ["fr_sketch_twins_won"], "lines": ["Lin: We're drawing you into the story. Pip: So you can't be erased. Lin: You're welcome."]},
+    {"lines": ["Lin: You've still got colour! Pip: Let's see if it's the real kind. Lin and Pip: Battle!"]}
+   ],
+   "after_battle": ["Pip: Real colour. Definitely real. Lin: Go on. Hollowmere is just past the milestone."]
+  },
+  "fr_walker": {
+   "name": "Lost Walker",
+   "talk": [
+    {"if": ["fr_walker_won"], "lines": ["I walked in from the east with a name and a home. I've still got the home. I think."]},
+    {"lines": ["Are you real? Prove it. Battle me!"]}
+   ],
+   "after_battle": ["You hit like someone who's real. Good. Keep it that way."]
+  },
+  "fr_gojo": {
+   "name": "Satoru Gojo",
+   "talk": [{"lines": ["You're walking into the Blank with that team? Show me you're strong enough."]}],
+   "after_battle": ["Okay. I'm coming. This I have to see."]
+  },
+  "hm_hale": {
+   "name": "Prof. Hale",
+   "talk": [
+    {"if": ["unwritten_defeated"], "event": "heal", "heal_lines": ["(Hale fixes your team up, humming the whole time.)"], "lines": ["[happy] Look at it. A whole town, back. The First Hand's town. And you did that.", "Let me see to your team. Then go home and tell your mother. She'll have heard already, of course."]},
+    {"if": ["jun_crystal_broken"], "event": "heal", "heal_lines": ["(Hale checks every hero over. Your team is ready.)"], "lines": ["The Tear is open. Whatever the Unwritten is, it's on the other side.", "Let me see to your team before you go in. Jun told me what he did. I'm proud of him. Don't tell him I said so."]},
+    {"event": "heal", "heal_lines": ["(Hale checks every hero over. Your team is ready.)"], "lines": ["Hollowmere. It's on no map I own. The First Hand lived here, I'm sure of it.", "The Blank erased it long ago, and it's still here, the way a word is still there after you rub it out.", "Let me see to your team. Jun went up towards the Tear. He didn't look well."]}
+   ]
+  },
+  "hm_jun": {
+   "name": "Jun",
+   "talk": [
+    {"if": ["rival_jun_7_won"], "lines": ["Go. I'll hold the door."]},
+    {"lines": ["[worried] It wants me to open the Tear. It says it'll give me a story where I win. One last battle first. I need to know I can say no."]}
+   ]
+  },
+  "bl_unwritten": {
+   "name": "The Unwritten",
+   "talk": [{"lines": ["(A torn white page as tall as a house turns towards you. The line across its face opens.)", "(It doesn't speak. It just starts to erase.)"]}],
+   "after_battle": ["(The line across its face closes. The page begins to fill with words. Yours.)"]
+  },
+  "hm_echo_baker": {
+   "name": "Echo of a Baker",
+   "talk": [
+    {"lines": ["(A faint woman kneads dough that isn't there.) The bread is nearly ready. It's been nearly ready for a very long time."]}
+   ]
+  },
+  "hm_echo_baker_real": {
+   "name": "Maren the Baker",
+   "talk": [{"lines": ["[happy] I can smell it! Real bread! Come back tomorrow, there'll be a loaf with your name on it."]}]
+  },
+  "hm_echo_kid": {
+   "name": "Echo of a Boy",
+   "talk": [{"lines": ["(A faint boy waves a stick like a sword.) I'm going to carry the Stones one day, like the First Hand! ...What's a Stone?"]}]
+  },
+  "hm_echo_kid_real": {
+   "name": "Tam",
+   "talk": [{"lines": ["You carried them! All six! I'm going to carry them one day too. You can be my rival."]}]
+  },
+  "hm_echo_elder": {
+   "name": "Echo of an Elder",
+   "talk": [{"lines": ["(A faint old man leans on a cane.) We tried to remember them. We were the last thing the Blank took. The Lock kept a little of us."]}]
+  },
+  "hm_echo_elder_real": {
+   "name": "Elder Osk",
+   "talk": [{"lines": ["[happy] The First Hand would have liked you. They never wrote their own name, you know. They said the story belongs to whoever comes next."]}]
+  },
+  "hm_echo_guard": {
+   "name": "Echo of a Guard",
+   "talk": [{"lines": ["(A faint guard stands at a gate that isn't there.) Nobody in or out while the Blank is up. Orders. ...Whose orders?"]}]
+  },
+  "hm_echo_guard_real": {
+   "name": "Guard Pell",
+   "talk": [{"lines": ["Gate's open. I've decided. Nobody gets erased on my watch again."]}]
+  },
+  "hm_echo_girl": {
+   "name": "Echo of a Girl",
+   "talk": [{"lines": ["(A faint girl draws circles on the stones, six of them, round an open hand.) Given, never taken. Mum says that's the rule."]}]
+  },
+  "hm_echo_girl_real": {
+   "name": "Ivy",
+   "talk": [{"lines": ["I'm painting the circles in colour now. Red, blue, green, orange, purple, yellow. Given, never taken."]}]
+  }
+ },
+ "signs": {
+  "fr_milestone": ["An old milestone. The town's name has been rubbed off.", "Below it, in pencil: 'still here'."],
+  "fr_sign_camp": ["FIELD CAMP", "Hale Lab. Colour checks, snacks, patch-ups."],
+  "fr_sign_ravine": ["The road falls away into nothing.", "Not a cliff. Just paper where the land used to be."],
+  "hm_sign_0": ["The door is only drawn on. It doesn't open."],
+  "hm_sign_1": ["A sketched door. Through the sketched window, a sketched cat is asleep."],
+  "hm_sign_2": ["The door is only drawn on. Somebody drew a welcome mat, then rubbed it out."],
+  "hm_sign_4": ["A sketched door with a sketched lock. Whoever lived here locked up before they were erased."],
+  "hm_sign_5": ["The door is only drawn on. A half-drawn flower box sits under the window."],
+  "hm_first_hand_door": ["The door has no handle. Just a handprint, pressed into the wood.", "It's the same size as yours."],
+  "hm_lock": ["A brass instrument like the one in Comet Hollow, but three times as big.", "Six points in a ring, and one notch outside it, shaped like a crystal."],
+  "hm_well": ["An old well. Drop a stone in and you never hear it land."],
+  "hm_gate": ["HOLLOWMERE", "Someone has traced over the faded letters, again and again."]
+ },
+ "echoes": {
+  "echo_fr_milestone": {
+   "look": ["An old milestone. It feels like it's waiting to be read."],
+   "lines": ["(The milestone remembers.)", "'HOLLOWMERE, 1 MILE. Travellers welcome. Colour optional.'", "(A family walks past it, laughing, carrying six painted stones.)"],
+   "items": {"power_tonic": 1}
+  },
+  "echo_hm_lock": {
+   "look": ["The Lock is cold. It feels like it's holding its breath."],
+   "lines": ["(The Lock remembers.)", "(A figure in a travelling coat kneels beside it, one hand glowing six colours.)", "\"I can't beat it. But I can shut the door and wait for someone who can.\"", "(The figure presses a colourless crystal into the notch. Then the crystal is gone, and so is the town.)"]
+  },
+  "echo_hm_first_hand": {
+   "look": ["A handprint in the door. It's warm."],
+   "lines": ["(The house remembers.)", "(A table with two cups. A map of the whole region, drawn by hand. A note on top:)", "'To whoever comes next: it was never about the Stones. It was about not letting anyone be forgotten.'"],
+   "items": {"star_salve": 2}
+  },
+  "echo_hm_well": {
+   "look": ["The well is very deep."],
+   "lines": ["(The well remembers.)", "(Children throwing wishes in. One of them wishes, very quietly, to be a hero.)", "(Far, far down, something glints.)"],
+   "items": {"revive_shard": 1}
+  }
+ }
+}

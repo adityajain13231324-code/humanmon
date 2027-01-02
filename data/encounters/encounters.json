@@ -769,6 +769,104 @@
    ],
    "description": "The Silent Stacks' Warden, guardian of the Mind Stone. It throws your last move back at you: mix your moves up, and GUARD the Silence.",
    "story_only": true
+  },
+  {
+   "id": "fr_vell",
+   "trainer": "Vell",
+   "name": "Cartographer Vell",
+   "enemies": [
+    "master_chief",
+    "lara_croft",
+    "green_lantern"
+   ],
+   "description": "Vell draws the Fading Road every morning, because by night it has gone blank.",
+   "story_only": true
+  },
+  {
+   "id": "fr_sketch_twins",
+   "trainer": "Sketch Twins",
+   "name": "Sketch Twins Lin and Pip",
+   "double": true,
+   "enemies": [
+    "chun_li",
+    "killua",
+    "deku",
+    "asta"
+   ],
+   "description": "Two artists drawing everyone they meet into the story, so the Blank can't take them.",
+   "story_only": true
+  },
+  {
+   "id": "fr_walker",
+   "trainer": "Walker",
+   "name": "Lost Walker",
+   "enemies": [
+    "cloud_strife",
+    "dante"
+   ],
+   "description": "Someone who walked in from the east and is trying very hard to remember why.",
+   "story_only": true
+  },
+  {
+   "id": "trust_gojo_satoru",
+   "trust": true,
+   "name": "Satoru Gojo's Trust Test",
+   "enemies": [
+    "gojo_satoru"
+   ],
+   "description": "Gojo has been waiting in the fog for someone strong enough to walk into the Blank. Win and he joins.",
+   "story_only": true
+  },
+  {
+   "id": "hm_jun",
+   "trainer": "Jun",
+   "name": "Rival Jun",
+   "enemies": [
+    "edward_elric",
+    "spider_man",
+    "flash",
+    "batman",
+    "gaara",
+    "madara"
+   ],
+   "description": "Jun's seventh battle, under the Tear in Hollowmere. His crystal wants the Tear open.",
+   "story_only": true
+  },
+  {
+   "id": "unwritten",
+   "name": "FINAL: The Unwritten",
+   "enemies": [
+    "unwritten"
+   ],
+   "phases": [
+    {
+     "at_hp": 84,
+     "text": "The Unwritten rewrites itself! It's written in SPACE now.",
+     "shift": "space"
+    },
+    {
+     "at_hp": 67,
+     "text": "The Unwritten rewrites itself! It's written in TIME now.",
+     "shift": "time"
+    },
+    {
+     "at_hp": 50,
+     "text": "The Unwritten rewrites itself! It's written in SOUL now.",
+     "shift": "soul"
+    },
+    {
+     "at_hp": 34,
+     "text": "The Unwritten rewrites itself! It's written in POWER now.",
+     "shift": "power"
+    },
+    {
+     "at_hp": 17,
+     "text": "The Unwritten rewrites itself! It's written in MIND now. Its last page!",
+     "shift": "mind"
+    }
+   ],
+   "description": "The thing behind the ink, in the Blank. It changes Stone as it loses HP, drains your hero's colour, and ERASES every 5th turn.",
+   "story_only": true
   }
  ]
 }

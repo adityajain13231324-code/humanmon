@@ -24,7 +24,7 @@ import make_route1_art as r1
 import make_fork_art as fk
 import make_kogane_art as kg
 import detail_pass as dp
-from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
+from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng, shade_rect
 
 ROOT = r1.ROOT
 MAP = os.path.join(ROOT, 'data', 'maps', 'windline_ridge.json')
@@ -325,7 +325,7 @@ def paint_station(img, above):
     wood, wood_d, wood_l = hexc('c07840'), hexc('7a4422'), hexc('e09a5a')
     x0, x1 = 20 * T, 27 * T
     y0, y1 = 5 * T, 10 * T - 8
-    rect(d, x0 - 4, y0, x1 - x0 + 8, y1 - y0 + 8, (20, 50, 30, 60))
+    shade_rect(d, x0 - 4, y0, x1 - x0 + 8, y1 - y0 + 8, (20, 50, 30, 60))
     rect(d, x0, y0, x1 - x0, y1 - y0, plank)
     for yy in range(y0, y1, 8):
         hline(d, x0, yy, x1 - x0, plank_d)

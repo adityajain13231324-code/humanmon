@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 
 import make_town as mt
 import make_route1_art as r1
-from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng
+from pixelart import hexc, shade, mix, new, outline, rect, hline, vline, ellipse, rng, shade_rect
 
 ROOT = r1.ROOT
 MAP = os.path.join(ROOT, 'data', 'maps', 'route1_fork.json')
@@ -288,7 +288,7 @@ def paint_cliffs(img, cells, style):
             for k in range(0, T, 6):
                 rect(d, x0 + k, fy + 3, 4, 2 + (k // 6) % 2, top)
             if y + 1 < mt.H:
-                rect(d, x0, y0 + T, T, 4, (20, 50, 30, 60))
+                shade_rect(d, x0, y0 + T, T, 4, (20, 50, 30, 60))
         for side in (-1, 1):                                       # side faces where the terrace meets open ground
             if (x + side, y) in cells:
                 continue
@@ -374,7 +374,7 @@ def paint_bridges(img, bridges):
     for (bx0, bx1, by0, by1) in spans:
         x0, x1 = bx0 * T, (bx1 + 1) * T
         y0, y1 = by0 * T + 4, (by1 + 1) * T - 4
-        rect(d, x0, y1, x1 - x0, 5, (30, 60, 90, 120))
+        shade_rect(d, x0, y1, x1 - x0, 5, (30, 60, 90, 120))
         rect(d, x0, y0, x1 - x0, y1 - y0, P['plank'])
         for k in range(x0, x1, 8):
             vline(d, k, y0, y1 - y0, P['plank_d'])

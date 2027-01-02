@@ -99,6 +99,14 @@ static func _read_phase(entry: Variant, where: String, errors: Array[String]) ->
 	if not line is String or line.strip_edges().is_empty():
 		errors.append("%s phase needs text" % where)
 		return {}
+	# Optional: the phase rewrites the boss into another Stone (the Unwritten, CharacterDef.shifts). Such a phase
+	# may leave out "effect"; every other phase changes one of the boss's own stats.
+	var shift := str(entry.get("shift", ""))
+	if entry.has("shift") and not Stones.is_stone(shift):
+		errors.append("%s phase shift must be a Stone" % where)
+		return {}
+	if shift != "" and effect == null:
+		return _with_enemy({"at_hp": int(hp), "text": line, "stat": "", "stages": 0, "enemy": "", "shift": shift}, entry, where, errors)
 	if not effect is Dictionary or effect.has("status") or effect.get("stat") not in ["atk", "def", "spd"] or effect.get("target") != "self":
 		errors.append("%s phase effect must change its own atk, def or spd" % where)
 		return {}
@@ -106,7 +114,11 @@ static func _read_phase(entry: Variant, where: String, errors: Array[String]) ->
 	if typeof(stages) not in [TYPE_INT, TYPE_FLOAT] or stages != int(stages) or int(stages) not in [-2, -1, 1, 2]:
 		errors.append("%s phase stages must be -2, -1, 1 or 2" % where)
 		return {}
-	var phase := {"at_hp": int(hp), "text": line, "stat": effect["stat"], "stages": int(stages), "enemy": ""}
+	var phase := {"at_hp": int(hp), "text": line, "stat": effect["stat"], "stages": int(stages), "enemy": "", "shift": shift}
+	return _with_enemy(phase, entry, where, errors)
+
+
+static func _with_enemy(phase: Dictionary, entry: Dictionary, where: String, errors: Array[String]) -> Dictionary:
 	# Optional: the phase belongs to one enemy of a team (the hidden Creator's two forms each have their own).
 	if entry.has("enemy"):
 		if not entry["enemy"] is String or str(entry["enemy"]).strip_edges() == "":

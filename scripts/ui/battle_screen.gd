@@ -75,6 +75,7 @@ var _overlay: Control
 var _overlay_kind := ""
 var _scan: Dictionary = {}
 var _shown_stages: Dictionary = {}
+var _shown_stone: Dictionary = {}   # uid -> the Stone a shifting boss shows right now (the Unwritten)
 var _shown_ultimate: Dictionary = {}
 var _assist: Dictionary = {}
 var _log_rich: RichTextLabel
@@ -627,7 +628,7 @@ func _draw_side(side: int) -> void:
 	(ui["name"] as Label).text = f.def.name
 	_set_status(side, f.status)
 	(ui["level"] as Label).text = "Lv%d" % f.level
-	ui["stone"] = f.def.stone
+	ui["stone"] = _stone_shown(f)
 	_set_bar(side, hp, f.max_hp)
 	ui["ghost"] = ui["k"]
 	var sp: Dictionary = _sprite[side]
@@ -669,6 +670,13 @@ func web_pack_arrived() -> void:
 	queue_redraw()
 
 
+## The Stone shown for a fighter: a shifting boss (the Unwritten) shows the one its last played phase wrote.
+func _stone_shown(f: Fighter) -> String:
+	if f.def.shifts.is_empty():
+		return f.def.stone
+	return str(_shown_stone.get(f.uid, f.def.shifts[0]))
+
+
 ## Which picture a fighter should have right now (changes when it transforms).
 func _look_key(f: Fighter) -> String:
 	return "%s|%s" % [f.uid, "T" if f.transformed else "N"]
@@ -677,7 +685,7 @@ func _look_key(f: Fighter) -> String:
 func _set_sprite_look(sp: Dictionary, f: Fighter) -> void:
 	var tex: FighterSprite = sp["tex"]
 	var ini: Label = sp["initials"]
-	sp["stone"] = f.def.stone
+	sp["stone"] = _stone_shown(f)
 	var path := f.def.sheet
 	if f.transformed and f.def.sheet_transform != "":
 		path = f.def.sheet_transform
@@ -814,6 +822,11 @@ func _play(events: Array) -> void:
 			"phase":
 				if e.has("sfx"):
 					_sfx(str(e["sfx"]))   # an armour plate cracking, a boss throwing your move back
+				if e.has("shift"):   # the Unwritten rewrites itself in another Stone: the pill and the glow follow
+					_shown_stone[str(e["uid"])] = str(e["shift"])
+					(_info[int(e["side"])] as Dictionary)["stone"] = str(e["shift"])
+					(_sprite[int(e["side"])] as Dictionary)["stone"] = str(e["shift"])
+					queue_redraw()
 				if not _reduced():
 					var fighter_sprite: FighterSprite = _sprite[int(e["side"])]["tex"]
 					var base := fighter_sprite.modulate
@@ -3942,8 +3955,8 @@ func _draw_scan(ci: Control) -> void:
 		ci.draw_texture_rect_region(sheet, Rect2(58, 86, 128, 128),
 			Rect2(Vector2.ZERO, sheet.get_size() / Vector2(6, 4)))
 	GauntletUI.text(ci, Vector2(210, 82), "%s   Lv%d" % [foe.def.name, foe.level], 16, GauntletUI.TEXT)
-	GauntletUI.gem(ci, Vector2(216, 102), 6, Stones.color(foe.def.stone))
-	GauntletUI.text(ci, Vector2(231, 106), Stones.display_name(foe.def.stone), 13, GauntletUI.GOLD_HI)
+	GauntletUI.gem(ci, Vector2(216, 102), 6, Stones.color(_stone_shown(foe)))
+	GauntletUI.text(ci, Vector2(231, 106), Stones.display_name(_stone_shown(foe)), 13, GauntletUI.GOLD_HI)
 	var moves := foe.moves + foe.special_moves
 	for i in moves.size():
 		var move := content.get_move(moves[i])

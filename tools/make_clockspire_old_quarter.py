@@ -23,8 +23,9 @@ from PIL import Image, ImageDraw
 import make_town as mt
 import make_route1_art as r1
 import chapter3_kit as kit
+from town_skyline import draw_skyline
 import make_clockspire as cs
-from pixelart import hexc, shade, mix, new, rect, hline, vline, ellipse, rng
+from pixelart import hexc, shade, mix, new, rect, hline, vline, ellipse, rng, shade_rect
 
 ROOT = r1.ROOT
 T = 32
@@ -177,13 +178,24 @@ def main():
     for y in MAIN_ROWS:
         for x in range(17, 21):
             ground.alpha_composite(kit.tile('cobble_c'), (x * T, y * T))
-    rect(d, bx0, MAIN_ROWS[0] * T - 6, bx1 - bx0, 6, kit.SAND[1])
-    hline(d, bx0, MAIN_ROWS[0] * T - 6, bx1 - bx0, kit.SAND[4])
-    rect(d, bx0, (MAIN_ROWS[1] + 1) * T, bx1 - bx0, 6, kit.SAND[1])
-    hline(d, bx0, (MAIN_ROWS[1] + 1) * T + 5, bx1 - bx0, kit.SAND[0])
+    # parapets only over the water and its banks (they used to run on over the maze hedge): a low stone wall each
+    # side with a cap, posts at the ends, and the arch's shadow on the water (2027-01-02)
+    px0, px1 = 17 * T + 18, 21 * T - 10
+    top_y, bot_y = MAIN_ROWS[0] * T, (MAIN_ROWS[1] + 1) * T
+    for (yy, dd) in ((top_y - 10, ImageDraw.Draw(above)), (bot_y - 2, d)):
+        rect(dd, px0, yy, px1 - px0, 10, kit.SAND[2])
+        rect(dd, px0, yy, px1 - px0, 3, kit.SAND[4])
+        hline(dd, px0, yy + 9, px1 - px0, kit.SAND[0])
+        for xx in range(px0 + 6, px1 - 4, 12):
+            vline(dd, xx, yy + 3, 6, kit.SAND[1])
+        for ex in (px0 - 4, px1 - 4):
+            rect(dd, ex, yy - 4, 8, 14, kit.SAND[3])
+            rect(dd, ex, yy - 4, 8, 2, kit.SAND[4])
+            vline(dd, ex + 7, yy - 4, 14, kit.SAND[1])
+    for x in CANAL_X:
+        shade_rect(d, x * T, bot_y + 8, T, 6, (20, 40, 70, 110))
+        shade_rect(d, x * T, top_y - 12, T, 2, (255, 255, 255, 60))
     a = ImageDraw.Draw(above)
-    rect(a, bx0, MAIN_ROWS[0] * T - 14, bx1 - bx0, 8, kit.SAND[2])   # parapet on the far side
-    hline(a, bx0, MAIN_ROWS[0] * T - 14, bx1 - bx0, kit.SAND[4])
     # the fallen Tinker's Bridge: two broken stubs and planks in the water
     for y in GAP_ROWS:
         rect(d, 17 * T, y * T + 4, T - 4, T - 8, kit.TIMBER[2] if hasattr(kit, 'TIMBER') else hexc('8a5a34'))
@@ -198,14 +210,7 @@ def main():
     for (x, y) in sorted(hedge, key=lambda c: c[1]):
         paint_hedge(ground, above, x, y, corridors)
     # walls: rooftops to the north, sandstone walls west and south, the gate east
-    for y in range(0, 2 * T):
-        hline(d, 0, y, W * T, mix(hexc('8ec0ea'), hexc('d4eaf8'), y / (2 * T)))
-    for k in range(-20, W * T, 40):
-        r = rng('oqroofs', k)
-        h = r.randint(28, 54)
-        pal = [kit.SLATE, kit.COPPER, kit.RUST][r.randrange(3)]
-        d.polygon([(k - 6, 2 * T), (k + 28, 2 * T - h), (k + 64, 2 * T)], fill=pal[2])
-        d.polygon([(k + 28, 2 * T - h), (k + 64, 2 * T), (k + 46, 2 * T)], fill=pal[1])
+    draw_skyline(ground, 0, W * T, 2 * T - 8, 'old quarter roofs', kit)
     for (x0, y0, w, h) in ((0, 2 * T - 12, W * T, 14), (0, 2 * T, 2 * T, (H - 2) * T), (0, 28 * T, W * T, 2 * T),
                            ((W - 2) * T, 2 * T, 2 * T, (GATE_ROWS[0] - 2) * T),
                            ((W - 2) * T, (GATE_ROWS[1] + 1) * T, 2 * T, (28 - GATE_ROWS[1] - 1) * T)):

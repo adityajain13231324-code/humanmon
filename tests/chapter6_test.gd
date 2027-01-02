@@ -326,7 +326,7 @@ func journal_test() -> void:
 	check(str(Journal.next_step(s).get("id", "")) == "warden", "then the Echo Warden")
 	Story.set_flag(s, "echo_warden_defeated")
 	Story.set_flag(s, "reed_book_read")
-	check(bool(Journal.next_step(s).get("end", false)), "and then the edge of the finale")
+	check(str(Journal.next_step(s).get("id", "")) == "hollow", "and then Chapter 7 starts at Comet Hollow (%s)" % str(Journal.next_step(s).get("id", "")))
 
 
 func run() -> void:

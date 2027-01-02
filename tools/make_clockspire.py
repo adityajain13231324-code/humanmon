@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import make_town as mt
 import make_route1_art as r1
 import chapter3_kit as kit
+from town_skyline import draw_skyline
 from pixelart import hexc, shade, mix, new, rect, hline, vline, ellipse, rng
 
 ROOT = r1.ROOT
@@ -190,17 +191,7 @@ def paint_walls(img, above):
                 hline(dd, xx + 1, yy + 1, min(22, x0 + w - xx - 2), kit.SAND[4])
 
     # north: rooftops beyond the wall, then the wall itself
-    for y in range(0, 2 * T):
-        hline(d, 0, y, W * T, mix(hexc('8ec0ea'), hexc('d4eaf8'), y / (2 * T)))
-    for k in range(-20, W * T, 44):
-        r = rng('roofs', k)
-        h = r.randint(26, 50)
-        pal = [kit.SLATE, kit.COPPER, kit.RUST][r.randrange(3)]
-        d.polygon([(k - 6, 2 * T), (k + 30, 2 * T - h), (k + 70, 2 * T)], fill=pal[2])
-        d.polygon([(k + 30, 2 * T - h), (k + 70, 2 * T), (k + 50, 2 * T)], fill=pal[1])
-        rect(d, k + 4, 2 * T - h // 2, 8, 12, kit.SAND[3])
-        if r.random() < 0.5:
-            rect(d, k + 44, 2 * T - h - 6, 8, 14, kit.SAND[1])
+    draw_skyline(img, 0, W * T, 2 * T - 10, 'clockspire roofs', kit)
     wall_block(d, 0, 2 * T - 14, W * T, 16)
     # sides
     for x0 in (0, (W - 2) * T):

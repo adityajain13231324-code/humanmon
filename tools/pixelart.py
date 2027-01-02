@@ -58,6 +58,18 @@ def rect(d, x, y, w, h, c):
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=c)
 
 
+def shade_rect(d, x, y, w, h, c):
+    """Like rect, but a see-through colour is laid OVER what is there (ImageDraw on an RGBA picture replaces pixels,
+    which left see-through holes in the ground pictures where a soft shadow was meant; fixed 2027-01-02)."""
+    if w <= 0 or h <= 0:
+        return
+    img = d._image
+    x0, y0 = max(0, int(x)), max(0, int(y))
+    x1, y1 = min(img.width, int(x + w)), min(img.height, int(y + h))
+    if x1 > x0 and y1 > y0:
+        img.alpha_composite(Image.new('RGBA', (x1 - x0, y1 - y0), tuple(c)), (x0, y0))
+
+
 def hline(d, x, y, w, c):
     rect(d, x, y, w, 1, c)
 

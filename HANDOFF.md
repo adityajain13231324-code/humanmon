@@ -2,6 +2,21 @@
 
 ## Current status (2026-12-13)
 
+**2027-01-02 (main):** Chapter 7, the Blank (docs/CHAPTER7.md): the Tear in Comet Hollow, the Fading Road (every
+power once, Gojo joins), Hollowmere (the First Hand's erased town, Jun's last fight, he breaks his crystal), the Blank
+and the Unwritten, a boss whose Stone shifts five times and whose fade lowers your attack every 3rd turn. New engine
+rules: `shifts` / phase `shift` and `fade_every` (see IMPLEMENTATION_DECISIONS "Bosses that change Stone"). The Iron
+and Echo Warden sprites are redrawn (`tools/spritelab.py`, `tools/make_wardens_v2.py`). All Chapter 7 art, music and
+sounds are made by code on the cloud machine (the owner's laptop was off). Tests: `tests/chapter7_test.gd`,
+`tests/chapter7_balance.gd`. `tools/check_everything.py` on Linux needs `HUMANMON_GODOT` set to the Godot binary.
+Same day, a polish pass over every map picture: see-through strips under props, walls and bridges (ImageDraw
+replaces RGBA pixels, so soft shadows drawn straight onto a ground picture became holes that showed green in the game)
+are mended by `tools/fill_ground_holes.py` and guarded by `tests/ground_holes_test.py`; new shadows go through
+`pixelart.shade_rect`. Also new: the Clockspire rooftops (`tools/town_skyline.py`), the Old Quarter bridge, no bridge
+stub by Kogane's Pagoda, the stream under the Approach's red bridge, Ironmouth's gravel, Scrap Canyon's rock layers,
+the Mire Path's deep water, the Chapter 5 and 6 battle backgrounds and the Lantern Warden. Map makers that write the
+map JSON too can drop hand edits when rerun (Clockspire's did): keep the JSON from git and take only the pictures.
+
 **2026-12-24 (main):** Chapter 4, first stretch: the gap behind the Ink Warden's pool (rubble until Jun's hook, a STEP gap, the hooded writer's sketch), the Drowned Stair and the Mire Path (Reed Camp and Moss, the swinging Lantern Gate you stop with STILL, the Fog Bank with gold posts and blue wisps, two trainers, wild heroes, two STEP gaps). Then Lanternwick (the stilt town, the Lantern Tree, Granny Oona's lost-lights quest, 7 rooms with a clinic, mart and inn); then Marisol's night ferry to the Lantern Lagoon (three lost lights behind walking, STEP and STILL, Flick, Jun's fourth battle and his memory). The story stops at the Mirror Grove for now. See `docs/CHAPTER4.md` and IMPLEMENTATION_DECISIONS "Chapter 4 start". Test: `tests/chapter4_test.gd`.
 
 **2026-12-24 (main):** Chapter 4 build started from the owner's plan (Claude Doc "HUMANMON Chapter 4 plan"). First piece: the world map v2. The TOWN MAP now has a Region view (the whole world, zoom and pan, clouds over unknown lands, your face moving live inside your place) and an Area view (Tab: the map you're on, fog of war over the parts you haven't walked, named ways out). A minimap sits in the top-right corner while walking (N or OPTIONS > GAME). See IMPLEMENTATION_DECISIONS "World map v2". Test: `tests/world_map_test.gd`.

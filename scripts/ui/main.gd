@@ -58,9 +58,11 @@ const SFX_CHAPTER2 := ["ch2_ropeway_start", "ch2_ropeway_tower", "ch2_ropeway_do
 ## Chapter 3 sounds the owner makes (prompts in the Chapter 3 Gemini prompts doc): assets/sfx/chapter3/<name>.wav,
 ## played as "ch3_<name>". Optional like Chapter 2's: until a file is in, nothing plays.
 const SFX_CHAPTER3 := ["ch3_step_blink", "ch3_cart_roll", "ch3_clock_restart"]
-## Chapter 5 and 6 sounds (assets/sfx/chapter5/<name>.wav, played as "ch5_<name>"; assets/sfx/chapter6/ as "ch6_").
+## Chapter 5, 6 and 7 sounds (assets/sfx/chapter5/<name>.wav, played as "ch5_<name>"; assets/sfx/chapter6/ as "ch6_",
+## assets/sfx/chapter7/ as "ch7_").
 ## Optional like Chapter 3's: until a file is in, nothing plays.
-const SFX_CHAPTER5 := ["ch5_magnet", "ch5_smash", "ch5_crane", "ch5_plate", "ch6_echo", "ch6_page", "story_card", "story_boss"]
+const SFX_CHAPTER5 := ["ch5_magnet", "ch5_smash", "ch5_crane", "ch5_plate", "ch6_echo", "ch6_page", "story_card", "story_boss",
+	"ch7_tear", "ch7_rewrite", "ch7_fade"]
 ## Game-feel sounds made by tools/make_sfx_feel.py.
 const SFX_FEEL := ["catch_sting", "heavy_hit", "shelf_roll", "time_rewind"]   # time_rewind: REWIND (ElevenLabs, tools/import_rewind_sfx.py)
 ## Valgrim's storm (assets/sfx/storm/, made by tools/make_storm_sfx.py).
@@ -486,6 +488,8 @@ func _setup_sfx() -> void:
 			path = "res://assets/sfx/chapter5/%s.wav" % str(n).trim_prefix("ch5_")
 		if str(n).begins_with("ch6_"):
 			path = "res://assets/sfx/chapter6/%s.wav" % str(n).trim_prefix("ch6_")
+		if str(n).begins_with("ch7_"):   # Chapter 7: the Tear, the Unwritten rewriting itself, the Blank's fade
+			path = "res://assets/sfx/chapter7/%s.wav" % str(n).trim_prefix("ch7_")
 		if str(n).begins_with("story_"):   # chapter cards and boss entrances (assets/sfx/story/)
 			path = "res://assets/sfx/story/%s.wav" % str(n).trim_prefix("story_")
 		if n == "sable_charge_warning":

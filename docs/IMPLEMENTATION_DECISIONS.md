@@ -1330,3 +1330,17 @@ From the owner's "connect everything, lore, use cutscenes, game feel in mind" an
 - **Sound.** Six ElevenLabs songs (the canyon, Ironmouth, the Foundry, the Archive and both Warden fights) made into
   seamless loops, a softer Ironmouth for after the furnace cools, and place sounds for the new maps. Without Chrome the
   owner's Gemini and Flow Music couldn't be reached, so ElevenLabs on the owner's plan stood in.
+
+
+## Bosses that change Stone (2027-01-02, Chapter 7)
+
+- A boss can list `shifts` (Stones in order) in `data/characters/enemies.json`. The fighter keeps `stone_shift`, which
+  starts at `shifts[0]`; every place that used the fighter's Stone for damage, scans, the pill and trainer switching
+  now calls `Fighter.stone()`.
+- An encounter phase may carry `"shift": "<stone>"` at its HP threshold. It moves the boss to the next Stone, plays
+  `ch7_rewrite` and updates the battle screen's Stone pill and scan panel. With a shift, the phase's stat effect is
+  optional.
+- `fade_every` (boss only, at least 2): every that many turns the player's active hero loses one attack stage, with a
+  tip shown on an early turn.
+- The FIGHT menu still shows no move effectiveness before a move is picked (owner rule); the pill only shows the
+  boss's current Stone, as it does for every fighter.

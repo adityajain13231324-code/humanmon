@@ -32,6 +32,7 @@ TESTS = [
     ("run_tests.gd", "battle rules, data, maps, doors, saves", 10),
     ("white_edges_test.py", "no white edges or trapped white on any cut-out or town picture", 6),
     ("walk_grid_test.py", "no invisible walls on the grass round Hopewell and Kogane buildings", 3),
+    ("ground_holes_test.py", "no see-through pixels in any map's ground picture", 2),
     ("web_audio_split_test.py", "browser build: the early game's songs download first, big music buffer", 2),
     ("web_first_load_test.py", "browser build: a small first download (title song and later backdrops come after)", 2),
     ("walk_grid_live.gd", "walking past the town buildings on the real screen (Kogane, Hopewell, Old Quarter)", 4),

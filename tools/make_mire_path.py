@@ -238,8 +238,9 @@ def paint_water_life(img, land, board):
     for y in range(fy, fy + fh):
         for x in range(fx, fx + fw):
             if (x, y) not in walk:
-                ld.rectangle([x * T, y * T, x * T + T - 1, y * T + T - 1], fill=(6, 12, 10, 70))
-    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(6)))
+                ld.rectangle([x * T, y * T, x * T + T - 1, y * T + T - 1], fill=(6, 12, 10, 80))
+    # a wide blur so the deep water fades in, instead of a dark box with straight edges (2027-01-02)
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(26)))
 
 
 def paint_board_rails(img, board):

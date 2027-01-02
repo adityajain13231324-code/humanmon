@@ -36,10 +36,10 @@ const MAPS := ["hopewell_town", "house_1f", "lab", "center", "mart",
 		"pagoda_floor_1", "pagoda_floor_2", "pagoda_floor_3", "pagoda_floor_4", "pagoda_floor_5", "pagoda_roof",
 		"the_margin", "mire_path", "lanternwick", "lanternwick_hall", "lanternwick_inn", "lanternwick_sedge",
 		"lanternwick_clinic", "lanternwick_mart", "lanternwick_juniper", "lanternwick_ferry", "lantern_lagoon", "mirror_grove_maze", "mirror_grove_hall", "mirror_grove_pool", "kogane_wheel_cave",
-		"scrap_canyon", "ironmouth", "ironmouth_center", "ironmouth_mart", "ironmouth_garage", "ironmouth_office", "dead_foundry", "foundry_crucible", "echo_archive", "echo_stacks"]
+		"scrap_canyon", "ironmouth", "ironmouth_center", "ironmouth_mart", "ironmouth_garage", "ironmouth_office", "dead_foundry", "foundry_crucible", "echo_archive", "echo_stacks", "fading_road", "hollowmere", "the_blank"]
 const LARGE_ROUTE_MAPS := ["route1", "route1_fork", "kogane_crossing", "sable_ink_cave", "windline_ridge",
 		"kogane_bamboo_grove", "kogane_approach", "windline_cable_trail", "skystep_haven", "skysteps", "north_rail", "clockspire", "stopped_tower", "clockspire_old_quarter", "mire_path", "lanternwick", "lantern_lagoon", "mirror_grove_maze", "mirror_grove_hall", "mirror_grove_pool",
-		"scrap_canyon", "ironmouth", "dead_foundry", "foundry_crucible", "echo_archive", "echo_stacks"]
+		"scrap_canyon", "ironmouth", "dead_foundry", "foundry_crucible", "echo_archive", "echo_stacks", "fading_road", "hollowmere", "the_blank"]
 const FACINGS := ["down", "up", "left", "right"]
 ## The six Infinity Stones (used to catch wild Humanmons). Professor Hale explains them with the starter.
 const ALL_STONES := ["soul", "time", "mind", "space", "power", "reality"]

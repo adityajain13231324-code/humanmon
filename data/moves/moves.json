@@ -908,6 +908,50 @@
    "power": 105,
    "pp": 30,
    "description": "The Echo Warden closes its hand and every sound in the room goes out at once. It winds up the turn before: GUARD."
+  },
+  {
+   "id": "margin_lash",
+   "name": "Margin Lash",
+   "stone": "neutral",
+   "power": 60,
+   "pp": 30,
+   "description": "A paper ribbon with ink-dipped claws, fast as a page turning."
+  },
+  {
+   "id": "unwrite",
+   "name": "Unwrite",
+   "stone": "neutral",
+   "power": 45,
+   "pp": 30,
+   "effect": {
+    "stat": "def",
+    "stages": -1,
+    "target": "foe",
+    "chance": 40
+   },
+   "description": "It draws a line through you, like a word it doesn't want. It can lower Defense."
+  },
+  {
+   "id": "white_out",
+   "name": "White Out",
+   "stone": "neutral",
+   "power": 50,
+   "pp": 30,
+   "effect": {
+    "stat": "spd",
+    "stages": -1,
+    "target": "foe",
+    "chance": 30
+   },
+   "description": "A wash of white over everything. It can lower Speed."
+  },
+  {
+   "id": "erase",
+   "name": "ERASE",
+   "stone": "neutral",
+   "power": 125,
+   "pp": 30,
+   "description": "The Unwritten gathers itself and rubs a whole stretch of the world out. It winds up the turn before: GUARD."
   }
  ]
 }

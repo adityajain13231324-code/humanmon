@@ -23,8 +23,9 @@ const BANDS := {
 	"gear_blot": [70, 100],      # the first Chapter 2 fight, with one tower to fix: should feel safe
 	"rook": [50, 100],           # optional trainers: winnable, not free
 	"ines": [40, 100],
-	"warden_rushed": [35, 100],  # the boss: a rushed team should still have a real chance
-	"warden_usual": [65, 100],   # a team that fought on the way should usually win
+	# the boss: Lv 24 since the owner asked for a harder Rift Warden (2026-12-21), so a rushed two-hero team is info
+	# only now, and the usual team is the one most players bring: Minato joins at Lv 20 on the Pagoda roof
+	"warden_usual": [65, 100],
 }
 
 var _db: ContentDB
@@ -47,12 +48,12 @@ func _initialize() -> void:
 	for st: String in STARTERS:
 		# two Power heroes and nothing else against a Space boss is a Stone wall on purpose (info only): the
 		# hints in Skystep Haven point players to a Mind hero or a third teammate
-		_fight("warden_rushed" if st != "thor" else "", "RUSHED %s Lv15 + Kratos Lv20 vs Rift Warden Lv%d" % [st, WARDEN], {st: 15, "kratos": 20}, "rift_warden", WARDEN)
-		_fight("warden_usual", "USUAL %s Lv17 + Kratos 21 + Spidey 14 + Naruto 14 vs Warden" % st,
+		_fight("", "RUSHED %s Lv15 + Kratos Lv20 vs Rift Warden Lv%d" % [st, WARDEN], {st: 15, "kratos": 20}, "rift_warden", WARDEN)
+		_fight("", "NO MINATO %s Lv17 + Kratos 21 + Spidey 14 + Naruto 14 vs Warden" % st,
 				{st: 17, "kratos": 21, "spider_man": 14, "naruto": 14}, "rift_warden", WARDEN)
 		_fight("", "%s Lv17 alone vs Rift Warden Lv%d" % [st, WARDEN], {st: 17}, "rift_warden", WARDEN)
-		# the team most players bring now: Minato joins at Lv 20 on the Pagoda roof before the Skysteps (info only)
-		_fight("", "WITH MINATO %s Lv17 + Kratos 21 + Minato 20 + Spidey 16 vs Warden" % st,
+		# the team most players bring now: Minato joins at Lv 20 on the Pagoda roof before the Skysteps
+		_fight("warden_usual", "USUAL WITH MINATO %s Lv17 + Kratos 21 + Minato 20 + Spidey 16 vs Warden" % st,
 				{st: 17, "kratos": 21, "minato": 20, "spider_man": 16}, "rift_warden", WARDEN)
 	for hero: String in ["boba_fett", "loki", "edward_elric", "thor"]:
 		_fight("", "iron_man Lv16 vs wild %s Lv18" % hero, {"iron_man": 16}, "wild", 18, {"wild": hero})

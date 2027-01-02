@@ -829,10 +829,131 @@
      "done": [
       "reed_book_read"
      ]
+    }
+   ]
+  },
+  {
+   "id": "chapter7",
+   "title": "Chapter 7: The Blank",
+   "summary": "All six Stones are awake, and so is the Blank. Where the star fell, a Tear has opened, and on the other side the world is losing its colour.",
+   "steps": [
+    {
+     "id": "hollow",
+     "goal": "Meet Prof. Hale at Comet Hollow, west of town.",
+     "log": "The notch on the brass device lit up white, and a Tear opened.",
+     "where": "comet_hollow",
+     "marker": {
+      "map": "comet_hollow",
+      "cell": [
+       14,
+       12
+      ]
+     },
+     "show": [
+      "reed_book_read"
+     ],
+     "done": [
+      "ch7_tear_open"
+     ]
+    },
+    {
+     "id": "road",
+     "goal": "Go through the Tear and follow the Fading Road west. You'll need every power you have.",
+     "log": "Crossed the Fading Road.",
+     "where": "fading_road",
+     "marker": {
+      "map": "fading_road",
+      "cell": [
+       1,
+       15
+      ]
+     },
+     "show": [
+      "ch7_tear_open"
+     ],
+     "done": [
+      "visited:hollowmere"
+     ]
+    },
+    {
+     "id": "town",
+     "goal": "Explore Hollowmere, the town the Blank erased. ECHO might help it remember.",
+     "log": "Found Hollowmere, the First Hand's town.",
+     "where": "hollowmere",
+     "marker": {
+      "map": "hollowmere",
+      "cell": [
+       19,
+       14
+      ]
+     },
+     "show": [
+      "visited:hollowmere"
+     ],
+     "done": [
+      "rival_jun_7_won|jun_crystal_broken"
+     ]
+    },
+    {
+     "id": "jun",
+     "goal": "Jun is waiting under the Tear at the top of town.",
+     "log": "Jun broke his crystal. The way into the Blank is open.",
+     "where": "hollowmere",
+     "marker": {
+      "map": "hollowmere",
+      "cell": [
+       19,
+       5
+      ]
+     },
+     "show": [
+      "visited:hollowmere"
+     ],
+     "done": [
+      "jun_crystal_broken"
+     ]
+    },
+    {
+     "id": "blank",
+     "goal": "Step into the Blank and face the Unwritten. Switch heroes as it changes Stone, and GUARD when it gathers itself.",
+     "log": "Beat the Unwritten. Colour came back to Hollowmere.",
+     "where": "hollowmere",
+     "marker": {
+      "map": "the_blank",
+      "cell": [
+       12,
+       6
+      ]
+     },
+     "show": [
+      "jun_crystal_broken"
+     ],
+     "done": [
+      "unwritten_defeated"
+     ]
+    },
+    {
+     "id": "home",
+     "goal": "Hollowmere remembers. Go home to Hopewell and tell everyone.",
+     "log": "The story is yours now.",
+     "where": "hopewell_town",
+     "marker": {
+      "map": "hopewell_town",
+      "cell": [
+       40,
+       20
+      ]
+     },
+     "show": [
+      "unwritten_defeated"
+     ],
+     "done": [
+      "ch7_home"
+     ]
     },
     {
      "id": "next",
-     "goal": "All six Stones are awake. Far away, where the star fell, something white is spreading. (The finale is coming.)",
+     "goal": "The Blank is shut. Every story you met is safe. (The end, for now.)",
      "log": "",
      "where": "hopewell_town",
      "marker": {
@@ -843,7 +964,7 @@
       ]
      },
      "show": [
-      "reed_book_read"
+      "ch7_home"
      ],
      "end": true
     }

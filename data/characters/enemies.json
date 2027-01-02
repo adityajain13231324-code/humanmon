@@ -259,6 +259,35 @@
    "charge_every": 5,
    "echo": true,
    "description": "Boss of the Silent Stacks: ink that copied you. It throws back the move your hero used last turn, and a move used twice in a row only does half to it. Every 5th turn it brings the Silence (GUARD that turn)."
+  },
+  {
+   "id": "unwritten",
+   "sheet": "res://assets/battle/sheets/unwritten.png",
+   "name": "The Unwritten",
+   "kind": "boss",
+   "stone": "reality",
+   "hp": 330,
+   "atk": 15,
+   "def": 14,
+   "spd": 12,
+   "moves": [
+    "margin_lash",
+    "unwrite",
+    "white_out"
+   ],
+   "charge_move": "erase",
+   "charge_every": 5,
+   "fade_every": 3,
+   "shifts": [
+    "reality",
+    "space",
+    "time",
+    "soul",
+    "power",
+    "mind"
+   ],
+   "arrival": "%s turns towards you. The line across its face opens.",
+   "description": "Chapter 7's boss, the thing behind the ink. It writes itself in a new Stone at every sixth of its HP, drains your hero's colour every 3rd turn (switch out to wash it off), and every 5th turn it ERASES (GUARD that turn)."
   }
  ]
 }

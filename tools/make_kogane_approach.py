@@ -166,6 +166,12 @@ def paint_red_bridge(img):
     """Kogane's flat red bridge (the same build as the main street's): a plank deck from bank to bank, vermilion
     rails along both edges and gold-capped posts at every tile."""
     span = [(x, y) for x in range(STREAM[0] - 1, STREAM[1] + 2) for y in (7, 8)]
+    # the stream runs on under the bridge: the ground drawer treats the bridge rows as road and rounds the water off
+    # on both sides, as if the stream stopped there; lay a straight stretch from upstream over rows 6 to 10 first
+    # (2027-01-02)
+    sx0, sx1 = (STREAM[0] - 1) * T, (STREAM[1] + 2) * T
+    straight = img.crop((sx0, 1 * T, sx1, 6 * T))
+    img.paste(straight, (sx0, 6 * T))
     fk.paint_bridges(img, set(span))
     d = ImageDraw.Draw(img)
     x0, x1 = (STREAM[0] - 1) * T, (STREAM[1] + 2) * T

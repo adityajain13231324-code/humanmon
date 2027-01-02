@@ -32,6 +32,7 @@ var countering := false       # this turn: hits back with half the damage it tak
 var charging := false       # boss: gathered power last turn, big move comes this turn
 var transformed := false    # SPECIAL -> Transform used: attack x1.5 for the rest of the battle
 var plates := 0           # armour plates left (the Iron Warden, CharacterDef.plates)
+var stone_shift := ""      # the Stone it has rewritten itself in (the Unwritten, CharacterDef.shifts); "" = its own
 var glass := false          # a Lantern Warden's Reflection: a glass copy of one of your heroes (drawn pale blue)
 var fought := false         # player side: was sent into this battle (full XP; the bench gets half)
 
@@ -52,6 +53,8 @@ static func create(d: CharacterDef, content: ContentDB, side_: int, index_: int,
 	f.spd = Progression.stat_at(d.spd, f.level)
 	f.hp = f.max_hp
 	f.plates = d.plates
+	if not d.shifts.is_empty():
+		f.stone_shift = d.shifts[0]
 	for i in d.special_moves.size():
 		if free_ or all_moves or f.level >= d.special_move_level(i):
 			f.special_moves.append(d.special_moves[i])
@@ -95,6 +98,11 @@ func stage_of(stat: String) -> int:
 	return int(stages.get(stat, 0))
 
 
+## The Stone it fights as now: its own, or the one it has rewritten itself in (the Unwritten).
+func stone() -> String:
+	return stone_shift if stone_shift != "" else def.stone
+
+
 func alive() -> bool:
 	return hp > 0
 
@@ -126,6 +134,7 @@ func copy_from(o: Fighter) -> void:
 	spd = o.spd
 	glass = o.glass
 	plates = o.plates
+	stone_shift = o.stone_shift
 	moves = o.moves.duplicate()
 	special_moves = o.special_moves.duplicate()
 	arts = o.arts.duplicate()

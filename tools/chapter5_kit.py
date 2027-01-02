@@ -105,13 +105,30 @@ def tile_weeds(seed=0):
 
 
 def tile_yard(seed=0):
-    """Yard gravel: dark grey grit with oil stains."""
+    """Yard gravel: dark grey grit, pebbles and the odd oil stain. Eight variants (2027-01-02): the first four all put
+    the same round stain in the same corner of every fourth tile, which read as a grid of polka dots across Ironmouth;
+    now most tiles are plain grit and the stains, scuffs and bolts are small, rare and each in its own place."""
     img = new(T, T)
     d = ImageDraw.Draw(img)
     noise_fill(d, 0, 0, T, T, YARD[2], YARD[1], YARD[3], 'yard%d' % seed, 0.18)
-    r = rng('yardr', seed)
-    if seed % 4 == 1:
-        ellipse(d, r.randint(2, 16), r.randint(4, 18), 12, 7, YARD[0])
+    r = rng('yardr2', seed)
+    for _ in range(r.randint(3, 6)):                       # pebbles: a lit top and a dark underside
+        x, y = r.randint(1, 29), r.randint(1, 29)
+        d.point((x, y), fill=YARD[4])
+        d.point((x, y + 1), fill=YARD[0])
+    if seed == 5:                                          # a small, uneven oil stain with a faint sheen
+        x, y = r.randint(4, 18), r.randint(6, 20)
+        for k in range(3):
+            ellipse(d, x + r.randint(-2, 4), y + r.randint(-1, 3), r.randint(5, 8), r.randint(3, 5), YARD[0])
+        d.point((x + 3, y + 1), fill=hexc('6a5a8a'))
+        d.point((x + 4, y + 1), fill=hexc('4a5a7a'))
+    elif seed == 6:                                        # a scuff where a cart wheel dragged
+        y = r.randint(8, 22)
+        d.line([(2, y), (29, y + r.randint(-2, 2))], fill=YARD[1])
+    elif seed == 7:                                        # a dropped bolt
+        x, y = r.randint(6, 24), r.randint(6, 24)
+        rect(d, x, y, 2, 2, IRON[3])
+        d.point((x, y), fill=IRON[4])
     return img
 
 
@@ -218,9 +235,13 @@ def tile_canyon_wall(seed=0):
     """Red canyon rock: layered stripes, cracks."""
     img = new(T, T)
     d = ImageDraw.Draw(img)
+    # the rock layers line up from tile to tile (each variant used to shift them, so the walls read as a patchwork
+    # of mismatched stripes); the variants differ only in cracks, pebbles and a slight tilt of one seam (2027-01-02)
     for y in range(T):
-        band = ((y + seed * 5) // 6) % 3
+        band = ((y + 2) // 6) % 3
         hline(d, 0, y, T, CANYON[1 + band])
+    for y in range(4, T, 6):
+        hline(d, 0, y, T, mix(CANYON[1 + ((y + 2) // 6) % 3], CANYON[0], 0.35))
     r = rng('cwall', seed)
     for _ in range(3):
         x, y = r.randint(0, 28), r.randint(0, 28)
@@ -275,7 +296,7 @@ TILES = {
     **{'dock_%d' % i: (lambda i=i: tile_dock(i)) for i in range(2)},
     **{'sand_%d' % i: (lambda i=i: tile_sand(i)) for i in range(4)},
     **{'weeds_%d' % i: (lambda i=i: tile_weeds(i)) for i in range(3)},
-    **{'yard_%d' % i: (lambda i=i: tile_yard(i)) for i in range(4)},
+    **{'yard_%d' % i: (lambda i=i: tile_yard(i)) for i in range(8)},
     **{'iron_%d' % i: (lambda i=i: tile_iron(i)) for i in range(2)},
     'rail_h': lambda: tile_rail(False), 'rail_v': lambda: tile_rail(True),
     **{'magnet_' + dr: (lambda dr=dr: tile_magnet(dr)) for dr in ARROWS},

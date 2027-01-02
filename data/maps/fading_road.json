@@ -1,0 +1,390 @@
+{
+ "id": "fading_road",
+ "name": "Fading Road",
+ "width": 50,
+ "height": 30,
+ "tile": 32,
+ "indoor": false,
+ "ground": "res://assets/overworld/chapter7/fading_road_ground.png",
+ "above": "res://assets/overworld/chapter7/fading_road_above.png",
+ "blocked": [
+  "##################################################",
+  "##################################################",
+  "##...........#....##......##.........#######.....#",
+  "##...........#....##......##.........#.....#.....#",
+  "##...........###..##......##.........#.....#.....#",
+  "##...........#....##..##..##..##.....#.....#.....#",
+  "##...........#....##......##.........###.###.....#",
+  "##...........#....##......##.....##..............#",
+  "##...........#....##......##.....................#",
+  "##############....##......##...............##....#",
+  "##..........#.....##......##.....................#",
+  "##...........................................#...#",
+  "##........................##.....................#",
+  "##....#...........##......##.#................#..#",
+  "..................##......##......................",
+  "..................##......##......................",
+  "##................##......##.....................#",
+  "##................##......##.....................#",
+  "##................##......##.....................#",
+  "##................##......##.....................#",
+  "##................##......##.#####...............#",
+  "##...##...........##......##.#...#...............#",
+  "##................##......##.....#...............#",
+  "##................##......##.#...#...............#",
+  "##................##......##.#...#...............#",
+  "##.........##.....##......##.#####...........##..#",
+  "##................##...##.##........##...........#",
+  "##................##......##.....................#",
+  "##################################################",
+  "##################################################"
+ ],
+ "terrain": [
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "........,,,,,,....................,,,,,,..........",
+  "........,,,,,,....................,,,,,,..........",
+  "........,,,,,,......,,,,,.........,,,,,,....,,,,..",
+  "........,,,,,,......,,,,,.........,,,,,,....,,,,..",
+  "....................,,,,,.........,,,,,,....,,,,..",
+  "....................,,,,,...................,,,,..",
+  "....................,,,,,.........................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  "..................................................",
+  ".................................................."
+ ],
+ "music": "fading_road",
+ "music_fallback": "route1",
+ "ambience": "wind",
+ "floor_sound": "grass",
+ "tint": "#f2f4ff",
+ "motes": "pages",
+ "warps": [
+  {
+   "x": 49,
+   "y": 14,
+   "kind": "step",
+   "to": "comet_hollow",
+   "spawn": "from_tear",
+   "quiet": true
+  },
+  {
+   "x": 49,
+   "y": 15,
+   "kind": "step",
+   "to": "comet_hollow",
+   "spawn": "from_tear",
+   "quiet": true
+  },
+  {
+   "x": 0,
+   "y": 14,
+   "kind": "step",
+   "to": "hollowmere",
+   "spawn": "entrance",
+   "quiet": true
+  },
+  {
+   "x": 0,
+   "y": 15,
+   "kind": "step",
+   "to": "hollowmere",
+   "spawn": "entrance",
+   "quiet": true
+  }
+ ],
+ "spawns": {
+  "entrance": [
+   47,
+   15,
+   "left"
+  ],
+  "from_hollowmere": [
+   1,
+   15,
+   "right"
+  ]
+ },
+ "signs": [
+  {
+   "id": "fr_milestone",
+   "cells": [
+    [
+     6,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "fr_sign_camp",
+   "cells": [
+    [
+     46,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "fr_sign_ravine",
+   "cells": [
+    [
+     29,
+     13
+    ]
+   ]
+  }
+ ],
+ "reveal_walls": [
+  {
+   "id": "fr_fake_hedge",
+   "x": 40,
+   "y": 6
+  }
+ ],
+ "step_gaps": [
+  {
+   "id": "fr_ravine",
+   "cells": [
+    [
+     26,
+     11
+    ],
+    [
+     27,
+     11
+    ]
+   ],
+   "bridged_if": "unwritten_defeated"
+  }
+ ],
+ "smash_rocks": [
+  {
+   "id": "fr_white_crystal",
+   "x": 29,
+   "y": 22,
+   "kind": "blank"
+  }
+ ],
+ "still_things": [
+  {
+   "id": "fr_whiteout",
+   "cells": [
+    [
+     18,
+     11
+    ],
+    [
+     19,
+     11
+    ],
+    [
+     18,
+     12
+    ],
+    [
+     19,
+     12
+    ]
+   ],
+   "texture": "res://assets/overworld/kit/chapter7/props/whiteout.png",
+   "frames": 4,
+   "fps": 6,
+   "x": 576,
+   "y": 344,
+   "freeze": 5,
+   "look": "A whirl of torn white scraps fills the pass. Walk into it and it would erase your footsteps, and then your feet."
+  }
+ ],
+ "glow_spots": [
+  {
+   "id": "fr_old_lantern",
+   "cells": [
+    [
+     12,
+     10
+    ]
+   ],
+   "flag": "fr_lantern_lit",
+   "x": 400,
+   "y": 304,
+   "texture": "res://assets/overworld/kit/chapter4/props/spirit_lantern_cold.png",
+   "lit_texture": "res://assets/overworld/kit/chapter4/props/spirit_lantern_lit.png",
+   "opens": [
+    [
+     10,
+     9
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "cold": [
+    "An old lantern, cold. Beyond it the grove is full of white fog. Something in there is humming to itself."
+   ],
+   "ask": "Light the old lantern with GLOW?",
+   "lit": [
+    "The Soul Stone's light fills the lantern. The fog pulls back from it like a held breath."
+   ],
+   "done": [
+    "The old lantern glows. The fog stays back."
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "texture": "res://assets/overworld/field/mire_fog.png",
+   "x": 288,
+   "y": 224,
+   "hide_if": "fr_lantern_lit",
+   "front": true
+  },
+  {
+   "texture": "res://assets/overworld/kit/chapter7/props/ravine_planks.png",
+   "x": 828,
+   "y": 346,
+   "show_if": "unwritten_defeated"
+  }
+ ],
+ "echo_spots": [
+  {
+   "id": "echo_fr_milestone",
+   "cells": [
+    [
+     6,
+     13
+    ]
+   ]
+  }
+ ],
+ "pickups": [
+  {
+   "id": "fr_star_salve",
+   "x": 40,
+   "y": 4,
+   "item": "star_salve",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Star Salve, tucked in the hedge where the ink could not reach."
+   ]
+  },
+  {
+   "id": "fr_revive",
+   "x": 31,
+   "y": 23,
+   "item": "revive_shard",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Revive Shard, grown over with white crystal."
+   ]
+  },
+  {
+   "id": "fr_big_potion",
+   "x": 22,
+   "y": 24,
+   "item": "big_potion",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Big Potion, half erased. It still works."
+   ]
+  },
+  {
+   "id": "fr_power_tonic",
+   "x": 4,
+   "y": 24,
+   "item": "power_tonic",
+   "texture": "res://assets/overworld/route1/pickup_small_potion_32x32.png",
+   "lines": [
+    "A Power Tonic. The label is blank, but it fizzes."
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "fr_remy",
+   "sprite": "aide",
+   "x": 42,
+   "y": 11,
+   "facing": "down",
+   "move": "still"
+  },
+  {
+   "id": "fr_vell",
+   "sprite": "ranger",
+   "x": 33,
+   "y": 10,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "fr_vell",
+   "level": 48,
+   "flag": "fr_vell_won",
+   "background": "fading_road",
+   "sight": 3
+  },
+  {
+   "id": "fr_sketch_twins",
+   "sprite": "student",
+   "x": 11,
+   "y": 13,
+   "facing": "down",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "fr_sketch_twins",
+   "level": 43,
+   "flag": "fr_sketch_twins_won",
+   "background": "fading_road",
+   "sight": 3
+  },
+  {
+   "id": "fr_walker",
+   "sprite": "jogger",
+   "x": 22,
+   "y": 14,
+   "facing": "left",
+   "move": "still",
+   "event": "route_battle",
+   "encounter": "fr_walker",
+   "level": 46,
+   "flag": "fr_walker_won",
+   "background": "fading_road",
+   "sight": 4
+  },
+  {
+   "id": "fr_gojo",
+   "sprite_path": "res://assets/battle/sheets/gojo.png",
+   "actor_kind": "hero",
+   "glow": "#3a6ae8",
+   "x": 7,
+   "y": 5,
+   "facing": "down",
+   "move": "still",
+   "event": "trust_battle",
+   "encounter": "trust_gojo_satoru",
+   "level": 50,
+   "hero": "gojo_satoru",
+   "join_level": 47,
+   "victory_flag": "gojo_trusted",
+   "hide_if": "gojo_trusted",
+   "background": "fading_road"
+  }
+ ]
+}

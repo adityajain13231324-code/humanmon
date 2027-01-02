@@ -67,7 +67,8 @@ ROADS = [
     (51, 14, 52, 48, '='),           # the east lane
     (58, 19, 59, 33, '#'),           # the shrine walk
     (53, 14, 66, 18, '#'),           # the shrine court
-    (29, 46, 36, 46, '#'),           # the Pagoda's stone forecourt, down to the south lane
+    (29, 46, 34, 46, '#'),           # the Pagoda's stone forecourt, down to the south lane (it stops at the
+                                     # river bank: reaching x 36 made a stub of bridge poke up off the south bridge)
 ]
 OPEN = [(3, 4, 68, 51)]              # the walkable town area; everything outside is forest
 EXTRA_OPEN = [(0, 34, 2, 35), (20, 2, 21, 3), (69, 34, 71, 35)]
